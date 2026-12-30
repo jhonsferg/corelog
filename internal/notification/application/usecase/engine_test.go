@@ -152,12 +152,12 @@ func TestDefaultSchemeKeepsTodaysBehavior(t *testing.T) {
 	ctx := context.Background()
 	link := "/issues/" + f.issue.String()
 	for kind, user := range map[string]uuid.UUID{"issue_assigned": f.assignee, "comment_mention": f.mentioned, "comment_reply": f.replyTarget} {
-		handled, err := f.engine.NotifyLegacy(ctx, user, kind, "Mensaje "+kind, link+"#comment-"+uuid.NewString())
+		handled, err := f.engine.NotifyLegacy(ctx, user, kind, "Message "+kind, link+"#comment-"+uuid.NewString())
 		if err != nil || !handled {
 			t.Fatalf("%s: handled=%v err=%v", kind, handled, err)
 		}
 		got, _ := f.notes.ListByUser(ctx, user, 10)
-		if len(got) != 1 || got[0].Kind != kind || got[0].Message != "Mensaje "+kind {
+		if len(got) != 1 || got[0].Kind != kind || got[0].Message != "Message "+kind {
 			t.Fatalf("%s: stored %+v", kind, got)
 		}
 	}
@@ -346,7 +346,7 @@ func TestNotificationServiceRoutesKnownKindsThroughTheEngine(t *testing.T) {
 	if err := service.Notify(ctx, f.assignee, "issue_assigned", "Te asignaron", "/issues/"+f.issue.String()); err != nil {
 		t.Fatal(err)
 	}
-	if err := service.Notify(ctx, f.assignee, "custom_kind", "Otro aviso", ""); err != nil {
+	if err := service.Notify(ctx, f.assignee, "custom_kind", "Another notice", ""); err != nil {
 		t.Fatal(err)
 	}
 	if got, _ := f.notes.ListByUser(ctx, f.assignee, 10); len(got) != 2 {
