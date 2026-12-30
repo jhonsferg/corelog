@@ -110,7 +110,7 @@ func (b *builder) dateFunc(f *coreql.Func) (time.Time, bool, bool) {
 func (b *builder) timestampCompare(col string, mode tsMode, op coreql.Op, v coreql.Value, f resolved) string {
 	t, dateOnly, ok := b.instantOf(v)
 	if !ok {
-		b.fail(v.Location(), domain.CodeInvalidQuery, "expected a date YYYY-MM-DD, a date and time or a relative date in field %s", f.name)
+		b.fail(v.Location(), domain.CodeInvalidQuery, "se esperaba una fecha YYYY-MM-DD, una fecha y hora o una fecha relativa en el campo %s", f.name)
 		return "FALSE"
 	}
 	if mode == mDate || mode == mTextDate {
