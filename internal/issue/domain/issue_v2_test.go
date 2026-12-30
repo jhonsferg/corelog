@@ -93,7 +93,7 @@ func TestFieldValidators(t *testing.T) {
 	if _, err := NormalizeSummary(strings.Repeat("a", 256)); err != ErrSummaryTooLong {
 		t.Errorf("long summary: %v", err)
 	}
-	if got, err := NormalizeSummary("  hello  "); err != nil || got != "hello" {
+	if got, err := NormalizeSummary("  hola  "); err != nil || got != "hola" {
 		t.Errorf("trim: %q %v", got, err)
 	}
 	if _, err := NormalizeDescription(strings.Repeat("a", MaxDescriptionLength+1)); err != ErrDescriptionTooLong {
