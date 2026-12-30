@@ -15,7 +15,7 @@
 | File layout | `/opt/nginx/…` | `/etc/nginx`, `/etc/letsencrypt`, `/var/www`, `/var/log/nginx` (system paths) |
 | Verified on | New server (Debian 13), until the migration | Reference server and new server (both Debian 13), in production |
 
-Both servers use **mode B** today: it is what turns the container into "the host's default Nginx". Mode A (a `docker-compose.yml`, document [07](07-nginx-configuracion.md), section 2) is the simplest starting point and is still valid if system integration is not needed; the new server started that way and was migrated with section 3.
+Both servers use **mode B** today: it is what turns the container into "the host's default Nginx". Mode A (a `docker-compose.yml`, document [07](07-nginx-configuration.md), section 2) is the simplest starting point and is still valid if system integration is not needed; the new server started that way and was migrated with section 3.
 
 ## 2. Mode B: the container as a system service
 
@@ -23,10 +23,10 @@ Both servers use **mode B** today: it is what turns the container into "the host
 
 | Repository file | Destination on the server | Role |
 |---|---|---|
-| [`recursos/scripts/nginx-container`](recursos/scripts/nginx-container) | `/usr/local/sbin/nginx-container` | Launches the container (`run`) or validates the configuration with the image (`test`) |
-| [`recursos/scripts/nginx-wrapper`](recursos/scripts/nginx-wrapper) | `/usr/local/sbin/nginx` | Forwards any `nginx …` call to the container |
-| [`recursos/systemd/nginx.service`](recursos/systemd/nginx.service) | `/etc/systemd/system/nginx.service` | Unit that replaces the distribution's |
-| [`recursos/logrotate/nginx-host-variant`](recursos/logrotate/nginx-host-variant) | `/etc/logrotate.d/nginx` | Rotation with `create 0640 www-data adm` and reopening through `docker exec` |
+| [`resources/scripts/nginx-container`](resources/scripts/nginx-container) | `/usr/local/sbin/nginx-container` | Launches the container (`run`) or validates the configuration with the image (`test`) |
+| [`resources/scripts/nginx-wrapper`](resources/scripts/nginx-wrapper) | `/usr/local/sbin/nginx` | Forwards any `nginx …` call to the container |
+| [`resources/systemd/nginx.service`](resources/systemd/nginx.service) | `/etc/systemd/system/nginx.service` | Unit that replaces the distribution's |
+| [`resources/logrotate/nginx-host-variant`](resources/logrotate/nginx-host-variant) | `/etc/logrotate.d/nginx` | Rotation with `create 0640 www-data adm` and reopening through `docker exec` |
 
 ### 2.2 `nginx-container`
 
@@ -136,7 +136,7 @@ The unit in `/etc/systemd/system/nginx.service` takes precedence over the one in
 
 ## 3. Migrating to this mode (with automatic rollback)
 
-Script: [`recursos/scripts/migrate-nginx-to-host.sh`](recursos/scripts/migrate-nginx-to-host.sh). It is run as `root` **from a file** (not through `stdin`; see [15](15-verificacion-y-auditoria.md)), and first you must edit the `APP` and `API` variables with the real domains. Preconditions: the image is loaded (`docker images nginx-clang`), the current configuration is in `/opt/nginx` and `/etc/nginx` **does not exist**.
+Script: [`resources/scripts/migrate-nginx-to-host.sh`](resources/scripts/migrate-nginx-to-host.sh). It is run as `root` **from a file** (not through `stdin`; see [15](15-verification-and-audit.md)), and first you must edit the `APP` and `API` variables with the real domains. Preconditions: the image is loaded (`docker images nginx-clang`), the current configuration is in `/opt/nginx` and `/etc/nginx` **does not exist**.
 
 What it does, in order:
 
@@ -177,7 +177,7 @@ rm -f /etc/systemd/system/nginx.service /usr/local/sbin/nginx /usr/local/sbin/ng
 mv /opt/nginx.pre-systemd /opt/nginx && (cd /opt/nginx && docker compose up -d)
 ```
 
-(The previous image is still loaded: see the tag policy in [16](16-mantenimiento-y-versionado-de-la-imagen.md).)
+(The previous image is still loaded: see the tag policy in [16](16-image-maintenance-and-versioning.md).)
 
 ## 4. Daily operation (mode B)
 
@@ -190,9 +190,9 @@ nginx -t                        # validates the configuration from the host
 nginx -V                        # modules and version of the container's binary
 ```
 
-Changing image version: build or load the new tag, run `NGINX_IMAGE=nginx-clang:NEW nginx-container test` and, if it passes, edit `IMAGE` in the script (or export `NGINX_IMAGE` in the unit) and `systemctl restart nginx`. The full procedure, with baseline and rollback, is in [16, section 7](16-mantenimiento-y-versionado-de-la-imagen.md#7-deploying-a-new-revision-and-rolling-back).
+Changing image version: build or load the new tag, run `NGINX_IMAGE=nginx-clang:NEW nginx-container test` and, if it passes, edit `IMAGE` in the script (or export `NGINX_IMAGE` in the unit) and `systemctl restart nginx`. The full procedure, with baseline and rollback, is in [16, section 7](16-image-maintenance-and-versioning.md#7-deploying-a-new-revision-and-rolling-back).
 
-> **Editing the configuration.** `/etc/nginx` is mounted `:ro` as a **directory** and the unit runs `nginx -t` before reloading, so `sed -i` and editors work with `systemctl reload nginx`. The single-file *bind mount* problem of mode A no longer exists (see [07](07-nginx-configuracion.md)).
+> **Editing the configuration.** `/etc/nginx` is mounted `:ro` as a **directory** and the unit runs `nginx -t` before reloading, so `sed -i` and editors work with `systemctl reload nginx`. The single-file *bind mount* problem of mode A no longer exists (see [07](07-nginx-configuration.md)).
 
 ## 5. certbot hook
 
@@ -204,7 +204,7 @@ After renewing a certificate Nginx must be reloaded:
 systemctl reload nginx
 ```
 
-This is the hook the server uses (mode B): it validates the configuration and reloads. Mode A would use `docker exec nginx nginx -s reload`. Verified with `certbot renew --dry-run --no-random-sleep-on-renew`. See [12](12-dns-y-certificados-tls.md).
+This is the hook the server uses (mode B): it validates the configuration and reloads. Mode A would use `docker exec nginx nginx -s reload`. Verified with `certbot renew --dry-run --no-random-sleep-on-renew`. See [12](12-dns-and-tls-certificates.md).
 
 ## 6. Verification
 
