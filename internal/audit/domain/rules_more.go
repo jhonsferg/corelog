@@ -17,47 +17,47 @@ func keyed(entityType, phrase string) Rule {
 
 func init() {
 	more := map[string]Rule{
-		"project.restored":                {EntityType: "project", Summary: func(a string, p map[string]any) string { return a + " restored the project" + named(p, "name") }},
-		"invitation.resent":               fixed("invitation", "resent an invitation to the organization"),
-		"invitation.revoked":              fixed("invitation", "revoked an invitation to the organization"),
-		"issue.created":                   keyed("issue", "created the issue"),
-		"issue.updated":                   keyed("issue", "updated the issue"),
-		"issue.deleted":                   keyed("issue", "deleted the issue"),
-		"issue.restored":                  keyed("issue", "restored the issue"),
-		"issue.transitioned":              keyed("issue", "changed the status of the issue"),
-		"issue.link_added":                keyed("issue", "added a link to the issue"),
-		"issue.link_removed":              keyed("issue", "removed a link from the issue"),
-		"issue.worklogged":                keyed("issue", "logged time on the issue"),
-		"comment.created":                 fixed("comment", "commented on an issue"),
-		"version.released":                {EntityType: "version", Summary: func(a string, p map[string]any) string { return a + " released the version" + named(p, "name") }},
-		"sprint.started":                  fixed("sprint", "started a sprint"),
-		"sprint.completed":                fixed("sprint", "completed a sprint"),
-		"user.two_factor_enabled":         fixed("user", "enabled two-step authentication"),
-		"user.two_factor_disabled":        fixed("user", "disabled two-step authentication"),
-		"user.recovery_code_used":         fixed("user", "used a recovery code"),
-		"user.recovery_codes_regenerated": fixed("user", "regenerated their recovery codes"),
-		"legal.consent_recorded":          fixed("user_consent", "accepted legal documents"),
-		"legal.consent_revoked":           fixed("user_consent", "revoked a consent"),
-		"legal.document_published":        {EntityType: "legal_document", Summary: func(a string, p map[string]any) string { return a + " published a legal document" + named(p, "slug") }},
-		"auth.password_reset_requested":   fixed("user", "requested a password reset"),
-		"auth.password_reset":             fixed("user", "reset their password"),
-		"auth.password_changed":           fixed("user", "changed their password"),
-		"auth.email_verified":             fixed("user", "verified their email address"),
-		"auth.account_locked":             fixed("user", "was temporarily locked after failed attempts"),
-		"auth.token_revoked":              fixed("api_token", "revoked an access token"),
-		"webhook.created":                 {EntityType: "webhook", Summary: func(a string, p map[string]any) string { return a + " created a webhook" + named(p, "name") }},
-		"webhook.updated":                 {EntityType: "webhook", Summary: func(a string, p map[string]any) string { return a + " updated a webhook" + named(p, "name") }},
-		"webhook.deleted":                 {EntityType: "webhook", Summary: func(a string, p map[string]any) string { return a + " deleted a webhook" + named(p, "name") }},
+		"project.restored":                {EntityType: "project", Summary: func(a string, p map[string]any) string { return a + " restauró el proyecto" + named(p, "name") }},
+		"invitation.resent":               fixed("invitation", "reenvió una invitación a la organización"),
+		"invitation.revoked":              fixed("invitation", "revocó una invitación a la organización"),
+		"issue.created":                   keyed("issue", "creó la incidencia"),
+		"issue.updated":                   keyed("issue", "actualizó la incidencia"),
+		"issue.deleted":                   keyed("issue", "eliminó la incidencia"),
+		"issue.restored":                  keyed("issue", "restauró la incidencia"),
+		"issue.transitioned":              keyed("issue", "cambió el estado de la incidencia"),
+		"issue.link_added":                keyed("issue", "añadió un vínculo a la incidencia"),
+		"issue.link_removed":              keyed("issue", "quitó un vínculo de la incidencia"),
+		"issue.worklogged":                keyed("issue", "registró tiempo en la incidencia"),
+		"comment.created":                 fixed("comment", "comentó en una incidencia"),
+		"version.released":                {EntityType: "version", Summary: func(a string, p map[string]any) string { return a + " publicó la versión" + named(p, "name") }},
+		"sprint.started":                  fixed("sprint", "inició un sprint"),
+		"sprint.completed":                fixed("sprint", "completó un sprint"),
+		"user.two_factor_enabled":         fixed("user", "activó la autenticación en dos pasos"),
+		"user.two_factor_disabled":        fixed("user", "desactivó la autenticación en dos pasos"),
+		"user.recovery_code_used":         fixed("user", "usó un código de recuperación"),
+		"user.recovery_codes_regenerated": fixed("user", "regeneró sus códigos de recuperación"),
+		"legal.consent_recorded":          fixed("user_consent", "aceptó documentos legales"),
+		"legal.consent_revoked":           fixed("user_consent", "revocó un consentimiento"),
+		"legal.document_published":        {EntityType: "legal_document", Summary: func(a string, p map[string]any) string { return a + " publicó un documento legal" + named(p, "slug") }},
+		"auth.password_reset_requested":   fixed("user", "solicitó restablecer su contraseña"),
+		"auth.password_reset":             fixed("user", "restableció su contraseña"),
+		"auth.password_changed":           fixed("user", "cambió su contraseña"),
+		"auth.email_verified":             fixed("user", "verificó su correo electrónico"),
+		"auth.account_locked":             fixed("user", "fue bloqueado temporalmente por intentos fallidos"),
+		"auth.token_revoked":              fixed("api_token", "revocó un token de acceso"),
+		"webhook.created":                 {EntityType: "webhook", Summary: func(a string, p map[string]any) string { return a + " creó un webhook" + named(p, "name") }},
+		"webhook.updated":                 {EntityType: "webhook", Summary: func(a string, p map[string]any) string { return a + " actualizó un webhook" + named(p, "name") }},
+		"webhook.deleted":                 {EntityType: "webhook", Summary: func(a string, p map[string]any) string { return a + " eliminó un webhook" + named(p, "name") }},
 		"automation.rule_created": {EntityType: "automation_rule", Summary: func(a string, p map[string]any) string {
-			return a + " created an automation rule" + named(p, "name")
+			return a + " creó una regla de automatización" + named(p, "name")
 		}},
 		"automation.rule_updated": {EntityType: "automation_rule", Summary: func(a string, p map[string]any) string {
-			return a + " updated an automation rule" + named(p, "name")
+			return a + " actualizó una regla de automatización" + named(p, "name")
 		}},
 		"automation.rule_deleted": {EntityType: "automation_rule", Summary: func(a string, p map[string]any) string {
-			return a + " deleted an automation rule" + named(p, "name")
+			return a + " eliminó una regla de automatización" + named(p, "name")
 		}},
-		"import.completed": fixed("import_job", "imported issues from CSV"),
+		"import.completed": fixed("import_job", "importó incidencias desde CSV"),
 	}
 	for k, v := range more {
 		if _, exists := DefaultRules[k]; !exists {
