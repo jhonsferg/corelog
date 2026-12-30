@@ -8,12 +8,12 @@ import { AuthControl, AuthField } from './auth-field';
   imports: [AuthField, AuthControl, ReactiveFormsModule],
   template: `
     <app-auth-field
-      label="Email"
+      label="Correo electrónico"
       icon="pi-envelope"
-      helper="Use your work email"
+      helper="Usa tu correo de trabajo"
       [required]="true"
       [control]="control"
-      [messages]="{ required: 'Required' }"
+      [messages]="{ required: 'Obligatorio' }"
       [submitted]="submitted()"
       [error]="serverError()"
     >
@@ -43,8 +43,8 @@ describe('AuthField', () => {
     const label = el.querySelector('label') as HTMLLabelElement;
     const input = el.querySelector('input') as HTMLInputElement;
     expect(label.htmlFor).toBe(input.id);
-    expect(label.textContent).toContain('Email');
-    expect(label.textContent).toContain('(required)');
+    expect(label.textContent).toContain('Correo electrónico');
+    expect(label.textContent).toContain('(obligatorio)');
     expect(input.getAttribute('aria-required')).toBe('true');
   });
 
@@ -58,10 +58,10 @@ describe('AuthField', () => {
   it('shows the helper until an error may be shown', () => {
     const { el } = setup();
     const input = el.querySelector('input') as HTMLInputElement;
-    expect(el.textContent).toContain('Use your work email');
+    expect(el.textContent).toContain('Usa tu correo de trabajo');
     expect(input.getAttribute('aria-invalid')).toBeNull();
     const described = document.getElementById(input.getAttribute('aria-describedby') ?? '');
-    expect(described?.textContent).toContain('Use your work email');
+    expect(described?.textContent).toContain('Usa tu correo');
   });
 
   it('shows the control error after submit and links it with aria-describedby', () => {
@@ -71,22 +71,22 @@ describe('AuthField', () => {
     const input = el.querySelector('input') as HTMLInputElement;
     expect(input.getAttribute('aria-invalid')).toBe('true');
     const described = document.getElementById(input.getAttribute('aria-describedby') ?? '');
-    expect(described?.textContent).toContain('Required');
+    expect(described?.textContent).toContain('Obligatorio');
   });
 
   it('shows the error once the control was touched', () => {
     const { fixture, el, host } = setup();
     host.control.markAsTouched();
     fixture.detectChanges();
-    expect(el.querySelector('.auth-field__text--error')?.textContent).toContain('Required');
+    expect(el.querySelector('.auth-field__text--error')?.textContent).toContain('Obligatorio');
   });
 
   it('lets an explicit server message win over the helper', () => {
     const { fixture, el, host } = setup();
     host.control.setValue('ana@corelog.test');
-    host.serverError.set('An account with this email already exists');
+    host.serverError.set('Ya existe una cuenta con este correo');
     fixture.detectChanges();
-    expect(el.querySelector('.auth-field__text--error')?.textContent).toContain('already exists');
-    expect(el.textContent).not.toContain('Use your work email');
+    expect(el.querySelector('.auth-field__text--error')?.textContent).toContain('Ya existe');
+    expect(el.textContent).not.toContain('Usa tu correo de trabajo');
   });
 });
