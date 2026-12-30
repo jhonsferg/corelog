@@ -36,7 +36,7 @@
     [cdkConnectedOverlayViewportMargin]="8"
     (detach)="onDetach()"
   >
-    <ul class="coreql-input__list" role="listbox" [id]="id + '-list'" aria-label="Suggestions">
+    <ul class="coreql-input__list" role="listbox" [id]="id + '-list'" aria-label="Sugerencias">
       @for (item of suggestions(); track item.label + item.kind; let index = $index) {
         <li
           role="option"
@@ -66,12 +66,12 @@
           <span class="coreql-input__problem-text">
             {{ problem.message }}
             <span class="coreql-input__problem-position"
-              >(position {{ problem.position + 1 }})</span
+              >(posición {{ problem.position + 1 }})</span
             >
           </span>
           @for (fix of problem.suggestions; track fix) {
             <button type="button" class="coreql-input__fix" (click)="applyFix(problem, fix)">
-              Use "{{ fix }}"
+              Usar «{{ fix }}»
             </button>
           }
         </li>
