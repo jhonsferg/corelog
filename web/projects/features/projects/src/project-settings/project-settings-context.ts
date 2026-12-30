@@ -105,7 +105,7 @@ export class ProjectSettingsContext {
     return (
       this.people().get(userId) ?? {
         userId,
-        name: 'Person of the organization',
+        name: 'Persona de la organización',
         email: '',
         hasAvatar: false,
       }
