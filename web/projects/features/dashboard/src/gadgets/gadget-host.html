@@ -1,14 +1,19 @@
 <ng-template #controls>
   @if (editing()) {
-    <span class="gadget-host__handle" cdkDragHandle appTooltip="Drag to move" aria-hidden="true">
+    <span
+      class="gadget-host__handle"
+      cdkDragHandle
+      appTooltip="Arrastra para mover"
+      aria-hidden="true"
+    >
       <i class="pi pi-arrows-alt"></i>
     </span>
     <button
       type="button"
       class="gadget-host__menu"
       aria-haspopup="menu"
-      [attr.aria-label]="'Options of ' + gadget().title"
-      appTooltip="Options"
+      [attr.aria-label]="'Opciones de ' + gadget().title"
+      appTooltip="Opciones"
       [attr.data-testid]="'gadget-menu-' + gadget().id"
       (click)="optionsMenu.toggle($event)"
     >
@@ -20,8 +25,8 @@
       type="button"
       class="gadget-host__menu"
       [class.gadget-host__menu--busy]="refreshing()"
-      [attr.aria-label]="'Refresh ' + gadget().title"
-      appTooltip="Refresh"
+      [attr.aria-label]="'Actualizar ' + gadget().title"
+      appTooltip="Actualizar"
       [disabled]="refreshing()"
       (click)="refresh()"
     >
@@ -69,14 +74,14 @@
         @if (markdown().trim()) {
           <app-rich-text-view [value]="markdown()" />
         } @else {
-          <p class="gadget-host__muted">This gadget has no text yet.</p>
+          <p class="gadget-host__muted">Este gadget no tiene texto todavía.</p>
         }
       } @else if (unsaved()) {
         <div class="gadget-host__preview" data-testid="gadget-unsaved">
           <i class="pi" [class]="'pi ' + definition().icon" aria-hidden="true"></i>
           <p class="gadget-host__preview-title">{{ definition().label }}</p>
           <p class="gadget-host__preview-text">
-            Save the dashboard to see the data of this gadget.
+            Guarda el panel para ver los datos de este gadget.
           </p>
         </div>
       } @else if (content(); as data) {
