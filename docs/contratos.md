@@ -1,56 +1,56 @@
-# Contratos compartidos
+# Shared contracts
 
-El directorio `contracts/` guarda los contratos que comparten el monolito Go y los servicios que vendrán (realtime, chat, meet, worker). Hoy contiene los esquemas de eventos de dominio en Protocol Buffers y el código Go generado a partir de ellos. La API REST sigue documentada en `openapi.yaml`, en la raíz.
+The `contracts/` directory holds the contracts shared by the Go monolith and the services to come (realtime, chat, meet, worker). Today it contains the domain event schemas in Protocol Buffers and the Go code generated from them. The REST API is still documented in `openapi.yaml`, at the repository root.
 
-## Estructura
+## Layout
 
-| Ruta | Contenido |
+| Path | Contents |
 | --- | --- |
-| `contracts/buf.yaml` | Módulo de buf: reglas de lint `STANDARD` y de compatibilidad `FILE` |
-| `contracts/buf.gen.yaml` | Generación de código (Go hacia `contracts/gen/go`) |
-| `contracts/proto/corelog/<dominio>/v1/*.proto` | Esquemas, un paquete por dominio y versión |
-| `contracts/gen/go/` | Código generado; se versiona y nunca se edita a mano |
-| `contracts/events/events.md` | Catálogo de eventos: tipo, payload JSON, productor y consumidores |
-| `contracts/envelope_test.go` | Pruebas de ida y vuelta y de bytes de referencia (golden) |
+| `contracts/buf.yaml` | buf module: `STANDARD` lint rules and `FILE` compatibility rules |
+| `contracts/buf.gen.yaml` | Code generation (Go into `contracts/gen/go`) |
+| `contracts/proto/corelog/<domain>/v1/*.proto` | Schemas, one package per domain and version |
+| `contracts/gen/go/` | Generated code; it is committed and never edited by hand |
+| `contracts/events/events.md` | Event catalog: type, JSON payload, producer and consumers |
+| `contracts/envelope_test.go` | Round-trip and golden-bytes tests |
 
-## Sobre de eventos
+## Event envelope
 
-Todo evento viaja dentro de `corelog.events.v1.EventEnvelope`: `id`, `type`, `aggregate_type`, `aggregate_id`, `organization_id`, `actor_id`, `occurred_at`, `schema_version`, `correlation_id`, `causation_id` y `payload`. El payload son bytes con su `payload_content_type`: los eventos actuales llevan JSON (`application/json`) y los nuevos pueden llevar un mensaje protobuf (`application/x-protobuf; type=<mensaje>`). Así un consumidor solo decodifica los tipos que entiende y reenvía el resto sin tocarlo.
+Every event travels inside `corelog.events.v1.EventEnvelope`: `id`, `type`, `aggregate_type`, `aggregate_id`, `organization_id`, `actor_id`, `occurred_at`, `schema_version`, `correlation_id`, `causation_id` and `payload`. The payload is a byte string with its `payload_content_type`: current events carry JSON (`application/json`) and new ones may carry a protobuf message (`application/x-protobuf; type=<message>`). This way a consumer decodes only the types it understands and forwards the rest untouched.
 
-## Añadir un evento
+## Adding an event
 
-1. Crea o amplía un archivo en `contracts/proto/corelog/events/v1/` con el mensaje del payload (campos en `snake_case`, enums con valor `_UNSPECIFIED = 0`).
-2. Documenta el tipo (cadena `type`), el payload, el productor y los consumidores en `contracts/events/events.md`.
-3. Ejecuta `make contracts-lint` y `make contracts-generate`.
-4. Añade una prueba en `contracts/` con una ida y vuelta y, si el formato ya está en producción, bytes de referencia.
-5. Versiona juntos los `.proto`, el código generado y el catálogo.
+1. Create or extend a file in `contracts/proto/corelog/events/v1/` with the payload message (fields in `snake_case`, enums with an `_UNSPECIFIED = 0` value).
+2. Document the type (the `type` string), payload, producer and consumers in `contracts/events/events.md`.
+3. Run `make contracts-lint` and `make contracts-generate`.
+4. Add a test in `contracts/` with a round trip and, if the format is already in production, golden bytes.
+5. Commit the `.proto` files, the generated code and the catalog together.
 
-## Añadir la API de un servicio
+## Adding a service API
 
-Crea el paquete `contracts/proto/corelog/<servicio>/v1/` con sus mensajes y su `service`. Añade los plugins que necesiten los clientes en `contracts/buf.gen.yaml` (hay un ejemplo comentado para TypeScript); los lenguajes nuevos se incorporan solo cuando un consumidor los usa.
+Create the package `contracts/proto/corelog/<service>/v1/` with its messages and its `service`. Add the plugins that clients need to `contracts/buf.gen.yaml` (there is a commented example for TypeScript); new languages are added only when a consumer uses them.
 
-## Regla de versionado
+## Versioning rule
 
-- Dentro de `v1` solo se añaden campos nuevos, con número nuevo. Nunca se cambia el tipo ni el número de un campo, ni se reutiliza un número eliminado (usa `reserved`).
-- No se eliminan ni se renombran campos, mensajes, enums ni valores de enum en `v1`.
-- Un cambio incompatible exige un paquete nuevo `v2` que convive con `v1`.
-- Despliegue en dos versiones: primero se publican los consumidores que entienden lo nuevo y después los productores que lo emiten; `v1` se retira solo cuando ningún servicio lo usa.
-- `buf breaking` en CI compara contra `main` y bloquea los cambios incompatibles.
+- Within `v1`, only new fields with new numbers are added. Never change the type or number of a field, and never reuse a removed number (use `reserved`).
+- Fields, messages, enums and enum values are not removed or renamed in `v1`.
+- A breaking change requires a new `v2` package that coexists with `v1`.
+- Deploy in two releases: first publish the consumers that understand the new format, then the producers that emit it; `v1` is retired only when no service uses it.
+- `buf breaking` in CI compares against `main` and blocks incompatible changes.
 
-## Uso local
+## Local use
 
-No hace falta instalar buf: los objetivos usan `go run github.com/bufbuild/buf/cmd/buf@v1.50.0` (versión fijada). La generación descarga el plugin remoto de Go, así que necesita red.
+There is no need to install buf: the targets use `go run github.com/bufbuild/buf/cmd/buf@v1.50.0` (pinned version). Generation downloads the remote Go plugin, so it needs network access.
 
-| Comando | Qué hace |
+| Command | What it does |
 | --- | --- |
-| `make contracts-lint` | Valida los esquemas |
-| `make contracts-breaking` | Compara con la rama `main` (falla mientras `main` no tenga `contracts/`; para otra rama usa `CONTRACTS_AGAINST`) |
-| `make contracts-generate` | Regenera `contracts/gen/go` |
-| `make contracts-check` | Regenera y falla si el código versionado difiere |
-| `go test ./contracts/...` | Pruebas del sobre y de los eventos |
+| `make contracts-lint` | Validates the schemas |
+| `make contracts-breaking` | Compares against the `main` branch (fails while `main` has no `contracts/`; use `CONTRACTS_AGAINST` for another branch) |
+| `make contracts-generate` | Regenerates `contracts/gen/go` |
+| `make contracts-check` | Regenerates and fails if the committed code differs |
+| `go test ./contracts/...` | Envelope and event tests |
 
-El flujo `.github/workflows/contracts.yml` ejecuta lint, compatibilidad, comprobación de generación y compilación cuando cambia `contracts/**`.
+The `.github/workflows/contracts.yml` workflow runs lint, compatibility, generation check and build when `contracts/**` changes.
 
-## Catálogo de eventos
+## Event catalog
 
-Consulta `contracts/events/events.md`. Incluye la correspondencia entre la fila del outbox `domain_events` y el sobre, y una lista de desajustes detectados entre productores y consumidores.
+See `contracts/events/events.md`. It includes the mapping between the `domain_events` outbox row and the envelope, and a list of mismatches detected between producers and consumers.
