@@ -9,12 +9,12 @@
     <div class="project-backlog">
       <app-page-header
         title="Backlog"
-        subtitle="Plan the work: order the issues, drag them into a sprint and start working."
+        subtitle="Planifica el trabajo: ordena las incidencias, arrástralas a un sprint y empieza a trabajar."
       >
         <div appPageHeaderActions class="project-backlog__actions">
           @if (canManage()) {
             <p-button
-              label="Create sprint"
+              label="Crear sprint"
               icon="pi pi-plus"
               data-testid="create-sprint"
               (onClick)="openCreateSprint()"
@@ -38,11 +38,11 @@
           </div>
         }
 
-        <div class="project-backlog__filters" role="search" aria-label="Filter the backlog">
+        <div class="project-backlog__filters" role="search" aria-label="Filtrar el backlog">
           <app-search-input
             class="project-backlog__search"
-            placeholder="Search by text or key"
-            ariaLabel="Search in the backlog"
+            placeholder="Buscar por texto o clave"
+            ariaLabel="Buscar en el backlog"
             [debounceMs]="250"
             [value]="store.search()"
             (valueChange)="store.setSearch($event)"
@@ -54,16 +54,16 @@
               data-testid="epic-filter-clear"
               (click)="store.setEpicFilter(epicId)"
             >
-              Filtered epic
+              Épica filtrada
               <i class="pi pi-times" aria-hidden="true"></i>
-              <span class="project-backlog__sr">Remove the epic filter</span>
+              <span class="project-backlog__sr">Quitar el filtro de épica</span>
             </button>
           }
           @if (store.selectedIds().length > 1) {
             <span class="project-backlog__selection" data-testid="selection-count">
-              {{ store.selectedIds().length }} selected
+              {{ store.selectedIds().length }} seleccionadas
               <button type="button" class="project-backlog__link" (click)="store.clearSelection()">
-                Clear
+                Limpiar
               </button>
             </span>
           }
@@ -74,7 +74,7 @@
               [attr.aria-expanded]="epicsOpen()"
               (click)="epicsOpen.set(!epicsOpen())"
             >
-              {{ epicsOpen() ? 'Hide epics' : 'Show epics' }}
+              {{ epicsOpen() ? 'Ocultar épicas' : 'Mostrar épicas' }}
             </button>
           }
         </div>
@@ -84,8 +84,8 @@
           [class.project-backlog__layout--panel]="isWide() && inspected()"
         >
           @if (isWide() || epicsOpen()) {
-            <aside class="project-backlog__epics" aria-label="Epics" data-testid="epics-panel">
-              <h2 class="project-backlog__epics-title">Epics</h2>
+            <aside class="project-backlog__epics" aria-label="Épicas" data-testid="epics-panel">
+              <h2 class="project-backlog__epics-title">Épicas</h2>
               @for (epic of epics(); track epic.id) {
                 <button
                   type="button"
@@ -101,12 +101,12 @@
                   >
                   <app-progress-bar
                     [value]="epic.progress * 100"
-                    [label]="'Progress of ' + epic.summary"
+                    [label]="'Avance de ' + epic.summary"
                     tone="success"
                   />
                 </button>
               } @empty {
-                <p class="project-backlog__epics-empty">There are no epics in this project yet.</p>
+                <p class="project-backlog__epics-empty">Todavía no hay épicas en este proyecto.</p>
               }
             </aside>
           }
@@ -137,19 +137,19 @@
             @if (totalIssues() === 0 && sections().length <= 1) {
               <app-empty-state
                 image="empty-issues"
-                title="No issues yet"
-                description="Create the first one from the backlog and plan it in a sprint."
+                title="Todavía no hay incidencias"
+                description="Crea la primera desde el backlog y planifícala en un sprint."
               />
             }
             @if (view()?.truncated) {
               <p class="project-backlog__note">
-                The first 3000 issues are shown. Use search to narrow them down.
+                Se muestran las primeras 3000 incidencias. Usa la búsqueda para acotar.
               </p>
             }
           </div>
 
           @if (isWide() && inspected(); as issue) {
-            <aside class="project-backlog__panel" aria-label="Issue detail">
+            <aside class="project-backlog__panel" aria-label="Detalle de la incidencia">
               <app-backlog-issue-panel [issue]="issue" (closed)="store.clearSelection()" />
             </aside>
           }
@@ -157,7 +157,7 @@
 
         @if (!isWide()) {
           <app-side-panel
-            heading="Issue"
+            heading="Incidencia"
             [open]="inspected() !== null"
             (closeRequested)="store.clearSelection()"
           >
@@ -167,7 +167,7 @@
           </app-side-panel>
         }
       } @else {
-        <div class="project-backlog__skeleton" aria-busy="true" aria-label="Loading backlog">
+        <div class="project-backlog__skeleton" aria-busy="true" aria-label="Cargando backlog">
           @for (index of skeletonRows; track index) {
             <p-skeleton height="3rem" />
           }
@@ -200,11 +200,11 @@
 
     <app-confirm-modal
       [open]="deleteTarget() !== null"
-      title="Delete sprint"
+      title="Eliminar sprint"
       [description]="
-        'This deletes “' + deleteTarget()?.name + '”. Its issues go back to the backlog.'
+        'Se elimina «' + deleteTarget()?.name + '». Sus incidencias vuelven al backlog.'
       "
-      confirmText="Delete sprint"
+      confirmText="Eliminar sprint"
       [danger]="true"
       [loading]="deleteBusy()"
       (confirmed)="confirmDelete()"
