@@ -7,7 +7,7 @@ import (
 	// Embedded IANA database so timezone validation does not depend on the host OS.
 	_ "time/tzdata"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // Values accepted by the who_can_create_* settings.

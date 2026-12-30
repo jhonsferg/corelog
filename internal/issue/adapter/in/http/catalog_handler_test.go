@@ -15,8 +15,8 @@ import (
 	issuehttp "github.com/jhonsferg/corelog/internal/issue/adapter/in/http"
 	"github.com/jhonsferg/corelog/internal/issue/application/port"
 	"github.com/jhonsferg/corelog/internal/issue/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/authtoken"
 )
 
 const catalogTestSecret = "catalog-test-secret-0123456789abcdef"

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // Password policy limits. bcrypt only reads the first 72 bytes, so longer passwords are rejected instead of

@@ -8,7 +8,7 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/issue/application/port"
 	"github.com/jhonsferg/corelog/internal/issue/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // CloneIssue copies an issue into the project named in the input (the original project by default). The copy gets

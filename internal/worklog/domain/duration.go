@@ -6,7 +6,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // Duration limits in seconds.

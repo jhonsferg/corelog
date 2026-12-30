@@ -10,9 +10,9 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/board/application/port"
 	"github.com/jhonsferg/corelog/internal/board/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
-	"github.com/jhonsferg/corelog/internal/platform/rank"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/clock"
+	"github.com/jhonsferg/corelog/platform/rank"
 )
 
 // maxViewCards bounds the number of cards one view loads.

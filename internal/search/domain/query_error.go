@@ -1,7 +1,7 @@
 package domain
 
 import (
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // Stable error codes of the issue search.

@@ -15,8 +15,8 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/organization/application/port"
 	"github.com/jhonsferg/corelog/internal/organization/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/authtoken"
 )
 
 const testSecret = "test-secret-with-enough-length-0123456789"

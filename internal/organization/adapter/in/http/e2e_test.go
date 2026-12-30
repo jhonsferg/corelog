@@ -19,11 +19,11 @@ import (
 	orghttp "github.com/jhonsferg/corelog/internal/organization/adapter/in/http"
 	"github.com/jhonsferg/corelog/internal/organization/adapter/out/postgres"
 	"github.com/jhonsferg/corelog/internal/organization/application/usecase"
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
-	"github.com/jhonsferg/corelog/internal/platform/database"
-	"github.com/jhonsferg/corelog/internal/platform/database/testdb"
-	"github.com/jhonsferg/corelog/internal/platform/events"
+	"github.com/jhonsferg/corelog/platform/authtoken"
+	"github.com/jhonsferg/corelog/platform/clock"
+	"github.com/jhonsferg/corelog/platform/database"
+	"github.com/jhonsferg/corelog/platform/database/testdb"
+	"github.com/jhonsferg/corelog/platform/events"
 )
 
 const e2eSecret = "e2e-secret-with-enough-length-0123456789ab"

@@ -9,7 +9,7 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/audit/adapter/out/postgres"
 	"github.com/jhonsferg/corelog/internal/audit/application/port"
-	"github.com/jhonsferg/corelog/internal/platform/database/testdb"
+	"github.com/jhonsferg/corelog/platform/database/testdb"
 )
 
 func TestRepositoryKeepsRequestIDAndJoinsActorName(t *testing.T) {

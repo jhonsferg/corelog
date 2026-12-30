@@ -10,10 +10,10 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/httpresponse"
-	"github.com/jhonsferg/corelog/internal/platform/validation"
 	"github.com/jhonsferg/corelog/internal/project/domain"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/httpresponse"
+	"github.com/jhonsferg/corelog/platform/validation"
 )
 
 // componentRequest is the body of a new component. lead_id and default_assignee_policy are optional.

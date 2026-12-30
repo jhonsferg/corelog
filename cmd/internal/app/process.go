@@ -13,13 +13,13 @@ import (
 
 	"github.com/jmoiron/sqlx"
 
-	"github.com/jhonsferg/corelog/internal/platform/config"
-	"github.com/jhonsferg/corelog/internal/platform/database"
-	"github.com/jhonsferg/corelog/internal/platform/httpserver"
-	"github.com/jhonsferg/corelog/internal/platform/logger"
-	appmw "github.com/jhonsferg/corelog/internal/platform/middleware"
-	"github.com/jhonsferg/corelog/internal/platform/telemetry"
 	userpostgres "github.com/jhonsferg/corelog/internal/user/adapter/out/postgres"
+	"github.com/jhonsferg/corelog/platform/config"
+	"github.com/jhonsferg/corelog/platform/database"
+	"github.com/jhonsferg/corelog/platform/httpserver"
+	"github.com/jhonsferg/corelog/platform/logger"
+	appmw "github.com/jhonsferg/corelog/platform/middleware"
+	"github.com/jhonsferg/corelog/platform/telemetry"
 )
 
 // Main is the entry point shared by the binaries: it reports a fatal startup error and exits non-zero.

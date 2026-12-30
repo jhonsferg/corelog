@@ -15,7 +15,7 @@ import (
 	issueport "github.com/jhonsferg/corelog/internal/issue/application/port"
 	"github.com/jhonsferg/corelog/internal/issue/application/usecase"
 	"github.com/jhonsferg/corelog/internal/issue/domain"
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
+	"github.com/jhonsferg/corelog/platform/authtoken"
 )
 
 // assignViewerResolver gives the viewer role in the test project: it can see the issue but not edit it.

@@ -17,7 +17,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/issue/application/port"
 	"github.com/jhonsferg/corelog/internal/issue/application/usecase"
 	"github.com/jhonsferg/corelog/internal/issue/domain"
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
+	"github.com/jhonsferg/corelog/platform/authtoken"
 )
 
 // linkStore holds links, votes and the org of the in-memory issues; it implements the link, vote and children ports.

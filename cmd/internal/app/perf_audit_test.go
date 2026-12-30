@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jhonsferg/corelog/internal/platform/config"
-	"github.com/jhonsferg/corelog/internal/platform/database/testdb"
+	"github.com/jhonsferg/corelog/platform/config"
+	"github.com/jhonsferg/corelog/platform/database/testdb"
 )
 
 const (

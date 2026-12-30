@@ -107,11 +107,14 @@ Repository layout:
 corelog/
 ├── cmd/
 │   ├── api/                  API composition point and HTTP server
+│   ├── internal/app/         composition root shared by the api and worker binaries
+│   ├── worker/               background runtimes without the public HTTP server
 │   ├── seed/                 deterministic data seeding
 │   └── coverage-check/       checks the coverage threshold
+├── go.work                   Go workspace listing the modules of the repository
+├── platform/                 Go module of shared infrastructure: configuration, database, events (outbox), jobs,
+│                             email, SSE stream, rate limits, JWT, middleware
 ├── internal/
-│   ├── platform/             cross-cutting infrastructure: configuration, database, events (outbox), jobs,
-│   │                         email, SSE stream, rate limits, JWT, middleware
 │   └── <module>/             one hexagon per area: user, organization, team, project, issue, workflow, board (sprint,
 │                             release), search, note, report, dashboard, roadmap, calendar, notification, automation,
 │                             webhook, apitoken, importexport, audit, legal, authorization, worklog, favorite
@@ -128,7 +131,9 @@ corelog/
 └── openapi.yaml              API contract (OpenAPI 3)
 ```
 
-Modules do not import each other: each one declares the ports it needs, and `cmd/internal/app` (the composition root shared by `cmd/api` and `cmd/worker`) connects the adapters. Domain events are published to an *outbox* table within the same transaction; background jobs (email, digest, subscriptions, purging) and the SSE stream consume them. Frontend details are in [`web/README.md`](web/README.md).
+The repository is a Go workspace with two modules: the application (root `go.mod`) and `platform/`, which must not import anything from the application. `./...` stops at module boundaries, so commands name both: `go test ./... ./platform/...`. After changing dependencies, run `go mod tidy` in each module.
+
+Functional modules do not import each other's adapters: each one declares the ports it needs, and `cmd/internal/app` (the composition root shared by `cmd/api` and `cmd/worker`) connects the adapters. Domain events are published to an *outbox* table within the same transaction; background jobs (email, digest, subscriptions, purging) and the SSE stream consume them. Frontend details are in [`web/README.md`](web/README.md).
 
 Request flow, for example creating an issue: `adapter/in/http` -> input port -> `usecase` (authorization and orchestration) -> `domain` -> output port -> `adapter/out/postgres`.
 
@@ -220,7 +225,7 @@ Backend, from the root `Makefile`:
 | Command | Description |
 |---|---|
 | `make run` / `make build` | Runs the API with `go run ./cmd/api` / builds `bin/api` |
-| `make test` | Go tests (`./cmd/... ./internal/...`) |
+| `make test` | Go tests (`./cmd/... ./internal/... ./platform/...`) |
 | `make test-race`, `make test-coverage` | With the race detector and `-p 2` / with coverage and a 70% threshold |
 | `make authz-audit`, `make perf-check` | Route authorization audit and performance with 20,000 issues (they need `CORELOG_TEST_DATABASE_URL`) |
 | `make lint`, `make tidy` | `go vet` / `go mod tidy` |
@@ -265,9 +270,9 @@ The full table with the recommended production values is in [`docs/deployment.md
 
 ```sh
 gofmt -l .                              # must print nothing
-go build ./...
-go vet ./cmd/... ./internal/...
-go test -p 2 ./cmd/... ./internal/...   # do not use ./... (it walks node_modules)
+go build ./... ./platform/...
+go vet ./cmd/... ./internal/... ./platform/...
+go test -p 2 ./cmd/... ./internal/... ./platform/...   # do not test ./... (it walks node_modules)
 ```
 
 - **Real database:** with the database up, set `CORELOG_TEST_DATABASE_URL=postgres://corelog:corelog@localhost:5432/corelog?sslmode=disable`; the tests create and drop isolated schemas. Without the variable they are skipped.

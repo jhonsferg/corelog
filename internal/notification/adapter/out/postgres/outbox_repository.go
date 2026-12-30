@@ -8,7 +8,7 @@ import (
 	"github.com/jmoiron/sqlx"
 
 	"github.com/jhonsferg/corelog/internal/notification/application/port"
-	"github.com/jhonsferg/corelog/internal/platform/database"
+	"github.com/jhonsferg/corelog/platform/database"
 )
 
 // OutboxRepository is the email queue on PostgreSQL.

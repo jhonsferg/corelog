@@ -13,8 +13,8 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/jhonsferg/corelog/internal/platform/config"
-	"github.com/jhonsferg/corelog/internal/platform/httpserver"
+	"github.com/jhonsferg/corelog/platform/config"
+	"github.com/jhonsferg/corelog/platform/httpserver"
 )
 
 const openAPIPath = "../../../openapi.yaml"

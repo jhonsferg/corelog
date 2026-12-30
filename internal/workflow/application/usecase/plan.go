@@ -8,9 +8,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
 	"github.com/jhonsferg/corelog/internal/workflow/application/port"
 	"github.com/jhonsferg/corelog/internal/workflow/domain"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // newStatusPrefix marks the ids of statuses that do not exist yet while a definition is planned. Real ids

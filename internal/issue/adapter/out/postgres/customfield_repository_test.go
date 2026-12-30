@@ -7,7 +7,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/jhonsferg/corelog/internal/issue/domain"
-	"github.com/jhonsferg/corelog/internal/platform/database/testdb"
+	"github.com/jhonsferg/corelog/platform/database/testdb"
 )
 
 func newTestField(org uuid.UUID, name string, typ domain.FieldType) *domain.CustomField {

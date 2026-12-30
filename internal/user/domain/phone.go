@@ -1,7 +1,7 @@
 package domain
 
 import (
-	"github.com/jhonsferg/corelog/internal/platform/phone"
+	"github.com/jhonsferg/corelog/platform/phone"
 )
 
 // Phone is a normalized phone number with its country.

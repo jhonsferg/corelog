@@ -3,7 +3,7 @@ package domain
 import (
 	"sort"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // ResolutionAction says what a transition does to the resolution.

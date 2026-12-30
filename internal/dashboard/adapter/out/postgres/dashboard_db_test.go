@@ -13,8 +13,8 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/dashboard/application/port"
 	"github.com/jhonsferg/corelog/internal/dashboard/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/database/testdb"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/database/testdb"
 )
 
 const defaultOrg = "00000000-0000-4000-8000-000000000002"

@@ -4,9 +4,9 @@ import (
 	"context"
 	"strings"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/orgscope"
 	"github.com/jhonsferg/corelog/internal/search/application/port"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/orgscope"
 )
 
 // prefixPattern escapes the LIKE wildcards of s and anchors it at the start.

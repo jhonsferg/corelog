@@ -9,8 +9,8 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/organization/application/port"
 	"github.com/jhonsferg/corelog/internal/organization/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/events"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/events"
 )
 
 func requireErr(t *testing.T, err error, kind apperror.Kind, code string) {

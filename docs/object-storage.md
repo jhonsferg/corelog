@@ -1,6 +1,6 @@
 # Object storage
 
-CoreLog stores binary files (attachments, avatars, logos, reports and exports) through the `internal/platform/blobstore` port. The adapter is chosen with `BLOB_DRIVER`:
+CoreLog stores binary files (attachments, avatars, logos, reports and exports) through the `platform/blobstore` port. The adapter is chosen with `BLOB_DRIVER`:
 
 | Value | Use | Infrastructure |
 | --- | --- | --- |
@@ -134,18 +134,18 @@ Measured with the real `dxflrs/garage:v2.6.0` container on the same machine (Win
 
 Garage container memory (`docker stats`, includes the container's page cache): 37.3 MiB idle and 40.3 MiB after the 4,000 operations. Well below the 128 MB limit.
 
-To repeat the measurement: with the service running, export `CORELOG_TEST_S3_LATENCY=1` together with the `CORELOG_TEST_S3_ENDPOINT`, `CORELOG_TEST_S3_ACCESS_KEY`, `CORELOG_TEST_S3_SECRET_KEY` and `CORELOG_TEST_S3_BUCKET` variables, and run `go test ./internal/platform/blobstore/s3/ -run TestLatency -v`.
+To repeat the measurement: with the service running, export `CORELOG_TEST_S3_LATENCY=1` together with the `CORELOG_TEST_S3_ENDPOINT`, `CORELOG_TEST_S3_ACCESS_KEY`, `CORELOG_TEST_S3_SECRET_KEY` and `CORELOG_TEST_S3_BUCKET` variables, and run `go test ./platform/blobstore/s3/ -run TestLatency -v`.
 
 ## Conformance tests
 
-`internal/platform/blobstore/blobstoretest` defines 17 scenarios that every adapter must pass. To run the S3 one against a local Garage:
+`platform/blobstore/blobstoretest` defines 17 scenarios that every adapter must pass. To run the S3 one against a local Garage:
 
 ```sh
 export CORELOG_TEST_S3_ENDPOINT=http://127.0.0.1:3900
 export CORELOG_TEST_S3_ACCESS_KEY=GK...
 export CORELOG_TEST_S3_SECRET_KEY=...
 export CORELOG_TEST_S3_BUCKET=corelog
-go test ./internal/platform/blobstore/... -v
+go test ./platform/blobstore/... -v
 ```
 
 Without those variables, the S3 scenario is skipped.

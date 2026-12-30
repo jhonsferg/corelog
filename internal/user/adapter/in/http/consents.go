@@ -3,10 +3,10 @@ package http
 import (
 	"net/http"
 
-	"github.com/jhonsferg/corelog/internal/platform/httpresponse"
-	appmw "github.com/jhonsferg/corelog/internal/platform/middleware"
 	"github.com/jhonsferg/corelog/internal/user/application/port"
 	"github.com/jhonsferg/corelog/internal/user/domain"
+	"github.com/jhonsferg/corelog/platform/httpresponse"
+	appmw "github.com/jhonsferg/corelog/platform/middleware"
 )
 
 // consentRefRequest is one accepted legal document version sent at registration.

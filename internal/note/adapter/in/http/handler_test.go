@@ -14,8 +14,8 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/note/application/port"
 	"github.com/jhonsferg/corelog/internal/note/domain"
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
-	"github.com/jhonsferg/corelog/internal/platform/pagination"
+	"github.com/jhonsferg/corelog/platform/authtoken"
+	"github.com/jhonsferg/corelog/platform/pagination"
 )
 
 const testSecret = "test-secret"

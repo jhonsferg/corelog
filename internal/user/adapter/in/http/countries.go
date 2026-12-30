@@ -3,8 +3,8 @@ package http
 import (
 	"net/http"
 
-	"github.com/jhonsferg/corelog/internal/platform/httpresponse"
-	"github.com/jhonsferg/corelog/internal/platform/phone"
+	"github.com/jhonsferg/corelog/platform/httpresponse"
+	"github.com/jhonsferg/corelog/platform/phone"
 )
 
 type countryResponse struct {

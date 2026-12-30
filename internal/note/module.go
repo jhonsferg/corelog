@@ -4,7 +4,7 @@ import (
 	httpadapter "github.com/jhonsferg/corelog/internal/note/adapter/in/http"
 	"github.com/jhonsferg/corelog/internal/note/application/port"
 	"github.com/jhonsferg/corelog/internal/note/application/usecase"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
+	"github.com/jhonsferg/corelog/platform/clock"
 )
 
 // Module wires the notes hexagon. Search is the provider the global search consumes.

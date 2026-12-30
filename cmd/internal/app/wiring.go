@@ -35,13 +35,6 @@ import (
 	"github.com/jhonsferg/corelog/internal/organization"
 	organizationhttp "github.com/jhonsferg/corelog/internal/organization/adapter/in/http"
 	organizationpostgres "github.com/jhonsferg/corelog/internal/organization/adapter/out/postgres"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
-	"github.com/jhonsferg/corelog/internal/platform/config"
-	"github.com/jhonsferg/corelog/internal/platform/database"
-	"github.com/jhonsferg/corelog/internal/platform/events"
-	"github.com/jhonsferg/corelog/internal/platform/filestorage"
-	"github.com/jhonsferg/corelog/internal/platform/httpserver"
-	"github.com/jhonsferg/corelog/internal/platform/jobs"
 	"github.com/jhonsferg/corelog/internal/project"
 	projectpostgres "github.com/jhonsferg/corelog/internal/project/adapter/out/postgres"
 	projectport "github.com/jhonsferg/corelog/internal/project/application/port"
@@ -67,6 +60,13 @@ import (
 	workflowpostgres "github.com/jhonsferg/corelog/internal/workflow/adapter/out/postgres"
 	"github.com/jhonsferg/corelog/internal/worklog"
 	worklogpostgres "github.com/jhonsferg/corelog/internal/worklog/adapter/out/postgres"
+	"github.com/jhonsferg/corelog/platform/clock"
+	"github.com/jhonsferg/corelog/platform/config"
+	"github.com/jhonsferg/corelog/platform/database"
+	"github.com/jhonsferg/corelog/platform/events"
+	"github.com/jhonsferg/corelog/platform/filestorage"
+	"github.com/jhonsferg/corelog/platform/httpserver"
+	"github.com/jhonsferg/corelog/platform/jobs"
 )
 
 // application is the wired module graph of the process. Router is nil when it was built without routes (the

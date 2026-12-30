@@ -19,8 +19,8 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
-	"github.com/jhonsferg/corelog/internal/platform/filestorage"
+	"github.com/jhonsferg/corelog/platform/authtoken"
+	"github.com/jhonsferg/corelog/platform/filestorage"
 )
 
 const avatarTestSecret = "avatar-test-secret"

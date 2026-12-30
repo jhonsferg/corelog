@@ -3,7 +3,7 @@ package project
 import (
 	"context"
 
-	"github.com/jhonsferg/corelog/internal/platform/clock"
+	"github.com/jhonsferg/corelog/platform/clock"
 
 	httpadapter "github.com/jhonsferg/corelog/internal/project/adapter/in/http"
 	"github.com/jhonsferg/corelog/internal/project/application/port"

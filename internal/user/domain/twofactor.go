@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // TOTP parameters (RFC 6238 with HMAC-SHA1, the values every common authenticator app expects).

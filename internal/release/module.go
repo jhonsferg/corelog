@@ -1,10 +1,10 @@
 package release
 
 import (
-	"github.com/jhonsferg/corelog/internal/platform/clock"
 	httpadapter "github.com/jhonsferg/corelog/internal/release/adapter/in/http"
 	"github.com/jhonsferg/corelog/internal/release/application/port"
 	"github.com/jhonsferg/corelog/internal/release/application/usecase"
+	"github.com/jhonsferg/corelog/platform/clock"
 )
 
 // Module groups the versions and release notes of a project.

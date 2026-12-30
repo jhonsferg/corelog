@@ -14,7 +14,7 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/dashboard/application/port"
 	"github.com/jhonsferg/corelog/internal/dashboard/domain"
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
+	"github.com/jhonsferg/corelog/platform/authtoken"
 )
 
 const secret = "test-secret-test-secret-test-secret"

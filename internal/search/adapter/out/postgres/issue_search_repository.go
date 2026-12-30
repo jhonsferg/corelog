@@ -13,10 +13,10 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jmoiron/sqlx"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/orgscope"
 	"github.com/jhonsferg/corelog/internal/search/application/port"
 	"github.com/jhonsferg/corelog/internal/search/domain"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/orgscope"
 )
 
 // DefaultStatementTimeout bounds the execution of a user query.

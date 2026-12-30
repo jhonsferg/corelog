@@ -12,11 +12,11 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
 	relhttp "github.com/jhonsferg/corelog/internal/release/adapter/in/http"
 	"github.com/jhonsferg/corelog/internal/release/application/port"
 	"github.com/jhonsferg/corelog/internal/release/domain"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/authtoken"
 )
 
 const testSecret = "test-secret-with-enough-length-0123456789"

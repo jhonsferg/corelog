@@ -8,8 +8,8 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/issue/application/port"
 	"github.com/jhonsferg/corelog/internal/issue/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/httpresponse"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/httpresponse"
 )
 
 // Convert changes the type of an issue. The body takes issue_type_id and an optional parent_id (null removes the

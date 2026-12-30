@@ -5,9 +5,9 @@ import (
 
 	"github.com/jmoiron/sqlx"
 
-	"github.com/jhonsferg/corelog/internal/platform/database"
-	"github.com/jhonsferg/corelog/internal/platform/events"
 	"github.com/jhonsferg/corelog/internal/project/application/port"
+	"github.com/jhonsferg/corelog/platform/database"
+	"github.com/jhonsferg/corelog/platform/events"
 )
 
 // EventPublisher writes project events to the domain events outbox. It joins the transaction in

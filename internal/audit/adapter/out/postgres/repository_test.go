@@ -13,9 +13,9 @@ import (
 	"github.com/jhonsferg/corelog/internal/audit/application/port"
 	"github.com/jhonsferg/corelog/internal/audit/application/usecase"
 	"github.com/jhonsferg/corelog/internal/audit/domain"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
-	"github.com/jhonsferg/corelog/internal/platform/database/testdb"
-	"github.com/jhonsferg/corelog/internal/platform/events"
+	"github.com/jhonsferg/corelog/platform/clock"
+	"github.com/jhonsferg/corelog/platform/database/testdb"
+	"github.com/jhonsferg/corelog/platform/events"
 )
 
 func entryAt(org uuid.UUID, actor uuid.UUID, action string, at time.Time, source *int64) domain.Entry {

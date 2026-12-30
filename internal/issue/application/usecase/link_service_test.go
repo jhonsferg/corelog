@@ -9,7 +9,7 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/issue/application/port"
 	"github.com/jhonsferg/corelog/internal/issue/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // linkFakeAuthorizer allows every action except the ones on denied projects. editDenied makes edit fail everywhere.

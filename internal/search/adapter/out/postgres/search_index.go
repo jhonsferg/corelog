@@ -7,9 +7,9 @@ import (
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
 	"github.com/jhonsferg/corelog/internal/search/application/port"
 	"github.com/jhonsferg/corelog/internal/search/domain"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // SearchIndex searches projects and issues with ILIKE (ADR-009). Visibility mirrors the project

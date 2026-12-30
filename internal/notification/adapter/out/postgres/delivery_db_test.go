@@ -15,11 +15,11 @@ import (
 	"github.com/jhonsferg/corelog/internal/notification/application/port"
 	"github.com/jhonsferg/corelog/internal/notification/application/usecase"
 	"github.com/jhonsferg/corelog/internal/notification/domain"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
-	"github.com/jhonsferg/corelog/internal/platform/database"
-	"github.com/jhonsferg/corelog/internal/platform/database/testdb"
-	"github.com/jhonsferg/corelog/internal/platform/events"
-	"github.com/jhonsferg/corelog/internal/platform/mailer"
+	"github.com/jhonsferg/corelog/platform/clock"
+	"github.com/jhonsferg/corelog/platform/database"
+	"github.com/jhonsferg/corelog/platform/database/testdb"
+	"github.com/jhonsferg/corelog/platform/events"
+	"github.com/jhonsferg/corelog/platform/mailer"
 )
 
 const defaultOrg = "00000000-0000-4000-8000-000000000002"

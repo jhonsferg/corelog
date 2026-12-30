@@ -10,8 +10,8 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/authorization/application/port"
 	"github.com/jhonsferg/corelog/internal/authorization/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/database"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/database"
 )
 
 // SchemeRepository stores the edited permission schemes in the project_permissions table.

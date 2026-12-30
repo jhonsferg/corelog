@@ -14,14 +14,14 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
-	"github.com/jhonsferg/corelog/internal/platform/mailer"
-	"github.com/jhonsferg/corelog/internal/platform/ratelimit"
 	userhttp "github.com/jhonsferg/corelog/internal/user/adapter/in/http"
 	userport "github.com/jhonsferg/corelog/internal/user/application/port"
 	"github.com/jhonsferg/corelog/internal/user/application/usecase"
 	"github.com/jhonsferg/corelog/internal/user/domain"
+	"github.com/jhonsferg/corelog/platform/authtoken"
+	"github.com/jhonsferg/corelog/platform/clock"
+	"github.com/jhonsferg/corelog/platform/mailer"
+	"github.com/jhonsferg/corelog/platform/ratelimit"
 )
 
 type memTokenRow struct {

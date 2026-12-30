@@ -11,13 +11,13 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/httpresponse"
-	appmw "github.com/jhonsferg/corelog/internal/platform/middleware"
-	"github.com/jhonsferg/corelog/internal/platform/ratelimit"
-	"github.com/jhonsferg/corelog/internal/platform/validation"
 	"github.com/jhonsferg/corelog/internal/user/application/port"
 	"github.com/jhonsferg/corelog/internal/user/domain"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/httpresponse"
+	appmw "github.com/jhonsferg/corelog/platform/middleware"
+	"github.com/jhonsferg/corelog/platform/ratelimit"
+	"github.com/jhonsferg/corelog/platform/validation"
 )
 
 // RateLimits holds one limiter per abuse sensitive endpoint. A nil limiter (or a nil RateLimits) allows

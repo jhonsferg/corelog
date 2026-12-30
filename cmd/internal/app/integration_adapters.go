@@ -21,8 +21,8 @@ import (
 	issueport "github.com/jhonsferg/corelog/internal/issue/application/port"
 	issuedomain "github.com/jhonsferg/corelog/internal/issue/domain"
 	notificationport "github.com/jhonsferg/corelog/internal/notification/application/port"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
 	searchport "github.com/jhonsferg/corelog/internal/search/application/port"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // automationActorID is the identity automation actions run as (created by the automation migration).

@@ -8,8 +8,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/jhonsferg/corelog/internal/platform/events"
 	"github.com/jhonsferg/corelog/internal/release/domain"
+	"github.com/jhonsferg/corelog/platform/events"
 )
 
 // Action names understood by the project authorizer.

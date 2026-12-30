@@ -6,8 +6,8 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/jhonsferg/corelog/internal/notification/application/port"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/clock"
 )
 
 // Error codes of the outbox administration.

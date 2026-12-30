@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/jhonsferg/corelog/internal/authorization/authztest"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // expectedDefault is the default scheme written as a specification table: for each permission, the

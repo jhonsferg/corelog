@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // MaxExportRows bounds the rows of one CSV export.

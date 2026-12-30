@@ -1,10 +1,10 @@
 package team
 
 import (
-	"github.com/jhonsferg/corelog/internal/platform/database"
 	httpadapter "github.com/jhonsferg/corelog/internal/team/adapter/in/http"
 	"github.com/jhonsferg/corelog/internal/team/application/port"
 	"github.com/jhonsferg/corelog/internal/team/application/usecase"
+	"github.com/jhonsferg/corelog/platform/database"
 )
 
 type Module struct {

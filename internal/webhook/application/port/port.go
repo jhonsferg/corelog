@@ -7,8 +7,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/jhonsferg/corelog/internal/platform/events"
 	"github.com/jhonsferg/corelog/internal/webhook/domain"
+	"github.com/jhonsferg/corelog/platform/events"
 )
 
 // Stored is a webhook with its encrypted secret.

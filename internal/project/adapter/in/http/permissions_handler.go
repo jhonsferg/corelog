@@ -9,8 +9,8 @@ import (
 
 	authusecase "github.com/jhonsferg/corelog/internal/authorization/application/usecase"
 	authdomain "github.com/jhonsferg/corelog/internal/authorization/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/httpresponse"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/httpresponse"
 )
 
 // permissionService is the permission scheme use case as the HTTP adapter sees it.

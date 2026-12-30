@@ -13,13 +13,13 @@ import (
 	"github.com/jackc/pgx/v5/stdlib"
 	"github.com/jmoiron/sqlx"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
 	"github.com/jhonsferg/corelog/internal/search/adapter/out/postgres"
 	"github.com/jhonsferg/corelog/internal/search/application/port"
 	"github.com/jhonsferg/corelog/internal/search/application/usecase"
 	"github.com/jhonsferg/corelog/internal/search/domain"
 	"github.com/jhonsferg/corelog/internal/search/domain/coreql"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/clock"
 )
 
 // TestSearchInjectionAgainstDatabase runs hostile values through every kind of clause and checks that the

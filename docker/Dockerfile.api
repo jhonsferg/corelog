@@ -3,11 +3,13 @@
 FROM golang:1.27-alpine AS build
 WORKDIR /src
 
-COPY go.mod go.sum ./
+COPY go.work go.mod go.sum ./
+COPY platform/go.mod platform/go.sum ./platform/
 RUN go mod download
 
 COPY cmd ./cmd
 COPY internal ./internal
+COPY platform ./platform
 COPY migrations ./migrations
 
 RUN CGO_ENABLED=0 GOOS=linux go build -o /out/api ./cmd/api

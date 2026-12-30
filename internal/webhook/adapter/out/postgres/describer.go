@@ -8,8 +8,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 
-	"github.com/jhonsferg/corelog/internal/platform/events"
 	"github.com/jhonsferg/corelog/internal/webhook/application/port"
+	"github.com/jhonsferg/corelog/platform/events"
 )
 
 // Describer is the PostgreSQL adapter of port.EventDescriber. It reads projects, issues and users to enrich

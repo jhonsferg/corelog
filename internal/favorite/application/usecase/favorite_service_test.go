@@ -9,8 +9,8 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/favorite/application/port"
 	"github.com/jhonsferg/corelog/internal/favorite/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/clock"
 )
 
 // fakeRepo keeps favorites and recents in memory with the same idempotency and retention rules as PostgreSQL.

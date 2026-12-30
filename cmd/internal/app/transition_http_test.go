@@ -12,11 +12,11 @@ import (
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
-	"github.com/jhonsferg/corelog/internal/platform/config"
-	"github.com/jhonsferg/corelog/internal/platform/database/testdb"
 	workflowpostgres "github.com/jhonsferg/corelog/internal/workflow/adapter/out/postgres"
 	workflowdomain "github.com/jhonsferg/corelog/internal/workflow/domain"
+	"github.com/jhonsferg/corelog/platform/authtoken"
+	"github.com/jhonsferg/corelog/platform/config"
+	"github.com/jhonsferg/corelog/platform/database/testdb"
 )
 
 const transitionTestSecret = "transition-e2e-secret"

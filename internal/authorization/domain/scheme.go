@@ -3,7 +3,7 @@ package domain
 import (
 	"fmt"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // CodeInvalidScheme is the stable error code of a permission scheme that breaks a rule.

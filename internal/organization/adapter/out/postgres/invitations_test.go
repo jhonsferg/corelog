@@ -11,7 +11,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/organization/adapter/out/postgres"
 	"github.com/jhonsferg/corelog/internal/organization/application/port"
 	"github.com/jhonsferg/corelog/internal/organization/domain"
-	"github.com/jhonsferg/corelog/internal/platform/database/testdb"
+	"github.com/jhonsferg/corelog/platform/database/testdb"
 )
 
 // newInvitation builds a pending invitation with a fresh token hash.

@@ -8,12 +8,12 @@ import (
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/database"
-	"github.com/jhonsferg/corelog/internal/platform/database/testdb"
 	"github.com/jhonsferg/corelog/internal/workflow/adapter/out/postgres"
 	"github.com/jhonsferg/corelog/internal/workflow/application/port"
 	"github.com/jhonsferg/corelog/internal/workflow/domain"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/database"
+	"github.com/jhonsferg/corelog/platform/database/testdb"
 )
 
 const defaultOrg = "00000000-0000-4000-8000-000000000002"

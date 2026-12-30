@@ -1,7 +1,7 @@
 # Events and cache
 
 CoreLog uses two technology-independent ports: the event bus
-(`internal/platform/eventbus`) and the cache (`internal/platform/cache`). Domain code
+(`platform/eventbus`) and the cache (`platform/cache`). Domain code
 depends only on the ports. Adapters are chosen by configuration, so changing
 technology does not touch the domain.
 
@@ -53,7 +53,7 @@ the matching adapter. They are not yet wired into the startup of `cmd/api`.
 
 ## NATS driver (JetStream)
 
-Adapter `internal/platform/eventbus/nats`. It requires a NATS server with JetStream enabled.
+Adapter `platform/eventbus/nats`. It requires a NATS server with JetStream enabled.
 
 | Variable | Default | Use |
 | --- | --- | --- |
@@ -127,7 +127,7 @@ tests are skipped with a notice. Each scenario uses its own stream and root subj
 
 ```sh
 docker run -d --name nats-test -p 127.0.0.1:4222:4222 nats:2.15.3-alpine -js
-CORELOG_TEST_NATS_URL=nats://127.0.0.1:4222 go test ./internal/platform/eventbus/nats/ -count=1 -p 1 -v
+CORELOG_TEST_NATS_URL=nats://127.0.0.1:4222 go test ./platform/eventbus/nats/ -count=1 -p 1 -v
 docker rm -f nats-test
 ```
 
@@ -135,7 +135,7 @@ All 11 `bustest` scenarios pass against NATS. None is skipped.
 
 ## Adding an adapter (RabbitMQ, Redis or Valkey)
 
-1. Create the package `internal/platform/eventbus/<driver>` (or `cache/<driver>`) implementing the port.
+1. Create the package `platform/eventbus/<driver>` (or `cache/<driver>`) implementing the port.
    Do not import anything from the domain.
 2. Write `<driver>_test.go` calling `bustest.Run` (or `cachetest.Run`) with a factory for the adapter.
 3. Add the case to the `switch` in `selector.Open` and the allowed value to the validation in `config/eventbus.go`
@@ -145,7 +145,7 @@ All 11 `bustest` scenarios pass against NATS. None is skipped.
 ## Running the conformance suite
 
 ```sh
-go test ./internal/platform/eventbus/... ./internal/platform/cache/... -count=1 -p 2
+go test ./platform/eventbus/... ./platform/cache/... -count=1 -p 2
 ```
 
 The `bustest` and `cachetest` scenarios are numbered in the package documentation, so that

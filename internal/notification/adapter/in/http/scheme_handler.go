@@ -11,10 +11,10 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/notification/application/port"
 	"github.com/jhonsferg/corelog/internal/notification/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/httpresponse"
-	appmw "github.com/jhonsferg/corelog/internal/platform/middleware"
-	"github.com/jhonsferg/corelog/internal/platform/pagination"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/httpresponse"
+	appmw "github.com/jhonsferg/corelog/platform/middleware"
+	"github.com/jhonsferg/corelog/platform/pagination"
 )
 
 // WithSchemes enables the notification scheme endpoints.

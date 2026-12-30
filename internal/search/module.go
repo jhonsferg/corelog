@@ -1,10 +1,10 @@
 package search
 
 import (
-	"github.com/jhonsferg/corelog/internal/platform/clock"
 	httpadapter "github.com/jhonsferg/corelog/internal/search/adapter/in/http"
 	"github.com/jhonsferg/corelog/internal/search/application/port"
 	"github.com/jhonsferg/corelog/internal/search/application/usecase"
+	"github.com/jhonsferg/corelog/platform/clock"
 )
 
 type Module struct {

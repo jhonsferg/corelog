@@ -9,9 +9,9 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/board/application/port"
 	"github.com/jhonsferg/corelog/internal/board/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
 	projectdomain "github.com/jhonsferg/corelog/internal/project/domain"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/clock"
 )
 
 // v2Repo is an in-memory BoardRepository.

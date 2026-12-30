@@ -17,8 +17,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/jhonsferg/corelog/internal/platform/config"
-	"github.com/jhonsferg/corelog/internal/platform/database"
+	"github.com/jhonsferg/corelog/platform/config"
+	"github.com/jhonsferg/corelog/platform/database"
 )
 
 const (

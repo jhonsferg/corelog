@@ -12,7 +12,7 @@ import (
 	authdomain "github.com/jhonsferg/corelog/internal/authorization/domain"
 	"github.com/jhonsferg/corelog/internal/issue/application/port"
 	"github.com/jhonsferg/corelog/internal/issue/domain"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
+	"github.com/jhonsferg/corelog/platform/clock"
 )
 
 // projectGate wraps the permission fake and denies edit_issue on the projects listed in denyEdit.

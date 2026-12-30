@@ -8,9 +8,9 @@ import (
 
 	"github.com/jmoiron/sqlx"
 
-	"github.com/jhonsferg/corelog/internal/platform/config"
-	"github.com/jhonsferg/corelog/internal/platform/jobs"
-	"github.com/jhonsferg/corelog/internal/platform/retention"
+	"github.com/jhonsferg/corelog/platform/config"
+	"github.com/jhonsferg/corelog/platform/jobs"
+	"github.com/jhonsferg/corelog/platform/retention"
 )
 
 // jobRuleNames lists the rules of the multi-rule jobs outside the retention package. Together with

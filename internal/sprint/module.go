@@ -1,12 +1,12 @@
 package sprint
 
 import (
-	"github.com/jhonsferg/corelog/internal/platform/clock"
-	"github.com/jhonsferg/corelog/internal/platform/database"
-	"github.com/jhonsferg/corelog/internal/platform/events"
 	httpadapter "github.com/jhonsferg/corelog/internal/sprint/adapter/in/http"
 	"github.com/jhonsferg/corelog/internal/sprint/application/port"
 	"github.com/jhonsferg/corelog/internal/sprint/application/usecase"
+	"github.com/jhonsferg/corelog/platform/clock"
+	"github.com/jhonsferg/corelog/platform/database"
+	"github.com/jhonsferg/corelog/platform/events"
 )
 
 type Module struct {

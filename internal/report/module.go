@@ -3,10 +3,10 @@
 package report
 
 import (
-	"github.com/jhonsferg/corelog/internal/platform/clock"
 	httpadapter "github.com/jhonsferg/corelog/internal/report/adapter/in/http"
 	"github.com/jhonsferg/corelog/internal/report/application/port"
 	"github.com/jhonsferg/corelog/internal/report/application/usecase"
+	"github.com/jhonsferg/corelog/platform/clock"
 )
 
 // Module bundles the service and the HTTP handler.

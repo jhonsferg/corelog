@@ -3,12 +3,12 @@
 package worklog
 
 import (
-	"github.com/jhonsferg/corelog/internal/platform/clock"
-	"github.com/jhonsferg/corelog/internal/platform/database"
-	"github.com/jhonsferg/corelog/internal/platform/events"
 	httpadapter "github.com/jhonsferg/corelog/internal/worklog/adapter/in/http"
 	"github.com/jhonsferg/corelog/internal/worklog/application/port"
 	"github.com/jhonsferg/corelog/internal/worklog/application/usecase"
+	"github.com/jhonsferg/corelog/platform/clock"
+	"github.com/jhonsferg/corelog/platform/database"
+	"github.com/jhonsferg/corelog/platform/events"
 )
 
 // Module bundles the service and the HTTP handler.

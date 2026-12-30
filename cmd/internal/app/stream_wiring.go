@@ -13,12 +13,12 @@ import (
 	notificationpostgres "github.com/jhonsferg/corelog/internal/notification/adapter/out/postgres"
 	notificationusecase "github.com/jhonsferg/corelog/internal/notification/application/usecase"
 	notificationdomain "github.com/jhonsferg/corelog/internal/notification/domain"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
-	"github.com/jhonsferg/corelog/internal/platform/config"
-	"github.com/jhonsferg/corelog/internal/platform/sse"
 	userhttp "github.com/jhonsferg/corelog/internal/user/adapter/in/http"
 	userpostgres "github.com/jhonsferg/corelog/internal/user/adapter/out/postgres"
 	userport "github.com/jhonsferg/corelog/internal/user/application/port"
+	"github.com/jhonsferg/corelog/platform/clock"
+	"github.com/jhonsferg/corelog/platform/config"
+	"github.com/jhonsferg/corelog/platform/sse"
 )
 
 // streamRuntime is the live notification channel of the process: the hub of open streams and the bus that

@@ -9,7 +9,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/jhonsferg/corelog/internal/apitoken/domain"
-	"github.com/jhonsferg/corelog/internal/platform/database/testdb"
+	"github.com/jhonsferg/corelog/platform/database/testdb"
 )
 
 const testHash = "ab0123456789012345678901234567890123456789012345678901234567890f"

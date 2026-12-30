@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jhonsferg/corelog/internal/platform/database/testdb"
 	"github.com/jhonsferg/corelog/internal/user/domain"
+	"github.com/jhonsferg/corelog/platform/database/testdb"
 )
 
 func newIdentityUser(t *testing.T, repo *UserRepository, first, last, email string) *domain.User {

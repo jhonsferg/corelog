@@ -14,9 +14,9 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/automation/application/port"
 	"github.com/jhonsferg/corelog/internal/automation/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/httpresponse"
-	appmw "github.com/jhonsferg/corelog/internal/platform/middleware"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/httpresponse"
+	appmw "github.com/jhonsferg/corelog/platform/middleware"
 )
 
 // Handler serves the automation routes.

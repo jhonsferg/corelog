@@ -20,7 +20,7 @@ This document defines the mandatory design guidelines, conventions and patterns 
 
 ## 2. Response envelopes
 
-Every API response uses a single standard envelope handled by `internal/platform/httpresponse`:
+Every API response uses a single standard envelope handled by `platform/httpresponse`:
 
 ### 2.1 Successful responses (`200 OK`, `201 Created`)
 
@@ -64,7 +64,7 @@ Errors are wrapped in the `error` property with a readable `message` and, option
 
 ## 3. Error handling and mapping (`apperror`)
 
-The backend decouples domain and application errors from HTTP through `internal/platform/apperror`. The HTTP layer (`httpresponse.Error`) maps each `apperror.Kind` to its HTTP status:
+The backend decouples domain and application errors from HTTP through `platform/apperror`. The HTTP layer (`httpresponse.Error`) maps each `apperror.Kind` to its HTTP status:
 
 | `apperror.Kind` | HTTP Status | Meaning / use |
 | --- | --- | --- |

@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 func TestGenerateFormatAndHash(t *testing.T) {

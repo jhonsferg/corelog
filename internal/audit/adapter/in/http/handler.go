@@ -13,10 +13,10 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/audit/application/port"
 	"github.com/jhonsferg/corelog/internal/audit/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/httpresponse"
-	appmw "github.com/jhonsferg/corelog/internal/platform/middleware"
-	"github.com/jhonsferg/corelog/internal/platform/pagination"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/httpresponse"
+	appmw "github.com/jhonsferg/corelog/platform/middleware"
+	"github.com/jhonsferg/corelog/platform/pagination"
 )
 
 const codeFilterInvalid = "audit.filter_invalid"

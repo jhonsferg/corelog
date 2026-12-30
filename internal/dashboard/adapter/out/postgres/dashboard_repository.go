@@ -14,7 +14,7 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/dashboard/application/port"
 	"github.com/jhonsferg/corelog/internal/dashboard/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // Repository stores dashboards, gadgets and shares.

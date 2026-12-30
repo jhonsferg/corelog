@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/jhonsferg/corelog/internal/platform/orgscope"
+	"github.com/jhonsferg/corelog/platform/orgscope"
 )
 
 // TestActiveOrganizationNarrowsTheLists checks that the organization named by the client limits what the

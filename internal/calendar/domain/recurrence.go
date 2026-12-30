@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // MaxOccurrences caps the occurrences returned for one query window.

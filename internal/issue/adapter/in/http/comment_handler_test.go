@@ -15,8 +15,8 @@ import (
 	issuehttp "github.com/jhonsferg/corelog/internal/issue/adapter/in/http"
 	issueport "github.com/jhonsferg/corelog/internal/issue/application/port"
 	"github.com/jhonsferg/corelog/internal/issue/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/authtoken"
 )
 
 // stubComments answers the comment port with canned results, so the HTTP tests cover routing, decoding and status

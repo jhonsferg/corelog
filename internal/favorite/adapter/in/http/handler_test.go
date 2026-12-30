@@ -14,7 +14,7 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/favorite/application/port"
 	"github.com/jhonsferg/corelog/internal/favorite/domain"
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
+	"github.com/jhonsferg/corelog/platform/authtoken"
 )
 
 // fakeFavorites implements the service with a configurable error and fixed entries.

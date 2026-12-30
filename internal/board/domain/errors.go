@@ -1,6 +1,6 @@
 package domain
 
-import "github.com/jhonsferg/corelog/internal/platform/apperror"
+import "github.com/jhonsferg/corelog/platform/apperror"
 
 var ErrInvalidBoard = apperror.WithCode(apperror.KindValidation, "board.invalid", "invalid board")
 var ErrBoardNotFound = apperror.WithCode(apperror.KindNotFound, "board.not_found", "tablero no encontrado")

@@ -7,7 +7,7 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/authorization/application/port"
 	"github.com/jhonsferg/corelog/internal/authorization/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // Authorizer decides whether a user can run an action on a project. The decision uses the

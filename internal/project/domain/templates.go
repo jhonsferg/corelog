@@ -3,7 +3,7 @@ package domain
 import (
 	"strings"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // Template is the blueprint a project is created from. It decides the default board,

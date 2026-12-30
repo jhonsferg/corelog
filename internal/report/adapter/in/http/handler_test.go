@@ -12,9 +12,9 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
 	"github.com/jhonsferg/corelog/internal/report/application/port"
 	"github.com/jhonsferg/corelog/internal/report/domain"
+	"github.com/jhonsferg/corelog/platform/authtoken"
 )
 
 func TestToCSV(t *testing.T) {

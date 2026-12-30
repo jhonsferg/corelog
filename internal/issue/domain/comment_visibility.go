@@ -1,7 +1,7 @@
 package domain
 
 import (
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // CommentVisibility says who can read a comment. Public comments are read by everyone who can browse the

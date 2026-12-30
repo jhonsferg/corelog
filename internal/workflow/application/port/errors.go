@@ -1,6 +1,6 @@
 package port
 
-import "github.com/jhonsferg/corelog/internal/platform/apperror"
+import "github.com/jhonsferg/corelog/platform/apperror"
 
 // Typed errors of the workflow module. Messages are Spanish because they reach the user.
 var (

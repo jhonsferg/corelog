@@ -32,7 +32,7 @@ jobs:
           cache: true
 
       - name: Run govulncheck
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./... ./platform/...
 
   nancy:
     name: nancy
@@ -74,7 +74,7 @@ jobs:
 
       - name: Scan Go dependencies with nancy
         if: steps.token.outputs.available == 'true'
-        run: go list -json -deps ./... | nancy sleuth --skip-update-check
+        run: go list -json -deps ./... ./platform/... | nancy sleuth --skip-update-check
 
   npm-audit:
     name: npm-audit

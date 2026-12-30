@@ -14,8 +14,8 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/calendar/application/port"
 	"github.com/jhonsferg/corelog/internal/calendar/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/clock"
 )
 
 // Feed window: the past 30 days and the next 90.

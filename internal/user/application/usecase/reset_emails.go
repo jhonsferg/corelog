@@ -5,7 +5,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/jhonsferg/corelog/internal/platform/mailer"
+	"github.com/jhonsferg/corelog/platform/mailer"
 )
 
 // resetEmail builds the password reset message. The link carries the token in the query string of the

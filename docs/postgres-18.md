@@ -31,7 +31,7 @@ Chosen image: `postgres:18.7-alpine` (the current stable minor version when this
 
 The migrations in `migrations/postgres` use `pgcrypto` (migration 1) and `pg_trgm` (migration 42, created conditionally). Both are available in PostgreSQL 18.7 (`pgcrypto` 1.4, `pg_trgm` 1.6). The 60 migrations apply without errors on PostgreSQL 18.7 and the Go suite runs against that database (see section 8).
 
-Behavior difference found in the rehearsal: when deleting a row referenced by an `ON DELETE RESTRICT` foreign key, PostgreSQL 17 returns SQLSTATE `23503` (`foreign_key_violation`) and PostgreSQL 18 returns `23001` (`restrict_violation`). The application code that translates those errors into "in use" or "invalid reference" now accepts both codes (`internal/workflow`, `internal/issue`, `internal/project`, `internal/calendar` and `internal/platform/retention`). Any new code that compares SQLSTATE must accept both.
+Behavior difference found in the rehearsal: when deleting a row referenced by an `ON DELETE RESTRICT` foreign key, PostgreSQL 17 returns SQLSTATE `23503` (`foreign_key_violation`) and PostgreSQL 18 returns `23001` (`restrict_violation`). The application code that translates those errors into "in use" or "invalid reference" now accepts both codes (`internal/workflow`, `internal/issue`, `internal/project`, `internal/calendar` and `platform/retention`). Any new code that compares SQLSTATE must accept both.
 
 ## 4. Cutover on the VPS
 

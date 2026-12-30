@@ -3,8 +3,8 @@ package app
 import (
 	"testing"
 
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
-	"github.com/jhonsferg/corelog/internal/platform/config"
+	"github.com/jhonsferg/corelog/platform/authtoken"
+	"github.com/jhonsferg/corelog/platform/config"
 )
 
 func TestConfigureAccessTokensStartup(t *testing.T) {
