@@ -72,7 +72,7 @@ describe('filterTeams', () => {
   });
   const teams = [
     team('1', 'Plataforma', 'Infraestructura'),
-    team('2', 'Soporte Nivel 1', 'Customer support'),
+    team('2', 'Support Nivel 1', 'Customer support'),
   ];
 
   it('returns every team for an empty query', () => {
