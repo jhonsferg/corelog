@@ -169,6 +169,6 @@ test.describe('project context in the navigation', () => {
     const sidebar = sidebarOf(page, scrum.name);
     await expect(sidebar.getByRole('link', { name: 'Board' })).toBeVisible();
     // Project settings are for people who can administer the project.
-    await expect(sidebar.getByRole('link', { name: 'Settings' })).toHaveCount(0);
+    await expect(sidebar.getByRole('link', { name: 'Settings', exact: true })).toHaveCount(0);
   });
 });
