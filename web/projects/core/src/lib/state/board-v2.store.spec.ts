@@ -206,7 +206,7 @@ describe('board error messages', () => {
       'Someone else',
     );
     expect(boardMoveErrorMessage(errorOf(403, 'forbidden'))).toContain('permission');
-    expect(boardMoveErrorMessage(errorOf(500, 'x'))).toContain('Could not move');
+    expect(boardMoveErrorMessage(errorOf(500, 'x'))).toContain('could not be moved');
   });
 
   it('maps the settings codes to Spanish', () => {
