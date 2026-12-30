@@ -21,9 +21,9 @@ let nextLayoutId = 0;
 
 /** Footer links; each opens the current version of the document in a modal without accepting anything. */
 const LEGAL_LINKS: readonly { readonly slug: string; readonly label: string }[] = [
-  { slug: 'privacy_policy', label: 'Privacy' },
-  { slug: 'data_processing', label: 'Personal data' },
-  { slug: 'terms_of_use', label: 'Terms' },
+  { slug: 'privacy_policy', label: 'Privacidad' },
+  { slug: 'data_processing', label: 'Datos personales' },
+  { slug: 'terms_of_use', label: 'Términos' },
   { slug: 'cookies', label: 'Cookies' },
 ];
 
@@ -56,7 +56,7 @@ export class AuthLayout {
   readonly subtitle = input<string | null>(null);
   /** Photographs and copy of the hero. */
   readonly variant = input<AuthHeroVariant>('login');
-  /** Text before the switch link, for example "No account?". */
+  /** Text before the switch link, for example "¿No tienes cuenta?". */
   readonly switchText = input<string | null>(null);
   readonly switchLabel = input<string | null>(null);
   readonly switchPath = input<string | null>(null);
