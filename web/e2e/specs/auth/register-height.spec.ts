@@ -119,7 +119,7 @@ test.describe('structure of the access screens', () => {
     await page.getByTestId('register-next').click();
     await expect(page.getByText('Confirm your password')).toBeVisible();
     await expectFullViewport(page);
-    await fillRegisterStep2(page, { ...DATA, confirmation: 'otra' });
+    await fillRegisterStep2(page, { ...DATA, confirmation: 'other' });
     await expect(page.getByText('The passwords do not match')).toBeVisible();
     await expectFullViewport(page);
 
