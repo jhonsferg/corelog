@@ -7,7 +7,7 @@ export const SEQUENCE_TIMEOUT_MS = 1000;
 export type HotkeyBinding = {
   /** A single key ('c', '/', '?') or a two-key sequence separated by one space ('g b'). */
   keys: string;
-  /** Spanish text shown in the shortcuts dialog. */
+  /** Text shown in the shortcuts dialog. */
   description: string;
   /** Heading of the shortcuts dialog section. */
   group: string;
