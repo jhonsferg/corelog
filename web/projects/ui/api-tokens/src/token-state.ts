@@ -10,15 +10,15 @@ export function tokenState(token: ApiToken, now: Date = new Date()): TokenState 
 }
 
 export const TOKEN_STATE_LABELS: Readonly<Record<TokenState, string>> = {
-  active: 'Active',
-  expired: 'Expired',
-  revoked: 'Revoked',
+  active: 'Activo',
+  expired: 'Caducado',
+  revoked: 'Revocado',
 };
 
 export const SCOPE_LABELS: Readonly<Record<ApiTokenScope, string>> = {
-  read: 'Read only',
-  write: 'Read and write',
-  admin: 'Administration',
+  read: 'Solo lectura',
+  write: 'Lectura y escritura',
+  admin: 'Administración',
 };
 
 /** End of the chosen day in local time as an ISO instant, or null when no date was chosen. */
