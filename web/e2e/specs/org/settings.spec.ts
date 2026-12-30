@@ -16,18 +16,20 @@ test.describe('organization settings', () => {
     ).data.settings.default_project_visibility;
     const target = before === 'private' ? 'open' : 'private';
     const label =
-      target === 'private' ? 'Private: only for those added' : 'Open: visible to all members';
+      target === 'private'
+        ? 'Privada: solo para quienes se añaden'
+        : 'Abierta: visible para todos los miembros';
 
     try {
       const page = await as('owner');
       await page.goto(appPath(ACME_PATH));
-      await pickSelectOption(page, 'Default project visibility', label);
-      await page.getByRole('button', { name: 'Save changes' }).click();
-      await expect(page.getByText('Settings saved')).toBeVisible();
+      await pickSelectOption(page, 'Visibilidad por defecto de los proyectos', label);
+      await page.getByRole('button', { name: 'Guardar cambios' }).click();
+      await expect(page.getByText('Configuración guardada')).toBeVisible();
 
       await page.reload();
       await expect(
-        page.getByRole('combobox', { name: 'Default project visibility' }),
+        page.getByRole('combobox', { name: 'Visibilidad por defecto de los proyectos' }),
       ).toBeVisible();
       await expect(page.getByText(label, { exact: true })).toBeVisible();
       const after = (
@@ -46,18 +48,22 @@ test.describe('organization settings', () => {
   test('owner sees the danger zone', async ({ as }) => {
     const page = await as('owner');
     await page.goto(appPath(ACME_PATH));
-    await expect(page.getByRole('heading', { name: 'Danger zone' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Delete organization' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Zona de peligro' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Eliminar organización' })).toBeVisible();
   });
 
   test('orgadmin sees the settings but not the owner actions', async ({ as }) => {
     const page = await as('orgadmin');
     await page.goto(appPath(ACME_PATH));
-    await expect(page.getByRole('heading', { name: 'Organization settings' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Delete organization' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Transfer ownership' })).toHaveCount(0);
     await expect(
-      page.getByText('Only the owner can transfer ownership or delete the organization.'),
+      page.getByRole('heading', { name: 'Configuración de la organización' }),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Eliminar organización' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Transferir propiedad' })).toHaveCount(0);
+    await expect(
+      page.getByText(
+        'Solo el propietario puede transferir la propiedad o eliminar la organización.',
+      ),
     ).toBeVisible();
   });
 
@@ -66,7 +72,7 @@ test.describe('organization settings', () => {
       const page = await as(role);
       await page.goto(appPath(ACME_PATH));
       await expect(
-        page.getByRole('heading', { name: 'You do not have access to this page' }),
+        page.getByRole('heading', { name: 'No tienes acceso a esta página' }),
       ).toBeVisible();
     });
   }
