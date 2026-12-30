@@ -15,7 +15,6 @@ Antes de usarlos: reemplazar `example.com` / `app.example.com` / `api.example.co
 | `docker/daemon.json` | `/etc/docker/daemon.json` | [05](../05-docker.md) |
 | `docker/daemon-hardened.json` | `/etc/docker/daemon.json` (variante con `userns-remap`) | [05](../05-docker.md) |
 | `nginx-image/Dockerfile` | Equipo de build: `./build.sh` (etiqueta `nginx-clang:1.31.9-r2`). Es siempre la revisión vigente | [06](../06-imagen-nginx-clang.md) |
-| `nginx-image/releases/Dockerfile.<tag>` | Archivo de **cada** revisión publicada (`1.31.6-r1`, `1.31.9-r1`, `1.31.9-r2`), sin modificar | [16](../16-mantenimiento-y-versionado-de-la-imagen.md) |
 | `nginx-image/CHANGELOG.md` | Qué cambió en cada revisión, comparada con la anterior | [16](../16-mantenimiento-y-versionado-de-la-imagen.md) |
 | `nginx-image/build.sh` | Construye, etiqueta, verifica, prueba y archiva | [06](../06-imagen-nginx-clang.md), [16](../16-mantenimiento-y-versionado-de-la-imagen.md) |
 | `nginx-image/smoke-test.sh` | Prueba funcional de 15 comprobaciones sobre un nginx de prueba en puertos altos | [06](../06-imagen-nginx-clang.md) |
