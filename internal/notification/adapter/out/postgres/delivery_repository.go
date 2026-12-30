@@ -30,7 +30,7 @@ func (r *DeliveryRepository) Claim(ctx context.Context, key string, userID uuid.
 	res, err := r.ext(ctx).ExecContext(ctx, `
 		INSERT INTO notification_deliveries (dedup_key, user_id, created_at) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`, key, userID, now)
 	if err != nil {
-		return false, internal("could not record the delivery", err)
+		return false, internal("no se pudo registrar la entrega", err)
 	}
 	n, _ := res.RowsAffected()
 	return n > 0, nil
@@ -41,7 +41,7 @@ func (r *DeliveryRepository) AddDigestItem(ctx context.Context, item port.Digest
 		INSERT INTO notification_digest_items (user_id, event, issue_key, summary, actor_name, link, created_at)
 		VALUES ($1, $2, $3, $4, $5, $6, $7)`,
 		item.UserID, string(item.Event), item.IssueKey, item.Summary, domain.Truncate(item.ActorName, 120), domain.Truncate(item.Link, 300), item.CreatedAt); err != nil {
-		return internal("could not save the digest notice", err)
+		return internal("no se pudo guardar el aviso del resumen", err)
 	}
 	return nil
 }
@@ -50,7 +50,7 @@ func (r *DeliveryRepository) UsersWithDigest(ctx context.Context, limit int) ([]
 	var ids []uuid.UUID
 	if err := sqlx.SelectContext(ctx, r.ext(ctx), &ids, `
 		SELECT user_id FROM notification_digest_items WHERE digested_at IS NULL GROUP BY user_id ORDER BY min(id) LIMIT $1`, limit); err != nil {
-		return nil, internal("could not read the pending digests", err)
+		return nil, internal("no se pudieron leer los resumenes pendientes", err)
 	}
 	return ids, nil
 }
@@ -68,7 +68,7 @@ func (r *DeliveryRepository) DigestItems(ctx context.Context, userID uuid.UUID, 
 	if err := sqlx.SelectContext(ctx, r.ext(ctx), &rows, `
 		SELECT id, event, issue_key, summary, actor_name, link, created_at FROM notification_digest_items
 		WHERE user_id = $1 AND digested_at IS NULL ORDER BY id LIMIT $2`, userID, limit); err != nil {
-		return nil, internal("could not read the digest notices", err)
+		return nil, internal("no se pudieron leer los avisos del resumen", err)
 	}
 	out := make([]port.DigestItem, 0, len(rows))
 	for _, row := range rows {
@@ -83,10 +83,10 @@ func (r *DeliveryRepository) MarkDigested(ctx context.Context, ids []int64, at t
 		end := min(start+500, len(ids))
 		query, args, err := sqlx.In(`UPDATE notification_digest_items SET digested_at = ? WHERE id IN (?)`, at, ids[start:end])
 		if err != nil {
-			return internal("could not close the digest", err)
+			return internal("no se pudo cerrar el resumen", err)
 		}
 		if _, err := r.ext(ctx).ExecContext(ctx, sqlx.Rebind(sqlx.DOLLAR, query), args...); err != nil {
-			return internal("could not close the digest", err)
+			return internal("no se pudo cerrar el resumen", err)
 		}
 	}
 	return nil
@@ -95,7 +95,7 @@ func (r *DeliveryRepository) MarkDigested(ctx context.Context, ids []int64, at t
 func (r *DeliveryRepository) PurgeDeliveries(ctx context.Context, before time.Time) (int64, error) {
 	res, err := r.ext(ctx).ExecContext(ctx, `DELETE FROM notification_deliveries WHERE created_at < $1`, before)
 	if err != nil {
-		return 0, internal("could not clean up the deliveries", err)
+		return 0, internal("no se pudieron limpiar las entregas", err)
 	}
 	n, _ := res.RowsAffected()
 	return n, nil
