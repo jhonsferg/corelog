@@ -2,19 +2,19 @@
   @if (!loaded()) {
     <app-loading-skeleton variant="detail" [rows]="4" />
   } @else if (!canEdit()) {
-    <app-section title="Notifications" ariaLabel="Project notifications">
+    <app-section title="Notificaciones" ariaLabel="Notificaciones del proyecto">
       <p-message severity="info" [closable]="false" data-testid="scheme-forbidden">
-        Only project leads can see and change who receives the notices. Your own preferences are in
-        your profile, under "Notifications".
+        Solo los líderes del proyecto pueden ver y cambiar quién recibe los avisos. Tus propias
+        preferencias están en tu perfil, en «Notificaciones».
       </p-message>
     </app-section>
   } @else {
     @let projectScope = scope();
     @if (projectScope) {
       <app-section
-        title="Notifications"
-        description="Who receives a notice when something happens in the project and through which channel."
-        ariaLabel="Project notifications"
+        title="Notificaciones"
+        description="Quién recibe un aviso cuando ocurre algo en el proyecto y por qué canal."
+        ariaLabel="Notificaciones del proyecto"
       >
         <app-scheme-editor [scope]="projectScope" [canEdit]="editable()" />
       </app-section>
