@@ -90,7 +90,7 @@ export function mapUser(dto: UserResponseDto): User {
     emailVerifiedAt: dto.email_verified_at ?? null,
     firstName: dto.first_name ?? '',
     lastName: dto.last_name ?? '',
-    locale: dto.locale ?? 'es',
+    locale: dto.locale ?? 'en',
     phone: dto.phone ? { ...dto.phone } : null,
     pendingConsents: (dto.pending_consents ?? []).map((c) => ({ ...c })),
   };
@@ -137,7 +137,7 @@ export class AuthApiService {
           password: payload.password,
           password_confirmation: payload.passwordConfirmation,
           phone: payload.phone,
-          locale: payload.locale ?? 'es',
+          locale: payload.locale ?? 'en',
           consents: payload.consents,
         },
         { context: publicRequest() },
