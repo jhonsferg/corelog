@@ -17,6 +17,6 @@ export class PasswordStrength {
   protected readonly level = computed(() => scorePassword(this.password()));
   protected readonly message = computed(() => {
     const label = passwordLevelLabel(this.level());
-    return label ? `Password strength: ${label}` : '';
+    return label ? `Seguridad de la contraseña: ${label}` : '';
   });
 }
