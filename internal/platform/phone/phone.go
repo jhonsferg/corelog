@@ -91,7 +91,7 @@ func load() {
 	})
 }
 
-// Countries returns every country sorted by Spanish name. The slice is a copy.
+// Countries returns every country sorted by name. The slice is a copy.
 func Countries() []Country {
 	load()
 	out := make([]Country, len(byName))
