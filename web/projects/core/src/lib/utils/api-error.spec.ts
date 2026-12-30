@@ -46,6 +46,6 @@ describe('asApiError', () => {
     const normalized = { status: 409, code: 'x', message: 'y', details: [] };
     expect(asApiError(normalized)).toBe(normalized);
     expect(asApiError(new Error('fallo local')).code).toBe('unknown');
-    expect(asApiError('texto').message).toBe('An unexpected error occurred.');
+    expect(asApiError('text').message).toBe('An unexpected error occurred.');
   });
 });
