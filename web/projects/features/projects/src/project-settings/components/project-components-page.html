@@ -1,13 +1,13 @@
 <div class="project-components">
   <app-section
-    title="Components"
-    description="Splits the project into parts. Each component can have an owner and assign its issues by default."
-    ariaLabel="Project components"
+    title="Componentes"
+    description="Divide el proyecto en partes. Cada componente puede tener un responsable y asignar sus incidencias por defecto."
+    ariaLabel="Componentes del proyecto"
   >
     @if (canManage()) {
       <p-button
         appSectionActions
-        label="New component"
+        label="Nuevo componente"
         icon="pi pi-plus"
         data-testid="component-new"
         (onClick)="openForm()"
@@ -16,14 +16,14 @@
 
     @if (status() === 'error') {
       <app-error-state
-        message="The components could not be loaded."
+        message="No se pudieron cargar los componentes."
         [canRetry]="true"
         (retry)="retry()"
       />
     } @else if (status() === 'loading') {
       <app-loading-skeleton variant="detail" [rows]="3" />
     } @else if (components().length === 0) {
-      <p class="project-components__empty">No components yet.</p>
+      <p class="project-components__empty">Aún no hay componentes.</p>
     } @else {
       <ul class="project-components__list" data-testid="component-list">
         @for (component of components(); track component.id) {
@@ -34,20 +34,20 @@
                 <span class="project-components__hint">{{ component.description }}</span>
               }
               <span class="project-components__hint">
-                Owner: {{ component.leadName ?? 'No owner' }} · Default assignment:
-                {{ policyLabel(component.policy) }} · {{ component.issuesCount }} issues
+                Responsable: {{ component.leadName ?? 'Sin responsable' }} · Asignación por defecto:
+                {{ policyLabel(component.policy) }} · {{ component.issuesCount }} incidencias
               </span>
             </div>
             @if (canManage()) {
               <div class="project-components__actions">
                 <p-button
-                  label="Edit"
+                  label="Editar"
                   severity="secondary"
                   [outlined]="true"
                   (onClick)="openForm(component)"
                 />
                 <p-button
-                  label="Delete"
+                  label="Eliminar"
                   severity="danger"
                   [text]="true"
                   (onClick)="openDelete(component)"
@@ -63,24 +63,24 @@
 
 <app-dialog
   size="sm"
-  [heading]="editing() ? 'Edit component' : 'New component'"
+  [heading]="editing() ? 'Editar componente' : 'Nuevo componente'"
   [open]="formOpen()"
   (closeRequested)="formOpen.set(false)"
 >
   <form class="project-components__form" [formGroup]="form" (ngSubmit)="save()">
     <label class="project-components__field">
-      <span class="project-components__label">Name</span>
+      <span class="project-components__label">Nombre</span>
       <input pInputText formControlName="name" maxlength="80" data-autofocus />
     </label>
     <label class="project-components__field">
-      <span class="project-components__label">Description (optional)</span>
+      <span class="project-components__label">Descripción (opcional)</span>
       <textarea pTextarea formControlName="description" rows="2"></textarea>
     </label>
     <label class="project-components__field">
-      <span class="project-components__label">Assignee</span>
+      <span class="project-components__label">Responsable</span>
       <p-select
-        ariaLabel="Component owner"
-        placeholder="No assignee"
+        ariaLabel="Responsable del componente"
+        placeholder="Sin responsable"
         optionLabel="label"
         optionValue="value"
         appendTo="body"
@@ -93,9 +93,9 @@
       />
     </label>
     <label class="project-components__field">
-      <span class="project-components__label">Assign by default to</span>
+      <span class="project-components__label">Asignar por defecto a</span>
       <p-select
-        ariaLabel="Default assignment"
+        ariaLabel="Asignación por defecto"
         optionLabel="label"
         optionValue="value"
         appendTo="body"
@@ -109,10 +109,10 @@
       <p class="project-components__error" role="alert">{{ message }}</p>
     }
   </form>
-  <p-button dialogFooter label="Cancel" severity="secondary" (onClick)="formOpen.set(false)" />
+  <p-button dialogFooter label="Cancelar" severity="secondary" (onClick)="formOpen.set(false)" />
   <p-button
     dialogFooter
-    label="Save"
+    label="Guardar"
     [disabled]="form.invalid"
     [loading]="busy()"
     (onClick)="save()"
@@ -121,20 +121,20 @@
 
 <app-dialog
   size="sm"
-  heading="Delete component"
+  heading="Eliminar componente"
   [open]="deleting() !== null"
   (closeRequested)="deleting.set(null)"
 >
   <p>
-    This deletes "{{ deleting()?.name }}".
+    Se eliminará «{{ deleting()?.name }}».
     @if ((deleting()?.issuesCount ?? 0) > 0) {
-      You can move its {{ deleting()?.issuesCount }} issues to another component.
+      Puedes pasar sus {{ deleting()?.issuesCount }} incidencias a otro componente.
     }
   </p>
   @if ((deleting()?.issuesCount ?? 0) > 0) {
     <p-select
-      ariaLabel="Component that receives the issues"
-      placeholder="Remove the component from the issues"
+      ariaLabel="Componente que recibe las incidencias"
+      placeholder="Quitar el componente de las incidencias"
       optionLabel="label"
       optionValue="value"
       appendTo="body"
@@ -147,10 +147,10 @@
   @if (error(); as message) {
     <p class="project-components__error" role="alert">{{ message }}</p>
   }
-  <p-button dialogFooter label="Cancel" severity="secondary" (onClick)="deleting.set(null)" />
+  <p-button dialogFooter label="Cancelar" severity="secondary" (onClick)="deleting.set(null)" />
   <p-button
     dialogFooter
-    label="Delete"
+    label="Eliminar"
     severity="danger"
     [loading]="busy()"
     (onClick)="confirmDelete()"
