@@ -13,8 +13,8 @@ import {
 import { ConsentGate } from './consent-gate';
 
 const PENDING: PendingConsent[] = [
-  { slug: 'privacy_policy', title: 'Política de privacidad', version: 2 },
-  { slug: 'terms_of_use', title: 'Términos de uso', version: 4 },
+  { slug: 'privacy_policy', title: 'Privacy policy', version: 2 },
+  { slug: 'terms_of_use', title: 'Terms of use', version: 4 },
 ];
 
 interface Setup {
@@ -60,7 +60,7 @@ function setup(initial: readonly PendingConsent[] = PENDING): Setup {
               summary: '',
               required: true,
               effectiveFrom: '',
-              bodyMarkdown: 'Texto',
+              bodyMarkdown: 'Text',
               publishedAt: null,
             }),
         },
@@ -103,10 +103,10 @@ describe('ConsentGate', () => {
   it('lists every changed document with its version and a way to read it', () => {
     const { el } = setup();
     const dialog = el.querySelector('[role="dialog"]');
-    expect(dialog?.textContent).toContain('Política de privacidad');
-    expect(dialog?.textContent).toContain('versión 2');
-    expect(dialog?.textContent).toContain('Términos de uso');
-    expect(dialog?.textContent).toContain('versión 4');
+    expect(dialog?.textContent).toContain('Privacy policy');
+    expect(dialog?.textContent).toContain('version 2');
+    expect(dialog?.textContent).toContain('Terms of use');
+    expect(dialog?.textContent).toContain('version 4');
   });
 
   it('cannot be dismissed with Escape, a click outside or a close button', async () => {
@@ -117,24 +117,24 @@ describe('ConsentGate', () => {
     el.querySelector('.dialog')?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
     await settle(fixture);
     expect(el.querySelector('[role="dialog"]')).not.toBeNull();
-    expect(el.querySelector('button[aria-label="Cerrar"]')).toBeNull();
+    expect(el.querySelector('button[aria-label="Close"]')).toBeNull();
   });
 
-  it('enables "Aceptar y continuar" only once every document is ticked', async () => {
+  it('enables "Accept and continue" only once every document is ticked', async () => {
     const { fixture, el } = setup();
-    expect((button(el, 'Aceptar y continuar') as HTMLButtonElement | undefined)?.disabled).toBe(
+    expect((button(el, 'Accept and continue') as HTMLButtonElement | undefined)?.disabled).toBe(
       true,
     );
     const first = el.querySelector<HTMLInputElement>('input[type="checkbox"]') as HTMLInputElement;
     first.checked = true;
     first.dispatchEvent(new Event('change'));
     await settle(fixture);
-    expect((button(el, 'Aceptar y continuar') as HTMLButtonElement | undefined)?.disabled).toBe(
+    expect((button(el, 'Accept and continue') as HTMLButtonElement | undefined)?.disabled).toBe(
       true,
     );
     tickAll(el);
     await settle(fixture);
-    expect((button(el, 'Aceptar y continuar') as HTMLButtonElement | undefined)?.disabled).toBe(
+    expect((button(el, 'Accept and continue') as HTMLButtonElement | undefined)?.disabled).toBe(
       false,
     );
   });
@@ -143,7 +143,7 @@ describe('ConsentGate', () => {
     const { fixture, el, accept } = setup();
     tickAll(el);
     await settle(fixture);
-    button(el, 'Aceptar y continuar')?.click();
+    button(el, 'Accept and continue')?.click();
     await settle(fixture);
     expect(accept).toHaveBeenCalledWith(
       [
@@ -160,31 +160,31 @@ describe('ConsentGate', () => {
     accept.mockRejectedValueOnce({
       status: 422,
       code: 'legal.version_invalid',
-      message: 'Versión no vigente',
+      message: 'Version not current',
       details: [],
     });
     tickAll(el);
     await settle(fixture);
-    button(el, 'Aceptar y continuar')?.click();
+    button(el, 'Accept and continue')?.click();
     await settle(fixture);
-    expect(el.querySelector('[role="alert"]')?.textContent).toContain('Versión no vigente');
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('Version not current');
     expect(el.querySelector('[role="dialog"]')).not.toBeNull();
   });
 
   it('signs the person out from the secondary action', () => {
     const { el, logout } = setup();
-    button(el, 'Cerrar sesión')?.click();
+    button(el, 'Sign out')?.click();
     expect(logout).toHaveBeenCalled();
   });
 
   it('opens the document from its link and ticks it when accepted there', async () => {
     const { fixture, el } = setup();
-    button(el, 'Política de privacidad')?.click();
+    button(el, 'Privacy policy')?.click();
     await settle(fixture);
     const dialogs = el.querySelectorAll('[role="dialog"]');
     expect(dialogs.length).toBe(2);
     const accept = Array.from(dialogs[1].querySelectorAll<HTMLButtonElement>('button')).find((b) =>
-      b.textContent?.includes('Aceptar y cerrar'),
+      b.textContent?.includes('Accept and close'),
     );
     accept?.click();
     await settle(fixture);
