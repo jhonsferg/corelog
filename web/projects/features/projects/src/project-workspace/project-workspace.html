@@ -44,7 +44,7 @@
           </div>
           <div class="project-workspace__meta">
             <span class="project-workspace__lead">
-              Responsable: <span data-testid="workspace-lead">{{ leadName(current) }}</span>
+              Owner: <span data-testid="workspace-lead">{{ leadName(current) }}</span>
             </span>
             @if (current.description) {
               <span
@@ -59,7 +59,7 @@
                   [attr.aria-expanded]="descriptionOpen()"
                   (click)="toggleDescription()"
                 >
-                  {{ descriptionOpen() ? 'Ver menos' : 'Ver más' }}
+                  {{ descriptionOpen() ? 'View less' : 'View more' }}
                 </button>
               }
             }
