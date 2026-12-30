@@ -4,7 +4,7 @@ import { Routes } from '@angular/router';
 export const FILTERS_ROUTES: Routes = [
   {
     path: '',
-    title: 'Filtros',
+    title: 'Filters',
     loadComponent: () => import('./filters-page/filters-page').then((m) => m.FiltersPage),
   },
 ];
