@@ -202,9 +202,7 @@ describe('BoardViewStore', () => {
 describe('board error messages', () => {
   it('maps the move codes to Spanish', () => {
     expect(boardMoveErrorMessage(errorOf(409, 'project.archived'))).toContain('archived');
-    expect(boardMoveErrorMessage(errorOf(409, 'issue.status_conflict'))).toContain(
-      'Someone else',
-    );
+    expect(boardMoveErrorMessage(errorOf(409, 'issue.status_conflict'))).toContain('Someone else');
     expect(boardMoveErrorMessage(errorOf(403, 'forbidden'))).toContain('permission');
     expect(boardMoveErrorMessage(errorOf(500, 'x'))).toContain('could not be moved');
   });
