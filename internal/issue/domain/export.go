@@ -19,30 +19,30 @@ type ExportColumn struct {
 
 // ExportColumns lists every column the export accepts, in the default order.
 var ExportColumns = []ExportColumn{
-	{Key: "key", Header: "Clave"},
-	{Key: "project", Header: "Proyecto"},
-	{Key: "summary", Header: "Resumen"},
-	{Key: "description", Header: "Descripción"},
-	{Key: "type", Header: "Tipo"},
-	{Key: "status", Header: "Estado"},
-	{Key: "priority", Header: "Prioridad"},
-	{Key: "resolution", Header: "Resolución"},
-	{Key: "assignee", Header: "Asignado a"},
-	{Key: "reporter", Header: "Reportado por"},
-	{Key: "created", Header: "Creado"},
-	{Key: "updated", Header: "Actualizado"},
-	{Key: "due_date", Header: "Fecha límite"},
-	{Key: "start_date", Header: "Fecha de inicio"},
-	{Key: "story_points", Header: "Puntos"},
-	{Key: "labels", Header: "Etiquetas"},
-	{Key: "votes", Header: "Votos"},
-	{Key: "flagged", Header: "Marcada"},
+	{Key: "key", Header: "Key"},
+	{Key: "project", Header: "Project"},
+	{Key: "summary", Header: "Summary"},
+	{Key: "description", Header: "Description"},
+	{Key: "type", Header: "Type"},
+	{Key: "status", Header: "Status"},
+	{Key: "priority", Header: "Priority"},
+	{Key: "resolution", Header: "Resolution"},
+	{Key: "assignee", Header: "Assigned to"},
+	{Key: "reporter", Header: "Reported by"},
+	{Key: "created", Header: "Created"},
+	{Key: "updated", Header: "Updated"},
+	{Key: "due_date", Header: "Due date"},
+	{Key: "start_date", Header: "Start date"},
+	{Key: "story_points", Header: "Points"},
+	{Key: "labels", Header: "Labels"},
+	{Key: "votes", Header: "Votes"},
+	{Key: "flagged", Header: "Flagged"},
 }
 
 // DefaultExportColumns is the column set of an export that names none.
 var DefaultExportColumns = []string{"key", "summary", "type", "status", "priority", "assignee", "reporter", "created", "updated", "due_date"}
 
-var ErrExportColumnInvalid = apperror.WithCode(apperror.KindValidation, "issue.export_column_invalid", "una columna de exportacion no existe o esta repetida")
+var ErrExportColumnInvalid = apperror.WithCode(apperror.KindValidation, "issue.export_column_invalid", "an export column does not exist or is repeated")
 
 // ParseExportColumns turns the columns parameter into column keys. An empty parameter selects the defaults.
 func ParseExportColumns(raw string) ([]string, error) {
@@ -66,7 +66,7 @@ func ParseExportColumns(raw string) ([]string, error) {
 	return out, nil
 }
 
-// ExportHeader returns the Spanish header of a column key.
+// ExportHeader returns the header of a column key.
 func ExportHeader(key string) string {
 	for _, column := range ExportColumns {
 		if column.Key == key {
@@ -90,5 +90,5 @@ func SafeCSVCell(value string) string {
 
 // ExportFileName is the download name of an export made at now.
 func ExportFileName(now time.Time) string {
-	return fmt.Sprintf("incidencias-%s.csv", now.UTC().Format("2006-01-02"))
+	return fmt.Sprintf("issues-%s.csv", now.UTC().Format("2006-01-02"))
 }
