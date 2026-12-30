@@ -10,7 +10,7 @@ interface IssueRow {
 }
 
 test.describe('importar y exportar', () => {
-  test('importa un CSV: sube, mapea, revisa, importa y verifica las incidencias creadas', async ({
+  test('imports a CSV: upload, map, review, import and verify the created issues', async ({
     as,
     api,
     data,
@@ -20,12 +20,12 @@ test.describe('importar y exportar', () => {
     const project = await data.createProject('owner', orgId, 'imp');
     const tag = data.uniqueName('imp');
     const csv = [
-      'Titulo,Prioridad,Etiquetas',
+      'Title,Priority,Labels',
       `${tag} uno,High,a;b`,
       `${tag} dos,Low,c`,
-      ',Medium,sin-titulo',
+      ',Medium,no-title',
     ].join('\n');
-    const file = testInfo.outputPath('incidencias.csv');
+    const file = testInfo.outputPath('issues.csv');
     await writeFile(file, csv, 'utf8');
 
     const page = await as('owner');
@@ -43,7 +43,7 @@ test.describe('importar y exportar', () => {
     await page.getByTestId('import-file').setInputFiles(file);
     await expect(page.getByTestId('import-step-map')).toBeVisible();
     const mapping = page.getByTestId('mapping-table');
-    await expect(mapping).toContainText('Titulo');
+    await expect(mapping).toContainText('Title');
 
     // The summary is mandatory: map it and review.
     const review = page.getByTestId('import-review').getByRole('button');
@@ -78,7 +78,7 @@ test.describe('importar y exportar', () => {
     expect(list.filter((issue) => issue.summary.startsWith(tag))).toHaveLength(2);
   });
 
-  test('exporta las incidencias en CSV con filtro y la copia completa en JSON', async ({
+  test('exports the issues to CSV with a filter and the full copy to JSON', async ({
     as,
     api,
     data,
@@ -113,20 +113,18 @@ test.describe('importar y exportar', () => {
     await expect(page.getByTestId('export-json-done')).toBeVisible();
   });
 
-  test('un filtro CoreQL no válido se explica en español', async ({ as, api, data }) => {
+  test('an invalid CoreQL filter is explained', async ({ as, api, data }) => {
     const owner = await api('owner');
     const orgId = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', orgId, 'exp');
     const page = await as('owner');
     await page.goto(appPath(`/projects/${project.key}/settings/export`));
-    await page
-      .getByRole('textbox', { name: 'Filtro CoreQL de la exportación' })
-      .fill('esto no es ((');
+    await page.getByRole('textbox', { name: 'CoreQL filter of the export' }).fill('this is not ((');
     await page.getByTestId('export-csv').getByRole('button').click();
     await expect(page.getByTestId('export-csv-error')).toBeVisible();
   });
 
-  test('las páginas cumplen la auditoría de layout', async ({ as, api, data, audit }) => {
+  test('the pages pass the layout audit', async ({ as, api, data, audit }) => {
     const owner = await api('owner');
     const orgId = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', orgId, 'imp');
