@@ -1,11 +1,17 @@
-<app-section title="My notes" description="Only you can see your notes." data-testid="issue-notes">
+<app-section
+  title="Mis apuntes"
+  description="Solo tú puedes ver tus notas."
+  data-testid="issue-notes"
+>
   <div class="issue-notes">
-    <label class="issue-notes__label" for="issue-notes-draft">New note about this issue</label>
+    <label class="issue-notes__label" for="issue-notes-draft"
+      >Nuevo apunte sobre esta incidencia</label
+    >
     <textarea
       id="issue-notes-draft"
       pTextarea
       rows="3"
-      placeholder="Write a private note…"
+      placeholder="Escribe un apunte privado…"
       [fluid]="true"
       [maxlength]="maxLength"
       [ngModel]="draft()"
@@ -14,7 +20,7 @@
     ></textarea>
     <div class="issue-notes__actions">
       <p-button
-        label="Add to my notes"
+        label="Añadir a mis apuntes"
         icon="pi pi-plus"
         class="touch-target"
         [disabled]="!canSave()"
@@ -24,7 +30,7 @@
     </div>
 
     @if (notes().length === 0) {
-      <p class="issue-notes__empty">You have no notes about this issue yet.</p>
+      <p class="issue-notes__empty">Aún no tienes apuntes sobre esta incidencia.</p>
     } @else {
       <ul class="issue-notes__list">
         @for (note of notes(); track note.id) {
@@ -33,7 +39,7 @@
               class="issue-notes__link"
               [routerLink]="['/notes']"
               [queryParams]="{ note: note.id }"
-              [attr.aria-label]="'Open the note ' + headline(note)"
+              [attr.aria-label]="'Abrir la nota ' + headline(note)"
             >
               <span class="issue-notes__title">{{ headline(note) }}</span>
               @if (preview(note); as text) {
