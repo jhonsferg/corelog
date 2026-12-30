@@ -130,8 +130,8 @@ test.describe('layout audit self tests', () => {
     trackHygiene(page);
     const wrapped = GOOD_PAGE.replace(
       '<div data-page>',
-      '<div data-page><p style="width:160px;margin:0"><a href="#">Create your first project</a>' +
-        '<span> to organize the work in your own long space</span></p>',
+      '<div data-page><p style="width:160px;margin:0"><a href="#">Crea tu primer proyecto</a>' +
+        '<span> para organizar el trabajo en un espacio propio y largo</span></p>',
     );
     await page.setContent(pageHtml(wrapped));
     const result = await collectLayoutAudit(page, WIDE);
@@ -159,7 +159,7 @@ test.describe('layout audit self tests', () => {
     trackHygiene(page);
     const srOnly = GOOD_PAGE.replace(
       '<div data-page>',
-      '<div data-page><label>Key <span style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0"> (required)</span></label>',
+      '<div data-page><label>Clave <span style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0"> (obligatorio)</span></label>',
     );
     await page.setContent(pageHtml(srOnly));
     const result = await collectLayoutAudit(page, WIDE);
