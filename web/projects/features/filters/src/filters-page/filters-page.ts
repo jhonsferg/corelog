@@ -27,16 +27,16 @@ import { SelectButton } from 'primeng/selectbutton';
 import { FilterShareDialog } from '../filter-share-dialog/filter-share-dialog';
 
 const SCOPES: Array<{ value: FilterScope; label: string }> = [
-  { value: 'all', label: 'Todos' },
-  { value: 'mine', label: 'Míos' },
-  { value: 'shared', label: 'Compartidos conmigo' },
-  { value: 'favorite', label: 'Favoritos' },
+  { value: 'all', label: 'All' },
+  { value: 'mine', label: 'Mine' },
+  { value: 'shared', label: 'Shared with me' },
+  { value: 'favorite', label: 'Favorites' },
 ];
 
 const ACCESS_LABELS: Readonly<Record<SavedQuery['access'], string>> = {
-  owner: 'Propietario',
-  edit: 'Puede editar',
-  view: 'Solo lectura',
+  owner: 'Owner',
+  edit: 'Can edit',
+  view: 'Read only',
 };
 
 /** Manager of saved filters: open, share, subscribe and delete. */
@@ -68,11 +68,11 @@ export class FiltersPage {
   protected readonly scopes = SCOPES;
   protected readonly scope = signal<FilterScope>('all');
   protected readonly columns: DataTableColumn[] = [
-    { key: 'name', title: 'Nombre' },
-    { key: 'query', title: 'Consulta', ellipsis: true, field: 'query' },
-    { key: 'owner', title: 'Propietario' },
-    { key: 'access', title: 'Acceso' },
-    { key: 'subscription', title: 'Suscripción' },
+    { key: 'name', title: 'Name' },
+    { key: 'query', title: 'Query', ellipsis: true, field: 'query' },
+    { key: 'owner', title: 'Owner' },
+    { key: 'access', title: 'Access' },
+    { key: 'subscription', title: 'Subscription' },
   ];
   protected readonly rows = computed(() => this.store.filters() as SavedQuery[]);
   protected readonly loading = this.store.list.loading;
@@ -87,14 +87,14 @@ export class FiltersPage {
     const actions: RowMenuItem[] = [
       {
         key: 'open',
-        label: 'Abrir',
+        label: 'Open',
         icon: 'pi pi-external-link',
         primary: true,
         onClick: () => this.open(filter),
       },
       {
         key: 'subscription',
-        label: filter.isSubscribed ? 'Editar suscripción' : 'Suscribirme',
+        label: filter.isSubscribed ? 'Edit subscription' : 'Subscribe',
         icon: 'pi pi-bell',
         onClick: () => this.subscriptionTarget.set(filter),
       },
@@ -103,13 +103,13 @@ export class FiltersPage {
       actions.push(
         {
           key: 'share',
-          label: 'Compartir',
+          label: 'Share',
           icon: 'pi pi-share-alt',
           onClick: () => this.shareTarget.set(filter),
         },
         {
           key: 'delete',
-          label: 'Eliminar',
+          label: 'Delete',
           icon: 'pi pi-trash',
           danger: true,
           onClick: () => this.deleteTarget.set(filter),
@@ -150,7 +150,7 @@ export class FiltersPage {
     this.deleting.set(true);
     try {
       await this.store.remove(filter.id);
-      this.notify.success('Filtro eliminado');
+      this.notify.success('Filter deleted');
       this.deleteTarget.set(null);
     } catch (error) {
       this.notify.error(asApiError(error).message);
