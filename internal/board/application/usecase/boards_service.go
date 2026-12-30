@@ -21,7 +21,7 @@ const maxViewCards = 5000
 // ErrTransitionUnavailable is returned when no transition the caller may run leads into the target column.
 // It has the same code the issue module uses for the same situation.
 func errTransitionUnavailable() error {
-	return apperror.WithCode(apperror.KindConflict, "issue.transition_unavailable", "there is no transition available to that column")
+	return apperror.WithCode(apperror.KindConflict, "issue.transition_unavailable", "no hay una transición disponible hacia esa columna")
 }
 
 // BoardsService implements the board v2 use cases.
@@ -290,7 +290,7 @@ func (s *BoardsService) ReplaceColumns(ctx context.Context, boardID, actorID uui
 	for i, c := range columns {
 		if c.ID != uuid.Nil && !own[c.ID] {
 			return nil, apperror.WithCode(apperror.KindValidation, domain.ErrInvalidColumns.Code, domain.ErrInvalidColumns.Message).
-				WithDetails(apperror.FieldError{Field: "columns[" + strconv.Itoa(i) + "].id", Message: "the column does not belong to this board"})
+				WithDetails(apperror.FieldError{Field: "columns[" + strconv.Itoa(i) + "].id", Message: "la columna no pertenece a este tablero"})
 		}
 	}
 	if err := s.repo.ReplaceColumns(ctx, boardID, columns, s.clock.Now()); err != nil {
@@ -378,7 +378,7 @@ func (s *BoardsService) View(ctx context.Context, boardID, actorID uuid.UUID, gl
 		f, ok := byID[id]
 		if !ok {
 			return nil, apperror.WithCode(apperror.KindValidation, domain.ErrInvalidQuery.Code, domain.ErrInvalidQuery.Message).
-				WithDetails(apperror.FieldError{Field: "quick_filters", Message: "the quick filter " + id.String() + " does not exist on the board"})
+				WithDetails(apperror.FieldError{Field: "quick_filters", Message: "el filtro rápido " + id.String() + " no existe en el tablero"})
 		}
 		m, err := s.filter.Compile(f.Query)
 		if err != nil {
@@ -533,16 +533,16 @@ func (s *BoardsService) pickTransition(ctx context.Context, actorID uuid.UUID, g
 	if option.NeedsInput() && in.Input.Empty() {
 		var fields []apperror.FieldError
 		for _, f := range option.RequiredFields {
-			fields = append(fields, apperror.FieldError{Field: "fields." + f, Message: "the field is required"})
+			fields = append(fields, apperror.FieldError{Field: "fields." + f, Message: "el campo es obligatorio"})
 		}
 		if option.RequiresComment {
-			fields = append(fields, apperror.FieldError{Field: "comment", Message: "the comment is required"})
+			fields = append(fields, apperror.FieldError{Field: "comment", Message: "el comentario es obligatorio"})
 		}
 		if option.RequiresResolution {
-			fields = append(fields, apperror.FieldError{Field: "resolution", Message: "the resolution is required"})
+			fields = append(fields, apperror.FieldError{Field: "resolution", Message: "la resolución es obligatoria"})
 		}
 		if option.RequiresAssignee {
-			fields = append(fields, apperror.FieldError{Field: "assignee", Message: "the assignee is required"})
+			fields = append(fields, apperror.FieldError{Field: "assignee", Message: "el responsable es obligatorio"})
 		}
 		return port.TransitionOption{}, domain.NewRequiredFieldMissing(option.ID, fields...)
 	}
