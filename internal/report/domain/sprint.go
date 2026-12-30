@@ -117,8 +117,8 @@ func BuildBurn(s SprintInfo, events []ScopeEvent, issues []IssueRow, history []S
 	if burnup {
 		kind = KindBurnup
 	}
-	r := newReport(kind, col("date", "Fecha", "date"), col("scope", "Alcance", "number"),
-		col("completed", "Completado", "number"), col("remaining", "Restante", "number"), col("ideal", "Ideal", "number"))
+	r := newReport(kind, col("date", "Date", "date"), col("scope", "Scope", "number"),
+		col("completed", "Completed", "number"), col("remaining", "Remaining", "number"), col("ideal", "Ideal", "number"))
 	r.Summary["metric"] = metric
 	r.Summary["sprint"] = map[string]any{"id": s.ID.String(), "name": s.Name, "status": s.Status}
 	r.Summary["committed"], r.Summary["scope"], r.Summary["completed"], r.Summary["remaining"], r.Summary["scope_change"] = 0.0, 0.0, 0.0, 0.0, 0.0
@@ -203,9 +203,9 @@ func BuildBurn(s SprintInfo, events []ScopeEvent, issues []IssueRow, history []S
 		r.Table.Rows = append(r.Table.Rows, []any{label, round2(scope), round2(completed), round2(remaining), ideal})
 	}
 	if burnup {
-		r.Series = append(r.Series, Series{"Alcance", scopeS}, Series{"Completado", doneS})
+		r.Series = append(r.Series, Series{"Scope", scopeS}, Series{"Completed", doneS})
 	} else {
-		r.Series = append(r.Series, Series{"Restante", remS})
+		r.Series = append(r.Series, Series{"Remaining", remS})
 		if hasEnd {
 			r.Series = append(r.Series, Series{"Ideal", idealS})
 		}
@@ -219,7 +219,7 @@ func BuildBurn(s SprintInfo, events []ScopeEvent, issues []IssueRow, history []S
 // BuildVelocity compares committed and completed work across closed sprints, oldest first.
 func BuildVelocity(sprints []SprintInfo) *Report {
 	r := newReport(KindVelocity, col("sprint", "Sprint", "text"), col("committed", "Comprometido", "number"),
-		col("completed", "Completado", "number"), col("ratio", "Cumplimiento", "percent"))
+		col("completed", "Completed", "number"), col("ratio", "Cumplimiento", "percent"))
 	list := append([]SprintInfo(nil), sprints...)
 	sort.SliceStable(list, func(i, j int) bool {
 		a, b := list[i].CompletedAt, list[j].CompletedAt
@@ -251,7 +251,7 @@ func BuildVelocity(sprints []SprintInfo) *Report {
 	r.Summary["average_committed"], r.Summary["average_completed"] = 0.0, 0.0
 	r.Summary["commitment_ratio"] = nil
 	if len(list) > 0 {
-		r.Series = append(r.Series, Series{"Comprometido", com}, Series{"Completado", done})
+		r.Series = append(r.Series, Series{"Comprometido", com}, Series{"Completed", done})
 		r.Summary["average_committed"], r.Summary["average_completed"] = round2(sumC/n), round2(sumD/n)
 		if sumC > 0 {
 			r.Summary["commitment_ratio"] = round2(sumD / sumC * 100)
@@ -285,11 +285,11 @@ var outcomeLabel = map[string]string{"completed": "Completada", "incomplete": "I
 
 // BuildSprintSummary shapes the sprint report into the uniform payload.
 func BuildSprintSummary(s SprintSummary) *Report {
-	r := newReport(KindSprintReport, col("key", "Clave", "text"), col("summary", "Resumen", "text"),
-		col("outcome", "Resultado", "text"), col("points", "Puntos", "number"), col("added", "Añadida tras el inicio", "text"))
-	r.Series = append(r.Series, Series{"Puntos", []Point{
-		{"Comprometido", s.Committed}, {"Completado", s.Completed}, {"Incompleto", s.Incomplete},
-		{"Añadido", s.Added}, {"Retirado", s.Removed},
+	r := newReport(KindSprintReport, col("key", "Key", "text"), col("summary", "Summary", "text"),
+		col("outcome", "Resultado", "text"), col("points", "Points", "number"), col("added", "Added after start", "text"))
+	r.Series = append(r.Series, Series{"Points", []Point{
+		{"Comprometido", s.Committed}, {"Completed", s.Completed}, {"Incompleto", s.Incomplete},
+		{"Added", s.Added}, {"Retirado", s.Removed},
 	}})
 	for _, it := range s.Items {
 		var pts any
@@ -298,7 +298,7 @@ func BuildSprintSummary(s SprintSummary) *Report {
 		}
 		added := "No"
 		if it.Added {
-			added = "Sí"
+			added = "Yes"
 		}
 		r.Table.Rows = append(r.Table.Rows, []any{it.Key, it.Summary, outcomeLabel[it.Outcome], pts, added})
 	}
