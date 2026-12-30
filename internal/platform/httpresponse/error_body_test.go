@@ -26,7 +26,7 @@ func TestErrorBodyCodeAndDetails(t *testing.T) {
 	}{
 		{
 			name:        "code and details present",
-			err:         apperror.WithCode(apperror.KindValidation, "issue_invalid", "datos invalidos").WithDetails(details...),
+			err:         apperror.WithCode(apperror.KindValidation, "issue_invalid", "invalid data").WithDetails(details...),
 			wantStatus:  http.StatusUnprocessableEntity,
 			wantCode:    "issue_invalid",
 			wantDetails: details,
