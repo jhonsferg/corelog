@@ -90,7 +90,7 @@ describe('ReportParamsBar', () => {
     const { fixture } = create('resolution-time', ['from', 'to', 'group_by']);
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(el(fixture).textContent).toContain('Group by');
+    expect(el(fixture).textContent).toContain('Agrupar por');
     expect(el(fixture).querySelectorAll('app-select-field')).toHaveLength(1);
   });
 });
