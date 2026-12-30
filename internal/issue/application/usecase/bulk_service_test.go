@@ -85,7 +85,7 @@ func TestBulkRejectsMalformedRequests(t *testing.T) {
 
 func TestBulkDedupesRepeatedReferences(t *testing.T) {
 	f := newOpsFixture(t)
-	issue := f.issue(t, f.projA, f.owner, "Once")
+	issue := f.issue(t, f.projA, f.owner, "Una vez")
 	res, err := f.svc.BulkChange(context.Background(), f.lead, "user", port.BulkInput{
 		Refs: []string{issue.ID.String(), issue.ID.String()}, Action: domain.BulkSetPriority, PriorityID: f.high,
 	})
@@ -154,8 +154,8 @@ func TestBulkAssignFollowsSingleAssignRules(t *testing.T) {
 func TestBulkDeleteSoftDeletesEachIssue(t *testing.T) {
 	f := newOpsFixture(t)
 	ctx := context.Background()
-	a := f.issue(t, f.projA, f.owner, "Delete A")
-	b := f.issue(t, f.projA, f.owner, "Delete B")
+	a := f.issue(t, f.projA, f.owner, "Borrar A")
+	b := f.issue(t, f.projA, f.owner, "Borrar B")
 	res, err := f.svc.BulkChange(ctx, f.lead, "user", port.BulkInput{Refs: []string{a.ID.String(), b.ID.String()}, Action: domain.BulkDelete})
 	if err != nil || len(res.Succeeded) != 2 || len(res.Failed) != 0 {
 		t.Fatalf("delete = %+v, err %v", res, err)
