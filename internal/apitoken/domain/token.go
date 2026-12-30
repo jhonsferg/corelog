@@ -39,18 +39,18 @@ const (
 )
 
 var (
-	ErrNotFound = apperror.WithCode(apperror.KindNotFound, "api_token.not_found", "Token not found")
-	ErrInvalid  = apperror.WithCode(apperror.KindUnauthorized, "api_token.invalid", "Token not valid")
+	ErrNotFound = apperror.WithCode(apperror.KindNotFound, "api_token.not_found", "Token no encontrado")
+	ErrInvalid  = apperror.WithCode(apperror.KindUnauthorized, "api_token.invalid", "Token no valido")
 	// ErrSessionRequired is returned when a token tries to reach an endpoint that needs a real session.
-	ErrSessionRequired = apperror.WithCode(apperror.KindForbidden, "api_token.session_required", "This action requires signing in; it is not allowed with an access token")
-	ErrScope           = apperror.WithCode(apperror.KindForbidden, "api_token.scope_insufficient", "The token does not have enough permissions for this operation")
-	ErrTooMany         = apperror.WithCode(apperror.KindConflict, "api_token.limit_reached", "The maximum of 20 active tokens was reached; revoke one")
-	ErrRateLimited     = apperror.WithCode(apperror.KindRateLimited, "api_token.rate_limited", "Too many requests with this token; try again in a few moments")
-	ErrAdminScope      = apperror.WithCode(apperror.KindForbidden, "api_token.admin_scope_forbidden", "Only platform administrators can create tokens with the admin scope")
+	ErrSessionRequired = apperror.WithCode(apperror.KindForbidden, "api_token.session_required", "Esta accion requiere iniciar sesion; no se permite con un token de acceso")
+	ErrScope           = apperror.WithCode(apperror.KindForbidden, "api_token.scope_insufficient", "El token no tiene permisos suficientes para esta operacion")
+	ErrTooMany         = apperror.WithCode(apperror.KindConflict, "api_token.limit_reached", "Se alcanzo el maximo de 20 tokens activos; revoca alguno")
+	ErrRateLimited     = apperror.WithCode(apperror.KindRateLimited, "api_token.rate_limited", "Demasiadas peticiones con este token; intenta de nuevo en unos instantes")
+	ErrAdminScope      = apperror.WithCode(apperror.KindForbidden, "api_token.admin_scope_forbidden", "Solo los administradores de la plataforma pueden crear tokens con alcance admin")
 )
 
 func invalid(field, msg string) error {
-	return apperror.WithCode(apperror.KindValidation, "api_token.invalid_input", "Token not valid: "+msg).
+	return apperror.WithCode(apperror.KindValidation, "api_token.invalid_input", "Token no valido: "+msg).
 		WithDetails(apperror.FieldError{Field: field, Message: msg})
 }
 
@@ -138,7 +138,7 @@ func DisplayPrefix(plaintext string) string {
 // ParseScopes validates, deduplicates and orders the requested scopes.
 func ParseScopes(raw []string) ([]Scope, error) {
 	if len(raw) == 0 {
-		return nil, invalid("scopes", "give at least one scope (read, write or admin)")
+		return nil, invalid("scopes", "indica al menos un alcance (read, write o admin)")
 	}
 	seen := map[Scope]bool{}
 	for _, r := range raw {
@@ -147,7 +147,7 @@ func ParseScopes(raw []string) ([]Scope, error) {
 		case ScopeRead, ScopeWrite, ScopeAdmin:
 			seen[s] = true
 		default:
-			return nil, invalid("scopes", "unknown scope: "+r)
+			return nil, invalid("scopes", "alcance desconocido: "+r)
 		}
 	}
 	out := make([]Scope, 0, len(seen))
@@ -162,7 +162,7 @@ func ParseScopes(raw []string) ([]Scope, error) {
 func ValidateName(name string) (string, error) {
 	name = strings.TrimSpace(name)
 	if name == "" || utf8.RuneCountInString(name) > MaxNameLen {
-		return "", invalid("name", "the name is required and allows up to 80 characters")
+		return "", invalid("name", "el nombre es obligatorio y admite hasta 80 caracteres")
 	}
 	return name, nil
 }
@@ -173,10 +173,10 @@ func ValidateExpiry(expires *time.Time, now time.Time) error {
 		return nil
 	}
 	if !expires.After(now) {
-		return invalid("expires_at", "the expiry date must be in the future")
+		return invalid("expires_at", "la fecha de vencimiento debe ser futura")
 	}
 	if expires.After(now.Add(MaxLifetime)) {
-		return invalid("expires_at", "the maximum expiry is one year")
+		return invalid("expires_at", "el vencimiento maximo es de un ano")
 	}
 	return nil
 }
