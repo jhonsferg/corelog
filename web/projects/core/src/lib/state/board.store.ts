@@ -9,19 +9,19 @@ import { resetOnLogout } from './session-scoped';
 
 const EMPTY_FILTER: BoardFilter = { search: '', priority: null, onlyMine: false };
 
-const MESSAGE_MOVE_FORBIDDEN = 'You do not have permission to move issues in this project.';
+const MESSAGE_MOVE_FORBIDDEN = 'No tienes permiso para mover incidencias en este proyecto.';
 const MESSAGE_MOVE_CONFLICT =
-  'The target column reached its WIP limit or the workflow does not allow that change.';
+  'La columna destino alcanzó su límite WIP o el flujo no permite ese cambio.';
 const MESSAGE_MOVE_UNAVAILABLE =
-  'The workflow has no transition that takes the issue to that column from its current status.';
-const MESSAGE_MOVE_NOT_ALLOWED = 'You cannot run that transition on this issue.';
+  'El flujo de trabajo no tiene una transición que lleve la incidencia a esa columna desde su estado actual.';
+const MESSAGE_MOVE_NOT_ALLOWED = 'No puedes ejecutar esa transición en esta incidencia.';
 const MESSAGE_MOVE_STALE =
-  'Someone else changed the status of the issue. The board was refreshed; try again.';
-const MESSAGE_MOVE_FAILED = 'The issue could not be moved. Try again.';
+  'Otra persona cambió el estado de la incidencia. El tablero se actualizó; inténtalo de nuevo.';
+const MESSAGE_MOVE_FAILED = 'No se pudo mover la incidencia. Intenta de nuevo.';
 const MESSAGE_WIP_FORBIDDEN =
-  'Only the project lead or the administrator can change the WIP limit.';
-const MESSAGE_WIP_FAILED = 'The WIP limit could not be saved. Try again.';
-const MESSAGE_WIP_INVALID = 'The WIP limit must be a whole number greater than 0.';
+  'Solo el lead del proyecto o el administrador pueden cambiar el límite WIP.';
+const MESSAGE_WIP_FAILED = 'No se pudo guardar el límite WIP. Intenta de nuevo.';
+const MESSAGE_WIP_INVALID = 'El límite WIP debe ser un número entero mayor que 0.';
 
 /** A move that the workflow accepts only after the person provides data (fields, comment, resolution). */
 export interface BoardPendingInput {
@@ -140,7 +140,7 @@ export class BoardStore {
           return;
         }
         this.board.set(updated);
-        this.announcementState.set(`Issue moved to ${target?.name ?? 'another column'}`);
+        this.announcementState.set(`Incidencia movida a ${target?.name ?? 'otra columna'}`);
       },
       error: (error: unknown) => {
         const failure = asApiError(error);
