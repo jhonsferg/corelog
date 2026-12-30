@@ -72,7 +72,7 @@ describe('ProjectDetailsPage', () => {
     expect(document.body.textContent).toContain('Write the project name.');
   });
 
-  it('shows the failure in Spanish when saving fails', async () => {
+  it('shows the failure when saving fails', async () => {
     const environment = settingsEnvironment({
       projectApi: {
         update: () =>
