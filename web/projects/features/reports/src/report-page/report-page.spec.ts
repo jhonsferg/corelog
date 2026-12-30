@@ -70,16 +70,16 @@ describe('ReportPage', () => {
       to: '2026-11-20',
       interval: 'week',
     });
-    expect(el(fixture).querySelector('h1')?.textContent).toContain('Created versus resolved');
+    expect(el(fixture).querySelector('h1')?.textContent).toContain('Creadas frente a resueltas');
   });
 
   it('shows summary tiles, an accessible chart and the full table', async () => {
     const { fixture } = await open('/projects/SCRUM/reports/workload');
     expect(el(fixture).querySelector('[data-testid="report-summary"]')?.textContent).toContain(
-      'Open issues',
+      'Incidencias abiertas',
     );
     const chart = el(fixture).querySelector('[data-testid="report-chart"] [role="img"]');
-    expect(chart?.getAttribute('aria-label')).toContain('Open issues: 2 values');
+    expect(chart?.getAttribute('aria-label')).toContain('Incidencias abiertas: 2 valores');
     const rows = el(fixture).querySelectorAll('[data-testid="report-table"] tbody tr');
     expect(rows).toHaveLength(2);
   });
@@ -93,7 +93,7 @@ describe('ReportPage', () => {
     expect(tree.queryParams['to']).toBeTruthy();
   });
 
-  it('shows "No data in this period" when the report has no data', async () => {
+  it('shows "Sin datos en este periodo" when the report has no data', async () => {
     const { fixture } = await open('/projects/SCRUM/reports/workload', {
       get: () =>
         of(
@@ -104,12 +104,12 @@ describe('ReportPage', () => {
         ),
     });
     expect(el(fixture).querySelector('[data-testid="report-empty"]')?.textContent).toContain(
-      'No data in this period',
+      'Sin datos en este periodo',
     );
     expect(el(fixture).querySelector('[data-testid="report-chart"]')).toBeNull();
   });
 
-  it('maps a report error code to a message', async () => {
+  it('maps a report error code to a Spanish message', async () => {
     const { fixture } = await open('/projects/SCRUM/reports/workload', {
       get: () => throwError(() => apiError('report.range_too_large')),
     });
@@ -123,7 +123,7 @@ describe('ReportPage', () => {
       get: () => throwError(() => apiError('report.sprint_not_found', 404)),
     });
     expect(el(fixture).querySelector('app-error-page')).toBeNull();
-    expect(el(fixture).textContent).toContain('The chosen sprint no longer exists');
+    expect(el(fixture).textContent).toContain('El sprint elegido ya no existe');
   });
 
   it('shows the forbidden page without the view_reports permission', async () => {
@@ -146,7 +146,7 @@ describe('ReportPage', () => {
 
   it('explains that the version report needs versions when the project has none', async () => {
     const { fixture, env } = await open('/projects/SCRUM/reports/version');
-    expect(el(fixture).textContent).toContain('This project has no versions yet');
+    expect(el(fixture).textContent).toContain('Este proyecto aún no tiene versiones');
     expect(env.get).not.toHaveBeenCalled();
   });
 
@@ -177,7 +177,7 @@ describe('ReportPage', () => {
     expect(click).toHaveBeenCalled();
   });
 
-  it('reports a failed export with a toast', async () => {
+  it('reports a failed export with a Spanish toast', async () => {
     const { fixture, env } = await open('/projects/SCRUM/reports/workload', {
       csv: () => throwError(() => ({ status: 500 })),
     });
