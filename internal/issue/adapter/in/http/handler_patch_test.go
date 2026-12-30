@@ -244,11 +244,11 @@ func TestIssueHTTP_PatchDeleteAndView(t *testing.T) {
 	})
 
 	t.Run("legacy details endpoint still replaces fields", func(t *testing.T) {
-		rec := call(http.MethodPatch, "/issues/"+id+"/details", `{"summary":"Replaced","description":"Another description","due_date":"2026-12-24T00:00:00Z"}`, lead)
+		rec := call(http.MethodPatch, "/issues/"+id+"/details", `{"summary":"Reemplazada","description":"Otra descripcion","due_date":"2026-12-24T00:00:00Z"}`, lead)
 		if rec.Code != http.StatusOK {
 			t.Fatalf("status %d %s", rec.Code, rec.Body.String())
 		}
-		if data := decode(rec).Data; data["summary"] != "Replaced" || data["due_date"] != "2026-12-24" {
+		if data := decode(rec).Data; data["summary"] != "Reemplazada" || data["due_date"] != "2026-12-24" {
 			t.Fatalf("data = %v", data)
 		}
 	})
