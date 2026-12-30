@@ -82,12 +82,12 @@ const (
 
 // Errors.
 var (
-	ErrNotFound        = apperror.WithCode(apperror.KindNotFound, "automation.rule_not_found", "Regla de automatizacion no encontrada")
-	ErrVersionConflict = apperror.WithCode(apperror.KindConflict, "automation.version_conflict", "La regla cambio mientras la editabas; recarga e intenta de nuevo")
+	ErrNotFound        = apperror.WithCode(apperror.KindNotFound, "automation.rule_not_found", "Automation rule not found")
+	ErrVersionConflict = apperror.WithCode(apperror.KindConflict, "automation.version_conflict", "The rule changed while you were editing it; reload and try again")
 )
 
 func invalid(field, msg string) error {
-	return apperror.WithCode(apperror.KindValidation, "automation.invalid_rule", "Regla no valida: "+msg).
+	return apperror.WithCode(apperror.KindValidation, "automation.invalid_rule", "Rule not valid: "+msg).
 		WithDetails(apperror.FieldError{Field: field, Message: msg})
 }
 
@@ -182,19 +182,19 @@ func SmartValueNames() []string {
 // checkTemplate rejects unknown placeholders, stray braces and over-long texts.
 func checkTemplate(field, text string, required bool) error {
 	if required && strings.TrimSpace(text) == "" {
-		return invalid(field, "el texto es obligatorio")
+		return invalid(field, "the text is required")
 	}
 	if utf8.RuneCountInString(text) > MaxTextLen {
-		return invalid(field, "el texto admite hasta 2000 caracteres")
+		return invalid(field, "the text allows up to 2000 characters")
 	}
 	for _, m := range placeholder.FindAllStringSubmatch(text, -1) {
 		if !smartValues[m[1]] {
-			return invalid(field, "valor inteligente desconocido: {{"+m[1]+"}}")
+			return invalid(field, "unknown smart value: {{"+m[1]+"}}")
 		}
 	}
 	rest := placeholder.ReplaceAllString(text, "")
 	if strings.Contains(rest, "{{") || strings.Contains(rest, "}}") {
-		return invalid(field, "llaves dobles sin cerrar o sin valor inteligente valido")
+		return invalid(field, "unclosed double braces or invalid smart value")
 	}
 	return nil
 }
@@ -219,13 +219,13 @@ func Render(text string, facts map[string]string) string {
 func (r Rule) Validate() error {
 	name := strings.TrimSpace(r.Name)
 	if name == "" || utf8.RuneCountInString(name) > MaxNameLen {
-		return invalid("name", "el nombre es obligatorio y admite hasta 120 caracteres")
+		return invalid("name", "the name is required and allows up to 120 characters")
 	}
 	if err := r.Trigger.Validate(); err != nil {
 		return err
 	}
 	if len(r.Conditions) > MaxConditions {
-		return invalid("conditions", "se admiten hasta 10 condiciones")
+		return invalid("conditions", "up to 10 conditions are allowed")
 	}
 	for i, c := range r.Conditions {
 		if err := c.Validate(fmt.Sprintf("conditions[%d]", i)); err != nil {
@@ -233,7 +233,7 @@ func (r Rule) Validate() error {
 		}
 	}
 	if len(r.Actions) == 0 || len(r.Actions) > MaxActions {
-		return invalid("actions", "indica entre 1 y 10 acciones")
+		return invalid("actions", "give between 1 and 10 actions")
 	}
 	for i, a := range r.Actions {
 		if err := a.Validate(fmt.Sprintf("actions[%d]", i)); err != nil {
@@ -251,17 +251,17 @@ func (t Trigger) Validate() error {
 	case TriggerIssueTransitioned:
 	case TriggerScheduled:
 		if t.EveryMinutes < MinEveryMinutes || t.EveryMinutes > MaxEveryMinutes {
-			return invalid("trigger.every_minutes", "la frecuencia debe estar entre 5 minutos y 7 dias")
+			return invalid("trigger.every_minutes", "the frequency must be between 5 minutes and 7 days")
 		}
 		if strings.TrimSpace(t.Query) == "" {
-			return invalid("trigger.query", "la consulta CoreQL es obligatoria en una regla programada")
+			return invalid("trigger.query", "the CoreQL query is required in a scheduled rule")
 		}
 	default:
 		return invalid("trigger.type", "disparador desconocido")
 	}
 	for _, v := range []string{t.Field, t.From, t.To, t.Query} {
 		if utf8.RuneCountInString(v) > MaxTextLen {
-			return invalid("trigger", "un valor del disparador es demasiado largo")
+			return invalid("trigger", "a trigger value is too long")
 		}
 	}
 	return nil
@@ -272,25 +272,25 @@ func (c Condition) Validate(field string) error {
 	switch c.Type {
 	case ConditionQuery:
 		if strings.TrimSpace(c.Query) == "" || utf8.RuneCountInString(c.Query) > MaxTextLen {
-			return invalid(field+".query", "la consulta CoreQL es obligatoria")
+			return invalid(field+".query", "the CoreQL query is required")
 		}
 	case ConditionFieldEq:
 		if !comparableField(c.Field) || c.Value == "" {
-			return invalid(field, "indica un campo comparable y un valor")
+			return invalid(field, "give a comparable field and a value")
 		}
 	case ConditionFieldIn:
 		if !comparableField(c.Field) || len(c.Values) == 0 || len(c.Values) > 20 {
-			return invalid(field, "indica un campo comparable y entre 1 y 20 valores")
+			return invalid(field, "give a comparable field and between 1 and 20 values")
 		}
 	case ConditionActorRole:
 		switch c.Role {
 		case "lead", "contributor", "viewer", "org_admin":
 		default:
-			return invalid(field+".role", "rol desconocido")
+			return invalid(field+".role", "unknown role")
 		}
 	case ConditionIssueType:
 		if len(c.Values) == 0 || len(c.Values) > 10 {
-			return invalid(field+".values", "indica entre 1 y 10 tipos de incidencia")
+			return invalid(field+".values", "give between 1 and 10 issue types")
 		}
 	default:
 		return invalid(field+".type", "condicion desconocida")
@@ -310,29 +310,29 @@ func (a Action) Validate(field string) error {
 	switch a.Type {
 	case ActionTransition:
 		if strings.TrimSpace(a.Status) == "" {
-			return invalid(field+".status", "indica el estado de destino")
+			return invalid(field+".status", "give the target status")
 		}
 	case ActionAssign:
 		switch a.Who {
 		case WhoReporter, WhoLead:
 		case WhoUser:
 			if _, err := uuid.Parse(a.UserID); err != nil {
-				return invalid(field+".user_id", "indica un usuario valido")
+				return invalid(field+".user_id", "give a valid user")
 			}
 		case WhoRoundRobin:
 			if _, err := uuid.Parse(a.TeamID); err != nil {
-				return invalid(field+".team_id", "indica el equipo del reparto")
+				return invalid(field+".team_id", "give the team of the rotation")
 			}
 		default:
 			return invalid(field+".who", "asignacion desconocida")
 		}
 	case ActionSetField:
 		if !settableFields[a.Field] && !strings.HasPrefix(a.Field, "custom:") {
-			return invalid(field+".field", "campo no editable por automatizacion")
+			return invalid(field+".field", "field not editable by automation")
 		}
 		if strings.HasPrefix(a.Field, "custom:") {
 			if _, err := uuid.Parse(strings.TrimPrefix(a.Field, "custom:")); err != nil {
-				return invalid(field+".field", "identificador de campo personalizado no valido")
+				return invalid(field+".field", "custom field identifier not valid")
 			}
 		}
 		return checkTemplate(field+".value", a.Value, false)
@@ -341,19 +341,19 @@ func (a Action) Validate(field string) error {
 	case ActionAddLabel, ActionRemoveLabel:
 		l := strings.TrimSpace(a.Label)
 		if l == "" || utf8.RuneCountInString(l) > 50 {
-			return invalid(field+".label", "la etiqueta es obligatoria (50 caracteres como maximo)")
+			return invalid(field+".label", "the label is required (50 characters at most)")
 		}
 	case ActionSendWebhook:
 		u, err := url.Parse(strings.TrimSpace(a.URL))
 		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil {
-			return invalid(field+".url", "la URL debe ser http o https")
+			return invalid(field+".url", "the URL must be http or https")
 		}
 	case ActionSendNotification:
 		switch a.Who {
 		case WhoAssignee, WhoReporter, WhoLead:
 		case WhoUser:
 			if _, err := uuid.Parse(a.UserID); err != nil {
-				return invalid(field+".user_id", "indica un usuario valido")
+				return invalid(field+".user_id", "give a valid user")
 			}
 		default:
 			return invalid(field+".who", "destinatario desconocido")
@@ -496,10 +496,10 @@ func SmartFacts(s Snapshot, actorName, ruleName string, f Facts) map[string]stri
 // the event (uuid.Nil for human events) and depth the number of automation hops so far.
 func Loop(ruleID, originRule uuid.UUID, depth int) (skip bool, reason string) {
 	if depth >= MaxChainDepth {
-		return true, "se alcanzo la profundidad maxima de encadenamiento"
+		return true, "the maximum chaining depth was reached"
 	}
 	if originRule != uuid.Nil && originRule == ruleID {
-		return true, "el evento fue generado por esta misma regla"
+		return true, "the event was generated by this same rule"
 	}
 	return false, ""
 }
