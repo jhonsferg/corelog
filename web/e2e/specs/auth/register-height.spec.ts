@@ -9,7 +9,7 @@ const DATA = {
   lastName: 'Torres',
   phone: '+51 912 345 678',
   email: 'ana.altura@corelog.test',
-  password: 'Secreta-12345',
+  password: 'Secretive-12345',
 };
 
 const VIEWPORTS = [
@@ -93,10 +93,12 @@ async function expectFullViewport(page: Page): Promise<void> {
   }
 }
 
-test.describe('estructura de las pantallas de acceso', () => {
-  test('el registro llena el viewport en cada paso, con y sin errores', async ({ page }) => {
+test.describe('structure of the access screens', () => {
+  test('registration fills the viewport on every step, with and without errors', async ({
+    page,
+  }) => {
     await page.goto(appPath('/login'));
-    await expect(page.getByRole('heading', { name: 'Iniciar sesión' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
     await expectFullViewport(page);
 
     await page.goto(appPath('/register'));
@@ -105,7 +107,7 @@ test.describe('estructura de las pantallas de acceso', () => {
 
     // Errors of the first step.
     await page.getByTestId('register-next').click();
-    await expect(page.getByText('Escribe tus nombres')).toBeVisible();
+    await expect(page.getByText('Enter your first name')).toBeVisible();
     await expectFullViewport(page);
 
     await fillRegisterStep1(page, DATA);
@@ -115,19 +117,19 @@ test.describe('estructura de las pantallas de acceso', () => {
 
     // Errors of the second step, then a long mismatch message.
     await page.getByTestId('register-next').click();
-    await expect(page.getByText('Confirma tu contraseña')).toBeVisible();
+    await expect(page.getByText('Confirm your password')).toBeVisible();
     await expectFullViewport(page);
     await fillRegisterStep2(page, { ...DATA, confirmation: 'otra' });
-    await expect(page.getByText('Las contraseñas no coinciden')).toBeVisible();
+    await expect(page.getByText('The passwords do not match')).toBeVisible();
     await expectFullViewport(page);
 
-    await page.getByLabel(/^Confirmar contraseña/).fill(DATA.password);
+    await page.getByLabel(/^Confirm password/).fill(DATA.password);
     await page.getByTestId('register-next').click();
     await expect(page.getByTestId('register-step-3')).toBeVisible();
     await expectFullViewport(page);
   });
 
-  test('login, olvido de contraseña y registro comparten la estructura en todos los viewports', async ({
+  test('login, forgot password and registration share the structure in every viewport', async ({
     page,
   }) => {
     for (const viewport of VIEWPORTS) {
