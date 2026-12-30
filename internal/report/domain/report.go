@@ -53,7 +53,7 @@ func Catalog() []Descriptor {
 	return []Descriptor{
 		{KindBurndown, "Sprint burndown", "Remaining work day by day against the ideal line, with scope changes.", []string{"sprint", "group_by", "filter"}},
 		{KindBurnup, "Sprint burnup", "Total scope and completed work day by day.", []string{"sprint", "group_by", "filter"}},
-		{KindVelocity, "Velocidad", "Committed and completed points in the last closed sprints.", []string{"limit"}},
+		{KindVelocity, "Velocity", "Committed and completed points in the last closed sprints.", []string{"limit"}},
 		{KindCumulativeFlow, "Cumulative flow", "Issues by status category and day.", []string{"from", "to", "filter"}},
 		{KindControl, "Control chart", "Cycle time of resolved issues, with moving average and standard deviation.", []string{"from", "to", "filter"}},
 		{KindCreatedVsRes, "Created versus resolved", "Issues created and resolved by day, week or month.", []string{"from", "to", "interval", "filter"}},
