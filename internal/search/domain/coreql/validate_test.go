@@ -62,7 +62,7 @@ func TestValidateSystemCatalog(t *testing.T) {
 		{"version function on version field", "fixVersion = releasedVersions()", ""},
 		{"relative arg required", "created = startOfDay(Done)", "expects a relative date"},
 		{"text arg required", "assignee = membersOf(-1d)", "expects text as argument"},
-		{"nested function", "assignee = membersOf(currentUser())", "no se admiten funciones anidadas"},
+		{"nested function", "assignee = membersOf(currentUser())", "nested functions are not allowed"},
 		{"order by text", "ORDER BY summary", ""},
 		{"order by description", "ORDER BY description", "cannot sort by field description"},
 		{"order by labels", "ORDER BY labels", "cannot sort by field labels"},
