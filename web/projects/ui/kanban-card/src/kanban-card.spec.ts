@@ -9,12 +9,12 @@ function cardOf(extra: Partial<BoardViewCard> = {}): BoardViewCard {
   return {
     id: 'i1',
     key: 'CORE-7',
-    summary: 'Fix the payment',
-    type: { name: 'Bug', key: 'bug', icon: 'bug', color: 'red' },
-    priority: { name: 'High', key: 'high', icon: 'arrow-up', color: 'orange' },
-    status: { id: 's', name: 'To Do', category: 'todo' },
+    summary: 'Arreglar el pago',
+    type: { name: 'Error', key: 'bug', icon: 'bug', color: 'red' },
+    priority: { name: 'Alta', key: 'high', icon: 'arrow-up', color: 'orange' },
+    status: { id: 's', name: 'Por hacer', category: 'todo' },
     assignee: { id: 'u1', name: 'Ada Lovelace' },
-    labels: ['pagos', 'urgent', 'backend'],
+    labels: ['pagos', 'urgente', 'backend'],
     storyPoints: 5,
     remainingEstimateSeconds: null,
     flagged: true,
@@ -59,14 +59,14 @@ function create(
   };
 }
 
-const MENU_LABEL = 'Move CORE-7 to another column';
+const MENU_LABEL = 'Mover CORE-7 a otra columna';
 
 describe('KanbanCard', () => {
   it('shows key, summary, points, subtasks, epic and the first two labels', () => {
     const { el } = create(cardOf());
     expect(el.querySelector('.kanban-card__key')?.textContent).toContain('CORE-7');
     const link = el.querySelector<HTMLAnchorElement>('.kanban-card__summary');
-    expect(link?.textContent).toContain('Fix the payment');
+    expect(link?.textContent).toContain('Arreglar el pago');
     expect(link?.getAttribute('href')).toBe('/browse/CORE-7');
     expect(el.querySelector('.kanban-card__points')?.textContent).toContain('5');
     expect(el.querySelector('.kanban-card__subtasks')?.textContent).toContain('1/4');
@@ -74,26 +74,26 @@ describe('KanbanCard', () => {
     const labels = Array.from(el.querySelectorAll('.kanban-card__label')).map((label) =>
       label.textContent?.trim(),
     );
-    expect(labels).toEqual(['pagos', 'urgent', '+1']);
+    expect(labels).toEqual(['pagos', 'urgente', '+1']);
   });
 
   it('marks a flagged card and names the flag for screen readers', () => {
     const { el } = create(cardOf());
     expect(el.querySelector('.kanban-card--flagged')).not.toBeNull();
-    expect(el.querySelector('[aria-label="Flagged"]')).not.toBeNull();
+    expect(el.querySelector('[aria-label="Con impedimento"]')).not.toBeNull();
   });
 
   it('shows a placeholder for a card without assignee', () => {
     const { el } = create(cardOf({ assignee: null, flagged: false }));
-    expect(el.querySelector('[aria-label="Unassigned"]')).not.toBeNull();
+    expect(el.querySelector('[aria-label="Sin responsable"]')).not.toBeNull();
     expect(el.querySelector('.kanban-card--flagged')).toBeNull();
   });
 
   it('hides the menu without targets and lists the targets when it has them', () => {
     expect(create(cardOf()).el.querySelector(`[aria-label="${MENU_LABEL}"]`)).toBeNull();
     const { el, detect } = create(cardOf(), [
-      { id: 'c2', name: 'In Progress' },
-      { id: 'c3', name: 'Done' },
+      { id: 'c2', name: 'En curso' },
+      { id: 'c3', name: 'Hecho' },
     ]);
     const trigger = el.querySelector<HTMLButtonElement>(`[aria-label="${MENU_LABEL}"]`);
     expect(trigger).not.toBeNull();
@@ -102,11 +102,11 @@ describe('KanbanCard', () => {
     const items = Array.from(document.querySelectorAll('[role="menuitem"]')).map((item) =>
       item.textContent?.trim(),
     );
-    expect(items).toEqual(['In Progress', 'Done']);
+    expect(items).toEqual(['En curso', 'Hecho']);
   });
 
   it('emits the chosen column from the menu', () => {
-    const { el, moved, detect } = create(cardOf(), [{ id: 'c2', name: 'In Progress' }]);
+    const { el, moved, detect } = create(cardOf(), [{ id: 'c2', name: 'En curso' }]);
     el.querySelector<HTMLButtonElement>(`[aria-label="${MENU_LABEL}"]`)?.click();
     detect();
     document.querySelector<HTMLButtonElement>('[role="menuitem"]')?.click();
@@ -114,7 +114,7 @@ describe('KanbanCard', () => {
   });
 
   it('moves to the neighbor column with Alt+Arrow keys and ignores plain arrows', () => {
-    const { el, shifted } = create(cardOf(), [{ id: 'c2', name: 'In Progress' }]);
+    const { el, shifted } = create(cardOf(), [{ id: 'c2', name: 'En curso' }]);
     const article = el.querySelector('article') as HTMLElement;
     const press = (key: string, altKey: boolean): void => {
       article.dispatchEvent(new KeyboardEvent('keydown', { key, altKey, bubbles: true }));
