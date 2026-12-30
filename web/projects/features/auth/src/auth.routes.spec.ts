@@ -1,7 +1,7 @@
 import { AUTH_ROUTES } from './auth.routes';
 
 describe('AUTH_ROUTES', () => {
-  it('declares sign-in, registration and invitation routes with titles', () => {
+  it('declares sign-in, registration and invitation routes with Spanish titles', () => {
     expect(AUTH_ROUTES.map((route) => route.path)).toEqual([
       'login',
       'register',
@@ -11,12 +11,12 @@ describe('AUTH_ROUTES', () => {
       'invite/:token',
     ]);
     expect(AUTH_ROUTES.map((route) => route.title)).toEqual([
-      'Sign in',
-      'Create account',
-      'Recover password',
-      'New password',
-      'Verify email',
-      'Invitation',
+      'Iniciar sesión',
+      'Crear cuenta',
+      'Recuperar contraseña',
+      'Nueva contraseña',
+      'Verificar correo',
+      'Invitación',
     ]);
   });
 
