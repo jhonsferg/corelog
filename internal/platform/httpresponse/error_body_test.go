@@ -40,7 +40,7 @@ func TestErrorBodyCodeAndDetails(t *testing.T) {
 		},
 		{
 			name:        "rate limited with code maps to 429",
-			err:         apperror.WithCode(apperror.KindRateLimited, "rate_limited", "demasiadas peticiones"),
+			err:         apperror.WithCode(apperror.KindRateLimited, "rate_limited", "too many requests"),
 			wantStatus:  http.StatusTooManyRequests,
 			wantCode:    "rate_limited",
 			wantRawKeys: []string{"code"},
