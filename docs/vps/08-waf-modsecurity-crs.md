@@ -1,6 +1,6 @@
 # 08 · WAF: ModSecurity + OWASP CRS
 
-← [07 Nginx configuration](07-nginx-configuracion.md) · [Index](README.md) · Next: [09 Anubis](09-anubis.md)
+← [07 Nginx configuration](07-nginx-configuration.md) · [Index](README.md) · Next: [09 Anubis](09-anubis.md)
 
 **Goal:** an active *Web Application Firewall* that inspects every request with the OWASP Core Rule Set rules, blocks attacks (SQL injection, XSS, traversal…) and leaves an auditable record.
 
@@ -8,8 +8,8 @@
 
 | Component | Where it lives | Who provides it |
 |---|---|---|
-| `libmodsecurity` 3.0.17 and the `ngx_http_modsecurity_module.so` connector | **Inside the image** | Compiled in [06](06-imagen-nginx-clang.md) |
-| `modsecurity.conf` | `/etc/modsecurity/` on the host | [`recursos/modsecurity/modsecurity.conf`](recursos/modsecurity/modsecurity.conf) |
+| `libmodsecurity` 3.0.17 and the `ngx_http_modsecurity_module.so` connector | **Inside the image** | Compiled in [06](06-nginx-clang-image.md) |
+| `modsecurity.conf` | `/etc/modsecurity/` on the host | [`resources/modsecurity/modsecurity.conf`](resources/modsecurity/modsecurity.conf) |
 | OWASP CRS rules | `/usr/share/modsecurity-crs/` on the host | Downloaded from the CRS project (section 2) |
 | Logs | `/var/log/modsec_audit.log`, `/var/log/modsecurity/` | Written by Nginx |
 
@@ -66,7 +66,7 @@ Include /usr/share/modsecurity-crs/rules/*.conf
 | `SecResponseBodyAccess Off` | Responses are not inspected: less CPU and memory |
 | `SecPcreMatchLimit*` | Keeps a pathological regular expression from consuming the CPU (ReDoS) |
 
-> **Permissions.** Nginx *workers* run as `www-data` (`user www-data;` in `nginx.conf`): `modsec_audit.log` and `/var/log/modsecurity/` must belong to `www-data` (`640` and `750`). If they belong to `root`, the audit log stays silently empty. Without the `user` directive, workers are `nobody` and the owner must be `nobody:nogroup`. See [07](07-nginx-configuracion.md).
+> **Permissions.** Nginx *workers* run as `www-data` (`user www-data;` in `nginx.conf`): `modsec_audit.log` and `/var/log/modsecurity/` must belong to `www-data` (`640` and `750`). If they belong to `root`, the audit log stays silently empty. Without the `user` directive, workers are `nobody` and the owner must be `nobody:nogroup`. See [07](07-nginx-configuration.md).
 
 ## 4. How the CRS decides (anomaly scoring)
 
