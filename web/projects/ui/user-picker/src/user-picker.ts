@@ -58,7 +58,7 @@ export class UserPicker {
   /** Emits the text typed in the search field. */
   readonly search = output<string>();
   readonly loading = input(false);
-  readonly placeholder = input('Buscar persona');
+  readonly placeholder = input('Search person');
   /** Accessible name of the field when no visible label points at it; defaults to the placeholder. */
   readonly ariaLabel = input<string>();
   readonly allowClear = input(true);
