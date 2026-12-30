@@ -16,7 +16,7 @@ type CreateInput struct {
 	Priority    domain.Priority
 	ReporterID  uuid.UUID
 	GlobalRole  string
-	// ProjectID es opcional: si es nil el issue se asigna al proyecto por defecto.
+	// ProjectID is optional: if nil the issue is assigned to the default project.
 	ProjectID   *uuid.UUID
 	IssueType   domain.IssueType
 	IssueTypeID *uuid.UUID
@@ -78,7 +78,7 @@ type ListFilter struct {
 	PageSize     int
 }
 
-// ListResult es una pagina de issues y el total de coincidencias sin paginar.
+// ListResult is a page of issues and the total number of matches without pagination.
 type ListResult struct {
 	Items    []*domain.Issue
 	Total    int
