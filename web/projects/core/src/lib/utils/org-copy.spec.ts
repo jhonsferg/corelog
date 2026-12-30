@@ -8,7 +8,7 @@ function apiError(code: string, message = 'Server message.'): ApiError {
 }
 
 describe('org copy', () => {
-  it('labels every role in Spanish', () => {
+  it('labels every role', () => {
     expect(ROLE_LABELS).toEqual({
       owner: 'Owner',
       admin: 'Administrator',
