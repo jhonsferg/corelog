@@ -32,7 +32,7 @@ import { CatalogTable } from './catalog-table';
 /**
  * Issue types, priorities and resolutions of the organization, in one tab each. Owners and admins create,
  * edit, reorder, mark as default and delete (moving the issues that use an item to another one); other
- * members only read. Every refusal of the API is shown next to what was attempted.
+ * members only read. Every refusal of the API is shown in Spanish next to what was attempted.
  */
 @Component({
   selector: 'app-org-catalogs-page',
@@ -65,7 +65,7 @@ export class OrgCatalogsPage {
   protected readonly canManage = computed(() => canManageOrg(this.orgs.currentRole()));
   protected readonly subtitle = computed(() => {
     const org = this.orgs.currentOrg();
-    return org ? `Catalogs of ${org.name}` : undefined;
+    return org ? `Catálogos de ${org.name}` : undefined;
   });
 
   protected readonly loading = computed(() => this.store.loading() && !this.store.loaded());
@@ -153,11 +153,13 @@ export class OrgCatalogsPage {
       next: (saved) => {
         this.busy.set(false);
         this.formOpen.set(false);
-        this.notify.success(item ? `Saved the changes of ${saved.name}` : `Created ${saved.name}`);
+        this.notify.success(
+          item ? `Se guardaron los cambios de ${saved.name}` : `Se creó ${saved.name}`,
+        );
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.formError.set(catalogErrorMessage(error, 'Could not save. Try again.'));
+        this.formError.set(catalogErrorMessage(error, 'No se pudo guardar. Inténtalo de nuevo.'));
       },
     });
   }
@@ -168,11 +170,11 @@ export class OrgCatalogsPage {
     this.store.reorder(this.active(), ids).subscribe({
       next: () => {
         this.busy.set(false);
-        this.announcement.set('Order updated');
+        this.announcement.set('Orden actualizado');
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.listError.set(catalogErrorMessage(error, 'The order could not be changed.'));
+        this.listError.set(catalogErrorMessage(error, 'No se pudo cambiar el orden.'));
       },
     });
   }
@@ -183,12 +185,12 @@ export class OrgCatalogsPage {
     this.store.update(this.active(), item.id, { isDefault: true }).subscribe({
       next: () => {
         this.busy.set(false);
-        this.announcement.set(`${item.name} is now the default`);
-        this.notify.success(`${item.name} is now the default`);
+        this.announcement.set(`${item.name} es ahora el predeterminado`);
+        this.notify.success(`${item.name} es ahora el predeterminado`);
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.listError.set(catalogErrorMessage(error, 'The default could not be changed.'));
+        this.listError.set(catalogErrorMessage(error, 'No se pudo cambiar el predeterminado.'));
       },
     });
   }
@@ -212,13 +214,15 @@ export class OrgCatalogsPage {
       next: () => {
         this.busy.set(false);
         this.deleteOpen.set(false);
-        this.notify.success(`Deleted ${item.name}`);
+        this.notify.success(`Se eliminó ${item.name}`);
         // The issues moved to another item changed its usage count.
         if (reassignTo) this.store.refresh(this.active());
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.deleteError.set(catalogErrorMessage(error, 'Could not delete. Try again.'));
+        this.deleteError.set(
+          catalogErrorMessage(error, 'No se pudo eliminar. Inténtalo de nuevo.'),
+        );
       },
     });
   }
