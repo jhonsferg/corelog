@@ -10,8 +10,8 @@ import { provideUnsavedChangesDialog } from './unsaved-changes-prompt';
 @Component({
   imports: [RouterLink],
   template: `
-    <p>Formulario</p>
-    <a routerLink="/destino">Ir al destino</a>
+    <p>Form</p>
+    <a routerLink="/target">Go to target</a>
   `,
 })
 class FormScreen {
@@ -23,15 +23,15 @@ class FormScreen {
 }
 
 @Component({
-  template: `<p>Destino</p>`,
+  template: `<p>Target</p>`,
 })
-class DestinoScreen {}
+class TargetScreen {}
 
 @Component({
   imports: [RouterLink],
   template: `
-    <p>Formulario</p>
-    <a routerLink="/destino">Ir al destino</a>
+    <p>Form</p>
+    <a routerLink="/target">Go to target</a>
   `,
 })
 class UnguardedScreen {}
@@ -46,7 +46,7 @@ function buttonIn(root: ParentNode, name: string): HTMLButtonElement | undefined
 
 function clickLink(harness: RouterTestingHarness): void {
   const link = Array.from(harness.routeNativeElement!.querySelectorAll('a')).find(
-    (a) => a.textContent?.trim() === 'Ir al destino',
+    (a) => a.textContent?.trim() === 'Go to target',
   );
   link?.click();
 }
@@ -62,8 +62,8 @@ describe('unsavedChangesGuard', () => {
         provideUnsavedChangesDialog(),
         provideRouter([
           { path: 'formulario', component: FormScreen, canDeactivate: [unsavedChangesGuard] },
-          { path: 'sin-guarda', component: UnguardedScreen },
-          { path: 'destino', component: DestinoScreen },
+          { path: 'unguarded', component: UnguardedScreen },
+          { path: 'target', component: TargetScreen },
         ]),
       ],
     });
@@ -90,28 +90,28 @@ describe('unsavedChangesGuard', () => {
     expect(cleanEvent.defaultPrevented).toBe(false);
   });
 
-  it('blocks in-app navigation with a dialog when the form is dirty, and stays on "Seguir editando"', async () => {
+  it('blocks in-app navigation with a dialog when the form is dirty, and stays on "Keep editing"', async () => {
     const harness = await RouterTestingHarness.create('/formulario');
     clickLink(harness);
 
     await vi.waitFor(() => expect(dialogEl()).not.toBeNull());
     expect(dialogEl()?.textContent).toContain(UNSAVED_TITLE);
-    buttonIn(dialogEl()!, 'Seguir editando')?.click();
+    buttonIn(dialogEl()!, 'Keep editing')?.click();
 
     await vi.waitFor(() => expect(dialogEl()).toBeNull());
-    expect(formText(harness)).toContain('Formulario');
-    expect(formText(harness)).not.toContain('Destino');
+    expect(formText(harness)).toContain('Form');
+    expect(formText(harness)).not.toMatch(/^Target$/);
     expect(TestBed.inject(Router).url).toBe('/formulario');
   });
 
-  it('navigates after the user confirms with "Salir"', async () => {
+  it('navigates after the user confirms with "Leave"', async () => {
     const harness = await RouterTestingHarness.create('/formulario');
     clickLink(harness);
 
     await vi.waitFor(() => expect(dialogEl()).not.toBeNull());
-    buttonIn(dialogEl()!, 'Salir')?.click();
+    buttonIn(dialogEl()!, 'Leave')?.click();
 
-    await vi.waitFor(() => expect(formText(harness)).toContain('Destino'));
+    await vi.waitFor(() => expect(formText(harness)).toContain('target'));
     expect(dialogEl()).toBeNull();
   });
 
@@ -122,15 +122,15 @@ describe('unsavedChangesGuard', () => {
 
     clickLink(harness);
 
-    await vi.waitFor(() => expect(formText(harness)).toContain('Destino'));
+    await vi.waitFor(() => expect(formText(harness)).toContain('target'));
     expect(dialogEl()).toBeNull();
   });
 
   it('does not block a route that does not register the guard: no dialog, navigation proceeds', async () => {
-    const harness = await RouterTestingHarness.create('/sin-guarda');
+    const harness = await RouterTestingHarness.create('/unguarded');
     clickLink(harness);
 
-    await vi.waitFor(() => expect(formText(harness)).toContain('Destino'));
+    await vi.waitFor(() => expect(formText(harness)).toContain('target'));
     expect(dialogEl()).toBeNull();
   });
 });
