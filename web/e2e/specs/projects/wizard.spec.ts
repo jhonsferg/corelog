@@ -5,8 +5,8 @@ import { expect, test } from '../../fixtures/test.ts';
 
 const NEW_PROJECT_PATH = '/projects/new';
 
-test.describe('asistente de nuevo proyecto', () => {
-  test('member crea un proyecto Scrum y aterriza en el', async ({ as, api, data }) => {
+test.describe('new project wizard', () => {
+  test('member creates a Scrum project and lands on it', async ({ as, api, data }) => {
     const member = await api('member');
     const acme = await orgIdBySlug(member, 'acme');
     const name = data.uniqueName('wiz');
@@ -18,9 +18,9 @@ test.describe('asistente de nuevo proyecto', () => {
       await expect(page.getByTestId('template-scrum').locator('input')).toBeChecked();
       await page.getByTestId('wizard-next').click();
 
-      await page.getByLabel('Nombre').fill(name);
-      await page.getByLabel('Clave').fill(key);
-      await expect(page.getByText('Clave disponible.')).toBeVisible();
+      await page.getByLabel('Name').fill(name);
+      await page.getByLabel('Key').fill(key);
+      await expect(page.getByText('Key available.')).toBeVisible();
       await page.getByTestId('wizard-next').click();
 
       await page.getByTestId('wizard-next').click();
@@ -38,7 +38,7 @@ test.describe('asistente de nuevo proyecto', () => {
     }
   });
 
-  test('una clave repetida muestra el error y bloquea el paso', async ({ as, api, data }) => {
+  test('a repeated key shows the error and blocks the step', async ({ as, api, data }) => {
     const member = await api('member');
     const acme = await orgIdBySlug(member, 'acme');
     const existing = await createProjectViaApi(member, acme, data.uniqueName('taken'));
@@ -47,22 +47,22 @@ test.describe('asistente de nuevo proyecto', () => {
     const page = await as('member');
     await page.goto(appPath(NEW_PROJECT_PATH));
     await page.getByTestId('wizard-next').click();
-    await page.getByLabel('Nombre').fill(data.uniqueName('wiz'));
-    await page.getByLabel('Clave').fill(existing.key);
+    await page.getByLabel('Name').fill(data.uniqueName('wiz'));
+    await page.getByLabel('Key').fill(existing.key);
 
-    await expect(page.getByText('Ya existe un proyecto con esta clave')).toBeVisible();
+    await expect(page.getByText('A project with this key already exists')).toBeVisible();
     await page.getByTestId('wizard-next').click();
     await expect(page.getByTestId('wizard-step-details')).toHaveAttribute('aria-current', 'step');
   });
 
-  test('guest no puede crear proyectos desde el asistente', async ({ as }) => {
+  test('guest cannot create projects from the wizard', async ({ as }) => {
     const page = await as('guest');
     await page.goto(appPath(NEW_PROJECT_PATH));
-    await expect(page.getByText('No puedes crear proyectos')).toBeVisible();
+    await expect(page.getByText('You cannot create projects')).toBeVisible();
     await expect(page.getByTestId('wizard-next')).toHaveCount(0);
   });
 
-  test('el asistente se puede recorrer con el teclado', async ({ as }) => {
+  test('the wizard can be completed with the keyboard', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath(NEW_PROJECT_PATH));
     await page.getByTestId('template-kanban').locator('input').focus();
@@ -70,10 +70,10 @@ test.describe('asistente de nuevo proyecto', () => {
     await expect(page.getByTestId('template-kanban').locator('input')).toBeChecked();
     await page.getByTestId('wizard-next').focus();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('heading', { name: 'Detalles del proyecto' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Project details' })).toBeVisible();
   });
 
-  test('el asistente pasa la auditoria de maquetacion', async ({ as, audit }) => {
+  test('the wizard passes the layout audit', async ({ as, audit }) => {
     const page = await as('member');
     await page.goto(appPath(NEW_PROJECT_PATH));
     await expect(page.locator('[data-page="project-new"][data-ready="true"]')).toBeVisible();
