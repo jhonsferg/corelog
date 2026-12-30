@@ -35,9 +35,9 @@ const MAX_NAME = 80;
 const MAX_GOAL = 500;
 
 const HEADINGS: Readonly<Record<SprintDialogMode, string>> = {
-  create: 'Create sprint',
-  edit: 'Edit sprint',
-  start: 'Start sprint',
+  create: 'Crear sprint',
+  edit: 'Editar sprint',
+  start: 'Iniciar sprint',
 };
 
 /**
@@ -93,7 +93,9 @@ export class SprintDialog {
     () => this.mode() === 'start' && this.issueCount() === 0,
   );
   protected readonly subtitle = computed(() =>
-    this.mode() === 'start' ? 'Confirm the name, dates and goal before starting.' : undefined,
+    this.mode() === 'start'
+      ? 'Confirma el nombre, las fechas y el objetivo antes de empezar.'
+      : undefined,
   );
   protected submittedOnce = false;
 
@@ -130,7 +132,7 @@ export class SprintDialog {
   protected nameError(): string | undefined {
     const control = this.form.controls.name;
     if (!(control.touched || this.submittedOnce) || control.valid) return undefined;
-    return control.hasError('maxlength') ? `At most ${MAX_NAME} characters.` : 'Write a name.';
+    return control.hasError('maxlength') ? `Máximo ${MAX_NAME} caracteres.` : 'Escribe un nombre.';
   }
 
   protected datesInvalid(): boolean {
@@ -140,7 +142,7 @@ export class SprintDialog {
 
   protected dateError(): string | undefined {
     return this.submittedOnce && this.datesInvalid()
-      ? 'The end cannot be earlier than the start.'
+      ? 'El fin no puede ser anterior al inicio.'
       : undefined;
   }
 
