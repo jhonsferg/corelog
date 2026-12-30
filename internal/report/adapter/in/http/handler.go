@@ -102,7 +102,7 @@ func toDTO(res *port.Result) reportDTO {
 func actorAndProject(w http.ResponseWriter, r *http.Request) (uuid.UUID, string, uuid.UUID, bool) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "No autenticado"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "Not authenticated"))
 		return uuid.Nil, "", uuid.Nil, false
 	}
 	role, _ := appmw.RoleFromContext(r.Context())
