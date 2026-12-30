@@ -90,11 +90,11 @@ func TestTransitionEndpoints_ErrorMapping(t *testing.T) {
 	}{
 		{"not found", domain.ErrIssueNotFound, http.StatusNotFound, "issue.not_found"},
 		{"forbidden", apperror.New(apperror.KindForbidden, "forbidden project operation"), http.StatusForbidden, ""},
-		{"not allowed", apperror.WithCode(apperror.KindForbidden, "workflow.transition_not_allowed", "not allowed"), http.StatusForbidden, "workflow.transition_not_allowed"},
+		{"not allowed", apperror.WithCode(apperror.KindForbidden, "workflow.transition_not_allowed", "no permitido"), http.StatusForbidden, "workflow.transition_not_allowed"},
 		{"stale status", domain.ErrStatusConflict, http.StatusConflict, "issue.status_conflict"},
 		{"unavailable", domain.ErrTransitionUnavailable, http.StatusConflict, "issue.transition_unavailable"},
-		{"validation", apperror.WithCode(apperror.KindValidation, "workflow.validation_failed", "not met").
-			WithDetails(apperror.FieldError{Field: "comment", Message: "required"}), http.StatusUnprocessableEntity, "workflow.validation_failed"},
+		{"validation", apperror.WithCode(apperror.KindValidation, "workflow.validation_failed", "no cumple").
+			WithDetails(apperror.FieldError{Field: "comment", Message: "obligatorio"}), http.StatusUnprocessableEntity, "workflow.validation_failed"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -144,7 +144,7 @@ func TestTransitionEndpoints_AuthAndBodyValidation(t *testing.T) {
 
 func TestTransitionEndpoints_Shapes(t *testing.T) {
 	toStatus := uuid.New()
-	issue, err := domain.NewIssue("Summary", "Texto", domain.PriorityMedium, uuid.New())
+	issue, err := domain.NewIssue("Resumen", "Texto", domain.PriorityMedium, uuid.New())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -186,14 +186,14 @@ func TestTransitionEndpoints_Shapes(t *testing.T) {
 	expected := uuid.New()
 	resolution := uuid.New()
 	body, _ := json.Marshal(map[string]any{
-		"transition_id": "start", "fields": map[string]string{"story_points": "3"}, "comment": "Hello",
+		"transition_id": "start", "fields": map[string]string{"story_points": "3"}, "comment": "Hola",
 		"resolution_id": resolution.String(), "expected_status_id": expected.String(),
 	})
 	rec = doTransition(router, http.MethodPost, "/issues/"+issue.ID.String()+"/transitions", token, string(body))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("run: %d %s", rec.Code, rec.Body.String())
 	}
-	if fake.last.TransitionID != "start" || fake.last.Input.Comment != "Hello" || fake.last.Input.Fields["story_points"] != "3" ||
+	if fake.last.TransitionID != "start" || fake.last.Input.Comment != "Hola" || fake.last.Input.Fields["story_points"] != "3" ||
 		fake.last.Input.ResolutionID != resolution || fake.last.ExpectedStatusID != expected || fake.last.IssueID != issue.ID {
 		t.Fatalf("request reached the service as %+v", fake.last)
 	}
