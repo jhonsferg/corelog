@@ -1,8 +1,8 @@
 bots:
-  - name: sin-user-agent
+  - name: no-user-agent
     user_agent_regex: ^$
     action: DENY
-  - name: scrapers-de-ia
+  - name: ai-scrapers
     user_agent_regex: (?i)(GPTBot|ChatGPT|OAI-SearchBot|ClaudeBot|Claude-Web|anthropic|CCBot|Bytespider|PerplexityBot|Amazonbot|Google-Extended|Applebot|meta-external|FacebookBot|cohere|Diffbot|ImagesiftBot|omgili|Timpibot|YouBot)
     action: DENY
   - name: escaneres-y-herramientas
