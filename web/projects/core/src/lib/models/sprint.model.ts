@@ -41,7 +41,7 @@ export interface VelocityPoint {
   readonly points: number;
 }
 
-/** Input for planning a sprint. Dates are optional and use AAAA-MM-DD. */
+/** Input for planning a sprint. Dates are optional and use YYYY-MM-DD. */
 export interface CreateSprintInput {
   readonly name: string;
   readonly goal: string;
