@@ -20,7 +20,7 @@ import { AppTooltip } from '@corelog/ui/tooltip';
 export class NoteColorPalette {
   readonly value = model<NoteColor>('yellow');
   /** Accessible name of the group. */
-  readonly label = input('Color de la nota');
+  readonly label = input('Note color');
 
   protected readonly colors = NOTE_COLORS;
   protected readonly labels = NOTE_COLOR_LABELS;
