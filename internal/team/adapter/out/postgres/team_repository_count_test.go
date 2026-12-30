@@ -108,7 +108,7 @@ func TestTeamRepository_ReadsIssueOneStatement(t *testing.T) {
 
 	var first *domain.Team
 	for i := 0; i < 10; i++ {
-		team := newTeam(t, org, viewer, fmt.Sprintf("Equipo conteo %02d", i))
+		team := newTeam(t, org, viewer, fmt.Sprintf("Team count %02d", i))
 		if err := repo.Save(ctx, team); err != nil {
 			t.Fatalf("save team %d: %v", i, err)
 		}
