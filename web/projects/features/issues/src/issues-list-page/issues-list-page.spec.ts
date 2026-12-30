@@ -56,8 +56,8 @@ describe('IssuesListPage (navigator)', () => {
     const chips = Array.from(
       (harness.routeNativeElement as HTMLElement).querySelectorAll('[data-testid="query-chip"]'),
     ).map((chip) => chip.textContent?.trim());
-    expect(chips.some((text) => text?.includes('Proyecto: KAN'))).toBe(true);
-    expect(chips.some((text) => text?.includes('Estado: todo'))).toBe(true);
+    expect(chips.some((text) => text?.includes('Project: KAN'))).toBe(true);
+    expect(chips.some((text) => text?.includes('Status: todo'))).toBe(true);
   });
 
   it('runs the advanced query of the address with its own ORDER BY and validates it', async () => {
@@ -67,14 +67,14 @@ describe('IssuesListPage (navigator)', () => {
     expect(search.request.params.get('jql')).toBe('statu = Done');
     expect(search.request.params.has('order')).toBe(false);
     search.flush(
-      { error: { code: 'search.unknown_field', message: "campo desconocido 'statu'" } },
+      { error: { code: 'search.unknown_field', message: "unknown field 'statu'" } },
       { status: 422, statusText: 'Unprocessable Entity' },
     );
     harness.detectChanges();
     expect(
       (harness.routeNativeElement as HTMLElement).querySelector('[data-testid="query-error"]')
         ?.textContent,
-    ).toContain("campo desconocido 'statu'");
+    ).toContain("unknown field 'statu'");
   });
 
   it('keeps the page and the columns in the address', async () => {
