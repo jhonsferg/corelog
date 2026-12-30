@@ -1,25 +1,25 @@
 import type { ActivityGadgetItem } from '@corelog/core';
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 function pad(value: number): string {
   return String(value).padStart(2, '0');
 }
 
-/** "Dec 3, 14:05" for an ISO timestamp; the text itself when it is not a date. */
+/** "3 dic, 14:05" for an ISO timestamp; the text itself when it is not a date. */
 export function formatDateTime(value: string, allDay = false): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  const day = `${MONTHS[date.getMonth()]} ${date.getDate()}`;
+  const day = `${date.getDate()} ${MONTHS[date.getMonth()]}`;
   return allDay ? day : `${day}, ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-/** "Dec 3" for an ISO day or timestamp. */
+/** "3 dic" for an ISO day or timestamp. */
 export function formatShortDay(value: string | null): string {
   if (!value) return '';
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
   if (!match) return value;
-  return `${MONTHS[Number(match[2]) - 1]} ${Number(match[3])}`;
+  return `${Number(match[3])} ${MONTHS[Number(match[2]) - 1]}`;
 }
 
 /** "14:05" of an ISO timestamp. */
@@ -42,46 +42,46 @@ export function categoryTone(category: string): 'neutral' | 'blue' | 'green' {
   return category === 'in_progress' || category === 'progress' ? 'blue' : 'neutral';
 }
 
-/** What the person did in an activity entry, as a short phrase. */
+/** What the person did in an activity entry, as a short Spanish phrase. */
 export function activityVerb(item: ActivityGadgetItem): string {
   switch (item.action) {
     case 'created':
-      return 'created';
+      return 'creó';
     case 'status_changed':
-      return item.newValue ? `moved to "${item.newValue}"` : 'changed the status of';
+      return item.newValue ? `movió a "${item.newValue}"` : 'cambió el estado de';
     case 'assignee_changed':
-      return item.newValue ? `assigned ${item.newValue} to` : 'changed the assignee of';
+      return item.newValue ? `asignó a ${item.newValue}` : 'cambió el responsable de';
     case 'comment':
     case 'commented':
-      return 'commented on';
+      return 'comentó en';
     case 'field_changed':
-      return item.field ? `changed ${item.field} of` : 'updated';
+      return item.field ? `cambió ${item.field} de` : 'actualizó';
     default:
-      return 'updated';
+      return 'actualizó';
   }
 }
 
-/** Names of the favorite types. */
+/** Names of the favorite types in Spanish. */
 export const FAVORITE_TYPE_LABELS: Readonly<Record<string, string>> = {
-  project: 'Project',
-  filter: 'Filter',
-  board: 'Board',
-  dashboard: 'Dashboard',
-  issue: 'Issue',
+  project: 'Proyecto',
+  filter: 'Filtro',
+  board: 'Tablero',
+  dashboard: 'Panel',
+  issue: 'Incidencia',
 };
 
 export const COLUMN_LABELS: Readonly<Record<string, string>> = {
-  key: 'Key',
-  summary: 'Summary',
-  status: 'Status',
-  priority: 'Priority',
-  type: 'Type',
-  assignee: 'Assignee',
-  due: 'Due',
-  updated: 'Updated',
+  key: 'Clave',
+  summary: 'Resumen',
+  status: 'Estado',
+  priority: 'Prioridad',
+  type: 'Tipo',
+  assignee: 'Responsable',
+  due: 'Vence',
+  updated: 'Actualizada',
 };
 
-/** Label of a statistics group that has no value ("Unassigned" and similar). */
+/** Label of a statistics group that has no value ("Sin asignar" and similar). */
 export function groupLabel(label: string): string {
-  return label.trim() === '' ? 'No value' : label;
+  return label.trim() === '' ? 'Sin valor' : label;
 }
