@@ -7,8 +7,8 @@ import (
 	"github.com/jhonsferg/corelog/internal/project/domain"
 )
 
-// createProjectRequest: el creador queda como lider. template es opcional si viene type (legado);
-// visibility es opcional; si falta se usa default_project_visibility de la organizacion.
+// createProjectRequest: the creator becomes lead. template is optional if type (legacy) is present;
+// visibility is optional; if missing the default_project_visibility of the organization is used.
 type createProjectRequest struct {
 	OrganizationID        string   `json:"organization_id" validate:"required,uuid"`
 	Key                   string   `json:"key" validate:"required,min=1,max=20"`
