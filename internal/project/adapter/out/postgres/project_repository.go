@@ -261,7 +261,7 @@ func (r *ProjectRepository) FindByID(ctx context.Context, id uuid.UUID) (*domain
 	return row.toDomain(), nil
 }
 
-// FindByKey busca una clave dentro de una organizacion entre los proyectos vivos.
+// FindByKey looks up a key within an organization among the live projects.
 func (r *ProjectRepository) FindByKey(ctx context.Context, orgID uuid.UUID, key string) (*domain.Project, error) {
 	var row projectRow
 	if err := sqlx.GetContext(ctx, r.exec(ctx), &row, `
@@ -331,8 +331,8 @@ func (r *ProjectRepository) AllocateIssueNumber(ctx context.Context, projectID u
 	return number, nil
 }
 
-// FindByOrganization lista los proyectos vivos de la organizacion que el alcance permite ver.
-// Los proyectos donde el usuario es miembro explicito, o miembro de un equipo con acceso, siempre
+// FindByOrganization lists the live projects of the organization that the scope allows to see.
+// Projects where the user is an explicit member, or a member of a team with access, are always
 // se incluyen.
 func (r *ProjectRepository) FindByOrganization(ctx context.Context, orgID uuid.UUID, scope port.VisibilityScope) ([]*domain.Project, error) {
 	var rows []projectRow
@@ -513,7 +513,7 @@ func (r *ProjectRepository) Delete(ctx context.Context, orgID, id uuid.UUID) err
 	return nil
 }
 
-// boardRowArgs arma los parametros nombrados del INSERT de boards.
+// boardRowArgs builds the named parameters of the boards INSERT.
 func boardRowArgs(b *boarddomain.Board) map[string]interface{} {
 	return map[string]interface{}{
 		"project_id": b.ProjectID,
