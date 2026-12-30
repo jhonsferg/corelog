@@ -30,7 +30,7 @@ type resolver struct {
 func (r resolver) ResolveProjectKey(_ context.Context, _ uuid.UUID, _ string, _ uuid.UUID, key string) (uuid.UUID, error) {
 	id, ok := r.keys[key]
 	if !ok {
-		return uuid.Nil, apperror.WithCode(apperror.KindNotFound, "project.not_found", "project not found")
+		return uuid.Nil, apperror.WithCode(apperror.KindNotFound, "project.not_found", "proyecto no encontrado")
 	}
 	return id, nil
 }
@@ -362,7 +362,7 @@ func TestResetEndpointAndTemplates(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
 		t.Fatal(err)
 	}
-	if len(out.Data) != 4 || out.Data[2].Name != "Task tracking" {
+	if len(out.Data) != 4 || out.Data[2].Name != "Seguimiento de tareas" {
 		t.Fatalf("templates = %s", rec.Body.String())
 	}
 
@@ -398,7 +398,7 @@ func TestOrganizationStatusEndpoints(t *testing.T) {
 	}
 
 	hecho, _ := w.repo.StatusByName(w.org, "Hecho")
-	if rec := w.do(t, http.MethodPatch, path+"/"+hecho.ID.String(), `{"name":"Completed"}`, &w.orgAdmin); rec.Code != http.StatusOK {
+	if rec := w.do(t, http.MethodPatch, path+"/"+hecho.ID.String(), `{"name":"Completado"}`, &w.orgAdmin); rec.Code != http.StatusOK {
 		t.Fatalf("rename = %d %s", rec.Code, rec.Body.String())
 	}
 	if rec := w.do(t, http.MethodPatch, path+"/"+hecho.ID.String(), `{"category":"in_progress"}`, &w.orgAdmin); rec.Code != http.StatusConflict || errorCodeOf(t, rec) != "workflow.category_in_use" {
