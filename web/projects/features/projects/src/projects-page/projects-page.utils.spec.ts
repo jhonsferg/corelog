@@ -71,12 +71,12 @@ describe('createProjectRights', () => {
     expect(createProjectRights('user', 'member', 'members').allowed).toBe(true);
     const closed = createProjectRights('user', 'member', 'admins');
     expect(closed.allowed).toBe(false);
-    expect(closed.reason).toMatch(/administradores/);
+    expect(closed.reason).toMatch(/administrators/);
   });
 
   it('never lets guests create', () => {
     const guest = createProjectRights('user', 'guest', 'members');
     expect(guest.allowed).toBe(false);
-    expect(guest.reason).toMatch(/invitados/);
+    expect(guest.reason).toMatch(/Guests/);
   });
 });
