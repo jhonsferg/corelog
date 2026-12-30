@@ -3,7 +3,7 @@ import { NOTE_TAGS_MAX, NOTE_TAG_MAX, normalizeNoteTags } from '@corelog/core';
 export interface TagAddResult {
   /** Tags after adding what was valid. */
   readonly tags: string[];
-  /** Spanish message for the first rejected entry, or null when every entry was accepted. */
+  /** Message for the first rejected entry, or null when every entry was accepted. */
   readonly error: string | null;
 }
 
