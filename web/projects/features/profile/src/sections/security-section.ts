@@ -79,7 +79,7 @@ export class ProfileSecuritySection {
   );
   protected readonly moreLabel = computed(() => {
     const count = this.hiddenCount();
-    return `Mostrar ${count} ${count === 1 ? 'sesión más' : 'sesiones más'}`;
+    return `Show ${count} more ${count === 1 ? 'session' : 'sessions'}`;
   });
   protected readonly hasOtherSessions = computed(() =>
     (this.sessions() ?? []).some((session) => !session.current),
@@ -104,9 +104,9 @@ export class ProfileSecuritySection {
     this.savingPassword.set(true);
     try {
       await this.auth.changePassword(payload);
-      this.notifications.success('Contraseña cambiada');
+      this.notifications.success('Password changed');
     } catch (error) {
-      this.notifications.error(messageOr(error, 'No se pudo cambiar la contraseña'));
+      this.notifications.error(messageOr(error, 'The password could not be changed'));
       throw error;
     } finally {
       this.savingPassword.set(false);
@@ -117,10 +117,10 @@ export class ProfileSecuritySection {
     this.savingSessions.set(true);
     try {
       await firstValueFrom(this.accountSecurity.revokeSession(id));
-      this.notifications.success('Sesión cerrada');
+      this.notifications.success('Session closed');
       await this.loadSessions();
     } catch (error) {
-      this.notifications.error(messageOr(error, 'No se pudo cerrar la sesión'));
+      this.notifications.error(messageOr(error, 'The session could not be closed'));
     } finally {
       this.savingSessions.set(false);
     }
@@ -131,10 +131,10 @@ export class ProfileSecuritySection {
     this.savingSessions.set(true);
     try {
       await firstValueFrom(this.accountSecurity.revokeOtherSessions());
-      this.notifications.success('Las demás sesiones se cerraron');
+      this.notifications.success('The other sessions were closed');
       await this.loadSessions();
     } catch (error) {
-      this.notifications.error(messageOr(error, 'No se pudieron cerrar las sesiones'));
+      this.notifications.error(messageOr(error, 'The sessions could not be closed'));
     } finally {
       this.savingSessions.set(false);
     }
@@ -154,11 +154,11 @@ export class ProfileSecuritySection {
     try {
       await firstValueFrom(this.accountSecurity.deactivateAccount(this.deactivatePassword.value));
       this.auth.logout();
-      this.notifications.success('Tu cuenta fue desactivada');
+      this.notifications.success('Your account was deactivated');
       // The login page belongs to another application: a full-page move, not a router navigation.
       this.assignLocation(this.loginUrl);
     } catch (error) {
-      this.notifications.error(messageOr(error, 'No se pudo desactivar la cuenta'));
+      this.notifications.error(messageOr(error, 'The account could not be deactivated'));
     } finally {
       this.deactivating.set(false);
     }
@@ -169,7 +169,7 @@ export class ProfileSecuritySection {
       this.sessions.set(await firstValueFrom(this.accountSecurity.listSessions()));
       this.sessionsError.set(null);
     } catch (error) {
-      this.sessionsError.set(messageOr(error, 'No se pudieron cargar las sesiones'));
+      this.sessionsError.set(messageOr(error, 'The sessions could not be loaded'));
     }
   }
 }
