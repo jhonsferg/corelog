@@ -22,9 +22,9 @@ function entry(id: number, patch: Partial<AuditEntry> = {}): AuditEntry {
     action: 'issue.created',
     entityType: 'issue',
     entityId: 'i1',
-    summary: `Ana created issue ${id}`,
+    summary: `Ana creó la incidencia ${id}`,
     before: null,
-    after: { title: 'New' },
+    after: { title: 'Nueva' },
     ip: '10.0.0.1',
     userAgent: 'Chrome',
     requestId: `req-${id}`,
@@ -68,7 +68,7 @@ describe('AuditPage', () => {
     await settle(fixture);
     expect(list.mock.calls[0][0]).toEqual({ kind: 'organization', organizationId: 'org-1' });
     expect(el.querySelectorAll('[data-testid="audit-row"]').length).toBe(2);
-    expect(el.querySelector('h1')?.textContent).toContain('Audit');
+    expect(el.querySelector('h1')?.textContent).toContain('Auditoría');
     expect(el.querySelector('input[type="checkbox"], [data-testid="audit-delete"]')).toBeNull();
   });
 
@@ -113,9 +113,11 @@ describe('AuditPage', () => {
     await settle(fixture);
     el.querySelector<HTMLButtonElement>('[data-testid="audit-open"]')?.click();
     await settle(fixture);
-    expect(el.querySelector('[data-testid="audit-summary"]')?.textContent).toContain('issue 2');
+    expect(el.querySelector('[data-testid="audit-summary"]')?.textContent).toContain(
+      'incidencia 2',
+    );
     expect(el.querySelector('[data-testid="audit-request-id"]')?.textContent).toContain('req-2');
-    expect(el.querySelector('[data-testid="audit-diff"]')?.textContent).toContain('New');
+    expect(el.querySelector('[data-testid="audit-diff"]')?.textContent).toContain('Nueva');
   });
 
   it('shows the access state on 403', async () => {
@@ -124,7 +126,7 @@ describe('AuditPage', () => {
     );
     const { fixture, el } = setup('organization', forbidden as never);
     await settle(fixture);
-    expect(el.textContent).toContain('You do not have access to the audit log');
+    expect(el.textContent).toContain('No tienes acceso al registro de auditoría');
     expect(el.querySelector('[data-testid="audit-table"]')).toBeNull();
   });
 
