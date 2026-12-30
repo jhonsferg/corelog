@@ -9935,7 +9935,7 @@ components:
                 properties:
                   next_cursor: {type: string, nullable: true}
     AuditCsv:
-      description: CSV with columns id, fecha, actor, accion, entidad, id_entidad, resumen, ip, id_peticion
+      description: CSV with columns id, date, actor, action, entity, entity_id, summary, ip, request_id
       content:
         text/csv:
           schema: {type: string}
