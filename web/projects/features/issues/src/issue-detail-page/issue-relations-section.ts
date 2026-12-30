@@ -47,7 +47,7 @@ const STATUSES: readonly string[] = ['open', 'in_progress', 'resolved', 'closed'
 
 /**
  * Child issues (table with progress and a quick "add subtask" row) and typed links of one issue,
- * grouped by the label seen from this issue ("blocks", "blocked by"...). Adding a link opens a
+ * grouped by the label seen from this issue ("bloquea", "bloqueada por"...). Adding a link opens a
  * dialog with the kind and an issue search.
  */
 @Component({
@@ -154,7 +154,7 @@ export class IssueRelationsSection {
   protected async createLink(): Promise<void> {
     const target = this.linkTarget();
     if (!target) {
-      this.linkError.set('Choose the issue you want to link.');
+      this.linkError.set('Elige la incidencia que quieres vincular.');
       return;
     }
     this.linkSaving.set(true);
@@ -162,7 +162,7 @@ export class IssueRelationsSection {
     try {
       await firstValueFrom(this.viewApi.createLink(this.issueId(), target, this.linkKind()));
       this.linkOpen.set(false);
-      this.notify.success('Link created');
+      this.notify.success('Vínculo creado');
       await this.load(this.issueId(), false);
       void this.viewStore.refresh();
     } catch (error) {
@@ -177,7 +177,7 @@ export class IssueRelationsSection {
       await firstValueFrom(this.viewApi.deleteLink(this.issueId(), link.id));
       this.links.update((list) => list.filter((item) => item.id !== link.id));
       this.viewStore.adjustCounts({ links: -1 });
-      this.notify.success('Link removed');
+      this.notify.success('Vínculo eliminado');
     } catch (error) {
       this.notify.error(asApiError(error).message);
     }
@@ -199,7 +199,7 @@ export class IssueRelationsSection {
         }),
       );
       this.newSubtask.set('');
-      this.notify.success('Subtask created');
+      this.notify.success('Subtarea creada');
       await this.load(this.issueId(), false);
       void this.viewStore.refresh();
     } catch (error) {
