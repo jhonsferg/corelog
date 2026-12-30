@@ -11,7 +11,7 @@
   </header>
 
   @if (rules().length === 0) {
-    <p class="rule-list__empty">Ninguna.</p>
+    <p class="rule-list__empty">None.</p>
   }
 
   @for (rule of rules(); track $index; let index = $index) {
@@ -21,7 +21,7 @@
           <app-select-field
             class="rule-list__type"
             size="compact"
-            [ariaLabel]="'Tipo de ' + title().toLowerCase() + ' ' + (index + 1)"
+            [ariaLabel]="'Type of ' + title().toLowerCase() + ' ' + (index + 1)"
             [options]="typeOptions()"
             [ngModel]="rule.type"
             [ngModelOptions]="{ standalone: true }"
@@ -32,8 +32,8 @@
             severity="danger"
             [text]="true"
             class="touch-target"
-            [ariaLabel]="'Quitar ' + specOf(rule).label"
-            appTooltip="Quitar"
+            [ariaLabel]="'Remove ' + specOf(rule).label"
+            appTooltip="Remove"
             (onClick)="remove(index)"
           />
         } @else {
@@ -155,8 +155,8 @@
     <app-select-field
       class="rule-list__add"
       size="compact"
-      placeholder="Añadir…"
-      [ariaLabel]="'Añadir ' + title().toLowerCase()"
+      placeholder="Add…"
+      [ariaLabel]="'Add ' + title().toLowerCase()"
       [options]="typeOptions()"
       [ngModel]="adding()"
       [ngModelOptions]="{ standalone: true }"
