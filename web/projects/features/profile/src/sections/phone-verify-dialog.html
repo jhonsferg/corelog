@@ -2,14 +2,14 @@
   <div class="phone-verify" data-testid="phone-verify" [attr.data-step]="step()">
     @switch (step()) {
       @case ('sending') {
-        <p class="phone-verify__text" role="status">Sending the code...</p>
+        <p class="phone-verify__text" role="status">Enviando el código...</p>
       }
       @case ('code') {
         <p class="phone-verify__text">
-          We sent a 6-digit code to <strong>{{ destination() }}</strong
-          >. Type it here to confirm the number is yours.
+          Enviamos un código de 6 dígitos a <strong>{{ destination() }}</strong
+          >. Escríbelo aquí para confirmar que el número es tuyo.
         </p>
-        <label class="phone-verify__label" for="phone-verify-code">Verification code</label>
+        <label class="phone-verify__label" for="phone-verify-code">Código de verificación</label>
         <input
           id="phone-verify-code"
           class="phone-verify__code"
@@ -29,18 +29,18 @@
         }
         <p class="phone-verify__resend">
           @if (canResend()) {
-            Did it not arrive?
+            ¿No te llegó?
             <button type="button" class="phone-verify__link" (click)="request()">
-              Send another code
+              Enviar otro código
             </button>
           } @else if (wait() > 0) {
-            You can ask for another code in {{ wait() }} s.
+            Podrás pedir otro código en {{ wait() }} s.
           }
         </p>
       }
       @case ('done') {
         <p class="phone-verify__text phone-verify__text--success" role="status">
-          Done, your phone is verified.
+          Listo, tu teléfono quedó verificado.
         </p>
       }
       @case ('failed') {
@@ -50,21 +50,21 @@
   </div>
 
   @if (step() === 'done') {
-    <p-button dialogFooter label="Close" (onClick)="closed.emit()" />
+    <p-button dialogFooter label="Cerrar" (onClick)="closed.emit()" />
   }
   @if (step() !== 'done') {
-    <p-button dialogFooter label="Cancel" severity="secondary" (onClick)="closed.emit()" />
+    <p-button dialogFooter label="Cancelar" severity="secondary" (onClick)="closed.emit()" />
   }
   @if (step() === 'code') {
     <p-button
       dialogFooter
-      label="Verify"
+      label="Verificar"
       [disabled]="!canVerify()"
       [loading]="working()"
       (onClick)="verify()"
     />
   }
   @if (step() === 'failed') {
-    <p-button dialogFooter label="Retry" (onClick)="request()" />
+    <p-button dialogFooter label="Reintentar" (onClick)="request()" />
   }
 </app-dialog>
