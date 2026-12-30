@@ -7,12 +7,12 @@ const REQUEST = 'eyJwdXJwb3NlIjoib2lkYyJ9.c2lnbmF0dXJlXzEyMy1h';
 const TOKEN = 'access-token-login';
 const STORED_TOKEN = 'access-token-stored';
 const EMAIL = 'ana@example.test';
-const PASSWORD = 'test-password';
+const PASSWORD = 'clave-de-prueba';
 const TOKEN_STORAGE_KEY = 'corelog.auth.token';
 
 const USER = {
   id: '6f1c2a3e-9b7d-4c1e-8a2f-0d5e7b9c1a20',
-  name: 'Ana Perez',
+  name: 'Ana Pérez',
   email: EMAIL,
   role: 'member',
   created_at: '2026-01-01T00:00:00Z',
@@ -176,16 +176,16 @@ test.describe('sign-in with an identity provider request', () => {
     const recorded = await mockApi(page, { sessionStatuses: [403, 503] });
     await page.goto(`/login?request=${REQUEST}`);
 
-    const alert = page
-      .getByRole('alert')
-      .filter({ hasText: 'Could not sign in to the application' });
+    const alert = page.getByRole('alert').filter({ hasText: 'No se pudo iniciar la sesión' });
     await expect(alert).toBeVisible();
-    const retry = page.getByTestId('oidc-retry').getByRole('button', { name: 'Retry' });
+    const retry = page.getByTestId('oidc-retry').getByRole('button', { name: 'Reintentar' });
     await expect(retry).toBeFocused();
 
     await retry.click();
-    await expect(page.getByRole('alert').filter({ hasText: 'server problem' })).toBeVisible();
-    await page.getByTestId('oidc-retry').getByRole('button', { name: 'Retry' }).click();
+    await expect(
+      page.getByRole('alert').filter({ hasText: 'problema del servidor' }),
+    ).toBeVisible();
+    await page.getByTestId('oidc-retry').getByRole('button', { name: 'Reintentar' }).click();
 
     await page.waitForURL((url) => url.pathname === '/oidc/authorize');
     expect(authorizeRequest(page)).toBe(REQUEST);
@@ -199,7 +199,7 @@ test.describe('sign-in with an identity provider request', () => {
 
     await expect(page.locator('input[type="email"]')).toBeVisible();
     await expect(
-      page.getByRole('alert').filter({ hasText: 'Your session has expired' }),
+      page.getByRole('alert').filter({ hasText: 'Tu sesión ha caducado' }),
     ).toBeVisible();
   });
 });
