@@ -107,10 +107,10 @@ describe('AvatarUploader', () => {
     const mocks = setup();
     const fixture = create();
 
-    pick(fixture, image('notes.gif', 'image/gif', 1000));
+    pick(fixture, image('notas.gif', 'image/gif', 1000));
 
-    await expectText(fixture, 'Unsupported format');
-    expect(buttonNamed(fixture, 'Save photo')).toBeUndefined();
+    await expectText(fixture, 'Formato no válido');
+    expect(buttonNamed(fixture, 'Guardar foto')).toBeUndefined();
     expect(mocks.uploadMyAvatar).not.toHaveBeenCalled();
   });
 
@@ -118,9 +118,9 @@ describe('AvatarUploader', () => {
     const mocks = setup();
     const fixture = create();
 
-    pick(fixture, image('large.png', 'image/png', 2 * 1024 * 1024 + 1));
+    pick(fixture, image('grande.png', 'image/png', 2 * 1024 * 1024 + 1));
 
-    await expectText(fixture, 'larger than 2 MB');
+    await expectText(fixture, 'supera los 2 MB');
     expect(mocks.uploadMyAvatar).not.toHaveBeenCalled();
   });
 
@@ -130,11 +130,11 @@ describe('AvatarUploader', () => {
     const userChange = vi.fn();
     fixture.componentInstance.userChange.subscribe(userChange);
 
-    const file = image('photo.png', 'image/png', 1024);
+    const file = image('foto.png', 'image/png', 1024);
     pick(fixture, file);
-    await expectText(fixture, 'Preview');
+    await expectText(fixture, 'Vista previa');
 
-    buttonNamed(fixture, 'Save photo')?.click();
+    buttonNamed(fixture, 'Guardar foto')?.click();
 
     await vi.waitFor(() => expect(mocks.uploadMyAvatar).toHaveBeenCalledWith(file));
     await vi.waitFor(() =>
@@ -142,7 +142,7 @@ describe('AvatarUploader', () => {
     );
   });
 
-  it('maps the server code user.avatar_too_large to a message', async () => {
+  it('maps the server code user.avatar_too_large to a Spanish message', async () => {
     const mocks = setup();
     mocks.uploadMyAvatar.mockReturnValueOnce(
       throwError(() => ({
@@ -154,25 +154,25 @@ describe('AvatarUploader', () => {
     );
     const fixture = create();
 
-    pick(fixture, image('photo.png', 'image/png', 1024));
-    await expectText(fixture, 'Save photo');
-    buttonNamed(fixture, 'Save photo')?.click();
+    pick(fixture, image('foto.png', 'image/png', 1024));
+    await expectText(fixture, 'Guardar foto');
+    buttonNamed(fixture, 'Guardar foto')?.click();
 
-    await expectText(fixture, 'The image is larger than 2 MB. Choose a lighter one.');
+    await expectText(fixture, 'La imagen supera los 2 MB. Elige una más ligera.');
   });
 
-  it('maps the server code user.avatar_invalid to a message', async () => {
+  it('maps the server code user.avatar_invalid to a Spanish message', async () => {
     const mocks = setup();
     mocks.uploadMyAvatar.mockReturnValueOnce(
       throwError(() => ({ status: 422, code: 'user.avatar_invalid', message: 'bad', details: [] })),
     );
     const fixture = create();
 
-    pick(fixture, image('photo.webp', 'image/webp', 1024));
-    await expectText(fixture, 'Save photo');
-    buttonNamed(fixture, 'Save photo')?.click();
+    pick(fixture, image('foto.webp', 'image/webp', 1024));
+    await expectText(fixture, 'Guardar foto');
+    buttonNamed(fixture, 'Guardar foto')?.click();
 
-    await expectText(fixture, 'The image is not valid. Use a PNG, JPEG or WebP.');
+    await expectText(fixture, 'La imagen no es válida. Usa un PNG, JPEG o WebP.');
   });
 
   it('removes the current photo when the user has one', async () => {
@@ -181,7 +181,7 @@ describe('AvatarUploader', () => {
     const userChange = vi.fn();
     fixture.componentInstance.userChange.subscribe(userChange);
 
-    buttonNamed(fixture, 'Remove photo')?.click();
+    buttonNamed(fixture, 'Quitar foto')?.click();
 
     await vi.waitFor(() => expect(mocks.deleteMyAvatar).toHaveBeenCalled());
     await vi.waitFor(() => expect(userChange).toHaveBeenCalled());
@@ -190,6 +190,6 @@ describe('AvatarUploader', () => {
   it('does not offer removal when there is no photo', () => {
     setup();
     const fixture = create();
-    expect(buttonNamed(fixture, 'Remove photo')).toBeUndefined();
+    expect(buttonNamed(fixture, 'Quitar foto')).toBeUndefined();
   });
 });
