@@ -44,8 +44,8 @@ test.describe('project notifications', () => {
 
     // Reset asks for confirmation and brings the inherited values back.
     await page.getByTestId('scheme-reset').getByRole('button').click();
-    const confirm = page.getByRole('dialog', { name: 'Reset the notifications' });
-    await confirm.getByRole('button', { name: 'Reset' }).click();
+    const confirm = page.getByRole('dialog', { name: 'Restablecer las notificaciones' });
+    await confirm.getByRole('button', { name: 'Restablecer' }).click();
     await expect(page.getByTestId(ROW).getByTestId('scheme-badge-inherited')).toBeVisible();
 
     await owner.delete(`projects/${project.id}/notification-scheme`);
@@ -99,7 +99,9 @@ test.describe('default notifications of the organization', () => {
     const page = await as('orgadmin');
     try {
       await page.goto(appPath('/organization/notifications'));
-      await expect(page.getByRole('heading', { name: 'Notifications', exact: true })).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: 'Notificaciones', exact: true }),
+      ).toBeVisible();
 
       await page.getByTestId(EMAIL_SWITCH).click();
       await page.getByTestId('scheme-save').getByRole('button').click();
@@ -113,8 +115,8 @@ test.describe('default notifications of the organization', () => {
       await expect(page.getByTestId(ROW).getByTestId('scheme-badge-own')).toBeVisible();
       await page.getByTestId('scheme-reset').getByRole('button').click();
       await page
-        .getByRole('dialog', { name: 'Reset the notifications' })
-        .getByRole('button', { name: 'Reset' })
+        .getByRole('dialog', { name: 'Restablecer las notificaciones' })
+        .getByRole('button', { name: 'Restablecer' })
         .click();
       await expect(page.getByTestId(ROW).getByTestId('scheme-badge-inherited')).toBeVisible();
     } finally {
