@@ -137,7 +137,7 @@ func (b *builder) fail(span coreql.Span, code, format string, args ...any) {
 }
 
 func (b *builder) tooComplex(span coreql.Span) {
-	b.fail(span, domain.CodeQueryTooComplex, "the query is too complex")
+	b.fail(span, domain.CodeQueryTooComplex, "la consulta es demasiado compleja")
 }
 
 // expr compiles an expression. And and Or chains are flattened so that long chains do not deepen the recursion.
@@ -173,7 +173,7 @@ func (b *builder) expr(e coreql.Expr, depth int) string {
 	case *coreql.IsEmpty:
 		return b.isEmpty(n)
 	}
-	b.fail(e.Location(), domain.CodeInvalidQuery, "unsupported expression")
+	b.fail(e.Location(), domain.CodeInvalidQuery, "expresión no soportada")
 	return "FALSE"
 }
 
