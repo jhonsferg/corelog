@@ -1,14 +1,14 @@
 import { CatalogItem, CatalogKind } from '@corelog/core';
 
-/** Wording of one catalog. */
+/** Spanish wording of one catalog. */
 export interface CatalogCopy {
   readonly kind: CatalogKind;
   /** Tab label and table title. */
   readonly title: string;
   readonly intro: string;
-  /** Singular noun with article for sentences ("the issue type"). */
+  /** Singular noun with article for sentences ("el tipo de incidencia"). */
   readonly one: string;
-  /** Singular noun without article, used in titles ("New issue type"). */
+  /** Singular noun without article, used in titles ("Nuevo tipo de incidencia"). */
   readonly oneBare: string;
   readonly createLabel: string;
   readonly newTitle: string;
@@ -22,43 +22,43 @@ export interface CatalogCopy {
 export const CATALOG_COPY: Readonly<Record<CatalogKind, CatalogCopy>> = {
   'issue-types': {
     kind: 'issue-types',
-    title: 'Issue types',
+    title: 'Tipos de incidencia',
     intro:
-      'Types classify the work: tasks, bugs, stories. The epic and the subtask are required and cannot be deleted.',
-    one: 'the issue type',
-    oneBare: 'issue type',
-    createLabel: 'New type',
-    newTitle: 'New issue type',
-    editTitle: 'Edit issue type',
-    emptyTitle: 'No issue types yet',
+      'Los tipos clasifican el trabajo: tareas, errores, historias. La épica y la subtarea son obligatorias y no se pueden eliminar.',
+    one: 'el tipo de incidencia',
+    oneBare: 'tipo de incidencia',
+    createLabel: 'Nuevo tipo',
+    newTitle: 'Nuevo tipo de incidencia',
+    editTitle: 'Editar tipo de incidencia',
+    emptyTitle: 'Aún no hay tipos de incidencia',
     hasIcon: true,
     nameMax: 60,
   },
   priorities: {
     kind: 'priorities',
-    title: 'Priorities',
+    title: 'Prioridades',
     intro:
-      'Priorities indicate urgency. Drag the rows to order them from the most to the least urgent.',
-    one: 'the priority',
-    oneBare: 'priority',
-    createLabel: 'New priority',
-    newTitle: 'New priority',
-    editTitle: 'Edit priority',
-    emptyTitle: 'No priorities yet',
+      'Las prioridades indican la urgencia. Arrastra las filas para ordenarlas de la más urgente a la menos urgente.',
+    one: 'la prioridad',
+    oneBare: 'prioridad',
+    createLabel: 'Nueva prioridad',
+    newTitle: 'Nueva prioridad',
+    editTitle: 'Editar prioridad',
+    emptyTitle: 'Aún no hay prioridades',
     hasIcon: true,
     nameMax: 40,
   },
   resolutions: {
     kind: 'resolutions',
-    title: 'Resolutions',
+    title: 'Resoluciones',
     intro:
-      'The resolution explains how an issue ended: done, discarded, duplicate. It is set when resolving it.',
-    one: 'the resolution',
-    oneBare: 'resolution',
-    createLabel: 'New resolution',
-    newTitle: 'New resolution',
-    editTitle: 'Edit resolution',
-    emptyTitle: 'No resolutions yet',
+      'La resolución explica cómo terminó una incidencia: hecha, descartada, duplicada. Se asigna al resolverla.',
+    one: 'la resolución',
+    oneBare: 'resolución',
+    createLabel: 'Nueva resolución',
+    newTitle: 'Nueva resolución',
+    editTitle: 'Editar resolución',
+    emptyTitle: 'Aún no hay resoluciones',
     hasIcon: false,
     nameMax: 60,
   },
@@ -70,16 +70,16 @@ export const CATALOG_TABS: readonly CatalogCopy[] = [
   CATALOG_COPY.resolutions,
 ];
 
-/** "3 issues", "1 issue", "No issues". */
+/** "3 incidencias", "1 incidencia", "Sin incidencias". */
 export function usageText(count: number): string {
-  if (count === 0) return 'No issues';
-  return count === 1 ? '1 issue' : `${count} issues`;
+  if (count === 0) return 'Sin incidencias';
+  return count === 1 ? '1 incidencia' : `${count} incidencias`;
 }
 
 /** Hierarchy label shown next to protected types, or null for standard types. */
 export function hierarchyText(item: Pick<CatalogItem, 'hierarchyLevel'>): string | null {
-  if (item.hierarchyLevel === 1) return 'Epic level';
-  if (item.hierarchyLevel === -1) return 'Subtask level';
+  if (item.hierarchyLevel === 1) return 'Nivel épica';
+  if (item.hierarchyLevel === -1) return 'Nivel subtarea';
   return null;
 }
 
@@ -90,11 +90,11 @@ export function protectedReason(
   total: number,
 ): string | null {
   if (kind === 'issue-types' && item.hierarchyLevel === 1) {
-    return 'The epic is required and cannot be deleted.';
+    return 'La épica es obligatoria y no se puede eliminar.';
   }
   if (kind === 'issue-types' && item.hierarchyLevel === -1) {
-    return 'The subtask is required and cannot be deleted.';
+    return 'La subtarea es obligatoria y no se puede eliminar.';
   }
-  if (total <= 1) return 'It is the only item of the catalog.';
+  if (total <= 1) return 'Es el único elemento del catálogo.';
   return null;
 }
