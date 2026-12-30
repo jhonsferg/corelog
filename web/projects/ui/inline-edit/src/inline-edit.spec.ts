@@ -181,10 +181,10 @@ describe('InlineEdit', () => {
     expect(setup.el.textContent).toContain('<script>alert(1)</script>');
   });
 
-  it('shows an ISO date as dd/MM/yyyy and edits it with the date field', () => {
+  it('shows an ISO date as MM/dd/yyyy and edits it with the date field', () => {
     const onSave = vi.fn();
-    const setup = create({ label: 'Vence', type: 'date', value: '2026-12-01', onSave });
-    openEditor(setup, 'Vence', '01/12/2026');
+    const setup = create({ label: 'Due', type: 'date', value: '2026-12-01', onSave });
+    openEditor(setup, 'Due', '12/01/2026');
     expect(setup.el.querySelector('app-date-field')).not.toBeNull();
     expect(setup.el.querySelector('input[type="date"]')).toBeNull();
 
@@ -196,8 +196,8 @@ describe('InlineEdit', () => {
 
   it('ends a date edit without saving when the calendar closes with no change', () => {
     const onSave = vi.fn();
-    const setup = create({ label: 'Vence', type: 'date', value: '2026-12-01', onSave });
-    openEditor(setup, 'Vence', '01/12/2026');
+    const setup = create({ label: 'Due', type: 'date', value: '2026-12-01', onSave });
+    openEditor(setup, 'Due', '12/01/2026');
     const field = setup.fixture.debugElement.query((el) => el.name === 'app-date-field');
     field.triggerEventHandler('closed', undefined);
     setup.fixture.detectChanges();
