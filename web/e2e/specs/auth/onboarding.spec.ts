@@ -9,7 +9,7 @@ test.describe('onboarding of new accounts', () => {
     const page = await as('newbie');
     await page.goto(appPath('/issues'));
     await expect(page).toHaveURL(/\/onboarding/);
-    await expect(page.getByRole('button', { name: 'Create organization' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Crear organización' })).toBeVisible();
   });
 
   test('registration from the UI and first access to /onboarding', async ({ browser }) => {
@@ -21,16 +21,20 @@ test.describe('onboarding of new accounts', () => {
     try {
       await page.goto(appPath('/register'));
       await fillRegisterSteps(page, {
-        firstName: 'Registration',
-        lastName: 'Interface',
+        firstName: 'Registro',
+        lastName: 'Interfaz',
         phone: '+51 912 345 678',
         email,
         password: password ?? '',
       });
-      for (const name of [/Privacy policy/, /processing of my personal data/, /Terms of use/]) {
+      for (const name of [
+        /Política de privacidad/,
+        /tratamiento de mis datos/,
+        /Términos de uso/,
+      ]) {
         await page.getByRole('checkbox', { name }).check();
       }
-      await page.getByRole('button', { name: 'Create account' }).click();
+      await page.getByRole('button', { name: 'Crear cuenta' }).click();
       await expect(page).toHaveURL(/\/onboarding/);
     } finally {
       // Accounts have no hard delete: deactivate the account created by this test.
@@ -68,24 +72,24 @@ test.describe('onboarding of new accounts', () => {
       await expect(page).toHaveURL(/\/onboarding/);
 
       // Step 1: create an organization.
-      await page.getByRole('button', { name: 'Create organization' }).first().click();
-      await page.getByLabel('Organization name').fill(orgName);
-      await page.getByLabel('Organization identifier').fill(orgSlug);
-      await page.locator('form').getByRole('button', { name: 'Create organization' }).click();
+      await page.getByRole('button', { name: 'Crear organización' }).first().click();
+      await page.getByLabel('Nombre de la organización').fill(orgName);
+      await page.getByLabel('Identificador de la organización').fill(orgSlug);
+      await page.locator('form').getByRole('button', { name: 'Crear organización' }).click();
 
       // Step 2: invite one email and copy its link.
-      await page.getByLabel('Email of guest 1').fill(guestEmail);
-      await page.getByRole('button', { name: 'Create invitations' }).click();
-      const copy = page.getByRole('button', { name: `Copy link of ${guestEmail}` });
+      await page.getByLabel('Correo del invitado 1').fill(guestEmail);
+      await page.getByRole('button', { name: 'Crear invitaciones' }).click();
+      const copy = page.getByRole('button', { name: `Copiar enlace de ${guestEmail}` });
       await expect(copy).toBeVisible();
       await copy.click();
-      await expect(page.getByText('Link copied')).toBeVisible();
-      await page.getByRole('button', { name: 'Continue' }).click();
+      await expect(page.getByText('Enlace copiado')).toBeVisible();
+      await page.getByRole('button', { name: 'Continuar' }).click();
 
       // Step 4: finish. The shell shows the new organization in the switcher.
-      await page.getByRole('button', { name: 'Go to projects' }).click();
+      await page.getByRole('button', { name: 'Ir a proyectos' }).click();
       await expect(page).toHaveURL(/\/projects/);
-      await expect(page.getByLabel('Current organization')).toContainText(orgName);
+      await expect(page.getByLabel('Organización actual')).toContainText(orgName);
     } finally {
       // Clean up the organization created through the UI, using the new account's token.
       const token = await page.evaluate(() => window.localStorage.getItem('corelog.auth.token'));
