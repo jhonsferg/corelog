@@ -1,10 +1,10 @@
 # 16 · Maintenance and versioning of the image
 
-← [15 Verification and audit](15-verificacion-y-auditoria.md) · [Index](README.md)
+← [15 Verification and audit](15-verification-and-audit.md) · [Index](README.md)
 
 **Goal:** keep the `nginx-clang` image and this documentation from falling behind: how each revision is versioned, how new dependency versions are detected, how to update and deploy without surprises, how to compile faster and which compiler limitations are worth knowing.
 
-Files: [`recursos/nginx-image/`](recursos/nginx-image/): `Dockerfile` (current), `CHANGELOG.md`, `build.sh`, `smoke-test.sh`, `check-updates.sh`, `check-docs.sh`, `repro-clang.sh`.
+Files: [`resources/nginx-image/`](resources/nginx-image/): `Dockerfile` (current), `CHANGELOG.md`, `build.sh`, `smoke-test.sh`, `check-updates.sh`, `check-docs.sh`, `repro-clang.sh`.
 
 ## 1. Versioning scheme
 
@@ -34,13 +34,13 @@ Versions are in a single block of `ARG`s at the top of the Dockerfile (including
 
 | Tool | What it does | When |
 |---|---|---|
-| [`check-updates.sh`](recursos/nginx-image/check-updates.sh) | Compares each pinned version with the latest published one (nginx, LLVM, CMake, Ninja, OpenSSL, PCRE2, zlib, libmaxminddb, Brotli, yajl, libxml2, ModSecurity, modules, pkgconf, ngx_brotli) and classifies `ok` / `PATCH` / `MINOR` / `MAJOR` | At least once a month, and whenever there is a security advisory |
-| [`build.sh`](recursos/nginx-image/build.sh) | Builds, tags according to the Dockerfile, verifies and runs the functional test | On every change |
-| [`smoke-test.sh`](recursos/nginx-image/smoke-test.sh) | 15 functional checks on a test nginx on high ports | Run by `build.sh`; also by hand before deploying |
-| [`check-docs.sh`](recursos/nginx-image/check-docs.sh) | **Fails** if the version table of document 06 does not match the Dockerfile, if the `CHANGELOG` entry is missing or if `nginx-container` does not point to the current tag | Before opening the PR; ideally in CI |
+| [`check-updates.sh`](resources/nginx-image/check-updates.sh) | Compares each pinned version with the latest published one (nginx, LLVM, CMake, Ninja, OpenSSL, PCRE2, zlib, libmaxminddb, Brotli, yajl, libxml2, ModSecurity, modules, pkgconf, ngx_brotli) and classifies `ok` / `PATCH` / `MINOR` / `MAJOR` | At least once a month, and whenever there is a security advisory |
+| [`build.sh`](resources/nginx-image/build.sh) | Builds, tags according to the Dockerfile, verifies and runs the functional test | On every change |
+| [`smoke-test.sh`](resources/nginx-image/smoke-test.sh) | 15 functional checks on a test nginx on high ports | Run by `build.sh`; also by hand before deploying |
+| [`check-docs.sh`](resources/nginx-image/check-docs.sh) | **Fails** if the version table of document 06 does not match the Dockerfile, if the `CHANGELOG` entry is missing or if `nginx-container` does not point to the current tag | Before opening the PR; ideally in CI |
 
 ```bash
-cd docs/vps/recursos/nginx-image
+cd docs/vps/resources/nginx-image
 ./check-updates.sh                 # what is new?
 ./check-docs.sh                    # does the documentation match the Dockerfile?
 ```
@@ -99,10 +99,10 @@ Follow this order. **Every step that touches the image touches the documentation
    - Bump `IMAGE_REVISION` (`r2` → `r3`), or set it to `r1` if the nginx version changes.
 4. **Build and test.** `./build.sh`: builds, verifies, runs `smoke-test.sh` (must give 15/15).
 5. **Update the documentation.**
-   - [`CHANGELOG.md`](recursos/nginx-image/CHANGELOG.md): new entry **on top** with date, tag and what changed from the previous one (separate security, versions, compilation, operation).
-   - The version table and the tag in document [06](06-imagen-nginx-clang.md).
-   - `recursos/scripts/nginx-container`: default value of `IMAGE`.
-   - If flags, modules or stages change: document 06; if operation changes: [10](10-nginx-como-servicio-del-host.md).
+   - [`CHANGELOG.md`](resources/nginx-image/CHANGELOG.md): new entry **on top** with date, tag and what changed from the previous one (separate security, versions, compilation, operation).
+   - The version table and the tag in document [06](06-nginx-clang-image.md).
+   - `resources/scripts/nginx-container`: default value of `IMAGE`.
+   - If flags, modules or stages change: document 06; if operation changes: [10](10-nginx-as-host-service.md).
 6. **Check for drift.** `./check-docs.sh` must finish without `OUT OF DATE`.
 7. **PR.** Commit and description in English, repository template, without attributions. Include in the description the `check-updates.sh` output, the `smoke-test.sh` result and the timings.
 8. **Deploy** on each server (section 7) and **measure**: responses identical to the baseline and `nginx -V` with the new version. Note in the `CHANGELOG` which servers it was deployed on.
@@ -180,7 +180,7 @@ And in C++:
 
 On Debian those files are **not** in `libc6-dev` nor in the runtime packages (`libgcc-s1`, `libstdc++6`, which do ship `libgcc_s.so.1`, but **not** the unversioned link `.so`): they are in **`libgcc-<N>-dev`** and **`libstdc++-<N>-dev`**. That is why "a `.so` is missing": the development `libgcc_s.so`.
 
-**Reproducing it and seeing the fix.** [`recursos/nginx-image/repro-clang.sh`](recursos/nginx-image/repro-clang.sh) starts a container with the `toolchain` stage, uninstalls those two packages, shows the errors, installs them again and checks that C and C++ link (takes about 6 s with the image cached):
+**Reproducing it and seeing the fix.** [`resources/nginx-image/repro-clang.sh`](resources/nginx-image/repro-clang.sh) starts a container with the `toolchain` stage, uninstalls those two packages, shows the errors, installs them again and checks that C and C++ link (takes about 6 s with the image cached):
 
 ```
 == state B: remove the two development packages
@@ -206,7 +206,7 @@ crtbegin.o crtbeginS.o crtbeginT.o crtend.o crtendS.o libgcc.a libgcc_s.so libst
 
 ## 7. Deploying a new revision and rolling back
 
-With the host service mode ([10](10-nginx-como-servicio-del-host.md)). The procedure was applied on **two servers**: the new one (migrated from Compose) and the reference one (from `1.31.6-r1` to `1.31.9-r2`, with 19 site names).
+With the host service mode ([10](10-nginx-as-host-service.md)). The procedure was applied on **two servers**: the new one (migrated from Compose) and the reference one (from `1.31.6-r1` to `1.31.9-r2`, with 19 site names).
 
 ### Before touching the service
 
@@ -228,7 +228,7 @@ With the host service mode ([10](10-nginx-como-servicio-del-host.md)). The proce
 
 ### Switching with a baseline and automatic rollback
 
-[`recursos/scripts/upgrade-nginx-image.sh`](recursos/scripts/upgrade-nginx-image.sh):
+[`resources/scripts/upgrade-nginx-image.sh`](resources/scripts/upgrade-nginx-image.sh):
 
 ```bash
 NEW=nginx-clang:1.31.10-r1 ./upgrade-nginx-image.sh
@@ -266,7 +266,7 @@ systemctl restart nginx
 
 That is why **the previous image is not deleted** until the new one is checked and stable.
 
-For a migration from Compose mode or a first start-up, the script [`migrate-nginx-to-host.sh`](recursos/scripts/migrate-nginx-to-host.sh) does the equivalent.
+For a migration from Compose mode or a first start-up, the script [`migrate-nginx-to-host.sh`](resources/scripts/migrate-nginx-to-host.sh) does the equivalent.
 
 ## 8. Verification
 
