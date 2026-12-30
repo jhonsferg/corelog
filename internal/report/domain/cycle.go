@@ -41,8 +41,8 @@ func daysBetween(from, to time.Time) float64 {
 // until resolution) of the issues resolved in the range, with a trailing rolling average and standard
 // deviation over the last 10 resolutions.
 func BuildControl(p Params, issues []IssueRow, history []StatusChange) *Report {
-	r := newReport(KindControl, col("key", "Key", "text"), col("summary", "Summary", "text"), col("started", "Start", "date"),
-		col("resolved", "Resolution", "date"), col("days", "Days", "number"))
+	r := newReport(KindControl, col("key", "Clave", "text"), col("summary", "Resumen", "text"), col("started", "Inicio", "date"),
+		col("resolved", "Resolución", "date"), col("days", "Días", "number"))
 	hist := historyByIssue(history)
 	var list []resolvedIssue
 	for _, i := range resolvedIn(p, issues) {
@@ -78,8 +78,8 @@ func BuildControl(p Params, issues []IssueRow, history []StatusChange) *Report {
 		r.Table.Rows = append(r.Table.Rows, []any{it.issue.Key, it.issue.Summary, dayKey(it.start, p.Loc), label, it.days})
 	}
 	if len(list) > 0 {
-		r.Series = append(r.Series, Series{"Cycle time (days)", cycle}, Series{"Moving average", avg},
-			Series{"Upper limit", upper}, Series{"Lower limit", lower})
+		r.Series = append(r.Series, Series{"Tiempo de ciclo (días)", cycle}, Series{"Media móvil", avg},
+			Series{"Límite superior", upper}, Series{"Límite inferior", lower})
 	}
 	sorted := append([]float64(nil), values...)
 	sort.Float64s(sorted)
@@ -98,12 +98,12 @@ type groupStat struct {
 // BuildResolutionTime summarizes the time from creation to resolution of the issues resolved in the
 // range, grouped by issue type or priority.
 func BuildResolutionTime(p Params, issues []IssueRow) *Report {
-	label := "Type"
+	label := "Tipo"
 	if p.GroupBy == "priority" {
-		label = "Priority"
+		label = "Prioridad"
 	}
-	r := newReport(KindResolutionTime, col("group", label, "text"), col("count", "Resolved", "number"),
-		col("average_days", "Average (days)", "number"), col("median_days", "Median (days)", "number"), col("p90_days", "P90 (days)", "number"))
+	r := newReport(KindResolutionTime, col("group", label, "text"), col("count", "Resueltas", "number"),
+		col("average_days", "Promedio (días)", "number"), col("median_days", "Mediana (días)", "number"), col("p90_days", "P90 (días)", "number"))
 	groups := map[string]*groupStat{}
 	var order []string
 	var all []float64
@@ -133,7 +133,7 @@ func BuildResolutionTime(p Params, issues []IssueRow) *Report {
 		r.Table.Rows = append(r.Table.Rows, []any{name, len(sorted), a, m, p90})
 	}
 	if len(order) > 0 {
-		r.Series = append(r.Series, Series{"Average (days)", avg}, Series{"Median (days)", med})
+		r.Series = append(r.Series, Series{"Promedio (días)", avg}, Series{"Mediana (días)", med})
 	}
 	sort.Float64s(all)
 	r.Summary["count"] = len(all)
