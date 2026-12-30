@@ -7,13 +7,13 @@
     <div class="report-page">
       <a class="report-page__back" [routerLink]="hubPath()" data-testid="report-back">
         <i class="pi pi-arrow-left" aria-hidden="true"></i>
-        Todos los reportes
+        All reports
       </a>
 
       <app-page-header [title]="title()" [subtitle]="description()">
         <div appPageHeaderActions class="report-page__actions">
           <p-button
-            label="Exportar CSV"
+            label="Export CSV"
             icon="pi pi-download"
             severity="secondary"
             [loading]="exporting()"
@@ -43,7 +43,7 @@
                 [ngModel]="cumulative()"
                 (ngModelChange)="cumulative.set($event)"
               />
-              Mostrar acumulado
+              Show cumulative
             </label>
           }
         </app-report-params-bar>
@@ -60,15 +60,15 @@
         <div class="report-page__panel">
           <app-empty-state
             image="empty-search"
-            title="Este proyecto aún no tiene versiones"
-            description="Crea una versión en la configuración del proyecto para ver su progreso."
+            title="This project has no versions yet"
+            description="Create a version in the project settings to see its progress."
           />
         </div>
       } @else if (loading()) {
         <app-loading-skeleton variant="detail" [rows]="6" />
       } @else if (report(); as current) {
         @if (tiles().length > 0 && !isEmpty()) {
-          <ul class="report-page__tiles" aria-label="Resumen" data-testid="report-summary">
+          <ul class="report-page__tiles" aria-label="Summary" data-testid="report-summary">
             @for (tile of tiles(); track tile.key) {
               <li class="report-page__tile">
                 <app-stat-tile [label]="tile.label" [value]="tile.value" [hint]="tile.hint" />
@@ -81,8 +81,8 @@
           <div class="report-page__panel" data-testid="report-empty">
             <app-empty-state
               image="empty-search"
-              title="Sin datos en este periodo"
-              description="Prueba con otro rango de fechas, otro sprint o quita el filtro."
+              title="No data in this period"
+              description="Try another date range, another sprint or remove the filter."
             />
           </div>
         } @else {
@@ -92,8 +92,8 @@
                 [title]="current.title"
                 [description]="
                   subject()
-                    ? subject() + ' - generado el ' + generated()
-                    : 'Generado el ' + generated()
+                    ? subject() + ' - generated on ' + generated()
+                    : 'Generated on ' + generated()
                 "
                 [table]="emptyTable"
                 [chartType]="spec.chartType"
@@ -111,7 +111,7 @@
             </div>
           }
           <section class="report-page__panel" aria-labelledby="report-data-title">
-            <h2 class="report-page__panel-title" id="report-data-title">Datos</h2>
+            <h2 class="report-page__panel-title" id="report-data-title">Data</h2>
             <app-report-table [table]="current.table" [title]="current.title" />
           </section>
         }
