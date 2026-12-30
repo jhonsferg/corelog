@@ -26,7 +26,7 @@ func ValidAssigneePolicy(p string) bool {
 
 // Typed errors of the component catalog. The codes are part of the API contract.
 var (
-	ErrComponentNotFound  = apperror.WithCode(apperror.KindNotFound, "component.not_found", "Componente no encontrado")
+	ErrComponentNotFound  = apperror.WithCode(apperror.KindNotFound, "component.not_found", "Component not found")
 	ErrComponentNameTaken = apperror.WithCode(apperror.KindConflict, "component.name_taken",
 		"A component with that name already exists in the project")
 	ErrComponentLead = apperror.WithCode(apperror.KindValidation, "component.lead_invalid",
