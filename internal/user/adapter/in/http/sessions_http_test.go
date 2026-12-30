@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// doJSON envia una peticion JSON con un token opcional y devuelve la respuesta.
+// doJSON sends a JSON request with an optional token and returns the response.
 func doJSON(t *testing.T, router http.Handler, method, path, body, bearer string) *httptest.ResponseRecorder {
 	t.Helper()
 	req := httptest.NewRequest(method, path, bytes.NewBufferString(body))
@@ -84,7 +84,7 @@ func TestUserHTTP_SessionsAndDeactivation(t *testing.T) {
 	})
 
 	t.Run("deactivation needs the password and then blocks login", func(t *testing.T) {
-		if rec := doJSON(t, router, http.MethodPost, "/users/me/deactivate", `{"password":"otra"}`, token); rec.Code != http.StatusUnauthorized {
+		if rec := doJSON(t, router, http.MethodPost, "/users/me/deactivate", `{"password":"other"}`, token); rec.Code != http.StatusUnauthorized {
 			t.Fatalf("wrong password status %d, want 401", rec.Code)
 		}
 		if rec := doJSON(t, router, http.MethodPost, "/users/me/deactivate", `{"password":"`+password+`"}`, token); rec.Code != http.StatusNoContent {
