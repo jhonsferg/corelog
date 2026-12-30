@@ -113,7 +113,7 @@ describe('scheme draft', () => {
     expect(mapped.general).toBe('Invalid scheme');
   });
 
-  it('labels recipients in plain Spanish', () => {
+  it('labels recipients in plain words', () => {
     const names = { person: () => 'Ana', team: () => 'Support' };
     expect(recipientLabel({ type: 'assignee' }, names)).toBe('Assignee');
     expect(recipientLabel({ type: 'user', id: 'u' }, names)).toBe('Ana');
