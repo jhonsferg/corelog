@@ -1,12 +1,12 @@
 # 14 · Backups, monitoring and alerts
 
-← [13 Deployment user and CI/CD](13-usuario-de-despliegue-y-cicd.md) · [Index](README.md) · Next: [15 Verification and audit](15-verificacion-y-auditoria.md)
+← [13 Deployment user and CI/CD](13-deploy-user-and-cicd.md) · [Index](README.md) · Next: [15 Verification and audit](15-verification-and-audit.md)
 
 **Goal:** be able to recover the server and the database, and learn about problems **before** a user reports them.
 
 ## 1. Backups
 
-Script: [`recursos/scripts/backup-vps.sh`](recursos/scripts/backup-vps.sh) → `/usr/local/sbin/backup-vps.sh` (mode 750).
+Script: [`resources/scripts/backup-vps.sh`](resources/scripts/backup-vps.sh) → `/usr/local/sbin/backup-vps.sh` (mode 750).
 
 ### What it backs up
 
@@ -22,14 +22,14 @@ Destination `/var/backups/vps/` with mode **700** and files **600**: they contai
 
 ### How it runs
 
-[`recursos/cron/vps-ops`](recursos/cron/vps-ops) → `/etc/cron.d/vps-ops`:
+[`resources/cron/vps-ops`](resources/cron/vps-ops) → `/etc/cron.d/vps-ops`:
 
 ```
 0 3 * * * root /usr/local/sbin/backup-vps.sh
 */5 * * * * root /usr/local/sbin/vps-monitor.sh
 ```
 
-Daily at 03:00 (server local time, see [01](01-requisitos-y-primeros-pasos.md)) with **14 days** of retention (`find … -mtime +14 -delete`).
+Daily at 03:00 (server local time, see [01](01-requirements-and-first-steps.md)) with **14 days** of retention (`find … -mtime +14 -delete`).
 
 ```bash
 install -m 750 backup-vps.sh /usr/local/sbin/backup-vps.sh
@@ -50,7 +50,7 @@ docker exec -i <db-container> sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
   < <(zcat /var/backups/vps/corelog-db-YYYYMMDD-HHMMSS.sql.gz)
 ```
 
-**Configuration** (on a new server or after a disaster): extract onto `/` only what is needed, e.g. `tar -xzf config-….tgz -C / etc/nginx etc/letsencrypt`, check permissions (section 6 of [04](04-endurecimiento-del-sistema.md)) and run `docker compose up -d`.
+**Configuration** (on a new server or after a disaster): extract onto `/` only what is needed, e.g. `tar -xzf config-….tgz -C / etc/nginx etc/letsencrypt`, check permissions (section 6 of [04](04-system-hardening.md)) and run `docker compose up -d`.
 
 > **A backup that has never been restored is not a backup.** Test the database restore in a separate container (not in production) after the first deployment and then every quarter.
 
@@ -66,7 +66,7 @@ These backups are **on the same disk**: they do not protect against losing the s
 
 ## 2. Monitoring
 
-Script: [`recursos/scripts/vps-monitor.sh`](recursos/scripts/vps-monitor.sh) → `/usr/local/sbin/vps-monitor.sh`. It runs from cron every 5 minutes.
+Script: [`resources/scripts/vps-monitor.sh`](resources/scripts/vps-monitor.sh) → `/usr/local/sbin/vps-monitor.sh`. It runs from cron every 5 minutes.
 
 | Check | Threshold / condition |
 |---|---|
@@ -96,7 +96,7 @@ It does not repeat the same notice every five minutes (which avoids alert fatigu
    ```bash
    journalctl -t vps-monitor --no-pager -n 20
    ```
-2. **Optional**: a *webhook* compatible with Slack, Discord or Teams. In `/etc/vps-monitor.env` (mode 600, template [`vps-monitor.env.example`](recursos/scripts/vps-monitor.env.example)):
+2. **Optional**: a *webhook* compatible with Slack, Discord or Teams. In `/etc/vps-monitor.env` (mode 600, template [`vps-monitor.env.example`](resources/scripts/vps-monitor.env.example)):
    ```
    ALERT_WEBHOOK_URL=https://hooks.example.com/…
    DISK_LIMIT=85
@@ -123,7 +123,7 @@ Verified on the documented server, including detection of a failed `systemd` uni
 | Server completely down (the script runs *on* the server) | External uptime monitoring (UptimeRobot, Better Stack, Uptime Kuma) on `https://app.example.com` |
 | Application latency and errors | Metrics (Prometheus + Grafana) or an APM |
 | Intrusion attempts | Review the fail2ban jails ([11](11-fail2ban.md)) and `attacks.log`; alert on each permanent ban |
-| System file changes | `aide` or `auditd` ([04](04-endurecimiento-del-sistema.md)) |
+| System file changes | `aide` or `auditd` ([04](04-system-hardening.md)) |
 
 ## 4. Verification
 
@@ -136,4 +136,4 @@ Verified on the documented server, including detection of a failed `systemd` uni
 | Alert test (above) | `PROBLEM` and then `RECOVERED` |
 | Test restore of the database | The expected tables and rows |
 
-Continue with [15 · Verification, audit and lessons learned](15-verificacion-y-auditoria.md).
+Continue with [15 · Verification, audit and lessons learned](15-verification-and-audit.md).
