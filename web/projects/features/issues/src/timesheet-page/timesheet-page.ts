@@ -19,7 +19,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { buildTimesheetGrid, shiftWeeks, toIsoDate, weekDays } from './timesheet-grid';
 
-const DAY_NAME = new Intl.DateTimeFormat('en-US', {
+const DAY_NAME = new Intl.DateTimeFormat('es', {
   weekday: 'short',
   day: 'numeric',
   month: 'short',
