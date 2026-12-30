@@ -55,7 +55,7 @@ func (r *Reader) Project(ctx context.Context, projectID uuid.UUID) (domain.Proje
 		JOIN organizations o ON o.id = p.organization_id
 		WHERE p.id = $1 AND p.deleted_at IS NULL`, projectID)
 	if errors.Is(err, sql.ErrNoRows) {
-		return domain.ProjectInfo{}, apperror.WithCode(apperror.KindNotFound, "project.not_found", "El proyecto no existe")
+		return domain.ProjectInfo{}, apperror.WithCode(apperror.KindNotFound, "project.not_found", "The project does not exist")
 	}
 	if err != nil {
 		return domain.ProjectInfo{}, internalErr("failed to read the project", err)
