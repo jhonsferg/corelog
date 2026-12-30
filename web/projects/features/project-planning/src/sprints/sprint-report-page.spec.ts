@@ -29,7 +29,7 @@ function reportOf(status: 'active' | 'closed' | 'planned' = 'closed'): SprintRep
     sprint: sprintOf('7', {
       name: 'Sprint 7',
       status,
-      goal: 'Close payments',
+      goal: 'Cerrar pagos',
       startDate: '2026-11-02',
       endDate: '2026-11-13',
     }),
@@ -42,7 +42,7 @@ function reportOf(status: 'active' | 'closed' | 'planned' = 'closed'): SprintRep
       {
         issueId: 'a',
         key: 'CORE-1',
-        summary: 'Pay',
+        summary: 'Pagar',
         points: 5,
         statusCategory: 'done',
         addedAfterStart: false,
@@ -125,11 +125,11 @@ describe('SprintReportPage', () => {
     const { api, harness } = await renderPage();
     expect(api.report).toHaveBeenCalledWith('7');
     const tiles = byTestId('report-tiles')?.textContent ?? '';
-    expect(tiles).toContain('Committed');
+    expect(tiles).toContain('Comprometidos');
     expect(tiles).toContain('10');
-    expect(tiles).toContain('Completed');
-    expect(tiles).toContain('Added');
-    expect(document.querySelector('h1')?.textContent).toContain('Report of Sprint 7');
+    expect(tiles).toContain('Completados');
+    expect(tiles).toContain('Añadidos');
+    expect(document.querySelector('h1')?.textContent).toContain('Informe de Sprint 7');
     harness.fixture.destroy();
   });
 
@@ -138,7 +138,7 @@ describe('SprintReportPage', () => {
     expect(byTestId('report-list-completed')?.textContent).toContain('CORE-1');
     expect(byTestId('report-list-incomplete')?.textContent).toContain('Reembolsos');
     expect(byTestId('report-list-added')?.textContent).toContain('CORE-4');
-    expect(byTestId('report-list-removed')?.textContent).toContain('None');
+    expect(byTestId('report-list-removed')?.textContent).toContain('Ninguna');
     harness.fixture.destroy();
   });
 
@@ -152,14 +152,14 @@ describe('SprintReportPage', () => {
 
   it('explains that a planned sprint has no report yet', async () => {
     const { harness } = await renderPage(of(reportOf('planned')));
-    expect(document.body.textContent).toContain('This sprint has not started yet');
+    expect(document.body.textContent).toContain('Este sprint todavía no empezó');
     expect(byTestId('report-tiles')).toBeNull();
     harness.fixture.destroy();
   });
 
   it('shows a skeleton while loading and an error with retry when it fails', async () => {
     const loading = await renderPage(NEVER);
-    expect(document.querySelector('[aria-label="Loading report"]')).not.toBeNull();
+    expect(document.querySelector('[aria-label="Cargando informe"]')).not.toBeNull();
     loading.harness.fixture.destroy();
     const failed = await renderPage(failWith(500));
     expect(document.querySelector('app-error-state')).not.toBeNull();
