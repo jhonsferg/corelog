@@ -5,7 +5,7 @@ export const AVATAR_TYPE_MESSAGE = 'Unsupported format. Use a PNG, JPEG or WebP 
 export const AVATAR_SIZE_MESSAGE = 'The image is larger than 2 MB. Choose a lighter one.';
 export const AVATAR_INVALID_MESSAGE = 'The image is not valid. Use a PNG, JPEG or WebP.';
 
-/** Client-side check before uploading. Returns a Spanish message, or null when the file is acceptable. */
+/** Client-side check before uploading. Returns a message, or null when the file is acceptable. */
 export function validateAvatarFile(file: {
   readonly type: string;
   readonly size: number;
