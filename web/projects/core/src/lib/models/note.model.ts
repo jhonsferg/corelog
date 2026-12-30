@@ -16,14 +16,14 @@ export const DEFAULT_NOTE_COLOR: NoteColor = 'yellow';
 
 /** Spanish names of the colors, used as accessible names of the palette. */
 export const NOTE_COLOR_LABELS: Readonly<Record<NoteColor, string>> = {
-  yellow: 'Amarillo',
-  blue: 'Azul',
-  green: 'Verde',
-  pink: 'Rosa',
-  purple: 'Morado',
-  orange: 'Naranja',
-  red: 'Rojo',
-  gray: 'Gris',
+  yellow: 'Yellow',
+  blue: 'Blue',
+  green: 'Green',
+  pink: 'Pink',
+  purple: 'Purple',
+  orange: 'Orange',
+  red: 'Red',
+  gray: 'Gray',
 };
 
 export const NOTE_TITLE_MAX = 120;
@@ -112,7 +112,7 @@ function stripMarkdown(text: string): string {
 export function noteHeadline(note: Pick<Note, 'title' | 'body'>): string {
   if (note.title.trim()) return note.title.trim();
   const body = stripMarkdown(note.body);
-  if (!body) return 'Nota sin título';
+  if (!body) return 'Untitled note';
   return body.length > 60 ? `${body.slice(0, 60).trimEnd()}…` : body;
 }
 
