@@ -122,7 +122,7 @@ func actor(w http.ResponseWriter, r *http.Request) (uuid.UUID, string, uuid.UUID
 	role, _ := appmw.RoleFromContext(r.Context())
 	project, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindNotFound, "project.not_found", "proyecto no encontrado"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindNotFound, "project.not_found", "project not found"))
 		return uuid.Nil, "", uuid.Nil, false
 	}
 	return id, role, project, true
@@ -134,7 +134,7 @@ func parseDate(value, name string) (*time.Time, error) {
 	}
 	t, err := time.Parse(dateLayout, value)
 	if err != nil {
-		return nil, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidRange, name+" debe usar el formato AAAA-MM-DD")
+		return nil, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidRange, name+" must use the format YYYY-MM-DD")
 	}
 	return &t, nil
 }
@@ -169,7 +169,7 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 	}
 	text := strings.TrimSpace(query.Get("q"))
 	if len([]rune(text)) > 200 {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidQuery, "q admite como máximo 200 caracteres"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidQuery, "q allows at most 200 characters"))
 		return
 	}
 	result, err := h.service.Roadmap(r.Context(), actorID, role, project, domain.Query{From: from, To: to, Group: group, Filter: filter, Text: text})
@@ -211,18 +211,18 @@ func (h *Handler) Rank(w http.ResponseWriter, r *http.Request) {
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 256<<10))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&req); err != nil || req.EpicIDs == nil {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "el cuerpo de la petición no es válido: epic_ids es obligatorio"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "the request body is not valid: epic_ids is required"))
 		return
 	}
 	if _, err := dec.Token(); err != io.EOF {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "el cuerpo de la petición no es válido"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "the request body is not valid"))
 		return
 	}
 	ids := make([]uuid.UUID, 0, len(*req.EpicIDs))
 	for _, raw := range *req.EpicIDs {
 		id, err := uuid.Parse(raw)
 		if err != nil {
-			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidRank, "epic_ids contiene un id no válido"))
+			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidRank, "epic_ids contains an invalid id"))
 			return
 		}
 		ids = append(ids, id)
