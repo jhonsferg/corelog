@@ -35,7 +35,7 @@ func (s *OutboxAdminService) List(ctx context.Context, status string, limit, off
 	switch status {
 	case "", port.OutboxPending, port.OutboxSent, port.OutboxDead:
 	default:
-		return nil, 0, apperror.WithCode(apperror.KindValidation, CodeOutboxStatusInvalid, "The status must be pending, sent or dead")
+		return nil, 0, apperror.WithCode(apperror.KindValidation, CodeOutboxStatusInvalid, "El estado debe ser pending, sent o dead")
 	}
 	return s.outbox.List(ctx, status, limit, offset)
 }
@@ -47,7 +47,7 @@ func (s *OutboxAdminService) Retry(ctx context.Context, id uuid.UUID) error {
 		return err
 	}
 	if !ok {
-		return apperror.WithCode(apperror.KindConflict, CodeOutboxNotRetryable, "Only mails in dead state can be retried")
+		return apperror.WithCode(apperror.KindConflict, CodeOutboxNotRetryable, "Solo se pueden reintentar los correos en estado dead")
 	}
 	return nil
 }
