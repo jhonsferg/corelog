@@ -57,7 +57,7 @@
   </ng-template>
 
   @if (!collapsedNav()) {
-    <nav aria-label="Principal" class="top-bar__nav">
+    <nav aria-label="Main" class="top-bar__nav">
       @for (menu of menus(); track menu.key) {
         <app-nav-menu [menu]="menu" [currentPath]="currentPath()" />
       }
