@@ -15,7 +15,7 @@ describe('accessRowsOf', () => {
     const rows = accessRowsOf(
       [
         memberOf('b', 'contributor'),
-        memberOf('a', 'viewer', { viaTeam: true, effectiveRole: 'viewer', teamName: 'Soporte' }),
+        memberOf('a', 'viewer', { viaTeam: true, effectiveRole: 'viewer', teamName: 'Support' }),
         memberOf('c', 'lead'),
       ],
       personOf,
@@ -23,7 +23,7 @@ describe('accessRowsOf', () => {
     expect(rows.map((row) => row.userId)).toEqual(['c', 'b', 'a']);
     expect(rows[2]).toMatchObject({
       directRole: null,
-      teamName: 'Soporte',
+      teamName: 'Support',
       effectiveRole: 'viewer',
     });
     expect(rows[1].directRole).toBe('contributor');
