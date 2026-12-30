@@ -14,9 +14,9 @@ import { ImportPage } from './import-page';
 
 const PREVIEW: ImportPreview = {
   jobId: 'j1',
-  columns: ['Title', 'Priority'],
-  sampleRows: [['One', 'High']],
-  suggestedMapping: { summary: 'Title', priority: 'Priority', labels: 'Inexistente' },
+  columns: ['Titulo', 'Prioridad'],
+  sampleRows: [['Uno', 'High']],
+  suggestedMapping: { summary: 'Titulo', priority: 'Prioridad', labels: 'Inexistente' },
   totalRows: 3,
   delimiter: ',',
 };
@@ -31,7 +31,7 @@ function job(patch: Partial<ImportJob> = {}): ImportJob {
     errorRows: 1,
     dryRun: true,
     fileName: 'a.csv',
-    errors: [{ row: 3, errors: ['The summary is missing'] }],
+    errors: [{ row: 3, errors: ['Falta el resumen'] }],
     createdAt: '2026-01-01T00:00:00Z',
     finishedAt: null,
     ...patch,
@@ -109,12 +109,12 @@ describe('ImportPage', () => {
     expect(api.start).toHaveBeenCalledWith(
       'p1',
       'j1',
-      { summary: 'Title', priority: 'Priority' },
+      { summary: 'Titulo', priority: 'Prioridad' },
       true,
     );
     expect(el.querySelector('[data-testid="dry-created"]')?.textContent).toContain('2');
     expect(el.querySelector('[data-testid="dry-error-table"]')?.textContent).toContain(
-      'The summary is missing',
+      'Falta el resumen',
     );
 
     el.querySelector<HTMLButtonElement>('[data-testid="import-start"] button')?.click();
@@ -123,7 +123,7 @@ describe('ImportPage', () => {
     expect(api.start).toHaveBeenLastCalledWith(
       'p1',
       'j1',
-      { summary: 'Title', priority: 'Priority' },
+      { summary: 'Titulo', priority: 'Prioridad' },
       false,
     );
     expect(el.querySelector('[data-testid="import-created"]')?.textContent).toContain('2');
