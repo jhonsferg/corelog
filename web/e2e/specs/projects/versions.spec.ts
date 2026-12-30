@@ -2,8 +2,8 @@ import { orgIdBySlug } from '../../lib/api.ts';
 import { appPath } from '../../lib/paths.ts';
 import { expect, test } from '../../fixtures/test.ts';
 
-test.describe('versiones del proyecto', () => {
-  test('crea una versión, la publica moviendo lo pendiente y consulta sus notas', async ({
+test.describe('project versions', () => {
+  test('creates a version, releases it moving what is pending and reads its notes', async ({
     as,
     api,
     data,
@@ -21,8 +21,8 @@ test.describe('versiones del proyecto', () => {
     const issue = await owner.post('issues', {
       data: {
         project_id: project.id,
-        summary: 'Pendiente de la 1.0',
-        description: 'Pendiente de la 1.0',
+        summary: 'Pending for 1.0',
+        description: 'Pending for 1.0',
         priority: 'medium',
       },
     });
@@ -50,22 +50,22 @@ test.describe('versiones del proyecto', () => {
       await page.getByTestId('move-new').check();
     }
     await page.getByTestId('release-confirm').click();
-    await expect(item.getByText('Publicada', { exact: true })).toBeVisible();
+    await expect(item.getByText('Released', { exact: true })).toBeVisible();
     if (linked.ok()) {
-      await expect(
-        page.getByTestId('version-item').filter({ hasText: 'Sin publicar' }),
-      ).toHaveCount(1);
+      await expect(page.getByTestId('version-item').filter({ hasText: 'Unreleased' })).toHaveCount(
+        1,
+      );
     }
 
-    await item.getByRole('button', { name: 'Notas de la versión' }).click();
-    await expect(page.getByRole('dialog', { name: /Notas de/ })).toBeVisible();
-    await page.getByRole('button', { name: 'Cerrar' }).first().click();
+    await item.getByRole('button', { name: 'Release notes' }).click();
+    await expect(page.getByRole('dialog', { name: /Notes of/ })).toBeVisible();
+    await page.getByRole('button', { name: 'Close' }).first().click();
 
     await item.getByTestId('version-archive').click();
-    await expect(item.getByText('Archivada', { exact: true })).toBeVisible();
+    await expect(item.getByText('Archived', { exact: true })).toBeVisible();
   });
 
-  test('un colaborador ve las versiones sin acciones de gestión', async ({ as, api, data }) => {
+  test('a contributor sees the versions without management actions', async ({ as, api, data }) => {
     const owner = await api('owner');
     const orgId = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', orgId, 'ver-ro');
@@ -82,11 +82,7 @@ test.describe('versiones del proyecto', () => {
     await expect(page.getByTestId('version-release')).toHaveCount(0);
   });
 
-  test('los componentes muestran responsable y política de asignación', async ({
-    as,
-    api,
-    data,
-  }) => {
+  test('the components show owner and assignment policy', async ({ as, api, data }) => {
     const owner = await api('owner');
     const orgId = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', orgId, 'comp');
@@ -97,6 +93,6 @@ test.describe('versiones del proyecto', () => {
     const page = await as('owner');
     await page.goto(appPath(`/projects/${project.key}/settings/components`));
     const item = page.getByTestId('component-item').filter({ hasText: 'Pagos' });
-    await expect(item).toContainText('Líder del proyecto');
+    await expect(item).toContainText('Project lead');
   });
 });
