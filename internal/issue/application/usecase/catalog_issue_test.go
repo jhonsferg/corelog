@@ -25,7 +25,7 @@ func TestCreateUsesCatalogDefaultsAndLegacyValues(t *testing.T) {
 	reporter := uuid.New()
 
 	// No type and no priority: the organization defaults apply.
-	issue, err := svc.Create(ctx, port.CreateInput{Summary: "By default", Description: "Description", ReporterID: reporter, ProjectID: &f.project})
+	issue, err := svc.Create(ctx, port.CreateInput{Summary: "Por defecto", Description: "Descripcion", ReporterID: reporter, ProjectID: &f.project})
 	if err != nil {
 		t.Fatalf("create with defaults: %v", err)
 	}
@@ -41,7 +41,7 @@ func TestCreateUsesCatalogDefaultsAndLegacyValues(t *testing.T) {
 
 	// Legacy strings map to the catalog item that carries the same legacy key.
 	legacy, err := svc.Create(ctx, port.CreateInput{
-		Summary: "Legado", Description: "Description", Priority: domain.PriorityCritical,
+		Summary: "Legado", Description: "Descripcion", Priority: domain.PriorityCritical,
 		IssueType: domain.IssueTypeBug, ReporterID: reporter, ProjectID: &f.project,
 	})
 	if err != nil {
@@ -53,7 +53,7 @@ func TestCreateUsesCatalogDefaultsAndLegacyValues(t *testing.T) {
 
 	// Explicit ids win over legacy values.
 	explicit, err := svc.Create(ctx, port.CreateInput{
-		Summary: "By id", Description: "Description", ReporterID: reporter, ProjectID: &f.project,
+		Summary: "Por id", Description: "Descripcion", ReporterID: reporter, ProjectID: &f.project,
 		IssueTypeID: idPtr(f.types["Historia"].ID), PriorityID: idPtr(f.prios["Alta"].ID),
 	})
 	if err != nil {
@@ -72,18 +72,18 @@ func TestCreateRejectsUnknownAndDisabledValues(t *testing.T) {
 	ctx := context.Background()
 	reporter := uuid.New()
 
-	_, err := svc.Create(ctx, port.CreateInput{Summary: "X", Description: "Description", ReporterID: reporter,
+	_, err := svc.Create(ctx, port.CreateInput{Summary: "X", Description: "Descripcion", ReporterID: reporter,
 		ProjectID: &f.project, IssueTypeID: idPtr(uuid.New())})
 	codeOf(t, err, apperror.KindValidation, "issue.catalog_value_unknown")
 
 	// The project enables only the epic and subtask types plus Historia: a Tarea is disabled.
 	f.store.projectTypes[f.project] = []uuid.UUID{f.types["Épica"].ID, f.types["Subtarea"].ID, f.types["Historia"].ID}
-	_, err = svc.Create(ctx, port.CreateInput{Summary: "X", Description: "Description", ReporterID: reporter,
+	_, err = svc.Create(ctx, port.CreateInput{Summary: "X", Description: "Descripcion", ReporterID: reporter,
 		ProjectID: &f.project, IssueTypeID: idPtr(f.types["Tarea"].ID)})
 	codeOf(t, err, apperror.KindValidation, "issue.type_not_enabled")
 
 	// Without an explicit type the default falls to a type the project enables.
-	issue, err := svc.Create(ctx, port.CreateInput{Summary: "X", Description: "Description", ReporterID: reporter, ProjectID: &f.project})
+	issue, err := svc.Create(ctx, port.CreateInput{Summary: "X", Description: "Descripcion", ReporterID: reporter, ProjectID: &f.project})
 	if err != nil {
 		t.Fatalf("create with default on restricted project: %v", err)
 	}
