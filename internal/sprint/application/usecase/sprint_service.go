@@ -26,8 +26,8 @@ const (
 	EventSprintCompleted = "sprint.completed"
 )
 
-// SprintService implementa los casos de uso de sprints. Los permisos se consultan al autorizador del
-// proyecto: ver el proyecto para leer y el permiso de sprints (o mover tarjetas) para cambiar.
+// SprintService implements the sprint use cases. Permissions are asked to the project
+// authorizer: view the project to read and the sprint permission (or move cards) to change.
 type SprintService struct {
 	repo       port.Repository
 	authorizer port.Authorizer
@@ -102,7 +102,7 @@ func (s *SprintService) ResolveSprintProject(ctx context.Context, sprintID uuid.
 	return sprint.ProjectID, nil
 }
 
-// Update edita nombre, objetivo y fechas. Un sprint cerrado no cambia.
+// Update edits name, goal and dates. A closed sprint does not change.
 func (s *SprintService) Update(ctx context.Context, actorID uuid.UUID, globalRole string, projectID, sprintID uuid.UUID, patch domain.Patch) (*domain.Sprint, error) {
 	if err := s.authorizer.Authorize(ctx, port.ActionManageSprints, actorID, globalRole, projectID); err != nil {
 		return nil, err
@@ -122,7 +122,7 @@ func (s *SprintService) Update(ctx context.Context, actorID uuid.UUID, globalRol
 	return result, err
 }
 
-// Delete borra un sprint planificado; sus incidencias vuelven al backlog.
+// Delete removes a planned sprint; its issues return to the backlog.
 func (s *SprintService) Delete(ctx context.Context, actorID uuid.UUID, globalRole string, projectID, sprintID uuid.UUID) error {
 	if err := s.authorizer.Authorize(ctx, port.ActionManageSprints, actorID, globalRole, projectID); err != nil {
 		return err
@@ -139,9 +139,9 @@ func (s *SprintService) Delete(ctx context.Context, actorID uuid.UUID, globalRol
 	})
 }
 
-// Start activa un sprint planificado y congela el alcance comprometido. Un proyecto solo puede tener un
-// sprint activo: la comprobacion y el indice unico del repositorio hacen que de dos inicios concurrentes
-// uno gane y el otro reciba 409.
+// Start activates a planned sprint and freezes the committed scope. A project can only have one
+// active sprint: the check and the unique index of the repository make one of two concurrent starts
+// win and the other receive 409.
 func (s *SprintService) Start(ctx context.Context, actorID uuid.UUID, globalRole string, projectID, sprintID uuid.UUID, input port.StartInput) (*domain.Sprint, error) {
 	if err := s.authorizer.Authorize(ctx, port.ActionManageSprints, actorID, globalRole, projectID); err != nil {
 		return nil, err
@@ -190,8 +190,8 @@ func (s *SprintService) Start(ctx context.Context, actorID uuid.UUID, globalRole
 	return result, err
 }
 
-// Complete cierra el sprint en una sola transaccion: registra completadas e incompletas con los puntos de ese
-// momento, mueve las incompletas al destino y fija los puntos comprometidos y completados.
+// Complete closes the sprint in one transaction: records completed and incomplete with the points of that
+// moment, moves the incomplete ones to the destination and fixes the committed and completed points.
 func (s *SprintService) Complete(ctx context.Context, actorID uuid.UUID, globalRole string, projectID, sprintID uuid.UUID, input port.CompleteInput) (*port.CompleteResult, error) {
 	if err := s.authorizer.Authorize(ctx, port.ActionManageSprints, actorID, globalRole, projectID); err != nil {
 		return nil, err
@@ -287,7 +287,7 @@ func (s *SprintService) Complete(ctx context.Context, actorID uuid.UUID, globalR
 	return result, err
 }
 
-// Report calcula el informe del sprint a partir de su historial de alcance.
+// Report computes the sprint report from its scope history.
 func (s *SprintService) Report(ctx context.Context, actorID uuid.UUID, globalRole string, projectID, sprintID uuid.UUID) (*port.SprintReport, error) {
 	if err := s.authorizer.Authorize(ctx, port.ActionViewProject, actorID, globalRole, projectID); err != nil {
 		return nil, err
@@ -342,7 +342,7 @@ func (s *SprintService) ListIssues(ctx context.Context, actorID uuid.UUID, globa
 	return s.repo.ListIssues(ctx, sprintID)
 }
 
-// AssignIssue pone una incidencia del proyecto en el sprint. Un sprint cerrado ya no cambia.
+// AssignIssue puts a project issue in the sprint. A closed sprint no longer changes.
 func (s *SprintService) AssignIssue(ctx context.Context, actorID uuid.UUID, globalRole string, projectID, sprintID, issueID uuid.UUID) error {
 	if err := s.authorizer.Authorize(ctx, port.ActionManageSprints, actorID, globalRole, projectID); err != nil {
 		return err
@@ -366,7 +366,7 @@ func (s *SprintService) AssignIssue(ctx context.Context, actorID uuid.UUID, glob
 	})
 }
 
-// RemoveIssue quita una incidencia del sprint, que pasa a no tener sprint (backlog).
+// RemoveIssue takes an issue out of the sprint, leaving it without sprint (backlog).
 func (s *SprintService) RemoveIssue(ctx context.Context, actorID uuid.UUID, globalRole string, projectID, sprintID, issueID uuid.UUID) error {
 	if err := s.authorizer.Authorize(ctx, port.ActionManageSprints, actorID, globalRole, projectID); err != nil {
 		return err
@@ -390,8 +390,8 @@ func (s *SprintService) RemoveIssue(ctx context.Context, actorID uuid.UUID, glob
 	})
 }
 
-// relocate pone las incidencias en el sprint de destino (nil = backlog) y registra los eventos de alcance
-// de los sprints activos implicados. Las que ya estan en el destino no cambian.
+// relocate puts the issues in the destination sprint (nil = backlog) and records the scope events
+// of the active sprints involved. Those already in the destination do not change.
 func (s *SprintService) relocate(ctx context.Context, projectID, actorID uuid.UUID, states []port.IssueState, target *domain.Sprint) error {
 	var targetID *uuid.UUID
 	if target != nil {
@@ -432,8 +432,8 @@ func (s *SprintService) relocate(ctx context.Context, projectID, actorID uuid.UU
 	return s.repo.AddEvents(ctx, events)
 }
 
-// Burndown calcula, dia a dia, el trabajo restante frente a la linea ideal que baja hasta cero, a partir
-// del historial de alcance. En un sprint activo la serie llega hasta hoy.
+// Burndown computes, day by day, the remaining work against the ideal line that goes down to zero, from
+// the scope history. In an active sprint the series reaches today.
 func (s *SprintService) Burndown(ctx context.Context, actorID uuid.UUID, globalRole string, projectID, sprintID uuid.UUID) ([]port.BurndownPoint, error) {
 	if err := s.authorizer.Authorize(ctx, port.ActionViewProject, actorID, globalRole, projectID); err != nil {
 		return nil, err
@@ -460,7 +460,7 @@ func (s *SprintService) Burndown(ctx context.Context, actorID uuid.UUID, globalR
 	return points, nil
 }
 
-// Velocity devuelve los puntos completados de los ultimos sprints cerrados del proyecto.
+// Velocity returns the completed points of the project's last closed sprints.
 func (s *SprintService) Velocity(ctx context.Context, actorID uuid.UUID, globalRole string, projectID uuid.UUID, limit int) ([]port.VelocityPoint, error) {
 	if err := s.authorizer.Authorize(ctx, port.ActionViewProject, actorID, globalRole, projectID); err != nil {
 		return nil, err
@@ -474,7 +474,7 @@ func (s *SprintService) Velocity(ctx context.Context, actorID uuid.UUID, globalR
 	return s.repo.Velocity(ctx, projectID, limit)
 }
 
-// Backlog devuelve las secciones del proyecto (sprint activo, planificados y backlog) con totales y epicas.
+// Backlog returns the project sections (active sprint, planned and backlog) with totals and epics.
 func (s *SprintService) Backlog(ctx context.Context, actorID uuid.UUID, globalRole string, projectID uuid.UUID, filter port.BacklogFilter) (*port.Backlog, error) {
 	if err := s.authorizer.Authorize(ctx, port.ActionViewProject, actorID, globalRole, projectID); err != nil {
 		return nil, err
@@ -541,9 +541,9 @@ func totalsOf(issues []port.BacklogIssue) port.SectionTotals {
 	return t
 }
 
-// Rank mueve un conjunto de incidencias a una seccion (sprint o backlog) antes o despues de una ancla, en una
-// sola transaccion que actualiza sprint, rank y el historial de los sprints activos. Reordenar o pasar de
-// backlog a sprint activo (y viceversa) solo pide mover tarjetas; tocar un sprint planificado pide ademas
+// Rank moves a set of issues to a section (sprint or backlog) before or after an anchor, in a
+// single transaction that updates sprint, rank and the history of the active sprints. Reordering or moving from
+// backlog to active sprint (and back) only requires moving cards; touching a planned sprint also requires
 // gestionar sprints.
 func (s *SprintService) Rank(ctx context.Context, actorID uuid.UUID, globalRole string, input port.RankInput) (uuid.UUID, error) {
 	ids := dedupe(input.IssueIDs)
@@ -691,7 +691,7 @@ func dedupe(ids []uuid.UUID) []uuid.UUID {
 	return out
 }
 
-// findInProject carga un sprint y comprueba que pertenece al proyecto; si no, no existe para el llamador.
+// findInProject loads a sprint and checks it belongs to the project; otherwise it does not exist for the caller.
 func (s *SprintService) findInProject(ctx context.Context, projectID, sprintID uuid.UUID) (*domain.Sprint, error) {
 	sprint, err := s.repo.FindByID(ctx, sprintID)
 	if err != nil {
