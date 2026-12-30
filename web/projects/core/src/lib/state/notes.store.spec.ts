@@ -180,7 +180,7 @@ describe('NotesStore', () => {
     loadTwo(context);
     context.store.autosave('a', { title: 'One' });
     vi.advanceTimersByTime(NOTE_AUTOSAVE_DELAY_MS - 100);
-    context.store.autosave('a', { body: 'Texto' });
+    context.store.autosave('a', { body: 'Text' });
     expect(context.store.saveState()).toBe('saving');
     expect(context.store.items().find((n) => n.id === 'a')?.title).toBe('One');
 
@@ -189,8 +189,8 @@ describe('NotesStore', () => {
     vi.advanceTimersByTime(1);
     const request = context.backend.expectOne(`${BASE}/a`);
     expect(request.request.method).toBe('PATCH');
-    expect(request.request.body).toEqual({ title: 'One', body: 'Texto' });
-    request.flush({ data: dto('a', { title: 'One', body: 'Texto' }) });
+    expect(request.request.body).toEqual({ title: 'One', body: 'Text' });
+    request.flush({ data: dto('a', { title: 'One', body: 'Text' }) });
     expect(context.store.saveState()).toBe('saved');
   });
 
@@ -233,7 +233,7 @@ describe('NotesStore', () => {
     expect(context.store.items()).toHaveLength(0);
     expect(context.store.recent().map((n) => n.id)).toEqual(['n1']);
 
-    context.store.create({ title: 'Trabajo', tags: ['work'] }).subscribe();
+    context.store.create({ title: 'Job', tags: ['work'] }).subscribe();
     context.backend.expectOne(BASE).flush({ data: dto('n2', { tags: ['work'] }) });
     context.backend.expectOne(`${BASE}/tags`).flush({ data: [] });
     expect(context.store.items().map((n) => n.id)).toEqual(['n2']);
@@ -246,7 +246,7 @@ describe('NotesStore', () => {
     backend
       .expectOne(BASE)
       .flush(
-        { error: { code: 'note.invalid', message: 'Datos' } },
+        { error: { code: 'note.invalid', message: 'Data' } },
         { status: 422, statusText: 'U' },
       );
     expect(failure).toMatchObject({ code: 'note.invalid' });
