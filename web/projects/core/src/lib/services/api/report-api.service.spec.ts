@@ -64,14 +64,14 @@ describe('ReportApiService', () => {
     request.flush({
       data: {
         kind: 'velocity',
-        title: 'Velocidad',
+        title: 'Velocity',
         generated_at: '2026-11-27T10:00:00Z',
-        series: [{ name: 'Comprometido', points: [{ x: 'S1', y: 5 }] }],
+        series: [{ name: 'Committed', points: [{ x: 'S1', y: 5 }] }],
         table: { columns: [{ key: 'sprint', label: 'Sprint', type: 'text' }], rows: [['S1']] },
         summary: { sprints: 1 },
       },
     });
-    expect(title).toBe('Velocidad');
+    expect(title).toBe('Velocity');
     expect(generatedAt).toBe('2026-11-27T10:00:00Z');
     expect(rows).toBe(1);
   });
