@@ -1,6 +1,6 @@
 import { isApiError } from '@corelog/core';
 
-/** Spanish message of a failed call: the API message when there is one, otherwise the fallback. */
+/** Message of a failed call: the API message when there is one, otherwise the fallback. */
 export function messageOf(error: unknown, fallback: string): string {
   return isApiError(error) && error.message ? error.message : fallback;
 }
@@ -24,7 +24,7 @@ export function formatTeamDate(iso: string): string {
   });
 }
 
-/** Member count text in Spanish; a team without a count from the API shows zero members. */
+/** Member count text; a team without a count from the API shows zero members. */
 export function memberCountText(count: number | undefined): string {
   const value = count ?? 0;
   return value === 1 ? '1 member' : `${value} members`;
