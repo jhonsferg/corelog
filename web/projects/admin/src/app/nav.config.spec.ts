@@ -18,10 +18,10 @@ describe('admin navigation', () => {
     it('lists the same four menus as the workspace, pointing at the workspace', () => {
       const { menus } = buildTopNav(org('owner'), ADMIN_NAV);
       expect(menus.map((menu) => menu.label)).toEqual([
-        'Proyectos',
-        'Filtros',
-        'Paneles',
-        'Equipos',
+        'Projects',
+        'Filters',
+        'Dashboards',
+        'Teams',
       ]);
       expect(menus.map((menu) => menu.path)).toEqual([
         '/workspace/projects',
@@ -31,16 +31,16 @@ describe('admin navigation', () => {
       ]);
     });
 
-    it('lists Ver personas under Equipos, pointing at the workspace people page', () => {
+    it('lists View people under Teams, pointing at the workspace people page', () => {
       const teams = buildTopNav(null, ADMIN_NAV).menus.find((menu) => menu.key === 'teams');
       expect(teams?.extras).toEqual([
-        { key: 'people', label: 'Ver personas', path: '/workspace/people', external: true },
+        { key: 'people', label: 'View people', path: '/workspace/people', external: true },
       ]);
     });
 
     it('links the brand to the workspace home', () => {
       expect(ADMIN_BRAND.homePath).toBe('/workspace/issues');
-      expect(ADMIN_BRAND.ariaLabel).toBe('CoreLog, ir a incidencias');
+      expect(ADMIN_BRAND.ariaLabel).toBe('CoreLog, go to issues');
     });
   });
 
@@ -82,15 +82,15 @@ describe('admin navigation', () => {
     it('lists the organization administration items for owners, with local paths', () => {
       const items = buildSidebar({ kind: 'org-admin' }, permissionsFor(member, 'owner'), ADMIN_NAV);
       expect(items.map((item) => [item.label, item.path])).toEqual([
-        ['Resumen', '/organization/overview'],
-        ['Configuración', '/organization/settings'],
-        ['Miembros', '/organization/members'],
-        ['Incidencias', '/organization/catalogs'],
-        ['Campos', '/organization/custom-fields'],
-        ['Estados', '/organization/statuses'],
-        ['Invitaciones', '/organization/invitations'],
-        ['Notificaciones', '/organization/notifications'],
-        ['Auditoría', '/organization/audit'],
+        ['Summary', '/organization/overview'],
+        ['Settings', '/organization/settings'],
+        ['Members', '/organization/members'],
+        ['Issues', '/organization/catalogs'],
+        ['Fields', '/organization/custom-fields'],
+        ['Statuses', '/organization/statuses'],
+        ['Invitations', '/organization/invitations'],
+        ['Notifications', '/organization/notifications'],
+        ['Audit', '/organization/audit'],
         ['Webhooks', '/organization/webhooks'],
       ]);
     });
