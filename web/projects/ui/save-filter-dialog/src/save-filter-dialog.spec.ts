@@ -26,7 +26,7 @@ describe('SaveFilterDialog', () => {
     const button = (): HTMLButtonElement | null =>
       root.querySelector('[data-testid="filter-save"] button');
     expect(button()?.disabled).toBe(true);
-    type(root, '  Mis errores  ');
+    type(root, '  My bugs  ');
     await fixture.whenStable();
     fixture.detectChanges();
     expect(button()?.disabled).toBe(false);
@@ -34,16 +34,16 @@ describe('SaveFilterDialog', () => {
 
   it('emits the trimmed name as a new filter', async () => {
     const { fixture, root, saved } = setup();
-    type(root, '  Mis errores  ');
+    type(root, '  My bugs  ');
     await fixture.whenStable();
     fixture.detectChanges();
     root.querySelector<HTMLButtonElement>('[data-testid="filter-save"] button')?.click();
-    expect(saved).toEqual([{ name: 'Mis errores', description: '', replace: false }]);
+    expect(saved).toEqual([{ name: 'My bugs', description: '', replace: false }]);
   });
 
   it('offers to update the loaded filter and copies it with another name otherwise', async () => {
     const { fixture, root, saved } = setup({ name: 'Bugs', description: 'd' });
-    expect(root.textContent).toContain('Actualizar el filtro actual');
+    expect(root.textContent).toContain('Update the current filter');
     root.querySelector<HTMLButtonElement>('[data-testid="filter-save"] button')?.click();
     expect(saved[0]).toEqual({ name: 'Bugs', description: 'd', replace: true });
 
@@ -52,7 +52,7 @@ describe('SaveFilterDialog', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(root.querySelector<HTMLInputElement>('[data-testid="filter-name"]')?.value).toBe(
-      'Bugs (copia)',
+      'Bugs (copy)',
     );
   });
 });
