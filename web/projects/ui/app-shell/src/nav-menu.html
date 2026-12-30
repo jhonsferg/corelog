@@ -16,7 +16,7 @@
         <div
           class="nav-menu__section"
           role="status"
-          aria-label="Loading"
+          aria-label="Cargando"
           data-testid="nav-menu-loading"
         >
           <p class="nav-menu__heading nav-menu__skeleton-heading" aria-hidden="true"></p>
@@ -30,7 +30,7 @@
       }
       @case ('error') {
         <p class="nav-menu__empty nav-menu__empty--error" role="alert" data-testid="nav-menu-error">
-          The list could not be loaded. You can see them all from the link below.
+          No se pudo cargar la lista. Puedes verlos todos desde el enlace de abajo.
         </p>
       }
       @default {
@@ -48,7 +48,7 @@
     }
 
     <div class="nav-menu__separator" role="separator"></div>
-    <div class="nav-menu__section" role="group" aria-label="More options">
+    <div class="nav-menu__section" role="group" aria-label="Más opciones">
       @for (entry of model().footer; track entry.key) {
         <ng-container *ngTemplateOutlet="row; context: { $implicit: entry }" />
       }
