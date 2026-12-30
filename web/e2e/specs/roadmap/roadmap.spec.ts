@@ -32,9 +32,9 @@ async function prepare(
   const project = await data.createProject('owner', acme, 'road');
   const epic = (summary: string, extra: Record<string, unknown> = {}) =>
     createIssueViaApi(owner, project.id, summary, { issue_type: 'epic', ...extra });
-  const a = await epic('Authentication Epic', { start_date: isoDay(-10), due_date: isoDay(20) });
-  const b = await epic('Billing Epic', { start_date: isoDay(15), due_date: isoDay(60) });
-  const undated = await epic('Epic Without Dates');
+  const a = await epic('Epica Autenticacion', { start_date: isoDay(-10), due_date: isoDay(20) });
+  const b = await epic('Epica Facturacion', { start_date: isoDay(15), due_date: isoDay(60) });
+  const undated = await epic('Epica Sin Fechas');
   const link = await owner.post(`issues/${a.id}/links`, { data: { target: b.id, kind: 'blocks' } });
   expect(link.ok(), await link.text()).toBe(true);
   const version = await owner.post(`projects/${project.id}/versions`, {
@@ -60,7 +60,7 @@ test.describe('roadmap', () => {
     await page.goto(roadmapPath(project.key));
     await expect(page.locator('[data-page="roadmap"][data-ready="true"]')).toBeVisible();
 
-    await expect(page.getByRole('heading', { name: 'Roadmap', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Hoja de ruta', level: 1 })).toBeVisible();
     // Phones get a list with progress bars instead of the timeline.
     if (test.info().project.name.startsWith('mobile')) {
       await expect(page.getByTestId(`roadmap-card-${a.id}`)).toBeVisible();
@@ -77,15 +77,18 @@ test.describe('roadmap', () => {
 
     // Items without dates are listed, not hidden.
     const undatedSection = page.getByTestId('roadmap-undated');
-    await expect(undatedSection).toContainText('No dates (1)');
-    await expect(undatedSection).toContainText('Epic Without Dates');
+    await expect(undatedSection).toContainText('Sin fechas (1)');
+    await expect(undatedSection).toContainText('Epica Sin Fechas');
 
     await audit(page, { template: 'wide', name: 'roadmap' });
   });
 
   test.describe('flows', () => {
     test.beforeEach(({}, testInfo) => {
-      test.skip(testInfo.project.name !== 'desktop', 'The flows run in the desktop project');
+      test.skip(
+        testInfo.project.name !== 'desktop',
+        'Los flujos se ejecutan en el proyecto desktop',
+      );
     });
 
     test('change the scale and group by versions', async ({ as, api, data }) => {
@@ -118,12 +121,12 @@ test.describe('roadmap', () => {
       await expect(page.getByTestId(`timeline-row-${a.id}`)).toBeVisible();
 
       await page.getByTestId('roadmap-filter-done').click();
-      await expect(page.getByText('Nothing matches the filters')).toBeVisible();
+      await expect(page.getByText('Nada coincide con los filtros')).toBeVisible();
       await page.getByTestId('roadmap-filter-all').click();
 
-      await page.getByRole('textbox', { name: 'Search the roadmap' }).fill('Billing');
+      await page.getByRole('textbox', { name: 'Buscar en la hoja de ruta' }).fill('Facturacion');
       await expect(page.locator('.timeline__title')).toHaveCount(1);
-      await expect(page.locator('.timeline__title')).toContainText('Billing');
+      await expect(page.locator('.timeline__title')).toContainText('Facturacion');
     });
 
     test('reorder the epics with the buttons and save the order', async ({ as, api, data }) => {
@@ -133,9 +136,9 @@ test.describe('roadmap', () => {
       await expect(page.getByTestId(`timeline-row-${a.id}`)).toBeVisible();
 
       const titles = () => page.locator('.timeline__title').allTextContents();
-      expect((await titles())[0]).toContain('Authentication');
-      await page.getByRole('button', { name: 'Move down Authentication Epic' }).click();
-      await expect.poll(async () => (await titles())[0]).toContain('Billing');
+      expect((await titles())[0]).toContain('Autenticacion');
+      await page.getByRole('button', { name: 'Bajar Epica Autenticacion' }).click();
+      await expect.poll(async () => (await titles())[0]).toContain('Facturacion');
 
       await expect
         .poll(async () => {
@@ -146,7 +149,7 @@ test.describe('roadmap', () => {
         .toEqual([b.id, a.id]);
 
       await page.reload();
-      await expect(page.locator('.timeline__title').first()).toContainText('Billing');
+      await expect(page.locator('.timeline__title').first()).toContainText('Facturacion');
     });
 
     test('the table view shows all items, including those without dates', async ({
@@ -162,8 +165,8 @@ test.describe('roadmap', () => {
       const table = page.getByTestId('roadmap-table');
       await expect(table).toBeVisible();
       await expect(table.locator('tbody tr')).toHaveCount(3);
-      await expect(table).toContainText('Epic Without Dates');
-      await expect(table).toContainText('No date');
+      await expect(table).toContainText('Epica Sin Fechas');
+      await expect(table).toContainText('Sin fecha');
       await expect(page.locator('app-timeline')).toHaveCount(0);
     });
 
@@ -180,16 +183,16 @@ test.describe('roadmap', () => {
       const page = await as('viewer');
       await page.goto(roadmapPath(project.key));
       await expect(page.getByTestId(`timeline-row-${a.id}`)).toBeVisible();
-      await expect(page.getByRole('button', { name: /^Move down / })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: /^Bajar / })).toHaveCount(0);
     });
 
     test('a project without epics shows the module illustration', async ({ as, api, data }) => {
       const owner = await api('owner');
       const acme = await orgIdBySlug(owner, 'acme');
-      const project = await data.createProject('owner', acme, 'empty');
+      const project = await data.createProject('owner', acme, 'vacia');
       const page = await as('owner');
       await page.goto(roadmapPath(project.key));
-      await expect(page.getByText('No epics yet')).toBeVisible();
+      await expect(page.getByText('Aún no hay épicas')).toBeVisible();
       await expect(page.locator('img[src="/images/modules/module-roadmap.webp"]')).toBeVisible();
     });
   });
