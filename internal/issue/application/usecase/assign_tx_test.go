@@ -12,7 +12,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/platform/database"
 )
 
-// failingActivityCollab falla al guardar el historial y conserva el resto de la colaboracion en memoria.
+// failingActivityCollab fails when saving the history and keeps the rest of the collaboration in memory.
 type failingActivityCollab struct {
 	memCollab
 	err error
@@ -100,7 +100,7 @@ func TestIssueService_AssignRecordsAssigneeActivity(t *testing.T) {
 		t.Errorf("new value = %v, want %v", activity.NewValue, fx.assignee)
 	}
 
-	// Reasignar a otra persona registra la anterior como old_value.
+	// Reassigning to another person records the previous one as old_value.
 	next := uuid.New()
 	team := uuid.New()
 	fx.svc.directory.(*fakeUserDirectory).userTeams[next] = &team
@@ -195,7 +195,7 @@ func TestIssueService_UnassignReturnsActivityFailure(t *testing.T) {
 	boom := apperror.New(apperror.KindInternal, "activity store down")
 	collab := &failingActivityCollab{err: boom}
 	fx := newAssignTxFixture(t, collab, &database.FakeTxManager{})
-	// Asignar con un repositorio de historial sano y luego fallar solo al desasignar.
+	// Assigning with a healthy history repository and then failing only on unassign.
 	fx.svc.collaboration = &memCollab{}
 	if _, err := fx.svc.Assign(ctx, fx.issue.ID, fx.assigner, fx.assignee, "admin"); err != nil {
 		t.Fatalf("assign: %v", err)
