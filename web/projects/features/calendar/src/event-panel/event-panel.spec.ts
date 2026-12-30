@@ -22,12 +22,12 @@ function setup(patch: Record<string, unknown> = {}) {
 describe('EventPanel', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  it('lists when and the repetition', () => {
+  it('lists when and the repetition in Spanish', () => {
     const { el } = setup({
       detail: detail({ recurrenceRule: 'FREQ=WEEKLY;BYDAY=MO,WE;COUNT=10' }),
     });
     expect(el.querySelector('[data-testid="event-recurrence"]')?.textContent).toContain(
-      'Every week on Mondays and Wednesdays, 10 times',
+      'Cada semana los lunes y miércoles, 10 veces',
     );
     expect(el.querySelector('[data-testid="event-when"]')?.textContent).toContain('2026');
   });
