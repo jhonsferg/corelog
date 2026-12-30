@@ -21,21 +21,20 @@ import { BehaviorSubject, Observable, catchError, combineLatest, map, of, switch
 import { AuthAlert } from '../shared/auth-alert';
 import { AuthLayout } from '../shared/auth-layout';
 
-const LOAD_FAILED_MESSAGE = 'The invitation could not be loaded.';
-const INVALID_LINK_MESSAGE = 'This link is not valid.';
+const LOAD_FAILED_MESSAGE = 'No se pudo cargar la invitación.';
+const INVALID_LINK_MESSAGE = 'Este enlace no es válido.';
 const UNUSABLE_MESSAGES: Readonly<Record<string, string>> = {
-  accepted:
-    'This invitation has already been used. If you are already a member, go in from your organization.',
-  revoked: 'This invitation was revoked. Ask an administrator to send you a new one.',
-  expired: 'The invitation has expired. Ask an administrator for a new link.',
+  accepted: 'Esta invitación ya se ha utilizado. Si ya eres miembro, entra desde tu organización.',
+  revoked: 'Esta invitación fue revocada. Pide a un administrador que te envíe una nueva.',
+  expired: 'La invitación ha caducado. Pide a un administrador un enlace nuevo.',
 };
 
 /** Sentence shown under the heading for a pending invitation; the inviter is omitted when unknown. */
 function invitationSentence(preview: InvitationPreview): string {
-  const target = `to join ${preview.organizationName} as ${ROLE_LABELS[preview.role]}`;
+  const target = `a unirte a ${preview.organizationName} como ${ROLE_LABELS[preview.role]}`;
   return preview.invitedBy
-    ? `${preview.invitedBy} invites you ${target}.`
-    : `You are invited ${target}.`;
+    ? `${preview.invitedBy} te invita ${target}.`
+    : `Se te invita ${target}.`;
 }
 
 type PreviewState =
@@ -87,8 +86,8 @@ export class InviteAcceptPage {
 
   protected readonly heading = computed(() => {
     const preview = this.ready();
-    if (preview) return `Invitation to ${preview.organizationName}`;
-    return this.state().kind === 'loading' ? 'Invitation' : 'Invitation unavailable';
+    if (preview) return `Invitación a ${preview.organizationName}`;
+    return this.state().kind === 'loading' ? 'Invitación' : 'Invitación no disponible';
   });
 
   protected readonly subheading = computed(() => {
@@ -96,11 +95,11 @@ export class InviteAcceptPage {
     if (preview) {
       return preview.status === 'pending'
         ? invitationSentence(preview)
-        : 'This invitation can no longer be accepted.';
+        : 'Esta invitación ya no se puede aceptar.';
     }
     return this.state().kind === 'loading'
-      ? 'Checking the invitation...'
-      : 'We could not open this invitation.';
+      ? 'Comprobando la invitación...'
+      : 'No pudimos abrir esta invitación.';
   });
 
   protected readonly returnPath = computed(() => `/invite/${encodeURIComponent(this.token())}`);
@@ -130,7 +129,7 @@ export class InviteAcceptPage {
   }
 
   protected unusableMessage(status: string): string {
-    return UNUSABLE_MESSAGES[status] ?? 'This invitation is not available.';
+    return UNUSABLE_MESSAGES[status] ?? 'Esta invitación no está disponible.';
   }
 
   protected accept(preview: InvitationPreview): void {
@@ -140,7 +139,7 @@ export class InviteAcceptPage {
       next: (membership) => {
         this.org.fetchOrgs();
         this.org.setCurrentOrg(membership.organizationId);
-        this.notifications.success(`You joined ${preview.organizationName}`);
+        this.notifications.success(`Te has unido a ${preview.organizationName}`);
         this.assign(this.home);
       },
       error: (error: unknown) => {
