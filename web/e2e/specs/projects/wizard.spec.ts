@@ -18,9 +18,9 @@ test.describe('new project wizard', () => {
       await expect(page.getByTestId('template-scrum').locator('input')).toBeChecked();
       await page.getByTestId('wizard-next').click();
 
-      await page.getByLabel('Name').fill(name);
-      await page.getByLabel('Key').fill(key);
-      await expect(page.getByText('Key available.')).toBeVisible();
+      await page.getByLabel('Nombre').fill(name);
+      await page.getByLabel('Clave').fill(key);
+      await expect(page.getByText('Clave disponible.')).toBeVisible();
       await page.getByTestId('wizard-next').click();
 
       await page.getByTestId('wizard-next').click();
@@ -47,10 +47,10 @@ test.describe('new project wizard', () => {
     const page = await as('member');
     await page.goto(appPath(NEW_PROJECT_PATH));
     await page.getByTestId('wizard-next').click();
-    await page.getByLabel('Name').fill(data.uniqueName('wiz'));
-    await page.getByLabel('Key').fill(existing.key);
+    await page.getByLabel('Nombre').fill(data.uniqueName('wiz'));
+    await page.getByLabel('Clave').fill(existing.key);
 
-    await expect(page.getByText('A project with this key already exists')).toBeVisible();
+    await expect(page.getByText('Ya existe un proyecto con esta clave')).toBeVisible();
     await page.getByTestId('wizard-next').click();
     await expect(page.getByTestId('wizard-step-details')).toHaveAttribute('aria-current', 'step');
   });
@@ -58,7 +58,7 @@ test.describe('new project wizard', () => {
   test('guest cannot create projects from the wizard', async ({ as }) => {
     const page = await as('guest');
     await page.goto(appPath(NEW_PROJECT_PATH));
-    await expect(page.getByText('You cannot create projects')).toBeVisible();
+    await expect(page.getByText('No puedes crear proyectos')).toBeVisible();
     await expect(page.getByTestId('wizard-next')).toHaveCount(0);
   });
 
@@ -70,7 +70,7 @@ test.describe('new project wizard', () => {
     await expect(page.getByTestId('template-kanban').locator('input')).toBeChecked();
     await page.getByTestId('wizard-next').focus();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('heading', { name: 'Project details' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Detalles del proyecto' })).toBeVisible();
   });
 
   test('the wizard passes the layout audit', async ({ as, audit }) => {
