@@ -23,7 +23,7 @@ import { Button } from 'primeng/button';
 import { Textarea } from 'primeng/textarea';
 
 /**
- * "Mis apuntes" of an issue: the private notes of the signed-in user linked to it, and a field that
+ * "My notes" of an issue: the private notes of the signed-in user linked to it, and a field that
  * adds a new one linked to the issue. Nobody else sees them.
  */
 @Component({
@@ -61,7 +61,7 @@ export class IssueNotesSection {
       next: () => {
         this.draft.set('');
         this.saving.set(false);
-        this.notify.success('Apunte añadido a Mis apuntes');
+        this.notify.success('Note added to My notes');
       },
       error: (error: unknown) => {
         this.saving.set(false);
