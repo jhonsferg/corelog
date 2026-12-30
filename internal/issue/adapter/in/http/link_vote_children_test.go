@@ -138,7 +138,7 @@ func TestIssueHTTP_LinksVotesAndChildren(t *testing.T) {
 	repo := &linkStore{issues: mem, org: uuid.New(), votes: map[uuid.UUID]map[uuid.UUID]bool{}}
 	project := uuid.New()
 	newIssue := func(summary string) *domain.Issue {
-		issue, err := domain.NewIssue(summary, "description", domain.PriorityLow, contributor)
+		issue, err := domain.NewIssue(summary, "descripcion", domain.PriorityLow, contributor)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -191,7 +191,7 @@ func TestIssueHTTP_LinksVotesAndChildren(t *testing.T) {
 	created := call(http.MethodPost, linksPath, body, contributor)
 	expect("create link", created, http.StatusCreated)
 	link := data(created)
-	if link["direction"] != "outward" || link["label"] != "blocks" || link["kind"] != "blocks" {
+	if link["direction"] != "outward" || link["label"] != "bloquea" || link["kind"] != "blocks" {
 		t.Fatalf("created link payload = %v", link)
 	}
 	expect("duplicate link", call(http.MethodPost, linksPath, body, contributor), http.StatusConflict)
@@ -237,7 +237,7 @@ func TestIssueHTTP_LinksVotesAndChildren(t *testing.T) {
 	if err := mem.Save(context.Background(), doneChild); err != nil {
 		t.Fatal(err)
 	}
-	openChild := newIssue("Pending")
+	openChild := newIssue("Pendiente")
 	openChild.ParentID = &source.ID
 	if err := mem.Save(context.Background(), openChild); err != nil {
 		t.Fatal(err)
