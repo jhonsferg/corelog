@@ -98,7 +98,7 @@ function readThemeMode(document: Document): ThemeMode {
 
 /**
  * Chart card with a title, colors from design tokens and an accessible data table.
- * The table mirrors the chart data: it is visually hidden until "Ver datos" is pressed,
+ * The table mirrors the chart data: it is visually hidden until "View data" is pressed,
  * and screen readers always reach it. The chart is redrawn when the theme changes.
  */
 @Component({
@@ -123,7 +123,7 @@ export class ChartCard {
   readonly labels = input<readonly string[]>([]);
   readonly series = input<readonly ChartCardSeries[]>([]);
   readonly isEmpty = input(false);
-  readonly emptyText = input('Sin datos para mostrar');
+  readonly emptyText = input('No data to show');
   /** Helper line under the empty text. */
   readonly emptyDescription = input<string>();
   readonly marker = input<ChartMarker>();
@@ -133,7 +133,7 @@ export class ChartCard {
   readonly horizontal = input(false);
   /** Text alternative of the picture: the chart is exposed as an image with this label. */
   readonly ariaLabel = input<string>();
-  /** Shows the "Ver datos" button and its table. Off when the page already shows the full table. */
+  /** Shows the "View data" button and its table. Off when the page already shows the full table. */
   readonly showDataToggle = input(true);
   /** Taller plot for pages whose main content is the chart. */
   readonly size = input<'md' | 'lg'>('md');
