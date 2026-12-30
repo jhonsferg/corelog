@@ -1,13 +1,13 @@
 <app-side-panel
   size="lg"
   [open]="webhook() !== null"
-  [heading]="'Entregas de ' + (webhook()?.name ?? '')"
-  subtitle="Los últimos avisos enviados a esta dirección."
+  [heading]="'Deliveries of ' + (webhook()?.name ?? '')"
+  subtitle="The latest notices sent to this address."
   (closeRequested)="closed.emit()"
 >
   <div class="deliveries">
     <div class="deliveries__toolbar">
-      <div class="deliveries__filters" role="group" aria-label="Filtrar por estado">
+      <div class="deliveries__filters" role="group" aria-label="Filter by status">
         @for (option of filters; track option.value) {
           <button
             type="button"
@@ -22,7 +22,7 @@
         }
       </div>
       <p-button
-        label="Actualizar"
+        label="Refresh"
         icon="pi pi-refresh"
         severity="secondary"
         [outlined]="true"
@@ -33,7 +33,7 @@
 
     @if (status() === 'error') {
       <app-error-state
-        message="No se pudo cargar el historial de entregas."
+        message="The delivery history could not be loaded."
         [canRetry]="true"
         (retry)="load()"
       />
@@ -41,11 +41,11 @@
       <app-loading-skeleton variant="detail" [rows]="4" />
     } @else if (visible().length === 0) {
       <app-empty-state
-        [title]="deliveries().length === 0 ? 'Aún no hay entregas' : 'Ninguna entrega coincide'"
+        [title]="deliveries().length === 0 ? 'No deliveries yet' : 'No delivery matches'"
         [description]="
           deliveries().length === 0
-            ? 'Cuando ocurra un evento suscrito, o al enviar una prueba, el aviso aparecerá aquí.'
-            : 'Prueba con otro estado.'
+            ? 'When a subscribed event happens, or when you send a test, the notice will appear here.'
+            : 'Try another status.'
         "
       />
     } @else {
@@ -60,20 +60,20 @@
               <app-tone-tag [label]="labels[delivery.status]" [tone]="tones[delivery.status]" />
               <span class="deliveries__event">{{ eventLabel(delivery.event) }}</span>
               <time class="deliveries__time" [attr.datetime]="delivery.createdAt">{{
-                delivery.createdAt | date: 'dd/MM/yyyy HH:mm:ss'
+                delivery.createdAt | date: 'MM/dd/yyyy HH:mm:ss'
               }}</time>
             </div>
             <dl class="deliveries__facts">
               <div>
-                <dt>Intentos</dt>
+                <dt>Attempts</dt>
                 <dd>{{ delivery.attempts }}</dd>
               </div>
               <div>
-                <dt>Respuesta HTTP</dt>
-                <dd>{{ delivery.responseStatus ?? 'Sin respuesta' }}</dd>
+                <dt>HTTP response</dt>
+                <dd>{{ delivery.responseStatus ?? 'No response' }}</dd>
               </div>
               <div>
-                <dt>Duración</dt>
+                <dt>Duration</dt>
                 <dd>{{ delivery.durationMs }} ms</dd>
               </div>
             </dl>
@@ -94,11 +94,11 @@
                   "
                   aria-hidden="true"
                 ></i>
-                {{ expanded().has(delivery.id) ? 'Ocultar contenido' : 'Ver contenido enviado' }}
+                {{ expanded().has(delivery.id) ? 'Hide content' : 'View sent content' }}
               </button>
               @if (canRedeliver(delivery.status)) {
                 <p-button
-                  label="Reenviar"
+                  label="Resend"
                   icon="pi pi-replay"
                   severity="secondary"
                   [outlined]="true"
@@ -110,7 +110,7 @@
               }
             </div>
             @if (expanded().has(delivery.id)) {
-              <pre class="deliveries__payload" tabindex="0" aria-label="Contenido enviado">{{
+              <pre class="deliveries__payload" tabindex="0" aria-label="Sent content">{{
                 prettyPayload(delivery.payload)
               }}</pre>
             }
@@ -119,5 +119,5 @@
       </ul>
     }
   </div>
-  <p-button panelFooter label="Cerrar" severity="secondary" (onClick)="closed.emit()" />
+  <p-button panelFooter label="Close" severity="secondary" (onClick)="closed.emit()" />
 </app-side-panel>
