@@ -56,22 +56,22 @@ test.describe('calendar', () => {
     api,
     data,
   }) => {
-    const title = data.uniqueName('weekly');
+    const title = data.uniqueName('semanal');
     const owner = await api('owner');
     const page = await as('owner');
     await openAgenda(page);
 
     await page.getByTestId('calendar-new').getByRole('button').click();
-    const dialog = page.getByRole('dialog', { name: 'New event' });
+    const dialog = page.getByRole('dialog', { name: 'Nuevo evento' });
     await expect(dialog).toBeVisible();
     await dialog.getByTestId('event-title').fill(title);
-    await dialog.getByRole('combobox', { name: 'Repeat' }).click();
-    await page.getByRole('option', { name: 'Every week' }).click();
-    await expect(dialog.getByTestId('recurrence-summary')).toContainText('Every week on');
-    await dialog.getByText('After').click();
+    await dialog.getByRole('combobox', { name: 'Repetición' }).click();
+    await page.getByRole('option', { name: 'Cada semana' }).click();
+    await expect(dialog.getByTestId('recurrence-summary')).toContainText('Cada semana el');
+    await dialog.getByText('Después de').click();
     await dialog.getByTestId('recurrence-count').fill('3');
     await dialog.getByTestId('recurrence-count').dispatchEvent('change');
-    await expect(dialog.getByTestId('recurrence-summary')).toContainText('3 times');
+    await expect(dialog.getByTestId('recurrence-summary')).toContainText('3 veces');
     await dialog.getByTestId('event-save').getByRole('button').click();
     await expect(dialog).toBeHidden();
 
@@ -86,9 +86,9 @@ test.describe('calendar', () => {
     // Cancel only the first occurrence: the series keeps two.
     await page.getByTestId('calendar-agenda').getByText(title).first().click();
     const panel = page.getByRole('dialog', { name: title });
-    await expect(panel.getByTestId('event-recurrence')).toContainText('Every week');
+    await expect(panel.getByTestId('event-recurrence')).toContainText('Cada semana');
     await panel.getByTestId('event-delete').getByRole('button').click();
-    const choice = page.getByRole('dialog', { name: 'Delete recurring event' });
+    const choice = page.getByRole('dialog', { name: 'Eliminar evento repetido' });
     await expect(choice).toBeVisible();
     await choice.getByTestId('delete-occurrence').getByRole('button').click();
     await expect(choice).toBeHidden();
@@ -100,7 +100,7 @@ test.describe('calendar', () => {
     api,
     data,
   }) => {
-    const title = data.uniqueName('invitation');
+    const title = data.uniqueName('invitacion');
     const owner = await api('owner');
     const member = await api('member');
     const me = (await (await member.get('users/me')).json()) as { data: { id: string } };
@@ -141,7 +141,7 @@ test.describe('calendar', () => {
     try {
       await page.goto(appPath('/calendar'));
       await page.getByTestId('calendar-feed').getByRole('button').click();
-      const dialog = page.getByRole('dialog', { name: /Subscribe to the calendar/ });
+      const dialog = page.getByRole('dialog', { name: /Suscribirse al calendario/ });
       await expect(dialog).toBeVisible();
       await dialog.getByTestId('feed-generate').getByRole('button').click();
       const url = await dialog.getByTestId('feed-url').inputValue();
@@ -169,7 +169,7 @@ test.describe('calendar', () => {
     api,
     data,
   }) => {
-    const title = data.uniqueName('edit');
+    const title = data.uniqueName('editar');
     const owner = await api('owner');
     const day = isoDay(1);
     const id = await createEvent(owner, {
@@ -189,7 +189,7 @@ test.describe('calendar', () => {
       .getByTestId('event-edit')
       .getByRole('button')
       .click();
-    const dialog = page.getByRole('dialog', { name: 'Edit event' });
+    const dialog = page.getByRole('dialog', { name: 'Editar evento' });
     await dialog.getByTestId('event-title').fill(`${title} v2`);
     await dialog.getByTestId('event-save').getByRole('button').click();
     await expect(dialog).toBeHidden();
@@ -204,9 +204,9 @@ test.describe('calendar', () => {
     await page.goto(appPath('/calendar'));
     await expect(page.getByTestId('calendar-view')).toBeVisible();
     const views =
-      (await page.getByRole('button', { name: 'Month', exact: true }).count()) > 0
-        ? ['Month', 'Week', 'Day', 'Agenda']
-        : ['Day', 'Agenda'];
+      (await page.getByRole('button', { name: 'Mes', exact: true }).count()) > 0
+        ? ['Mes', 'Semana', 'Día', 'Agenda']
+        : ['Día', 'Agenda'];
     for (const view of views) {
       await page.getByRole('button', { name: view, exact: true }).click();
       await expect(page.getByTestId('calendar-title')).toBeVisible();
