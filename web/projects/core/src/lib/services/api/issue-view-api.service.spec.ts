@@ -11,11 +11,11 @@ const BASE = {
   key: 'COR-1',
   project_id: 'p1',
   project_key: 'COR',
-  summary: 'Title',
+  summary: 'Titulo',
   description: '',
   status: 'open',
-  priority: { id: 'pr', name: 'Medium', icon: 'minus', color: 'amber' },
-  issue_type: { id: 't', name: 'Task', icon: 'task', color: 'blue', hierarchy_level: 0 },
+  priority: { id: 'pr', name: 'Media', icon: 'minus', color: 'amber' },
+  issue_type: { id: 't', name: 'Tarea', icon: 'task', color: 'blue', hierarchy_level: 0 },
   parent_id: null,
   due_date: null,
   story_points: null,
@@ -30,8 +30,8 @@ const BASE = {
 
 describe('toPatchBody', () => {
   it('sends only the keys that are present, with snake_case names', () => {
-    expect(toPatchBody({ summary: 'New', dueDate: null, expectedUpdatedAt: 't' })).toEqual({
-      summary: 'New',
+    expect(toPatchBody({ summary: 'Nuevo', dueDate: null, expectedUpdatedAt: 't' })).toEqual({
+      summary: 'Nuevo',
       due_date: null,
       expected_updated_at: 't',
     });
@@ -129,7 +129,7 @@ describe('IssueViewApiService', () => {
         id: 'l1',
         kind: 'blocks',
         direction: 'outward',
-        label: 'blocks',
+        label: 'bloquea',
         issue: { id: 'i2', key: 'COR-2' },
       },
     });
@@ -149,10 +149,10 @@ describe('IssueViewApiService', () => {
     request.flush({
       data: {
         succeeded: [{ issue: BASE }],
-        failed: [{ issue: 'COR-2', code: 'issue.forbidden', message: 'No permission' }],
+        failed: [{ issue: 'COR-2', code: 'issue.forbidden', message: 'Sin permiso' }],
       },
     });
-    expect(failed).toEqual([{ issue: 'COR-2', code: 'issue.forbidden', message: 'No permission' }]);
+    expect(failed).toEqual([{ issue: 'COR-2', code: 'issue.forbidden', message: 'Sin permiso' }]);
   });
 
   it('reads the label names of an issue through the search endpoint', () => {
