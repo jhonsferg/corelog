@@ -15,7 +15,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/user/domain"
 )
 
-// touchInterval limita las escrituras de last_seen_at: una peticion no escribe si la sesion se vio hace poco.
+// touchInterval limits the writes of last_seen_at: a request does not write if the session was seen recently.
 const touchInterval = 5 * time.Minute
 
 type sessionRow struct {
@@ -77,7 +77,7 @@ func (r *SessionRepository) ListActive(ctx context.Context, userID uuid.UUID, no
 	return out, nil
 }
 
-// Revoke cierra una sesion del usuario. Una sesion ajena o inexistente responde no encontrada.
+// Revoke closes a session of the user. A missing or another user's session answers not found.
 func (r *SessionRepository) Revoke(ctx context.Context, userID, sessionID uuid.UUID, now time.Time) error {
 	result, err := r.db.ExecContext(ctx,
 		`UPDATE user_sessions SET revoked_at = $3 WHERE id = $2 AND user_id = $1 AND revoked_at IS NULL`,
@@ -95,7 +95,7 @@ func (r *SessionRepository) Revoke(ctx context.Context, userID, sessionID uuid.U
 	return nil
 }
 
-// RevokeExcept cierra todas las sesiones activas del usuario salvo keepID (nil = todas).
+// RevokeExcept closes all the active sessions of the user except keepID (nil = all).
 func (r *SessionRepository) RevokeExcept(ctx context.Context, userID uuid.UUID, keepID *uuid.UUID, now time.Time) error {
 	const query = `
 		UPDATE user_sessions SET revoked_at = $3
@@ -116,7 +116,7 @@ func (r *SessionRepository) Touch(ctx context.Context, sessionID uuid.UUID, now 
 	return nil
 }
 
-// Validate se llama en cada peticion autenticada. Un fallo de escritura en Touch no invalida la peticion.
+// Validate is called on every authenticated request. A write failure in Touch does not invalidate the request.
 func (r *SessionRepository) Validate(ctx context.Context, sessionID, userID uuid.UUID) error {
 	var row struct {
 		RevokedAt     *time.Time `db:"revoked_at"`
