@@ -150,7 +150,7 @@ func (v *validator) function(f *Func, def *FieldDef) {
 	for _, a := range f.Args {
 		switch a.(type) {
 		case *Func:
-			v.add(a.Location(), "no se admiten funciones anidadas", nil)
+			v.add(a.Location(), "nested functions are not allowed", nil)
 		case *RelativeDate:
 			if spec.Arg != ArgRelDate {
 				v.add(a.Location(), fmt.Sprintf("function %s expects text as argument", spec.Name), nil)
