@@ -34,11 +34,11 @@ import { UserChip } from '@corelog/ui/user-chip';
 import { memberErrorMessage } from '../shared/team-messages';
 
 const SEARCH_DEBOUNCE_MS = 300;
-const READ_ONLY_TEXT = 'Read only: the team leads manage its members.';
+const READ_ONLY_TEXT = 'Solo lectura: los responsables del equipo gestionan a sus miembros.';
 
 export const TEAM_ROLE_OPTIONS: { value: TeamRole; label: string }[] = [
-  { value: 'maintainer', label: 'Assignee' },
-  { value: 'member', label: 'Member' },
+  { value: 'maintainer', label: 'Responsable' },
+  { value: 'member', label: 'Miembro' },
 ];
 
 export type TeamMembersStatus = 'idle' | 'loading' | 'error';
@@ -85,9 +85,9 @@ export class TeamMembersSection {
   protected readonly roleOptions: { value: TeamRole; label: string }[] = TEAM_ROLE_OPTIONS;
   protected readonly readOnlyText = READ_ONLY_TEXT;
   protected readonly columns: DataTableColumn[] = [
-    { key: 'person', title: 'Person', mobilePrimary: true },
-    { key: 'role', title: 'Role', mobilePrimary: true },
-    { key: 'actions', title: 'Actions', align: 'right' },
+    { key: 'person', title: 'Persona', mobilePrimary: true },
+    { key: 'role', title: 'Rol', mobilePrimary: true },
+    { key: 'actions', title: 'Acciones', align: 'right' },
   ];
 
   protected readonly pickedId = signal<string | undefined>(undefined);
@@ -108,8 +108,8 @@ export class TeamMembersSection {
     if (this.status() !== 'error') return null;
     const error = this.error();
     if (error?.code === 'team.forbidden')
-      return 'You do not have permission to view the members of this team.';
-    return error?.message ?? 'The members could not be loaded.';
+      return 'No tienes permiso para ver los miembros de este equipo.';
+    return error?.message ?? 'No se pudieron cargar los miembros.';
   });
 
   private searchTimer: ReturnType<typeof setTimeout> | undefined;
@@ -134,10 +134,10 @@ export class TeamMembersSection {
     this.adding.set(true);
     try {
       await firstValueFrom(this.store.addMember(this.teamId(), userId, this.newRole()));
-      this.notify.success('Member added');
+      this.notify.success('Miembro agregado');
       this.pickedId.set(undefined);
     } catch (error) {
-      this.notify.error(memberErrorMessage(error, 'The member could not be added'));
+      this.notify.error(memberErrorMessage(error, 'No se pudo agregar el miembro'));
     } finally {
       this.adding.set(false);
     }
@@ -152,9 +152,9 @@ export class TeamMembersSection {
     if (role === member.role) return;
     try {
       await firstValueFrom(this.store.updateMemberRole(this.teamId(), member.userId, role));
-      this.notify.success('Role updated');
+      this.notify.success('Rol actualizado');
     } catch (error) {
-      this.notify.error(memberErrorMessage(error, 'The role could not be changed'));
+      this.notify.error(memberErrorMessage(error, 'No se pudo cambiar el rol'));
     }
   }
 
@@ -168,9 +168,9 @@ export class TeamMembersSection {
     this.removingBusy.set(true);
     try {
       await firstValueFrom(this.store.removeMember(this.teamId(), member.userId));
-      this.notify.success(`${member.name} no longer belongs to the team`);
+      this.notify.success(`${member.name} ya no pertenece al equipo`);
     } catch (error) {
-      this.notify.error(memberErrorMessage(error, 'The member could not be removed'));
+      this.notify.error(memberErrorMessage(error, 'No se pudo quitar el miembro'));
     } finally {
       this.removingBusy.set(false);
       this.removing.set(null);
