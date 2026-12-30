@@ -1,17 +1,17 @@
 @if (org() && !canView()) {
   <app-page-container variant="wide" pageName="org-members" [ready]="true">
-    <app-page-header banner="settings" title="Miembros" [subtitle]="subtitle()" />
+    <app-page-header banner="settings" title="Members" [subtitle]="subtitle()" />
     <app-empty-state
-      title="No tienes permiso para ver esto"
-      description="Pide acceso a un administrador de la organización."
+      title="You do not have permission to view this"
+      description="Ask an organization administrator for access."
     />
   </app-page-container>
 } @else {
   <app-page-container variant="wide" pageName="org-members" [ready]="!loading()" [fill]="true">
-    <app-page-header banner="settings" title="Miembros" [subtitle]="subtitle()">
+    <app-page-header banner="settings" title="Members" [subtitle]="subtitle()">
       @if (canManage()) {
         <div appPageHeaderActions>
-          <p-button label="Invitar personas" type="button" (onClick)="goToInvitations()" />
+          <p-button label="Invite people" type="button" (onClick)="goToInvitations()" />
         </div>
       }
     </app-page-header>
@@ -19,10 +19,10 @@
     @if (role() === 'member') {
       <p-message severity="info" [closable]="false" class="org-members-page__banner">
         <span class="org-members-page__alert-body">
-          <strong>Solo lectura</strong>
+          <strong>Read only</strong>
           <span
-            >Puedes ver a los miembros de la organización. Solo los administradores pueden cambiar
-            roles o invitar personas.</span
+            >You can view the members of the organization. Only administrators can change roles or
+            invite people.</span
           >
         </span>
       </p-message>
@@ -41,12 +41,12 @@
         <app-search-input
           class="org-members-page__search"
           [(value)]="query"
-          [placeholder]="'Buscar por nombre o correo'"
-          [ariaLabel]="'Buscar miembros'"
+          [placeholder]="'Search by name or email'"
+          [ariaLabel]="'Search members'"
         />
         <app-select-field
           class="org-members-page__filter"
-          ariaLabel="Filtrar por rol"
+          ariaLabel="Filter by role"
           filter="off"
           [options]="roleFilterOptions"
           [ngModel]="roleFilter()"
@@ -102,7 +102,7 @@
           class="org-members-page__role-select"
           filter="off"
           [size]="compact ? 'compact' : 'default'"
-          [ariaLabel]="'Rol de ' + member.name"
+          [ariaLabel]="'Role of ' + member.name"
           [formControl]="roleControl(member)"
           [options]="roleOptions(member)"
         />
@@ -132,17 +132,14 @@
 
     <ng-template #emptyTpl>
       @if (query().trim() || roleFilter() !== 'all') {
-        <app-empty-state
-          title="Sin resultados"
-          description="No hay miembros que coincidan con los filtros."
-        />
+        <app-empty-state title="No results" description="No members match the filters." />
       } @else {
         <app-empty-state
-          title="Aún no hay miembros"
-          description="Invita a tus compañeros para empezar a colaborar."
+          title="No members yet"
+          description="Invite your teammates to start collaborating."
         />
         @if (canManage()) {
-          <p-button label="Invitar personas" type="button" (onClick)="goToInvitations()" />
+          <p-button label="Invite people" type="button" (onClick)="goToInvitations()" />
         }
       }
     </ng-template>
@@ -150,9 +147,9 @@
 
   <app-confirm-modal
     [open]="pendingRole() !== null"
-    title="Cambiar rol"
+    title="Change role"
     [description]="roleChangeText()"
-    confirmText="Cambiar rol"
+    confirmText="Change role"
     [loading]="busy()"
     (confirmed)="changeRole()"
     (cancelled)="cancelRoleChange()"
@@ -160,14 +157,14 @@
 
   <app-confirm-danger-modal
     [open]="removing() !== null"
-    title="Quitar de la organización"
+    title="Remove from the organization"
     [description]="
       removing()
-        ? removing()!.name + ' perderá el acceso a los proyectos y equipos de la organización.'
+        ? removing()!.name + ' will lose access to the projects and teams of the organization.'
         : undefined
     "
     [confirmation]="removing()?.email ?? ''"
-    confirmText="Quitar"
+    confirmText="Remove"
     [loading]="busy()"
     (confirmed)="removeOne()"
     (cancelled)="removing.set(null)"
@@ -175,9 +172,9 @@
 
   <app-confirm-modal
     [open]="bulkOpen()"
-    [title]="'¿Quitar ' + selectedRemovable().length + ' miembros?'"
-    description="Perderán el acceso a los proyectos y equipos de la organización."
-    confirmText="Quitar miembros"
+    [title]="'Remove ' + selectedRemovable().length + ' members?'"
+    description="They will lose access to the projects and teams of the organization."
+    confirmText="Remove members"
     [danger]="true"
     [loading]="busy()"
     (confirmed)="removeSelected()"
