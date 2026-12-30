@@ -81,13 +81,13 @@ func (s *JQLService) prepare(ctx context.Context, viewer port.Viewer, text, orde
 	if strings.TrimSpace(order) != "" {
 		oq, err := coreql.Parse("ORDER BY " + order)
 		if err != nil || oq.Expr != nil {
-			return nil, domain.NewQueryError([]domain.Problem{{Code: domain.CodeSyntaxError, Message: "el orden no es válido: usa una lista de campos con ASC o DESC"}})
+			return nil, domain.NewQueryError([]domain.Problem{{Code: domain.CodeSyntaxError, Message: "the order is not valid: use a list of fields with ASC or DESC"}})
 		}
 		if problems := validationProblems(order, coreql.Validate(oq, catalog, nil)); len(problems) > 0 {
 			return nil, domain.NewQueryError(prefixProblems("orden: ", problems))
 		}
 		if len(q.OrderBy) > 0 {
-			p.warnings = append(p.warnings, domain.Warning{Code: "search.order_overridden", Message: "el orden indicado reemplaza al ORDER BY de la consulta"})
+			p.warnings = append(p.warnings, domain.Warning{Code: "search.order_overridden", Message: "the given order replaces the ORDER BY of the query"})
 		}
 		q.OrderBy = oq.OrderBy
 	}
@@ -121,7 +121,7 @@ func (s *JQLService) Search(ctx context.Context, in port.SearchInput) (port.Sear
 		size = DefaultSearchPageSize
 	case size > MaxSearchPageSize:
 		size = MaxSearchPageSize
-		warnings = append(warnings, domain.Warning{Code: "search.page_size_clamped", Message: "el tamaño de página se limitó a 100"})
+		warnings = append(warnings, domain.Warning{Code: "search.page_size_clamped", Message: "the page size was limited to 100"})
 	}
 	if page < 1 {
 		page = 1
@@ -221,7 +221,7 @@ func (s *JQLService) Suggest(ctx context.Context, in port.SuggestInput) (port.Su
 	name := strings.ToLower(in.Field)
 	if _, ok := coreql.SystemCatalog().Lookup(in.Field); !ok {
 		if _, ok := cc.Lookup(in.Field); !ok {
-			return port.SuggestOutput{}, apperror.WithCode(apperror.KindValidation, domain.CodeUnknownField, "campo desconocido '"+in.Field+"'")
+			return port.SuggestOutput{}, apperror.WithCode(apperror.KindValidation, domain.CodeUnknownField, "unknown field '"+in.Field+"'")
 		}
 		// Values of custom fields are not suggested.
 		return port.SuggestOutput{}, nil
