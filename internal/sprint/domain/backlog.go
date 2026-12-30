@@ -8,24 +8,24 @@ import (
 )
 
 var (
-	ErrInvalidAnchor = apperror.WithCode(apperror.KindValidation, "backlog.invalid_anchor", "La incidencia ancla debe estar en la seccion de destino y no puede ser una de las movidas")
-	ErrNoIssues      = apperror.WithCode(apperror.KindValidation, "backlog.no_issues", "Indica al menos una incidencia")
-	ErrTooManyIssues = apperror.WithCode(apperror.KindValidation, "backlog.too_many_issues", "Demasiadas incidencias en un solo movimiento (200 como maximo)")
-	ErrBothAnchors   = apperror.WithCode(apperror.KindValidation, "backlog.invalid_anchor", "Usa before_issue_id o after_issue_id, no los dos")
+	ErrInvalidAnchor = apperror.WithCode(apperror.KindValidation, "backlog.invalid_anchor", "The anchor issue must be in the target section and cannot be one of the moved ones")
+	ErrNoIssues      = apperror.WithCode(apperror.KindValidation, "backlog.no_issues", "Give at least one issue")
+	ErrTooManyIssues = apperror.WithCode(apperror.KindValidation, "backlog.too_many_issues", "Too many issues in one move (200 at most)")
+	ErrBothAnchors   = apperror.WithCode(apperror.KindValidation, "backlog.invalid_anchor", "Use before_issue_id or after_issue_id, not both")
 )
 
-// MaxMoveIssues limita cuantas incidencias mueve una sola peticion de reordenado.
+// MaxMoveIssues limits how many issues a single reorder request moves.
 const MaxMoveIssues = 200
 
-// RankedID es una incidencia de una seccion con su rank.
+// RankedID is an issue of a section with its rank.
 type RankedID struct {
 	ID   uuid.UUID
 	Rank string
 }
 
-// PlanSection decide los ranks al insertar las incidencias moved, en ese orden, en la posicion pos (0..len)
-// de una seccion cuyas demas incidencias son existing (ordenadas). Devuelve los ranks de las movidas y,
-// si no cabe un rank intermedio (ranks iguales o demasiado largos), tambien los de toda la seccion
+// PlanSection decides the ranks when inserting the moved issues, in that order, at position pos (0..len)
+// of a section whose other issues are existing (ordered). It returns the ranks of the moved ones and,
+// if no intermediate rank fits (equal or too long ranks), also those of the whole section
 // renumerada, en cuyo caso rebalanced es true.
 func PlanSection(existing []RankedID, moved []uuid.UUID, pos int) (ranks map[uuid.UUID]string, rebalanced bool) {
 	if pos < 0 {
@@ -72,7 +72,7 @@ func PlanSection(existing []RankedID, moved []uuid.UUID, pos int) (ranks map[uui
 	return ranks, true
 }
 
-// PositionFor calcula el indice de insercion a partir del ancla. Sin ancla se inserta al final.
+// PositionFor computes the insertion index from the anchor. Without anchor it inserts at the end.
 func PositionFor(existing []RankedID, before, after *uuid.UUID) (int, error) {
 	if before != nil && after != nil {
 		return 0, ErrBothAnchors
