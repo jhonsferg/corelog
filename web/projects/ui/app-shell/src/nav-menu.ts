@@ -17,9 +17,9 @@ export function hrefOf(entry: MenuEntry): string {
 }
 
 /**
- * One top menu (Proyectos, Filtros, Paneles, Equipos): a trigger that opens a panel with recent or
- * own items grouped under small headers, a "Ver todos" footer and, when allowed, a primary
- * "Crear" action.
+ * One top menu (Projects, Filters, Dashboards, Teams): a trigger that opens a panel with recent or
+ * own items grouped under small headers, a "View all" footer and, when allowed, a primary
+ * "Create" action.
  */
 @Component({
   selector: 'app-nav-menu',
