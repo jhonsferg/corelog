@@ -161,7 +161,7 @@ export class ImportExportApiService {
   }
 
   exportProject(project: string): Observable<DownloadedFile> {
-    return this.download(`${this.path(project)}/export/project.json`, 'proyecto.json');
+    return this.download(`${this.path(project)}/export/project.json`, 'project.json');
   }
 
   private download(url: string, fallback: string, params?: HttpParams): Observable<DownloadedFile> {
