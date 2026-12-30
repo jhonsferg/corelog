@@ -4,15 +4,15 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HeroCarousel, type HeroSlide } from './hero-carousel';
 
 const SLIDES: readonly HeroSlide[] = [
-  { src: '/images/a.webp', caption: 'Primera', position: '70% 40%' },
-  { src: '/images/b.webp', caption: 'Segunda' },
+  { src: '/images/a.webp', caption: 'First', position: '70% 40%' },
+  { src: '/images/b.webp', caption: 'Second' },
   { src: '/images/c.webp', caption: 'Tercera' },
 ];
 
 @Component({
   imports: [HeroCarousel],
-  template: `<app-hero-carousel [slides]="slides" label="Fotos"
-    ><h2>Titular</h2></app-hero-carousel
+  template: `<app-hero-carousel [slides]="slides" label="Photos"
+    ><h2>Headline</h2></app-hero-carousel
   >`,
 })
 class Host {
@@ -73,10 +73,10 @@ describe('HeroCarousel', () => {
 
   it('projects content and names the region', () => {
     const { el } = setup();
-    expect(el.querySelector('h2')?.textContent).toBe('Titular');
+    expect(el.querySelector('h2')?.textContent).toBe('Headline');
     const region = el.querySelector('[role="region"]');
-    expect(region?.getAttribute('aria-roledescription')).toBe('carrusel');
-    expect(region?.getAttribute('aria-label')).toBe('Fotos');
+    expect(region?.getAttribute('aria-roledescription')).toBe('carousel');
+    expect(region?.getAttribute('aria-label')).toBe('Photos');
   });
 
   it('advances every 7 seconds and wraps around', () => {
@@ -122,11 +122,11 @@ describe('HeroCarousel', () => {
 
   it('moves with the previous and next buttons', () => {
     const { fixture, el } = setup();
-    click(el, 'button[aria-label="Imagen siguiente"]');
+    click(el, 'button[aria-label="Next image"]');
     fixture.detectChanges();
     expect(activeIndex(el)).toBe(1);
-    click(el, 'button[aria-label="Imagen anterior"]');
-    click(el, 'button[aria-label="Imagen anterior"]');
+    click(el, 'button[aria-label="Previous image"]');
+    click(el, 'button[aria-label="Previous image"]');
     fixture.detectChanges();
     expect(activeIndex(el)).toBe(2);
   });
@@ -135,9 +135,9 @@ describe('HeroCarousel', () => {
     const { fixture, el } = setup();
     const dots = Array.from(el.querySelectorAll('.hero-carousel__dot'));
     expect(dots.map((d) => d.getAttribute('aria-label'))).toEqual([
-      'Ir a la imagen 1 de 3',
-      'Ir a la imagen 2 de 3',
-      'Ir a la imagen 3 de 3',
+      'Go to image 1 of 3',
+      'Go to image 2 of 3',
+      'Go to image 3 of 3',
     ]);
     click(el, '.hero-carousel__dot', 2);
     fixture.detectChanges();
@@ -161,21 +161,21 @@ describe('HeroCarousel', () => {
     const { fixture, el } = setup();
     const caption = el.querySelector('.hero-carousel__caption') as HTMLElement;
     expect(caption.getAttribute('aria-live')).toBe('off');
-    click(el, 'button[aria-label="Pausar la rotación"]');
+    click(el, 'button[aria-label="Pause rotation"]');
     fixture.detectChanges();
     vi.advanceTimersByTime(21000);
     fixture.detectChanges();
     expect(activeIndex(el)).toBe(0);
     expect(caption.getAttribute('aria-live')).toBe('polite');
-    expect(el.querySelector('button[aria-label="Reanudar la rotación"]')).not.toBeNull();
+    expect(el.querySelector('button[aria-label="Resume rotation"]')).not.toBeNull();
   });
 
   it('announces the caption of the current slide', () => {
     const { fixture, el } = setup();
-    click(el, 'button[aria-label="Imagen siguiente"]');
+    click(el, 'button[aria-label="Next image"]');
     fixture.detectChanges();
     const caption = el.querySelector('.hero-carousel__caption') as HTMLElement;
-    expect(caption.textContent).toContain('2 de 3: Segunda');
+    expect(caption.textContent).toContain('2 of 3: Second');
   });
 
   it('never advances and hides the pause button with reduced motion', () => {
@@ -185,8 +185,8 @@ describe('HeroCarousel', () => {
     fixture.detectChanges();
     expect(activeIndex(el)).toBe(0);
     expect(el.querySelector('app-hero-carousel')?.getAttribute('data-reduced-motion')).toBe('true');
-    expect(el.querySelector('button[aria-label="Pausar la rotación"]')).toBeNull();
-    click(el, 'button[aria-label="Imagen siguiente"]');
+    expect(el.querySelector('button[aria-label="Pause rotation"]')).toBeNull();
+    click(el, 'button[aria-label="Next image"]');
     fixture.detectChanges();
     expect(activeIndex(el)).toBe(1);
   });
@@ -205,7 +205,7 @@ describe('HeroCarousel', () => {
     fixture.componentInstance.slideChange.subscribe((i) => seen.push(i));
     fixture.detectChanges();
     (fixture.nativeElement as HTMLElement)
-      .querySelector<HTMLElement>('button[aria-label="Imagen siguiente"]')
+      .querySelector<HTMLElement>('button[aria-label="Next image"]')
       ?.click();
     fixture.detectChanges();
     expect(seen).toEqual([0, 1]);
