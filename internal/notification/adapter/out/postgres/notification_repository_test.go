@@ -14,8 +14,8 @@ import (
 	"github.com/jhonsferg/corelog/internal/notification/domain"
 )
 
-// TestNotificationRepositoryPostgres recorre los metodos contra PostgreSQL en un esquema temporal.
-// Comprueba que cada usuario solo ve y marca sus propias notificaciones.
+// TestNotificationRepositoryPostgres walks the methods against PostgreSQL in a temporary schema.
+// It checks that each user only sees and marks their own notifications.
 func TestNotificationRepositoryPostgres(t *testing.T) {
 	dsn := os.Getenv("CORELOG_TEST_DATABASE_URL")
 	if dsn == "" {
@@ -66,7 +66,7 @@ func TestNotificationRepositoryPostgres(t *testing.T) {
 	if err := repo.Save(ctx, second); err != nil {
 		t.Fatal(err)
 	}
-	foreign, _ := domain.New(luis, "issue_assigned", "De Luis", "")
+	foreign, _ := domain.New(luis, "issue_assigned", "From Luis", "")
 	if err := repo.Save(ctx, foreign); err != nil {
 		t.Fatal(err)
 	}
