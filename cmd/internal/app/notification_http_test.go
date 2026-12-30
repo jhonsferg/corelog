@@ -163,7 +163,7 @@ func TestFilterSubscriptionJobEmailsTheResults(t *testing.T) {
 		t.Fatal(err)
 	}
 	filter := uuid.New()
-	env.exec(`INSERT INTO filters (id, owner_id, organization_id, name, query_text) VALUES ($1, $2, '00000000-0000-4000-8000-000000000002', 'My issues', 'project = TRN')`, filter, contributor)
+	env.exec(`INSERT INTO filters (id, owner_id, organization_id, name, query_text) VALUES ($1, $2, '00000000-0000-4000-8000-000000000002', 'Mis incidencias', 'project = TRN')`, filter, contributor)
 	env.exec(`INSERT INTO filter_subscriptions (filter_id, user_id, schedule, created_at) VALUES ($1, $2, '{"frequency":"daily","hour":0,"timezone":"UTC"}', now() - interval '3 days')`, filter, contributor)
 
 	clk := clock.RealClock{}
@@ -178,7 +178,7 @@ func TestFilterSubscriptionJobEmailsTheResults(t *testing.T) {
 	if err := env.db.QueryRow(`SELECT subject, body_text FROM email_outbox WHERE to_email LIKE '%@example.test'`).Scan(&subject, &text); err != nil {
 		t.Fatal(err)
 	}
-	if subject != `Filter "My issues": 1 issue` || !strings.Contains(text, "TRN-1") || !strings.Contains(text, "https://corelog.example.test/browse/TRN-1") {
+	if subject != `Filtro "Mis incidencias": 1 incidencia` || !strings.Contains(text, "TRN-1") || !strings.Contains(text, "https://corelog.example.test/browse/TRN-1") {
 		t.Fatalf("subject %q text %q", subject, text)
 	}
 	var sentAt *time.Time
