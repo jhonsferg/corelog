@@ -55,16 +55,16 @@ export class IssueForm {
 
   protected readonly summaryMaxLength = ISSUE_SUMMARY_MAX_LENGTH;
   protected readonly summaryMessages = {
-    required: 'Write a summary.',
-    minlength: 'The summary is too short',
-    maxlength: `The summary cannot be longer than ${ISSUE_SUMMARY_MAX_LENGTH} characters.`,
+    required: 'Escribe un resumen.',
+    minlength: 'El resumen es demasiado corto',
+    maxlength: `El resumen no puede superar ${ISSUE_SUMMARY_MAX_LENGTH} caracteres.`,
   };
   protected readonly descriptionMessages = {
-    required: 'Describe the issue.',
-    minlength: 'The description is too short',
+    required: 'Describe la incidencia.',
+    minlength: 'La descripción es demasiado corta',
   };
-  protected readonly projectMessages = { required: 'Choose a project.' };
-  protected readonly summaryHelper = `Describe the problem in one sentence (at least ${ISSUE_SUMMARY_MIN_LENGTH} characters).`;
+  protected readonly projectMessages = { required: 'Elige un proyecto.' };
+  protected readonly summaryHelper = `Describe el problema en una frase (mínimo ${ISSUE_SUMMARY_MIN_LENGTH} caracteres).`;
   /** True after the first submit attempt: errors of untouched fields become visible. */
   protected readonly attempted = signal(false);
 
