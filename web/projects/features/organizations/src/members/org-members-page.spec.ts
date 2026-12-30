@@ -32,7 +32,7 @@ let notifyError: ReturnType<typeof vi.spyOn>;
 
 function team() {
   return [
-    memberOf(ME_ID, 'Yo Mismo', 'owner'),
+    memberOf(ME_ID, 'Me Myself', 'owner'),
     memberOf('u-2', 'Luis Pardo', 'member'),
     memberOf('u-3', 'Marta Ruiz', 'guest'),
     memberOf('u-4', 'Carla Vega', 'admin'),
@@ -91,11 +91,11 @@ describe('OrgMembersPage', () => {
 
   it('shows every role select for an owner except on their own row', () => {
     create('owner');
-    expect(byAria('Rol de Luis Pardo')).not.toBeNull();
-    expect(byAria('Rol de Carla Vega')).not.toBeNull();
-    expect(byAria('Rol de Yo Mismo')).toBeNull();
-    expect(document.body.textContent).toContain('(tú)');
-    expect(document.body.textContent).not.toContain('Solo lectura');
+    expect(byAria('Role of Luis Pardo')).not.toBeNull();
+    expect(byAria('Role of Carla Vega')).not.toBeNull();
+    expect(byAria('Role of Me Myself')).toBeNull();
+    expect(document.body.textContent).toContain('(you)');
+    expect(document.body.textContent).not.toContain('Read only');
     expect(document.querySelector('[data-page="org-members"]')?.getAttribute('data-fill')).toBe(
       'true',
     );
@@ -103,45 +103,45 @@ describe('OrgMembersPage', () => {
 
   it('limits an admin to changing members and guests', () => {
     create('admin');
-    expect(byAria('Rol de Luis Pardo')).not.toBeNull();
-    expect(byAria('Rol de Marta Ruiz')).not.toBeNull();
-    expect(byAria('Rol de Carla Vega')).toBeNull();
-    expect(byAria('Rol de Yo Mismo')).toBeNull();
+    expect(byAria('Role of Luis Pardo')).not.toBeNull();
+    expect(byAria('Role of Marta Ruiz')).not.toBeNull();
+    expect(byAria('Role of Carla Vega')).toBeNull();
+    expect(byAria('Role of Me Myself')).toBeNull();
   });
 
   it('shows a read-only banner and no controls for a member', () => {
     create('member');
-    expect(document.body.textContent).toContain('Solo lectura');
-    expect(document.querySelector('[aria-label^="Rol de "]')).toBeNull();
-    expect(buttonNamed('Invitar personas')).toBeUndefined();
+    expect(document.body.textContent).toContain('Read only');
+    expect(document.querySelector('[aria-label^="Role of "]')).toBeNull();
+    expect(buttonNamed('Invite people')).toBeUndefined();
   });
 
   it('shows the forbidden state for a guest and does not load the list', () => {
     const { api } = create('guest');
-    expect(document.body.textContent).toContain('No tienes permiso para ver esto');
+    expect(document.body.textContent).toContain('You do not have permission to view this');
     expect(api.listMembers).not.toHaveBeenCalled();
   });
 
   it('confirms a role change before calling the API', () => {
     const { api, fixture } = create('owner');
-    pickOption(byAria('Rol de Luis Pardo') as HTMLElement, 'Administrador', fixture);
+    pickOption(byAria('Role of Luis Pardo') as HTMLElement, 'Administrator', fixture);
 
     expect(document.body.textContent).toContain(
-      '¿Cambiar el rol de Luis Pardo de Miembro a Administrador?',
+      'Change the role of Luis Pardo from Member to Administrator?',
     );
     expect(api.changeMemberRole).not.toHaveBeenCalled();
 
-    buttonNamed('Cambiar rol')?.click();
+    buttonNamed('Change role')?.click();
     fixture.detectChanges();
     expect(api.changeMemberRole).toHaveBeenCalledWith(ORG_ID, 'u-2', 'admin');
-    expect(notifySuccess).toHaveBeenCalledWith('Rol de Luis Pardo actualizado');
+    expect(notifySuccess).toHaveBeenCalledWith('Role of Luis Pardo updated');
   });
 
   it('does not call the API when the role confirmation is cancelled', () => {
     const { api, fixture } = create('owner');
-    pickOption(byAria('Rol de Luis Pardo') as HTMLElement, 'Invitado', fixture);
-    expect(document.body.textContent).toContain('¿Cambiar el rol');
-    buttonNamed('Cancelar')?.click();
+    pickOption(byAria('Role of Luis Pardo') as HTMLElement, 'Guest', fixture);
+    expect(document.body.textContent).toContain('Change the role');
+    buttonNamed('Cancel')?.click();
     fixture.detectChanges();
     expect(api.changeMemberRole).not.toHaveBeenCalled();
   });
@@ -150,31 +150,31 @@ describe('OrgMembersPage', () => {
     const lastOwner: ApiError = {
       status: 409,
       code: 'org.last_owner',
-      message: 'Es el último propietario',
+      message: 'Is the last owner',
       details: [],
     };
     const { fixture } = create('owner', { changeMemberRole: () => throwError(() => lastOwner) });
-    pickOption(byAria('Rol de Luis Pardo') as HTMLElement, 'Administrador', fixture);
-    buttonNamed('Cambiar rol')?.click();
+    pickOption(byAria('Role of Luis Pardo') as HTMLElement, 'Administrator', fixture);
+    buttonNamed('Change role')?.click();
     fixture.detectChanges();
 
     const alert = document.querySelector('[role="alert"]') as HTMLElement;
-    expect(alert.textContent).toContain('Es el último propietario de la organización');
+    expect(alert.textContent).toContain('You are the last owner of the organization');
   });
 
   it('removes one member after typing the email in the danger confirmation', () => {
     const { api, fixture } = create('owner');
     const row = rowOf('Luis Pardo');
-    (row.querySelector('[aria-label="Acciones de la fila"]') as HTMLButtonElement).click();
+    (row.querySelector('[aria-label="Row actions"]') as HTMLButtonElement).click();
     fixture.detectChanges();
     const item = Array.from(document.querySelectorAll<HTMLElement>('.p-menu-item-content')).find(
-      (el) => el.textContent?.includes('Quitar de la organización'),
+      (el) => el.textContent?.includes('Remove from the organization'),
     );
     item?.click();
     fixture.detectChanges();
 
     const dialog = document.querySelector('[role="dialog"]') as HTMLElement;
-    const confirm = buttonNamed('Quitar', dialog) as HTMLButtonElement;
+    const confirm = buttonNamed('Remove', dialog) as HTMLButtonElement;
     expect(confirm.disabled).toBe(true);
     const typed = dialog.querySelector('input') as HTMLInputElement;
     typed.value = 'u-2@acme.test';
@@ -188,22 +188,22 @@ describe('OrgMembersPage', () => {
   it('filters by role and by search text', () => {
     const { fixture } = create('owner');
     expect(document.body.textContent).toContain('Marta Ruiz');
-    pickOption(byAria('Filtrar por rol') as HTMLElement, 'Invitado', fixture);
+    pickOption(byAria('Filter by role') as HTMLElement, 'Guest', fixture);
     expect(document.body.textContent).not.toContain('Luis Pardo');
     expect(document.body.textContent).toContain('Marta Ruiz');
   });
 
   it('shows the empty state with an invitation call to action when there are no members', () => {
     create('owner', { listMembers: () => of([]) });
-    expect(document.body.textContent).toContain('Aún no hay miembros');
-    expect(buttonNamed('Invitar personas')).toBeDefined();
+    expect(document.body.textContent).toContain('No members yet');
+    expect(buttonNamed('Invite people')).toBeDefined();
   });
 
   it('shows the load error with a retry that reloads the list', () => {
     const failure: ApiError = {
       status: 500,
       code: 'http.500',
-      message: 'Fallo del servidor',
+      message: 'Server failure',
       details: [],
     };
     const listMembers = vi
@@ -213,9 +213,9 @@ describe('OrgMembersPage', () => {
     const { api, fixture } = create('owner', {
       listMembers: listMembers as Overrides['listMembers'],
     });
-    expect(document.body.textContent).toContain('Fallo del servidor');
+    expect(document.body.textContent).toContain('Server failure');
 
-    buttonNamed('Reintentar')?.click();
+    buttonNamed('Retry')?.click();
     fixture.detectChanges();
     expect(document.body.textContent).toContain('Luis Pardo');
     expect(api.listMembers).toHaveBeenCalledTimes(2);
