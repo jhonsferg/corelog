@@ -33,7 +33,7 @@ const (
 	categoryTodo       = "todo"
 	categoryInProgress = "in_progress"
 	categoryDone       = "done"
-	unassignedLabel    = "Sin asignar"
+	unassignedLabel    = "Unassigned"
 	secondsPerHour     = 3600.0
 	hoursPerDay        = 24.0
 	dateLayout         = "2006-01-02"
@@ -51,17 +51,17 @@ type Descriptor struct {
 // Catalog lists the available reports in display order.
 func Catalog() []Descriptor {
 	return []Descriptor{
-		{KindBurndown, "Burndown del sprint", "Trabajo restante día a día frente a la línea ideal, con los cambios de alcance.", []string{"sprint", "group_by", "filter"}},
-		{KindBurnup, "Burnup del sprint", "Alcance total y trabajo completado día a día.", []string{"sprint", "group_by", "filter"}},
-		{KindVelocity, "Velocidad", "Puntos comprometidos y completados en los últimos sprints cerrados.", []string{"limit"}},
-		{KindCumulativeFlow, "Flujo acumulado", "Incidencias por categoría de estado y día.", []string{"from", "to", "filter"}},
-		{KindControl, "Gráfico de control", "Tiempo de ciclo de las incidencias resueltas, con media móvil y desviación estándar.", []string{"from", "to", "filter"}},
-		{KindCreatedVsRes, "Creadas frente a resueltas", "Incidencias creadas y resueltas por día, semana o mes.", []string{"from", "to", "interval", "filter"}},
-		{KindResolutionTime, "Tiempo de resolución", "Promedio, mediana y percentil 90 del tiempo hasta resolver, por tipo o prioridad.", []string{"from", "to", "group_by", "filter"}},
-		{KindTimeTracking, "Seguimiento de tiempo", "Estimado frente a dedicado por incidencia o persona, con la precisión de la estimación.", []string{"from", "to", "group_by", "sprint", "filter"}},
-		{KindWorkload, "Carga de trabajo", "Incidencias abiertas y estimación restante por persona.", []string{"filter"}},
-		{KindVersion, "Versión", "Progreso y detalle de las incidencias de una versión.", []string{"version", "filter"}},
-		{KindSprintReport, "Resumen del sprint", "Comprometido, completado, añadido y retirado de un sprint.", []string{"sprint"}},
+		{KindBurndown, "Sprint burndown", "Remaining work day by day against the ideal line, with scope changes.", []string{"sprint", "group_by", "filter"}},
+		{KindBurnup, "Sprint burnup", "Total scope and completed work day by day.", []string{"sprint", "group_by", "filter"}},
+		{KindVelocity, "Velocidad", "Committed and completed points in the last closed sprints.", []string{"limit"}},
+		{KindCumulativeFlow, "Cumulative flow", "Issues by status category and day.", []string{"from", "to", "filter"}},
+		{KindControl, "Control chart", "Cycle time of resolved issues, with moving average and standard deviation.", []string{"from", "to", "filter"}},
+		{KindCreatedVsRes, "Created versus resolved", "Issues created and resolved by day, week or month.", []string{"from", "to", "interval", "filter"}},
+		{KindResolutionTime, "Resolution time", "Average, median and 90th percentile of the time to resolve, by type or priority.", []string{"from", "to", "group_by", "filter"}},
+		{KindTimeTracking, "Time tracking", "Estimated versus spent per issue or person, with estimation accuracy.", []string{"from", "to", "group_by", "sprint", "filter"}},
+		{KindWorkload, "Workload", "Open issues and remaining estimate per person.", []string{"filter"}},
+		{KindVersion, "Version", "Progress and detail of the issues of a version.", []string{"version", "filter"}},
+		{KindSprintReport, "Sprint summary", "Committed, completed, added and removed in a sprint.", []string{"sprint"}},
 	}
 }
 
