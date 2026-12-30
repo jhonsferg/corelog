@@ -1,7 +1,7 @@
 import { asApiError } from './api-error';
 
 export const FORBIDDEN_DIRECTORY_MESSAGE =
-  'You do not have permission to see the directory of this organization. Ask an administrator for access.';
+  'No tienes permiso para ver el directorio de esta organización. Pide acceso a un administrador.';
 
 /** Message for a failed directory load: guests (403) get the explanation, other failures the API message. */
 export function describeDirectoryError(error: unknown): string {
