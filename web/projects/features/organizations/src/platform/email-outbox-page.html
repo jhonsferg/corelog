@@ -6,27 +6,27 @@
 >
   <app-page-header
     banner="settings"
-    title="Cola de correo"
-    subtitle="Correos salientes de toda la plataforma. Las direcciones se muestran enmascaradas."
+    title="Mail queue"
+    subtitle="Outgoing emails of the whole platform. Addresses are shown masked."
   >
     <div appPageHeaderActions class="email-outbox__actions">
       <label class="email-outbox__auto" data-testid="outbox-auto">
         <p-toggleswitch
-          ariaLabel="Actualizar automáticamente"
+          ariaLabel="Refresh automatically"
           [ngModel]="autoRefresh()"
           (onChange)="autoRefresh.set($event.checked)"
         />
-        <span>Actualizar cada {{ refreshSeconds }} s</span>
+        <span>Refresh every {{ refreshSeconds }} s</span>
         @if (autoRefresh()) {
           <span
             class="email-outbox__pulse"
             role="status"
-            aria-label="Actualización automática activa"
+            aria-label="Automatic refresh is on"
           ></span>
         }
       </label>
       <p-button
-        label="Actualizar"
+        label="Refresh"
         icon="pi pi-refresh"
         severity="secondary"
         [outlined]="true"
@@ -49,11 +49,11 @@
       data-testid="outbox-filter"
     />
     <span id="outbox-filter-label" class="email-outbox__filters-label">
-      {{ store.total() }} {{ store.total() === 1 ? 'correo' : 'correos' }}
+      {{ store.total() }} {{ store.total() === 1 ? 'email' : 'emails' }}
     </span>
     @if (refreshFailed()) {
       <span class="email-outbox__stale" role="status">
-        No se pudo actualizar; se muestran los últimos datos.
+        Could not refresh; the latest data is shown.
       </span>
     }
   </div>
@@ -83,7 +83,7 @@
       @if (row.status === 'pending') {
         <span [attr.title]="exact(row.nextAttemptAt)">{{ ago(row.nextAttemptAt) }}</span>
       } @else if (row.status === 'sent') {
-        <span [attr.title]="exact(row.sentAt)">Enviado {{ ago(row.sentAt) }}</span>
+        <span [attr.title]="exact(row.sentAt)">Sent {{ ago(row.sentAt) }}</span>
       } @else {
         <span>-</span>
       }
