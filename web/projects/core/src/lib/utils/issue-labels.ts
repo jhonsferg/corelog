@@ -9,25 +9,25 @@ export interface IssueStatusMeta {
 }
 
 export const ISSUE_STATUS_META: Readonly<Record<IssueStatus, IssueStatusMeta>> = {
-  open: { label: 'Abierto', category: 'todo' },
-  in_progress: { label: 'En progreso', category: 'progress' },
-  resolved: { label: 'Resuelto', category: 'done' },
-  closed: { label: 'Cerrado', category: 'done' },
+  open: { label: 'Open', category: 'todo' },
+  in_progress: { label: 'In progress', category: 'progress' },
+  resolved: { label: 'Resolved', category: 'done' },
+  closed: { label: 'Closed', category: 'done' },
 };
 
 export const ISSUE_PRIORITY_LABELS: Readonly<Record<IssuePriority, string>> = {
-  low: 'Baja',
-  medium: 'Media',
-  high: 'Alta',
-  critical: 'Crítica',
+  low: 'Low',
+  medium: 'Medium',
+  high: 'High',
+  critical: 'Critical',
 };
 
 export const ISSUE_TYPE_LABELS: Readonly<Record<IssueType, string>> = {
-  task: 'Tarea',
+  task: 'Task',
   bug: 'Error',
-  story: 'Historia',
-  epic: 'Épica',
-  subtask: 'Subtarea',
+  story: 'Story',
+  epic: 'Epic',
+  subtask: 'Subtask',
 };
 
 /** What is needed to label an issue: its server key when the payload carries one, else its id. */
