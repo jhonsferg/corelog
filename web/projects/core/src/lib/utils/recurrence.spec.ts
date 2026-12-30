@@ -31,7 +31,7 @@ describe('recurrence', () => {
     expect(buildRecurrence(NO_RECURRENCE)).toBeNull();
   });
 
-  it('summarizes in Spanish', () => {
+  it('summarizes', () => {
     expect(summarizeRecurrence(parseRecurrence('FREQ=WEEKLY;BYDAY=MO,WE;COUNT=10'))).toBe(
       'Every week on Mondays and Wednesdays, 10 times',
     );
