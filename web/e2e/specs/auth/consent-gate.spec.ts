@@ -16,7 +16,7 @@ async function pendOnePolicy(page: Page): Promise<{ accepted: () => boolean }> {
     const body = (await response.json()) as { data: Record<string, unknown> };
     body.data['pending_consents'] = accepted
       ? []
-      : [{ slug: 'privacy_policy', title: 'Política de privacidad', version: 1 }];
+      : [{ slug: 'privacy_policy', title: 'Privacy policy', version: 1 }];
     await route.fulfill({ response, json: body });
   });
   await page.route('**/me/consents', async (route) => {
@@ -26,8 +26,8 @@ async function pendOnePolicy(page: Page): Promise<{ accepted: () => boolean }> {
   return { accepted: () => accepted };
 }
 
-test.describe('nueva versión de un documento legal', () => {
-  test('bloquea la sesión hasta aceptar, no se cierra con Escape y se puede salir', async ({
+test.describe('new version of a legal document', () => {
+  test('blocks the session until accepted, does not close with Escape and can be left', async ({
     browser,
     data,
   }) => {
@@ -37,24 +37,24 @@ test.describe('nueva versión de un documento legal', () => {
     const state = await pendOnePolicy(page);
     try {
       await loginViaUi(page, user.email, user.password);
-      const gate = page.getByRole('dialog', { name: 'Actualizamos nuestros documentos legales' });
+      const gate = page.getByRole('dialog', { name: 'We updated our legal documents' });
       await expect(gate).toBeVisible();
-      await expect(gate.getByText(/versión 1/)).toBeVisible();
+      await expect(gate.getByText(/version 1/)).toBeVisible();
 
       // Not dismissable: no close button, Escape and a click outside do nothing.
-      await expect(gate.getByRole('button', { name: 'Cerrar', exact: true })).toHaveCount(0);
+      await expect(gate.getByRole('button', { name: 'Close', exact: true })).toHaveCount(0);
       await page.keyboard.press('Escape');
       await page.mouse.click(5, 5);
       await expect(gate).toBeVisible();
-      const accept = gate.getByRole('button', { name: 'Aceptar y continuar' });
+      const accept = gate.getByRole('button', { name: 'Accept and continue' });
       await expect(accept).toBeDisabled();
 
       // The document opens in its own modal and accepting there ticks the box.
-      await gate.getByRole('button', { name: 'Política de privacidad' }).click();
+      await gate.getByRole('button', { name: 'Privacy policy' }).click();
       const reader = page.getByRole('dialog', { name: 'Política de privacidad' });
       await expect(reader).toBeVisible();
-      await reader.getByRole('button', { name: 'Aceptar y cerrar' }).click();
-      await expect(gate.getByRole('checkbox', { name: /Política de privacidad/ })).toBeChecked();
+      await reader.getByRole('button', { name: 'Accept and close' }).click();
+      await expect(gate.getByRole('checkbox', { name: /Privacy policy/ })).toBeChecked();
 
       await accept.click();
       await expect(gate).toBeHidden();
@@ -72,16 +72,16 @@ test.describe('nueva versión de un documento legal', () => {
     }
   });
 
-  test('"Cerrar sesión" desde el aviso termina la sesión', async ({ browser, data }) => {
+  test('"Sign out" from the notice ends the session', async ({ browser, data }) => {
     const user = await data.registerUser('gate-out');
     const context = await browser.newContext();
     const page = await context.newPage();
     await pendOnePolicy(page);
     try {
       await loginViaUi(page, user.email, user.password);
-      const gate = page.getByRole('dialog', { name: 'Actualizamos nuestros documentos legales' });
+      const gate = page.getByRole('dialog', { name: 'We updated our legal documents' });
       await expect(gate).toBeVisible();
-      await gate.getByRole('button', { name: 'Cerrar sesión' }).click();
+      await gate.getByRole('button', { name: 'Sign out' }).click();
       await expect(gate).toBeHidden();
       expect(
         await page.evaluate(() => window.localStorage.getItem('corelog.auth.token')),
