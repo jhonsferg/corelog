@@ -52,7 +52,7 @@
                         {{ row.type }}
                       }
                       @case ('assignee') {
-                        {{ row.assignee || 'Unassigned' }}
+                        {{ row.assignee || 'Sin asignar' }}
                       }
                       @case ('due') {
                         <span [class.gadget-issues__overdue]="overdue(row)">{{
@@ -72,7 +72,7 @@
       </div>
       @if (list.total > list.items.length) {
         <p class="gadget-issues__more">
-          Showing {{ list.items.length }} of {{ list.total }} issues.
+          Mostrando {{ list.items.length }} de {{ list.total }} incidencias.
         </p>
       }
     </div>
