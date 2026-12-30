@@ -28,22 +28,22 @@ import { Message } from 'primeng/message';
 import { map } from 'rxjs';
 
 const TYPE_OPTIONS: readonly SelectFieldOption[] = [
-  { value: 'user', label: 'A person' },
-  { value: 'team', label: 'A team' },
-  { value: 'project', label: 'A project' },
-  { value: 'organization', label: 'The whole organization' },
+  { value: 'user', label: 'Una persona' },
+  { value: 'team', label: 'Un equipo' },
+  { value: 'project', label: 'Un proyecto' },
+  { value: 'organization', label: 'Toda la organización' },
 ];
 
 const PERMISSION_OPTIONS: readonly SelectFieldOption[] = [
-  { value: 'view', label: 'Can view' },
-  { value: 'edit', label: 'Can edit' },
+  { value: 'view', label: 'Puede ver' },
+  { value: 'edit', label: 'Puede editar' },
 ];
 
 const TYPE_LABELS: Readonly<Record<DashboardShareType, string>> = {
-  user: 'Person',
-  team: 'Team',
-  project: 'Project',
-  organization: 'Organization',
+  user: 'Persona',
+  team: 'Equipo',
+  project: 'Proyecto',
+  organization: 'Organización',
 };
 
 /** Who can see or edit a dashboard: people, teams, projects or the whole organization. */
@@ -143,7 +143,7 @@ export class DashboardShareDialog {
     const targetId = type === 'organization' ? this.organizationId() : (this.newTarget() as string);
     const name =
       type === 'organization'
-        ? (organization?.name ?? 'The whole organization')
+        ? (organization?.name ?? 'Toda la organización')
         : (this.targetOptions().find((option) => option.value === targetId)?.label ?? targetId);
     this.draft.update((list) => [
       ...list.filter((share) => !(share.type === type && share.targetId === targetId)),
