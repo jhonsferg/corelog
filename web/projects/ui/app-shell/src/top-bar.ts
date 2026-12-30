@@ -51,10 +51,10 @@ export class TopBar {
   readonly orgName = input<string | null>(null);
   /** Organization switcher from the consumer. Replaces the plain organization name when given. */
   readonly orgSwitcher = input<TemplateRef<unknown> | null>(null);
-  /** Custom create button area from the consumer. Replaces the default Create button when given. */
+  /** Custom create button area from the consumer. Replaces the default Crear button when given. */
   readonly createSlot = input<TemplateRef<unknown> | null>(null);
   readonly brand = input<ShellBrand>(DEFAULT_SHELL_BRAND);
-  /** Shows the Menu button that opens the navigation drawer. */
+  /** Shows the Menú button that opens the navigation drawer. */
   readonly showMenuButton = input(false);
   /** Path of the page in view, to mark the menu of the current area. */
   readonly currentPath = input('');
