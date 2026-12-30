@@ -1,169 +1,169 @@
-# 15 · Verificación, auditoría y lecciones aprendidas
+# 15 · Verification, audit and lessons learned
 
-← [14 Backups y monitoreo](14-backups-monitoreo-y-alertas.md) · [Índice](README.md)
+← [14 Backups and monitoring](14-backups-monitoreo-y-alertas.md) · [Index](README.md)
 
-**Objetivo:** comprobar de una vez que el servidor está realmente blindado, saber qué revisar y cada cuánto, y no repetir los errores que ya costaron tiempo.
+**Goal:** check in one pass that the server really is hardened, know what to review and how often, and not repeat the mistakes that already cost time.
 
-## 1. Lista de comprobación final
+## 1. Final checklist
 
-Ejecutar desde el servidor (`root`) y desde un equipo externo. Cada fila remite al documento donde se configura.
+Run from the server (`root`) and from an external machine. Each row refers to the document where it is configured.
 
-### Acceso y usuarios ([02](02-usuarios-permisos-y-ssh.md))
+### Access and users ([02](02-usuarios-permisos-y-ssh.md))
 
-| Comprobación | Esperado |
+| Check | Expected |
 |---|---|
-| `sshd -T \| grep -E '^(passwordauthentication\|authenticationmethods\|permitrootlogin\|allowusers)'` | `no`, `publickey`, `without-password`, lista blanca |
-| `ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password usuario@IP` | `Permission denied (publickey)` |
-| `getent group sudo` | Vacío |
-| `getent group docker` | Solo la cuenta de CI |
-| `sudo -l -U <persona>` | `not allowed to run sudo` |
-| `awk -F: '$3>=1000 && $3<65000 {print $1}' /etc/passwd` | Solo cuentas conocidas |
-| `cat /root/.ssh/authorized_keys` | Solo tu llave |
-| `passwd -S <usuario>` | `L` (bloqueada) |
+| `sshd -T \| grep -E '^(passwordauthentication\|authenticationmethods\|permitrootlogin\|allowusers)'` | `no`, `publickey`, `without-password`, allow list |
+| `ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password user@IP` | `Permission denied (publickey)` |
+| `getent group sudo` | Empty |
+| `getent group docker` | Only the CI account |
+| `sudo -l -U <person>` | `not allowed to run sudo` |
+| `awk -F: '$3>=1000 && $3<65000 {print $1}' /etc/passwd` | Only known accounts |
+| `cat /root/.ssh/authorized_keys` | Only your key |
+| `passwd -S <user>` | `L` (locked) |
 
-### Red y firewall ([03](03-firewall-ufw.md))
+### Network and firewall ([03](03-firewall-ufw.md))
 
-| Comprobación | Esperado |
+| Check | Expected |
 |---|---|
-| `ufw status verbose` | `active`, `deny (incoming)`, solo 22/80/443 |
-| `ss -tlnpH` | Públicos: 22, 80, 443; el resto en `127.0.0.1` |
-| `nmap -Pn -p- <IP>` (desde fuera) | 22, 80, 443 |
+| `ufw status verbose` | `active`, `deny (incoming)`, only 22/80/443 |
+| `ss -tlnpH` | Public: 22, 80, 443; the rest on `127.0.0.1` |
+| `nmap -Pn -p- <IP>` (from outside) | 22, 80, 443 |
 
-### Sistema ([04](04-endurecimiento-del-sistema.md), [05](05-docker.md))
+### System ([04](04-endurecimiento-del-sistema.md), [05](05-docker.md))
 
-| Comprobación | Esperado |
+| Check | Expected |
 |---|---|
 | `sysctl net.ipv4.conf.all.rp_filter kernel.kptr_restrict` | `1`, `2` |
-| `systemctl is-active unattended-upgrades logrotate.timer fail2ban docker` | Todos `active` |
-| `systemctl --failed` | Ninguna |
+| `systemctl is-active unattended-upgrades logrotate.timer fail2ban docker` | All `active` |
+| `systemctl --failed` | None |
 | `apt-cache policy docker.io \| grep Candidate` | `(none)` |
 | `docker info --format '{{.LiveRestoreEnabled}}'` | `true` |
 
-### Nginx, WAF y Anubis ([06](06-imagen-nginx-clang.md)–[09](09-anubis.md))
+### Nginx, WAF and Anubis ([06](06-imagen-nginx-clang.md)–[09](09-anubis.md))
 
-| Comprobación | Esperado |
+| Check | Expected |
 |---|---|
 | `nginx -V 2>&1 \| head -2` | `nginx/1.31.x`, `built by clang` |
-| `docker image inspect nginx-clang:<tag> --format '{{json .Config.Labels}}'` | Revisión y versiones coherentes con el documento 06 |
-| `ps -eo user,args \| grep 'nginx: worker'` | Workers como `www-data` (maestro `root`) |
-| `systemctl is-active nginx` y `command -v nginx` | `active`, `/usr/local/sbin/nginx` |
-| `./check-docs.sh` (en `recursos/nginx-image`) | Sin `OUT OF DATE`: la documentación coincide con el Dockerfile |
-| `docker logs nginx 2>&1 \| grep "rules loaded"` | `0/845/0` (o el total de la versión de CRS) |
-| `docker logs --tail 5 nginx` y `tail -3 /var/log/nginx/access.log` | La misma petición en ambos |
-| `ls -l /var/log/nginx /var/log/modsec_audit.log` | Archivos presentes; el de ModSecurity, de `www-data` |
-| `logrotate -d /etc/logrotate.d/nginx-docker` | Considera los 5 logs, sin errores |
+| `docker image inspect nginx-clang:<tag> --format '{{json .Config.Labels}}'` | Revision and versions consistent with document 06 |
+| `ps -eo user,args \| grep 'nginx: worker'` | Workers as `www-data` (master `root`) |
+| `systemctl is-active nginx` and `command -v nginx` | `active`, `/usr/local/sbin/nginx` |
+| `./check-docs.sh` (in `recursos/nginx-image`) | No `OUT OF DATE`: the documentation matches the Dockerfile |
+| `docker logs nginx 2>&1 \| grep "rules loaded"` | `0/845/0` (or the total of the CRS version) |
+| `docker logs --tail 5 nginx` and `tail -3 /var/log/nginx/access.log` | The same request in both |
+| `ls -l /var/log/nginx /var/log/modsec_audit.log` | Files present; ModSecurity's owned by `www-data` |
+| `logrotate -d /etc/logrotate.d/nginx-docker` | Considers the 5 logs, without errors |
 | `docker ps --filter name=anubis` | `Up` |
 
-### TLS y DNS ([12](12-dns-y-certificados-tls.md))
+### TLS and DNS ([12](12-dns-y-certificados-tls.md))
 
-| Comprobación | Esperado |
+| Check | Expected |
 |---|---|
-| `certbot certificates` | Un certificado con los 3 nombres, > 14 días |
-| `certbot renew --dry-run --no-random-sleep-on-renew` | Éxito |
-| `openssl s_client … -servername desconocido.example.com` | `unrecognized name` |
+| `certbot certificates` | One certificate with the 3 names, > 14 days |
+| `certbot renew --dry-run --no-random-sleep-on-renew` | Success |
+| `openssl s_client … -servername unknown.example.com` | `unrecognized name` |
 
-### Reacción ([11](11-fail2ban.md)), respaldo y monitoreo ([14](14-backups-monitoreo-y-alertas.md))
+### Response ([11](11-fail2ban.md)), backup and monitoring ([14](14-backups-monitoreo-y-alertas.md))
 
-| Comprobación | Esperado |
+| Check | Expected |
 |---|---|
 | `fail2ban-client status` | 7 jails |
 | `fail2ban-client get nginx-attack bantime` | `-1` |
-| `ls -lh /var/backups/vps` | Backup de las últimas 24 h |
-| `cat /var/lib/vps-monitor/last` | Vacío |
+| `ls -lh /var/backups/vps` | Backup from the last 24 h |
+| `cat /var/lib/vps-monitor/last` | Empty |
 
-## 2. Matriz de pruebas de ataque
+## 2. Attack test matrix
 
-Desde un equipo **del país permitido** y **fuera de `ignoreip`** (levantar después cada baneo con `fail2ban-client unban <IP>`):
+From a machine **in the allowed country** and **outside `ignoreip`** (afterwards lift each ban with `fail2ban-client unban <IP>`):
 
-| Prueba | Esperado | Capa que actúa |
+| Test | Expected | Layer that acts |
 |---|---|---|
-| `curl https://app.example.com/` (UA de navegador) | 307 → desafío | Anubis |
-| `curl -A sqlmap https://app.example.com/` | 403 | Anubis (política) |
-| `curl -A "" https://app.example.com/` | 403 | Anubis (sin UA) |
+| `curl https://app.example.com/` (browser UA) | 307 → challenge | Anubis |
+| `curl -A sqlmap https://app.example.com/` | 403 | Anubis (policy) |
+| `curl -A "" https://app.example.com/` | 403 | Anubis (no UA) |
 | `curl "https://api.example.com/?id=1' OR 1=1--"` | 403 | ModSecurity |
 | `curl "https://api.example.com/?q=<script>alert(1)</script>"` | 403 | ModSecurity |
-| `curl https://api.example.com/.git/config` (×3) | Sin respuesta, luego IP baneada | `block-attacks` + fail2ban |
-| `curl -A sqlmap https://api.example.com/api/v1/…` | Sin respuesta | `block-attacks` (User-Agent) |
-| 25 × `POST /api/v1/auth/login` seguidos | 401 y luego 429, después baneo | `limit_req` + fail2ban |
-| 18 × `GET /ruta-inexistente-N` | 404 y luego baneo | `nginx-404` |
-| Petición desde un país no permitido | Sin respuesta | GeoIP |
-| TLS a un host sin vhost | `unrecognized name` | `ssl_reject_handshake` |
-| `ssh` con contraseña | `Permission denied (publickey)` | `sshd` |
-| `curl` de un endpoint protegido sin token | 401 | Aplicación |
+| `curl https://api.example.com/.git/config` (×3) | No response, then IP banned | `block-attacks` + fail2ban |
+| `curl -A sqlmap https://api.example.com/api/v1/…` | No response | `block-attacks` (User-Agent) |
+| 25 × `POST /api/v1/auth/login` in a row | 401 then 429, then ban | `limit_req` + fail2ban |
+| 18 × `GET /nonexistent-path-N` | 404 then ban | `nginx-404` |
+| Request from a disallowed country | No response | GeoIP |
+| TLS to a host without a vhost | `unrecognized name` | `ssl_reject_handshake` |
+| `ssh` with a password | `Permission denied (publickey)` | `sshd` |
+| `curl` of a protected endpoint without a token | 401 | Application |
 
-Tras la matriz: `fail2ban-client unban <IP_DE_PRUEBA>` y `ufw status | grep -c <IP_DE_PRUEBA>` → `0`.
+After the matrix: `fail2ban-client unban <TEST_IP>` and `ufw status | grep -c <TEST_IP>` → `0`.
 
-## 3. Mantenimiento periódico
+## 3. Periodic maintenance
 
-| Frecuencia | Tarea |
+| Frequency | Task |
 |---|---|
-| Diaria (automática) | Backup 03:00, monitoreo cada 5 min, rotación de logs, actualizaciones de seguridad |
-| Semanal | Revisar `journalctl -t vps-monitor`, baneos de fail2ban, `attacks.log`, `modsec_audit.log` (falsos positivos), `docker system df` |
-| Mensual | `apt list --upgradable`, reiniciar si hay kernel nuevo, actualizar la base GeoLite2, revisar versiones de Docker y de la imagen de Anubis, revisar reglas de ufw acumuladas |
-| Trimestral | **Restauración de prueba** de la base de datos, `lynis audit system`, revisar usuarios/grupos/llaves, probar la matriz de ataques |
-| Semestral | Rotar la llave de despliegue y el token de Cloudflare; reconstruir `nginx-clang` con parches (o antes si hay una CVE de Nginx/OpenSSL/PCRE2) |
-| Al salir una persona del equipo | Quitar su llave de `authorized_keys`, rotar secrets a los que tuvo acceso, auditar como en [02](02-usuarios-permisos-y-ssh.md) |
+| Daily (automatic) | Backup at 03:00, monitoring every 5 min, log rotation, security updates |
+| Weekly | Review `journalctl -t vps-monitor`, fail2ban bans, `attacks.log`, `modsec_audit.log` (false positives), `docker system df` |
+| Monthly | `apt list --upgradable`, reboot if there is a new kernel, update the GeoLite2 database, check Docker and Anubis image versions, review accumulated ufw rules |
+| Quarterly | **Test restore** of the database, `lynis audit system`, review users/groups/keys, run the attack matrix |
+| Half-yearly | Rotate the deployment key and the Cloudflare token; rebuild `nginx-clang` with patches (or earlier if there is an Nginx/OpenSSL/PCRE2 CVE) |
+| When someone leaves the team | Remove their key from `authorized_keys`, rotate the secrets they had access to, audit as in [02](02-usuarios-permisos-y-ssh.md) |
 
-## 4. Respuesta rápida a incidentes
+## 4. Quick incident response
 
-| Situación | Acción inmediata |
+| Situation | Immediate action |
 |---|---|
-| IP atacante que sigue activa | `fail2ban-client set nginx-attack banip <IP>` (permanente) |
-| Falso positivo / IP propia baneada | `fail2ban-client unban <IP>` y añadirla a `ignoreip` |
-| Filtración de la llave de CI | Rotarla (13, sección 7), auditar el servidor, revisar `docker ps -a`, imágenes y `authorized_keys` |
-| Filtración del token de Cloudflare | Revocarlo y crear otro (12, sección 3); revisar registros DNS |
-| Filtración de `.env` | Cambiar `DB_PASSWORD` (en la base y en el `.env`) y `JWT_SECRET` (cierra las sesiones) y recrear contenedores |
-| Servidor comprometido | Aislar (firewall del proveedor), conservar evidencia (`journalctl`, `docker logs`), reconstruir desde cero y restaurar **solo datos** de un backup anterior al incidente; rotar **todos** los secretos |
-| Sitio caído tras un cambio | Revertir la configuración, `nginx -t && systemctl reload nginx`; si fue la imagen, volver a la etiqueta anterior en `nginx-container` y `systemctl restart nginx` ([16](16-mantenimiento-y-versionado-de-la-imagen.md)); la imagen anterior sigue cargada |
+| Attacking IP still active | `fail2ban-client set nginx-attack banip <IP>` (permanent) |
+| False positive / your own IP banned | `fail2ban-client unban <IP>` and add it to `ignoreip` |
+| CI key leaked | Rotate it (13, section 7), audit the server, check `docker ps -a`, images and `authorized_keys` |
+| Cloudflare token leaked | Revoke it and create another (12, section 3); check DNS records |
+| `.env` leaked | Change `DB_PASSWORD` (in the database and in `.env`) and `JWT_SECRET` (closes sessions) and recreate containers |
+| Server compromised | Isolate it (provider firewall), preserve evidence (`journalctl`, `docker logs`), rebuild from scratch and restore **only data** from a backup taken before the incident; rotate **all** secrets |
+| Site down after a change | Revert the configuration, `nginx -t && systemctl reload nginx`; if it was the image, go back to the previous tag in `nginx-container` and `systemctl restart nginx` ([16](16-mantenimiento-y-versionado-de-la-imagen.md)); the previous image is still loaded |
 
-## 5. Lecciones aprendidas (problemas reales y su solución)
+## 5. Lessons learned (real problems and their fix)
 
-| Problema | Causa | Solución |
+| Problem | Cause | Fix |
 |---|---|---|
-| Edité `nginx.conf`, hice `reload` y nada cambió | *Bind mount* de un **archivo**: `sed -i` crea un archivo nuevo y el contenedor sigue viendo el viejo | `docker compose up -d --force-recreate` tras editar archivos montados ([07](07-nginx-configuracion.md)) |
-| Un script remoto se cortó a la mitad sin error | `docker compose exec` consumió el resto del script como `stdin` | `docker compose exec -T … </dev/null` en scripts |
-| `curl https://127.0.0.1/` falla en el *handshake* TLS (alerta `unrecognized name`) | El `default_server` rechaza el handshake sin SNI (comportamiento buscado) | Probar con `--resolve host:443:127.0.0.1` |
-| El log de auditoría de ModSecurity estaba vacío | Los *workers* corren como `nobody` y el archivo era de `root` | `chown nobody:nogroup` y `chmod 640/750` ([08](08-waf-modsecurity-crs.md)) |
-| `logrotate` nunca rotaba nada | No viene instalado en la imagen de Debian de la nube; la prueba falló en silencio | Instalarlo, activar el temporizador y probar con `logrotate -f` ([04](04-endurecimiento-del-sistema.md)) |
-| Tras rotar, Nginx seguía escribiendo en el archivo viejo | Faltaba `nginx -s reopen` / el log de ModSecurity necesita `copytruncate` | `postrotate` y bloque `copytruncate` propios ([07](07-nginx-configuracion.md)) |
-| Anubis se reiniciaba sin parar con `permission denied` | `umask 077` dejó `politica.yaml` en `600` y el contenedor no es root | `chmod 644` ([09](09-anubis.md)) |
-| El jail `nginx-botsearch` estaba activo pero **no hacía nada** | Su expresión espera el formato de log estándar; el mío es propio | Filtro propio `nginx-404`, probado con `fail2ban-regex` contra el log real ([11](11-fail2ban.md)) |
-| Un filtro de fail2ban "no coincidía" | fail2ban **elimina la fecha** antes de aplicar la expresión (quedan `[]`) | Escribir la expresión sobre la línea sin fecha |
-| `fail2ban-regex -` daba 0 coincidencias | `-` se toma como texto literal | Pasar la línea como argumento o un archivo |
-| Mi propia prueba me baneó la IP del servidor de pruebas | Cumplí el umbral del jail | `ignoreip` para administración y `fail2ban-client unban` tras las pruebas |
-| Puerto publicado por Docker accesible desde Internet | Docker se salta ufw | Publicar siempre `127.0.0.1:puerto` ([03](03-firewall-ufw.md)) |
-| `sshd` ignoraba mi configuración | `sshd_config.d` se lee en orden alfabético y gana el primer valor; el archivo del proveedor (`50-…`) iba antes | Nombrar el propio `10-…` ([02](02-usuarios-permisos-y-ssh.md)) |
-| Un colaborador con `sudo` temporal dejó cambios no pedidos | Privilegios totales sin auditoría posterior | Auditoría obligatoria al revocar ([02](02-usuarios-permisos-y-ssh.md)) |
-| La verificación del despliegue fallaba siempre | GeoIP bloquea a los *runners* de GitHub (fuera del país) | Verificar desde dentro del servidor por SSH ([13](13-usuario-de-despliegue-y-cicd.md)) |
-| `pinned-actions` fallaba en el PR | El repositorio exige acciones fijadas por SHA, no por etiqueta | Fijar `uses: org/accion@<sha> # vX.Y.Z` ([13](13-usuario-de-despliegue-y-cicd.md)) |
-| `certbot renew --dry-run` parecía colgado | Espera aleatoria de hasta 8 min en modo no interactivo | `--no-random-sleep-on-renew` ([12](12-dns-y-certificados-tls.md)) |
-| El monitoreo mostraba `● ●` como unidades fallidas | `systemctl --failed` imprime un símbolo `●` que contaba como nombre | `--plain --no-legend --no-pager` ([14](14-backups-monitoreo-y-alertas.md)) |
-| `cloud-init` aparecía como fallido sin haber tocado nada | `bootcmd` del aprovisionamiento del proveedor en el primer arranque | Entenderlo con `cloud-init status --long` y `systemctl reset-failed` ([01](01-requisitos-y-primeros-pasos.md)) |
-| La red de la oficina "bloqueaba" el dominio nuevo | Filtro web que no categoriza dominios recién creados | Probar desde otra red; pedir la recategorización ([12](12-dns-y-certificados-tls.md)) |
-| `docker` instalado con `get.docker.com` trajo paquetes extra | El script instala `rootless-extras` y `model-plugin` | Instalación explícita desde el repositorio y *pin* de apt ([05](05-docker.md)) |
-| Clang compila pero **todo enlace falla** (`crtbeginS.o`, `-lgcc_s`) | El LLVM descargado no trae el *runtime* de GCC; falta `libgcc-N-dev` | Instalar `libgcc-N-dev` y `libstdc++-N-dev` en el toolchain; reproducible con `repro-clang.sh` ([16](16-mantenimiento-y-versionado-de-la-imagen.md)) |
-| `tar --zstd` falla con `Window size larger than maximum` al abrir LLVM | Los `.tar.zst` de LLVM usan una ventana de 1 GB | `zstd -d --long=31 | tar -x` ([16](16-mantenimiento-y-versionado-de-la-imagen.md)) |
-| Un `! comando` dentro de `set -e` no detenía el build | `set -e` ignora los comandos negados con `!` | `if comando; then exit 1; fi` ([16](16-mantenimiento-y-versionado-de-la-imagen.md)) |
-| `docker build -q --progress=plain` no hace nada | Las dos opciones son incompatibles (error inmediato, tiempo medido 0 s) | Usar solo una; comprobar siempre que un benchmark **realmente corrió** |
-| El script copiado por SSH quedó vacío | `cat > f && … &` en segundo plano pierde `stdin` (los procesos en segundo plano leen de `/dev/null`) | Copiar primero, de forma síncrona, y lanzar después |
-| `pkill -f nombre` mató mi propia sesión SSH | El patrón coincide con la línea de comando del propio `ssh`/shell | Usar el PID o un patrón que no aparezca en el comando que lo ejecuta |
-| Tras actualizar la imagen, un WebSocket dio 404 y un SQLi dio 200: ¿regresión? | No: el backend responde igual **sin nginx**, y el CRS de ese servidor usa umbral de anomalía 10 (una regla crítica suma 5) | Separar lo que responde la aplicación, lo que decide el WAF y lo que hace nginx antes de culpar a la imagen ([16](16-mantenimiento-y-versionado-de-la-imagen.md)) |
-| Cuatro procesos `nginx` como `uuidd` junto a los míos | Es el contenedor oficial de la aplicación web (uid 101); el host muestra el nombre de la cuenta que tiene ese uid | Identificarlos por su proceso maestro y línea de comando ([10](10-nginx-como-servicio-del-host.md)) |
-| Un benchmark de Meson fallaba en 0,2 s | Opciones que no existen en ese proyecto (`lzma`, `programs`, `tests`) y falta de `git` | Listar las opciones reales (`meson configure`) y validar que la medición ejecuta de verdad |
+| I edited `nginx.conf`, ran `reload` and nothing changed | *Bind mount* of a **file**: `sed -i` creates a new file and the container still sees the old one | `docker compose up -d --force-recreate` after editing mounted files ([07](07-nginx-configuracion.md)) |
+| A remote script stopped halfway without error | `docker compose exec` consumed the rest of the script as `stdin` | `docker compose exec -T … </dev/null` in scripts |
+| `curl https://127.0.0.1/` fails at the TLS *handshake* (`unrecognized name` alert) | The `default_server` rejects the handshake without SNI (intended behavior) | Test with `--resolve host:443:127.0.0.1` |
+| The ModSecurity audit log was empty | The *workers* run as `nobody` and the file belonged to `root` | `chown nobody:nogroup` and `chmod 640/750` ([08](08-waf-modsecurity-crs.md)) |
+| `logrotate` never rotated anything | It is not installed on the Debian cloud image; the test failed silently | Install it, enable the timer and test with `logrotate -f` ([04](04-endurecimiento-del-sistema.md)) |
+| After rotating, Nginx kept writing to the old file | `nginx -s reopen` was missing / the ModSecurity log needs `copytruncate` | Own `postrotate` and `copytruncate` blocks ([07](07-nginx-configuracion.md)) |
+| Anubis restarted endlessly with `permission denied` | `umask 077` left `politica.yaml` at `600` and the container is not root | `chmod 644` ([09](09-anubis.md)) |
+| The `nginx-botsearch` jail was active but **did nothing** | Its expression expects the standard log format; mine is custom | Own `nginx-404` filter, tested with `fail2ban-regex` against the real log ([11](11-fail2ban.md)) |
+| A fail2ban filter "did not match" | fail2ban **removes the date** before applying the expression (leaving `[]`) | Write the expression against the line without the date |
+| `fail2ban-regex -` gave 0 matches | `-` is taken as literal text | Pass the line as an argument or a file |
+| My own test banned the test server's IP | I reached the jail threshold | `ignoreip` for administration and `fail2ban-client unban` after tests |
+| A Docker-published port reachable from the Internet | Docker bypasses ufw | Always publish `127.0.0.1:port` ([03](03-firewall-ufw.md)) |
+| `sshd` ignored my configuration | `sshd_config.d` is read alphabetically and the first value wins; the provider's file (`50-…`) came first | Name your own `10-…` ([02](02-usuarios-permisos-y-ssh.md)) |
+| A collaborator with temporary `sudo` left unrequested changes | Full privileges without a later audit | Mandatory audit on revocation ([02](02-usuarios-permisos-y-ssh.md)) |
+| Deployment verification always failed | GeoIP blocks GitHub *runners* (outside the country) | Verify from inside the server over SSH ([13](13-usuario-de-despliegue-y-cicd.md)) |
+| `pinned-actions` failed on the PR | The repository requires actions pinned by SHA, not by tag | Pin `uses: org/action@<sha> # vX.Y.Z` ([13](13-usuario-de-despliegue-y-cicd.md)) |
+| `certbot renew --dry-run` looked hung | Random wait of up to 8 min in non-interactive mode | `--no-random-sleep-on-renew` ([12](12-dns-y-certificados-tls.md)) |
+| Monitoring showed `● ●` as failed units | `systemctl --failed` prints a `●` symbol that counted as a name | `--plain --no-legend --no-pager` ([14](14-backups-monitoreo-y-alertas.md)) |
+| `cloud-init` showed as failed without anything having been touched | The provider's provisioning `bootcmd` on first boot | Understand it with `cloud-init status --long` and `systemctl reset-failed` ([01](01-requisitos-y-primeros-pasos.md)) |
+| The office network "blocked" the new domain | Web filter that does not categorize newly created domains | Test from another network; ask for recategorization ([12](12-dns-y-certificados-tls.md)) |
+| `docker` installed with `get.docker.com` brought extra packages | The script installs `rootless-extras` and `model-plugin` | Explicit installation from the repository and an apt *pin* ([05](05-docker.md)) |
+| Clang compiles but **every link fails** (`crtbeginS.o`, `-lgcc_s`) | The downloaded LLVM does not ship GCC's *runtime*; `libgcc-N-dev` is missing | Install `libgcc-N-dev` and `libstdc++-N-dev` in the toolchain; reproducible with `repro-clang.sh` ([16](16-mantenimiento-y-versionado-de-la-imagen.md)) |
+| `tar --zstd` fails with `Window size larger than maximum` when opening LLVM | LLVM's `.tar.zst` files use a 1 GB window | `zstd -d --long=31 | tar -x` ([16](16-mantenimiento-y-versionado-de-la-imagen.md)) |
+| A `! command` inside `set -e` did not stop the build | `set -e` ignores commands negated with `!` | `if command; then exit 1; fi` ([16](16-mantenimiento-y-versionado-de-la-imagen.md)) |
+| `docker build -q --progress=plain` does nothing | The two options are incompatible (immediate error, measured time 0 s) | Use only one; always check that a benchmark **really ran** |
+| The script copied over SSH ended up empty | `cat > f && … &` in the background loses `stdin` (background processes read from `/dev/null`) | Copy first, synchronously, and launch afterwards |
+| `pkill -f name` killed my own SSH session | The pattern matches the command line of the `ssh`/shell itself | Use the PID or a pattern that does not appear in the command running it |
+| After updating the image, a WebSocket returned 404 and an SQLi returned 200: regression? | No: the backend answers the same **without nginx**, and that server's CRS uses an anomaly threshold of 10 (a critical rule adds 5) | Separate what the application answers, what the WAF decides and what nginx does before blaming the image ([16](16-mantenimiento-y-versionado-de-la-imagen.md)) |
+| Four `nginx` processes as `uuidd` next to mine | It is the web application's official container (uid 101); the host shows the name of the account with that uid | Identify them by their master process and command line ([10](10-nginx-como-servicio-del-host.md)) |
+| A Meson benchmark failed in 0.2 s | Options that do not exist in that project (`lzma`, `programs`, `tests`) and missing `git` | List the real options (`meson configure`) and validate that the measurement really runs |
 
-## 6. Estado de verificación de cada documento
+## 6. Verification status of each document
 
-| Documento | Dónde se verificó |
+| Document | Where it was verified |
 |---|---|
-| 01–05, 08, 09, 11–14 | Servidor nuevo (Debian 13) con tráfico real y ataques simulados |
-| 06 (imagen) | **Construida y probada en el servidor nuevo** (`nginx-clang:1.31.9-r2`): 16 comprobaciones de integridad, 2 firmas GPG, `smoke-test.sh` 15/15, enlace estático verificado, mediciones de tiempo reales |
-| 07 (configuración) | Servidor nuevo, ya con el esquema del sistema (`/etc/nginx`, workers `www-data`) |
-| 10, modo A (Compose) | Servidor nuevo, hasta la migración |
-| 10, modo B (systemd + envoltorio) | **Servidor nuevo (migrado, corte de 1,5 s) y servidor de referencia**, ambos en producción |
-| Despliegue de `1.31.9-r2` en el servidor de referencia | 19 sitios idénticos a la línea base, corte de 2,4 s, `certbot renew --dry-run` con 12 certificados (capítulo 16, sección 7) |
-| 16 (mantenimiento) | Scripts ejecutados en el servidor nuevo: `check-updates.sh`, `check-docs.sh` (incluida una prueba negativa de desfase), `build.sh`/`smoke-test.sh`, `repro-clang.sh` y las mediciones de velocidad |
-| Variantes opcionales (`userns-remap`, SSH por WireGuard, criptografía SSH restringida, jails `nginx-403/4xx/global-attacks`) | Solo en el servidor de referencia |
+| 01–05, 08, 09, 11–14 | New server (Debian 13) with real traffic and simulated attacks |
+| 06 (image) | **Built and tested on the new server** (`nginx-clang:1.31.9-r2`): 16 integrity checks, 2 GPG signatures, `smoke-test.sh` 15/15, static linking verified, real timing measurements |
+| 07 (configuration) | New server, already with the system layout (`/etc/nginx`, `www-data` workers) |
+| 10, mode A (Compose) | New server, until the migration |
+| 10, mode B (systemd + wrapper) | **New server (migrated, 1.5 s outage) and reference server**, both in production |
+| Deployment of `1.31.9-r2` on the reference server | 19 sites identical to the baseline, 2.4 s outage, `certbot renew --dry-run` with 12 certificates (chapter 16, section 7) |
+| 16 (maintenance) | Scripts run on the new server: `check-updates.sh`, `check-docs.sh` (including a negative test of drift), `build.sh`/`smoke-test.sh`, `repro-clang.sh` and the speed measurements |
+| Optional variants (`userns-remap`, SSH over WireGuard, restricted SSH cryptography, `nginx-403/4xx/global-attacks` jails) | Only on the reference server |
 
-Lo que **no** se ha podido comprobar y debe hacerse a mano: el flujo completo en un **navegador real** (desafío de Anubis, registro e inicio de sesión), la **restauración** de un backup en un entorno limpio y el **reinicio completo del servidor** con Nginx como servicio systemd (está habilitado, pero no se reinició la máquina).
+What could **not** be checked and must be done by hand: the full flow in a **real browser** (Anubis challenge, registration and sign-in), a **restore** of a backup in a clean environment and a **full server reboot** with Nginx as a systemd service (it is enabled, but the machine was not rebooted).
 
-← Volver al [índice](README.md)
+← Back to the [index](README.md)
