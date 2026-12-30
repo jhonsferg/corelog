@@ -30,7 +30,7 @@ import { NoteTagsInput } from '../note-tags-input/note-tags-input';
 
 /**
  * Editor of one note in a side panel. Every change is saved on its own after a short pause
- * (the indicator reads "Saving…", "Saved" or an error); closing the panel sends what is pending.
+ * (the indicator reads "Guardando…", "Guardado" or an error); closing the panel sends what is pending.
  */
 @Component({
   selector: 'app-note-editor',
@@ -68,7 +68,7 @@ export class NoteEditor {
   protected readonly saveState = this.store.saveState;
   protected readonly heading = computed(() => {
     const current = this.note();
-    return current ? noteHeadline(current) : 'Note';
+    return current ? noteHeadline(current) : 'Nota';
   });
 
   protected readonly form = new FormGroup({
