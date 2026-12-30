@@ -66,7 +66,7 @@ test.describe('project settings', () => {
 
     const lead = await as('owner');
     await lead.goto(settingsPath(project, 'details'));
-    await expect(lead.getByRole('heading', { name: 'Settings' })).toBeVisible();
+    await expect(lead.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
     const name = lead.getByTestId('details-name');
     await expect(name).toBeEnabled();
     await expect(lead.getByRole('button', { name: 'Save changes' })).toBeDisabled();
