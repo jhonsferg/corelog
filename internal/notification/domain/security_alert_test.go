@@ -68,7 +68,7 @@ func TestNewLoginAlert(t *testing.T) {
 	if n.Kind != KindNewLogin || n.Link != SecurityLink || n.UserID != user {
 		t.Fatalf("notification: %+v", n)
 	}
-	if want := "Signed in from Chrome on Windows (IP 203.0.113.x) on 27/11/2026 22:41 UTC"; n.Message != want {
+	if want := "Signed in from Chrome on Windows (IP 203.0.113.x) on 11/27/2026 22:41 UTC"; n.Message != want {
 		t.Fatalf("message = %q", n.Message)
 	}
 	if n.Data["title"] != "New sign-in" || n.Data["session_id"] != session.String() || n.Data["ip"] != "203.0.113.x" {
