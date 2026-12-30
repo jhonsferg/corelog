@@ -1,28 +1,30 @@
 <app-section
-  title="Miembros"
-  [description]="canManage() ? 'Agrega personas de la organización y define su rol.' : readOnlyText"
+  title="Members"
+  [description]="
+    canManage() ? 'Add people from the organization and set their role.' : readOnlyText
+  "
 >
   @if (canManage()) {
-    <div class="team-members-section__add" role="group" aria-label="Agregar miembro">
+    <div class="team-members-section__add" role="group" aria-label="Add member">
       <div class="team-members-section__picker">
         <app-user-picker
           [users]="pickable()"
           [(value)]="pickedId"
           (search)="handleSearch($event)"
           [loading]="searching()"
-          placeholder="Buscar una persona de la organización"
+          placeholder="Search a person of the organization"
         />
       </div>
       <app-select-field
         class="team-members-section__new-role"
-        ariaLabel="Rol del nuevo miembro"
+        ariaLabel="Role of the new member"
         filter="off"
         [options]="roleOptions"
         [ngModel]="newRole()"
         (ngModelChange)="setNewRole($event)"
       />
       <p-button
-        label="Agregar miembro"
+        label="Add member"
         [disabled]="!pickedId()"
         [loading]="adding()"
         (onClick)="handleAdd()"
@@ -61,7 +63,7 @@
       class="team-members-section__role"
       size="compact"
       filter="off"
-      [ariaLabel]="'Rol de ' + member.name"
+      [ariaLabel]="'Role of ' + member.name"
       [options]="roleOptions"
       [ngModel]="member.role"
       (ngModelChange)="changeRole(member, $event)"
@@ -80,8 +82,8 @@
       size="small"
       [text]="true"
       icon="pi pi-user-minus"
-      label="Quitar"
-      [ariaLabel]="'Quitar a ' + member.name + ' del equipo'"
+      label="Remove"
+      [ariaLabel]="'Remove ' + member.name + ' from the team'"
       (onClick)="askRemove(member)"
     />
   }
@@ -89,8 +91,8 @@
 
 <ng-template #emptyTemplate>
   <app-empty-state
-    title="Este equipo aún no tiene miembros"
-    [description]="canManage() ? 'Agrega personas con el formulario de arriba.' : undefined"
+    title="This team has no members yet"
+    [description]="canManage() ? 'Add people with the form above.' : undefined"
   />
 </ng-template>
 
@@ -106,9 +108,9 @@
 
 <app-confirm-modal
   [open]="removing() !== null"
-  title="¿Quitar del equipo?"
-  [description]="removing() ? removing()!.name + ' dejará de pertenecer a este equipo.' : undefined"
-  confirmText="Quitar"
+  title="Remove from the team?"
+  [description]="removing() ? removing()!.name + ' will stop belonging to this team.' : undefined"
+  confirmText="Remove"
   [danger]="true"
   [loading]="removingBusy()"
   (confirmed)="confirmRemove()"
