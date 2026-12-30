@@ -39,7 +39,7 @@ func addDemoWorklogs(ds *dataset, recs []issueRec) {
 		for k := 0; k < entries; k++ {
 			started := daysFromBase(-(n % 20) - k).Add(10 * time.Hour)
 			id := idFor("worklog", fmt.Sprint(n), fmt.Sprint(k))
-			t.add(id, r.id, *r.assignee, started, durations[(n+k)%len(durations)], "Work on the issue", "leave", int64(0))
+			t.add(id, r.id, *r.assignee, started, durations[(n+k)%len(durations)], "Trabajo en la incidencia", "leave", int64(0))
 		}
 	}
 }
@@ -52,7 +52,7 @@ func addIssueWorklogs(ds *dataset, issue, author uuid.UUID, startDay int, estima
 	for k, seconds := range durations {
 		started := daysFromBase(startDay - k).Add(9 * time.Hour)
 		t.add(idFor("worklog", "estimated", issue.String(), fmt.Sprint(k)), issue, author, started, seconds,
-			"Progress recorded on the issue", "auto", int64(0))
+			"Avance registrado en la incidencia", "auto", int64(0))
 	}
 	ds.runFinally(fmt.Sprintf(`UPDATE issues SET original_estimate_seconds = %d,
 		remaining_estimate_seconds = GREATEST(%d - time_spent_seconds, 0)
