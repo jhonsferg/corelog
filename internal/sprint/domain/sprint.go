@@ -23,19 +23,19 @@ const (
 const defaultSprintDays = 14
 
 var (
-	ErrInvalidSprint       = apperror.WithCode(apperror.KindValidation, "sprint.invalid", "The sprint is not valid: the name is required (80 characters at most) and the goal allows up to 500")
-	ErrInvalidSprintDates  = apperror.WithCode(apperror.KindValidation, "sprint.invalid_dates", "The sprint end date cannot be before the start date")
-	ErrSprintWithoutDates  = apperror.WithCode(apperror.KindValidation, "sprint.dates_required", "The sprint needs a start and an end date")
-	ErrSprintEmpty         = apperror.WithCode(apperror.KindValidation, "sprint.empty", "The sprint has no issues; add some or force the start")
-	ErrSprintNotFound      = apperror.WithCode(apperror.KindNotFound, "sprint.not_found", "Sprint not found")
-	ErrIssueNotInProject   = apperror.WithCode(apperror.KindNotFound, "sprint.issue_not_in_project", "Issue not found in this project")
-	ErrSprintNotPlanned    = apperror.WithCode(apperror.KindConflict, "sprint.not_started", "Only a planned sprint can be started")
-	ErrSprintNotDeletable  = apperror.WithCode(apperror.KindConflict, "sprint.not_planned", "Only a planned sprint can be deleted")
-	ErrSprintNotActive     = apperror.WithCode(apperror.KindConflict, "sprint.not_active", "Only an active sprint can be completed")
-	ErrActiveSprintExists  = apperror.WithCode(apperror.KindConflict, "sprint.already_active", "There is already another active sprint in this project")
-	ErrSprintClosed        = apperror.WithCode(apperror.KindConflict, "sprint.closed", "A closed sprint accepts no more changes")
-	ErrInvalidCloseOption  = apperror.WithCode(apperror.KindValidation, "sprint.invalid_close_option", "Closing option not valid: use backlog, new or sprint:<id>")
-	ErrInvalidTargetSprint = apperror.WithCode(apperror.KindValidation, "sprint.invalid_target", "The target sprint must be planned and belong to the same project")
+	ErrInvalidSprint       = apperror.WithCode(apperror.KindValidation, "sprint.invalid", "El sprint no es valido: el nombre es obligatorio (80 caracteres como maximo) y el objetivo admite hasta 500")
+	ErrInvalidSprintDates  = apperror.WithCode(apperror.KindValidation, "sprint.invalid_dates", "La fecha de fin del sprint no puede ser anterior a la de inicio")
+	ErrSprintWithoutDates  = apperror.WithCode(apperror.KindValidation, "sprint.dates_required", "El sprint necesita fecha de inicio y de fin")
+	ErrSprintEmpty         = apperror.WithCode(apperror.KindValidation, "sprint.empty", "El sprint no tiene incidencias; añade alguna o inicialo forzando")
+	ErrSprintNotFound      = apperror.WithCode(apperror.KindNotFound, "sprint.not_found", "Sprint no encontrado")
+	ErrIssueNotInProject   = apperror.WithCode(apperror.KindNotFound, "sprint.issue_not_in_project", "Incidencia no encontrada en este proyecto")
+	ErrSprintNotPlanned    = apperror.WithCode(apperror.KindConflict, "sprint.not_started", "Solo se puede iniciar un sprint planificado")
+	ErrSprintNotDeletable  = apperror.WithCode(apperror.KindConflict, "sprint.not_planned", "Solo se puede borrar un sprint planificado")
+	ErrSprintNotActive     = apperror.WithCode(apperror.KindConflict, "sprint.not_active", "Solo se puede completar un sprint activo")
+	ErrActiveSprintExists  = apperror.WithCode(apperror.KindConflict, "sprint.already_active", "Ya hay otro sprint activo en este proyecto")
+	ErrSprintClosed        = apperror.WithCode(apperror.KindConflict, "sprint.closed", "Un sprint cerrado ya no admite cambios")
+	ErrInvalidCloseOption  = apperror.WithCode(apperror.KindValidation, "sprint.invalid_close_option", "Opcion de cierre no valida: usa backlog, new o sprint:<id>")
+	ErrInvalidTargetSprint = apperror.WithCode(apperror.KindValidation, "sprint.invalid_target", "El sprint de destino debe estar planificado y ser del mismo proyecto")
 )
 
 // Sprint is a work iteration of a project. It is born planned, gets started (freezing the committed
