@@ -38,7 +38,7 @@ function setup(): {
 describe('DashboardStore', () => {
   beforeEach(() => localStorage.clear());
 
-  it('builds the status rows with Spanish labels and shares of the total', () => {
+  it('builds the status rows with labels and shares of the total', () => {
     const { store, backend } = setup();
     store.load();
     backend.expectOne(ME_URL).flush({ data: summary() });
@@ -83,7 +83,7 @@ describe('DashboardStore', () => {
     backend.verify();
   });
 
-  it('reports a failed load in Spanish and retries', () => {
+  it('reports a failed load and retries', () => {
     const { store, backend } = setup();
     store.load();
     backend.expectOne(ME_URL).flush({}, { status: 500, statusText: 'Server Error' });
