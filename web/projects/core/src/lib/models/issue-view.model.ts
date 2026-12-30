@@ -141,19 +141,19 @@ export type IssueLinkKindV2 =
   'blocks' | 'relates' | 'duplicates' | 'clones' | 'causes' | 'implements';
 
 export const LINK_KIND_OPTIONS: readonly { value: IssueLinkKindV2; label: string }[] = [
-  { value: 'blocks', label: 'Blocks' },
-  { value: 'relates', label: 'Relates to' },
-  { value: 'duplicates', label: 'Duplicates' },
-  { value: 'clones', label: 'Clones' },
-  { value: 'causes', label: 'Causes' },
-  { value: 'implements', label: 'Implements' },
+  { value: 'blocks', label: 'Bloquea' },
+  { value: 'relates', label: 'Se relaciona con' },
+  { value: 'duplicates', label: 'Duplica' },
+  { value: 'clones', label: 'Clona' },
+  { value: 'causes', label: 'Causa' },
+  { value: 'implements', label: 'Implementa' },
 ];
 
 export interface IssueLinkEntry {
   readonly id: string;
   readonly kind: IssueLinkKindV2;
   readonly direction: 'outward' | 'inward';
-  /** Label from the side of the viewed issue, for example "blocks" or "blocked by". */
+  /** Label from the side of the viewed issue, for example "bloquea" or "bloqueada por". */
   readonly label: string;
   readonly issue: {
     readonly id: string;
