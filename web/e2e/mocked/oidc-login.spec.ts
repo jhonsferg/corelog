@@ -7,7 +7,7 @@ const REQUEST = 'eyJwdXJwb3NlIjoib2lkYyJ9.c2lnbmF0dXJlXzEyMy1h';
 const TOKEN = 'access-token-login';
 const STORED_TOKEN = 'access-token-stored';
 const EMAIL = 'ana@example.test';
-const PASSWORD = 'clave-de-prueba';
+const PASSWORD = 'test-password';
 const TOKEN_STORAGE_KEY = 'corelog.auth.token';
 
 const USER = {
