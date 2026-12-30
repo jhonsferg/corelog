@@ -1,8 +1,11 @@
 <app-page-container variant="wide" pageName="notes" [ready]="ready()" [fill]="true">
-  <app-page-header title="My notes" subtitle="Your personal notes. Only you can see your notes." />
+  <app-page-header
+    title="Mis apuntes"
+    subtitle="Tus notas personales. Solo tú puedes ver tus notas."
+  />
 
   <div class="notes-page">
-    <nav class="notes-page__nav" aria-label="Filter notes">
+    <nav class="notes-page__nav" aria-label="Filtrar notas">
       <ul class="notes-page__nav-list">
         <li>
           <button
@@ -13,7 +16,7 @@
             (click)="showAll()"
           >
             <i class="pi pi-th-large" aria-hidden="true"></i>
-            <span class="notes-page__nav-label">All</span>
+            <span class="notes-page__nav-label">Todas</span>
           </button>
         </li>
         <li>
@@ -25,13 +28,13 @@
             (click)="showPinned()"
           >
             <i class="pi pi-bookmark" aria-hidden="true"></i>
-            <span class="notes-page__nav-label">Pinned</span>
+            <span class="notes-page__nav-label">Fijadas</span>
           </button>
         </li>
       </ul>
 
       @if (tags().length > 0) {
-        <h2 class="notes-page__nav-title">Labels</h2>
+        <h2 class="notes-page__nav-title">Etiquetas</h2>
         <ul class="notes-page__nav-list">
           @for (entry of tags(); track entry.tag) {
             <li>
@@ -58,14 +61,14 @@
       <div class="notes-page__search">
         <app-search-input
           [(value)]="query"
-          placeholder="Search my notes"
-          ariaLabel="Search my notes"
+          placeholder="Buscar en mis notas"
+          ariaLabel="Buscar en mis notas"
         />
       </div>
 
       <div class="notes-page__board">
         @if (loading()) {
-          <div class="notes-page__grid" role="status" aria-busy="true" aria-label="Loading notes">
+          <div class="notes-page__grid" role="status" aria-busy="true" aria-label="Cargando notas">
             @for (index of skeletonCards; track index) {
               <div class="notes-page__item" aria-hidden="true">
                 <app-loading-skeleton variant="card" />
@@ -77,14 +80,14 @@
         } @else if (showExamples()) {
           <section class="notes-page__examples" aria-labelledby="notes-examples-title">
             <app-empty-state
-              title="You have no notes yet"
-              description="Write ideas, to-dos or links. Only you can see them. Start with one of these examples or create your own."
+              title="Aún no tienes notas"
+              description="Escribe ideas, pendientes o enlaces. Solo tú puedes verlos. Empieza con uno de estos ejemplos o crea el tuyo."
             >
               <span action>
-                <p-button label="Create my first note" icon="pi pi-plus" (onClick)="startNote()" />
+                <p-button label="Crear mi primera nota" icon="pi pi-plus" (onClick)="startNote()" />
               </span>
             </app-empty-state>
-            <h2 id="notes-examples-title" class="notes-page__section-title">Examples</h2>
+            <h2 id="notes-examples-title" class="notes-page__section-title">Ejemplos</h2>
             <ul class="notes-page__grid" [style.--notes-columns]="examples.length">
               @for (example of examples; track example.title) {
                 <li class="notes-page__item">
@@ -92,7 +95,7 @@
                     <h3 class="notes-page__example-title">{{ example.title }}</h3>
                     <app-rich-text-view class="notes-page__example-body" [value]="example.body" />
                     <p-button
-                      label="Use this example"
+                      label="Usar este ejemplo"
                       icon="pi pi-plus"
                       severity="secondary"
                       size="small"
@@ -106,12 +109,12 @@
           </section>
         } @else if (isEmpty()) {
           <app-empty-state
-            title="No note matches"
-            description="Try another search or remove the filters."
+            title="Ninguna nota coincide"
+            description="Prueba con otra búsqueda o quita los filtros."
           >
             <p-button
               action
-              label="Remove filters"
+              label="Quitar filtros"
               severity="secondary"
               [outlined]="true"
               (onClick)="clearFilters()"
@@ -120,7 +123,7 @@
         } @else {
           @if (pinned().length > 0) {
             <section class="notes-page__section" aria-labelledby="notes-pinned-title">
-              <h2 id="notes-pinned-title" class="notes-page__section-title">Pinned</h2>
+              <h2 id="notes-pinned-title" class="notes-page__section-title">Fijadas</h2>
               <div
                 class="notes-page__grid"
                 data-testid="notes-pinned"
@@ -147,7 +150,7 @@
                 class="notes-page__section-title"
                 [class.notes-page__section-title--hidden]="!showOthersHeading()"
               >
-                Others
+                Otras
               </h2>
               <div
                 class="notes-page__grid"
@@ -171,7 +174,7 @@
           @if (hasMore()) {
             <div class="notes-page__more">
               <p-button
-                label="Load more"
+                label="Cargar más"
                 severity="secondary"
                 [outlined]="true"
                 [loading]="loadingMore()"
@@ -193,8 +196,8 @@
 
   @if (undoable()) {
     <div class="notes-page__undo" role="status" aria-live="polite">
-      <span>Note deleted</span>
-      <button type="button" class="notes-page__undo-action" (click)="undo()">Undo</button>
+      <span>Nota eliminada</span>
+      <button type="button" class="notes-page__undo-action" (click)="undo()">Deshacer</button>
     </div>
   }
 </app-page-container>
