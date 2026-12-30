@@ -408,7 +408,7 @@ Each command runs in a single transaction: if any step fails, no half-written ro
 
 ## Optional observability and edge
 
-There are two optional Compose packages that do not apply themselves: `deploy/compose/observability.yml` (traces only: OpenTelemetry Collector and Jaeger, published only on `127.0.0.1`; Grafana, Prometheus and Loki are not part of this file) and `deploy/compose/edge.yml` (Caddy for a test environment or a future migration; it does not replace the production nginx with WAF and Anubis). How to start them, variables, alerts and consumption: [observabilidad.md](observabilidad.md).
+There are two optional Compose packages that do not apply themselves: `deploy/compose/observability.yml` (traces only: OpenTelemetry Collector and Jaeger, published only on `127.0.0.1`; Grafana, Prometheus and Loki are not part of this file) and `deploy/compose/edge.yml` (Caddy for a test environment or a future migration; it does not replace the production nginx with WAF and Anubis). How to start them, variables, alerts and consumption: [observability.md](observability.md).
 
 ## Optional API gateway (Traefik)
 
