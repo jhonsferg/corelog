@@ -49,16 +49,16 @@ describe('settings form', () => {
     const error: ApiError = {
       status: 422,
       code: 'org.settings_invalid',
-      message: 'Review the settings',
+      message: 'Revisa la configuración',
       details: [
-        { field: 'settings.hours_per_day', message: 'Must be between 1 and 24' },
-        { field: 'settings.who_can_create_teams', message: 'Invalid value' },
-        { field: 'unknown_field', message: 'ignored' },
+        { field: 'settings.hours_per_day', message: 'Debe estar entre 1 y 24' },
+        { field: 'settings.who_can_create_teams', message: 'Valor no válido' },
+        { field: 'unknown_field', message: 'ignorado' },
       ],
     };
     expect(settingsFieldErrors(error)).toEqual({
-      hoursPerDay: 'Must be between 1 and 24',
-      whoCanCreateTeams: 'Invalid value',
+      hoursPerDay: 'Debe estar entre 1 y 24',
+      whoCanCreateTeams: 'Valor no válido',
     });
     expect(settingsFieldErrors(new Error('plain'))).toEqual({});
   });
