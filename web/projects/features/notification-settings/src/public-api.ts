@@ -7,7 +7,7 @@ export { SchemeEditor } from './scheme-editor/scheme-editor';
 export const ORG_NOTIFICATION_ROUTES: Routes = [
   {
     path: 'notifications',
-    title: 'Organization notifications',
+    title: 'Notificaciones de la organización',
     loadComponent: () =>
       import('./pages/org-notifications-page').then((m) => m.OrgNotificationsPage),
   },
