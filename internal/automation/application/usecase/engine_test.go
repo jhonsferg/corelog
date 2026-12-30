@@ -304,7 +304,7 @@ func TestEngineRunsActionsWithSmartValues(t *testing.T) {
 		t.Fatalf("notification %v", e.notif.sent)
 	}
 	runs := e.runsOf(rule)
-	if len(runs) != 1 || runs[0].Status != domain.RunSuccess || runs[0].Detail != "8 acciones ejecutadas" || e.repo.rules[rule.ID].RunCount != 1 {
+	if len(runs) != 1 || runs[0].Status != domain.RunSuccess || runs[0].Detail != "8 actions executed" || e.repo.rules[rule.ID].RunCount != 1 {
 		t.Fatalf("runs %+v", runs)
 	}
 	if e.engine.Consumer().Name() != "automation" {
@@ -456,7 +456,7 @@ func TestFailuresAreIsolatedPerRule(t *testing.T) {
 		t.Fatalf("a failing rule must not fail the event: %v", err)
 	}
 	rb := e.runsOf(broken)
-	if len(rb) != 1 || rb[0].Status != domain.RunFailed || !strings.HasPrefix(rb[0].Detail, "accion 1:") || strings.Contains(rb[0].Detail, "secret") {
+	if len(rb) != 1 || rb[0].Status != domain.RunFailed || !strings.HasPrefix(rb[0].Detail, "action 1:") || strings.Contains(rb[0].Detail, "secret") {
 		t.Fatalf("broken run %+v (internal errors must not leak)", rb)
 	}
 	if rh := e.runsOf(healthy); len(rh) != 1 || rh[0].Status != domain.RunSuccess {
