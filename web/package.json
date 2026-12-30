@@ -77,6 +77,8 @@
     "vite": "7.3.8",
     "@angular/build": {
       "undici": "7.30.2"
-    }
+    },
+    "semver@^7.0.0": "7.8.6",
+    "beasties": "0.5.7"
   }
 }
