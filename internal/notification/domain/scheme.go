@@ -139,14 +139,14 @@ func (s Scheme) Validate() (Scheme, error) {
 	out := Scheme{Rules: make([]Rule, 0, len(s.Rules))}
 	for _, rule := range s.Rules {
 		if !rule.Event.IsValid() {
-			return Scheme{}, ErrSchemeInvalid("Evento de notificacion desconocido: " + string(rule.Event))
+			return Scheme{}, ErrSchemeInvalid("Unknown notification event: " + string(rule.Event))
 		}
 		if seen[rule.Event] {
-			return Scheme{}, ErrSchemeInvalid("El evento " + string(rule.Event) + " esta repetido")
+			return Scheme{}, ErrSchemeInvalid("The event " + string(rule.Event) + " is repeated")
 		}
 		seen[rule.Event] = true
 		if len(rule.Recipients) > maxRecipientsPerRule {
-			return Scheme{}, ErrSchemeInvalid("Demasiados destinatarios en el evento " + string(rule.Event))
+			return Scheme{}, ErrSchemeInvalid("Too many recipients in the event " + string(rule.Event))
 		}
 		clean := Rule{Event: rule.Event, Recipients: []Recipient{}, Channels: []Channel{}}
 		keys := map[string]bool{}
@@ -163,7 +163,7 @@ func (s Scheme) Validate() (Scheme, error) {
 		channels := map[Channel]bool{}
 		for _, c := range rule.Channels {
 			if c != ChannelInApp && c != ChannelEmail {
-				return Scheme{}, ErrSchemeInvalid("Canal de notificacion desconocido: " + string(c))
+				return Scheme{}, ErrSchemeInvalid("Unknown notification channel: " + string(c))
 			}
 			if !channels[c] {
 				channels[c] = true
@@ -181,20 +181,20 @@ func validateRecipient(r Recipient) error {
 		known = known || t == r.Type
 	}
 	if !known {
-		return ErrSchemeInvalid("Tipo de destinatario desconocido: " + string(r.Type))
+		return ErrSchemeInvalid("Unknown recipient type: " + string(r.Type))
 	}
 	switch r.Type {
 	case RecipientUser, RecipientTeam:
 		if r.ID == uuid.Nil || r.Role != "" {
-			return ErrSchemeInvalid("El destinatario " + string(r.Type) + " necesita un id")
+			return ErrSchemeInvalid("The recipient " + string(r.Type) + " needs an id")
 		}
 	case RecipientRole:
 		if r.ID != uuid.Nil || len(r.Role) > maxRoleLength || !roleName.MatchString(r.Role) {
-			return ErrSchemeInvalid("El destinatario role necesita un nombre de rol valido")
+			return ErrSchemeInvalid("The role recipient needs a valid role name")
 		}
 	default:
 		if r.ID != uuid.Nil || r.Role != "" {
-			return ErrSchemeInvalid("El destinatario " + string(r.Type) + " no admite parametros")
+			return ErrSchemeInvalid("The recipient " + string(r.Type) + " no admite parametros")
 		}
 	}
 	return nil
