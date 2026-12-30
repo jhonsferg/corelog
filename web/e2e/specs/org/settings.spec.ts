@@ -5,8 +5,8 @@ import { expect, test } from '../../fixtures/test.ts';
 
 const ACME_PATH = '/organization/settings';
 
-test.describe('configuracion de la organizacion', () => {
-  test('owner cambia la visibilidad por defecto y la ve tras recargar', async ({ as, api }) => {
+test.describe('organization settings', () => {
+  test('owner changes the default visibility and sees it after reload', async ({ as, api }) => {
     const owner = await api('owner');
     const acme = await orgIdBySlug(owner, 'acme');
     const before = (
@@ -16,20 +16,18 @@ test.describe('configuracion de la organizacion', () => {
     ).data.settings.default_project_visibility;
     const target = before === 'private' ? 'open' : 'private';
     const label =
-      target === 'private'
-        ? 'Privada: solo para quienes se añaden'
-        : 'Abierta: visible para todos los miembros';
+      target === 'private' ? 'Private: only for those added' : 'Open: visible to all members';
 
     try {
       const page = await as('owner');
       await page.goto(appPath(ACME_PATH));
-      await pickSelectOption(page, 'Visibilidad por defecto de los proyectos', label);
-      await page.getByRole('button', { name: 'Guardar cambios' }).click();
-      await expect(page.getByText('Configuración guardada')).toBeVisible();
+      await pickSelectOption(page, 'Default project visibility', label);
+      await page.getByRole('button', { name: 'Save changes' }).click();
+      await expect(page.getByText('Settings saved')).toBeVisible();
 
       await page.reload();
       await expect(
-        page.getByRole('combobox', { name: 'Visibilidad por defecto de los proyectos' }),
+        page.getByRole('combobox', { name: 'Default project visibility' }),
       ).toBeVisible();
       await expect(page.getByText(label, { exact: true })).toBeVisible();
       const after = (
@@ -45,39 +43,35 @@ test.describe('configuracion de la organizacion', () => {
     }
   });
 
-  test('owner ve la zona de peligro', async ({ as }) => {
+  test('owner sees the danger zone', async ({ as }) => {
     const page = await as('owner');
     await page.goto(appPath(ACME_PATH));
-    await expect(page.getByRole('heading', { name: 'Zona de peligro' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Eliminar organización' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Danger zone' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Delete organization' })).toBeVisible();
   });
 
-  test('orgadmin ve la configuracion pero no las acciones de propietario', async ({ as }) => {
+  test('orgadmin sees the settings but not the owner actions', async ({ as }) => {
     const page = await as('orgadmin');
     await page.goto(appPath(ACME_PATH));
+    await expect(page.getByRole('heading', { name: 'Organization settings' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Delete organization' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Transfer ownership' })).toHaveCount(0);
     await expect(
-      page.getByRole('heading', { name: 'Configuración de la organización' }),
-    ).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Eliminar organización' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Transferir propiedad' })).toHaveCount(0);
-    await expect(
-      page.getByText(
-        'Solo el propietario puede transferir la propiedad o eliminar la organización.',
-      ),
+      page.getByText('Only the owner can transfer ownership or delete the organization.'),
     ).toBeVisible();
   });
 
   for (const role of ['member', 'guest'] as const) {
-    test(`${role} recibe la pagina 403`, async ({ as }) => {
+    test(`${role} gets the 403 page`, async ({ as }) => {
       const page = await as(role);
       await page.goto(appPath(ACME_PATH));
       await expect(
-        page.getByRole('heading', { name: 'No tienes acceso a esta página' }),
+        page.getByRole('heading', { name: 'You do not have access to this page' }),
       ).toBeVisible();
     });
   }
 
-  test('el API rechaza el cambio de politica a un miembro', async ({ api }) => {
+  test('the API refuses the policy change to a member', async ({ api }) => {
     const member = await api('member');
     const acme = await orgIdBySlug(member, 'acme');
     const response = await member.patch(`organizations/${acme}`, {
