@@ -64,11 +64,11 @@ export class CompleteSprintDialog {
   protected readonly subtitle = computed(() => this.sprint()?.name);
   protected readonly doneText = computed(() => {
     const s = this.summary();
-    return `${issuesLabel(s.doneIssues)} ${s.doneIssues === 1 ? 'terminada' : 'terminadas'} (${pointsLabel(s.donePoints)})`;
+    return `${issuesLabel(s.doneIssues)} ${s.doneIssues === 1 ? 'finished' : 'finished'} (${pointsLabel(s.donePoints)})`;
   });
   protected readonly openText = computed(() => {
     const s = this.summary();
-    return `${issuesLabel(s.openIssues)} sin terminar (${pointsLabel(s.openPoints)})`;
+    return `${issuesLabel(s.openIssues)} unfinished (${pointsLabel(s.openPoints)})`;
   });
   protected readonly hasOpen = computed(() => this.summary().openIssues > 0);
   protected readonly sprintOptions = computed<SelectFieldOption[]>(() =>
