@@ -26,21 +26,21 @@ function row(page: Page, key: string) {
   return page.getByTestId(`backlog-row-${key}`);
 }
 
-/** Opens the "Move" menu of a row and sends it to a section by name. */
+/** Opens the "Mover" menu of a row and sends it to a section by name. */
 async function moveRowTo(page: Page, key: string, destination: string): Promise<void> {
-  await page.getByRole('button', { name: `Move ${key}`, exact: true }).click();
+  await page.getByRole('button', { name: `Mover ${key}`, exact: true }).click();
   await page.getByRole('menuitem', { name: destination, exact: true }).click();
 }
 
 async function createSprintViaUi(page: Page): Promise<void> {
   await page.getByTestId('create-sprint').getByRole('button').click();
-  await expect(page.getByRole('dialog', { name: 'Create sprint' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Crear sprint' })).toBeVisible();
   await page.getByTestId('sprint-confirm').getByRole('button').click();
 }
 
 test.describe('backlog y sprints', () => {
   test.beforeEach(({}, testInfo) => {
-    test.skip(testInfo.project.name !== 'desktop', 'The flow runs in the desktop project');
+    test.skip(testInfo.project.name !== 'desktop', 'El flujo se ejecuta en el proyecto desktop');
   });
 
   test('create a sprint, plan, start it, complete it with a destination and open its report', async ({
@@ -50,9 +50,9 @@ test.describe('backlog y sprints', () => {
   }) => {
     const project = await scrumProject(api, data);
     const owner = await api('owner');
-    const done = await createIssueViaApi(owner, project.id, 'Finishes', { story_points: 3 });
-    const open = await createIssueViaApi(owner, project.id, 'Stays pending', { story_points: 5 });
-    await createIssueViaApi(owner, project.id, 'Stays in the backlog');
+    const done = await createIssueViaApi(owner, project.id, 'Se termina', { story_points: 3 });
+    const open = await createIssueViaApi(owner, project.id, 'Queda pendiente', { story_points: 5 });
+    await createIssueViaApi(owner, project.id, 'Se queda en el backlog');
 
     const page = await as('owner');
     await page.goto(backlogPath(project.key));
@@ -72,11 +72,11 @@ test.describe('backlog y sprints', () => {
       page.getByTestId(`backlog-section-${planned?.id}`).getByTestId(`backlog-row-${done.key}`),
     ).toBeVisible();
     await moveRowTo(page, open.key, 'Sprint 1');
-    await expect(page.getByTestId(`backlog-section-${planned?.id}`)).toContainText('2 issues');
+    await expect(page.getByTestId(`backlog-section-${planned?.id}`)).toContainText('2 incidencias');
 
     // Start it.
     await page.getByTestId('start-sprint').getByRole('button').click();
-    await expect(page.getByRole('dialog', { name: 'Start sprint' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Iniciar sprint' })).toBeVisible();
     await page.getByTestId('sprint-confirm').getByRole('button').click();
     await expect(page.locator('.backlog-section--active')).toContainText('Sprint 1');
     expect((await listSprintsViaApi(owner, project.id)).some((s) => s.status === 'active')).toBe(
@@ -105,13 +105,13 @@ test.describe('backlog y sprints', () => {
       .click();
     const dialog = page.getByTestId('complete-sprint-dialog');
     await expect(dialog).toBeVisible();
-    await expect(page.getByTestId('complete-open')).toContainText('1 issue unfinished');
+    await expect(page.getByTestId('complete-open')).toContainText('1 incidencia sin terminar');
     await page.getByTestId('destination-new').check();
     await page.getByTestId('complete-confirm').getByRole('button').click();
 
     await expect(page).toHaveURL(/\/sprints\/[^/]+\/report$/);
-    await expect(page.getByRole('heading', { name: /Report of Sprint 1/ })).toBeVisible();
-    await expect(page.getByTestId('report-tiles')).toContainText('Committed');
+    await expect(page.getByRole('heading', { name: /Informe de Sprint 1/ })).toBeVisible();
+    await expect(page.getByTestId('report-tiles')).toContainText('Comprometidos');
     await expect(page.getByTestId('report-list-incomplete')).toContainText(open.key);
     if (finish) await expect(page.getByTestId('report-list-completed')).toContainText(done.key);
 
@@ -123,10 +123,10 @@ test.describe('backlog y sprints', () => {
   test('drag a backlog issue into a sprint and edit its points', async ({ as, api, data }) => {
     const project = await scrumProject(api, data);
     const owner = await api('owner');
-    const issue = await createIssueViaApi(owner, project.id, 'Dragged', { story_points: 2 });
+    const issue = await createIssueViaApi(owner, project.id, 'Arrastrada', { story_points: 2 });
     const sprint = await owner.post('sprints', {
       params: { project_id: project.id },
-      data: { name: 'Drag sprint' },
+      data: { name: 'Sprint arrastre' },
     });
     expect(sprint.status()).toBe(201);
     const sprintId = ((await sprint.json()) as { data: { id: string } }).data.id;
@@ -166,20 +166,20 @@ test.describe('backlog layout', () => {
     // A planning session: a planned sprint with work in it and a backlog with several issues.
     const ids: string[] = [];
     for (const summary of [
-      'For the layout',
-      'User sign-up',
-      'User removal',
-      'Export to CSV',
-      'Notifications',
-      'Metrics dashboard',
-      'Dark mode',
-      'Calendar integration',
+      'Para el diseño',
+      'Alta de usuarios',
+      'Baja de usuarios',
+      'Exportar a CSV',
+      'Notificaciones',
+      'Panel de métricas',
+      'Modo oscuro',
+      'Integración con calendario',
     ]) {
       ids.push((await createIssueViaApi(owner, project.id, summary, { story_points: 3 })).id);
     }
     const sprint = await owner.post('sprints', {
       params: { project_id: project.id },
-      data: { name: 'Layout sprint', goal: 'Check the screen layout' },
+      data: { name: 'Sprint de diseño', goal: 'Comprobar el diseño de la pantalla' },
     });
     const sprintId = ((await sprint.json()) as { data: { id: string } }).data.id;
     const ranked = await owner.put('backlog/rank', {
@@ -188,7 +188,7 @@ test.describe('backlog layout', () => {
     expect(ranked.ok(), 'planning issues into the sprint').toBe(true);
     const page = await as('owner');
     await page.goto(backlogPath(project.key));
-    await expect(page.getByText('For the layout')).toBeVisible();
+    await expect(page.getByText('Para el diseño')).toBeVisible();
     await audit(page, { template: 'fluid', name: 'backlog' });
   });
 });
