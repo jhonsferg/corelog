@@ -5,7 +5,7 @@ import { PickableUser, UserPicker } from './user-picker';
 
 const users: PickableUser[] = [
   { id: 'u1', name: 'Ana Torres', email: 'ana@example.test' },
-  { id: 'u2', name: 'Luis Gómez' },
+  { id: 'u2', name: 'Luis Gomez' },
 ];
 
 function create(
@@ -61,15 +61,15 @@ describe('UserPicker', () => {
   });
 
   it('renders the placeholder and a named combobox when nothing is selected', () => {
-    const { el } = create({ users: [], placeholder: 'Elegir responsable' });
-    expect(field(el).placeholder).toBe('Elegir responsable');
+    const { el } = create({ users: [], placeholder: 'Choose assignee' });
+    expect(field(el).placeholder).toBe('Choose assignee');
     expect(field(el).getAttribute('role')).toBe('combobox');
-    expect(field(el).getAttribute('aria-label')).toBe('Elegir responsable');
+    expect(field(el).getAttribute('aria-label')).toBe('Choose assignee');
   });
 
   it('gives the toggle button an accessible name', () => {
     const { el } = create();
-    expect(el.querySelector('button[aria-label="Mostrar personas"]')).not.toBeNull();
+    expect(el.querySelector('button[aria-label="Show people"]')).not.toBeNull();
   });
 
   it('shows avatar, name and email in every option', () => {
@@ -89,7 +89,7 @@ describe('UserPicker', () => {
 
     typeText(fixture, 'luis');
     expect(onSearch).toHaveBeenLastCalledWith('luis');
-    expect(options(el).map((o) => o.textContent)).toEqual([expect.stringContaining('Luis Gómez')]);
+    expect(options(el).map((o) => o.textContent)).toEqual([expect.stringContaining('Luis Gomez')]);
 
     typeText(fixture, 'ANA@');
     expect(options(el).map((o) => o.textContent)).toEqual([expect.stringContaining('Ana Torres')]);
@@ -111,7 +111,7 @@ describe('UserPicker', () => {
     press(fixture, 'Enter');
     expect(fixture.componentInstance.value()).toBe('u2');
     expect(options(el)).toHaveLength(0);
-    expect(field(el).value).toBe('Luis Gómez');
+    expect(field(el).value).toBe('Luis Gomez');
   });
 
   it('closes the list with Escape without letting the key reach a surrounding dialog', () => {
@@ -133,7 +133,7 @@ describe('UserPicker', () => {
   it('does not select typed text without a matching option', () => {
     const { fixture, el } = create({ value: 'u1' });
     typeText(fixture, 'zzz');
-    expect(document.body.textContent).toContain('Sin resultados');
+    expect(document.body.textContent).toContain('No results');
     press(fixture, 'Enter');
     expect(fixture.componentInstance.value()).toBe('u1');
     press(fixture, 'Tab');
@@ -143,27 +143,27 @@ describe('UserPicker', () => {
   it('shows a loading state while the parent searches', () => {
     const { fixture, el } = create({ loading: true });
     press(fixture, 'ArrowDown');
-    expect(document.querySelector('[role="status"]')?.textContent).toContain('Buscando personas');
+    expect(document.querySelector('[role="status"]')?.textContent).toContain('Searching people');
     expect(field(el).getAttribute('aria-busy')).toBe('true');
   });
 
   it('clears the selection from the clear button and hides it when not allowed', () => {
     const { fixture, el } = create({ value: 'u1' });
-    (el.querySelector('button[aria-label="Quitar selección"]') as HTMLButtonElement).click();
+    (el.querySelector('button[aria-label="Clear selection"]') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(fixture.componentInstance.value()).toBeUndefined();
     expect(field(el).value).toBe('');
 
     TestBed.resetTestingModule();
     const locked = create({ value: 'u1', allowClear: false });
-    expect(locked.el.querySelector('button[aria-label="Quitar selección"]')).toBeNull();
+    expect(locked.el.querySelector('button[aria-label="Clear selection"]')).toBeNull();
   });
 
   it('disables the field and its buttons', () => {
     const { el } = create({ disabled: true });
     expect(field(el).disabled).toBe(true);
     expect(
-      (el.querySelector('button[aria-label="Mostrar personas"]') as HTMLButtonElement).disabled,
+      (el.querySelector('button[aria-label="Show people"]') as HTMLButtonElement).disabled,
     ).toBe(true);
   });
 });
