@@ -9,7 +9,7 @@ export const ORG_ROLE_TONES: Readonly<Record<OrgRole, LozengeTone>> = {
   guest: 'warning',
 };
 
-const dateFormatter = new Intl.DateTimeFormat('es', {
+const dateFormatter = new Intl.DateTimeFormat('en-US', {
   day: '2-digit',
   month: 'short',
   year: 'numeric',
