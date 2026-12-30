@@ -28,7 +28,7 @@ test.describe('issue navigator', () => {
 
     await editor.fill('statusCategory = todo ORDER BY created DESC');
     await page.getByTestId('run-query').click();
-    await expect(page.getByTestId('result-count')).toContainText(/incidencia/);
+    await expect(page.getByTestId('result-count')).toContainText(/issue/);
     await expect(page.getByTestId('query-error')).toHaveCount(0);
     await expect(page).toHaveURL(/jql=statusCategory/);
 
@@ -55,7 +55,7 @@ test.describe('issue navigator', () => {
   test('saves a filter, reloads it and shares it with another role', async ({ as, api, data }) => {
     const owner = await api('owner');
     const orgId = await orgIdBySlug(owner, 'acme');
-    const name = data.uniqueName('filtro');
+    const name = data.uniqueName('filter');
     const page = await as('owner');
     await page.goto(appPath('/issues?jql=statusCategory%20%3D%20todo'));
     await page.getByTestId('save-filter').click();
@@ -85,7 +85,7 @@ test.describe('issue navigator', () => {
     const row = member.getByTestId('sidebar-filter').filter({ hasText: name });
     await expect(row).toBeVisible();
     await row.click();
-    await expect(member.getByTestId('result-count')).toContainText(/incidencia/);
+    await expect(member.getByTestId('result-count')).toContainText(/issue/);
   });
 
   test('passes the layout audit in basic mode', async ({ as, audit }) => {
@@ -106,7 +106,7 @@ test.describe('issue navigator', () => {
 test.describe('filters page', () => {
   test('lists, filters by scope and passes the audit', async ({ as, api, data, audit }) => {
     const owner = await api('owner');
-    const name = data.uniqueName('pagina');
+    const name = data.uniqueName('page');
     const created = await owner.post('filters', { data: { name, query: 'project = KAN' } });
     expect(created.ok()).toBe(true);
     const id = ((await created.json()) as { data: { id: string } }).data.id;
