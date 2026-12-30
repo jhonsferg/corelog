@@ -8,7 +8,7 @@ export interface StepperStep {
 /**
  * Progress indicator of a multi-step flow: numbered circles joined by a line (completed, current and pending).
  * Completed steps are buttons that go back; the current one carries `aria-current="step"`. On phones the circles
- * collapse into the text "Paso N de M" over a progress bar.
+ * collapse into the text "Step N of M" over a progress bar.
  */
 @Component({
   selector: 'app-stepper',
