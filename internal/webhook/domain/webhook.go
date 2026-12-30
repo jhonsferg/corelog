@@ -74,14 +74,14 @@ const (
 
 // Errors.
 var (
-	ErrNotFound         = apperror.WithCode(apperror.KindNotFound, "webhook.not_found", "Webhook not found")
-	ErrDeliveryNotFound = apperror.WithCode(apperror.KindNotFound, "webhook.delivery_not_found", "Delivery not found")
-	ErrProjectNotInOrg  = apperror.WithCode(apperror.KindNotFound, "webhook.project_not_found", "Project not found in the organization")
-	ErrUnavailable      = apperror.WithCode(apperror.KindInternal, "webhook.unavailable", "Webhooks are not available")
+	ErrNotFound         = apperror.WithCode(apperror.KindNotFound, "webhook.not_found", "Webhook no encontrado")
+	ErrDeliveryNotFound = apperror.WithCode(apperror.KindNotFound, "webhook.delivery_not_found", "Entrega no encontrada")
+	ErrProjectNotInOrg  = apperror.WithCode(apperror.KindNotFound, "webhook.project_not_found", "Proyecto no encontrado en la organizacion")
+	ErrUnavailable      = apperror.WithCode(apperror.KindInternal, "webhook.unavailable", "Los webhooks no estan disponibles")
 )
 
 func invalid(field, msg string) error {
-	return apperror.WithCode(apperror.KindValidation, "webhook.invalid", "Webhook not valid: "+msg).
+	return apperror.WithCode(apperror.KindValidation, "webhook.invalid", "Webhook no valido: "+msg).
 		WithDetails(apperror.FieldError{Field: field, Message: msg})
 }
 
@@ -130,7 +130,7 @@ type Delivery struct {
 func ValidateName(name string) (string, error) {
 	name = strings.TrimSpace(name)
 	if name == "" || utf8.RuneCountInString(name) > MaxNameLen {
-		return "", invalid("name", "the name is required and allows up to 120 characters")
+		return "", invalid("name", "el nombre es obligatorio y admite hasta 120 caracteres")
 	}
 	return name, nil
 }
@@ -138,14 +138,14 @@ func ValidateName(name string) (string, error) {
 // ValidateEvents checks and deduplicates the subscription list.
 func ValidateEvents(events []string) ([]string, error) {
 	if len(events) == 0 || len(events) > MaxEvents {
-		return nil, invalid("events", "give between 1 and 20 events")
+		return nil, invalid("events", "indica entre 1 y 20 eventos")
 	}
 	seen := map[string]bool{}
 	out := make([]string, 0, len(events))
 	for _, e := range events {
 		e = strings.TrimSpace(e)
 		if !IsSubscribable(e) {
-			return nil, invalid("events", "unknown event: "+e)
+			return nil, invalid("events", "evento desconocido: "+e)
 		}
 		if !seen[e] {
 			seen[e] = true
@@ -160,25 +160,25 @@ func ValidateEvents(events []string) ([]string, error) {
 func ValidateURL(raw string, allowPrivate bool) (string, error) {
 	raw = strings.TrimSpace(raw)
 	if raw == "" || len(raw) > MaxURLLen {
-		return "", invalid("url", "the URL is required and allows up to 2000 characters")
+		return "", invalid("url", "la URL es obligatoria y admite hasta 2000 caracteres")
 	}
 	u, err := url.Parse(raw)
 	if err != nil || u.Host == "" || u.Hostname() == "" {
-		return "", invalid("url", "the URL is not valid")
+		return "", invalid("url", "la URL no es valida")
 	}
 	if u.Scheme != "http" && u.Scheme != "https" {
-		return "", invalid("url", "only http or https URLs are allowed")
+		return "", invalid("url", "solo se admiten URLs http o https")
 	}
 	if u.User != nil {
-		return "", invalid("url", "the URL cannot include a user or password")
+		return "", invalid("url", "la URL no puede incluir usuario ni contrasena")
 	}
 	if !allowPrivate {
 		host := strings.ToLower(u.Hostname())
 		if host == "localhost" || strings.HasSuffix(host, ".localhost") || strings.HasSuffix(host, ".internal") {
-			return "", invalid("url", "the URL points to a disallowed address")
+			return "", invalid("url", "la URL apunta a una direccion no permitida")
 		}
 		if ip, ok := ParseIP(host); ok && IsBlockedIP(ip) {
-			return "", invalid("url", "the URL points to a disallowed address")
+			return "", invalid("url", "la URL apunta a una direccion no permitida")
 		}
 	}
 	return u.String(), nil
@@ -194,7 +194,7 @@ func ValidateFilter(q *string) (*string, error) {
 		return nil, nil
 	}
 	if utf8.RuneCountInString(t) > MaxFilterLen {
-		return nil, invalid("filter_query", "the filter allows up to 2000 characters")
+		return nil, invalid("filter_query", "el filtro admite hasta 2000 caracteres")
 	}
 	return &t, nil
 }
