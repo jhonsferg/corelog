@@ -76,7 +76,7 @@ export async function createIssueViaApi(
   extra: Record<string, unknown> = {},
 ): Promise<ApiIssue> {
   const response = await client.post('issues', {
-    data: { project_id: projectId, summary, description: 'Created by an e2e test.', ...extra },
+    data: { project_id: projectId, summary, description: 'Creada por una prueba e2e.', ...extra },
   });
   expect(response.status(), `creating the issue (${await response.text()})`).toBe(201);
   const body = (await response.json()) as { data: ApiIssue };
