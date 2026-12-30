@@ -2,8 +2,8 @@
   <app-page-container variant="wide" pageName="webhooks" [ready]="true" [fill]="true">
     <app-error-page
       [variant]="403"
-      title="No tienes acceso a los webhooks"
-      description="Solo los propietarios y administradores de la organización pueden gestionarlos."
+      title="You do not have access to webhooks"
+      description="Only owners and administrators of the organization can manage them."
       [framed]="true"
     />
   </app-page-container>
@@ -17,11 +17,11 @@
     <app-page-header
       banner="settings"
       title="Webhooks"
-      subtitle="Avisa a otros sistemas cuando algo ocurra en CoreLog: cada aviso va firmado y puedes revisar sus entregas."
+      subtitle="Notify other systems when something happens in CoreLog: every notice is signed and you can review its deliveries."
     >
       <p-button
         appPageHeaderActions
-        label="Nuevo webhook"
+        label="New webhook"
         icon="pi pi-plus"
         data-testid="webhook-new"
         (onClick)="openCreate()"
@@ -30,7 +30,7 @@
 
     @if (status() === 'error') {
       <app-error-state
-        message="No se pudieron cargar los webhooks."
+        message="The webhooks could not be loaded."
         [canRetry]="true"
         (retry)="load()"
       />
@@ -47,10 +47,10 @@
           decoding="async"
         />
         <app-empty-state
-          title="Aún no hay webhooks"
-          description="Crea uno para enviar los eventos de tus proyectos a un chat, un sistema de despliegue u otra aplicación."
+          title="No webhooks yet"
+          description="Create one to send the events of your projects to a chat, a deployment system or another application."
         />
-        <p-button label="Crear el primer webhook" icon="pi pi-plus" (onClick)="openCreate()" />
+        <p-button label="Create the first webhook" icon="pi pi-plus" (onClick)="openCreate()" />
       </div>
     } @else {
       <div class="webhooks__panel">
@@ -73,31 +73,29 @@
                 <label class="webhooks__switch">
                   <p-toggleswitch
                     [ngModel]="hook.enabled"
-                    [ariaLabel]="
-                      'Webhook ' + hook.name + (hook.enabled ? ' activo' : ' desactivado')
-                    "
+                    [ariaLabel]="'Webhook ' + hook.name + (hook.enabled ? ' active' : ' disabled')"
                     data-testid="webhook-enabled"
                     (onChange)="setEnabled(hook, $event.checked)"
                   />
-                  <span>{{ hook.enabled ? 'Activo' : 'Desactivado' }}</span>
+                  <span>{{ hook.enabled ? 'Active' : 'Disabled' }}</span>
                 </label>
               </div>
 
-              <ul class="webhooks__events" aria-label="Eventos suscritos">
+              <ul class="webhooks__events" aria-label="Subscribed events">
                 @for (text of eventsText(hook); track text) {
                   <li class="webhooks__event">{{ text }}</li>
                 }
               </ul>
 
               <p class="webhooks__last">
-                <span class="webhooks__last-label">Última entrega:</span>
+                <span class="webhooks__last-label">Last delivery:</span>
                 @if (lastDelivery()[hook.id]; as last) {
                   <app-tone-tag [label]="labels[last.status]" [tone]="tones[last.status]" />
                   <time [attr.datetime]="last.createdAt">{{
-                    last.createdAt | date: 'dd/MM/yyyy HH:mm'
+                    last.createdAt | date: 'MM/dd/yyyy HH:mm'
                   }}</time>
                 } @else {
-                  <span class="webhooks__muted">Ninguna todavía</span>
+                  <span class="webhooks__muted">None yet</span>
                 }
               </p>
 
@@ -110,11 +108,11 @@
                 >
                   <app-tone-tag [label]="labels[ping.status]" [tone]="tones[ping.status]" />
                   <span>
-                    Prueba enviada:
+                    Test sent:
                     @if (ping.responseStatus !== null) {
-                      el destino respondió HTTP {{ ping.responseStatus }}
+                      the target answered HTTP {{ ping.responseStatus }}
                     } @else {
-                      el destino no respondió
+                      the target did not answer
                     }
                     en {{ ping.durationMs }} ms.
                     @if (ping.status !== 'success' && ping.responseExcerpt) {
@@ -125,13 +123,13 @@
               } @else if (pings()[hook.id] === 'error') {
                 <p class="webhooks__ping" role="alert" data-testid="webhook-ping-result">
                   <app-tone-tag label="Error" tone="red" />
-                  <span>{{ pingError()[hook.id] || 'No se pudo enviar la prueba.' }}</span>
+                  <span>{{ pingError()[hook.id] || 'The test could not be sent.' }}</span>
                 </p>
               }
 
               <div class="webhooks__actions">
                 <p-button
-                  label="Enviar prueba"
+                  label="Send test"
                   icon="pi pi-send"
                   severity="secondary"
                   [outlined]="true"
@@ -141,7 +139,7 @@
                   (onClick)="test(hook)"
                 />
                 <p-button
-                  label="Entregas"
+                  label="Deliveries"
                   icon="pi pi-history"
                   severity="secondary"
                   [outlined]="true"
@@ -150,7 +148,7 @@
                   (onClick)="history.set(hook)"
                 />
                 <p-button
-                  label="Editar"
+                  label="Edit"
                   icon="pi pi-pencil"
                   severity="secondary"
                   [text]="true"
@@ -159,7 +157,7 @@
                   (onClick)="openEdit(hook)"
                 />
                 <p-button
-                  label="Rotar secreto"
+                  label="Rotate secret"
                   icon="pi pi-key"
                   severity="secondary"
                   [text]="true"
@@ -168,7 +166,7 @@
                   (onClick)="rotating.set(hook)"
                 />
                 <p-button
-                  label="Eliminar"
+                  label="Delete"
                   icon="pi pi-trash"
                   severity="danger"
                   [text]="true"
@@ -203,9 +201,9 @@
 
 <app-confirm-modal
   [open]="rotating() !== null"
-  [title]="'¿Rotar el secreto de «' + (rotating()?.name ?? '') + '»?'"
-  description="El secreto actual dejará de ser válido de inmediato: el sistema que recibe los avisos tendrá que usar el nuevo."
-  confirmText="Rotar secreto"
+  [title]="'Rotate the secret of “' + (rotating()?.name ?? '') + '”?'"
+  description="The current secret will stop being valid immediately: the system receiving the notices will have to use the new one."
+  confirmText="Rotate secret"
   [danger]="true"
   [loading]="rotateBusy()"
   (confirmed)="rotate()"
@@ -214,14 +212,14 @@
 
 <app-dialog
   size="md"
-  heading="Nuevo secreto de firma"
+  heading="New signing secret"
   [open]="rotatedSecret() !== null"
   [dismissable]="false"
   [showClose]="false"
 >
   <app-secret-reveal
-    label="El nuevo secreto"
-    warning="No volverás a ver este secreto. El anterior ya no es válido."
+    label="The new secret"
+    warning="You will not see this secret again. The previous one is no longer valid."
     [secret]="rotatedSecret()"
     (dismissed)="rotatedSecret.set(null)"
   />
@@ -229,10 +227,10 @@
 
 <app-confirm-danger-modal
   [open]="deleting() !== null"
-  title="Eliminar webhook"
-  [description]="'Se eliminarán el webhook y todo su historial de entregas. No se puede deshacer.'"
+  title="Delete webhook"
+  [description]="'The webhook and its whole delivery history will be deleted. This cannot be undone.'"
   [confirmation]="deleting()?.name ?? ''"
-  confirmText="Eliminar webhook"
+  confirmText="Delete webhook"
   [loading]="deleteBusy()"
   (confirmed)="remove()"
   (cancelled)="deleting.set(null)"
