@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // Documentation screenshots (npm run docs:screenshots). Separate from the regression suite on purpose:
-// it needs no setup project (the spec logs in through the API itself) and writes PNG files into docs/assets/guia.
+// it needs no setup project (the spec logs in through the API itself) and writes PNG files into docs/assets/guide.
 // The web app is served by the dev server (http://localhost:5173) unless E2E_BASE_URL says otherwise.
 const baseURL = process.env['E2E_BASE_URL'] || 'http://localhost:5173';
 
@@ -20,7 +20,7 @@ export default defineConfig({
     ...devices['Desktop Chrome'],
     viewport: { width: 1440, height: 900 },
     deviceScaleFactor: 1,
-    locale: 'es-ES',
+    locale: 'en-US',
     timezoneId: 'UTC',
     colorScheme: 'light',
   },
