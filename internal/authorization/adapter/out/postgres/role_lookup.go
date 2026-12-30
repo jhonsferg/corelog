@@ -13,7 +13,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/platform/apperror"
 )
 
-// RoleLookup resuelve el contexto de autorizacion de un usuario sobre un proyecto desde
+// RoleLookup resolves the authorization context of a user on a project from
 // projects, organization_members, organizations y project_members.
 type RoleLookup struct {
 	db *sqlx.DB
@@ -28,10 +28,10 @@ var (
 	_ port.AccessLookup = (*RoleLookup)(nil)
 )
 
-// accessQuery devuelve una fila por proyecto (cero filas si no existe). La membresia de organizacion
-// solo cuenta si la organizacion no esta eliminada. El rol de proyecto directo y el mejor rol de
-// equipo solo cuentan si el usuario es miembro vivo de la organizacion del proyecto: un miembro
-// retirado no conserva acceso. El mejor rol de equipo ordena lead, contributor, viewer.
+// accessQuery returns one row per project (zero rows if it does not exist). Organization membership
+// only counts if the organization is not deleted. The direct project role and the best team
+// role only count if the user is a live member of the project's organization: a removed
+// member keeps no access. The best team role orders lead, contributor, viewer.
 const accessQuery = `
 SELECT p.visibility,
        p.archived_at IS NOT NULL,
@@ -49,8 +49,8 @@ LEFT JOIN organization_members om ON om.organization_id = o.id AND om.user_id = 
 LEFT JOIN project_members pm ON pm.project_id = p.id AND pm.user_id = $2
 WHERE p.id = $1 AND p.deleted_at IS NULL`
 
-// FindAccess devuelve el contexto efectivo del usuario sobre el proyecto. Un proyecto inexistente
-// devuelve un Access vacio (sin acceso) y ningun error.
+// FindAccess returns the effective context of the user on the project. A missing project
+// returns an empty Access (no access) and no error.
 func (r *RoleLookup) FindAccess(ctx context.Context, projectID, userID uuid.UUID) (domain.Access, error) {
 	var (
 		visibility sql.NullString
@@ -85,8 +85,8 @@ func (r *RoleLookup) FindAccess(ctx context.Context, projectID, userID uuid.UUID
 	return access, nil
 }
 
-// FindRole devuelve solo la membresia explicita del usuario en el proyecto, o nil si no es miembro.
-// Lo usan los adaptadores que no conocen la organizacion; el caso de uso prefiere FindAccess.
+// FindRole returns only the explicit membership of the user in the project, or nil if not a member.
+// It is used by adapters that do not know the organization; the use case prefers FindAccess.
 func (r *RoleLookup) FindRole(ctx context.Context, projectID, userID uuid.UUID) (*domain.ProjectRole, error) {
 	var role string
 	err := r.db.GetContext(ctx, &role,
