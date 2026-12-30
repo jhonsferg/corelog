@@ -57,21 +57,21 @@ func TestRenderICSGolden(t *testing.T) {
 	rule := "FREQ=WEEKLY;COUNT=3"
 	cancelled := utc(2026, 11, 9, 10, 0)
 	moved := utc(2026, 11, 16, 12, 0)
-	title := "Cambio; de, sala"
+	title := "Change; of, room"
 	events := []Event{
-		{ID: eventID(2), Title: "Revisión; semanal, equipo", Description: "Línea 1\nLínea 2", Location: "Sala \\ 4",
+		{ID: eventID(2), Title: "Review; weekly, team", Description: "Line 1\nLine 2", Location: "Sala \\ 4",
 			StartsAt: utc(2026, 11, 2, 10, 0), EndsAt: utc(2026, 11, 2, 11, 0), Timezone: "UTC", RecurrenceRule: &rule, UpdatedAt: stamp,
 			Exceptions: []Exception{{OriginalStart: cancelled, Cancelled: true}, {OriginalStart: utc(2026, 11, 16, 10, 0), Override: &Override{Title: &title, StartsAt: &moved}}}},
 		{ID: eventID(1), Title: "Festivo", AllDay: true, StartsAt: utc(2026, 11, 5, 0, 0), EndsAt: utc(2026, 11, 6, 0, 0), Timezone: "UTC", UpdatedAt: stamp},
 	}
 	got := RenderICS("CoreLog", events, utc(2026, 10, 1, 0, 0), utc(2027, 1, 1, 0, 0))
 	want := strings.Join([]string{
-		"BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//CoreLog//Calendario//ES", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:CoreLog",
+		"BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//CoreLog//Calendar//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:CoreLog",
 		"BEGIN:VEVENT", "UID:00000000-0000-0000-0000-000000000002@corelog", "DTSTAMP:20261101T080000Z", "DTSTART:20261102T100000Z", "DTEND:20261102T110000Z",
 		"RRULE:FREQ=WEEKLY;COUNT=3", "EXDATE:20261109T100000Z", "EXDATE:20261116T100000Z",
-		`SUMMARY:Revisión\; semanal\, equipo`, `DESCRIPTION:Línea 1\nLínea 2`, `LOCATION:Sala \\ 4`, "END:VEVENT",
+		`SUMMARY:Review\; weekly\, team`, `DESCRIPTION:Line 1\nLine 2`, `LOCATION:Sala \\ 4`, "END:VEVENT",
 		"BEGIN:VEVENT", "UID:00000000-0000-0000-0000-000000000002@corelog", "DTSTAMP:20261101T080000Z", "DTSTART:20261116T120000Z", "DTEND:20261116T130000Z",
-		"RECURRENCE-ID:20261116T100000Z", `SUMMARY:Cambio\; de\, sala`, `DESCRIPTION:Línea 1\nLínea 2`, `LOCATION:Sala \\ 4`, "END:VEVENT",
+		"RECURRENCE-ID:20261116T100000Z", `SUMMARY:Change\; of\, room`, `DESCRIPTION:Line 1\nLine 2`, `LOCATION:Sala \\ 4`, "END:VEVENT",
 		"BEGIN:VEVENT", "UID:00000000-0000-0000-0000-000000000001@corelog", "DTSTAMP:20261101T080000Z", "DTSTART;VALUE=DATE:20261105", "DTEND;VALUE=DATE:20261106",
 		"SUMMARY:Festivo", "END:VEVENT",
 		"END:VCALENDAR", "",
@@ -120,7 +120,7 @@ func TestRenderICSAllDayRecurringUntilIsADate(t *testing.T) {
 }
 
 func TestRenderICSEveryLineIsFoldedAndCRLF(t *testing.T) {
-	e := Event{ID: eventID(5), Title: strings.Repeat("título largo ", 20), StartsAt: utc(2026, 11, 5, 9, 0), EndsAt: utc(2026, 11, 5, 10, 0), UpdatedAt: utc(2026, 1, 1, 0, 0)}
+	e := Event{ID: eventID(5), Title: strings.Repeat("long title ", 20), StartsAt: utc(2026, 11, 5, 9, 0), EndsAt: utc(2026, 11, 5, 10, 0), UpdatedAt: utc(2026, 1, 1, 0, 0)}
 	got := RenderICS("c", []Event{e}, utc(2026, 11, 1, 0, 0), utc(2026, 12, 1, 0, 0))
 	if strings.Contains(strings.ReplaceAll(got, "\r\n", ""), "\n") {
 		t.Fatal("bare LF in output")
@@ -134,10 +134,10 @@ func TestRenderICSEveryLineIsFoldedAndCRLF(t *testing.T) {
 
 func TestEventNormalize(t *testing.T) {
 	base := func() Event {
-		return Event{Title: " Reunión ", StartsAt: utc(2026, 11, 5, 9, 0), EndsAt: utc(2026, 11, 5, 10, 0)}
+		return Event{Title: " Meeting ", StartsAt: utc(2026, 11, 5, 9, 0), EndsAt: utc(2026, 11, 5, 10, 0)}
 	}
 	e := base()
-	if err := e.Normalize(); err != nil || e.Title != "Reunión" || e.Timezone != "UTC" || e.Visibility != VisibilityPrivate || e.Color != "blue" {
+	if err := e.Normalize(); err != nil || e.Title != "Meeting" || e.Timezone != "UTC" || e.Visibility != VisibilityPrivate || e.Color != "blue" {
 		t.Fatalf("defaults: %+v %v", e, err)
 	}
 	bad := map[string]func(*Event){
