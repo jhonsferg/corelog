@@ -39,17 +39,17 @@ func assertCustomFieldSchema(t *testing.T, env *orgMigEnv) {
 		"legacy issues have empty custom values", orgMigProjectID)
 
 	if _, err := env.pool.Exec(`
-		INSERT INTO custom_fields (organization_id, name, field_type) VALUES ($1, 'Odd type', 'color')`, orgMigDefaultOrgID); err == nil {
+		INSERT INTO custom_fields (organization_id, name, field_type) VALUES ($1, 'Tipo raro', 'color')`, orgMigDefaultOrgID); err == nil {
 		t.Fatal("unknown field_type must be rejected by the CHECK constraint")
 	}
 	var fieldID string
 	if err := env.pool.QueryRow(`
-		INSERT INTO custom_fields (organization_id, name, field_type) VALUES ($1, 'Link', 'url') RETURNING id::text`,
+		INSERT INTO custom_fields (organization_id, name, field_type) VALUES ($1, 'Enlace', 'url') RETURNING id::text`,
 		orgMigDefaultOrgID).Scan(&fieldID); err != nil {
 		t.Fatalf("insert field: %v", err)
 	}
 	if _, err := env.pool.Exec(`
-		INSERT INTO custom_fields (organization_id, name, field_type) VALUES ($1, 'link', 'url')`, orgMigDefaultOrgID); err == nil {
+		INSERT INTO custom_fields (organization_id, name, field_type) VALUES ($1, 'enlace', 'url')`, orgMigDefaultOrgID); err == nil {
 		t.Fatal("names must be unique per organization ignoring case")
 	}
 	if _, err := env.pool.Exec(`
