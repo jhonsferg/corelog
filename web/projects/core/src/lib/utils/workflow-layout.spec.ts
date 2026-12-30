@@ -77,7 +77,7 @@ describe('layoutWorkflow', () => {
         { id: 'a', label: 'A' },
         { id: 'b', label: 'B' },
       ],
-      [{ id: 'reopen', from: [], to: 'a', label: 'Reabrir' }],
+      [{ id: 'reopen', from: [], to: 'a', label: 'Reopen' }],
       'a',
     );
     const virtual = layout.nodes.find((node) => node.id === ANY_NODE_ID);
