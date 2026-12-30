@@ -4,7 +4,7 @@ import { Routes } from '@angular/router';
 export const CALENDAR_ROUTES: Routes = [
   {
     path: '',
-    title: 'Calendar',
+    title: 'Calendario',
     loadComponent: () => import('./calendar-page/calendar-page').then((m) => m.CalendarPage),
   },
 ];
