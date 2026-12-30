@@ -44,8 +44,8 @@ describe('DashboardStore', () => {
     backend.expectOne(ME_URL).flush({ data: summary() });
 
     expect(store.statusRows()).toEqual([
-      { status: 'open', label: 'Abiertas', count: 1, percent: 25 },
-      { status: 'in_progress', label: 'En curso', count: 2, percent: 50 },
+      { status: 'open', label: 'Open', count: 1, percent: 25 },
+      { status: 'in_progress', label: 'In Progress', count: 2, percent: 50 },
       { status: 'custom', label: 'custom', count: 1, percent: 25 },
     ]);
     expect(store.hasWork()).toBe(true);
@@ -61,7 +61,7 @@ describe('DashboardStore', () => {
     });
 
     expect(store.statusRows()).toEqual([
-      { status: 'closed', label: 'Cerradas', count: 0, percent: 0 },
+      { status: 'closed', label: 'Closed', count: 0, percent: 0 },
     ]);
     expect(store.hasWork()).toBe(false);
     backend.verify();
@@ -88,7 +88,7 @@ describe('DashboardStore', () => {
     store.load();
     backend.expectOne(ME_URL).flush({}, { status: 500, statusText: 'Server Error' });
 
-    expect(store.errorMessage()).toBe('No se pudo cargar tu resumen. Intenta de nuevo.');
+    expect(store.errorMessage()).toBe('Your summary could not be loaded. Try again.');
 
     store.retry();
     backend.expectOne(ME_URL).flush({ data: summary() });
