@@ -59,7 +59,7 @@ func (j jobRow) job() (port.Job, error) {
 		return out, internal("importacion corrupta: mapeo", err)
 	}
 	if err := json.Unmarshal(j.Report, &out.Errors); err != nil {
-		return out, internal("importacion corrupta: informe", err)
+		return out, internal("corrupt import: report", err)
 	}
 	return out, nil
 }
@@ -72,7 +72,7 @@ func (r *Repository) Create(ctx context.Context, j *port.Job) error {
 		VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8, $9) RETURNING id`,
 		j.ProjectID, j.UserID, j.Source, j.Status, j.TotalRows, j.FileName, string(mapping), j.FileRef, j.CreatedAt)
 	if err != nil {
-		return internal("no se pudo crear la importacion", err)
+		return internal("could not create the import", err)
 	}
 	return nil
 }
@@ -85,7 +85,7 @@ func (r *Repository) Get(ctx context.Context, projectID, id uuid.UUID) (port.Job
 		return port.Job{}, domain.ErrJobNotFound
 	}
 	if err != nil {
-		return port.Job{}, internal("no se pudo leer la importacion", err)
+		return port.Job{}, internal("could not read the import", err)
 	}
 	return row.job()
 }
@@ -95,7 +95,7 @@ func (r *Repository) List(ctx context.Context, projectID uuid.UUID, limit int) (
 	var rows []jobRow
 	if err := sqlx.SelectContext(ctx, r.ext(ctx), &rows,
 		`SELECT `+jobColumns+` FROM import_jobs WHERE project_id = $1 ORDER BY created_at DESC, id LIMIT $2`, projectID, limit); err != nil {
-		return nil, internal("no se pudieron listar las importaciones", err)
+		return nil, internal("could not list the imports", err)
 	}
 	out := make([]port.Job, 0, len(rows))
 	for _, row := range rows {
@@ -115,7 +115,7 @@ func (r *Repository) Queue(ctx context.Context, projectID, id uuid.UUID, mapping
 		UPDATE import_jobs SET status = 'queued', started = TRUE, mapping = $3::jsonb, dry_run = $4
 		WHERE id = $1 AND project_id = $2 AND status = 'validating'`, id, projectID, string(raw), dryRun)
 	if err != nil {
-		return internal("no se pudo encolar la importacion", err)
+		return internal("could not queue the import", err)
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
 		return domain.ErrAlreadyStart
@@ -131,7 +131,7 @@ func (r *Repository) Claim(ctx context.Context, limit int) ([]port.Job, error) {
 		WHERE id IN (SELECT id FROM import_jobs WHERE status = 'queued' ORDER BY created_at LIMIT $1 FOR UPDATE SKIP LOCKED)
 		RETURNING `+jobColumns, limit)
 	if err != nil {
-		return nil, internal("no se pudieron reservar las importaciones", err)
+		return nil, internal("could not reserve the imports", err)
 	}
 	out := make([]port.Job, 0, len(rows))
 	for _, row := range rows {
@@ -151,7 +151,7 @@ func (r *Repository) SaveProgress(ctx context.Context, id uuid.UUID, p port.Prog
 		UPDATE import_jobs SET processed_rows = $2, created_rows = $3, error_rows = $4, error_report = $5::jsonb WHERE id = $1`,
 		id, p.Processed, p.Created, p.Errors, string(report))
 	if err != nil {
-		return internal("no se pudo guardar el progreso", err)
+		return internal("could not save the progress", err)
 	}
 	return nil
 }
@@ -163,7 +163,7 @@ func (r *Repository) Finish(ctx context.Context, id uuid.UUID, status string, p 
 		UPDATE import_jobs SET status = $2, processed_rows = $3, created_rows = $4, error_rows = $5, error_report = $6::jsonb,
 		       finished_at = $7 WHERE id = $1`, id, status, p.Processed, p.Created, p.Errors, string(report), at)
 	if err != nil {
-		return internal("no se pudo cerrar la importacion", err)
+		return internal("could not close the import", err)
 	}
 	return nil
 }
