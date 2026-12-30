@@ -131,8 +131,8 @@ describe('RichTextView links and images', () => {
   });
 
   it('renders http images as a button that opens a lightbox', async () => {
-    const { el, fixture } = await render('![Diagrama](https://cdn.example.com/d.png)');
-    screen(el, 'Ver imagen: Diagrama').click();
+    const { el, fixture } = await render('![Diagram](https://cdn.example.com/d.png)');
+    screen(el, 'View image: Diagram').click();
     fixture.detectChanges();
     const dialog = el.querySelector('[role="dialog"]');
     expect(dialog).not.toBeNull();
@@ -142,7 +142,7 @@ describe('RichTextView links and images', () => {
 describe('RichTextView GFM', () => {
   it('renders tables, task lists and code blocks', async () => {
     const { el } = await render(
-      '| a | b |\n| - | - |\n| 1 | 2 |\n\n- [x] hecho\n- [ ] pendiente\n\n```ts\nconst a = 1\n```',
+      '| a | b |\n| - | - |\n| 1 | 2 |\n\n- [x] done\n- [ ] pending\n\n```ts\nconst a = 1\n```',
     );
     expect(el.querySelector('table')).not.toBeNull();
     expect(el.querySelectorAll('input[type="checkbox"]')).toHaveLength(2);
@@ -152,10 +152,10 @@ describe('RichTextView GFM', () => {
 
 describe('RichTextView mentions', () => {
   it('renders mentions as chips without a link', async () => {
-    const { el } = await render(`Hola @[Ana Pérez](user:${UID})`);
-    expect(query(el, '[data-testid="rich-text-mention"]')?.textContent).toContain('Ana Pérez');
+    const { el } = await render(`Hello @[Ana Perez](user:${UID})`);
+    expect(query(el, '[data-testid="rich-text-mention"]')?.textContent).toContain('Ana Perez');
     expect(el.querySelector('a')).toBeNull();
-    expect(screen(el, 'Ana Pérez', 'img')).not.toBeNull();
+    expect(screen(el, 'Ana Perez', 'img')).not.toBeNull();
   });
 
   it('emits mentionClick with the user id when a chip is clicked', async () => {
@@ -170,12 +170,12 @@ describe('RichTextView issue keys', () => {
   it('autolinks resolved keys and leaves unknown ones as text', async () => {
     const resolveIssue = vi.fn((key: string) =>
       key === 'CL-12'
-        ? { href: '/incidencias/CL-12', summary: 'Error al guardar', resolved: true }
+        ? { href: '/issues/CL-12', summary: 'Could not save', resolved: true }
         : undefined,
     );
-    const { el } = await render('Revisa CL-12 y CL-99', { resolveIssue });
+    const { el } = await render('Check CL-12 and CL-99', { resolveIssue });
     const link = el.querySelector('a[data-issue-key="CL-12"]') as HTMLAnchorElement;
-    expect(link.getAttribute('href')).toBe('/incidencias/CL-12');
+    expect(link.getAttribute('href')).toBe('/issues/CL-12');
     expect(link.className).toMatch(/resolved/);
     expect(el.querySelector('a[data-issue-key="CL-99"]')).toBeNull();
     expect(el.textContent).toContain('CL-99');
@@ -193,8 +193,8 @@ describe('RichTextView issue keys', () => {
 
 describe('RichTextView lightbox', () => {
   it('closes with Escape from the dialog', async () => {
-    const { el, fixture } = await render('![Foto](https://cdn.example.com/f.png)');
-    screen(el, 'Ver imagen: Foto').click();
+    const { el, fixture } = await render('![Photo](https://cdn.example.com/f.png)');
+    screen(el, 'View image: Photo').click();
     fixture.detectChanges();
     const dialog = el.querySelector('[role="dialog"]') as HTMLElement;
     expect(dialog).not.toBeNull();
