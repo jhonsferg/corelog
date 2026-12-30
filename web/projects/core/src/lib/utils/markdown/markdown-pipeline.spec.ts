@@ -89,8 +89,8 @@ describe('applyToolbarAction', () => {
 
   it('inserts a placeholder and selects it when nothing is selected', () => {
     const edit = applyToolbarAction('bold', '', 0, 0);
-    expect(edit.value).toBe('**texto**');
-    expect(edit.value.slice(edit.selectionStart, edit.selectionEnd)).toBe('texto');
+    expect(edit.value).toBe('**text**');
+    expect(edit.value.slice(edit.selectionStart, edit.selectionEnd)).toBe('text');
   });
 
   it('inserts a link around the selection', () => {
