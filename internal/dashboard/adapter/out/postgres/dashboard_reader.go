@@ -11,7 +11,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/platform/apperror"
 )
 
-// DashboardReader calcula el resumen con consultas acotadas al usuario.
+// DashboardReader computes the summary with queries scoped to the user.
 type DashboardReader struct {
 	db *sqlx.DB
 }
