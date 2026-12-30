@@ -44,7 +44,7 @@ function initialsOf(name: string): string {
 }
 
 function mentionHtml(userId: string, name: string, interactive: boolean): string {
-  const shown = name.trim() ? name : 'Usuario';
+  const shown = name.trim() ? name : 'User';
   const data = `data-user-id="${escapeHtml(userId)}" data-user-name="${escapeHtml(shown)}"`;
   if (interactive) {
     return (
@@ -113,7 +113,7 @@ export function corelogMarkdownExtension(options: CorelogMarkdownOptions = {}): 
       const src = safeImageHref(token.href);
       if (!src) return '';
       const alt = token.text;
-      const label = alt ? `Ver imagen: ${alt}` : 'Ver imagen';
+      const label = alt ? `View image: ${alt}` : 'View image';
       return (
         `<button type="button" class="cl-rt-image-button" data-rt-image aria-label="${escapeHtml(label)}">` +
         `<img class="cl-rt-image" src="${escapeHtml(src)}" alt="${escapeHtml(alt)}"></button>`
