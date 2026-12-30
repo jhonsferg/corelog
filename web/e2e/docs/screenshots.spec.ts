@@ -101,7 +101,7 @@ async function openContext(
     baseURL,
     viewport: { width: 1440, height: 900 },
     deviceScaleFactor: 1,
-    locale: 'es-ES',
+    locale: 'en-US',
     timezoneId: 'UTC',
     colorScheme: options.dark ? 'dark' : 'light',
     userAgent: options.userAgent,
@@ -198,50 +198,50 @@ async function visit(page: Page, route: string, ready?: Locator): Promise<void> 
 
 test.describe.configure({ mode: 'serial' });
 
-test.describe('capturas de la guía de usuario', () => {
-  test('acceso: inicio de sesión y registro', async ({ browser }) => {
+test.describe('user guide captures', () => {
+  test('access: sign in and registration', async ({ browser }) => {
     const context = await openContext(browser, null);
     const page = await context.newPage();
     await page.goto('/login');
-    await expect(page.getByRole('button', { name: /Iniciar sesión|Entrar/ }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: /Sign in/ }).first()).toBeVisible();
     await settle(page);
     await shoot(page, 'inicio-de-sesion');
 
     await page.goto('/register');
-    await expect(page.getByLabel(/^Nombres/)).toBeVisible();
+    await expect(page.getByLabel(/^First name/)).toBeVisible();
     await settle(page);
     await shoot(page, 'registro-datos');
-    await page.getByLabel(/^Nombres/).fill('Ana');
-    await page.getByLabel(/^Apellidos/).fill('Torres');
-    await page.getByLabel(/^Teléfono/).fill('+51 912 345 678');
+    await page.getByLabel(/^First name/).fill('Ana');
+    await page.getByLabel(/^Last name/).fill('Torres');
+    await page.getByLabel(/^Phone/).fill('+51 912 345 678');
     await page.getByTestId('register-next').click();
     await page.getByTestId('register-step-2').waitFor({ state: 'visible' });
-    await page.getByLabel('Correo electrónico').fill('ana@example.com');
-    await page.getByLabel(/^Contraseña/).fill('Ejemplo-12345');
-    await page.getByLabel(/^Confirmar contraseña/).fill('Ejemplo-12345');
+    await page.getByLabel('Email').fill('ana@example.com');
+    await page.getByLabel(/^Password/).fill('Example-12345');
+    await page.getByLabel(/^Confirm password/).fill('Example-12345');
     await page.getByTestId('register-next').click();
     await page.getByTestId('register-step-3').waitFor({ state: 'visible' });
     await page.waitForTimeout(600);
     await shoot(page, 'registro-consentimientos');
     await context.close();
   });
-  test('organización, proyectos y tablero', async ({ browser }) => {
+  test('organization, projects and board', async ({ browser }) => {
     const context = await openContext(browser, 'owner');
     const page = await context.newPage();
     await visit(page, '/organization/overview');
     // The recent-activity card lists the traces of capture runs: leave it out of the picture.
-    await page.getByRole('heading', { name: 'Actividad reciente' }).evaluate((heading) => {
+    await page.getByRole('heading', { name: 'Recent activity' }).evaluate((heading) => {
       let card: Element = heading;
       while (
         card.parentElement &&
-        !(card.parentElement.textContent ?? '').includes('Administración')
+        !(card.parentElement.textContent ?? '').includes('Administration')
       ) {
         card = card.parentElement;
       }
       (card as HTMLElement).style.display = 'none';
     });
     await shoot(page, 'organizacion-resumen');
-    await visit(page, '/projects', page.getByText('Proyecto Scrum').first());
+    await visit(page, '/projects', page.getByText('Scrum Project').first());
     await hideTestLeftovers(page);
     await shoot(page, 'proyectos-lista');
     await visit(page, `/projects/${PROJECT}/board`, page.getByTestId(/^kanban-card-/));
@@ -252,14 +252,14 @@ test.describe('capturas de la guía de usuario', () => {
     await context.close();
   });
 
-  test('incidencia y búsqueda avanzada', async ({ browser }) => {
+  test('issue and advanced search', async ({ browser }) => {
     const context = await openContext(browser, 'owner');
     const page = await context.newPage();
     await visit(page, `/browse/${PROJECT}-3`);
     await shoot(page, 'incidencia');
     await page.goto(appPath('/issues'));
-    await page.getByRole('button', { name: 'Avanzado' }).click();
-    const editor = page.getByRole('textbox', { name: 'Consulta avanzada' });
+    await page.getByRole('button', { name: 'Advanced' }).click();
+    const editor = page.getByRole('textbox', { name: 'Advanced query' });
     await editor.fill('project = SCRUM AND statusCategory != done ORDER BY priority DESC');
     await page.getByTestId('run-query').click();
     await expect(page.getByTestId('result-count')).toContainText(/incidencia/);
@@ -267,7 +267,7 @@ test.describe('capturas de la guía de usuario', () => {
     await shoot(page, 'busqueda-coreql');
     await context.close();
   });
-  test('informes y paneles', async ({ browser }) => {
+  test('reports and dashboards', async ({ browser }) => {
     const context = await openContext(browser, 'owner');
     const page = await context.newPage();
     await visit(page, `/projects/${PROJECT}/reports`, page.getByTestId('reports-hub'));
@@ -297,7 +297,7 @@ test.describe('capturas de la guía de usuario', () => {
     await context.close();
   });
 
-  test('hoja de ruta y calendario con datos de ejemplo', async ({ browser }) => {
+  test('roadmap and calendar with sample data', async ({ browser }) => {
     const context = await openContext(browser, 'owner');
     const page = await context.newPage();
     const api = await authedApi('owner');
@@ -320,7 +320,7 @@ test.describe('capturas de la guía de usuario', () => {
       await visit(
         page,
         `/projects/${PROJECT}/roadmap`,
-        page.getByRole('heading', { name: 'Hoja de ruta', level: 1 }),
+        page.getByRole('heading', { name: 'Roadmap', level: 1 }),
       );
       await expect(page.getByTestId(/^timeline-bar-/).first()).toBeVisible();
       await shoot(page, 'hoja-de-ruta');
@@ -337,24 +337,24 @@ test.describe('capturas de la guía de usuario', () => {
       };
       const events = [
         {
-          title: 'Planificación del sprint',
+          title: 'Sprint planning',
           starts_at: at(0, 9),
           ends_at: at(0, 11),
           color: 'blue',
         },
         {
-          title: 'Revisión de diseño',
+          title: 'Design review',
           starts_at: at(1, 12),
           ends_at: at(1, 13, 30),
           color: 'purple',
         },
         {
-          title: 'Sincronización diaria',
+          title: 'Daily sync',
           starts_at: at(2, 8),
           ends_at: at(2, 8, 30),
           color: 'green',
         },
-        { title: 'Demo con el cliente', starts_at: at(3, 14), ends_at: at(3, 15), color: 'orange' },
+        { title: 'Client demo', starts_at: at(3, 14), ends_at: at(3, 15), color: 'orange' },
       ];
       for (const event of events) {
         const created = await api.post('calendar/events', {
@@ -364,8 +364,8 @@ test.describe('capturas de la guía de usuario', () => {
         eventIds.push(((await created.json()) as { data: { id: string } }).data.id);
       }
       await visit(page, '/calendar', page.getByTestId('calendar-view'));
-      await page.getByRole('button', { name: 'Semana', exact: true }).click();
-      await expect(page.getByText('Planificación del sprint').first()).toBeVisible();
+      await page.getByRole('button', { name: 'Week', exact: true }).click();
+      await expect(page.getByText('Sprint planning').first()).toBeVisible();
       await settle(page);
       await shoot(page, 'calendario-semana');
     } finally {
@@ -380,28 +380,28 @@ test.describe('capturas de la guía de usuario', () => {
     }
   });
 
-  test('apuntes personales', async ({ browser }) => {
+  test('personal notes', async ({ browser }) => {
     const context = await openContext(browser, 'owner');
     const page = await context.newPage();
     const api = await authedApi('owner');
     const ids: string[] = [];
     const notes = [
       {
-        title: 'Preparar la demo del sprint',
-        body: 'Revisar el tablero y confirmar el alcance con el equipo.',
+        title: 'Prepare the sprint demo',
+        body: 'Review the board and confirm the scope with the team.',
         color: 'yellow',
         tags: ['sprint'],
         pinned: true,
       },
       {
-        title: 'Ideas para la retrospectiva',
-        body: 'Qué funcionó, qué mejorar y acuerdos para el próximo sprint.',
+        title: 'Ideas for the retrospective',
+        body: 'What worked, what to improve and agreements for the next sprint.',
         color: 'blue',
         tags: ['equipo'],
       },
       {
-        title: 'Pendientes de la semana',
-        body: 'Actualizar la hoja de ruta y cerrar las incidencias resueltas.',
+        title: 'To-dos of the week',
+        body: 'Update the roadmap and close the resolved issues.',
         color: 'green',
         tags: [],
       },
@@ -420,7 +420,7 @@ test.describe('capturas de la guía de usuario', () => {
       await context.close();
     }
   });
-  test('cuenta: tokens, seguridad, alerta de inicio de sesión y avisos', async ({ browser }) => {
+  test('account: tokens, security, sign-in alert and notices', async ({ browser }) => {
     const anonymous = await anonymousApi();
     const suffix = Math.random().toString(36).slice(2, 10);
     const email = `ana.torres.${suffix}@corelog.test`;
@@ -453,14 +453,14 @@ test.describe('capturas de la guía de usuario', () => {
       // The account needs an organization to reach the workspace: it creates one and deletes it at the end.
       const org = await anonymous.post('organizations', {
         headers: auth,
-        data: { name: 'Equipo de ejemplo', slug: `ejemplo-${suffix}` },
+        data: { name: 'Sample team', slug: `ejemplo-${suffix}` },
       });
       expect(org.status(), 'create organization').toBe(201);
       orgId = ((await org.json()) as { data: { id: string } }).data.id;
 
       // Two tokens, one of them revoked, so the toggle has something to show.
       const created: string[] = [];
-      for (const name of ['Integración con el CI', 'Script de reportes']) {
+      for (const name of ['CI integration', 'Reporting script']) {
         const response = await anonymous.post('me/api-tokens', {
           headers: auth,
           data: { name, scopes: name.startsWith('Script') ? ['read'] : ['read', 'write'] },
@@ -474,7 +474,7 @@ test.describe('capturas de la guía de usuario', () => {
       const context = await browser.newContext({
         baseURL,
         viewport: { width: 1440, height: 900 },
-        locale: 'es-ES',
+        locale: 'en-US',
         timezoneId: 'UTC',
         reducedMotion: 'reduce',
         storageState: loginState(token, orgId),
@@ -487,11 +487,11 @@ test.describe('capturas de la guía de usuario', () => {
       await visit(page, '/profile/tokens', page.getByTestId('token-new'));
       await shoot(page, 'perfil-tokens');
       await page.locator('label.api-tokens__toggle').click();
-      await expect(page.getByTestId('token-item').filter({ hasText: 'Revocado' })).toBeVisible();
+      await expect(page.getByTestId('token-item').filter({ hasText: 'Revoked' })).toBeVisible();
       await settle(page);
       await shoot(page, 'perfil-tokens-revocados');
 
-      await visit(page, '/profile/notifications', page.getByRole('combobox', { name: 'Correo' }));
+      await visit(page, '/profile/notifications', page.getByRole('combobox', { name: 'Email' }));
       await shoot(page, 'preferencias-de-notificacion');
 
       // Real new-login alert: the page keeps its live stream open while the same account signs in from another browser.
@@ -530,7 +530,7 @@ test.describe('capturas de la guía de usuario', () => {
       await anonymous.dispose();
     }
   });
-  test('integraciones: webhooks y automatización', async ({ browser }) => {
+  test('integrations: webhooks and automation', async ({ browser }) => {
     const context = await openContext(browser, 'owner');
     const page = await context.newPage();
     const api = await authedApi('owner');
@@ -547,7 +547,7 @@ test.describe('capturas de la guía de usuario', () => {
     try {
       const hook = await api.post(`organizations/${orgId}/webhooks`, {
         data: {
-          name: 'Avisos al canal de ingeniería',
+          name: 'Notices to the engineering channel',
           url: 'https://hooks.example.com/corelog/ingenieria',
           events: ['issue.created', 'issue.transitioned', 'comment.created'],
           enabled: true,
@@ -560,27 +560,27 @@ test.describe('capturas de la guía de usuario', () => {
       await page.getByTestId('webhook-new').getByRole('button').click();
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();
-      await page.getByTestId('webhook-name').fill('Resumen de lanzamientos');
+      await page.getByTestId('webhook-name').fill('Release summary');
       await page.getByTestId('webhook-url').fill('https://hooks.example.com/corelog/lanzamientos');
       await page.getByTestId('webhook-event-all').uncheck();
-      await expect(page.getByText('Elige al menos un evento')).toBeVisible();
-      await page.getByRole('checkbox', { name: 'Se crea una incidencia' }).check();
-      await page.getByRole('checkbox', { name: 'Cambia de estado' }).check();
-      await page.getByRole('checkbox', { name: 'Se añade un comentario' }).check();
-      await expect(page.getByText('Elige al menos un evento')).toHaveCount(0);
+      await expect(page.getByText('Choose at least one event')).toBeVisible();
+      await page.getByRole('checkbox', { name: 'An issue is created' }).check();
+      await page.getByRole('checkbox', { name: 'Changes status' }).check();
+      await page.getByRole('checkbox', { name: 'A comment is added' }).check();
+      await expect(page.getByText('Choose at least one event')).toHaveCount(0);
       await page.waitForTimeout(400);
       await shoot(page, 'webhooks-dialogo');
 
       const rule = await api.post(`projects/${project.id}/automation-rules`, {
         data: {
-          name: 'Comentar al crear una incidencia',
+          name: 'Comment when an issue is created',
           enabled: true,
           trigger: { type: 'issue_created' },
           conditions: [],
           actions: [
             {
               type: 'add_comment',
-              text: 'Gracias por el reporte {{issue.key}}, el equipo lo revisará.',
+              text: 'Thanks for the report {{issue.key}}, the team will review it.',
             },
           ],
         },
@@ -594,8 +594,8 @@ test.describe('capturas de la guía de usuario', () => {
         `/projects/${PROJECT}/settings/automation/new`,
         page.getByTestId('rule-name'),
       );
-      await page.getByTestId('rule-action-text').fill('Revisar {{issue.key}} hoy. ');
-      await page.getByTestId('rule-name').fill('Etiquetar errores críticos');
+      await page.getByTestId('rule-action-text').fill('Review {{issue.key}} today. ');
+      await page.getByTestId('rule-name').fill('Label critical bugs');
       await page.waitForTimeout(300);
       await scrollToTop(page);
       await page.waitForTimeout(200);
@@ -608,7 +608,7 @@ test.describe('capturas de la guía de usuario', () => {
     }
   });
 
-  test('ajustes del proyecto, auditoría y atajos', async ({ browser }, testInfo) => {
+  test('project settings, audit and shortcuts', async ({ browser }, testInfo) => {
     const context = await openContext(browser, 'owner');
     const page = await context.newPage();
     await visit(
@@ -621,11 +621,7 @@ test.describe('capturas de la guía de usuario', () => {
     const csv = testInfo.outputPath('incidencias-ejemplo.csv');
     writeFileSync(
       csv,
-      [
-        'Titulo,Prioridad,Etiquetas',
-        'Formulario de contacto,High,web',
-        'Página de precios,Low,web;diseño',
-      ].join('\n'),
+      ['Title,Priority,Labels', 'Contact form,High,web', 'Pricing page,Low,web;design'].join('\n'),
       'utf8',
     );
     await visit(page, `/projects/${PROJECT}/settings/import`, page.getByTestId('import-drop'));
@@ -648,7 +644,7 @@ test.describe('capturas de la guía de usuario', () => {
     await shoot(page, 'auditoria');
 
     await visit(page, `/projects/${PROJECT}/board`, page.getByTestId(/^kanban-card-/));
-    const palette = page.getByRole('dialog', { name: 'Paleta de comandos' });
+    const palette = page.getByRole('dialog', { name: 'Command palette' });
     await expect(async () => {
       await page.locator('body').click({ position: { x: 5, y: 5 } });
       await page.keyboard.press('Control+K');
@@ -658,7 +654,7 @@ test.describe('capturas de la guía de usuario', () => {
     await shoot(page, 'paleta-de-comandos');
     await page.keyboard.press('Escape');
     await expect(palette).toBeHidden();
-    const shortcuts = page.getByRole('dialog', { name: 'Atajos de teclado' });
+    const shortcuts = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
     await expect(async () => {
       await page.locator('body').click({ position: { x: 5, y: 5 } });
       await page.keyboard.type('?');
@@ -669,7 +665,7 @@ test.describe('capturas de la guía de usuario', () => {
     await context.close();
   });
 
-  test('administración de la plataforma', async ({ browser }) => {
+  test('platform administration', async ({ browser }) => {
     const context = await openContext(browser, 'admin');
     const page = await context.newPage();
     await visit(page, '/organization/email-outbox');
