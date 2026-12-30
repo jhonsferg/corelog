@@ -35,16 +35,16 @@ func TestUpdateDetailsChangesNameAndKeepsUnsetFields(t *testing.T) {
 	f := newFixture(t)
 	ctx := context.Background()
 	owner := uuid.New()
-	org, err := f.svc.CreateOrganization(ctx, owner, port.CreateInput{Name: "Before", Description: "Desc"})
+	org, err := f.svc.CreateOrganization(ctx, owner, port.CreateInput{Name: "Antes", Description: "Desc"})
 	if err != nil {
 		t.Fatalf("create: %v", err)
 	}
-	newName := "  After  "
+	newName := "  Despues  "
 	updated, err := f.svc.UpdateOrganization(ctx, owner, org.ID, port.UpdateInput{Name: &newName, Settings: fullPatch(org.Settings)})
 	if err != nil {
 		t.Fatalf("update: %v", err)
 	}
-	if updated.Name != "After" || updated.Description != "Desc" {
+	if updated.Name != "Despues" || updated.Description != "Desc" {
 		t.Fatalf("name/description = %q/%q", updated.Name, updated.Description)
 	}
 
