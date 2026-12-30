@@ -1,11 +1,11 @@
 /** The six reactions the API accepts, with the glyph and the Spanish name shown in the UI. */
 export const COMMENT_REACTIONS = [
-  { key: 'thumbs_up', glyph: '\u{1F44D}', label: 'Me gusta' },
-  { key: 'heart', glyph: '❤️', label: 'Me encanta' },
-  { key: 'tada', glyph: '\u{1F389}', label: 'Celebrar' },
-  { key: 'eyes', glyph: '\u{1F440}', label: 'Lo estoy mirando' },
-  { key: 'rocket', glyph: '\u{1F680}', label: 'Genial' },
-  { key: 'check', glyph: '✅', label: 'Hecho' },
+  { key: 'thumbs_up', glyph: '\u{1F44D}', label: 'Like' },
+  { key: 'heart', glyph: '❤️', label: 'Love it' },
+  { key: 'tada', glyph: '\u{1F389}', label: 'Celebrate' },
+  { key: 'eyes', glyph: '\u{1F440}', label: 'Looking into it' },
+  { key: 'rocket', glyph: '\u{1F680}', label: 'Great' },
+  { key: 'check', glyph: '✅', label: 'Done' },
 ] as const;
 
 export type CommentReactionKey = (typeof COMMENT_REACTIONS)[number]['key'];
