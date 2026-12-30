@@ -115,7 +115,7 @@ type validateRequest struct {
 func caller(w http.ResponseWriter, r *http.Request) (uuid.UUID, string, bool) {
 	id, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "No autenticado"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "Not authenticated"))
 		return uuid.Nil, "", false
 	}
 	role, _ := appmw.RoleFromContext(r.Context())
