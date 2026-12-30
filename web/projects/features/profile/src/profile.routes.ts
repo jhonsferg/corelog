@@ -9,13 +9,13 @@ import { unsavedChangesGuard } from '@corelog/core';
 export const PROFILE_ROUTES: Routes = [
   {
     path: '',
-    title: 'Mi perfil',
+    title: 'My profile',
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./profile-page/profile-page').then((m) => m.ProfilePage),
   },
   {
     path: ':section',
-    title: 'Mi perfil',
+    title: 'My profile',
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./profile-page/profile-page').then((m) => m.ProfilePage),
   },
