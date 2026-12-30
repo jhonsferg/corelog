@@ -1,7 +1,7 @@
 import type { EmailOutboxStatus, ScheduledJobRunStatus } from '@corelog/core';
 import type { Tone } from '@corelog/ui/tone-tag';
 
-const relative = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' });
+const relative = new Intl.RelativeTimeFormat('es', { numeric: 'auto' });
 
 const UNITS: readonly { unit: Intl.RelativeTimeFormatUnit; seconds: number }[] = [
   { unit: 'day', seconds: 86_400 },
@@ -10,7 +10,7 @@ const UNITS: readonly { unit: Intl.RelativeTimeFormatUnit; seconds: number }[] =
   { unit: 'second', seconds: 1 },
 ];
 
-/** "5 minutes ago" / "in 2 hours"; a missing or invalid date shows a dash. */
+/** "hace 5 minutos" / "dentro de 2 horas"; a missing or invalid date shows a dash. */
 export function relativeTimeLabel(iso: string | null | undefined, now: Date = new Date()): string {
   if (!iso) return '-';
   const time = new Date(iso).getTime();
@@ -31,13 +31,13 @@ export function exactTimeLabel(iso: string | null | undefined): string {
   const date = new Date(iso);
   return Number.isNaN(date.getTime())
     ? ''
-    : new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'medium' }).format(date);
+    : new Intl.DateTimeFormat('es', { dateStyle: 'medium', timeStyle: 'medium' }).format(date);
 }
 
 export const OUTBOX_STATUS_LABELS: Readonly<Record<EmailOutboxStatus, string>> = {
-  pending: 'Queued',
-  sent: 'Sent',
-  dead: 'Failed',
+  pending: 'En cola',
+  sent: 'Enviado',
+  dead: 'Fallido',
 };
 
 export const OUTBOX_STATUS_TONES: Readonly<Record<EmailOutboxStatus, Tone>> = {
@@ -47,10 +47,10 @@ export const OUTBOX_STATUS_TONES: Readonly<Record<EmailOutboxStatus, Tone>> = {
 };
 
 export const RUN_STATUS_LABELS: Readonly<Record<ScheduledJobRunStatus, string>> = {
-  running: 'In Progress',
-  ok: 'Successful',
-  error: 'With error',
-  abandoned: 'Abandoned',
+  running: 'En curso',
+  ok: 'Correcta',
+  error: 'Con error',
+  abandoned: 'Abandonada',
 };
 
 export const RUN_STATUS_TONES: Readonly<Record<ScheduledJobRunStatus, Tone>> = {
@@ -64,24 +64,24 @@ export const RUN_STATUS_TONES: Readonly<Record<ScheduledJobRunStatus, Tone>> = {
 export function durationLabel(ms: number | null | undefined): string {
   if (ms === null || ms === undefined) return '-';
   if (ms < 1000) return `${ms} ms`;
-  return `${(ms / 1000).toLocaleString('en', { maximumFractionDigits: 1 })} s`;
+  return `${(ms / 1000).toLocaleString('es', { maximumFractionDigits: 1 })} s`;
 }
 
-/** Reading of a schedule such as "every 10s" or "every 24h"; unknown shapes are kept as they are. */
+/** Spanish reading of a schedule such as "every 10s" or "every 24h"; unknown shapes are kept as they are. */
 export function scheduleLabel(schedule: string): string {
   const daily = /^daily at\s+(\d{1,2}:\d{2})\s*(UTC)?$/i.exec(schedule.trim());
-  if (daily) return `Every day at ${daily[1]} UTC`;
+  if (daily) return `Cada día a las ${daily[1]} UTC`;
   const match = /^every\s+(\d+)\s*(ms|s|m|h|d)$/i.exec(schedule.trim());
   if (!match) return schedule;
   const value = Number(match[1]);
   const unit = match[2].toLowerCase();
   const names: Record<string, [string, string]> = {
-    ms: ['millisecond', 'milliseconds'],
-    s: ['second', 'seconds'],
-    m: ['minute', 'minutes'],
-    h: ['hour', 'hours'],
-    d: ['day', 'days'],
+    ms: ['milisegundo', 'milisegundos'],
+    s: ['segundo', 'segundos'],
+    m: ['minuto', 'minutos'],
+    h: ['hora', 'horas'],
+    d: ['día', 'días'],
   };
   const [one, many] = names[unit];
-  return value === 1 ? `Every ${one}` : `Every ${value} ${many}`;
+  return value === 1 ? `Cada ${one}` : `Cada ${value} ${many}`;
 }
