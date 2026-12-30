@@ -2,29 +2,29 @@
   variant="security"
   [title]="
     state() === 'success'
-      ? 'Correo verificado'
+      ? 'Email verified'
       : state() === 'error'
-        ? 'No pudimos verificar tu correo'
-        : 'Verificando tu correo'
+        ? 'We could not verify your email'
+        : 'Verifying your email'
   "
 >
   @switch (state()) {
     @case ('success') {
       <div class="verify-email-page__body" data-testid="verify-success">
         <app-auth-alert tone="info">
-          Tu correo quedó verificado. Ya puedes usar todas las funciones de tu cuenta.
+          Your email is verified. You can now use all the features of your account.
         </app-auth-alert>
-        <a class="verify-email-page__button" routerLink="/login">Continuar</a>
+        <a class="verify-email-page__button" routerLink="/login">Continue</a>
       </div>
     }
     @case ('error') {
       <div class="verify-email-page__body" data-testid="verify-error">
         <app-auth-alert tone="warning">
-          El enlace ya se usó, caducó o no es correcto.
+          The link was already used, expired or is not correct.
           @if (auth.isAuthenticated()) {
-            Puedes pedir un correo nuevo.
+            You can ask for a new email.
           } @else {
-            Inicia sesión para pedir un correo nuevo.
+            Sign in to ask for a new email.
           }
         </app-auth-alert>
         @if (resendMessage(); as message) {
@@ -33,20 +33,20 @@
         @if (auth.isAuthenticated()) {
           <p-button
             class="verify-email-page__submit"
-            label="Reenviar correo de verificación"
+            label="Resend verification email"
             data-testid="verify-resend"
             [fluid]="true"
             [loading]="resending()"
             (onClick)="resend()"
           />
         } @else {
-          <a class="verify-email-page__button" routerLink="/login">Iniciar sesión</a>
+          <a class="verify-email-page__button" routerLink="/login">Sign in</a>
         }
       </div>
     }
     @default {
       <div class="verify-email-page__loading" role="status" aria-live="polite">
-        <p-progressspinner ariaLabel="Verificando tu correo" strokeWidth="4" />
+        <p-progressspinner ariaLabel="Verifying your email" strokeWidth="4" />
       </div>
     }
   }
