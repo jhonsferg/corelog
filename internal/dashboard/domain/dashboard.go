@@ -161,15 +161,15 @@ func (a Access) String() string {
 
 var (
 	// ErrNotFound hides dashboards the viewer cannot see.
-	ErrNotFound = apperror.WithCode(apperror.KindNotFound, CodeNotFound, "panel no encontrado")
+	ErrNotFound = apperror.WithCode(apperror.KindNotFound, CodeNotFound, "dashboard not found")
 	// ErrGadgetNotFound is returned when a gadget id does not belong to the dashboard.
 	ErrGadgetNotFound = apperror.WithCode(apperror.KindNotFound, CodeGadgetNotFound, "gadget no encontrado")
 	// ErrForbidden is returned when the viewer sees the dashboard but cannot do the action.
-	ErrForbidden = apperror.WithCode(apperror.KindForbidden, CodeForbidden, "no tienes permiso para esta acción sobre el panel")
+	ErrForbidden = apperror.WithCode(apperror.KindForbidden, CodeForbidden, "you do not have permission for this action on the dashboard")
 	// ErrNameTaken is returned when the owner already has a dashboard with that name.
-	ErrNameTaken = apperror.WithCode(apperror.KindConflict, CodeNameTaken, "ya tienes un panel con ese nombre")
+	ErrNameTaken = apperror.WithCode(apperror.KindConflict, CodeNameTaken, "you already have a dashboard with that name")
 	// ErrNoOrganization is returned when the user belongs to no organization.
-	ErrNoOrganization = apperror.WithCode(apperror.KindValidation, CodeNoOrganization, "no perteneces a ninguna organización")
+	ErrNoOrganization = apperror.WithCode(apperror.KindValidation, CodeNoOrganization, "you do not belong to any organization")
 )
 
 func invalid(code, field, message string) *apperror.Error {
@@ -180,10 +180,10 @@ func invalid(code, field, message string) *apperror.Error {
 func NormalizeName(name string) (string, error) {
 	name = strings.TrimSpace(name)
 	if name == "" {
-		return "", invalid(CodeInvalidDashboard, "name", "el nombre es obligatorio")
+		return "", invalid(CodeInvalidDashboard, "name", "the name is required")
 	}
 	if utf8.RuneCountInString(name) > MaxName {
-		return "", invalid(CodeInvalidDashboard, "name", "el nombre admite como máximo 120 caracteres")
+		return "", invalid(CodeInvalidDashboard, "name", "the name allows at most 120 characters")
 	}
 	return name, nil
 }
@@ -192,7 +192,7 @@ func NormalizeName(name string) (string, error) {
 func NormalizeDescription(description string) (string, error) {
 	description = strings.TrimSpace(description)
 	if utf8.RuneCountInString(description) > MaxDescription {
-		return "", invalid(CodeInvalidDashboard, "description", "la descripción admite como máximo 500 caracteres")
+		return "", invalid(CodeInvalidDashboard, "description", "the description allows at most 500 characters")
 	}
 	return description, nil
 }
@@ -204,7 +204,7 @@ func ParseLayout(text string) (Layout, error) {
 	}
 	l := Layout(text)
 	if !l.Valid() {
-		return "", invalid(CodeInvalidDashboard, "layout", "el diseño debe ser 1, 2, 3, 2-1 o 1-2")
+		return "", invalid(CodeInvalidDashboard, "layout", "the layout must be 1, 2, 3, 2-1 or 1-2")
 	}
 	return l, nil
 }
@@ -223,7 +223,7 @@ type GadgetInput struct {
 // with consecutive positions per column. Existing ids must be in existing.
 func NormalizeGadgets(layout Layout, in []GadgetInput, existing map[uuid.UUID]bool) ([]Gadget, error) {
 	if len(in) > MaxGadgets {
-		return nil, invalid(CodeInvalidGadget, "gadgets", "un panel admite como máximo 20 gadgets")
+		return nil, invalid(CodeInvalidGadget, "gadgets", "a dashboard allows at most 20 gadgets")
 	}
 	columns := layout.Columns()
 	type entry struct {
@@ -236,23 +236,23 @@ func NormalizeGadgets(layout Layout, in []GadgetInput, existing map[uuid.UUID]bo
 		field := "gadgets[" + itoa(i) + "]"
 		if g.ID != nil {
 			if !existing[*g.ID] {
-				return nil, apperror.WithCode(apperror.KindValidation, CodeGadgetNotFound, "el gadget no pertenece al panel").
-					WithDetails(apperror.FieldError{Field: field + ".id", Message: "el gadget no pertenece al panel"})
+				return nil, apperror.WithCode(apperror.KindValidation, CodeGadgetNotFound, "the gadget does not belong to the dashboard").
+					WithDetails(apperror.FieldError{Field: field + ".id", Message: "the gadget does not belong to the dashboard"})
 			}
 			if seen[*g.ID] {
-				return nil, invalid(CodeInvalidGadget, field+".id", "el gadget está repetido")
+				return nil, invalid(CodeInvalidGadget, field+".id", "the gadget is repeated")
 			}
 			seen[*g.ID] = true
 		}
 		if g.ColumnIndex < 0 || g.ColumnIndex >= columns {
-			return nil, invalid(CodeInvalidGadget, field+".column_index", "la columna no existe en el diseño elegido")
+			return nil, invalid(CodeInvalidGadget, field+".column_index", "the column does not exist in the chosen layout")
 		}
 		title := strings.TrimSpace(g.Title)
 		if utf8.RuneCountInString(title) > MaxTitle {
-			return nil, invalid(CodeInvalidGadget, field+".title", "el título admite como máximo 120 caracteres")
+			return nil, invalid(CodeInvalidGadget, field+".title", "the title allows at most 120 characters")
 		}
 		if !KnownGadget(g.Type) {
-			return nil, invalid(CodeInvalidGadget, field+".type", "tipo de gadget desconocido")
+			return nil, invalid(CodeInvalidGadget, field+".type", "unknown gadget type")
 		}
 		if title == "" {
 			title = DefaultTitle(g.Type)
@@ -333,7 +333,7 @@ func itoa(n int) string {
 // targeting the dashboard's organization, and not the owner themselves.
 func NormalizeShares(shares []Share, organizationID, ownerID uuid.UUID) ([]Share, error) {
 	if len(shares) > MaxShares {
-		return nil, invalid(CodeInvalidShare, "shares", "un panel admite como máximo 100 comparticiones")
+		return nil, invalid(CodeInvalidShare, "shares", "a dashboard allows at most 100 shares")
 	}
 	seen := map[[2]string]bool{}
 	out := make([]Share, 0, len(shares))
@@ -342,26 +342,26 @@ func NormalizeShares(shares []Share, organizationID, ownerID uuid.UUID) ([]Share
 		switch s.Type {
 		case ShareUser, ShareTeam, ShareProject, ShareOrganization:
 		default:
-			return nil, invalid(CodeInvalidShare, field+".type", "el tipo debe ser user, team, project u organization")
+			return nil, invalid(CodeInvalidShare, field+".type", "the type must be user, team, project or organization")
 		}
 		if s.Permission == "" {
 			s.Permission = PermissionView
 		}
 		if s.Permission != PermissionView && s.Permission != PermissionEdit {
-			return nil, invalid(CodeInvalidShare, field+".permission", "el permiso debe ser view o edit")
+			return nil, invalid(CodeInvalidShare, field+".permission", "the permission must be view or edit")
 		}
 		if s.TargetID == uuid.Nil {
-			return nil, invalid(CodeInvalidShare, field+".target_id", "falta el destino")
+			return nil, invalid(CodeInvalidShare, field+".target_id", "the target is missing")
 		}
 		if s.Type == ShareOrganization {
 			s.TargetID = organizationID
 		}
 		if s.Type == ShareUser && s.TargetID == ownerID {
-			return nil, invalid(CodeInvalidShare, field+".target_id", "no hace falta compartir un panel con su propietario")
+			return nil, invalid(CodeInvalidShare, field+".target_id", "a dashboard does not need to be shared with its owner")
 		}
 		key := [2]string{string(s.Type), s.TargetID.String()}
 		if seen[key] {
-			return nil, invalid(CodeInvalidShare, field, "la compartición está repetida")
+			return nil, invalid(CodeInvalidShare, field, "the share is repeated")
 		}
 		seen[key] = true
 		out = append(out, s)
