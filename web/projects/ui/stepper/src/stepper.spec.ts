@@ -6,9 +6,9 @@ describe('Stepper', () => {
   function setup(current: number) {
     const fixture = TestBed.createComponent(Stepper);
     fixture.componentRef.setInput('steps', [
-      { label: 'Move up' },
-      { label: 'Map' },
-      { label: 'End' },
+      { label: 'Subir' },
+      { label: 'Mapear' },
+      { label: 'Fin' },
     ]);
     fixture.componentRef.setInput('current', current);
     fixture.detectChanges();
@@ -17,7 +17,7 @@ describe('Stepper', () => {
 
   it('marks the current step and offers going back to completed ones', () => {
     const { fixture, el } = setup(1);
-    expect(el.querySelector('[aria-current="step"]')?.textContent).toContain('Map');
+    expect(el.querySelector('[aria-current="step"]')?.textContent).toContain('Mapear');
     const back = el.querySelector<HTMLButtonElement>('[data-testid="stepper-link-1"]');
     expect(back).not.toBeNull();
     const selected: number[] = [];
