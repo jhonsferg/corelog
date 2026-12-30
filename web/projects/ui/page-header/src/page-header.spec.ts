@@ -17,9 +17,9 @@ function create(inputs: { title: string; subtitle?: string }): HTMLElement {
 @Component({
   imports: [PageHeader, PageHeaderActions],
   template: `
-    <app-page-header title="Teams">
+    <app-page-header title="Equipos">
       @if (withActions) {
-        <button appPageHeaderActions type="button">Create team</button>
+        <button appPageHeaderActions type="button">Crear equipo</button>
       }
     </app-page-header>
   `,
@@ -30,14 +30,14 @@ class HostWithActions {
 
 describe('PageHeader', () => {
   it('shows the title as the page heading', () => {
-    const el = create({ title: 'My projects' });
-    expect(el.querySelector('h1')?.textContent).toBe('My projects');
+    const el = create({ title: 'Mis proyectos' });
+    expect(el.querySelector('h1')?.textContent).toBe('Mis proyectos');
     expect(el.querySelector('.page-header__subtitle')).toBeNull();
   });
 
   it('shows the subtitle when one is given', () => {
-    const el = create({ title: 'Teams', subtitle: 'Work groups' });
-    expect(el.querySelector('.page-header__subtitle')?.textContent).toContain('Work groups');
+    const el = create({ title: 'Equipos', subtitle: 'Grupos de trabajo' });
+    expect(el.querySelector('.page-header__subtitle')?.textContent).toContain('Grupos de trabajo');
   });
 
   it('projects actions into the actions area when provided', () => {
@@ -47,7 +47,7 @@ describe('PageHeader', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.page-header__actions button')?.textContent?.trim()).toBe(
-      'Create team',
+      'Crear equipo',
     );
   });
 
@@ -57,11 +57,11 @@ describe('PageHeader', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.page-header__actions')).toBeNull();
-    expect(el.querySelector('h1')?.textContent).toBe('Teams');
+    expect(el.querySelector('h1')?.textContent).toBe('Equipos');
   });
 
   it('draws no banner image by default', () => {
-    const el = create({ title: 'Teams' });
+    const el = create({ title: 'Equipos' });
     expect(el.querySelector('img')).toBeNull();
     expect(el.querySelector('.page-header--banner')).toBeNull();
   });
@@ -69,7 +69,7 @@ describe('PageHeader', () => {
   it('draws the section banner as a decorative image behind the title', () => {
     TestBed.configureTestingModule({});
     const fixture = TestBed.createComponent(PageHeader);
-    fixture.componentRef.setInput('title', 'Projects');
+    fixture.componentRef.setInput('title', 'Proyectos');
     fixture.componentRef.setInput('banner', 'projects');
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
@@ -78,6 +78,6 @@ describe('PageHeader', () => {
     expect(img?.getAttribute('alt')).toBe('');
     expect(img?.getAttribute('width')).toBe('1800');
     expect(el.querySelector('.page-header--banner')).not.toBeNull();
-    expect(el.querySelector('h1')?.textContent).toBe('Projects');
+    expect(el.querySelector('h1')?.textContent).toBe('Proyectos');
   });
 });
