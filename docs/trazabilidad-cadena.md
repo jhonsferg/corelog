@@ -1,163 +1,163 @@
-# Trazabilidad distribuida de la cadena de peticiones
+# Distributed tracing of the request chain
 
-Este documento describe cómo se propaga la traza W3C (`traceparent`) desde la primera entrada HTTP hasta la API
-y PostgreSQL, qué configura cada salto, cómo activarlo y cómo comprobar una traza. Solo trazas: no hay métricas
-ni logs enviados al colector en esta cadena.
+This document describes how the W3C trace (`traceparent`) propagates from the first HTTP entry to the API
+and PostgreSQL, what configures each hop, how to enable it and how to check a trace. Traces only: no metrics
+or logs are sent to the collector in this chain.
 
-## Cadena
+## Chain
 
 ```
-navegador -> nginx del host (TLS, WAF) -> Traefik (gateway) -> nginx de la imagen web (SPA y /api) -> API Go -> PgBouncer -> PostgreSQL
+browser -> host nginx (TLS, WAF) -> Traefik (gateway) -> web image nginx (SPA and /api) -> Go API -> PgBouncer -> PostgreSQL
                  |                           |                       |                              |
                  +---------------------------+-----------------------+------------------------------+--> OpenTelemetry Collector -> Jaeger
 ```
 
-| Salto | Servicio en la traza | Cómo se traza | Estado |
+| Hop | Service in the trace | How it is traced | Status |
 | --- | --- | --- | --- |
-| nginx del host | nombre de `otel_service_name` del host | `ngx_otel_module`, `otel_trace_context propagate` | Lo configura otro equipo. Se prueba con un nginx `nginx:1.30-alpine-otel` de sustitución |
-| Traefik | `corelog-gateway` | OTLP/HTTP con `tracing` en `deploy/gateway/traefik-tracing.yml` | Verificado |
-| nginx de la imagen web | `corelog-ui` | `ngx_otel_module` activado con `OTEL_ENABLED=true` | Verificado |
-| API Go | `corelog-core` | `TELEMETRY_ENABLED=true` (span de servidor por petición) | Verificado |
-| PgBouncer y PostgreSQL | - | Sin spans (PgBouncer no exporta trazas; no hay instrumentación de base de datos en esta prueba) | No cubierto |
+| Host nginx | the host's `otel_service_name` | `ngx_otel_module`, `otel_trace_context propagate` | Configured by another team. Tested with a stand-in `nginx:1.30-alpine-otel` nginx |
+| Traefik | `corelog-gateway` | OTLP/HTTP with `tracing` in `deploy/gateway/traefik-tracing.yml` | Verified |
+| Web image nginx | `corelog-ui` | `ngx_otel_module` enabled with `OTEL_ENABLED=true` | Verified |
+| Go API | `corelog-core` | `TELEMETRY_ENABLED=true` (server span per request) | Verified |
+| PgBouncer and PostgreSQL | - | No spans (PgBouncer exports no traces; there is no database instrumentation in this test) | Not covered |
 
-## Configuración por salto
+## Configuration per hop
 
-### nginx del host (sustituto en la prueba)
+### Host nginx (stand-in in the test)
 
-El nginx del host debe cargar el módulo en el contexto principal y propagar el contexto a Traefik:
+The host's nginx must load the module in the main context and propagate the context to Traefik:
 
 ```nginx
-load_module modules/ngx_otel_module.so;   # contexto principal
+load_module modules/ngx_otel_module.so;   # main context
 http {
     otel_exporter { endpoint otel-collector:4317; }
-    otel_service_name <nombre-del-host>;
+    otel_service_name <host-name>;
     otel_trace on;
-    otel_trace_context propagate;          # acepta el traceparent entrante y lo reenvía en proxy_pass
+    otel_trace_context propagate;          # accepts the incoming traceparent and forwards it on proxy_pass
     server { location / { proxy_pass http://127.0.0.1:18000; } }
 }
 ```
 
-En la prueba (`deploy/gateway/test/trace-chain.sh`) el sustituto se llama `host-nginx-standin` y usa la imagen
-oficial `nginx:1.30-alpine-otel`.
+In the test (`deploy/gateway/test/trace-chain.sh`) the stand-in is called `host-nginx-standin` and uses the
+official `nginx:1.30-alpine-otel` image.
 
 ### Traefik
 
-`deploy/gateway/traefik-tracing.yml` (variante de `traefik.yml` con el bloque `tracing`):
+`deploy/gateway/traefik-tracing.yml` (a variant of `traefik.yml` with the `tracing` block):
 
 - `tracing.serviceName: corelog-gateway`.
-- `tracing.sampleRate: 0.1`: se aplica a las peticiones **sin** `traceparent` muestreado. Traefik sigue la decisión
-  del padre: con `sampleRate: 0.1`, 40 de 40 peticiones con `traceparent` muestreado se trazaron.
+- `tracing.sampleRate: 0.1`: applies to requests **without** a sampled `traceparent`. Traefik follows the parent's
+  decision: with `sampleRate: 0.1`, 40 of 40 requests with a sampled `traceparent` were traced.
 - `tracing.otlp.http.endpoint: http://otel-collector:4318/v1/traces`.
-- Cada petición produce dos spans: `GET` (servidor, atributos `entry_point`, `url.path`,
-  `http.response.status_code`, `client.address`) y `ReverseProxy` (cliente). El span de Traefik **no** incluye el
-  nombre del router como atributo en la v3.8.0. Para saber qué router atendió una petición hay que mirar la
-  configuración o el log de acceso, que en este fichero solo registra 400-599, peticiones lentas y reintentos
-  (no comprobado si el log de acceso incluye el router en esa configuración).
+- Each request produces two spans: `GET` (server, attributes `entry_point`, `url.path`,
+  `http.response.status_code`, `client.address`) and `ReverseProxy` (client). Traefik's span does **not** include
+  the router name as an attribute in v3.8.0. To know which router served a request you must look at the
+  configuration or the access log, which in this file only records 400-599, slow requests and retries
+  (not checked whether the access log includes the router in that configuration).
 
-### nginx de la imagen web (`web/`)
+### Web image nginx (`web/`)
 
-- Imagen base: `nginxinc/nginx-unprivileged:1.30-alpine-otel` (variante con `ngx_otel_module.so`).
-- `web/nginx/nginx.conf` incluye dos ficheros generados en el arranque:
-  - `/etc/nginx/otel/main.conf`: `load_module` (solo con tracing activo).
+- Base image: `nginxinc/nginx-unprivileged:1.30-alpine-otel` (variant with `ngx_otel_module.so`).
+- `web/nginx/nginx.conf` includes two files generated at startup:
+  - `/etc/nginx/otel/main.conf`: `load_module` (only with tracing enabled).
   - `/etc/nginx/otel/http.conf`: `otel_exporter`, `otel_service_name`, `otel_trace on`,
-    `otel_trace_context propagate` y `otel_span_attr corelog.component ui`.
-- `web/nginx/15-otel.sh` (en `/docker-entrypoint.d/`) escribe esos ficheros. Con `OTEL_ENABLED` distinto de `true`
-  los ficheros quedan vacíos: el módulo no se carga y nginx funciona como sin trazas.
-- `propagate` hace que el `traceparent` del salto anterior sea el padre del span del servidor y que el `proxy_pass`
-  hacia la API lleve el contexto. Las rutas `/api/` y el stream `/api/v1/notifications/stream` heredan la
-  configuración del nivel `http`.
-- Comprobado: `nginx -t` correcto con el módulo activo y con él desactivado.
+    `otel_trace_context propagate` and `otel_span_attr corelog.component ui`.
+- `web/nginx/15-otel.sh` (in `/docker-entrypoint.d/`) writes those files. With `OTEL_ENABLED` other than `true`
+  the files are left empty: the module is not loaded and nginx works as without tracing.
+- `propagate` makes the previous hop's `traceparent` the parent of the server span and makes `proxy_pass`
+  to the API carry the context. The `/api/` paths and the `/api/v1/notifications/stream` stream inherit the
+  `http`-level configuration.
+- Checked: `nginx -t` passes with the module enabled and disabled.
 
-### API Go
+### Go API
 
-`internal/platform/middleware/telemetry.go` crea un span de servidor por petición, usa el `traceparent` entrante
-como padre y nombra el span `METODO ruta` (sin query string, cabeceras ni cuerpo). Variables:
+`internal/platform/middleware/telemetry.go` creates a server span per request, uses the incoming `traceparent`
+as parent and names the span `METHOD route` (no query string, headers or body). Variables:
 `TELEMETRY_ENABLED=true`, `OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318`,
-`OTEL_TRACES_SAMPLER_ARG` (ratio de muestreo de las raíces; en la prueba `1`).
+`OTEL_TRACES_SAMPLER_ARG` (sampling ratio for roots; `1` in the test).
 
-## Cómo activar la cadena
+## How to enable the chain
 
-| Componente | Variable o fichero | Valor |
+| Component | Variable or file | Value |
 | --- | --- | --- |
-| nginx del host | bloque `otel_*` y `load_module` de arriba | cargar el módulo y `propagate` |
-| Traefik | fichero estático | `GATEWAY_STATIC_CONFIG=traefik-tracing.yml` (con la observabilidad de `deploy/compose/observability.yml`) |
-| nginx web (imagen `web`) | `OTEL_ENABLED` | `true` (por defecto `false`) |
-| nginx web | `OTEL_EXPORTER_OTLP_ENDPOINT_GRPC` | `otel-collector:4317` (por defecto) |
-| nginx web | `OTEL_SERVICE_NAME` | `corelog-ui` (por defecto) |
+| Host nginx | the `otel_*` block and `load_module` above | load the module and `propagate` |
+| Traefik | static file | `GATEWAY_STATIC_CONFIG=traefik-tracing.yml` (with the observability of `deploy/compose/observability.yml`) |
+| Web nginx (`web` image) | `OTEL_ENABLED` | `true` (default `false`) |
+| Web nginx | `OTEL_EXPORTER_OTLP_ENDPOINT_GRPC` | `otel-collector:4317` (default) |
+| Web nginx | `OTEL_SERVICE_NAME` | `corelog-ui` (default) |
 | API | `TELEMETRY_ENABLED` | `true` |
 | API | `OTEL_EXPORTER_OTLP_ENDPOINT` | `http://otel-collector:4318` |
 
-Con todo desactivado no hay módulo cargado en nginx ni exportación en la API.
+With everything disabled there is no module loaded in nginx and no export from the API.
 
-## Resultados medidos (prueba `deploy/gateway/test/trace-chain.sh`)
+## Measured results (test `deploy/gateway/test/trace-chain.sh`)
 
-Entorno: Docker Desktop (WSL2) en Windows, proyecto `trace-chain`, base de datos `tchain` creada en
-`corelog-local-db-1` y borrada al final. Peticiones con `Host: corelog.test`.
+Environment: Docker Desktop (WSL2) on Windows, project `trace-chain`, database `tchain` created in
+`corelog-local-db-1` and dropped at the end. Requests with `Host: corelog.test`.
 
-### Traza completa con `traceparent` de entrada
+### Full trace with an incoming `traceparent`
 
-Traza `e76b8fab2e0b2e5d7da651fe186c64be` (la cabecera enviada tenía el span padre `73ef492a3d302c82`):
+Trace `e76b8fab2e0b2e5d7da651fe186c64be` (the header sent had parent span `73ef492a3d302c82`):
 
-| Salto | Servicio | Span | Span id | Padre | Inicio ms | Duración ms | Estado |
+| Hop | Service | Span | Span id | Parent | Start ms | Duration ms | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | host-nginx-standin | `/` (servidor) | fbf8d90b027ffcdd | 73ef492a3d302c82 (enviado) | 0.00 | 3.00 | 200 |
-| 2 | corelog-gateway | `GET` (servidor) | b6a31c7834fea2c9 | fbf8d90b027ffcdd | 0.95 | 2.53 | 200 |
-| 3 | corelog-gateway | `ReverseProxy` (cliente) | edf797dcc578d956 | b6a31c7834fea2c9 | 1.07 | 2.11 | 200 |
-| 4 | corelog-ui | `/api/` (servidor) | 5b33fe09b21146de | edf797dcc578d956 | 1.00 | 1.00 | 200 |
-| 5 | corelog-core | `GET /api/v1/meta/countries` (servidor) | 225009b4513fc624 | 5b33fe09b21146de | 1.71 | 1.05 | 200 |
+| 1 | host-nginx-standin | `/` (server) | fbf8d90b027ffcdd | 73ef492a3d302c82 (sent) | 0.00 | 3.00 | 200 |
+| 2 | corelog-gateway | `GET` (server) | b6a31c7834fea2c9 | fbf8d90b027ffcdd | 0.95 | 2.53 | 200 |
+| 3 | corelog-gateway | `ReverseProxy` (client) | edf797dcc578d956 | b6a31c7834fea2c9 | 1.07 | 2.11 | 200 |
+| 4 | corelog-ui | `/api/` (server) | 5b33fe09b21146de | edf797dcc578d956 | 1.00 | 1.00 | 200 |
+| 5 | corelog-core | `GET /api/v1/meta/countries` (server) | 225009b4513fc624 | 5b33fe09b21146de | 1.71 | 1.05 | 200 |
 
-Atributos clave: `http.route` y `http.target` en la API y en el nginx web; `corelog.component=ui` en el nginx web;
-`entry_point=web`, `url.path` y `client.address` en Traefik.
+Key attributes: `http.route` and `http.target` in the API and web nginx; `corelog.component=ui` in the web nginx;
+`entry_point=web`, `url.path` and `client.address` in Traefik.
 
-Otras trazas verificadas (misma cadena de cinco spans):
+Other verified traces (same five-span chain):
 
-- SPA (`GET /`): stand-in -> `GET` Traefik -> `ReverseProxy` -> `corelog-ui /index.html` (4 spans).
-- Sin `traceparent`: el primer salto inicia la traza (padre `-`) y la cadena queda enlazada igual.
+- SPA (`GET /`): stand-in -> Traefik `GET` -> `ReverseProxy` -> `corelog-ui /index.html` (4 spans).
+- Without `traceparent`: the first hop starts the trace (parent `-`) and the chain is linked the same way.
 
-### Rutas de error
+### Error paths
 
-| Petición | Traza | Estado por salto |
+| Request | Trace | Status per hop |
 | --- | --- | --- |
-| `GET /api/v1/no-such-route` | `a981c82ada02ac70362e22669de16b40` | 404 en stand-in, Traefik `GET`, `ReverseProxy`, nginx web `/api/`, API `GET /api/v1/*` |
-| `GET /api/v1/notifications/stream` sin token | `2ad32a2e27c7b43b28c80710af3085d5` | 401 en stand-in, Traefik, nginx web y API `GET notifications/stream` |
+| `GET /api/v1/no-such-route` | `a981c82ada02ac70362e22669de16b40` | 404 in stand-in, Traefik `GET`, `ReverseProxy`, web nginx `/api/`, API `GET /api/v1/*` |
+| `GET /api/v1/notifications/stream` without a token | `2ad32a2e27c7b43b28c80710af3085d5` | 401 in stand-in, Traefik, web nginx and API `GET notifications/stream` |
 
-Hallazgo: el span de la API del stream (que termina enseguida, según `telemetry.go`) no tiene atributo de estado
-en la traza; el 401 se ve en los tres saltos anteriores.
+Finding: the API span of the stream (which ends right away, per `telemetry.go`) has no status attribute in the
+trace; the 401 is visible in the three previous hops.
 
-### Latencia y memoria
+### Latency and memory
 
-- Método: 50 peticiones secuenciales `GET /api/v1/meta/countries` a través de toda la cadena, medidas con
-  `curl %{time_total}`, primero con trazas activadas y después desactivadas (mismo script, contenedores nuevos).
-- Con trazas: media 5.9 ms, p50 5.9 ms, p95 6.3 ms.
-- Sin trazas: media 5.9 ms, p50 5.8 ms, p95 6.3 ms.
-- Diferencia dentro del ruido de Docker Desktop: no se aprecia sobrecarga medible en la latencia.
-- Memoria del contenedor `tchain-ui` en reposo (30 s tras las peticiones): 62.6 MiB con el módulo; 23.4 MiB sin él.
-  El módulo y su exportador añaden unos 39 MiB en este entorno.
-- Tamaño de imagen: la base `-otel` pesa 152 MB frente a 29 MB de la base `-slim` (incluye perl y más paquetes).
-  No existe una variante `-slim` con el módulo. La imagen web final (`tchain-ui`) pesa 194 MB.
+- Method: 50 sequential `GET /api/v1/meta/countries` requests through the whole chain, measured with
+  `curl %{time_total}`, first with tracing enabled and then disabled (same script, new containers).
+- With tracing: mean 5.9 ms, p50 5.9 ms, p95 6.3 ms.
+- Without tracing: mean 5.9 ms, p50 5.8 ms, p95 6.3 ms.
+- The difference is within Docker Desktop's noise: no measurable latency overhead.
+- Idle memory of the `tchain-ui` container (30 s after the requests): 62.6 MiB with the module; 23.4 MiB without.
+  The module and its exporter add about 39 MiB in this environment.
+- Image size: the `-otel` base weighs 152 MB against 29 MB for the `-slim` base (it includes perl and more
+  packages). There is no `-slim` variant with the module. The final web image (`tchain-ui`) weighs 194 MB.
 
-### Muestreo de Traefik
+### Traefik sampling
 
-Con `sampleRate: 0.1`, 40 de 40 peticiones con `traceparent` muestreado generaron span en `corelog-gateway`.
-Sin `traceparent`, el muestreo lo decide Traefik con el ratio configurado.
+With `sampleRate: 0.1`, 40 of 40 requests with a sampled `traceparent` produced a span in `corelog-gateway`.
+Without `traceparent`, Traefik decides sampling with the configured ratio.
 
-## Cómo verificar una traza
+## How to verify a trace
 
-1. Ejecutar la prueba: `sh deploy/gateway/test/trace-chain.sh` (requiere Docker, `corelog-local-db-1` en marcha y la
-   imagen `tchain-ui` construida desde `web/`; `CHAIN_MODES=on` para solo la cadena con trazas).
-2. O bien, con la pila en marcha, enviar una petición con `traceparent` y consultar Jaeger:
-   `curl http://127.0.0.1:<puerto>/api/traces/<trace-id>` (Jaeger UI en `127.0.0.1:16686` por túnel SSH en producción).
-3. Comprobar que aparecen los servicios `host-nginx-standin` (o el del host), `corelog-gateway`, `corelog-ui` y
-   `corelog-core`, con el mismo `traceId` y que cada `parent` coincide con el `spanID` del salto anterior.
+1. Run the test: `sh deploy/gateway/test/trace-chain.sh` (requires Docker, `corelog-local-db-1` running and the
+   `tchain-ui` image built from `web/`; `CHAIN_MODES=on` for only the traced chain).
+2. Or, with the stack running, send a request with `traceparent` and query Jaeger:
+   `curl http://127.0.0.1:<port>/api/traces/<trace-id>` (Jaeger UI on `127.0.0.1:16686` through an SSH tunnel in production).
+3. Check that the services `host-nginx-standin` (or the host's), `corelog-gateway`, `corelog-ui` and
+   `corelog-core` appear with the same `traceId` and that each `parent` matches the previous hop's `spanID`.
 
-## Limitaciones conocidas
+## Known limitations
 
-- El nombre del router de Traefik no es un atributo del span en la v3.8.0 (requisito no cumplido).
-- PgBouncer y PostgreSQL no generan spans: la traza termina en la API.
-- El nginx web muestrea siempre (`otel_trace on`); no se ha verificado cómo trata un `traceparent` con
-  `sampled=0`.
-- Un span de stream SSE dura lo que dura la conexión: no se ha probado un stream de 200 real.
-- Durante los primeros intentos el colector rechazó datos con `memory_limiter` (`limit_mib: 40`,
-  "data refused due to high memory usage"). No se ha vuelto a reproducir en la última ejecución, pero el límite
-  es ajustado para el colector; conviene vigilarlo en el VPS.
-- El nginx del host real lo configura otro equipo: su parte no está probada aquí, solo el sustituto.
+- Traefik's router name is not a span attribute in v3.8.0 (requirement not met).
+- PgBouncer and PostgreSQL produce no spans: the trace ends at the API.
+- The web nginx always samples (`otel_trace on`); how it treats a `traceparent` with `sampled=0` has not been
+  verified.
+- An SSE stream span lasts as long as the connection: a real 200 stream has not been tested.
+- In the first attempts the collector rejected data with `memory_limiter` (`limit_mib: 40`,
+  "data refused due to high memory usage"). It has not reproduced in the last run, but the limit is tight for
+  the collector; worth watching on the VPS.
+- The real host nginx is configured by another team: its part is not tested here, only the stand-in.
