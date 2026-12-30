@@ -60,25 +60,25 @@ async function dragCardToColumn(page: Page, key: string, columnIndex: number): P
 
 test.describe('kanban board', () => {
   test.beforeEach(({}, testInfo) => {
-    test.skip(testInfo.project.name !== 'desktop', 'The flow runs in the desktop project');
+    test.skip(testInfo.project.name !== 'desktop', 'El flujo se ejecuta en el proyecto desktop');
   });
 
   test('move a card with the menu, the keyboard and the pointer', async ({ as, api, data }) => {
     const project = await kanbanProject(api, data);
     const owner = await api('owner');
-    const first = await createIssueViaApi(owner, project.id, 'First card');
-    const second = await createIssueViaApi(owner, project.id, 'Second card');
-    const third = await createIssueViaApi(owner, project.id, 'Third card');
+    const first = await createIssueViaApi(owner, project.id, 'Primera tarjeta');
+    const second = await createIssueViaApi(owner, project.id, 'Segunda tarjeta');
+    const third = await createIssueViaApi(owner, project.id, 'Tercera tarjeta');
     const boardId = await mainBoardId(owner, project.id);
 
     const page = await as('owner');
     await openBoard(page, project);
 
     // Menu: the keyboard and touch alternative lists the other columns.
-    await page.getByRole('button', { name: `Move ${first.key} to another column` }).click();
+    await page.getByRole('button', { name: `Mover ${first.key} a otra columna` }).click();
     await page.getByRole('menuitem').first().click();
     await expect(
-      page.getByRole('status').filter({ hasText: `${first.key} moved to` }),
+      page.getByRole('status').filter({ hasText: `${first.key} movida a` }),
     ).toBeVisible();
     await expect.poll(async () => (await cardKeysByColumn(owner, boardId))[1]).toContain(first.key);
 
@@ -102,20 +102,20 @@ test.describe('kanban board', () => {
     const owner = await api('owner');
     const boardId = await mainBoardId(owner, project.id);
     await setColumnLimitViaApi(owner, boardId, 1, 1);
-    const first = await createIssueViaApi(owner, project.id, 'Within the limit');
-    const second = await createIssueViaApi(owner, project.id, 'Over the limit');
+    const first = await createIssueViaApi(owner, project.id, 'Dentro del límite');
+    const second = await createIssueViaApi(owner, project.id, 'Fuera del límite');
 
     const page = await as('owner');
     await openBoard(page, project);
     for (const created of [first, second]) {
-      await page.getByRole('button', { name: `Move ${created.key} to another column` }).click();
+      await page.getByRole('button', { name: `Mover ${created.key} a otra columna` }).click();
       await page.getByRole('menuitem').first().click();
       await expect
         .poll(async () => (await cardKeysByColumn(owner, boardId))[1])
         .toContain(created.key);
     }
 
-    await expect(page.getByTestId('wip-warning')).toContainText('limit');
+    await expect(page.getByTestId('wip-warning')).toContainText('límite');
     await expect(page.locator('[data-column]').nth(1)).toHaveAttribute('data-wip', 'over_max');
     await expect(page.getByTestId('column-count').nth(1)).toContainText('2/1');
   });
@@ -125,19 +125,19 @@ test.describe('kanban board', () => {
     const owner = await api('owner');
     const boardId = await mainBoardId(owner, project.id);
     await setQuickFiltersViaApi(owner, boardId, [
-      { name: 'My issues', query: 'assignee = currentUser()' },
+      { name: 'Mis incidencias', query: 'assignee = currentUser()' },
     ]);
-    const mine = await createIssueViaApi(owner, project.id, 'It is mine', {
+    const mine = await createIssueViaApi(owner, project.id, 'Es mía', {
       assignee_id: await userIdOf(owner),
     });
-    const other = await createIssueViaApi(owner, project.id, 'Unassigned');
+    const other = await createIssueViaApi(owner, project.id, 'Sin responsable');
 
     const page = await as('owner');
     await openBoard(page, project);
     await expect(card(page, mine.key)).toBeVisible();
     await expect(card(page, other.key)).toBeVisible();
 
-    const chip = page.getByTestId('quick-filter-My issues');
+    const chip = page.getByTestId('quick-filter-Mis incidencias');
     await chip.click();
     await expect(chip).toHaveAttribute('aria-pressed', 'true');
     await expect(card(page, mine.key)).toBeVisible();
@@ -155,15 +155,15 @@ test.describe('kanban board', () => {
     const project = await kanbanProject(api, data);
     const owner = await api('owner');
     const boardId = await mainBoardId(owner, project.id);
-    const mine = await createIssueViaApi(owner, project.id, 'With assignee', {
+    const mine = await createIssueViaApi(owner, project.id, 'Con responsable', {
       assignee_id: await userIdOf(owner),
     });
-    const loose = await createIssueViaApi(owner, project.id, 'Without owner');
+    const loose = await createIssueViaApi(owner, project.id, 'Sin dueño');
 
     const page = await as('owner');
     await openBoard(page, project);
     await page.getByTestId('swimlane-select').click();
-    await page.getByRole('option', { name: 'By assignee' }).click();
+    await page.getByRole('option', { name: 'Por responsable' }).click();
 
     await expect(page.locator('.board-lane__toggle')).toHaveCount(2);
     await expect(card(page, mine.key)).toBeVisible();
@@ -171,7 +171,7 @@ test.describe('kanban board', () => {
       .poll(async () => (await boardViewViaApi(owner, boardId)).board.swimlane_mode)
       .toBe('assignee');
 
-    const toggle = page.locator('.board-lane__toggle').filter({ hasText: 'Unassigned' });
+    const toggle = page.locator('.board-lane__toggle').filter({ hasText: 'Sin asignar' });
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await expect(card(page, loose.key)).toHaveCount(0);
@@ -187,12 +187,12 @@ test.describe('kanban board', () => {
       data: { user_id: await userIdOf(viewer), role: 'viewer' },
     });
     expect(added.ok(), 'adding the viewer').toBeTruthy();
-    const issue = await createIssueViaApi(owner, project.id, 'Read only');
+    const issue = await createIssueViaApi(owner, project.id, 'Solo lectura');
 
     const page = await as('viewer');
     await openBoard(page, project);
     await expect(card(page, issue.key)).toBeVisible();
-    await expect(page.getByRole('button', { name: /^Move .* to another column$/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Mover .* a otra columna$/ })).toHaveCount(0);
     await expect(page.getByTestId('board-create-open')).toHaveCount(0);
     await expect(page.getByTestId('swimlane-select')).toHaveCount(0);
     await expect(page.locator('.board-cell__item--draggable')).toHaveCount(0);
@@ -217,12 +217,12 @@ test.describe('kanban board', () => {
       .toBe(3);
     await expect(page.getByTestId('column-count').nth(1)).toContainText('/3');
 
-    await drawer.getByRole('tab', { name: 'Quick filters' }).click();
+    await drawer.getByRole('tab', { name: 'Filtros rápidos' }).click();
     await drawer.getByTestId('add-filter').click();
-    await drawer.getByTestId('filter-name-0').fill('Urgent');
-    await drawer.getByTestId('filter-query-0').fill('priority in (High, Highest)');
+    await drawer.getByTestId('filter-name-0').fill('Urgentes');
+    await drawer.getByTestId('filter-query-0').fill('priority in (Alta, Máxima)');
     await drawer.getByTestId('save-filters').click();
-    await expect(page.getByTestId('quick-filter-Urgent')).toBeVisible();
+    await expect(page.getByTestId('quick-filter-Urgentes')).toBeVisible();
   });
 });
 
@@ -230,13 +230,13 @@ test.describe('board layout', () => {
   test('the columns fill the width and no dead space is left', async ({ as, api, data, audit }) => {
     const project = await kanbanProject(api, data);
     const owner = await api('owner');
-    for (const summary of ['One', 'Two', 'Three']) {
-      await createIssueViaApi(owner, project.id, `Card ${summary}`);
+    for (const summary of ['Una', 'Dos', 'Tres']) {
+      await createIssueViaApi(owner, project.id, `Tarjeta ${summary}`);
     }
 
     const page = await as('owner');
     await openBoard(page, project);
-    await expect(page.getByText('Card One')).toBeVisible();
+    await expect(page.getByText('Tarjeta Una')).toBeVisible();
 
     const viewport = page.viewportSize();
     const headers = page.locator('app-board-column-header');
