@@ -47,7 +47,7 @@ func (h *Handler) WithSecurity(s Security) *Handler {
 	return h
 }
 
-const forgotMessage = "If the email is registered, you will receive a message with instructions to reset your password"
+const forgotMessage = "Si el correo está registrado, recibirás un mensaje con las instrucciones para restablecer tu contraseña"
 
 type forgotRequest struct {
 	Email string `json:"email" validate:"required,email,max=254"`
@@ -180,7 +180,7 @@ func (h *Handler) RequestEmailVerification(w http.ResponseWriter, r *http.Reques
 		httpresponse.Error(w, err)
 		return
 	}
-	httpresponse.JSON(w, http.StatusAccepted, messageResponse{Message: "We sent you a link to verify your email address"})
+	httpresponse.JSON(w, http.StatusAccepted, messageResponse{Message: "Te enviamos un enlace para verificar tu correo electrónico"})
 }
 
 // VerifyEmail marks the address as verified from the emailed token.
@@ -202,7 +202,7 @@ func (h *Handler) VerifyEmail(w http.ResponseWriter, r *http.Request) {
 // lockedResponse answers 429 account_locked with the remaining time.
 func lockedResponse(w http.ResponseWriter, retryAfter time.Duration) {
 	ratelimit.Write(w, ratelimit.CodeAccountLocked,
-		"Too many failed attempts: the account is temporarily locked, try again later", retryAfter)
+		"Demasiados intentos fallidos: la cuenta está bloqueada temporalmente, intenta de nuevo más tarde", retryAfter)
 }
 
 // recordLogin clears the failure counter and records the login event once a session is open. Failures here
