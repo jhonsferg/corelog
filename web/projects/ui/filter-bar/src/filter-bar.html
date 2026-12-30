@@ -17,7 +17,7 @@
     @if (hasActive()) {
       <button type="button" class="filter-bar__clear" (click)="clear.emit()">
         <i class="pi pi-filter-slash" aria-hidden="true"></i>
-        Clear filters
+        Limpiar filtros
       </button>
     }
   </div>
@@ -28,15 +28,15 @@
   }
 </div>
 @if (chips().length > 0) {
-  <ul class="filter-bar__chips" aria-label="Active filters">
+  <ul class="filter-bar__chips" aria-label="Filtros activos">
     @for (chip of chips(); track chip.key) {
       <li class="filter-bar__chip">
         <span class="filter-bar__chip-text">{{ chip.text }}</span>
         <button
           type="button"
           class="filter-bar__chip-remove"
-          [attr.aria-label]="'Remove filter ' + chip.text"
-          [attr.title]="'Remove filter ' + chip.text"
+          [attr.aria-label]="'Quitar filtro ' + chip.text"
+          [attr.title]="'Quitar filtro ' + chip.text"
           (click)="removeChip(chip)"
         >
           <i class="pi pi-times" aria-hidden="true"></i>
