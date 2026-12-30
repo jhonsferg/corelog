@@ -60,7 +60,7 @@ describe('oidcSessionFailureMessage', () => {
     [0, /no connection/],
     [500, /server problem/],
     [503, /server problem/],
-  ])('describes status %i in Spanish', (status, pattern) => {
+  ])('describes status %i', (status, pattern) => {
     expect(oidcSessionFailureMessage(status)).toMatch(pattern);
   });
 });
