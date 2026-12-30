@@ -135,24 +135,28 @@ func (r *UserRepository) Update(ctx context.Context, u *domain.User) error {
 		return domain.ErrUserNotFound
 	}
 
-	ex := database.Executor(ctx, r.db)
-	if _, err := ex.ExecContext(ctx, `DELETE FROM team_members WHERE user_id = $1`, u.ID); err != nil {
-		return apperror.Wrap(apperror.KindInternal, "failed to sync team membership", err)
-	}
-	if u.TeamID != nil {
-		if _, err := ex.ExecContext(ctx, `
-			INSERT INTO team_members (team_id, user_id, role, created_at)
-			VALUES ($1, $2, 'member', $3)
-			ON CONFLICT (team_id, user_id) DO NOTHING`,
-			u.TeamID,
-			u.ID,
-			u.UpdatedAt,
-		); err != nil {
+	return nil
+}
+
+// ReplaceTeam leaves the user in the given team only, or in none when teamID is nil. Saving a user never
+// touches memberships: a user can belong to several teams and the user record carries just the first one.
+func (r *UserRepository) ReplaceTeam(ctx context.Context, userID uuid.UUID, teamID *uuid.UUID) error {
+	return database.NewTxManager(r.db).InTx(ctx, func(ctx context.Context) error {
+		ex := database.Executor(ctx, r.db)
+		if _, err := ex.ExecContext(ctx, `DELETE FROM team_members WHERE user_id = $1`, userID); err != nil {
 			return apperror.Wrap(apperror.KindInternal, "failed to sync team membership", err)
 		}
-	}
-
-	return nil
+		if teamID == nil {
+			return nil
+		}
+		if _, err := ex.ExecContext(ctx, `
+			INSERT INTO team_members (team_id, user_id, role, created_at)
+			VALUES ($1, $2, 'member', now())
+			ON CONFLICT (team_id, user_id) DO NOTHING`, *teamID, userID); err != nil {
+			return apperror.Wrap(apperror.KindInternal, "failed to sync team membership", err)
+		}
+		return nil
+	})
 }
 
 // RecordLogin stores last_login_at for the user.
