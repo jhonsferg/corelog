@@ -51,7 +51,7 @@ describe('UserAvatar', () => {
     const { getAvatarSpy } = setup(() =>
       from(Promise.resolve(new Blob(['png'], { type: 'image/png' }))),
     );
-    const fixture = create({ id: 'u-2', name: 'Luis Pardo', hasAvatar: true, avatarKey: 'k-1' });
+    const fixture = create({ id: 'u-2', name: 'Luis Brown', hasAvatar: true, avatarKey: 'k-1' });
 
     expect(getAvatarSpy).toHaveBeenCalledWith('u-2');
     await vi.waitFor(() => {
