@@ -3,15 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { ANY_NODE_ID, LayoutEdgeInput, LayoutNodeInput, layoutWorkflow } from './workflow-layout';
 
 const NODES: LayoutNodeInput[] = [
-  { id: 'todo', label: 'To Do' },
-  { id: 'doing', label: 'In Progress' },
-  { id: 'review', label: 'Review' },
-  { id: 'done', label: 'Done' },
-  { id: 'lost', label: 'No path' },
+  { id: 'todo', label: 'Por hacer' },
+  { id: 'doing', label: 'En curso' },
+  { id: 'review', label: 'Revisión' },
+  { id: 'done', label: 'Hecho' },
+  { id: 'lost', label: 'Sin camino' },
 ];
 
 const EDGES: LayoutEdgeInput[] = [
-  { id: 'start', from: ['todo'], to: 'doing', label: 'Start' },
+  { id: 'start', from: ['todo'], to: 'doing', label: 'Iniciar' },
   { id: 'review', from: ['doing'], to: 'review', label: 'Revisar' },
   { id: 'finish', from: ['review', 'doing'], to: 'done', label: 'Terminar' },
   { id: 'back', from: ['review'], to: 'doing', label: 'Devolver' },
@@ -77,7 +77,7 @@ describe('layoutWorkflow', () => {
         { id: 'a', label: 'A' },
         { id: 'b', label: 'B' },
       ],
-      [{ id: 'reopen', from: [], to: 'a', label: 'Reopen' }],
+      [{ id: 'reopen', from: [], to: 'a', label: 'Reabrir' }],
       'a',
     );
     const virtual = layout.nodes.find((node) => node.id === ANY_NODE_ID);
