@@ -53,9 +53,9 @@ func TestDecodeActivityCursorRejectsGarbage(t *testing.T) {
 
 func TestFieldLabelTranslatesKnownFields(t *testing.T) {
 	cases := map[string]string{
-		"summary": "Summary", "description": "Description", "status": "Status", "priority": "Priority",
-		"assignee": "Assignee", "reporter": "Reporter", "issue_type": "Type", "labels": "Labels",
-		"due_date": "Due date", "unknown_field": "unknown_field",
+		"summary": "Resumen", "description": "Descripción", "status": "Estado", "priority": "Prioridad",
+		"assignee": "Responsable", "reporter": "Informador", "issue_type": "Tipo", "labels": "Etiquetas",
+		"due_date": "Fecha límite", "unknown_field": "unknown_field",
 	}
 	for field, want := range cases {
 		if got := FieldLabel(field); got != want {
