@@ -43,9 +43,9 @@ import {
 } from '../oidc-login/oidc-login.service';
 import { parseOidcRequest } from '../oidc-login/oidc-request';
 
-const EMAIL_MESSAGE = 'Enter a valid email';
-const PASSWORD_MESSAGE = 'The password is required';
-const SESSION_EXPIRED_MESSAGE = 'Your session has expired. Sign in again.';
+const EMAIL_MESSAGE = 'Introduce un correo electrónico válido';
+const PASSWORD_MESSAGE = 'La contraseña es obligatoria';
+const SESSION_EXPIRED_MESSAGE = 'Tu sesión ha caducado. Vuelve a iniciar sesión.';
 
 /**
  * Where the provider flow stands. `consents` waits for the pending legal documents (the consent gate
@@ -96,7 +96,7 @@ export class LoginPage {
   /** Shown when the session was closed from another device. */
   protected readonly sessionClosedNotice =
     this.route.snapshot.queryParamMap.get('reason') === 'session_revoked'
-      ? 'Your session was closed from another device'
+      ? 'Tu sesión fue cerrada desde otro dispositivo'
       : null;
   protected readonly registerQuery: Readonly<Record<string, string>> = this.returnUrl
     ? { returnUrl: this.returnUrl }
@@ -116,7 +116,7 @@ export class LoginPage {
   protected readonly challenge = this.auth.twoFactorChallenge;
   /** The second step asks for a recovery code instead of the six digits of the app. */
   protected readonly useRecovery = signal(false);
-  protected readonly codeMessages = { required: 'Enter the code' };
+  protected readonly codeMessages = { required: 'Introduce el código' };
   protected readonly codeForm = new FormGroup({
     code: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
@@ -132,8 +132,8 @@ export class LoginPage {
   );
   protected readonly oidcStatusText = computed(() =>
     this.oidcPhase() === 'consents'
-      ? 'Accept the pending documents to continue signing in.'
-      : 'Continuing with sign-in…',
+      ? 'Acepta los documentos pendientes para continuar con el inicio de sesión.'
+      : 'Continuando con el inicio de sesión…',
   );
 
   constructor() {
