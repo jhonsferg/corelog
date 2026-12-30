@@ -28,7 +28,7 @@ describe('CatalogApiService', () => {
       data: [
         {
           id: 'r-1',
-          name: 'Done',
+          name: 'Hecho',
           position: 0,
           is_default: true,
           usage_count: 4,
@@ -40,7 +40,7 @@ describe('CatalogApiService', () => {
     expect(items).toEqual([
       {
         id: 'r-1',
-        name: 'Done',
+        name: 'Hecho',
         description: '',
         icon: null,
         color: null,
@@ -70,7 +70,7 @@ describe('CatalogApiService', () => {
     expect(patch.request.method).toBe('PATCH');
     expect(patch.request.body).toMatchObject({ is_default: true });
     patch.flush({
-      data: { id: 'p-1', name: 'High', position: 0, is_default: true, usage_count: 0 },
+      data: { id: 'p-1', name: 'Alta', position: 0, is_default: true, usage_count: 0 },
     });
   });
 
