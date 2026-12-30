@@ -7,7 +7,7 @@
 >
   @if (definition(); as def) {
     <form class="gadget-config" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <app-field-row label="Title" [error]="errorOf('__title')">
+      <app-field-row label="Título" [error]="errorOf('__title')">
         <input
           pInputText
           appFieldControl
@@ -73,7 +73,7 @@
               <app-select-field
                 [inputId]="projectRow.controlId"
                 [options]="optionsOf(field)"
-                [placeholder]="field.placeholder ?? 'Select'"
+                [placeholder]="field.placeholder ?? 'Seleccionar'"
                 [formControlName]="field.key"
                 [attr.data-testid]="'gadget-field-' + field.key"
               />
@@ -89,7 +89,7 @@
               <app-select-field
                 [inputId]="filterRow.controlId"
                 [options]="optionsOf(field)"
-                [placeholder]="field.placeholder ?? 'Select'"
+                [placeholder]="field.placeholder ?? 'Seleccionar'"
                 [formControlName]="field.key"
                 [attr.data-testid]="'gadget-field-' + field.key"
               />
@@ -140,14 +140,14 @@
   <p-button
     dialogFooter
     type="button"
-    label="Cancel"
+    label="Cancelar"
     severity="secondary"
     (onClick)="closeRequested.emit()"
   />
   <p-button
     dialogFooter
     type="button"
-    [label]="mode() === 'add' ? 'Add to dashboard' : 'Apply'"
+    [label]="mode() === 'add' ? 'Añadir al panel' : 'Aplicar'"
     data-testid="gadget-config-apply"
     (onClick)="submit()"
   />
