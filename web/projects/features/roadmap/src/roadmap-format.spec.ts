@@ -38,7 +38,7 @@ function bar(overrides: Partial<RoadmapBar> = {}): RoadmapBar {
 }
 
 describe('roadmap format', () => {
-  it('formats days and ranges in Spanish', () => {
+  it('formats days and ranges', () => {
     expect(formatDay('2026-12-03')).toBe('Dec 3, 2026');
     expect(formatDay(null)).toBe('No date');
     expect(formatRange('2026-11-03', '2026-12-20')).toBe('Nov 3, 2026 - Dec 20, 2026');
