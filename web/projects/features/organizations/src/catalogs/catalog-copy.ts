@@ -1,6 +1,6 @@
 import { CatalogItem, CatalogKind } from '@corelog/core';
 
-/** Spanish wording of one catalog. */
+/** Wording of one catalog. */
 export interface CatalogCopy {
   readonly kind: CatalogKind;
   /** Tab label and table title. */
