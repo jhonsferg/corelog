@@ -32,8 +32,8 @@ async function removeOrganization(token: string, id: string): Promise<void> {
   });
 }
 
-test.describe('perfil personal (general)', () => {
-  test('guarda nombre para mostrar, cargo y los mantiene tras recargar', async ({
+test.describe('personal profile (general)', () => {
+  test('saves display name and job title and keeps them after reload', async ({
     browser,
     data,
   }) => {
@@ -46,22 +46,22 @@ test.describe('perfil personal (general)', () => {
       await page.goto(appPath('/profile'));
       await expect(page.getByRole('heading', { name: 'General' }).first()).toBeVisible();
 
-      const displayName = `Perfil ${Math.random().toString(36).slice(2, 6)}`;
-      await page.getByLabel('Nombre para mostrar').fill(displayName);
-      await page.getByLabel('Cargo').fill('Ingeniera de QA');
-      await page.getByRole('button', { name: 'Guardar cambios' }).click();
-      await expect(page.getByRole('button', { name: 'Guardar cambios' })).toBeDisabled();
+      const displayName = `Profile ${Math.random().toString(36).slice(2, 6)}`;
+      await page.getByLabel('Display name').fill(displayName);
+      await page.getByLabel('Job title').fill('QA engineer');
+      await page.getByRole('button', { name: 'Save changes' }).click();
+      await expect(page.getByRole('button', { name: 'Save changes' })).toBeDisabled();
 
       await page.reload();
-      await expect(page.getByLabel('Nombre para mostrar')).toHaveValue(displayName);
-      await expect(page.getByLabel('Cargo')).toHaveValue('Ingeniera de QA');
+      await expect(page.getByLabel('Display name')).toHaveValue(displayName);
+      await expect(page.getByLabel('Job title')).toHaveValue('QA engineer');
     } finally {
       await context.close();
       await removeOrganization(user.token, orgId);
     }
   });
 
-  test('sube una foto de perfil y la quita', async ({ browser, data }, testInfo) => {
+  test('uploads a profile photo and removes it', async ({ browser, data }, testInfo) => {
     const user = await data.registerUser('avatar');
     const orgId = await giveOrganization(user.token, data.uniqueName('avatar'));
     const context = await browser.newContext();
@@ -74,14 +74,14 @@ test.describe('perfil personal (general)', () => {
       await loginViaUi(page, user.email, user.password);
       await page.goto(appPath('/profile'));
 
-      await page.getByLabel('Elegir foto de perfil').setInputFiles(file);
-      await page.getByRole('button', { name: 'Guardar foto' }).click();
-      await expect(page.getByRole('button', { name: 'Quitar foto' })).toBeVisible();
+      await page.getByLabel('Choose profile photo').setInputFiles(file);
+      await page.getByRole('button', { name: 'Save photo' }).click();
+      await expect(page.getByRole('button', { name: 'Remove photo' })).toBeVisible();
 
       await page.reload();
-      await expect(page.getByRole('button', { name: 'Quitar foto' })).toBeVisible();
-      await page.getByRole('button', { name: 'Quitar foto' }).click();
-      await expect(page.getByRole('button', { name: 'Subir foto' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Remove photo' })).toBeVisible();
+      await page.getByRole('button', { name: 'Remove photo' }).click();
+      await expect(page.getByRole('button', { name: 'Upload photo' })).toBeVisible();
     } finally {
       await context.close();
       await removeOrganization(user.token, orgId);
