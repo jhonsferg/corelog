@@ -10,9 +10,9 @@ import { normalizePrimeAutofocus } from './primeng-autofocus';
   imports: [Button],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <p-button label="Primero" />
-    <p-button label="Segundo" />
-    <p-button label="Con foco" [autofocus]="true" />
+    <p-button label="First" />
+    <p-button label="Second" />
+    <p-button label="With focus" [autofocus]="true" />
   `,
 })
 class AutofocusHost {}
