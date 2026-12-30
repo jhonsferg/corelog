@@ -20,7 +20,7 @@ func TestSessionRepositoryPostgres(t *testing.T) {
 	users := NewUserRepository(db)
 	sessions := NewSessionRepository(db)
 
-	user, err := domain.NewUser("Ana Test", "ana@example.com", "hash", domain.RoleUser)
+	user, err := domain.NewUser("Ana Prueba", "ana@example.com", "hash", domain.RoleUser)
 	if err != nil {
 		t.Fatal(err)
 	}
