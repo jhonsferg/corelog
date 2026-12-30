@@ -81,7 +81,7 @@ export class ConsentGate {
       );
     } catch (error) {
       this.failure.set(
-        asApiError(error).message || 'No se pudo registrar tu aceptación. Inténtalo de nuevo.',
+        asApiError(error).message || 'Your acceptance could not be recorded. Try again.',
       );
     }
   }
