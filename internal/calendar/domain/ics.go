@@ -77,7 +77,7 @@ func RenderICS(calendarName string, events []Event, from, to time.Time) string {
 	w := &ICSWriter{}
 	w.line("BEGIN:VCALENDAR")
 	w.line("VERSION:2.0")
-	w.line("PRODID:-//CoreLog//Calendar//EN")
+	w.line("PRODID:-//CoreLog//Calendario//ES")
 	w.line("CALSCALE:GREGORIAN")
 	w.line("METHOD:PUBLISH")
 	w.line("X-WR-CALNAME:%s", ICSEscape(calendarName))
