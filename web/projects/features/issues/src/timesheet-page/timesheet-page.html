@@ -1,8 +1,5 @@
 <app-page-container variant="wide" pageName="timesheet" [ready]="!loading() || sheet() !== null">
-  <app-page-header
-    title="Mi hoja de horas"
-    subtitle="El tiempo que registraste cada día de la semana."
-  />
+  <app-page-header title="My timesheet" subtitle="The time you logged on each day of the week." />
 
   <div class="timesheet__toolbar">
     <p-button
@@ -10,12 +7,12 @@
       severity="secondary"
       [outlined]="true"
       class="touch-target"
-      ariaLabel="Semana anterior"
+      ariaLabel="Previous week"
       data-testid="timesheet-prev"
       (onClick)="previous()"
     />
     <p-button
-      label="Esta semana"
+      label="This week"
       severity="secondary"
       [outlined]="true"
       class="touch-target"
@@ -27,7 +24,7 @@
       severity="secondary"
       [outlined]="true"
       class="touch-target"
-      ariaLabel="Semana siguiente"
+      ariaLabel="Next week"
       data-testid="timesheet-next"
       (onClick)="next()"
     />
@@ -40,18 +37,18 @@
     <app-loading-skeleton variant="card" />
   } @else if (grid().rows.length === 0) {
     <app-empty-state
-      title="Sin tiempo registrado esta semana"
-      description="Registra tiempo desde una incidencia con la acción «Registrar tiempo»."
+      title="No time logged this week"
+      description="Log time from an issue with the “Log time” action."
     />
   } @else {
     <div class="timesheet__scroll">
       <table class="timesheet__table" data-testid="timesheet-table">
         <caption class="timesheet__caption">
-          Tiempo registrado por incidencia y día
+          Time logged by issue and day
         </caption>
         <thead>
           <tr>
-            <th scope="col" class="timesheet__head timesheet__head--issue">Incidencia</th>
+            <th scope="col" class="timesheet__head timesheet__head--issue">Issue</th>
             @for (column of grid().columns; track column.date) {
               <th
                 scope="col"
@@ -80,13 +77,13 @@
         </tbody>
         <tfoot>
           <tr>
-            <th scope="row" class="timesheet__issue">Total del día</th>
+            <th scope="row" class="timesheet__issue">Day total</th>
             @for (column of grid().columns; track column.date) {
               <td class="timesheet__cell timesheet__cell--day-total">
                 <span>{{ format(column.totalSeconds) || '0m' }}</span>
                 @if (column.capacitySeconds > 0) {
                   <app-progress-bar
-                    [label]="'Capacidad del ' + label(column.date)"
+                    [label]="'Capacity of ' + label(column.date)"
                     [tone]="tone(column.totalSeconds, column.capacitySeconds)"
                     [value]="percent(column.totalSeconds, column.capacitySeconds)"
                   />
