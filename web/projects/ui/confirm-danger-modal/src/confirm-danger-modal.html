@@ -10,7 +10,7 @@
   }
   <div class="confirm-danger-modal__field">
     <label class="confirm-danger-modal__label" [attr.for]="fieldId">
-      Type <strong>{{ confirmation() }}</strong> to confirm
+      Escribe <strong>{{ confirmation() }}</strong> para confirmar
     </label>
     <input
       #field
@@ -24,7 +24,7 @@
       (input)="onTyped(field.value)"
     />
   </div>
-  <p-button dialogFooter label="Cancel" severity="secondary" (onClick)="onCancel()" />
+  <p-button dialogFooter label="Cancelar" severity="secondary" (onClick)="onCancel()" />
   <p-button
     dialogFooter
     [label]="confirmText()"
