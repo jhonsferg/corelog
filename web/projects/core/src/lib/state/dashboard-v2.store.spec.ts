@@ -10,7 +10,7 @@ const BASE = '/api/v1';
 function dto(id: string, overrides: Record<string, unknown> = {}) {
   return {
     id,
-    name: `Panel ${id}`,
+    name: `Dashboard ${id}`,
     description: '',
     layout: '2',
     is_default: false,
@@ -53,7 +53,7 @@ describe('DashboardV2Store', () => {
       .expectOne(`${BASE}/dashboards/d-9`)
       .flush({ error: { message: 'no' } }, { status: 404, statusText: 'Not Found' });
     expect(store.notFound()).toBe(true);
-    expect(store.loadError()).toContain('panel');
+    expect(store.loadError()).toContain('dashboard');
   });
 
   it('shows the stored result of a save and clears the saving flag', () => {
