@@ -100,16 +100,16 @@ func ValidateSettings(s *Settings) error {
 	var problems []apperror.FieldError
 	s.Name = strings.TrimSpace(s.Name)
 	if s.Name == "" || utf8.RuneCountInString(s.Name) > MaxNameLength {
-		problems = append(problems, apperror.FieldError{Field: "name", Message: "the name is required and allows up to 80 characters"})
+		problems = append(problems, apperror.FieldError{Field: "name", Message: "el nombre es obligatorio y admite hasta 80 caracteres"})
 	}
 	if !s.SwimlaneMode.Valid() {
-		problems = append(problems, apperror.FieldError{Field: "swimlane_mode", Message: "must be none, assignee, epic, query or story"})
+		problems = append(problems, apperror.FieldError{Field: "swimlane_mode", Message: "debe ser none, assignee, epic, query o story"})
 	}
 	if !s.Estimation.Valid() {
-		problems = append(problems, apperror.FieldError{Field: "estimation", Message: "must be story_points, issue_count or time"})
+		problems = append(problems, apperror.FieldError{Field: "estimation", Message: "debe ser story_points, issue_count o time"})
 	}
 	if s.DoneRetentionDays != nil && (*s.DoneRetentionDays < 0 || *s.DoneRetentionDays > 3650) {
-		problems = append(problems, apperror.FieldError{Field: "done_retention_days", Message: "must be between 0 and 3650"})
+		problems = append(problems, apperror.FieldError{Field: "done_retention_days", Message: "debe estar entre 0 y 3650"})
 	}
 	known := map[string]bool{}
 	for _, key := range CardFieldKeys {
@@ -119,7 +119,7 @@ func ValidateSettings(s *Settings) error {
 	fields := make([]string, 0, len(s.CardFields))
 	for _, key := range s.CardFields {
 		if !known[key] {
-			problems = append(problems, apperror.FieldError{Field: "card_fields", Message: "unknown card field: " + key})
+			problems = append(problems, apperror.FieldError{Field: "card_fields", Message: "campo de tarjeta desconocido: " + key})
 			continue
 		}
 		if !seen[key] {
@@ -151,10 +151,10 @@ type ColumnSpec struct {
 func ValidateColumns(specs []ColumnSpec, workflow map[uuid.UUID]bool) error {
 	var problems []apperror.FieldError
 	if len(specs) == 0 {
-		return invalid(ErrInvalidColumns, apperror.FieldError{Field: "columns", Message: "the board needs at least one column"})
+		return invalid(ErrInvalidColumns, apperror.FieldError{Field: "columns", Message: "el tablero necesita al menos una columna"})
 	}
 	if len(specs) > MaxColumns {
-		return invalid(ErrInvalidColumns, apperror.FieldError{Field: "columns", Message: "a board allows up to 20 columns"})
+		return invalid(ErrInvalidColumns, apperror.FieldError{Field: "columns", Message: "un tablero admite hasta 20 columnas"})
 	}
 	names := map[string]bool{}
 	mapped := map[uuid.UUID]bool{}
@@ -164,36 +164,36 @@ func ValidateColumns(specs []ColumnSpec, workflow map[uuid.UUID]bool) error {
 		path := "columns[" + strconv.Itoa(i) + "]"
 		spec.Name = strings.TrimSpace(spec.Name)
 		if spec.Name == "" || utf8.RuneCountInString(spec.Name) > MaxNameLength {
-			problems = append(problems, apperror.FieldError{Field: path + ".name", Message: "the name is required and allows up to 80 characters"})
+			problems = append(problems, apperror.FieldError{Field: path + ".name", Message: "el nombre es obligatorio y admite hasta 80 caracteres"})
 		} else if key := strings.ToLower(spec.Name); names[key] {
-			problems = append(problems, apperror.FieldError{Field: path + ".name", Message: "the column name is repeated"})
+			problems = append(problems, apperror.FieldError{Field: path + ".name", Message: "el nombre de la columna está repetido"})
 		} else {
 			names[key] = true
 		}
 		if spec.ID != uuid.Nil {
 			if ids[spec.ID] {
-				problems = append(problems, apperror.FieldError{Field: path + ".id", Message: "the column is repeated"})
+				problems = append(problems, apperror.FieldError{Field: path + ".id", Message: "la columna está repetida"})
 			}
 			ids[spec.ID] = true
 		}
 		if spec.MinIssues != nil && *spec.MinIssues < 0 {
-			problems = append(problems, apperror.FieldError{Field: path + ".min_issues", Message: "cannot be negative"})
+			problems = append(problems, apperror.FieldError{Field: path + ".min_issues", Message: "no puede ser negativo"})
 		}
 		if spec.MaxIssues != nil && *spec.MaxIssues < 1 {
-			problems = append(problems, apperror.FieldError{Field: path + ".max_issues", Message: "must be at least 1"})
+			problems = append(problems, apperror.FieldError{Field: path + ".max_issues", Message: "debe ser al menos 1"})
 		}
 		if spec.MinIssues != nil && spec.MaxIssues != nil && *spec.MinIssues > *spec.MaxIssues {
-			problems = append(problems, apperror.FieldError{Field: path + ".min_issues", Message: "cannot exceed the maximum"})
+			problems = append(problems, apperror.FieldError{Field: path + ".min_issues", Message: "no puede superar el máximo"})
 		}
 		if !columnColors[spec.Color] {
-			problems = append(problems, apperror.FieldError{Field: path + ".color", Message: "color not valid"})
+			problems = append(problems, apperror.FieldError{Field: path + ".color", Message: "color no válido"})
 		}
 		for _, statusID := range spec.StatusIDs {
 			switch {
 			case !workflow[statusID]:
-				problems = append(problems, apperror.FieldError{Field: path + ".status_ids", Message: "the status " + statusID.String() + " does not belong to the project workflow"})
+				problems = append(problems, apperror.FieldError{Field: path + ".status_ids", Message: "el estado " + statusID.String() + " no pertenece al flujo del proyecto"})
 			case mapped[statusID]:
-				problems = append(problems, apperror.FieldError{Field: path + ".status_ids", Message: "the status " + statusID.String() + " is already in another column"})
+				problems = append(problems, apperror.FieldError{Field: path + ".status_ids", Message: "el estado " + statusID.String() + " ya está en otra columna"})
 			}
 			mapped[statusID] = true
 		}
@@ -230,23 +230,23 @@ func ValidateQueries(kind string, names, queries []string) error {
 		limit = MaxSwimlanes
 	}
 	if len(names) > limit {
-		return invalid(ErrInvalidQuery, apperror.FieldError{Field: kind, Message: "the maximum number of items was exceeded"})
+		return invalid(ErrInvalidQuery, apperror.FieldError{Field: kind, Message: "se superó el máximo de elementos"})
 	}
 	seen := map[string]bool{}
 	for i := range names {
 		path := kind + "[" + strconv.Itoa(i) + "]"
 		name := strings.TrimSpace(names[i])
 		if name == "" || utf8.RuneCountInString(name) > MaxFilterNameLength {
-			problems = append(problems, apperror.FieldError{Field: path + ".name", Message: "the name is required and allows up to 60 characters"})
+			problems = append(problems, apperror.FieldError{Field: path + ".name", Message: "el nombre es obligatorio y admite hasta 60 caracteres"})
 		} else if seen[strings.ToLower(name)] {
-			problems = append(problems, apperror.FieldError{Field: path + ".name", Message: "the name is repeated"})
+			problems = append(problems, apperror.FieldError{Field: path + ".name", Message: "el nombre está repetido"})
 		}
 		seen[strings.ToLower(name)] = true
 		query := strings.TrimSpace(queries[i])
 		if utf8.RuneCountInString(query) > MaxQueryLength {
-			problems = append(problems, apperror.FieldError{Field: path + ".query", Message: "the query allows up to 500 characters"})
+			problems = append(problems, apperror.FieldError{Field: path + ".query", Message: "la consulta admite hasta 500 caracteres"})
 		} else if _, err := ParseQuery(query); err != nil || query == "" {
-			message := "the query is required"
+			message := "la consulta es obligatoria"
 			if err != nil {
 				message = err.Error()
 			}
