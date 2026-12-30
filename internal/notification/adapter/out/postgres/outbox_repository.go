@@ -69,7 +69,7 @@ func (r *OutboxRepository) Enqueue(ctx context.Context, msg port.EmailMessage, n
 		ON CONFLICT (idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING`,
 		user, msg.To, msg.Kind, msg.Subject, msg.Text, msg.HTML, at, key, now)
 	if err != nil {
-		return false, internal("no se pudo encolar el correo", err)
+		return false, internal("could not queue the mail", err)
 	}
 	n, _ := res.RowsAffected()
 	return n > 0, nil
@@ -86,7 +86,7 @@ func (r *OutboxRepository) ClaimDue(ctx context.Context, now time.Time, limit in
 			ORDER BY next_attempt_at, id LIMIT $1 FOR UPDATE SKIP LOCKED)
 		RETURNING `+outboxColumns, limit, now.Add(lease), now)
 	if err != nil {
-		return nil, internal("no se pudo reservar correo pendiente", err)
+		return nil, internal("could not reserve pending mail", err)
 	}
 	out := make([]port.OutboxEntry, 0, len(rows))
 	for _, row := range rows {
@@ -98,7 +98,7 @@ func (r *OutboxRepository) ClaimDue(ctx context.Context, now time.Time, limit in
 func (r *OutboxRepository) MarkSent(ctx context.Context, id uuid.UUID, now time.Time) error {
 	if _, err := r.ext(ctx).ExecContext(ctx, `
 		UPDATE email_outbox SET status = 'sent', sent_at = $2, updated_at = $2, last_error = '' WHERE id = $1`, id, now); err != nil {
-		return internal("no se pudo marcar el correo como enviado", err)
+		return internal("could not mark the mail as sent", err)
 	}
 	return nil
 }
@@ -113,7 +113,7 @@ func (r *OutboxRepository) MarkFailed(ctx context.Context, id uuid.UUID, attempt
 	if _, err := r.ext(ctx).ExecContext(ctx, `
 		UPDATE email_outbox SET status = $2, attempts = $3, next_attempt_at = $4, last_error = $5, updated_at = $6 WHERE id = $1`,
 		id, status, attempts, at, lastError, now); err != nil {
-		return internal("no se pudo registrar el fallo del correo", err)
+		return internal("could not record the mail failure", err)
 	}
 	return nil
 }
@@ -121,13 +121,13 @@ func (r *OutboxRepository) MarkFailed(ctx context.Context, id uuid.UUID, attempt
 func (r *OutboxRepository) List(ctx context.Context, status string, limit, offset int) ([]port.OutboxEntry, int, error) {
 	var total int
 	if err := sqlx.GetContext(ctx, r.ext(ctx), &total, `SELECT count(*) FROM email_outbox WHERE ($1::text = '' OR status = $1::text)`, status); err != nil {
-		return nil, 0, internal("no se pudo contar la cola de correo", err)
+		return nil, 0, internal("could not count the mail queue", err)
 	}
 	var rows []outboxRow
 	if err := sqlx.SelectContext(ctx, r.ext(ctx), &rows, `
 		SELECT `+outboxColumns+` FROM email_outbox WHERE ($1::text = '' OR status = $1::text)
 		ORDER BY created_at DESC, id DESC LIMIT $2 OFFSET $3`, status, limit, offset); err != nil {
-		return nil, 0, internal("no se pudo leer la cola de correo", err)
+		return nil, 0, internal("could not read the mail queue", err)
 	}
 	out := make([]port.OutboxEntry, 0, len(rows))
 	for _, row := range rows {
@@ -141,7 +141,7 @@ func (r *OutboxRepository) Retry(ctx context.Context, id uuid.UUID, now time.Tim
 		UPDATE email_outbox SET status = 'pending', attempts = 0, next_attempt_at = $2, updated_at = $2
 		WHERE id = $1 AND status = 'dead'`, id, now)
 	if err != nil {
-		return false, internal("no se pudo reintentar el correo", err)
+		return false, internal("could not retry the mail", err)
 	}
 	n, _ := res.RowsAffected()
 	return n > 0, nil
