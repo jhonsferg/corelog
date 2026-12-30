@@ -9,13 +9,13 @@ import { unsavedChangesGuard } from '@corelog/core';
 export const TEAMS_ROUTES: Routes = [
   {
     path: '',
-    title: 'Teams',
+    title: 'Equipos',
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./teams-page/teams-page').then((m) => m.TeamsPage),
   },
   {
     path: ':id',
-    title: 'Team',
+    title: 'Equipo',
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./team-page/team-page').then((m) => m.TeamPage),
   },
