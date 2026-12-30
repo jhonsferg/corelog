@@ -20,19 +20,19 @@ import { SelectField, type SelectFieldOption } from '@corelog/ui/select-field';
 let nextRecurrenceEditorId = 0;
 
 const FREQUENCIES: readonly SelectFieldOption[] = [
-  { value: 'NONE', label: 'No se repite' },
-  { value: 'DAILY', label: 'Cada día' },
-  { value: 'WEEKLY', label: 'Cada semana' },
-  { value: 'MONTHLY', label: 'Cada mes' },
-  { value: 'YEARLY', label: 'Cada año' },
+  { value: 'NONE', label: 'Does not repeat' },
+  { value: 'DAILY', label: 'Every day' },
+  { value: 'WEEKLY', label: 'Every week' },
+  { value: 'MONTHLY', label: 'Every month' },
+  { value: 'YEARLY', label: 'Every year' },
 ];
 
 const UNIT_LABEL: Readonly<Record<RecurrenceFreq, string>> = {
   NONE: '',
-  DAILY: 'días',
+  DAILY: 'days',
   WEEKLY: 'semanas',
-  MONTHLY: 'meses',
-  YEARLY: 'años',
+  MONTHLY: 'months',
+  YEARLY: 'years',
 };
 
 /**
