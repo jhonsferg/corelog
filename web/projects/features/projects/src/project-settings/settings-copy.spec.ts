@@ -11,7 +11,7 @@ const error = (status: number, code: string, message = 'server text') => ({
 });
 
 describe('settingsErrorMessage', () => {
-  it('explains the last lead rule in Spanish', () => {
+  it('explains the last lead rule', () => {
     expect(settingsErrorMessage(error(409, 'project.last_lead'), 'x')).toContain(
       'at least one lead',
     );
