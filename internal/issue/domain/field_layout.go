@@ -22,7 +22,7 @@ var SystemFieldKeys = []string{
 }
 
 // ErrFieldLayoutInvalid is a request whose layout does not validate. Problems travel in the details.
-var ErrFieldLayoutInvalid = apperror.WithCode(apperror.KindValidation, "project.field_layout_invalid", "the field layout is not valid")
+var ErrFieldLayoutInvalid = apperror.WithCode(apperror.KindValidation, "project.field_layout_invalid", "la disposicion de campos no es valida")
 
 // LayoutItem is one entry of a field layout. Key is set for system entries, FieldID for custom ones.
 type LayoutItem struct {
@@ -42,24 +42,24 @@ func ValidateLayout(items []LayoutItem, organizationFieldIDs map[uuid.UUID]bool)
 		switch item.Kind {
 		case LayoutSystem:
 			if !containsString(SystemFieldKeys, item.Key) {
-				problems = append(problems, apperror.FieldError{Field: indexField(index), Message: "the system field does not exist"})
+				problems = append(problems, apperror.FieldError{Field: indexField(index), Message: "el campo del sistema no existe"})
 				continue
 			}
 			if seenKeys[item.Key] {
-				problems = append(problems, apperror.FieldError{Field: indexField(index), Message: "the field appears twice"})
+				problems = append(problems, apperror.FieldError{Field: indexField(index), Message: "el campo aparece dos veces"})
 			}
 			seenKeys[item.Key] = true
 		case LayoutCustom:
 			if !organizationFieldIDs[item.FieldID] {
-				problems = append(problems, apperror.FieldError{Field: indexField(index), Message: "the custom field does not exist in the organization"})
+				problems = append(problems, apperror.FieldError{Field: indexField(index), Message: "el campo personalizado no existe en la organizacion"})
 				continue
 			}
 			if seenFields[item.FieldID] {
-				problems = append(problems, apperror.FieldError{Field: indexField(index), Message: "the field appears twice"})
+				problems = append(problems, apperror.FieldError{Field: indexField(index), Message: "el campo aparece dos veces"})
 			}
 			seenFields[item.FieldID] = true
 		default:
-			problems = append(problems, apperror.FieldError{Field: indexField(index), Message: "the entry type must be system or custom"})
+			problems = append(problems, apperror.FieldError{Field: indexField(index), Message: "el tipo de entrada debe ser system o custom"})
 		}
 	}
 	return problems
