@@ -429,7 +429,7 @@ func (h *Handler) AssignIssue(w http.ResponseWriter, r *http.Request) {
 	}
 	issueID, err := uuid.Parse(chi.URLParam(r, "issue_id"))
 	if err != nil {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "Issue identifier not valid"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "Identificador de incidencia no valido"))
 		return
 	}
 	if err := h.service.AssignIssue(r.Context(), actorID, globalRole, projectID, sprintID, issueID); err != nil {
@@ -446,7 +446,7 @@ func (h *Handler) RemoveIssue(w http.ResponseWriter, r *http.Request) {
 	}
 	issueID, err := uuid.Parse(chi.URLParam(r, "issue_id"))
 	if err != nil {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "Issue identifier not valid"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "Identificador de incidencia no valido"))
 		return
 	}
 	if err := h.service.RemoveIssue(r.Context(), actorID, globalRole, projectID, sprintID, issueID); err != nil {
@@ -482,7 +482,7 @@ func (h *Handler) Velocity(w http.ResponseWriter, r *http.Request) {
 	if raw := r.URL.Query().Get("limit"); raw != "" {
 		parsed, err := strconv.Atoi(raw)
 		if err != nil {
-			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "The limit is not valid"))
+			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "El limite no es valido"))
 			return
 		}
 		limit = parsed
@@ -503,13 +503,13 @@ func (h *Handler) Velocity(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) requestContext(w http.ResponseWriter, r *http.Request) (uuid.UUID, string, uuid.UUID, bool) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "Not authenticated"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "No autenticado"))
 		return uuid.Nil, "", uuid.Nil, false
 	}
 	globalRole, _ := appmw.RoleFromContext(r.Context())
 	projectID, err := uuid.Parse(r.URL.Query().Get("project_id"))
 	if err != nil {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "The project identifier is not valid"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "El identificador de proyecto no es valido"))
 		return uuid.Nil, "", uuid.Nil, false
 	}
 	return actorID, globalRole, projectID, true
@@ -520,19 +520,19 @@ func (h *Handler) requestContext(w http.ResponseWriter, r *http.Request) (uuid.U
 func (h *Handler) sprintContext(w http.ResponseWriter, r *http.Request) (uuid.UUID, string, uuid.UUID, uuid.UUID, bool) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "Not authenticated"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "No autenticado"))
 		return uuid.Nil, "", uuid.Nil, uuid.Nil, false
 	}
 	globalRole, _ := appmw.RoleFromContext(r.Context())
 	sprintID, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "The sprint identifier is not valid"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "El identificador de sprint no es valido"))
 		return uuid.Nil, "", uuid.Nil, uuid.Nil, false
 	}
 	var projectID uuid.UUID
 	if raw := r.URL.Query().Get("project_id"); raw != "" {
 		if projectID, err = uuid.Parse(raw); err != nil {
-			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "The project identifier is not valid"))
+			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "El identificador de proyecto no es valido"))
 			return uuid.Nil, "", uuid.Nil, uuid.Nil, false
 		}
 	} else if projectID, err = h.service.ResolveSprintProject(r.Context(), sprintID); err != nil {
@@ -546,7 +546,7 @@ func (h *Handler) sprintContext(w http.ResponseWriter, r *http.Request) (uuid.UU
 func decodeStrict(r *http.Request, into any, optional bool) error {
 	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 	if err != nil {
-		return apperror.WithCode(apperror.KindValidation, "validation.failed", "The request body could not be read")
+		return apperror.WithCode(apperror.KindValidation, "validation.failed", "No se pudo leer el cuerpo de la peticion")
 	}
 	if optional && len(bytes.TrimSpace(raw)) == 0 {
 		return nil
@@ -555,7 +555,7 @@ func decodeStrict(r *http.Request, into any, optional bool) error {
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(into); err != nil {
 		_ = err
-		return apperror.WithCode(apperror.KindValidation, "validation.failed", "The request body is not valid")
+		return apperror.WithCode(apperror.KindValidation, "validation.failed", "El cuerpo de la peticion no es valido")
 	}
 	return nil
 }
@@ -566,7 +566,7 @@ func parseDate(raw *string) (*time.Time, error) {
 	}
 	parsed, err := time.Parse(dateLayout, *raw)
 	if err != nil {
-		return nil, apperror.WithCode(apperror.KindValidation, "validation.failed", "Dates must use the format YYYY-MM-DD")
+		return nil, apperror.WithCode(apperror.KindValidation, "validation.failed", "Las fechas deben tener el formato AAAA-MM-DD")
 	}
 	return &parsed, nil
 }
