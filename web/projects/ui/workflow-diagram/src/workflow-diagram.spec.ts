@@ -6,9 +6,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { WorkflowDiagram } from './workflow-diagram';
 
 const STATUSES: WorkflowStatusRef[] = [
-  { id: 'a', name: 'Por hacer', category: 'todo' },
-  { id: 'b', name: 'En curso', category: 'in_progress' },
-  { id: 'c', name: 'Hecho', category: 'done' },
+  { id: 'a', name: 'To Do', category: 'todo' },
+  { id: 'b', name: 'In Progress', category: 'in_progress' },
+  { id: 'c', name: 'Done', category: 'done' },
 ];
 
 function transition(id: string, from: string[], to: string): WorkflowTransition {
@@ -73,14 +73,14 @@ describe('WorkflowDiagram', () => {
     const zoom = (): string | null =>
       el.querySelector('.workflow-diagram__zoom')?.textContent ?? null;
     expect(zoom()?.trim()).toBe('100 %');
-    (el.querySelector('button[aria-label="Acercar"]') as HTMLButtonElement).click();
+    (el.querySelector('button[aria-label="Zoom in"]') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(zoom()?.trim()).toBe('120 %');
-    (el.querySelector('button[aria-label="Alejar"]') as HTMLButtonElement).click();
-    (el.querySelector('button[aria-label="Alejar"]') as HTMLButtonElement).click();
+    (el.querySelector('button[aria-label="Zoom out"]') as HTMLButtonElement).click();
+    (el.querySelector('button[aria-label="Zoom out"]') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(zoom()?.trim()).toBe('83 %');
-    (el.querySelector('button[aria-label="Ajustar a la vista"]') as HTMLButtonElement).click();
+    (el.querySelector('button[aria-label="Fit to view"]') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(zoom()?.trim()).toBe('100 %');
   });
