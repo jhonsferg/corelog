@@ -7,7 +7,7 @@ function mount(kind: 'icon' | 'color', value: string | null) {
   TestBed.configureTestingModule({});
   const fixture = TestBed.createComponent(PalettePicker);
   fixture.componentRef.setInput('kind', kind);
-  fixture.componentRef.setInput('label', kind === 'icon' ? 'Icon' : 'Color');
+  fixture.componentRef.setInput('label', kind === 'icon' ? 'Icono' : 'Color');
   fixture.componentRef.setInput('value', value);
   fixture.detectChanges();
   const root = fixture.nativeElement as HTMLElement;
@@ -24,14 +24,14 @@ describe('PalettePicker', () => {
     const icons = mount('icon', 'bug');
     expect(icons.radios()).toHaveLength(22);
     expect(icons.root.querySelector('[role="radiogroup"]')?.getAttribute('aria-label')).toBe(
-      'Icon',
+      'Icono',
     );
   });
 
   it('marks the chosen option and keeps a single tab stop on it', () => {
     const { radios } = mount('color', 'green');
     const checked = radios().filter((radio) => radio.getAttribute('aria-checked') === 'true');
-    expect(checked.map((radio) => radio.getAttribute('aria-label'))).toEqual(['Green']);
+    expect(checked.map((radio) => radio.getAttribute('aria-label'))).toEqual(['Verde']);
     expect(radios().filter((radio) => radio.tabIndex === 0)).toHaveLength(1);
     expect(checked[0].tabIndex).toBe(0);
   });
@@ -55,7 +55,7 @@ describe('PalettePicker', () => {
     TestBed.configureTestingModule({});
     const fixture = TestBed.createComponent(PalettePicker);
     fixture.componentRef.setInput('kind', 'icon');
-    fixture.componentRef.setInput('label', 'Icon');
+    fixture.componentRef.setInput('label', 'Icono');
     fixture.componentRef.setInput('tint', 'red');
     fixture.detectChanges();
     const icon = (fixture.nativeElement as HTMLElement).querySelector('app-catalog-icon');
