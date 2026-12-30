@@ -9,7 +9,7 @@ import { SearchStore } from './search.store';
 const hit = {
   kind: 'issue',
   id: 'i-1',
-  title: 'Export',
+  title: 'Exportar',
   subtitle: 'CORE',
   link: '/browse/i-1',
 } as const;
@@ -58,9 +58,9 @@ describe('SearchStore', () => {
     store.search('exportar');
     httpMock
       .expectOne((request) => request.url === '/api/v1/search')
-      .flush({ error: { message: 'Failure' } }, { status: 500, statusText: 'Server Error' });
+      .flush({ error: { message: 'Fallo' } }, { status: 500, statusText: 'Server Error' });
 
-    expect(store.results.error()?.message).toBe('Failure');
+    expect(store.results.error()?.message).toBe('Fallo');
     expect(store.hits()).toEqual([]);
   });
 
