@@ -39,7 +39,7 @@ test.describe('workflow editor', () => {
     await page.getByTestId('workflow-add-transition').click();
     const panel = page.getByTestId('workflow-transition-panel');
     await expect(panel).toBeVisible();
-    await page.getByTestId('workflow-transition-name').fill('Bloquear');
+    await page.getByTestId('workflow-transition-name').fill('Block');
     await pickSelectOption(page, 'To', statusName);
     await pickSelectOption(page, 'Add validations', 'Require a comment');
     await expect(panel.getByTestId('workflow-rule')).toHaveCount(1);
@@ -52,7 +52,7 @@ test.describe('workflow editor', () => {
     await expect(page.getByTestId('workflow-dirty')).toHaveCount(0);
 
     const saved = await readWorkflow(owner, project.id);
-    const created = saved.transitions.find((item) => item.name === 'Bloquear');
+    const created = saved.transitions.find((item) => item.name === 'Block');
     expect(created?.validators).toMatchObject([{ type: 'comment_required' }]);
 
     // The issue can now be blocked, but only with a comment.
