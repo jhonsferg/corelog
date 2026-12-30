@@ -54,7 +54,7 @@ func (b searchBridge) Validate(ctx context.Context, query string) error {
 		return err
 	}
 	if !rep.Valid {
-		return apperror.New(apperror.KindValidation, "query not valid")
+		return apperror.New(apperror.KindValidation, "consulta no valida")
 	}
 	return nil
 }
@@ -247,14 +247,14 @@ func (a automationActions) Transition(ctx context.Context, issueID uuid.UUID, st
 			continue
 		}
 		if o.NeedsScreen() {
-			return apperror.New(apperror.KindValidation, "the transition to "+status+" needs additional data")
+			return apperror.New(apperror.KindValidation, "la transicion a "+status+" necesita datos adicionales")
 		}
 		_, err := a.transitions.TransitionIssue(ctx, issueport.TransitionRequest{
 			IssueID: issueID, ActorID: automationActorID, GlobalRole: automationRole, TransitionID: o.ID,
 		})
 		return err
 	}
-	return apperror.New(apperror.KindValidation, "there is no transition available to "+status)
+	return apperror.New(apperror.KindValidation, "no hay una transicion disponible hacia "+status)
 }
 
 // Assign sets the assignee.
@@ -286,7 +286,7 @@ func (a automationActions) SetField(ctx context.Context, issueID uuid.UUID, fiel
 	case field == "story_points":
 		p, err := strconv.ParseFloat(strings.ReplaceAll(strings.TrimSpace(value), ",", "."), 64)
 		if err != nil {
-			return apperror.New(apperror.KindValidation, "the story points are not a number")
+			return apperror.New(apperror.KindValidation, "los puntos de historia no son un numero")
 		}
 		in.StoryPoints = issueport.Some(p)
 	case field == "due_date":
@@ -295,7 +295,7 @@ func (a automationActions) SetField(ctx context.Context, issueID uuid.UUID, fiel
 		} else {
 			t, err := time.Parse("2006-01-02", strings.TrimSpace(value))
 			if err != nil {
-				return apperror.New(apperror.KindValidation, "the due date must be YYYY-MM-DD")
+				return apperror.New(apperror.KindValidation, "la fecha de vencimiento debe ser AAAA-MM-DD")
 			}
 			in.DueDate = issueport.Some(t)
 		}
@@ -306,7 +306,7 @@ func (a automationActions) SetField(ctx context.Context, issueID uuid.UUID, fiel
 		}
 		in.Custom = map[string]json.RawMessage{strings.TrimPrefix(field, "custom:"): raw}
 	default:
-		return apperror.New(apperror.KindValidation, "field not editable by automation")
+		return apperror.New(apperror.KindValidation, "campo no editable por automatizacion")
 	}
 	_, err := a.issues.Patch(ctx, issueID, automationActorID, automationRole, in)
 	return err
@@ -317,13 +317,13 @@ func isNumber(s string) bool { _, err := strconv.ParseFloat(s, 64); return err =
 // catalogID resolves a priority by name in the organization of the issue.
 func (a automationActions) catalogID(ctx context.Context, issueID uuid.UUID, table, name string) (uuid.UUID, error) {
 	if table != "priorities" {
-		return uuid.Nil, errors.New("catalogue not supported")
+		return uuid.Nil, errors.New("catalogo no admitido")
 	}
 	var id uuid.UUID
 	err := sqlx.GetContext(ctx, a.db, &id, `SELECT c.id FROM priorities c JOIN projects p ON p.organization_id = c.organization_id
 		JOIN issues i ON i.project_id = p.id WHERE i.id = $1 AND c.deleted_at IS NULL AND lower(c.name) = lower($2)`, issueID, strings.TrimSpace(name))
 	if errors.Is(err, sql.ErrNoRows) {
-		return uuid.Nil, apperror.New(apperror.KindValidation, "unknown priority: "+name)
+		return uuid.Nil, apperror.New(apperror.KindValidation, "prioridad desconocida: "+name)
 	}
 	return id, err
 }
@@ -394,7 +394,7 @@ func (a automationActions) CreateSubtask(ctx context.Context, parentID uuid.UUID
 	// Smart values are HTML-escaped; a summary is plain text, so undo it for display.
 	summary = html.UnescapeString(summary)
 	created, err := a.issues.Create(ctx, issueport.CreateInput{
-		Summary: summary, Description: "Subtask created by an automation rule.", ReporterID: automationActorID,
+		Summary: summary, Description: "Subtarea creada por una regla de automatizacion.", ReporterID: automationActorID,
 		GlobalRole: automationRole, ProjectID: &snap.ProjectID, IssueType: issuedomain.IssueTypeSubtask, ParentID: &parentID,
 	})
 	if err != nil {
@@ -428,7 +428,7 @@ func (r rowImporter) user(ctx context.Context, org uuid.UUID, email string) (uui
 		return uuid.Nil, err
 	}
 	if !ok {
-		return uuid.Nil, apperror.New(apperror.KindValidation, "user not found in the organization: "+email)
+		return uuid.Nil, apperror.New(apperror.KindValidation, "usuario no encontrado en la organizacion: "+email)
 	}
 	return id, nil
 }
@@ -447,14 +447,14 @@ func (r rowImporter) catalog(ctx context.Context, table string, org uuid.UUID, n
 		query = `SELECT id FROM priorities WHERE organization_id = $1 AND deleted_at IS NULL AND (lower(name) = lower($2) OR legacy_key = $3)`
 		aliases = priorityAliases
 	default:
-		return nil, errors.New("catalogue not supported")
+		return nil, errors.New("catalogo no admitido")
 	}
 	id, ok, err := r.lookup(ctx, query, org, name, aliases.key(name))
 	if err != nil {
 		return nil, err
 	}
 	if !ok {
-		return nil, apperror.New(apperror.KindValidation, label+" not found: "+name)
+		return nil, apperror.New(apperror.KindValidation, label+" desconocido: "+name)
 	}
 	return &id, nil
 }
@@ -467,7 +467,7 @@ func (r rowImporter) named(ctx context.Context, query string, project uuid.UUID,
 			return nil, err
 		}
 		if !ok {
-			return nil, apperror.New(apperror.KindValidation, label+" not found: "+n)
+			return nil, apperror.New(apperror.KindValidation, label+" desconocido: "+n)
 		}
 		out = append(out, id)
 	}
@@ -479,13 +479,13 @@ func (r rowImporter) Import(ctx context.Context, in importport.ImportRow) (strin
 	row := in.Row
 	var org uuid.UUID
 	if err := sqlx.GetContext(ctx, r.db, &org, `SELECT organization_id FROM projects WHERE id = $1 AND deleted_at IS NULL`, in.ProjectID); err != nil {
-		return "", apperror.New(apperror.KindNotFound, "project not found")
+		return "", apperror.New(apperror.KindNotFound, "proyecto no encontrado")
 	}
-	typeID, err := r.catalog(ctx, "issue_types", org, row.Type, "issue type")
+	typeID, err := r.catalog(ctx, "issue_types", org, row.Type, "tipo de incidencia")
 	if err != nil {
 		return "", err
 	}
-	priorityID, err := r.catalog(ctx, "priorities", org, row.Priority, "priority")
+	priorityID, err := r.catalog(ctx, "priorities", org, row.Priority, "prioridad")
 	if err != nil {
 		return "", err
 	}
@@ -507,11 +507,11 @@ func (r rowImporter) Import(ctx context.Context, in importport.ImportRow) (strin
 	if row.ParentKey != "" {
 		id, err := r.issues.ResolveKey(ctx, in.ActorID, in.Role, org, row.ParentKey)
 		if err != nil {
-			return "", apperror.New(apperror.KindValidation, "parent issue not found: "+row.ParentKey)
+			return "", apperror.New(apperror.KindValidation, "incidencia padre no encontrada: "+row.ParentKey)
 		}
 		parent = &id
 	}
-	components, err := r.named(ctx, `SELECT id FROM components WHERE project_id = $1 AND deleted_at IS NULL AND lower(name) = lower($2)`, in.ProjectID, row.Components, "component")
+	components, err := r.named(ctx, `SELECT id FROM components WHERE project_id = $1 AND deleted_at IS NULL AND lower(name) = lower($2)`, in.ProjectID, row.Components, "componente")
 	if err != nil {
 		return "", err
 	}
@@ -526,7 +526,7 @@ func (r rowImporter) Import(ctx context.Context, in importport.ImportRow) (strin
 			return "", err
 		}
 		if !ok {
-			return "", apperror.New(apperror.KindValidation, "unknown custom field: "+name)
+			return "", apperror.New(apperror.KindValidation, "campo personalizado desconocido: "+name)
 		}
 		custom[id.String()] = json.RawMessage(strconv.Quote(value))
 	}
@@ -536,7 +536,7 @@ func (r rowImporter) Import(ctx context.Context, in importport.ImportRow) (strin
 			return "", err
 		}
 		if !ok {
-			return "", apperror.New(apperror.KindValidation, "unknown status: "+row.Status)
+			return "", apperror.New(apperror.KindValidation, "estado desconocido: "+row.Status)
 		}
 	}
 	if in.DryRun {
@@ -589,7 +589,7 @@ func (r rowImporter) moveToStatus(ctx context.Context, issueID uuid.UUID, in imp
 	for _, o := range options {
 		if strings.EqualFold(o.ToStatusName, status) {
 			if o.NeedsScreen() {
-				return errors.New("the transition needs additional data")
+				return errors.New("la transicion necesita datos adicionales")
 			}
 			_, err := r.transitions.TransitionIssue(ctx, issueport.TransitionRequest{IssueID: issueID, ActorID: in.ActorID, GlobalRole: in.Role, TransitionID: o.ID})
 			return err
@@ -621,7 +621,7 @@ func (a automationActions) ensureLead(ctx context.Context, issueID uuid.UUID) er
 	// The identity is created the first time a rule runs, never by a migration. It cannot log in: its password
 	// hash is not a bcrypt hash.
 	if _, err := a.db.ExecContext(ctx, `INSERT INTO users (id, name, email, password_hash, role, display_name, first_name, last_name)
-		VALUES ($1, 'Automation', 'automation@system.invalid', '!', 'user', 'Automation', 'Automation', 'System')
+		VALUES ($1, 'Automatización', 'automation@system.invalid', '!', 'user', 'Automatización', 'Automatización', 'Sistema')
 		ON CONFLICT DO NOTHING`, automationActorID); err != nil {
 		return err
 	}
