@@ -11,7 +11,7 @@ const ISSUE_ID = '9a8b7c6d-0000-4000-8000-000000000007';
 const issue = {
   id: ISSUE_ID,
   key: 'CORE-7',
-  summary: 'Revisar permisos',
+  summary: 'Review permissions',
   status: 'open',
   priority: 'medium',
   issueType: 'task',
@@ -54,7 +54,7 @@ describe('IssueList', () => {
     const row = el.querySelector('tbody tr.data-table__row') as HTMLElement;
     expect(row.querySelectorAll('a')).toHaveLength(1);
     expect(row.querySelector('app-issue-key a')).toBeNull();
-    expect(row.querySelector('a')?.textContent?.trim()).toBe('Revisar permisos');
+    expect(row.querySelector('a')?.textContent?.trim()).toBe('Review permissions');
   });
 
   it('keeps the row as the only tab stop', () => {
@@ -85,7 +85,7 @@ describe('IssueList', () => {
     const recent = new Date(Date.now() - 3 * 3_600_000).toISOString();
     const el = render(null, { updatedAt: recent });
     const time = el.querySelector('time') as HTMLElement;
-    expect(time.textContent?.trim()).toBe('hace 3 horas');
+    expect(time.textContent?.trim()).toBe('3 hours ago');
     time.dispatchEvent(new Event('mouseenter'));
     await vi.waitFor(() => {
       expect(document.querySelector('[role="tooltip"]')?.textContent).toMatch(
