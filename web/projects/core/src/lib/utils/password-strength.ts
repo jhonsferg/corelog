@@ -6,7 +6,7 @@ const LEVEL_LABELS: Readonly<Record<PasswordLevel, string>> = {
   1: 'Weak',
   2: 'Acceptable',
   3: 'Good',
-  4: 'Fuerte',
+  4: 'Strong',
 };
 
 /** Scores a password from length, letter case, digits and symbols. Passwords under 8 characters are never above weak. */
