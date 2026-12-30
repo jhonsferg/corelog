@@ -16,7 +16,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
     'The project needs at least one standard type, the epic and the subtask.',
 };
 
-/** Spanish message for a catalog failure, keyed by the API code. Falls back to the server text. */
+/** Message for a catalog failure, keyed by the API code. Falls back to the server text. */
 export function catalogErrorMessage(error: unknown, fallback: string): string {
   if (!isApiError(error)) return fallback;
   return MESSAGES[error.code] ?? (error.message || fallback);
