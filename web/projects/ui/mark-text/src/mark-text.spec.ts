@@ -4,10 +4,10 @@ import { MarkText, markSegments } from './mark-text';
 
 describe('markSegments', () => {
   it('keeps only the mark tags as highlights', () => {
-    expect(markSegments('Actualizar <mark>dep</mark>endencias')).toEqual([
-      { text: 'Actualizar ', mark: false },
+    expect(markSegments('Update <mark>dep</mark>endencies')).toEqual([
+      { text: 'Update ', mark: false },
       { text: 'dep', mark: true },
-      { text: 'endencias', mark: false },
+      { text: 'endencies', mark: false },
     ]);
   });
 
@@ -40,8 +40,8 @@ describe('markSegments', () => {
   it('uses the fallback when there is no highlight', () => {
     const fixture = TestBed.createComponent(MarkText);
     fixture.componentRef.setInput('highlighted', '');
-    fixture.componentRef.setInput('fallback', 'Sin título');
+    fixture.componentRef.setInput('fallback', 'Untitled');
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).textContent).toBe('Sin título');
+    expect((fixture.nativeElement as HTMLElement).textContent).toBe('Untitled');
   });
 });
