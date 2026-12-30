@@ -45,7 +45,7 @@ const HINT_POSITIONS: ConnectedPosition[] = [
   { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -4 },
 ];
 
-/** `dd/MM/yyyy` text of an ISO date; the raw text when it is not a valid ISO date. */
+/** `MM/dd/yyyy` text of an ISO date; the raw text when it is not a valid ISO date. */
 function formatDisplayDate(iso: string): string {
   const date = parseIsoDate(iso);
   if (!date) {
@@ -53,7 +53,7 @@ function formatDisplayDate(iso: string): string {
   }
   const day = String(date.getDate()).padStart(2, '0');
   const month = String(date.getMonth() + 1).padStart(2, '0');
-  return `${day}/${month}/${date.getFullYear()}`;
+  return `${month}/${day}/${date.getFullYear()}`;
 }
 
 /** Message of the error thrown by the save, or the generic message when it carries none. */
