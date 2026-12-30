@@ -6,10 +6,10 @@ import (
 
 func TestCommentUpdatePublishesCommentUpdated(t *testing.T) {
 	f := newCmtFixture(t)
-	created := f.create(f.author, "uno").Comment.Comment
+	created := f.create(f.author, "one").Comment.Comment
 	f.clock.at = f.clock.at.Add(1)
 
-	if _, err := f.svc.UpdateComment(f.ctx, f.actor(f.author), created.ID, "dos"); err != nil {
+	if _, err := f.svc.UpdateComment(f.ctx, f.actor(f.author), created.ID, "two"); err != nil {
 		t.Fatal(err)
 	}
 
