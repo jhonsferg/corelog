@@ -90,10 +90,10 @@ func TestTransitionEndpoints_ErrorMapping(t *testing.T) {
 	}{
 		{"not found", domain.ErrIssueNotFound, http.StatusNotFound, "issue.not_found"},
 		{"forbidden", apperror.New(apperror.KindForbidden, "forbidden project operation"), http.StatusForbidden, ""},
-		{"not allowed", apperror.WithCode(apperror.KindForbidden, "workflow.transition_not_allowed", "no permitido"), http.StatusForbidden, "workflow.transition_not_allowed"},
+		{"not allowed", apperror.WithCode(apperror.KindForbidden, "workflow.transition_not_allowed", "not allowed"), http.StatusForbidden, "workflow.transition_not_allowed"},
 		{"stale status", domain.ErrStatusConflict, http.StatusConflict, "issue.status_conflict"},
 		{"unavailable", domain.ErrTransitionUnavailable, http.StatusConflict, "issue.transition_unavailable"},
-		{"validation", apperror.WithCode(apperror.KindValidation, "workflow.validation_failed", "no cumple").
+		{"validation", apperror.WithCode(apperror.KindValidation, "workflow.validation_failed", "not met").
 			WithDetails(apperror.FieldError{Field: "comment", Message: "required"}), http.StatusUnprocessableEntity, "workflow.validation_failed"},
 	}
 	for _, tc := range cases {
