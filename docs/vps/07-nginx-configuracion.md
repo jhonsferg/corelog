@@ -1,70 +1,70 @@
-# 07 · Configuración de Nginx
+# 07 · Nginx configuration
 
-← [06 Imagen Nginx](06-imagen-nginx-clang.md) · [Índice](README.md) · Siguiente: [08 WAF](08-waf-modsecurity-crs.md)
+← [06 Nginx image](06-imagen-nginx-clang.md) · [Index](README.md) · Next: [08 WAF](08-waf-modsecurity-crs.md)
 
-**Objetivo:** dejar Nginx (en contenedor, imagen `nginx-clang`, servicio del host) sirviendo las aplicaciones con TLS, cabeceras de seguridad, límites de tasa, bloqueo geográfico y de rutas privadas, y **logs en archivos y en consola**.
+**Goal:** leave Nginx (in a container, `nginx-clang` image, host service) serving the applications with TLS, security headers, rate limits, geographic and private path blocking, and **logs both in files and on the console**.
 
-## 1. Estructura en el servidor
+## 1. Layout on the server
 
-Disposición del sistema (la del servidor, modo B de [10](10-nginx-como-servicio-del-host.md)):
+System layout (the server's, mode B of [10](10-nginx-como-servicio-del-host.md)):
 
 ```
 /etc/nginx/
-├── nginx.conf                    ← configuración principal
+├── nginx.conf                    ← main configuration
 ├── mime.types
-├── conf.d/                       ← se incluye en el bloque http
-│   ├── security-maps.conf        ← detección de rutas privadas / escáneres
-│   └── anubis-map.conf           ← rutas que saltan el desafío
-├── snippets/                     ← fragmentos reutilizables (include)
+├── conf.d/                       ← included in the http block
+│   ├── security-maps.conf        ← private path / scanner detection
+│   └── anubis-map.conf           ← paths that skip the challenge
+├── snippets/                     ← reusable fragments (include)
 │   ├── ssl-params.conf  proxy-params.conf  block-attacks.conf
 │   ├── anubis-gate.conf  security-headers-app.conf  security-headers-anubis.conf
-├── sites-enabled/                ← un archivo por aplicación
-│   ├── 00-default.conf           ← servidor por defecto (host desconocido)
+├── sites-enabled/                ← one file per application
+│   ├── 00-default.conf           ← default server (unknown host)
 │   └── app.conf
 └── geoip/GeoLite2-Country.mmdb
-/var/www/{acme,default}/                   ← reto ACME y página por defecto
-/etc/modsecurity/modsecurity.conf          ← ver documento 08
-/usr/share/modsecurity-crs/                ← reglas OWASP CRS
-/etc/letsencrypt/                          ← certificados (documento 12)
+/var/www/{acme,default}/                   ← ACME challenge and default page
+/etc/modsecurity/modsecurity.conf          ← see document 08
+/usr/share/modsecurity-crs/                ← OWASP CRS rules
+/etc/letsencrypt/                          ← certificates (document 12)
 /var/log/nginx/  /var/log/modsecurity/  /var/log/modsec_audit.log
 ```
 
-Archivos listos en [`recursos/nginx/`](recursos/nginx/). Copiarlos a `/etc/nginx/` y reemplazar `example.com` por el dominio real. (El modo Compose, más simple, usa `/opt/nginx/` con la misma estructura; ver la sección 2.)
+Ready-made files in [`recursos/nginx/`](recursos/nginx/). Copy them to `/etc/nginx/` and replace `example.com` with the real domain. (The simpler Compose mode uses `/opt/nginx/` with the same structure; see section 2.)
 
-## 2. El contenedor
+## 2. The container
 
-El contenedor lo arranca la unidad `nginx.service` mediante [`nginx-container`](recursos/scripts/nginx-container) ([10](10-nginx-como-servicio-del-host.md)). Estos son los montajes que define:
+The container is started by the `nginx.service` unit through [`nginx-container`](recursos/scripts/nginx-container) ([10](10-nginx-como-servicio-del-host.md)). These are the mounts it defines:
 
-| Montaje (host → contenedor) | Modo | Para qué |
+| Mount (host → container) | Mode | Purpose |
 |---|---|---|
-| `/etc/nginx` → `/etc/nginx` | `ro` | Configuración, mapas, snippets, base GeoIP |
-| `/etc/letsencrypt` → `/etc/letsencrypt` | `ro` | Certificados y llaves TLS |
-| `/etc/modsecurity` → `/etc/modsecurity` | `ro` | Configuración del WAF |
-| `/usr/share/modsecurity-crs` → igual | `ro` | Reglas OWASP CRS |
-| `/var/www` → `/var/www` | `ro` | Reto ACME y página por defecto |
-| `/var/log/nginx`, `/var/log/modsecurity`, `/var/log/modsec_audit.log` | lectura-escritura | Es lo único que Nginx y ModSecurity necesitan escribir |
-| `/etc/localtime`, `/etc/timezone` → igual | `ro` | La imagen no trae `tzdata` ([06](06-imagen-nginx-clang.md)) |
+| `/etc/nginx` → `/etc/nginx` | `ro` | Configuration, maps, snippets, GeoIP database |
+| `/etc/letsencrypt` → `/etc/letsencrypt` | `ro` | TLS certificates and keys |
+| `/etc/modsecurity` → `/etc/modsecurity` | `ro` | WAF configuration |
+| `/usr/share/modsecurity-crs` → same | `ro` | OWASP CRS rules |
+| `/var/www` → `/var/www` | `ro` | ACME challenge and default page |
+| `/var/log/nginx`, `/var/log/modsecurity`, `/var/log/modsec_audit.log` | read-write | The only things Nginx and ModSecurity need to write |
+| `/etc/localtime`, `/etc/timezone` → same | `ro` | The image has no `tzdata` ([06](06-imagen-nginx-clang.md)) |
 
-Y las opciones de `docker run`: `--network host` (Nginx ve la IP real del cliente, sin NAT de Docker, escucha 80/443 directamente y alcanza a los demás contenedores por `127.0.0.1`), `--rm --init`, `--pull never` y `--userns host`.
+And the `docker run` options: `--network host` (Nginx sees the client's real IP, without Docker NAT, listens on 80/443 directly and reaches the other containers at `127.0.0.1`), `--rm --init`, `--pull never` and `--userns host`.
 
-Preparar antes la base GeoIP, los directorios y los archivos de log:
+Prepare the GeoIP database, directories and log files first:
 
 ```bash
 mkdir -p /etc/nginx/{conf.d,sites-enabled,snippets,geoip} /var/www/{acme,default} /var/log/nginx /var/log/modsecurity
 touch /var/log/modsec_audit.log
-curl -fsSL https://raw.githubusercontent.com/nginx/nginx/master/conf/mime.types -o /etc/nginx/mime.types   # la imagen no lo trae
+curl -fsSL https://raw.githubusercontent.com/nginx/nginx/master/conf/mime.types -o /etc/nginx/mime.types   # the image does not ship it
 chown -R www-data:www-data /var/log/modsec_audit.log /var/log/modsecurity ; chmod 750 /var/log/modsecurity ; chmod 640 /var/log/modsec_audit.log
 ```
 
-### Workers sin privilegios (`user www-data`)
+### Unprivileged workers (`user www-data`)
 
-`nginx.conf` empieza con `user www-data;`: el proceso maestro corre como `root` (necesita leer las llaves TLS y abrir los puertos) y los **workers como `www-data`** (uid 33, el mismo de la imagen y del host Debian). Verificado: `ps -eo user,args | grep 'nginx: worker'` muestra `www-data`.
+`nginx.conf` starts with `user www-data;`: the master process runs as `root` (it needs to read the TLS keys and open the ports) and the **workers as `www-data`** (uid 33, the same as in the image and the Debian host). Verified: `ps -eo user,args | grep 'nginx: worker'` shows `www-data`.
 
-> **Dueño de los logs de ModSecurity.** Los *workers* escriben el log de auditoría, así que `/var/log/modsec_audit.log` y `/var/log/modsecurity` deben pertenecer a `www-data`. Si pertenecen a `root`, ModSecurity no puede escribir y el log queda vacío **sin dar error visible**. (Sin la directiva `user`, los workers correrían como `nobody` y el dueño tendría que ser `nobody:nogroup`.) El resto de logs (`access.log`, `error.log`, `attacks.log`, `geo_blocked.log`) los abre el proceso maestro como `root` y no necesitan cambio.
+> **Owner of the ModSecurity logs.** The *workers* write the audit log, so `/var/log/modsec_audit.log` and `/var/log/modsecurity` must belong to `www-data`. If they belong to `root`, ModSecurity cannot write and the log stays empty **without any visible error**. (Without the `user` directive, workers would run as `nobody` and the owner would have to be `nobody:nogroup`.) The other logs (`access.log`, `error.log`, `attacks.log`, `geo_blocked.log`) are opened by the master process as `root` and need no change.
 
-### Alternativa: Docker Compose (modo A)
+### Alternative: Docker Compose (mode A)
 
-Si no se necesita integración con el sistema, un `docker-compose.yml` es más simple ([`recursos/nginx/docker-compose.yml`](recursos/nginx/docker-compose.yml)). Monta lo mismo, pero con la configuración en `/opt/nginx/`:
+If system integration is not needed, a `docker-compose.yml` is simpler ([`recursos/nginx/docker-compose.yml`](recursos/nginx/docker-compose.yml)). It mounts the same, but with the configuration in `/opt/nginx/`:
 
 ```yaml
 services:
@@ -91,18 +91,18 @@ services:
       - /etc/localtime:/etc/localtime:ro
 ```
 
-Con Compose, `nginx.conf` y `mime.types` se montan como **archivos suelto** y eso tiene una trampa (sección 8). El servidor empezó con este modo y se migró al modo B.
+With Compose, `nginx.conf` and `mime.types` are mounted as **single files** and that has a trap (section 8). The server started in this mode and was migrated to mode B.
 
-## 3. `nginx.conf` comentado
+## 3. `nginx.conf` explained
 
-Archivo: [`recursos/nginx/nginx.conf`](recursos/nginx/nginx.conf).
+File: [`recursos/nginx/nginx.conf`](recursos/nginx/nginx.conf).
 
 ```nginx
-user www-data;                             # workers sin privilegios (el maestro sigue como root)
+user www-data;                             # unprivileged workers (the master stays root)
 worker_processes auto;
 pid /run/nginx.pid;
-error_log /var/log/nginx/error.log warn;   # errores → archivo
-error_log stderr warn;                     # errores → consola (docker logs)
+error_log /var/log/nginx/error.log warn;   # errors → file
+error_log stderr warn;                     # errors → console (docker logs)
 
 load_module modules/ngx_http_headers_more_filter_module.so;
 load_module modules/ngx_http_brotli_filter_module.so;
@@ -111,85 +111,85 @@ load_module modules/ngx_http_geoip2_module.so;
 load_module modules/ngx_http_modsecurity_module.so;
 ```
 
-Bloques importantes dentro de `http { … }`:
+Important blocks inside `http { … }`:
 
-| Bloque | Qué hace |
+| Block | What it does |
 |---|---|
-| `server_tokens off; more_clear_headers Server;` | No revela la versión ni el servidor |
-| `client_*_timeout`, `client_max_body_size 20m`, `large_client_header_buffers` | Límites de cliente contra conexiones lentas y cuerpos enormes |
-| `limit_req_zone … api_limit / auth_limit / req_limit_per_ip`, `limit_conn_zone` | Zonas de límite de tasa (sección 6) |
-| `modsecurity on; modsecurity_rules_file …` | Activa el WAF para todo el servidor ([08](08-waf-modsecurity-crs.md)) |
-| `geoip2 … map $geoip2_country_code $is_blocked_country` | Marca cada petición cuyo país no está permitido |
-| `log_format main/blocked_geo` + `access_log` | Logs (sección 5) |
-| `include conf.d/*.conf; include sites-enabled/*;` | Carga mapas y sitios |
+| `server_tokens off; more_clear_headers Server;` | Reveals neither the version nor the server |
+| `client_*_timeout`, `client_max_body_size 20m`, `large_client_header_buffers` | Client limits against slow connections and huge bodies |
+| `limit_req_zone … api_limit / auth_limit / req_limit_per_ip`, `limit_conn_zone` | Rate limit zones (section 6) |
+| `modsecurity on; modsecurity_rules_file …` | Enables the WAF for the whole server ([08](08-waf-modsecurity-crs.md)) |
+| `geoip2 … map $geoip2_country_code $is_blocked_country` | Flags every request whose country is not allowed |
+| `log_format main/blocked_geo` + `access_log` | Logs (section 5) |
+| `include conf.d/*.conf; include sites-enabled/*;` | Loads maps and sites |
 
-### País permitido (GeoIP)
+### Allowed country (GeoIP)
 
 ```nginx
 map $geoip2_country_code $is_blocked_country {
-    default 1;      # cualquier país → bloqueado
-    PE      0;      # Perú → permitido
-    ""      0;      # sin dato (IP privada / loopback) → permitido
+    default 1;      # any country → blocked
+    PE      0;      # Peru → allowed
+    ""      0;      # no data (private IP / loopback) → allowed
 }
 ```
 
-Cambiar `PE` por el país o países necesarios (una línea por país). La base `GeoLite2-Country.mmdb` es de MaxMind (cuenta gratuita y licencia propia); debe actualizarse periódicamente. El servidor de referencia usa un servicio propio (`geoip-updater`) con un temporizador diario.
+Change `PE` to the country or countries you need (one line per country). The `GeoLite2-Country.mmdb` database is MaxMind's (free account, own license); it must be updated periodically. The reference server uses its own service (`geoip-updater`) with a daily timer.
 
-> **Efecto lateral importante.** Los *runners* de GitHub Actions están fuera del país permitido: la verificación del despliegue **no puede** consultar la URL pública. Debe hacerse desde dentro del servidor (ver [13](13-usuario-de-despliegue-y-cicd.md)).
+> **Important side effect.** GitHub Actions *runners* are outside the allowed country: deployment verification **cannot** query the public URL. It must be done from inside the server (see [13](13-usuario-de-despliegue-y-cicd.md)).
 
-## 4. Bloqueo de rutas privadas y escáneres
+## 4. Blocking private paths and scanners
 
-Archivos: [`conf.d/security-maps.conf`](recursos/nginx/conf.d/security-maps.conf) y [`snippets/block-attacks.conf`](recursos/nginx/snippets/block-attacks.conf).
+Files: [`conf.d/security-maps.conf`](recursos/nginx/conf.d/security-maps.conf) and [`snippets/block-attacks.conf`](recursos/nginx/snippets/block-attacks.conf).
 
-Tres `map` clasifican cada petición:
+Three `map` blocks classify each request:
 
-- `$attack_uri`: `1` si la ruta apunta a algo privado: `/.env`, `/.git`, `/.aws`, `/.ssh`, `/wp-admin`, `/wp-login.php`, `phpmyadmin`, `/cgi-bin`, `/actuator`, `/etc/passwd`, `../`, `%00`, y archivos `.sql .bak .old .pem .key .log .conf .yml .php .sh …`.
-- `$attack_agent`: `1` si el User-Agent es de un escáner conocido (`sqlmap`, `nikto`, `nmap`, `nuclei`, `wpscan`, `masscan`…).
-- `$is_attack`: `1` si cualquiera de los dos lo es.
+- `$attack_uri`: `1` if the path targets something private: `/.env`, `/.git`, `/.aws`, `/.ssh`, `/wp-admin`, `/wp-login.php`, `phpmyadmin`, `/cgi-bin`, `/actuator`, `/etc/passwd`, `../`, `%00`, and `.sql .bak .old .pem .key .log .conf .yml .php .sh …` files.
+- `$attack_agent`: `1` if the User-Agent belongs to a known scanner (`sqlmap`, `nikto`, `nmap`, `nuclei`, `wpscan`, `masscan`…).
+- `$is_attack`: `1` if either one is.
 
-Y dos efectos:
+And two effects:
 
 ```nginx
 log_format attack '$remote_addr [$time_local] "$request" $status host="$host" ua="$http_user_agent"';
-access_log /var/log/nginx/attacks.log attack if=$is_attack;   # alimenta a fail2ban
+access_log /var/log/nginx/attacks.log attack if=$is_attack;   # feeds fail2ban
 ```
 
 ```nginx
-# snippets/block-attacks.conf — incluido en cada server
-if ($is_attack) { return 444; }                               # cierra sin responder
+# snippets/block-attacks.conf — included in every server
+if ($is_attack) { return 444; }                               # closes without answering
 ```
 
-`444` es un código propio de Nginx: cierra la conexión sin enviar nada, de modo que el atacante no obtiene ni siquiera un error que analizar. El registro en `attacks.log` es lo que lee fail2ban ([11](11-fail2ban.md)) para el baneo permanente.
+`444` is an Nginx-specific code: it closes the connection without sending anything, so the attacker does not even get an error to analyze. The record in `attacks.log` is what fail2ban reads ([11](11-fail2ban.md)) for the permanent ban.
 
-> **Adaptarlo a cada aplicación.** Si la aplicación publica rutas como `/admin` o sirve archivos `.yml` públicamente, hay que quitarlas del mapa. El mapa actual **no** bloquea `/admin` a propósito.
+> **Adapt it to each application.** If the application publishes paths such as `/admin` or serves `.yml` files publicly, remove them from the map. The current map deliberately does **not** block `/admin`.
 
-## 5. Logs: archivos y consola
+## 5. Logs: files and console
 
-| Log | Archivo | Consola (`docker logs nginx`) | Contenido |
+| Log | File | Console (`docker logs nginx`) | Contents |
 |---|---|---|---|
-| Acceso | `/var/log/nginx/access.log` | Sí (`access_log /dev/stdout main`) | Todas las peticiones, con país, host, tiempos y User-Agent |
-| Errores y WAF | `/var/log/nginx/error.log` | Sí (`error_log stderr warn`) | Errores de Nginx y bloqueos de ModSecurity |
-| Intentos de ataque | `/var/log/nginx/attacks.log` | No | Rutas privadas / escáneres (entrada de fail2ban) |
-| Bloqueos por país | `/var/log/nginx/geo_blocked.log` | No | `BLOCKED ip=… country=…` |
-| Auditoría WAF | `/var/log/modsec_audit.log` + `/var/log/modsecurity/` | No | Detalle de cada petición bloqueada |
+| Access | `/var/log/nginx/access.log` | Yes (`access_log /dev/stdout main`) | Every request, with country, host, timings and User-Agent |
+| Errors and WAF | `/var/log/nginx/error.log` | Yes (`error_log stderr warn`) | Nginx errors and ModSecurity blocks |
+| Attack attempts | `/var/log/nginx/attacks.log` | No | Private paths / scanners (fail2ban input) |
+| Country blocks | `/var/log/nginx/geo_blocked.log` | No | `BLOCKED ip=… country=…` |
+| WAF audit | `/var/log/modsec_audit.log` + `/var/log/modsecurity/` | No | Detail of every blocked request |
 
-Formato de acceso:
+Access format:
 
 ```
 "$remote_addr [$time_local] \"$request\" $status $body_bytes_sent country=\"$geoip2_country_code\" host=\"$host\" rt=$request_time urt=\"$upstream_response_time\" ua=\"$http_user_agent\""
 ```
 
-Nginx admite **varias directivas `error_log` y `access_log` en el mismo contexto**: la primera escribe a archivo y la segunda a consola. En un contenedor, `/dev/stdout` y `stderr` los recoge Docker; con `log-opts max-size/max-file` ([05](05-docker.md)) la consola queda acotada a 3 × 10 MB.
+Nginx accepts **several `error_log` and `access_log` directives in the same context**: the first writes to a file and the second to the console. In a container, Docker collects `/dev/stdout` and `stderr`; with `log-opts max-size/max-file` ([05](05-docker.md)) the console stays bounded at 3 × 10 MB.
 
-Verificado en el servidor: una misma petición aparece en `access.log` y en `docker logs nginx`; un bloqueo del WAF aparece en `error.log` y en consola.
+Verified on the server: the same request appears in `access.log` and in `docker logs nginx`; a WAF block appears in `error.log` and on the console.
 
 ```bash
-docker logs -f nginx                       # consola, en vivo
-tail -f /var/log/nginx/access.log          # archivo
-tail -f /var/log/nginx/attacks.log         # intentos de ataque
+docker logs -f nginx                       # console, live
+tail -f /var/log/nginx/access.log          # file
+tail -f /var/log/nginx/attacks.log         # attack attempts
 ```
 
-### Rotación
+### Rotation
 
 [`recursos/logrotate/nginx-docker`](recursos/logrotate/nginx-docker) → `/etc/logrotate.d/nginx-docker`:
 
@@ -207,7 +207,7 @@ tail -f /var/log/nginx/attacks.log         # intentos de ataque
     endscript
 }
 
-# ModSecurity mantiene su propio descriptor: truncar en lugar de reabrir
+# ModSecurity keeps its own descriptor: truncate instead of reopening
 /var/log/modsec_audit.log {
     daily
     rotate 14
@@ -219,26 +219,26 @@ tail -f /var/log/nginx/attacks.log         # intentos de ataque
 }
 ```
 
-`nginx -s reopen` hace que Nginx abra de nuevo los archivos tras renombrarlos, pero **no** reabre el log de auditoría de ModSecurity: ese se rota con `copytruncate`. Probar siempre con una rotación forzada:
+`nginx -s reopen` makes Nginx open the files again after they are renamed, but it does **not** reopen the ModSecurity audit log: that one is rotated with `copytruncate`. Always test with a forced rotation:
 
 ```bash
 logrotate -f /etc/logrotate.d/nginx-docker
 ls -la /var/log/nginx
-# después de una petición, access.log debe tener líneas nuevas
+# after a request, access.log must have new lines
 ```
 
-## 6. Límites de tasa
+## 6. Rate limits
 
 ```nginx
-limit_req_zone $binary_remote_addr zone=api_limit:10m rate=600r/m;        # API general
-limit_req_zone $binary_remote_addr zone=auth_limit:10m rate=10r/m;        # login/registro
+limit_req_zone $binary_remote_addr zone=api_limit:10m rate=600r/m;        # general API
+limit_req_zone $binary_remote_addr zone=auth_limit:10m rate=10r/m;        # sign-in/registration
 limit_req_zone $binary_remote_addr zone=req_limit_per_ip:10m rate=50r/s;  # global
 limit_conn_zone $binary_remote_addr zone=conn_limit_per_ip:10m;
 limit_req zone=req_limit_per_ip burst=100 nodelay;
 limit_conn conn_limit_per_ip 100;
 ```
 
-En el vhost de la API:
+In the API vhost:
 
 ```nginx
 limit_req zone=api_limit burst=60 nodelay;
@@ -249,46 +249,46 @@ location /api/v1/auth/ {
 }
 ```
 
-Verificado: 25 intentos de login seguidos dan 401 los primeros y **429** al superar la ráfaga; fail2ban (jail `nginx-limit-req`) banea a quien insiste. Ajustar `rate` y `burst` a la carga real.
+Verified: 25 sign-in attempts in a row give 401 for the first ones and **429** once the burst is exceeded; fail2ban (jail `nginx-limit-req`) bans whoever insists. Tune `rate` and `burst` to the real load.
 
 ## 7. Vhosts
 
-[`recursos/nginx/sites-enabled/app.conf`](recursos/nginx/sites-enabled/app.conf) define tres bloques:
+[`recursos/nginx/sites-enabled/app.conf`](recursos/nginx/sites-enabled/app.conf) defines three blocks:
 
-1. **Puerto 80:** aplica los bloqueos, atiende `/.well-known/acme-challenge/` y redirige el resto a HTTPS (301).
-2. **Frontend** (`app.example.com`): TLS, bloqueo por país y por ataque, **Anubis** ([09](09-anubis.md)), CSP y proxy a `127.0.0.1:18081`.
-3. **API** (`api.example.com`): TLS, bloqueos, límite de tasa (general y de login) y proxy a `127.0.0.1:18080`. **Sin Anubis**: la consume el navegador por `fetch` y un desafío la rompería.
+1. **Port 80:** applies the blocks, serves `/.well-known/acme-challenge/` and redirects everything else to HTTPS (301).
+2. **Frontend** (`app.example.com`): TLS, country and attack blocking, **Anubis** ([09](09-anubis.md)), CSP and proxy to `127.0.0.1:18081`.
+3. **API** (`api.example.com`): TLS, blocking, rate limits (general and sign-in) and proxy to `127.0.0.1:18080`. **Without Anubis**: the browser consumes it with `fetch` and a challenge would break it.
 
-El orden dentro de cada `server` importa: primero bloqueo por país, después por ataque, y solo entonces el trabajo real.
+The order inside each `server` matters: first country blocking, then attack blocking, and only then the real work.
 
-### Servidor por defecto
+### Default server
 
 [`sites-enabled/00-default.conf`](recursos/nginx/sites-enabled/00-default.conf):
 
 ```nginx
-server {                                   # IP directa u host desconocido en el puerto 80
+server {                                   # direct IP or unknown host on port 80
     listen 80 default_server;
     server_name _;
     include /etc/nginx/snippets/block-attacks.conf;
     location /.well-known/acme-challenge/ { root /var/www/acme; }
     location / { return 444; }
 }
-server {                                   # SNI desconocido en el 443
+server {                                   # unknown SNI on 443
     listen 443 ssl default_server;
     server_name _;
-    ssl_reject_handshake on;               # corta el handshake TLS, no entrega ningún certificado
+    ssl_reject_handshake on;               # cuts the TLS handshake, hands out no certificate
 }
 ```
 
-Sin este segundo bloque, una petición HTTPS a un subdominio sin vhost cae en el **primer** `server` que escuche en el 443 (el frontend) y recibe su certificado. Con `ssl_reject_handshake` el cliente recibe `tlsv1 unrecognized name` y nada más.
+Without this second block, an HTTPS request to a subdomain without a vhost falls into the **first** `server` listening on 443 (the frontend) and receives its certificate. With `ssl_reject_handshake` the client gets `tlsv1 unrecognized name` and nothing else.
 
-> **Cómo probarlo.** `curl https://127.0.0.1/` sin nombre de host **falla a propósito** (no hay SNI). Probar siempre con `--resolve app.example.com:443:127.0.0.1`.
+> **How to test it.** `curl https://127.0.0.1/` without a host name **fails on purpose** (there is no SNI). Always test with `--resolve app.example.com:443:127.0.0.1`.
 
-### Cabeceras de seguridad
+### Security headers
 
-[`snippets/ssl-params.conf`](recursos/nginx/snippets/ssl-params.conf) (todos los vhosts): TLS 1.2/1.3, suites ECDHE con AES-GCM y ChaCha20, HSTS, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`. No lleva `ssl_stapling`: Let's Encrypt retiró el OCSP y Nginx solo emite avisos.
+[`snippets/ssl-params.conf`](recursos/nginx/snippets/ssl-params.conf) (every vhost): TLS 1.2/1.3, ECDHE suites with AES-GCM and ChaCha20, HSTS, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`. It has no `ssl_stapling`: Let's Encrypt retired OCSP and Nginx would only emit warnings.
 
-[`snippets/security-headers-app.conf`](recursos/nginx/snippets/security-headers-app.conf) (solo frontend):
+[`snippets/security-headers-app.conf`](recursos/nginx/snippets/security-headers-app.conf) (frontend only):
 
 ```nginx
 add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.example.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
@@ -296,72 +296,72 @@ add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment
 add_header Cross-Origin-Opener-Policy "same-origin" always;
 ```
 
-La CSP es estricta porque la aplicación no carga nada externo: solo scripts propios y conexión a su API. **Antes de aplicar una CSP a otra aplicación** comprobar qué recursos externos usa (fuentes, analíticas, CDN) y ampliarla en consecuencia, o se rompe la página. Comprobar el HTML construido: no debe haber scripts en línea.
+The CSP is strict because the application loads nothing external: only its own scripts and a connection to its API. **Before applying a CSP to another application**, check which external resources it uses (fonts, analytics, CDN) and widen it accordingly, or the page breaks. Check the built HTML: there must be no inline scripts.
 
-> `add_header` dentro de un `location` **reemplaza** (no suma) a los del nivel superior. Por eso la página del desafío de Anubis lleva su propio snippet con HSTS y su CSP.
+> `add_header` inside a `location` **replaces** (does not add to) the ones from the upper level. That is why the Anubis challenge page has its own snippet with HSTS and its CSP.
 
-`base-uri` debe ser `'self'`: con `'none'` el navegador ignora el `<base href>` de la SPA y los enlaces profundos (por ejemplo `/workspace/browse/<id>`) se rompen.
+`base-uri` must be `'self'`: with `'none'` the browser ignores the SPA's `<base href>` and deep links (for example `/workspace/browse/<id>`) break.
 
-### Una sola copia de cada cabecera
+### One copy of each header
 
-Cada capa puede añadir sus cabeceras: la API (Go), el contenedor `ui` (nginx de la aplicación) y este nginx del host. Si todas añaden las mismas, el navegador recibe copias duplicadas o contradictorias (por ejemplo dos `Strict-Transport-Security` con valores distintos). La regla es:
+Each layer can add its headers: the API (Go), the `ui` container (the application's nginx) and this host nginx. If all add the same ones, the browser receives duplicated or contradictory copies (for example two `Strict-Transport-Security` with different values). The rule is:
 
-- **Cada capa oculta, con `proxy_hide_header`, las copias del upstream de las cabeceras que ella misma añade.** Así su copia es la única.
-- Las capas internas **no añaden cabeceras en las respuestas proxy de la API**: el contenedor `ui` solo las pone en sus ubicaciones estáticas, nunca a nivel de servidor.
-- `Cache-Control`, `Vary`, CORS, y el comportamiento de SSE (sin búfer, lectura de 1 h) no cambian.
+- **Each layer hides, with `proxy_hide_header`, the upstream copies of the headers it adds itself.** That way its copy is the only one.
+- Inner layers **add no headers to proxied API responses**: the `ui` container only sets them in its static locations, never at server level.
+- `Cache-Control`, `Vary`, CORS and SSE behavior (unbuffered, 1 h reads) do not change.
 
-Los dos snippets de ocultación están en el directorio de snippets:
+The two hiding snippets are in the snippets directory:
 
-| Snippet | Dónde se incluye | Cabeceras que oculta |
+| Snippet | Where it is included | Headers it hides |
 | --- | --- | --- |
-| `hide-upstream-security-headers.conf` | cada `location` proxy del vhost web (`/` y el stream de notificaciones) | `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Content-Security-Policy` |
-| `hide-upstream-tls-headers.conf` | cada `location` proxy del vhost de la API (`/api/v1/auth/`, el stream y `/`) | `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` |
+| `hide-upstream-security-headers.conf` | every proxy `location` of the web vhost (`/` and the notification stream) | `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Content-Security-Policy` |
+| `hide-upstream-tls-headers.conf` | every proxy `location` of the API vhost (`/api/v1/auth/`, the stream and `/`) | `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` |
 
-Un `proxy_hide_header` solo afecta a las respuestas del upstream; `add_header` del propio servidor sigue añadiendo su copia. El vhost del módulo (`10-corelog-modules.conf`) usa el mismo snippet que el web.
+A `proxy_hide_header` only affects upstream responses; the server's own `add_header` still adds its copy. The module vhost (`10-corelog-modules.conf`) uses the same snippet as the web one.
 
-**Probar la regla** (requiere Docker; no toca el VPS ni los contenedores existentes):
-
-```bash
-sh deploy/vps/nginx/test/headers-dedup.sh               # árbol de trabajo: cada cabecera aparece una vez
-HDR_REF=HEAD sh deploy/vps/nginx/test/headers-dedup.sh  # archivos originales de git: muestra los duplicados
-```
-
-El script levanta tres contenedores temporales (API falsa con las cabeceras de la API, contenedor `ui` con la plantilla real renderizada por la imagen, y nginx del host con los vhosts de `deploy/vps/nginx/`), pide ocho rutas por el host y termina con código distinto de cero si alguna cabecera aparece más de una vez. Los módulos de ModSecurity y brotli no se prueban; Anubis queda activo y falla abierto como en producción.
-
-## 8. Aplicar cambios
-
-Modo B (servicio del host, el del servidor):
+**Testing the rule** (requires Docker; it touches neither the VPS nor existing containers):
 
 ```bash
-nginx -t                          # valida la configuración desde el host (envoltorio)
-systemctl reload nginx            # valida de nuevo y recarga sin cortar conexiones
-systemctl restart nginx           # parada ordenada + arranque (~1-2 s de corte)
+sh deploy/vps/nginx/test/headers-dedup.sh               # working tree: each header appears once
+HDR_REF=HEAD sh deploy/vps/nginx/test/headers-dedup.sh  # original git files: shows the duplicates
 ```
 
-La unidad ejecuta `nginx -t` **antes** de recargar: si la configuración es inválida la recarga **falla**, el servicio sigue activo y el sitio sigue sirviendo con la configuración anterior (verificado). `/etc/nginx` se monta como **directorio**, así que `sed -i` y los editores funcionan con un simple `reload`.
+The script starts three temporary containers (a fake API with the API's headers, a `ui` container with the real template rendered by the image, and the host nginx with the vhosts in `deploy/vps/nginx/`), requests eight paths through the host and exits non-zero if any header appears more than once. The ModSecurity and brotli modules are not tested; Anubis stays active and fails open as in production.
 
-### Trampas del modo Compose (A)
+## 8. Applying changes
 
-> **Trampa del *bind mount* de un solo archivo.** En el modo A, `nginx.conf` y `mime.types` se montan como **archivos**. Editores y `sed -i` crean un archivo **nuevo** (otro *inode*): el contenedor sigue viendo el anterior y el `reload` no aplica el cambio, sin ningún error. Tras editar `nginx.conf` hay que **recrear** el contenedor: `docker compose up -d --force-recreate`. Los directorios (`conf.d`, `sites-enabled`, `snippets`) sí se refrescan con un `reload`. El modo B evita el problema.
+Mode B (host service, the server's):
 
-> **`docker compose exec` en scripts.** Dentro de un script que se lee por `stdin` (por ejemplo `ssh host 'bash -s' < script.sh`), `docker compose exec` consume el resto del script como su entrada. Usar siempre `docker compose exec -T … </dev/null`, o ejecutar el script desde un archivo en el servidor.
+```bash
+nginx -t                          # validates the configuration from the host (wrapper)
+systemctl reload nginx            # validates again and reloads without dropping connections
+systemctl restart nginx           # orderly stop + start (~1-2 s outage)
+```
 
-## 9. Verificación
+The unit runs `nginx -t` **before** reloading: if the configuration is invalid the reload **fails**, the service stays active and the site keeps serving with the previous configuration (verified). `/etc/nginx` is mounted as a **directory**, so `sed -i` and editors work with a plain `reload`.
+
+### Traps of Compose mode (A)
+
+> **The single-file *bind mount* trap.** In mode A, `nginx.conf` and `mime.types` are mounted as **files**. Editors and `sed -i` create a **new** file (another *inode*): the container still sees the previous one and `reload` does not apply the change, without any error. After editing `nginx.conf` you must **recreate** the container: `docker compose up -d --force-recreate`. Directories (`conf.d`, `sites-enabled`, `snippets`) are refreshed by a `reload`. Mode B avoids the problem.
+
+> **`docker compose exec` in scripts.** Inside a script read through `stdin` (for example `ssh host 'bash -s' < script.sh`), `docker compose exec` consumes the rest of the script as its input. Always use `docker compose exec -T … </dev/null`, or run the script from a file on the server.
+
+## 9. Verification
 
 ```bash
 nginx -t
 curl -sk -D - -o /dev/null --resolve app.example.com:443:127.0.0.1 https://app.example.com/robots.txt
 ```
 
-| Prueba (desde un equipo del país permitido) | Esperado |
+| Test (from a machine in the allowed country) | Expected |
 |---|---|
-| `https://app.example.com/` con User-Agent de navegador | `307` hacia el desafío de Anubis |
-| `https://api.example.com/api/v1/…` sin token | `401` (llega a la API) |
-| `https://api.example.com/.git/config` | Sin respuesta (444) |
-| SNI desconocido | `tlsv1 unrecognized name` |
-| `http://…` | `301` a HTTPS |
-| Cabeceras del frontend | `strict-transport-security`, `content-security-policy`, `permissions-policy` |
+| `https://app.example.com/` with a browser User-Agent | `307` to the Anubis challenge |
+| `https://api.example.com/api/v1/…` without a token | `401` (reaches the API) |
+| `https://api.example.com/.git/config` | No response (444) |
+| Unknown SNI | `tlsv1 unrecognized name` |
+| `http://…` | `301` to HTTPS |
+| Frontend headers | `strict-transport-security`, `content-security-policy`, `permissions-policy` |
 | `ps -eo user,args \| grep 'nginx: worker'` | `www-data` |
-| `docker logs nginx` y `tail /var/log/nginx/access.log` | La misma petición en ambos |
+| `docker logs nginx` and `tail /var/log/nginx/access.log` | The same request in both |
 
-Continuar con [08 · WAF](08-waf-modsecurity-crs.md).
+Continue with [08 · WAF](08-waf-modsecurity-crs.md).
