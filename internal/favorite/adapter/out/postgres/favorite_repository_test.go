@@ -42,6 +42,7 @@ func openFavoriteTestSchema(t *testing.T) *sqlx.DB {
 			id UUID PRIMARY KEY, organization_id UUID NOT NULL, key TEXT NOT NULL, name TEXT NOT NULL,
 			color TEXT NOT NULL DEFAULT 'blue', visibility TEXT NOT NULL DEFAULT 'open',
 			deleted_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
+		`CREATE TABLE organizations (id UUID PRIMARY KEY, deleted_at TIMESTAMPTZ)`,
 		`CREATE TABLE organization_members (organization_id UUID NOT NULL, user_id UUID NOT NULL, role TEXT NOT NULL,
 			PRIMARY KEY (organization_id, user_id))`,
 		`CREATE TABLE project_members (project_id UUID NOT NULL, user_id UUID NOT NULL, role TEXT NOT NULL,
@@ -198,6 +199,14 @@ func TestProjectVisibilityRules(t *testing.T) {
 		}
 	}
 
+	gone := uuid.New()
+	if _, err := db.Exec(`INSERT INTO organizations (id, deleted_at) VALUES ($1, NULL), ($2, now())`, org, gone); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`INSERT INTO organization_members (organization_id, user_id, role) VALUES ($1, $2, 'owner')`, gone, owner); err != nil {
+		t.Fatal(err)
+	}
+	goneProject := insertProject(t, db, gone, "Gone", "open")
 	openProject := insertProject(t, db, org, "Open", "open")
 	privateProject := insertProject(t, db, org, "Private", "private")
 	deletedProject := insertProject(t, db, org, "Deleted", "open")
@@ -227,6 +236,7 @@ func TestProjectVisibilityRules(t *testing.T) {
 		want    bool
 	}{
 		{"owner sees private", owner, privateProject, true},
+		{"owner does not see a deleted organization", owner, goneProject, false},
 		{"admin sees private", admin, privateProject, true},
 		{"member sees open", member, openProject, true},
 		{"member does not see private", member, privateProject, false},
