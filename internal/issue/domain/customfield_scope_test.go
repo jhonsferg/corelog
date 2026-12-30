@@ -15,11 +15,11 @@ func TestBuildScopeResolvesContextsByProjectAndType(t *testing.T) {
 	projectA, projectB := uuid.New(), uuid.New()
 	taskType, bugType := uuid.New(), uuid.New()
 
-	onlyA := &CustomField{ID: uuid.New(), Name: "only A", Type: FieldText, Position: 1,
+	onlyA := &CustomField{ID: uuid.New(), Name: "solo A", Type: FieldText, Position: 1,
 		Contexts: []FieldContext{ctxFor(&projectA, nil, false, nil)}}
-	taskOnly := &CustomField{ID: uuid.New(), Name: "task only", Type: FieldText, Position: 0,
+	taskOnly := &CustomField{ID: uuid.New(), Name: "solo tarea", Type: FieldText, Position: 0,
 		Contexts: []FieldContext{ctxFor(nil, &taskType, true, nil)}}
-	orphan := &CustomField{ID: uuid.New(), Name: "without context", Type: FieldText, Position: 2}
+	orphan := &CustomField{ID: uuid.New(), Name: "sin contexto", Type: FieldText, Position: 2}
 	allWithDefault := &CustomField{ID: uuid.New(), Name: "todo", Type: FieldNumber, Position: 3,
 		Contexts: []FieldContext{
 			ctxFor(nil, nil, false, 1.0),
@@ -53,8 +53,8 @@ func TestBuildScopeLayoutRequiredMakesFieldRequired(t *testing.T) {
 }
 
 func TestApplyCustomValuesRequiredAndDefaults(t *testing.T) {
-	required := &CustomField{ID: uuid.New(), Name: "required", Type: FieldText}
-	withDefault := &CustomField{ID: uuid.New(), Name: "with default", Type: FieldNumber}
+	required := &CustomField{ID: uuid.New(), Name: "obligatorio", Type: FieldText}
+	withDefault := &CustomField{ID: uuid.New(), Name: "con defecto", Type: FieldNumber}
 	scope := []ScopedField{
 		{Field: required, Required: true},
 		{Field: withDefault, DefaultValue: 3.0},
@@ -92,12 +92,12 @@ func TestApplyCustomValuesRequiredAndDefaults(t *testing.T) {
 }
 
 func TestApplyCustomValuesRejectsOutOfScopeAndKeepsOthers(t *testing.T) {
-	inScope := &CustomField{ID: uuid.New(), Name: "in scope", Type: FieldCheckbox}
+	inScope := &CustomField{ID: uuid.New(), Name: "en alcance", Type: FieldCheckbox}
 	scope := []ScopedField{{Field: inScope}}
 	stranger := uuid.NewString()
 	current := map[string]any{stranger: "previo", inScope.ID.String(): true}
 
-	res := ApplyCustomValues(CustomWrite{Scope: scope, Current: current, Input: map[string]json.RawMessage{stranger: json.RawMessage(`"new"`)}})
+	res := ApplyCustomValues(CustomWrite{Scope: scope, Current: current, Input: map[string]json.RawMessage{stranger: json.RawMessage(`"nuevo"`)}})
 	if len(res.Problems) != 1 {
 		t.Fatalf("out of scope value must be a problem, got %+v", res.Problems)
 	}
