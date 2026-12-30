@@ -1,5 +1,5 @@
 [DEFAULT]
-ignoreip = 127.0.0.1/8 ::1 <TU_IP_PUBLICA>
+ignoreip = 127.0.0.1/8 ::1 <YOUR_PUBLIC_IP>
 bantime = 1h
 findtime = 10m
 maxretry = 5
@@ -30,7 +30,7 @@ maxretry = 3
 bantime  = 24h
 
 [nginx-attack]
-# Acceso a recursos privados/credenciales o escaner conocido: baneo PERMANENTE
+# Access to private resources/credentials or a known scanner: PERMANENT ban
 enabled  = true
 port     = http,https
 logpath  = /var/log/nginx/attacks.log
@@ -40,7 +40,7 @@ findtime = 1h
 bantime  = -1
 
 [nginx-geoblock]
-# Fuera de Peru y reincidente: 1 dia
+# Outside Peru and repeating: 1 day
 enabled  = true
 port     = http,https
 logpath  = /var/log/nginx/geo_blocked.log
@@ -50,7 +50,7 @@ findtime = 10m
 bantime  = 1d
 
 [recidive]
-# Reincidentes en cualquier jail: PERMANENTE
+# Repeat offenders in any jail: PERMANENT
 enabled  = true
 logpath  = /var/log/fail2ban.log
 bantime  = -1
@@ -58,7 +58,7 @@ findtime = 1d
 maxretry = 3
 
 [nginx-404]
-# Exceso de 404 desde una IP (sondeo de rutas): 1 hora
+# Too many 404s from one IP (path probing): 1 hour
 enabled  = true
 port     = http,https
 logpath  = /var/log/nginx/access.log
