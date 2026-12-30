@@ -25,11 +25,11 @@ describe('NotificationService', () => {
 
   it('sends success toasts that close after 5 seconds', () => {
     const { notify, add } = setup();
-    notify.success('Guardado');
+    notify.success('Saved');
     expect(add).toHaveBeenCalledWith({
       severity: 'success',
       summary: 'Done',
-      detail: 'Guardado',
+      detail: 'Saved',
       life: TOAST_LIFE_MS,
     });
     expect(TOAST_LIFE_MS).toBe(5000);
@@ -63,17 +63,17 @@ describe('NotificationService', () => {
   it('shows the same message again once the first one has expired', () => {
     vi.useFakeTimers();
     const { notify, add } = setup();
-    notify.success('Guardado');
+    notify.success('Saved');
     vi.advanceTimersByTime(TOAST_LIFE_MS + 1);
-    notify.success('Guardado');
+    notify.success('Saved');
     expect(add).toHaveBeenCalledTimes(2);
   });
 
   it('shows the same message again once the outlet released it', () => {
     const { notify, add } = setup();
-    notify.success('Guardado');
+    notify.success('Saved');
     notify.released(add.mock.calls[0][0]);
-    notify.success('Guardado');
+    notify.success('Saved');
     expect(add).toHaveBeenCalledTimes(2);
   });
 
