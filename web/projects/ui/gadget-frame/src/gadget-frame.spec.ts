@@ -7,14 +7,14 @@ import { GadgetFrame, GadgetFrameState } from './gadget-frame';
   imports: [GadgetFrame],
   template: `
     <app-gadget-frame
-      title="Asignadas a mí"
+      title="Assigned to me"
       [state]="state()"
       [subtitle]="subtitle()"
       [editing]="editing()"
       (refresh)="refreshed = refreshed + 1"
     >
       <button gadgetFrameActions type="button" id="extra">Extra</button>
-      <p id="content">Contenido</p>
+      <p id="content">Content</p>
     </app-gadget-frame>
   `,
 })
@@ -37,7 +37,7 @@ describe('GadgetFrame', () => {
     const { el } = render();
     const section = el.querySelector('section') as HTMLElement;
     const heading = el.querySelector('h2') as HTMLElement;
-    expect(heading.textContent).toContain('Asignadas a mí');
+    expect(heading.textContent).toContain('Assigned to me');
     expect(section.getAttribute('aria-labelledby')).toBe(heading.id);
     expect(el.querySelector('#content')).not.toBeNull();
     expect(el.querySelector('#extra')).not.toBeNull();
@@ -64,7 +64,7 @@ describe('GadgetFrame', () => {
   it('refreshes from the header button and hides it while editing', () => {
     const { fixture, el } = render();
     const button = el.querySelector('.gadget-frame__refresh') as HTMLButtonElement;
-    expect(button.getAttribute('aria-label')).toBe('Actualizar Asignadas a mí');
+    expect(button.getAttribute('aria-label')).toBe('Refresh Assigned to me');
     button.click();
     expect(fixture.componentInstance.refreshed).toBe(1);
 
@@ -76,8 +76,8 @@ describe('GadgetFrame', () => {
 
   it('shows the subtitle when there is one', () => {
     const { fixture, el } = render();
-    fixture.componentInstance.subtitle.set('Actualizado a las 10:00');
+    fixture.componentInstance.subtitle.set('Updated at 10:00');
     fixture.detectChanges();
-    expect(el.textContent).toContain('Actualizado a las 10:00');
+    expect(el.textContent).toContain('Updated at 10:00');
   });
 });
