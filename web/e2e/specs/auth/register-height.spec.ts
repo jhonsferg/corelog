@@ -9,7 +9,7 @@ const DATA = {
   lastName: 'Torres',
   phone: '+51 912 345 678',
   email: 'ana.altura@corelog.test',
-  password: 'Secretive-12345',
+  password: 'Secreta-12345',
 };
 
 const VIEWPORTS = [
@@ -98,7 +98,7 @@ test.describe('structure of the access screens', () => {
     page,
   }) => {
     await page.goto(appPath('/login'));
-    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Iniciar sesión' })).toBeVisible();
     await expectFullViewport(page);
 
     await page.goto(appPath('/register'));
@@ -107,7 +107,7 @@ test.describe('structure of the access screens', () => {
 
     // Errors of the first step.
     await page.getByTestId('register-next').click();
-    await expect(page.getByText('Enter your first name')).toBeVisible();
+    await expect(page.getByText('Escribe tus nombres')).toBeVisible();
     await expectFullViewport(page);
 
     await fillRegisterStep1(page, DATA);
@@ -117,13 +117,13 @@ test.describe('structure of the access screens', () => {
 
     // Errors of the second step, then a long mismatch message.
     await page.getByTestId('register-next').click();
-    await expect(page.getByText('Confirm your password')).toBeVisible();
+    await expect(page.getByText('Confirma tu contraseña')).toBeVisible();
     await expectFullViewport(page);
-    await fillRegisterStep2(page, { ...DATA, confirmation: 'other' });
-    await expect(page.getByText('The passwords do not match')).toBeVisible();
+    await fillRegisterStep2(page, { ...DATA, confirmation: 'otra' });
+    await expect(page.getByText('Las contraseñas no coinciden')).toBeVisible();
     await expectFullViewport(page);
 
-    await page.getByLabel(/^Confirm password/).fill(DATA.password);
+    await page.getByLabel(/^Confirmar contraseña/).fill(DATA.password);
     await page.getByTestId('register-next').click();
     await expect(page.getByTestId('register-step-3')).toBeVisible();
     await expectFullViewport(page);
