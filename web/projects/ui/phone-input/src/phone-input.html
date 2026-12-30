@@ -62,8 +62,8 @@
       class="phone-input__search"
       type="text"
       role="combobox"
-      aria-label="Buscar país o prefijo"
-      placeholder="Buscar país o prefijo"
+      aria-label="Search country or prefix"
+      placeholder="Search country or prefix"
       autocomplete="off"
       spellcheck="false"
       aria-expanded="true"
@@ -73,7 +73,7 @@
       (input)="onSearch($event)"
       (keydown)="onSearchKey($event)"
     />
-    <ul class="phone-input__list" role="listbox" aria-label="Países" [attr.id]="listId">
+    <ul class="phone-input__list" role="listbox" aria-label="Countries" [attr.id]="listId">
       @for (item of filtered(); track item.code; let i = $index) {
         <li
           class="phone-input__option"
@@ -90,7 +90,7 @@
           <span class="phone-input__option-dial">{{ item.dialCode }}</span>
         </li>
       } @empty {
-        <li class="phone-input__empty" role="presentation">Sin resultados</li>
+        <li class="phone-input__empty" role="presentation">No results</li>
       }
     </ul>
   </div>
