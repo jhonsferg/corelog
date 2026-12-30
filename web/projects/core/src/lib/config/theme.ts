@@ -1,6 +1,6 @@
 export { CL_Z_INDEX, CorelogPreset } from './theme-preset';
 
-/** PrimeNG labels in Spanish (Peru). */
+/** PrimeNG component labels. */
 export const PRIMENG_TRANSLATION = {
   startsWith: 'Starts with',
   contains: 'Contains',
