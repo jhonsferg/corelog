@@ -105,7 +105,7 @@ describe('ProjectPermissionsStore', () => {
     const added = firstValueFrom(store.setTeamRole('p1', 't2', 'lead'));
     backend
       .expectOne(`${BASE}/team-roles`)
-      .flush({ data: { ...teamRoleDto, team_id: 't2', team_name: 'Datos', role: 'lead' } });
+      .flush({ data: { ...teamRoleDto, team_id: 't2', team_name: 'Data', role: 'lead' } });
     await added;
     expect(store.teamRoles()).toHaveLength(2);
 
