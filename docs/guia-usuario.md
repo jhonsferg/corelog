@@ -1,672 +1,672 @@
-# Guía de usuario de CoreLog
+# CoreLog user guide
 
-Esta guía describe cómo usar CoreLog según lo que puedes hacer en cada proyecto. Las reglas de permisos son las que aplica el servidor; la interfaz oculta o deshabilita lo que no puedes hacer, pero la decisión final siempre la toma la API.
+This guide describes how to use CoreLog according to what you can do in each project. The permission rules are the ones the server enforces; the interface hides or disables what you cannot do, but the API always makes the final decision.
 
-## Iniciar sesión y crear una cuenta
+## Signing in and creating an account
 
-Entra con tu correo y tu contraseña. Si tu cuenta tiene verificación en dos pasos, CoreLog pide además el código de tu aplicación de autenticación.
+Sign in with your email and password. If your account has two-step verification, CoreLog also asks for the code from your authenticator application.
 
-![Pantalla de inicio de sesión](assets/guia/inicio-de-sesion.webp)
+![Sign-in screen](assets/guia/inicio-de-sesion.webp)
 
-*Inicio de sesión.*
+*Signing in.*
 
-Para crear una cuenta, el registro tiene tres pasos: tus datos (nombres, apellidos y teléfono con prefijo del país), tu cuenta (correo y contraseña) y la privacidad, donde lees y aceptas los documentos legales obligatorios. El consentimiento para recibir novedades del producto es opcional.
+To create an account, registration has three steps: your details (first names, last names and phone with country code), your account (email and password) and privacy, where you read and accept the mandatory legal documents. Consent to receive product news is optional.
 
-![Registro, paso 1: tus datos](assets/guia/registro-datos.webp)
+![Registration, step 1: your details](assets/guia/registro-datos.webp)
 
-*Registro, paso 1: datos personales.*
+*Registration, step 1: personal details.*
 
-![Registro, paso 3: consentimientos](assets/guia/registro-consentimientos.webp)
+![Registration, step 3: consents](assets/guia/registro-consentimientos.webp)
 
-*Registro, paso 3: lectura y aceptación de los documentos legales.*
+*Registration, step 3: reading and accepting the legal documents.*
 
 ## Roles
 
-Hay un rol global y tres roles por proyecto.
+There is one global role and three project roles.
 
-- **Administrador global:** puede hacer todo en todos los proyectos.
-- **Lead del proyecto:** gestiona el proyecto, sus miembros, el tablero, el flujo de estados y los sprints.
-- **Contributor:** trabaja las incidencias del proyecto: las crea, las edita, las mueve por el tablero y comenta.
-- **Viewer:** ve el proyecto y sus incidencias, y puede seguir incidencias. No puede modificar nada.
+- **Global administrator:** can do everything in every project.
+- **Project lead:** manages the project, its members, the board, the status workflow and the sprints.
+- **Contributor:** works on the project's issues: creates them, edits them, moves them on the board and comments.
+- **Viewer:** sees the project and its issues, and can watch issues. Cannot change anything.
 
-Quien no es miembro de un proyecto no lo ve: ni en el listado, ni en la búsqueda, ni en el calendario.
+Anyone who is not a member of a project does not see it: not in the list, not in search, not in the calendar.
 
-## Matriz de permisos
+## Permission matrix
 
-| Acción | Admin | Lead | Contributor | Viewer | Sin acceso |
+| Action | Admin | Lead | Contributor | Viewer | No access |
 |---|:-:|:-:|:-:|:-:|:-:|
-| Ver proyecto e incidencias | Sí | Sí | Sí | Sí | No |
-| Editar datos del proyecto | Sí | Sí | No | No | No |
-| Eliminar proyecto | Sí | Sí | No | No | No |
-| Gestionar miembros y roles | Sí | Sí | No | No | No |
-| Crear y editar incidencias | Sí | Sí | Sí | No | No |
-| Comentar y adjuntar | Sí | Sí | Sí | No | No |
-| Seguir una incidencia | Sí | Sí | Sí | Sí | No |
-| Mover tarjetas y ordenar el backlog | Sí | Sí | Sí | No | No |
-| Gestionar tablero y límites WIP | Sí | Sí | No | No | No |
-| Gestionar flujo de estados | Sí | Sí | No | No | No |
-| Planificar, iniciar y cerrar sprints | Sí | Sí | No | No | No |
+| View project and issues | Yes | Yes | Yes | Yes | No |
+| Edit project details | Yes | Yes | No | No | No |
+| Delete project | Yes | Yes | No | No | No |
+| Manage members and roles | Yes | Yes | No | No | No |
+| Create and edit issues | Yes | Yes | Yes | No | No |
+| Comment and attach | Yes | Yes | Yes | No | No |
+| Watch an issue | Yes | Yes | Yes | Yes | No |
+| Move cards and order the backlog | Yes | Yes | Yes | No | No |
+| Manage board and WIP limits | Yes | Yes | No | No | No |
+| Manage status workflow | Yes | Yes | No | No | No |
+| Plan, start and close sprints | Yes | Yes | No | No | No |
 
-Los propietarios y administradores de la organización actúan como lead en todos sus proyectos, incluidos los privados. La matriz describe el esquema de permisos predeterminado; cada proyecto puede tener su propio esquema (ver "Proyectos").
+Organization owners and administrators act as lead in all its projects, including private ones. The matrix describes the default permission scheme; each project can have its own scheme (see "Projects").
 
-## Navegación
+## Navigation
 
-- **Incidencias:** listado con filtros y búsqueda guardada, y detalle de cada incidencia con comentarios, adjuntos, enlaces, etiquetas, historial y seguimiento.
-- **Proyectos:** listado de tus proyectos. Desde cada proyecto accedes a su tablero, backlog, sprints y calendario.
-- **Tablero:** columnas por estado. Arrastra una tarjeta a otra columna para cambiar el estado de la incidencia. Una columna con límite WIP lleno no acepta más tarjetas. Si eres lead, puedes fijar el límite de cada columna en su cabecera.
-- **Backlog:** todas las incidencias del proyecto en orden de prioridad. Usa las flechas para subir o bajar una incidencia.
-- **Sprints:** planifica un sprint con nombre, objetivo y fechas. Solo puede haber un sprint activo por proyecto. Al cerrar un sprint, las incidencias no terminadas pasan al backlog o a otro sprint planificado. El gráfico de burndown muestra el trabajo restante frente a la línea ideal, y necesita fechas de inicio y fin.
-- **Calendario:** inicios y fines de sprint, fechas límite de incidencias y eventos propios del mes. Puedes verlo en cuadrícula o en lista (en el móvil se muestra el día).
-- **Hoja de ruta, informes y paneles:** cada proyecto tiene su hoja de ruta (`Proyectos > proyecto > Hoja de ruta`) e informes; en **Paneles** armas tus propios tableros de gadgets. Ver las secciones correspondientes más abajo.
-- **Administración:** la aplicación de administración (`/admin`) reúne la organización (resumen, miembros, catálogos, campos, estados, invitaciones, documentos legales), las notificaciones de la organización, los webhooks y la auditoría. Para la plataforma añade la cola de correo, los trabajos programados y la auditoría global.
-- **Mi resumen:** tus incidencias abiertas, las vencidas, tus proyectos, los sprints activos de esos proyectos y las incidencias más urgentes.
-- **Búsqueda:** en la cabecera, busca proyectos (por nombre o clave) e incidencias (por título o descripción). Solo aparece lo que puedes ver. Escribe al menos dos caracteres.
-- **Notificaciones:** la campana de la cabecera muestra cuántos avisos tienes sin leer y se actualiza en tiempo real. Ver "Notificaciones".
+- **Issues:** list with filters and saved search, and the detail of each issue with comments, attachments, links, labels, history and watching.
+- **Projects:** list of your projects. From each project you reach its board, backlog, sprints and calendar.
+- **Board:** columns by status. Drag a card to another column to change the issue's status. A column whose WIP limit is full accepts no more cards. If you are lead, you can set each column's limit in its header.
+- **Backlog:** every issue of the project in priority order. Use the arrows to move an issue up or down.
+- **Sprints:** plan a sprint with name, goal and dates. There can only be one active sprint per project. When a sprint is closed, unfinished issues move to the backlog or to another planned sprint. The burndown chart shows the remaining work against the ideal line, and needs start and end dates.
+- **Calendar:** sprint starts and ends, issue due dates and your own events of the month. You can view it as a grid or a list (on mobile the day is shown).
+- **Roadmap, reports and dashboards:** each project has its roadmap (`Projects > project > Roadmap`) and reports; in **Dashboards** you build your own gadget boards. See the corresponding sections below.
+- **Administration:** the administration application (`/admin`) gathers the organization (summary, members, catalogues, fields, statuses, invitations, legal documents), the organization's notifications, webhooks and the audit. For the platform it adds the mail queue, scheduled jobs and the global audit.
+- **My summary:** your open issues, the overdue ones, your projects, the active sprints of those projects and the most urgent issues.
+- **Search:** in the header, searches projects (by name or key) and issues (by title or description). Only what you can see appears. Type at least two characters.
+- **Notifications:** the header bell shows how many unread notices you have and updates in real time. See "Notifications".
 
-## Proyectos
+## Projects
 
-![Listado de proyectos](assets/guia/proyectos-lista.webp)
+![Project list](assets/guia/proyectos-lista.webp)
 
-*Listado de proyectos con búsqueda, filtros y ordenación.*
+*Project list with search, filters and sorting.*
 
-### Crear un proyecto
+### Creating a project
 
-Quien crea un proyecto queda como su lead. Pueden crear proyectos los propietarios y administradores de la organización, y los miembros cuando la política de la organización lo permite. Los invitados no pueden crear proyectos.
+Whoever creates a project becomes its lead. Organization owners and administrators can create projects, as can members when the organization's policy allows it. Guests cannot create projects.
 
-Al crear el proyecto indicas:
+When creating the project you provide:
 
-- **Nombre** (hasta 120 caracteres) y **descripción** opcional.
-- **Clave**: de 2 a 10 caracteres, empieza por una letra y usa solo letras y números. Se guarda en mayúsculas (por ejemplo `CORE`). Puedes usar la clave en lugar del identificador en las direcciones de la API.
-- **Plantilla** (ver la tabla siguiente).
-- **Visibilidad**: abierta o privada.
-- **Color** e **icono** para reconocer el proyecto en la interfaz.
+- **Name** (up to 120 characters) and optional **description**.
+- **Key**: 2 to 10 characters, starting with a letter and using only letters and numbers. It is stored in uppercase (for example `CORE`). You can use the key instead of the identifier in API addresses.
+- **Template** (see the next table).
+- **Visibility**: open or private.
+- **Color** and **icon** to recognize the project in the interface.
 
-La clave debe ser única dentro de la organización entre los proyectos no eliminados. Si está ocupada, el formulario lo indica antes de crear. Al eliminar un proyecto su clave queda libre.
+The key must be unique within the organization among projects that are not deleted. If it is taken, the form says so before creating. Deleting a project frees its key.
 
-### Plantillas
+### Templates
 
-| Plantilla | Tipo | Sprints | Columnas del tablero | Tipos de incidencia |
+| Template | Type | Sprints | Board columns | Issue types |
 |---|---|:-:|---|---|
-| Scrum | Scrum | Sí | Por hacer, En curso, En revisión, Hecho | Épica, Historia, Tarea, Error, Subtarea |
-| Kanban | Kanban | No | Por hacer, En curso, En revisión, Hecho | Épica, Historia, Tarea, Error, Subtarea |
-| Seguimiento de tareas | Kanban | No | Por hacer, En curso, Hecho | Tarea, Subtarea |
-| Seguimiento de errores | Kanban | No | Nuevo, Confirmado, En curso, Resuelto, Cerrado | Error, Regresión, Incidencia, Mejora |
+| Scrum | Scrum | Yes | To Do, In Progress, In Review, Done | Epic, Story, Task, Bug, Subtask |
+| Kanban | Kanban | No | To Do, In Progress, In Review, Done | Epic, Story, Task, Bug, Subtask |
+| Task tracking | Kanban | No | To Do, In Progress, Done | Task, Subtask |
+| Bug tracking | Kanban | No | New, Confirmed, In Progress, Resolved, Closed | Bug, Regression, Incident, Improvement |
 
-La plantilla define el tablero predeterminado, los estados del flujo y los tipos de incidencia. Solo Scrum tiene backlog de sprints. Puedes cambiar un proyecto Scrum a Kanban y al revés. Un proyecto de seguimiento de tareas o de errores no puede pasar a Scrum.
+The template defines the default board, the workflow statuses and the issue types. Only Scrum has a sprint backlog. You can change a Scrum project to Kanban and vice versa. A task tracking or bug tracking project cannot become Scrum.
 
-### Visibilidad
+### Visibility
 
-- **Abierta:** todos los miembros de la organización ven el proyecto y sus incidencias. Los invitados solo lo ven si tienen acceso explícito (miembro del proyecto o de un equipo con acceso).
-- **Privada:** lo ven los propietarios y administradores de la organización, los miembros del proyecto y los miembros de los equipos con acceso. Para cualquier otra persona el proyecto no existe: la API responde 404 y no aparece en listados, búsquedas ni favoritos.
+- **Open:** every member of the organization sees the project and its issues. Guests only see it if they have explicit access (member of the project or of a team with access).
+- **Private:** seen by the organization's owners and administrators, project members and members of teams with access. For anyone else the project does not exist: the API answers 404 and it does not appear in lists, searches or favorites.
 
-La visibilidad predeterminada de los proyectos nuevos la define la organización.
+The default visibility of new projects is defined by the organization.
 
-### Roles en el proyecto
+### Project roles
 
-Cada persona con acceso tiene un rol en el proyecto: **lead**, **contributor** o **viewer**.
+Each person with access has a role in the project: **lead**, **contributor** or **viewer**.
 
-- **Lead:** gestiona el proyecto: datos, miembros y roles, tablero, flujo de estados, sprints, componentes, borrado de incidencias, archivado y eliminación. Un proyecto siempre conserva al menos un lead.
-- **Contributor:** crea, edita y asigna incidencias, las mueve por el tablero, comenta, adjunta archivos, enlaza incidencias, registra horas y usa los cambios masivos. No gestiona el tablero, los sprints, los componentes ni los miembros.
-- **Viewer:** ve el proyecto, sigue y vota incidencias, consulta informes y exporta. No modifica nada. Solo puede cambiar de estado una incidencia de la que es responsable.
+- **Lead:** manages the project: details, members and roles, board, status workflow, sprints, components, issue deletion, archiving and deletion. A project always keeps at least one lead.
+- **Contributor:** creates, edits and assigns issues, moves them on the board, comments, attaches files, links issues, logs time and uses bulk changes. Does not manage the board, sprints, components or members.
+- **Viewer:** sees the project, watches and votes for issues, consults reports and exports. Changes nothing. Can only change the status of an issue they are assigned to.
 
-Un usuario puede tener un rol directo y, además, heredar el de un equipo. Se aplica el más amplio.
+A user can have a direct role and also inherit a team's. The broadest one applies.
 
-Los invitados de una organización no reciben rol por pertenecer a ella: necesitan un rol directo o a través de un equipo. Un miembro de la organización ve los proyectos abiertos como viewer aunque no esté en el proyecto.
+Guests of an organization receive no role for belonging to it: they need a direct role or one through a team. An organization member sees open projects as viewer even if not in the project.
 
-### Acceso de equipos
+### Team access
 
-El lead puede dar a un equipo de la organización un rol en el proyecto (lead, contributor o viewer). Ese rol se aplica a todos los miembros del equipo, incluidos los que se incorporen después. Solo se pueden dar equipos de la misma organización. Para quitar el acceso, elimina la concesión del equipo; los miembros que tengan un rol directo lo conservan.
+The lead can give an organization team a role in the project (lead, contributor or viewer). That role applies to every member of the team, including those who join later. Only teams of the same organization can be granted. To remove access, delete the team's grant; members with a direct role keep it.
 
-### Esquema de permisos
+### Permission scheme
 
-Cada proyecto puede ajustar qué puede hacer cada rol. El esquema predeterminado es el de la matriz de arriba. El lead edita el esquema por permiso: elige qué titulares lo tienen (lead, contributor, viewer, org_admin, reporter, assignee, watcher). Los cambios se aplican desde la siguiente petición.
+Each project can adjust what each role may do. The default scheme is the matrix above. The lead edits the scheme per permission: chooses which holders have it (lead, contributor, viewer, org_admin, reporter, assignee, watcher). Changes apply from the next request.
 
-Reglas que el servidor siempre comprueba:
+Rules the server always checks:
 
-- El rol lead debe conservar `manage_members` y `edit_project`.
-- `delete_project` debe seguir asignado al lead o al org_admin.
-- `browse_project` debe incluir a viewer, contributor o lead, para que alguien pueda ver el proyecto.
+- The lead role must keep `manage_members` and `edit_project`.
+- `delete_project` must remain assigned to lead or org_admin.
+- `browse_project` must include viewer, contributor or lead, so someone can see the project.
 
-Ejemplo: si concedes "crear incidencias" al viewer, un viewer puede crear incidencias en ese proyecto. Si quitas "crear incidencias" al contributor, deja de poder crearlas, aunque siga siendo miembro. Para volver al esquema predeterminado, usa "Restablecer": se borran todas las reglas propias del proyecto.
+Example: if you grant "create issues" to viewer, a viewer can create issues in that project. If you remove "create issues" from contributor, they can no longer create them, even though they are still a member. To return to the default scheme, use "Reset": all of the project's own rules are removed.
 
-### Favoritos y recientes
+### Favorites and recents
 
-- **Favoritos:** marca un proyecto con la estrella para tenerlo arriba en el menú de proyectos. Solo aparecen los que puedes ver todavía.
-- **Recientes:** se registra un proyecto cada vez que lo abres. El menú muestra los últimos.
+- **Favorites:** star a project to keep it at the top of the projects menu. Only those you can still see appear.
+- **Recents:** a project is recorded every time you open it. The menu shows the latest ones.
 
-### Archivar y eliminar
+### Archiving and deleting
 
-- **Archivar** deja el proyecto en solo lectura: no puedes cambiar su nombre, su configuración, su visibilidad ni su plantilla, y la API responde 409 (`project.archived`). El proyecto desaparece del listado normal y se puede ver con el filtro de archivados. **Restaurar** lo devuelve a la lista activa. En esta versión, el bloqueo cubre la configuración del proyecto; las incidencias y el tablero todavía no se bloquean al archivar.
-- **Eliminar** es un borrado lógico. Solo lo pueden hacer el lead y los propietarios o administradores de la organización. Debes escribir el nombre exacto del proyecto para confirmarlo. El proyecto deja de aparecer en todas las vistas y su clave queda libre. La interfaz no ofrece recuperarlo. Con la depuración activada se elimina de forma definitiva pasados 30 días.
+- **Archiving** leaves the project read-only: you cannot change its name, configuration, visibility or template, and the API answers 409 (`project.archived`). The project disappears from the normal list and can be seen with the archived filter. **Restore** returns it to the active list. In this version the lock covers the project configuration; issues and the board are not yet locked when archiving.
+- **Deleting** is a soft delete. Only the lead and the organization's owners or administrators can do it. You must type the project's exact name to confirm. The project no longer appears in any view and its key is freed. The interface offers no way to recover it. With purging enabled it is permanently removed after 30 days.
 
-### Qué pueden hacer los invitados y los viewers
+### What guests and viewers can do
 
-- **Invitado sin acceso explícito:** no ve el proyecto. No aparece en listados, búsquedas ni favoritos.
-- **Invitado con rol viewer:** ve el proyecto, sigue y vota incidencias, consulta informes y exporta. No crea ni modifica incidencias.
-- **Viewer:** igual que el invitado con rol viewer. Un administrador del proyecto puede concederle permisos adicionales en el esquema, por ejemplo crear incidencias.
+- **Guest without explicit access:** does not see the project. It does not appear in lists, searches or favorites.
+- **Guest with viewer role:** sees the project, watches and votes for issues, consults reports and exports. Does not create or change issues.
+- **Viewer:** same as the guest with viewer role. A project administrator can grant additional permissions in the scheme, for example creating issues.
 
-## Organizaciones y miembros
+## Organizations and members
 
-Una organización agrupa personas, equipos, proyectos y catálogos. Cada persona tiene un rol en la organización:
+An organization groups people, teams, projects and catalogues. Each person has a role in the organization:
 
-| Rol | Qué puede hacer |
+| Role | What they can do |
 |---|---|
-| **Propietario** | Todo, incluida la transferencia de propiedad y la gestión de webhooks y auditoría. Siempre hay al menos uno |
-| **Administrador** | Gestiona miembros, invitaciones, catálogos, campos personalizados, estados y plantillas. Actúa como lead en todos los proyectos |
-| **Miembro** | Ve los proyectos abiertos y trabaja en los suyos. Puede crear proyectos si la política de la organización lo permite |
-| **Invitado** | Solo ve los proyectos en los que tiene un rol directo o a través de un equipo. No crea proyectos |
+| **Owner** | Everything, including ownership transfer and the management of webhooks and audit. There is always at least one |
+| **Administrator** | Manages members, invitations, catalogues, custom fields, statuses and templates. Acts as lead in all projects |
+| **Member** | Sees open projects and works in their own. Can create projects if the organization's policy allows it |
+| **Guest** | Only sees projects in which they have a direct role or one through a team. Does not create projects |
 
-![Resumen de la organización Acme](assets/guia/organizacion-resumen.webp)
+![Summary of the Acme organization](assets/guia/organizacion-resumen.webp)
 
-*Resumen de la organización: miembros, proyectos, equipos e invitaciones pendientes.*
+*Organization summary: members, projects, teams and pending invitations.*
 
-### Invitar a una persona
+### Inviting a person
 
-1. Entra en **Organización > Invitaciones** (administrador o propietario).
-2. Escribe el correo, elige el rol y envía la invitación.
-3. La persona abre el enlace (`/invite/<token>`), acepta los documentos legales vigentes y se une. Si no tiene cuenta, la crea en ese paso.
-4. Puedes reenviar o cancelar una invitación pendiente. Un enlace caducado o cancelado deja de funcionar.
+1. Go to **Organization > Invitations** (administrator or owner).
+2. Type the email, choose the role and send the invitation.
+3. The person opens the link (`/invite/<token>`), accepts the current legal documents and joins. If they have no account, they create it in that step.
+4. You can resend or cancel a pending invitation. An expired or cancelled link stops working.
 
-### Gestionar miembros
+### Managing members
 
-1. Entra en **Organización > Miembros**.
-2. Cambia el rol de una persona con el selector de su fila, o quítala de la organización.
-3. Para transferir la propiedad, el propietario elige a otro miembro en **Configuración > Zona de peligro** y confirma.
-4. Cualquier persona puede abandonar una organización, salvo el último propietario.
+1. Go to **Organization > Members**.
+2. Change a person's role with the selector in their row, or remove them from the organization.
+3. To transfer ownership, the owner chooses another member in **Settings > Danger zone** and confirms.
+4. Anyone can leave an organization, except the last owner.
 
-La pestaña **Equipos** del menú principal permite crear equipos y asignar miembros (rol de equipo `maintainer` o `member`). Un equipo puede recibir un rol en uno o varios proyectos (ver "Acceso de equipos").
+The **Teams** tab of the main menu lets you create teams and assign members (team role `maintainer` or `member`). A team can receive a role in one or several projects (see "Team access").
 
-### Catálogos y campos de la organización
+### Organization catalogues and fields
 
-El administrador define lo que usan todos los proyectos de la organización:
+The administrator defines what all the organization's projects use:
 
-- **Tipos de incidencia, prioridades y resoluciones** (**Organización > Incidencias**): crea, renombra, reordena y cambia icono y color. Hay exactamente un tipo de nivel épica y uno de nivel subtarea.
-- **Campos personalizados** (**Organización > Campos**): tipos texto, párrafo, número, fecha, fecha y hora, selección, selección múltiple, casilla, usuario, enlace y etiquetas. Cada campo se activa por proyecto y tipo de incidencia (contexto), y puede ser obligatorio.
-- **Estados** (**Organización > Estados**): catálogo de estados con su categoría (por hacer, en curso, hecho), reutilizable en los flujos de trabajo.
-- **Auditoría** (**Organización > Auditoría**): ver "Seguridad".
+- **Issue types, priorities and resolutions** (**Organization > Issues**): create, rename, reorder and change icon and color. There is exactly one epic-level type and one subtask-level type.
+- **Custom fields** (**Organization > Fields**): types text, paragraph, number, date, date and time, select, multi-select, checkbox, user, link and labels. Each field is enabled per project and issue type (context), and can be mandatory.
+- **Statuses** (**Organization > Statuses**): catalogue of statuses with their category (to do, in progress, done), reusable in workflows.
+- **Audit** (**Organization > Audit**): see "Security".
 
-## Incidencias
+## Issues
 
-![Vista de una incidencia](assets/guia/incidencia.webp)
+![View of an issue](assets/guia/incidencia.webp)
 
-*Vista de una incidencia: descripción, tiempo, subtareas y panel de detalles.*
+*View of an issue: description, time, subtasks and details panel.*
 
-![Vista de una incidencia con el tema oscuro](assets/guia/incidencia-oscuro.webp)
+![View of an issue with the dark theme](assets/guia/incidencia-oscuro.webp)
 
-*La misma incidencia con el tema oscuro (Perfil > Apariencia).*
+*The same issue with the dark theme (Profile > Appearance).*
 
-### Tipos, prioridades y resoluciones
+### Types, priorities and resolutions
 
-Los tipos son los de la plantilla del proyecto (épica, historia, tarea, error, subtarea, y los de seguimiento de errores). Cada tipo tiene un nivel jerárquico:
+The types are those of the project template (epic, story, task, bug, subtask, and the bug tracking ones). Each type has a hierarchy level:
 
-- **Épica:** agrupa historias y tareas.
-- **Estándar:** historia, tarea, error, etc. Puede colgar de una épica.
-- **Subtarea:** cuelga siempre de una incidencia estándar; no puede tener hijos.
+- **Epic:** groups stories and tasks.
+- **Standard:** story, task, bug, etc. Can hang from an epic.
+- **Subtask:** always hangs from a standard issue; cannot have children.
 
-La **prioridad** ordena la urgencia (de forma predeterminada: crítica, alta, media y baja). La **resolución** explica por qué una incidencia se terminó (por ejemplo "Hecho"). Pasar a un estado de categoría "hecho" asigna una resolución y volver a abrir la incidencia la quita, según la configuración de la transición.
+**Priority** orders urgency (by default: critical, high, medium and low). **Resolution** explains why an issue was finished (for example "Done"). Moving to a status of the "done" category assigns a resolution and reopening the issue removes it, according to the transition configuration.
 
-### Crear y editar
+### Creating and editing
 
-1. Pulsa **Crear** en la cabecera (o la tecla `c`) y elige el proyecto y el tipo.
-2. Escribe el resumen (obligatorio, hasta 255 caracteres) y los demás campos: descripción, prioridad, responsable, fechas de inicio y límite, puntos de historia, etiquetas, componentes, versiones y campos personalizados.
-3. Guarda. La incidencia recibe una clave con la del proyecto y un número, por ejemplo `CORE-12`. Si la mueves a otro proyecto, la clave anterior sigue funcionando como alias.
+1. Press **Create** in the header (or the `c` key) and choose the project and type.
+2. Write the summary (mandatory, up to 255 characters) and the other fields: description, priority, assignee, start and due dates, story points, labels, components, versions and custom fields.
+3. Save. The issue receives a key made of the project's key and a number, for example `CORE-12`. If you move it to another project, the previous key keeps working as an alias.
 
-Los campos que muestra el formulario y cuáles son obligatorios dependen del tipo y de los campos personalizados activos en el proyecto.
+The fields the form shows and which are mandatory depend on the type and on the custom fields enabled in the project.
 
-### Jerarquía: épica, historia y subtarea
+### Hierarchy: epic, story and subtask
 
-En el detalle de una incidencia, la sección **Jerarquía** permite elegir la épica o incidencia padre, y ver y crear los hijos. La barra de progreso de una épica o historia cuenta los hijos terminados.
+In an issue's detail, the **Hierarchy** section lets you choose the epic or parent issue, and see and create the children. The progress bar of an epic or story counts the finished children.
 
-### Vínculos
+### Links
 
-Un vínculo une dos incidencias con un tipo. Se muestra con la redacción de cada lado:
+A link joins two issues with a type. It is shown with the wording of each side:
 
-| Tipo | Desde la incidencia de origen | Desde la de destino |
+| Type | From the source issue | From the target issue |
 |---|---|---|
-| bloquea | bloquea | bloqueada por |
-| relaciona | se relaciona con | se relaciona con |
-| duplica | duplica a | es duplicada por |
-| clona | clona a | es clonada por |
-| causa | causa | es causada por |
-| implementa | implementa | es implementada por |
+| blocks | blocks | is blocked by |
+| relates | relates to | relates to |
+| duplicates | duplicates | is duplicated by |
+| clones | clones | is cloned by |
+| causes | causes | is caused by |
+| implements | implements | is implemented by |
 
-Los vínculos de bloqueo no pueden formar ciclos. Para crear uno: en el detalle, sección **Vínculos**, elige el tipo y busca la incidencia destino.
+Blocking links cannot form cycles. To create one: in the detail, **Links** section, choose the type and search for the target issue.
 
-### Etiquetas, componentes y versiones
+### Labels, components and versions
 
-- **Etiquetas:** palabras libres con color, por proyecto. Se crean al escribirlas y las gestiona el lead.
-- **Componentes:** partes del producto (por ejemplo "API" o "Frontend"). Cada componente puede tener un responsable (lead) del componente. Los gestiona el lead en **Ajustes > Componentes**.
-- **Versiones:** ver "Versiones y lanzamientos". Una incidencia tiene versiones afectadas y versiones de corrección.
+- **Labels:** free words with a color, per project. They are created by typing them and managed by the lead.
+- **Components:** parts of the product (for example "API" or "Frontend"). Each component can have a component lead. The lead manages them in **Settings > Components**.
+- **Versions:** see "Versions and releases". An issue has affected versions and fix versions.
 
-### Comentarios
+### Comments
 
-1. Escribe el comentario en el editor del detalle de la incidencia. Admite formato (negrita, listas, código).
-2. Para **mencionar** a alguien escribe `@` y elige a la persona. Recibe un aviso si puede leer el comentario.
-3. Para **responder** pulsa Responder en un comentario; las respuestas se agrupan bajo el original.
-4. Para **reaccionar** elige una de las reacciones: pulgar arriba, corazón, celebración, ojos, cohete o marca de verificación. Pulsa de nuevo para quitarla.
-5. Un comentario editado muestra "editado" y conserva sus revisiones anteriores.
-6. Eliminar un comentario deja su lugar en el hilo con un marcador y vacía el texto. Quién puede eliminar depende de los permisos del proyecto.
+1. Write the comment in the editor of the issue detail. It supports formatting (bold, lists, code).
+2. To **mention** someone type `@` and choose the person. They receive a notice if they can read the comment.
+3. To **reply** press Reply on a comment; replies are grouped under the original.
+4. To **react** choose one of the reactions: thumbs up, heart, celebration, eyes, rocket or check mark. Press again to remove it.
+5. An edited comment shows "edited" and keeps its previous revisions.
+6. Deleting a comment leaves its place in the thread with a marker and empties the text. Who can delete depends on the project permissions.
 
-**Comentarios internos:** al escribir un comentario, marca **Interno** y elige el rol mínimo que puede leerlo (contributor o lead). Un viewer o invitado sin ese rol no lo ve ni recibe avisos de él.
+**Internal comments:** when writing a comment, tick **Internal** and choose the minimum role that can read it (contributor or lead). A viewer or guest without that role does not see it or receive notices about it.
 
-### Registro de tiempo y estimaciones
+### Time tracking and estimates
 
-La sección **Tiempo** del detalle muestra la estimación original, el tiempo registrado y el tiempo restante.
+The **Time** section of the detail shows the original estimate, the logged time and the remaining time.
 
-1. Escribe la **estimación original** con unidades `w` (semanas), `d` (días), `h` (horas) y `m` (minutos), por ejemplo `1w 2d 3h 30m`. Una semana laboral son 5 días y un día laboral 8 horas, salvo que la organización defina otra jornada.
-2. Para **registrar tiempo**, pulsa Registrar, escribe la duración (como máximo 3 días por registro), la fecha y hora de inicio (no más de un día en el futuro) y una descripción opcional.
-3. Elige cómo cambia el tiempo restante: **automático** (resta lo registrado), **fijar** un valor, **reducir** en una cantidad o **dejarlo igual**.
-4. Edita o elimina tus registros; el lead puede eliminar cualquiera.
+1. Write the **original estimate** with the units `w` (weeks), `d` (days), `h` (hours) and `m` (minutes), for example `1w 2d 3h 30m`. A working week is 5 days and a working day 8 hours, unless the organization defines another workday.
+2. To **log time**, press Log, write the duration (at most 3 days per entry), the start date and time (no more than one day in the future) and an optional description.
+3. Choose how the remaining time changes: **automatic** (subtracts what was logged), **set** a value, **reduce** by an amount or **leave it as is**.
+4. Edit or delete your entries; the lead can delete any.
 
-**Mi hoja de horas** (`/timesheet`) muestra tus registros por día y semana. En **Informes** hay un resumen de tiempo del proyecto por persona, incidencia o día.
+**My timesheet** (`/timesheet`) shows your entries by day and week. In **Reports** there is a summary of the project's time by person, issue or day.
 
-### Clonar, mover y convertir
+### Cloning, moving and converting
 
-- **Clonar** (menú de la incidencia): crea una copia con un resumen propio ("Copia de ...") y un vínculo "clona a" con la original. Elige si copiar adjuntos, vínculos, subtareas y seguidores.
-- **Mover a otro proyecto:** elige el proyecto destino. Si el estado, el tipo o la prioridad no existen allí, la pantalla pide que asignes un valor equivalente. La incidencia conserva el historial y su clave anterior como alias.
-- **Convertir:** cambia el tipo (por ejemplo de tarea a error, o de tarea a subtarea). Convertir a subtarea pide elegir la incidencia padre; convertir una subtarea a otro tipo pide quitar o cambiar el padre.
+- **Clone** (issue menu): creates a copy with its own summary ("Copy of ...") and a "clones" link to the original. Choose whether to copy attachments, links, subtasks and watchers.
+- **Move to another project:** choose the target project. If the status, type or priority do not exist there, the screen asks you to assign an equivalent value. The issue keeps its history and its previous key as an alias.
+- **Convert:** changes the type (for example from task to bug, or from task to subtask). Converting to a subtask asks you to choose the parent issue; converting a subtask to another type asks you to remove or change the parent.
 
-### Acciones masivas
+### Bulk actions
 
-En el listado de incidencias, selecciona varias con las casillas y usa la barra de acciones: **asignar**, **cambiar prioridad**, **cambiar etiquetas**, **cambiar un campo**, **hacer una transición**, **mover** o **eliminar**. Se admiten hasta 200 incidencias por operación. El resultado indica qué incidencias se cambiaron y cuáles no (por ejemplo por falta de permiso o por una transición no permitida); las que no se pueden cambiar no detienen a las demás.
+In the issue list, select several with the checkboxes and use the action bar: **assign**, **change priority**, **change labels**, **change a field**, **run a transition**, **move** or **delete**. Up to 200 issues per operation are allowed. The result says which issues were changed and which were not (for example for lack of permission or a transition that is not allowed); the ones that cannot be changed do not stop the others.
 
-### Exportar a CSV
+### Exporting to CSV
 
-En el listado, pulsa **Exportar** para descargar las incidencias de la búsqueda actual en CSV (el archivo empieza con BOM para abrirse bien en hojas de cálculo y neutraliza las celdas que empiezan por `=`, `+`, `-` o `@`). Desde la API: `GET /api/v1/projects/{project}/export/issues.csv` exporta un proyecto, y `/api/v1/issues/export` exporta una búsqueda.
+In the list, press **Export** to download the issues of the current search as CSV (the file starts with a BOM so spreadsheets open it correctly, and it neutralizes cells starting with `=`, `+`, `-` or `@`). From the API: `GET /api/v1/projects/{project}/export/issues.csv` exports a project, and `/api/v1/issues/export` exports a search.
 
-### Eliminar y restaurar
+### Deleting and restoring
 
-Eliminar una incidencia es un borrado lógico: desaparece de todas las vistas. El lead puede restaurarla (API `POST /issues/{id}/restore`). Con la depuración activada (ver `docs/despliegue.md`), pasados 30 días se elimina de forma definitiva.
+Deleting an issue is a soft delete: it disappears from every view. The lead can restore it (API `POST /issues/{id}/restore`). With purging enabled (see `docs/despliegue.md`), after 30 days it is permanently removed.
 
-## Flujos de trabajo
+## Workflows
 
-Un flujo define los **estados** de un proyecto y las **transiciones** entre ellos. Cada plantilla trae un flujo; el lead lo edita en **Ajustes > Flujo de trabajo** (`/projects/<clave>/workflow`).
+A workflow defines a project's **statuses** and the **transitions** between them. Each template ships a workflow; the lead edits it in **Settings > Workflow** (`/projects/<key>/workflow`).
 
-- **Estados:** cada uno tiene nombre y una categoría: por hacer, en curso o hecho. La categoría decide dónde se cuenta la incidencia en tableros e informes. Debe haber un estado inicial y todos deben ser alcanzables.
-- **Transiciones:** una transición tiene un nombre ("Empezar"), uno o varios estados de origen y un estado de destino. El tablero y el selector de estado solo ofrecen las transiciones permitidas.
-- **Condiciones:** reglas que deciden quién puede ver y ejecutar la transición: persona con un rol del proyecto, responsable, informador, permiso concreto o un campo con un valor.
-- **Validadores:** reglas que se comprueban al ejecutarla y pueden rechazarla con un mensaje: campo obligatorio, comentario obligatorio, resolución obligatoria, subtareas terminadas, responsable asignado.
-- **Funciones posteriores:** acciones que se ejecutan después de la transición: asignar la incidencia (al informador, a quien ejecuta, al lead o a nadie), fijar o quitar la resolución, fijar un campo, añadir un comentario y emitir un evento.
+- **Statuses:** each has a name and a category: to do, in progress or done. The category decides where the issue is counted in boards and reports. There must be an initial status and all must be reachable.
+- **Transitions:** a transition has a name ("Start"), one or several source statuses and a target status. The board and the status selector only offer the allowed transitions.
+- **Conditions:** rules that decide who can see and run the transition: a person with a project role, the assignee, the reporter, a specific permission or a field with a value.
+- **Validators:** rules checked when running it that can reject it with a message: mandatory field, mandatory comment, mandatory resolution, subtasks finished, assignee set.
+- **Post functions:** actions run after the transition: assign the issue (to the reporter, to whoever runs it, to the lead or to nobody), set or remove the resolution, set a field, add a comment and emit an event.
 
-### Editar el flujo
+### Editing the workflow
 
-1. Abre el editor y pulsa **Plantillas** si quieres partir de una plantilla (Scrum, Kanban, seguimiento de tareas, seguimiento de errores).
-2. Añade, renombra y reordena estados. Los estados de la organización se pueden reutilizar.
-3. En la tabla de transiciones, añade una y elige origen, destino y sus condiciones, validadores y funciones posteriores.
-4. El editor valida el flujo antes de guardar (estado inicial, destinos existentes, estados inalcanzables).
-5. Si quitas un estado que tiene incidencias, el editor pide **asignar un estado de destino** a esas incidencias; sin ese paso no se guarda.
-6. **Restablecer** devuelve el flujo al de la plantilla del proyecto.
+1. Open the editor and press **Templates** if you want to start from a template (Scrum, Kanban, task tracking, bug tracking).
+2. Add, rename and reorder statuses. The organization's statuses can be reused.
+3. In the transitions table, add one and choose source, target and its conditions, validators and post functions.
+4. The editor validates the workflow before saving (initial status, existing targets, unreachable statuses).
+5. If you remove a status that has issues, the editor asks you to **assign a target status** to those issues; without that step it does not save.
+6. **Reset** returns the workflow to the project template's.
 
-Solo el lead edita el flujo. Un viewer solo puede cambiar el estado de una incidencia de la que es responsable, y solo si el flujo se lo permite.
+Only the lead edits the workflow. A viewer can only change the status of an issue they are assigned to, and only if the workflow allows it.
 
-## Tableros
+## Boards
 
-El tablero (`/projects/<clave>/board`) muestra una columna por grupo de estados. Arrastra una tarjeta a otra columna para ejecutar la transición; si el flujo necesita datos (resolución, comentario), se abre un diálogo.
+The board (`/projects/<key>/board`) shows one column per group of statuses. Drag a card to another column to run the transition; if the workflow needs data (resolution, comment), a dialog opens.
 
-![Tablero de un proyecto Scrum](assets/guia/tablero.webp)
+![Board of a Scrum project](assets/guia/tablero.webp)
 
-*Tablero de un proyecto Scrum con el sprint activo y sus columnas.*
+*Board of a Scrum project with the active sprint and its columns.*
 
-![Tablero con el tema oscuro](assets/guia/tablero-oscuro.webp)
+![Board with the dark theme](assets/guia/tablero-oscuro.webp)
 
-*El tablero con el tema oscuro.*
+*The board with the dark theme.*
 
-- **Columnas:** el lead las crea, renombra, reordena y asigna estados a cada una en el panel de configuración del tablero.
-- **Límite WIP:** número máximo de tarjetas de una columna. Con el límite lleno la columna no acepta más y la API responde 409. Se cambia en la cabecera de la columna.
-- **Calles (swimlanes):** agrupan las tarjetas en filas por **responsable**, **épica**, **historia (subtareas bajo su padre)** o por **consulta** (cada calle es una consulta CoreQL). Elige la agrupación en el selector del tablero. Las calles se pueden contraer.
-- **Filtros rápidos:** botones sobre el tablero, cada uno una consulta CoreQL (por ejemplo "Mis incidencias": `assignee = currentUser()`). Activa uno o varios para reducir las tarjetas; el lead los crea en el panel de configuración. Los tableros nuevos traen "Mis incidencias", "Sin responsable" y "Prioridad alta".
-- **Varios tableros:** un proyecto puede tener más de un tablero con su propia configuración (estimación en puntos o en tiempo, campos de la tarjeta).
+- **Columns:** the lead creates, renames, reorders and assigns statuses to each in the board configuration panel.
+- **WIP limit:** maximum number of cards in a column. With the limit full the column accepts no more and the API answers 409. It is changed in the column header.
+- **Swimlanes:** group cards into rows by **assignee**, **epic**, **story (subtasks under their parent)** or by **query** (each lane is a CoreQL query). Choose the grouping in the board selector. Lanes can be collapsed.
+- **Quick filters:** buttons above the board, each one a CoreQL query (for example "My issues": `assignee = currentUser()`). Activate one or several to narrow the cards; the lead creates them in the configuration panel. New boards come with "My issues", "Unassigned" and "High priority".
+- **Multiple boards:** a project can have more than one board with its own configuration (estimation in points or in time, card fields).
 
-## Backlog y sprints
+## Backlog and sprints
 
-Solo los proyectos con la plantilla Scrum tienen sprints.
+Only projects with the Scrum template have sprints.
 
 ### Backlog
 
-`/projects/<clave>/backlog` lista las incidencias por orden de prioridad, con los sprints planificados y el activo en la parte superior. Arrastra una incidencia para reordenarla o para llevarla a un sprint. Un contributor puede ordenar el backlog; el lead gestiona los sprints.
+`/projects/<key>/backlog` lists the issues by priority order, with the planned sprints and the active one at the top. Drag an issue to reorder it or to take it into a sprint. A contributor can order the backlog; the lead manages the sprints.
 
-![Backlog con las incidencias del proyecto](assets/guia/backlog.webp)
+![Backlog with the project's issues](assets/guia/backlog.webp)
 
-*Backlog: incidencias en orden de prioridad y sprints planificados.*
+*Backlog: issues in priority order and planned sprints.*
 
-### Iniciar un sprint
+### Starting a sprint
 
-1. Pulsa **Crear sprint** y escribe nombre, objetivo y fechas.
-2. Arrastra las incidencias al sprint.
-3. Pulsa **Iniciar sprint**. Se guarda una instantánea de lo comprometido (incidencias y puntos). Solo puede haber un sprint activo por tablero.
+1. Press **Create sprint** and write name, goal and dates.
+2. Drag the issues into the sprint.
+3. Press **Start sprint**. A snapshot of what was committed (issues and points) is saved. There can only be one active sprint per board.
 
-### Completar un sprint
+### Completing a sprint
 
-1. En el sprint activo pulsa **Completar**.
-2. Elige el destino de las incidencias no terminadas: **backlog**, otro **sprint planificado**, o **un sprint nuevo** (con nombre propio o el siguiente en la numeración).
-3. Confirma. La operación es atómica: si algo falla, nada cambia. Cada incidencia queda registrada como completada o no completada con sus puntos de ese momento, y el sprint guarda los puntos comprometidos y completados.
+1. In the active sprint press **Complete**.
+2. Choose where unfinished issues go: **backlog**, another **planned sprint**, or **a new sprint** (with its own name or the next in the numbering).
+3. Confirm. The operation is atomic: if something fails, nothing changes. Each issue is recorded as completed or not completed with its points at that moment, and the sprint stores the committed and completed points.
 
-### Informe del sprint
+### Sprint report
 
-`/projects/<clave>/sprints/<id>/report` muestra lo comprometido, lo completado, lo no completado y lo añadido o retirado durante el sprint, con los puntos de cada grupo. Está disponible para sprints activos (parcial) y cerrados. El burndown y la velocidad se explican en "Informes".
+`/projects/<key>/sprints/<id>/report` shows what was committed, completed, not completed and added or removed during the sprint, with the points of each group. It is available for active (partial) and closed sprints. Burndown and velocity are explained in "Reports".
 
-## Versiones y lanzamientos
+## Versions and releases
 
-Las versiones agrupan las incidencias que llegan en un lanzamiento. Se gestionan en **Ajustes > Versiones** (`/projects/<clave>/versions`).
+Versions group the issues that arrive in a release. They are managed in **Settings > Versions** (`/projects/<key>/versions`).
 
-1. Crea una versión con nombre (único en el proyecto), fechas de inicio y de lanzamiento previstas y una descripción.
-2. En cada incidencia elige la **versión de corrección** (en la que se resolverá) y las **versiones afectadas** (en las que ocurre).
-3. La tarjeta de la versión muestra el progreso: incidencias y puntos por categoría (por hacer, en curso, hecho).
-4. Pulsa **Publicar**. Si quedan incidencias sin terminar, elige qué hacer: dejarlas, moverlas a otra versión sin publicar o crear la siguiente versión y moverlas allí. Publicar emite el evento `version.released`.
-5. **Notas de la versión** (`GET /versions/{id}/notes`) genera un texto en Markdown con las incidencias de la versión agrupadas por tipo.
-6. **Archivar** oculta una versión que ya no se usa.
+1. Create a version with a name (unique in the project), planned start and release dates and a description.
+2. On each issue choose the **fix version** (in which it will be resolved) and the **affected versions** (in which it happens).
+3. The version card shows progress: issues and points by category (to do, in progress, done).
+4. Press **Release**. If unfinished issues remain, choose what to do: leave them, move them to another unreleased version or create the next version and move them there. Releasing emits the `version.released` event.
+5. **Release notes** (`GET /versions/{id}/notes`) generates a Markdown text with the version's issues grouped by type.
+6. **Archive** hides a version that is no longer used.
 
-Requiere el permiso de gestionar versiones (lead de forma predeterminada).
+Requires the manage versions permission (lead by default).
 
-## Búsqueda y CoreQL
+## Search and CoreQL
 
-La búsqueda global de la cabecera (atajo `/` o `Ctrl+K`) encuentra proyectos e incidencias por texto. El **navegador de incidencias** (`/issues`) permite además buscar con **CoreQL**, un lenguaje de consultas.
+The global search in the header (shortcut `/` or `Ctrl+K`) finds projects and issues by text. The **issue navigator** (`/issues`) also lets you search with **CoreQL**, a query language.
 
-![Búsqueda avanzada con una consulta CoreQL](assets/guia/busqueda-coreql.webp)
+![Advanced search with a CoreQL query](assets/guia/busqueda-coreql.webp)
 
-*Búsqueda avanzada: una consulta CoreQL y sus resultados.*
+*Advanced search: a CoreQL query and its results.*
 
-### Gramática
+### Grammar
 
 ```
-consulta  := [ condición ] [ ORDER BY campo [ASC|DESC] { , campo [ASC|DESC] } ]
-condición := expresión { OR expresión }
-expresión := término { AND término }
-término   := NOT término | ( condición ) | cláusula
-cláusula  := campo operador valor
-           | campo IN ( valor, ... )  |  campo NOT IN ( valor, ... )
-           | campo IS EMPTY  |  campo IS NOT EMPTY   (también NULL)
+query     := [ condition ] [ ORDER BY field [ASC|DESC] { , field [ASC|DESC] } ]
+condition := expression { OR expression }
+expression := term { AND term }
+term      := NOT term | ( condition ) | clause
+clause    := field operator value
+           | field IN ( value, ... )  |  field NOT IN ( value, ... )
+           | field IS EMPTY  |  field IS NOT EMPTY   (also NULL)
 ```
 
-- Las palabras clave (`AND`, `OR`, `NOT`, `IN`, `IS`, `EMPTY`, `ORDER BY`, `ASC`, `DESC`) y los nombres de campo no distinguen mayúsculas.
-- Los valores con espacios van entre comillas: `status = "En curso"`.
-- Los campos personalizados se escriben `cf[clave]`.
-- Operadores: `=`, `!=`, `>`, `>=`, `<`, `<=`, `~` (contiene) y `!~` (no contiene). Texto admite `=`, `!=`, `~`, `!~`; números y fechas admiten comparaciones; el resto de tipos admiten `=`, `!=`, `IN` e `IS`.
-- Fechas: `2026-11-30`, o relativas como `-7d`, `+3d`, `1M`.
+- Keywords (`AND`, `OR`, `NOT`, `IN`, `IS`, `EMPTY`, `ORDER BY`, `ASC`, `DESC`) and field names are not case-sensitive.
+- Values with spaces go in quotes: `status = "In Progress"`.
+- Custom fields are written `cf[key]`.
+- Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `~` (contains) and `!~` (does not contain). Text supports `=`, `!=`, `~`, `!~`; numbers and dates support comparisons; the other types support `=`, `!=`, `IN` and `IS`.
+- Dates: `2026-11-30`, or relative such as `-7d`, `+3d`, `1M`.
 
-### Campos
+### Fields
 
-| Tipo | Campos |
+| Type | Fields |
 |---|---|
-| Texto | `key`, `summary`, `description`, `comment`, `text` (busca en resumen, descripción y comentarios) |
-| Catálogos | `project`, `issuetype` (o `type`), `status`, `statusCategory`, `resolution`, `priority` |
-| Personas | `assignee`, `reporter`, `creator`, `watcher` |
-| Varios valores | `labels`, `component`, `fixVersion`, `affectedVersion`, `sprint` |
-| Jerarquía | `epic`, `parent` |
-| Fechas | `created`, `updated`, `resolved`, `due`, `start` |
-| Números | `votes`, `storyPoints`, `originalEstimate`, `remainingEstimate`, `timeSpent` |
-| Otros | `flagged` (sí o no) y los campos personalizados `cf[...]` |
+| Text | `key`, `summary`, `description`, `comment`, `text` (searches summary, description and comments) |
+| Catalogues | `project`, `issuetype` (or `type`), `status`, `statusCategory`, `resolution`, `priority` |
+| People | `assignee`, `reporter`, `creator`, `watcher` |
+| Multiple values | `labels`, `component`, `fixVersion`, `affectedVersion`, `sprint` |
+| Hierarchy | `epic`, `parent` |
+| Dates | `created`, `updated`, `resolved`, `due`, `start` |
+| Numbers | `votes`, `storyPoints`, `originalEstimate`, `remainingEstimate`, `timeSpent` |
+| Others | `flagged` (yes or no) and the custom fields `cf[...]` |
 
-Se puede ordenar por: `project`, `key`, `issuetype`, `status`, `statusCategory`, `resolution`, `priority`, `assignee`, `reporter`, `creator`, `summary`, las fechas y los números.
+You can sort by: `project`, `key`, `issuetype`, `status`, `statusCategory`, `resolution`, `priority`, `assignee`, `reporter`, `creator`, `summary`, the dates and the numbers.
 
-### Funciones
+### Functions
 
-| Función | Devuelve |
+| Function | Returns |
 |---|---|
-| `currentUser()` | La persona que consulta |
-| `membersOf("equipo")` | Los miembros de un equipo |
-| `now()` | El instante actual |
-| `startOfDay()`, `endOfDay()`, `startOfWeek()`, `endOfWeek()`, `startOfMonth()`, `endOfMonth()` | Límites de periodos; admiten un desplazamiento, por ejemplo `startOfDay(-7d)` |
-| `openSprints()`, `closedSprints()`, `futureSprints()` | Sprints por estado |
-| `releasedVersions()`, `unreleasedVersions()` | Versiones por estado |
-| `currentProject()` | El proyecto en el que estás |
+| `currentUser()` | The person querying |
+| `membersOf("team")` | The members of a team |
+| `now()` | The current instant |
+| `startOfDay()`, `endOfDay()`, `startOfWeek()`, `endOfWeek()`, `startOfMonth()`, `endOfMonth()` | Period boundaries; accept an offset, for example `startOfDay(-7d)` |
+| `openSprints()`, `closedSprints()`, `futureSprints()` | Sprints by status |
+| `releasedVersions()`, `unreleasedVersions()` | Versions by status |
+| `currentProject()` | The project you are in |
 
-### Ejemplos
+### Examples
 
 ```
 assignee = currentUser() AND statusCategory != done ORDER BY priority ASC, updated DESC
-project = CORE AND type = Error AND priority IN (Alta, Crítica) AND resolution IS EMPTY
+project = CORE AND type = Bug AND priority IN (High, Critical) AND resolution IS EMPTY
 due < startOfDay() AND statusCategory != done
-labels IN (urgente, infra) AND NOT status = "En revisión"
+labels IN (urgent, infra) AND NOT status = "In Review"
 sprint IN openSprints() AND assignee IS EMPTY
 fixVersion IN unreleasedVersions() AND created >= -30d
-summary ~ "certificado" OR comment ~ "certificado"
-cf[severidad] = Alta
+summary ~ "certificate" OR comment ~ "certificate"
+cf[severity] = High
 ```
 
-El navegador valida la consulta mientras escribes: subraya el error con su posición y sugiere campos, operadores y valores. Una consulta que no se puede interpretar nunca ejecuta una búsqueda parcial. Solo ves incidencias de proyectos a los que tienes acceso.
+The navigator validates the query as you type: it underlines the error with its position and suggests fields, operators and values. A query that cannot be interpreted never runs a partial search. You only see issues from projects you have access to.
 
-## Filtros guardados y suscripciones
+## Saved filters and subscriptions
 
-Un filtro guarda una consulta CoreQL, las columnas y el orden.
+A filter stores a CoreQL query, the columns and the order.
 
-1. Escribe la consulta en `/issues` y pulsa **Guardar filtro**; ponle nombre y descripción.
-2. **Compartir:** abre Compartir y elige con quién: personas (pueden ver o editar), equipos, un proyecto o toda la organización (solo ver).
-3. **Suscribirte:** abre Suscripción y elige la frecuencia (diaria a una hora, o semanal en un día). Recibes por correo y en la aplicación las incidencias que cumplen el filtro. Cada persona gestiona su suscripción.
-4. Desde `/filters` puedes ver, abrir, renombrar y eliminar tus filtros y los compartidos contigo. Los filtros se pueden usar en gadgets de paneles y en webhooks.
+1. Write the query in `/issues` and press **Save filter**; give it a name and description.
+2. **Sharing:** open Share and choose with whom: people (can view or edit), teams, a project or the whole organization (view only).
+3. **Subscribing:** open Subscription and choose the frequency (daily at a time, or weekly on a day). You receive by mail and in the application the issues that match the filter. Each person manages their own subscription.
+4. From `/filters` you can view, open, rename and delete your filters and those shared with you. Filters can be used in dashboard gadgets and in webhooks.
 
-## Notas personales
+## Personal notes
 
-`/notes` es un bloc privado: solo tú ves tus notas.
+`/notes` is a private notepad: only you see your notes.
 
-![Notas personales con etiquetas y colores](assets/guia/apuntes.webp)
+![Personal notes with labels and colors](assets/guia/apuntes.webp)
 
-*Mis apuntes: notas fijadas, colores y etiquetas.*
+*My notes: pinned notes, colors and labels.*
 
-1. Pulsa **Nueva nota** (o la tecla `n`) y escribe título, texto y etiquetas (hasta 10, de 30 caracteres).
-2. Elige un color y **fija** las importantes para que queden arriba.
-3. Enlaza una nota a una incidencia con el selector de incidencias; desde la incidencia se llega a la nota.
-4. Filtra por etiqueta o busca por texto. Un título admite hasta 120 caracteres y el texto hasta 20 000.
+1. Press **New note** (or the `n` key) and write a title, text and labels (up to 10, of 30 characters).
+2. Choose a color and **pin** the important ones so they stay on top.
+3. Link a note to an issue with the issue selector; from the issue you reach the note.
+4. Filter by label or search by text. A title allows up to 120 characters and the text up to 20,000.
 
-## Informes
+## Reports
 
-En **Informes** (`/projects/<clave>/reports`) hay once informes. Casi todos aceptan un rango de fechas (por defecto los últimos 30 días, máximo 366), un filtro CoreQL opcional y una agrupación.
+In **Reports** (`/projects/<key>/reports`) there are eleven reports. Almost all accept a date range (by default the last 30 days, maximum 366), an optional CoreQL filter and a grouping.
 
-![Centro de informes del proyecto](assets/guia/informes-centro.webp)
+![Project report center](assets/guia/informes-centro.webp)
 
-*Centro de informes agrupados por tema.*
+*Report center grouped by topic.*
 
-![Informe de burndown del sprint](assets/guia/informe-burndown.webp)
+![Sprint burndown report](assets/guia/informe-burndown.webp)
 
-*Un informe: burndown del sprint con sus parámetros.*
+*A report: the sprint burndown with its parameters.*
 
-![Informe de burndown con el tema oscuro](assets/guia/informe-burndown-oscuro.webp)
+![Burndown report with the dark theme](assets/guia/informe-burndown-oscuro.webp)
 
-*El mismo informe con el tema oscuro.*
+*The same report with the dark theme.*
 
-| Informe | Qué muestra |
+| Report | What it shows |
 |---|---|
-| **Burndown** | Trabajo restante del sprint frente a la línea ideal. Necesita fechas de inicio y fin |
-| **Burnup** | Trabajo completado y alcance total del sprint a lo largo del tiempo |
-| **Velocidad** | Puntos comprometidos y completados de los últimos sprints cerrados (6 por defecto, hasta 20) |
-| **Informe del sprint** | Resumen de un sprint concreto: completado, no completado, añadido y retirado |
-| **Flujo acumulado** | Número de incidencias por estado a lo largo del tiempo; detecta cuellos de botella |
-| **Tiempo de ciclo** (control) | Tiempo que tarda cada incidencia en llegar a terminada, con la media y la dispersión |
-| **Creadas frente a resueltas** | Incidencias abiertas y cerradas por día, semana o mes |
-| **Tiempo de resolución** | Cuánto tarda en resolverse lo creado, por agrupación |
-| **Seguimiento de tiempo** | Estimado frente a registrado y restante |
-| **Carga de trabajo** | Incidencias y tiempo pendiente por responsable |
-| **Versión** | Progreso de una versión (hay que elegir cuál) |
+| **Burndown** | Remaining work of the sprint against the ideal line. Needs start and end dates |
+| **Burnup** | Completed work and total scope of the sprint over time |
+| **Velocity** | Committed and completed points of the last closed sprints (6 by default, up to 20) |
+| **Sprint report** | Summary of a specific sprint: completed, not completed, added and removed |
+| **Cumulative flow** | Number of issues by status over time; detects bottlenecks |
+| **Cycle time** (control) | Time each issue takes to reach done, with average and spread |
+| **Created versus resolved** | Issues opened and closed per day, week or month |
+| **Resolution time** | How long it takes to resolve what was created, by grouping |
+| **Time tracking** | Estimated versus logged and remaining |
+| **Workload** | Issues and pending time per assignee |
+| **Version** | Progress of a version (you must choose which) |
 
-Los informes de sprint piden elegir el sprint. Las gráficas tienen una tabla equivalente. Si el filtro abarca demasiadas incidencias, el informe responde con un aviso para acotarlo. Los viewers pueden consultar informes.
+Sprint reports ask you to choose the sprint. Charts have an equivalent table. If the filter covers too many issues, the report answers with a notice to narrow it. Viewers can consult reports.
 
-## Paneles y gadgets
+## Dashboards and gadgets
 
-Un panel es una página de gadgets. **Mi resumen** (`/dashboard`) es tu panel predeterminado; en **Paneles** (`/dashboards`) creas más.
+A dashboard is a page of gadgets. **My summary** (`/dashboard`) is your default dashboard; in **Dashboards** (`/dashboards`) you create more.
 
-![Panel con gadgets](assets/guia/paneles.webp)
+![Dashboard with gadgets](assets/guia/paneles.webp)
 
-*Un panel con gadgets: incidencias asignadas, actividad y gráfico de creadas frente a resueltas.*
+*A dashboard with gadgets: assigned issues, activity and a created versus resolved chart.*
 
-1. Pulsa **Nuevo panel**, ponle nombre y elige una distribución en columnas.
-2. En el editor, añade gadgets (hasta 20), configura cada uno y arrástralos entre columnas.
-3. Guarda. **Duplicar** crea una copia que puedes editar libremente.
+1. Press **New dashboard**, name it and choose a column layout.
+2. In the editor, add gadgets (up to 20), configure each one and drag them between columns.
+3. Save. **Duplicate** creates a copy you can edit freely.
 
-Gadgets disponibles: asignadas a mí, creadas por mí, resultados de un filtro, estadísticas de incidencias, gráfico circular, dos dimensiones, creadas frente a resueltas, burndown del sprint, flujo de actividad, proyectos recientes, favoritos, texto (Markdown) y próximos eventos del calendario.
+Available gadgets: assigned to me, created by me, filter results, issue statistics, pie chart, two-dimensional, created versus resolved, sprint burndown, activity stream, recent projects, favorites, text (Markdown) and upcoming calendar events.
 
-**Compartir:** elige personas, equipos, un proyecto o la organización, con permiso de **ver** o de **editar**. Quien solo puede ver no modifica el panel.
+**Sharing:** choose people, teams, a project or the organization, with **view** or **edit** permission. Whoever can only view does not change the dashboard.
 
-## Hoja de ruta
+## Roadmap
 
-`/projects/<clave>/roadmap` muestra una línea de tiempo del proyecto.
+`/projects/<key>/roadmap` shows a timeline of the project.
 
-![Hoja de ruta con una épica en la línea de tiempo](assets/guia/hoja-de-ruta.webp)
+![Roadmap with an epic on the timeline](assets/guia/hoja-de-ruta.webp)
 
-*Hoja de ruta: línea de tiempo con épicas y sprints.*
+*Roadmap: timeline with epics and sprints.*
 
-- **Agrupar por:** épica, versión o sprint.
-- **Filtrar:** todas, abiertas o terminadas.
-- Las barras de las épicas usan su fecha de inicio y límite; si no las tienen, se deducen de sus incidencias hijas. Una barra sin fechas se muestra como "sin planificar".
-- El orden manual de las épicas es independiente del backlog (API `PUT /projects/{id}/roadmap/rank`). Las fechas de una épica se editan en la propia incidencia.
-- Las **dependencias** entre épicas se dibujan como flechas y salen de los vínculos de bloqueo.
+- **Group by:** epic, version or sprint.
+- **Filter:** all, open or finished.
+- Epic bars use their start and due dates; if they have none, they are derived from their child issues. A bar without dates is shown as "unplanned".
+- The manual order of epics is independent of the backlog (API `PUT /projects/{id}/roadmap/rank`). An epic's dates are edited in the issue itself.
+- **Dependencies** between epics are drawn as arrows and come from blocking links.
 
-## Calendario
+## Calendar
 
-`/calendar` muestra tus eventos y los del proyecto, junto con sprints, versiones y fechas límite de incidencias. Hay vistas de mes, semana, día y agenda.
+`/calendar` shows your events and the project's, together with sprints, versions and issue due dates. There are month, week, day and agenda views.
 
-![Calendario en vista de semana](assets/guia/calendario-semana.webp)
+![Calendar in week view](assets/guia/calendario-semana.webp)
 
-*Calendario en vista de semana con eventos propios.*
+*Calendar in week view with your own events.*
 
-### Crear un evento
+### Creating an event
 
-1. Pulsa **Nuevo evento** o haz clic en una celda.
-2. Escribe título, fecha y hora de inicio y fin (o marca **Todo el día**), zona horaria, lugar, descripción y color.
-3. Elige la **visibilidad**: privado (solo tú y los invitados), proyecto (los miembros de un proyecto) u organización.
-4. Añade invitados (hasta 100). Cada uno responde: acepto, rechazo, tal vez o sin respuesta.
+1. Press **New event** or click a cell.
+2. Write title, start and end date and time (or tick **All day**), time zone, place, description and color.
+3. Choose the **visibility**: private (only you and the guests), project (a project's members) or organization.
+4. Add guests (up to 100). Each one answers: accept, decline, maybe or no answer.
 
-### Eventos recurrentes
+### Recurring events
 
-En **Repetir** elige diaria, semanal (con días de la semana), mensual (por fecha o por posición, por ejemplo "el segundo lunes") o anual, con un intervalo y un final: nunca, tras N veces (hasta 5000) o en una fecha. Al editar o eliminar una ocurrencia, elige si afecta **solo a esa ocurrencia** (queda como excepción o cancelada) o **a toda la serie**.
+In **Repeat** choose daily, weekly (with weekdays), monthly (by date or by position, for example "the second Monday") or yearly, with an interval and an end: never, after N times (up to 5000) or on a date. When editing or deleting an occurrence, choose whether it affects **only that occurrence** (kept as an exception or cancelled) or **the whole series**.
 
-### Suscripción ICS
+### ICS subscription
 
-1. En el calendario abre **Suscripción** y pulsa **Crear enlace**.
-2. Copia la URL privada y añádela como calendario en tu aplicación (Google Calendar, Outlook, Apple). El enlace solo se muestra una vez.
-3. La suscripción incluye los eventos visibles de los 30 días anteriores y los 90 siguientes. **Rotar** el enlace invalida el anterior.
-4. Para descargar un archivo suelto: **Exportar .ics** (`GET /api/v1/calendar/export.ics`).
+1. In the calendar open **Subscription** and press **Create link**.
+2. Copy the private URL and add it as a calendar in your application (Google Calendar, Outlook, Apple). The link is only shown once.
+3. The subscription includes the visible events of the previous 30 days and the next 90. **Rotating** the link invalidates the previous one.
+4. To download a single file: **Export .ics** (`GET /api/v1/calendar/export.ics`).
 
-## Notificaciones
+## Notifications
 
-La campana de la cabecera muestra los avisos sin leer. Márcalos como leídos uno a uno o todos a la vez.
+The header bell shows unread notices. Mark them as read one by one or all at once.
 
-### Avisos en tiempo real
+### Real-time notices
 
-Los avisos llegan al instante sin recargar la página: la aplicación mantiene abierta una conexión de solo lectura con el servidor (`GET /api/v1/notifications/stream`) y la campana, el contador y la lista se actualizan solos. Si la conexión se corta, la aplicación vuelve a conectarse sola y recupera lo que te perdiste. Si abres CoreLog en otra pestaña, la conexión anterior se sustituye y solo queda una por sesión.
+Notices arrive instantly without reloading the page: the application keeps a read-only connection open with the server (`GET /api/v1/notifications/stream`) and the bell, the counter and the list update on their own. If the connection drops, the application reconnects by itself and recovers what you missed. If you open CoreLog in another tab, the previous connection is replaced and only one per session remains.
 
-### Alerta de nuevo inicio de sesión
+### New sign-in alert
 
-Cada vez que se abre una sesión nueva en tu cuenta recibes en el momento un aviso de seguridad (en la aplicación y, según tus preferencias, por correo) con la fecha del inicio de sesión y dos acciones: **Ver mis sesiones** (te lleva a **Perfil > Seguridad**) y **No fui yo**. Si fuiste tú, ignóralo. Si no, pulsa **No fui yo**: se cierra esa sesión de inmediato y se te recomienda cambiar la contraseña.
+Every time a new session is opened on your account you immediately receive a security notice (in the application and, depending on your preferences, by mail) with the sign-in date and two actions: **View my sessions** (takes you to **Profile > Security**) and **It wasn't me**. If it was you, ignore it. If not, press **It wasn't me**: that session is closed immediately and you are advised to change your password.
 
-![Alerta de nuevo inicio de sesión con las acciones No fui yo y Ver mis sesiones](assets/guia/alerta-nuevo-inicio-de-sesion.webp)
+![New sign-in alert with the actions It wasn't me and View my sessions](assets/guia/alerta-nuevo-inicio-de-sesion.webp)
 
-*La alerta aparece al instante en la sesión abierta cuando la cuenta inicia sesión desde otro dispositivo.*
+*The alert appears instantly in the open session when the account signs in from another device.*
 
-### Qué avisa y a quién
+### What notifies and whom
 
-Un **esquema de notificaciones** decide, para cada evento, a quién avisar y por qué canal (en la aplicación, por correo o ambos). Los eventos son: incidencia creada, asignada, comentada, mencionada, transicionada, resuelta o actualizada; comentario editado; tiempo registrado; versión publicada; sprint iniciado o completado; y suscripción de filtro. Los destinatarios pueden ser el informador, el responsable, los seguidores, el lead del proyecto, el lead del componente, las personas mencionadas, el autor de un comentario al que se responde, una persona, un equipo o un rol del proyecto.
+A **notification scheme** decides, for each event, whom to notify and through which channel (in the application, by mail or both). The events are: issue created, assigned, commented, mentioned, transitioned, resolved or updated; comment edited; time logged; version released; sprint started or completed; and filter subscription. The recipients can be the reporter, the assignee, the watchers, the project lead, the component lead, the mentioned people, the author of a comment being replied to, a person, a team or a project role.
 
-![Editor del esquema de notificaciones del proyecto](assets/guia/esquema-de-notificaciones.webp)
+![Editor of the project's notification scheme](assets/guia/esquema-de-notificaciones.webp)
 
-*Esquema de notificaciones del proyecto: filas heredadas de la organización y personalizables.*
+*Project notification scheme: rows inherited from the organization and customizable.*
 
-- **Esquema predeterminado:** avisa en la aplicación al responsable asignado, a quien es mencionado y al autor de un comentario al que responden.
-- **Esquema de la organización:** sustituye el predeterminado evento por evento. Se edita en **Administración > Organización > Notificaciones** (`/admin/organization/notifications`); también por API: `GET`/`PUT /organizations/{org}/notification-scheme`.
-- **Esquema del proyecto:** sustituye al de la organización evento por evento. Se edita en **Proyecto > Configuración > Notificaciones**; también por API: `GET`/`PUT /projects/{project}/notification-scheme`.
+- **Default scheme:** notifies in the application the assignee, anyone mentioned and the author of a comment being replied to.
+- **Organization scheme:** replaces the default event by event. It is edited in **Administration > Organization > Notifications** (`/admin/organization/notifications`); also through the API: `GET`/`PUT /organizations/{org}/notification-scheme`.
+- **Project scheme:** replaces the organization's event by event. It is edited in **Project > Settings > Notifications**; also through the API: `GET`/`PUT /projects/{project}/notification-scheme`.
 
-Quien comenta o cambia algo no recibe aviso de sus propias acciones, salvo que active esa preferencia.
+Whoever comments or changes something receives no notice of their own actions, unless they enable that preference.
 
-### Preferencias personales
+### Personal preferences
 
-En **Perfil > Notificaciones** (`/profile/notifications`) cada persona decide:
+In **Profile > Notifications** (`/profile/notifications`) each person decides:
 
-1. **En la aplicación:** si se guardan avisos en la campana.
-2. **Correo:** **inmediato** (un correo por aviso), **resumen diario** (un solo correo con todos los avisos del día, a la hora que configura el administrador) o **desactivado**. Solo afecta a los eventos que el esquema envía por correo.
-3. **Mis propias acciones:** recibir también avisos de lo que haces tú.
+1. **In the application:** whether notices are stored in the bell.
+2. **Mail:** **immediate** (one mail per notice), **daily digest** (a single mail with all the day's notices, at the time the administrator configures) or **off**. It only affects the events the scheme sends by mail.
+3. **My own actions:** also receive notices of what you do.
 
-![Preferencias de notificación de la cuenta](assets/guia/preferencias-de-notificacion.webp)
+![Account notification preferences](assets/guia/preferencias-de-notificacion.webp)
 
-*Preferencias personales de notificación.*
+*Personal notification preferences.*
 
-Los correos salen por una cola con reintentos. Los administradores de la plataforma ven la cola y los envíos fallidos en **Administración > Cola de correo** y pueden reintentar uno; los trabajos programados (resumen, depuración, suscripciones) se ven en **Administración > Trabajos programados**.
+Mails go out through a queue with retries. Platform administrators see the queue and failed deliveries in **Administration > Mail queue** and can retry one; scheduled jobs (digest, purge, subscriptions) are seen in **Administration > Scheduled jobs**.
 
-![Cola de correo de la plataforma](assets/guia/plataforma-bandeja-de-correo.webp)
+![Platform mail queue](assets/guia/plataforma-bandeja-de-correo.webp)
 
-*Cola de correo (administradores de la plataforma); las direcciones se muestran enmascaradas.*
+*Mail queue (platform administrators); addresses are shown masked.*
 
-![Trabajos programados de la plataforma](assets/guia/plataforma-tareas-programadas.webp)
+![Platform scheduled jobs](assets/guia/plataforma-tareas-programadas.webp)
 
-*Trabajos programados y el resultado de su última ejecución.*
+*Scheduled jobs and the result of their last run.*
 
-## Automatización
+## Automation
 
-Las reglas de automatización ejecutan acciones cuando ocurre algo en un proyecto. El lead las gestiona en **Proyecto > Configuración > Automatización** (lista de reglas con su estado, y un constructor para crear o editar cada regla: elige el disparador, añade condiciones y acciones, y activa o desactiva la regla). Cada regla muestra su historial de ejecuciones. También están disponibles por API (`/projects/{project}/automation-rules`).
+Automation rules run actions when something happens in a project. The lead manages them in **Project > Settings > Automation** (list of rules with their state, and a builder to create or edit each rule: choose the trigger, add conditions and actions, and enable or disable the rule). Each rule shows its run history. They are also available through the API (`/projects/{project}/automation-rules`).
 
-![Lista de reglas de automatización de un proyecto](assets/guia/automatizacion-reglas.webp)
+![List of a project's automation rules](assets/guia/automatizacion-reglas.webp)
 
-*Reglas de automatización de un proyecto.*
+*A project's automation rules.*
 
-![Constructor de reglas de automatización](assets/guia/automatizacion-constructor.webp)
+![Automation rule builder](assets/guia/automatizacion-constructor.webp)
 
-*Constructor de reglas: cuándo, solo si y entonces, con valores inteligentes.*
+*Rule builder: when, only if and then, with smart values.*
 
-Una regla tiene un **disparador** ("cuando"), **condiciones** ("si", todas deben cumplirse, hasta 10) y **acciones** ("entonces", de 1 a 10).
+A rule has a **trigger** ("when"), **conditions** ("if", all must hold, up to 10) and **actions** ("then", from 1 to 10).
 
-### Disparadores
+### Triggers
 
-| Disparador | Cuándo se activa |
+| Trigger | When it fires |
 |---|---|
-| `issue_created` | Se crea una incidencia |
-| `issue_updated` | Se edita una incidencia; opcionalmente solo si cambia un campo concreto (`field`) |
-| `issue_transitioned` | Cambia el estado; opcionalmente de un estado (`from`) a otro (`to`) |
-| `comment_added` | Se añade un comentario |
-| `sprint_started`, `sprint_completed` | Cambia el estado de un sprint |
-| `scheduled` | Cada `every_minutes` (de 5 minutos a 7 días); la regla actúa sobre cada incidencia (máximo 50) que cumpla la consulta CoreQL `query` |
+| `issue_created` | An issue is created |
+| `issue_updated` | An issue is edited; optionally only if a specific field changes (`field`) |
+| `issue_transitioned` | The status changes; optionally from one status (`from`) to another (`to`) |
+| `comment_added` | A comment is added |
+| `sprint_started`, `sprint_completed` | A sprint's state changes |
+| `scheduled` | Every `every_minutes` (from 5 minutes to 7 days); the rule acts on each issue (maximum 50) that matches the CoreQL query `query` |
 
-### Condiciones
+### Conditions
 
-`query` (la incidencia cumple una consulta CoreQL), `field_equals` y `field_in` (un campo vale o está entre varios valores), `actor_role` (la persona que provocó el evento tiene un rol) e `issue_type`.
+`query` (the issue matches a CoreQL query), `field_equals` and `field_in` (a field equals or is among several values), `actor_role` (the person who caused the event has a role) and `issue_type`.
 
-### Acciones
+### Actions
 
-| Acción | Qué hace |
+| Action | What it does |
 |---|---|
-| `transition_issue` | Cambia el estado (`status`) respetando el flujo |
-| `assign_issue` | Asigna a una persona, al informador, al lead o por turnos (`round_robin` entre un equipo) |
-| `set_field` | Cambia un campo |
-| `add_comment` | Añade un comentario |
-| `add_label`, `remove_label` | Añade o quita una etiqueta |
-| `create_subtask` | Crea una subtarea con el texto como resumen |
-| `send_webhook` | Envía una petición HTTP a una URL pública |
-| `send_notification` | Avisa al usuario, responsable, informador o lead |
+| `transition_issue` | Changes the status (`status`) respecting the workflow |
+| `assign_issue` | Assigns to a person, the reporter, the lead or in turns (`round_robin` among a team) |
+| `set_field` | Changes a field |
+| `add_comment` | Adds a comment |
+| `add_label`, `remove_label` | Adds or removes a label |
+| `create_subtask` | Creates a subtask with the text as summary |
+| `send_webhook` | Sends an HTTP request to a public URL |
+| `send_notification` | Notifies the user, assignee, reporter or lead |
 
-### Valores inteligentes
+### Smart values
 
-Los textos de las acciones admiten marcadores `{{...}}` que se sustituyen al ejecutar: `{{issue.key}}`, `{{issue.summary}}`, `{{issue.status}}`, `{{issue.priority}}`, `{{issue.type}}`, `{{actor.name}}`, `{{project.key}}`, `{{project.name}}`, `{{trigger.from}}`, `{{trigger.to}}` y `{{rule.name}}`. Un marcador desconocido hace que la regla no se pueda guardar. Los valores se escapan y no se evalúan de nuevo.
+Action texts accept `{{...}}` placeholders replaced at run time: `{{issue.key}}`, `{{issue.summary}}`, `{{issue.status}}`, `{{issue.priority}}`, `{{issue.type}}`, `{{actor.name}}`, `{{project.key}}`, `{{project.name}}`, `{{trigger.from}}`, `{{trigger.to}}` and `{{rule.name}}`. An unknown placeholder makes the rule impossible to save. Values are escaped and not evaluated again.
 
-### Seguridad de las reglas
+### Rule safety
 
-Para evitar bucles, una regla que se dispara por el efecto de otra regla se detiene tras 5 encadenamientos. Cada regla se limita a 100 ejecuciones por hora. Cada ejecución queda registrada (correcta, omitida o fallida) en `GET /automation-rules/{id}/runs`. Una regla se puede **desactivar** sin borrarla, y `POST /automation-rules/validate` comprueba una definición sin guardarla. Si dos personas editan una regla a la vez, la segunda recibe un conflicto (409) y debe recargar.
+To avoid loops, a rule fired by the effect of another rule stops after 5 chainings. Each rule is limited to 100 runs per hour. Every run is recorded (successful, skipped or failed) in `GET /automation-rules/{id}/runs`. A rule can be **disabled** without deleting it, and `POST /automation-rules/validate` checks a definition without saving it. If two people edit a rule at once, the second receives a conflict (409) and must reload.
 
 ## Webhooks
 
-Un webhook envía a una URL externa cada evento al que se suscribe. Los gestionan los propietarios y administradores de la organización en **Administración > Organización > Webhooks** (`/admin/organization/webhooks`), o por la API (`/organizations/{org}/webhooks`). Desde la pantalla creas, editas, activas o desactivas, pruebas, rotas el secreto y revisas las entregas.
+A webhook sends to an external URL every event it subscribes to. Organization owners and administrators manage them in **Administration > Organization > Webhooks** (`/admin/organization/webhooks`), or through the API (`/organizations/{org}/webhooks`). From the screen you create, edit, enable or disable, test, rotate the secret and review deliveries.
 
-![Lista de webhooks de la organización](assets/guia/webhooks-lista.webp)
+![List of the organization's webhooks](assets/guia/webhooks-lista.webp)
 
-*Webhooks de la organización con sus eventos y estado.*
+*Organization webhooks with their events and state.*
 
-![Diálogo para crear un webhook](assets/guia/webhooks-dialogo.webp)
+![Dialog to create a webhook](assets/guia/webhooks-dialogo.webp)
 
-*Crear un webhook: dirección, eventos y proyecto opcional.*
+*Creating a webhook: address, events and optional project.*
 
-1. Crea el webhook con nombre, URL `http` o `https` pública, los eventos y, si quieres, un filtro CoreQL. Eventos disponibles: `issue.created`, `issue.updated`, `issue.transitioned`, `issue.deleted`, `issue.restored`, `comment.created`, `sprint.started`, `sprint.completed` y `version.released` (o `*` para todos). Las URLs privadas, locales o internas se rechazan.
-2. La respuesta incluye el **secreto de firma** (`whsec_...`) una sola vez. Guárdalo; `POST .../rotate-secret` genera uno nuevo.
-3. Envía un evento de prueba con `POST .../test`.
-4. Revisa las entregas con `GET .../deliveries` y reenvía una con `POST .../deliveries/{delivery}/redeliver`.
+1. Create the webhook with a name, a public `http` or `https` URL, the events and, if you wish, a CoreQL filter. Available events: `issue.created`, `issue.updated`, `issue.transitioned`, `issue.deleted`, `issue.restored`, `comment.created`, `sprint.started`, `sprint.completed` and `version.released` (or `*` for all). Private, local or internal URLs are rejected.
+2. The response includes the **signing secret** (`whsec_...`) only once. Store it; `POST .../rotate-secret` generates a new one.
+3. Send a test event with `POST .../test`.
+4. Review deliveries with `GET .../deliveries` and resend one with `POST .../deliveries/{delivery}/redeliver`.
 
-### Firma y cabeceras
+### Signature and headers
 
-Cada entrega es un `POST` con el cuerpo JSON y estas cabeceras:
+Each delivery is a `POST` with the JSON body and these headers:
 
-| Cabecera | Contenido |
+| Header | Contents |
 |---|---|
-| `X-CoreLog-Event` | Tipo de evento (por ejemplo `issue.created`) |
-| `X-CoreLog-Delivery` | Identificador de la entrega |
-| `X-CoreLog-Timestamp` | Instante del envío, en segundos Unix |
-| `X-CoreLog-Signature` | `sha256=` seguido del HMAC-SHA256 en hexadecimal de `<timestamp>.<cuerpo>` con el secreto |
+| `X-CoreLog-Event` | Event type (for example `issue.created`) |
+| `X-CoreLog-Delivery` | Delivery identifier |
+| `X-CoreLog-Timestamp` | Sending instant, in Unix seconds |
+| `X-CoreLog-Signature` | `sha256=` followed by the hexadecimal HMAC-SHA256 of `<timestamp>.<body>` with the secret |
 
-Comprueba siempre la firma sobre el **cuerpo sin modificar** y rechaza marcas de tiempo con más de 5 minutos de antigüedad.
+Always check the signature over the **unmodified body** and reject timestamps more than 5 minutes old.
 
 ```js
 // Node.js
@@ -697,173 +697,173 @@ def verify(secret: str, timestamp: str, body: bytes, signature: str) -> bool:
     return hmac.compare_digest("sha256=" + mac.hexdigest(), signature)
 ```
 
-### Reintentos
+### Retries
 
-Responde con un código 2xx en menos de 10 segundos. Si no, CoreLog reintenta hasta 6 intentos en total, esperando 1 minuto, 5 minutos, 30 minutos, 2 horas y 12 horas entre ellos. Tras el último intento la entrega queda como `dead` y se puede reenviar a mano. Procesa las entregas de forma idempotente usando `X-CoreLog-Delivery`.
+Answer with a 2xx code in under 10 seconds. Otherwise CoreLog retries up to 6 attempts in total, waiting 1 minute, 5 minutes, 30 minutes, 2 hours and 12 hours between them. After the last attempt the delivery is left as `dead` and can be resent by hand. Process deliveries idempotently using `X-CoreLog-Delivery`.
 
-## Tokens de API
+## API tokens
 
-Un token de API personal permite que un script o una integración use la API con tus permisos, sin contraseña.
+A personal API token lets a script or integration use the API with your permissions, without a password.
 
-![Tokens de acceso personales](assets/guia/perfil-tokens.webp)
+![Personal access tokens](assets/guia/perfil-tokens.webp)
 
-*Perfil > Tokens de acceso: solo se muestra el prefijo de cada token.*
+*Profile > Access tokens: only each token's prefix is shown.*
 
-![Lista de tokens con los revocados visibles](assets/guia/perfil-tokens-revocados.webp)
+![Token list with revoked ones visible](assets/guia/perfil-tokens-revocados.webp)
 
-*Con **Mostrar tokens revocados** aparecen atenuados y con su fecha de revocación.*
+*With **Show revoked tokens** they appear dimmed with their revocation date.*
 
-1. Entra en **Perfil > Tokens** (`/profile/tokens`) y pulsa **Crear token** con un nombre, el alcance y, opcionalmente, una caducidad (máximo 366 días). La gestión de tokens exige sesión iniciada (equivale a `POST /api/v1/me/api-tokens`).
-2. Copia el valor (`cl_pat_...`): solo se muestra una vez; en el sistema se guarda únicamente su huella.
-3. Úsalo como `Authorization: Bearer cl_pat_...`.
-4. Revoca el token desde la misma lista (equivale a `DELETE /api/v1/me/api-tokens/{id}`). Puedes tener hasta 20 tokens activos.
-5. Los tokens revocados no aparecen en la lista; activa **Mostrar tokens revocados** si necesitas consultarlos (nombre, creación y fecha de revocación).
+1. Go to **Profile > Tokens** (`/profile/tokens`) and press **Create token** with a name, the scope and, optionally, an expiry (maximum 366 days). Managing tokens requires a signed-in session (equivalent to `POST /api/v1/me/api-tokens`).
+2. Copy the value (`cl_pat_...`): it is shown only once; the system stores only its fingerprint.
+3. Use it as `Authorization: Bearer cl_pat_...`.
+4. Revoke the token from the same list (equivalent to `DELETE /api/v1/me/api-tokens/{id}`). You can have up to 20 active tokens.
+5. Revoked tokens do not appear in the list; enable **Show revoked tokens** if you need to consult them (name, creation and revocation date).
 
-| Alcance | Permite |
+| Scope | Allows |
 |---|---|
-| `read` | Consultas (GET) |
-| `write` | Consultas y cambios |
-| `admin` | Como `write`; solo para administradores de la plataforma |
+| `read` | Queries (GET) |
+| `write` | Queries and changes |
+| `admin` | Like `write`; only for platform administrators |
 
-Un token nunca puede hacer más que su dueño y no sirve para iniciar sesión, cambiar contraseñas, gestionar sesiones, dos pasos ni otros tokens (responde 403 `api_token.session_required`). Un token con alcance insuficiente recibe 403 `api_token.scope_insufficient`. Los tokens tienen un límite de peticiones por minuto (429 al superarlo).
+A token can never do more than its owner and cannot be used to sign in, change passwords, manage sessions, two-step verification or other tokens (answers 403 `api_token.session_required`). A token with insufficient scope receives 403 `api_token.scope_insufficient`. Tokens have a per-minute request limit (429 when exceeded).
 
-## Importación y exportación
+## Import and export
 
-- **Importar incidencias desde CSV** (**Proyecto > Configuración > Importar**, asistente en pasos; por API: `POST /projects/{project}/import/csv`): sube el archivo (hasta 10 MiB y 20 000 filas), revisa la correspondencia sugerida de columnas a campos (reconoce los nombres de las exportaciones de Jira y los equivalentes en español) y arranca la importación con `POST .../import/csv/{job}/start`. Campos importables: resumen (obligatorio), descripción, tipo, prioridad, estado, responsable, informador, etiquetas, componentes, versiones de corrección, fechas de inicio y límite, puntos, padre y campos personalizados (`custom:<nombre>`). Consulta el avance en `GET .../import/jobs/{job}`; las filas con error se descargan en `.../errors.csv`.
-- **Exportar incidencias a CSV:** desde el listado de incidencias, desde **Proyecto > Configuración > Exportar** o por la API (ver "Incidencias").
-- **Copia completa de un proyecto en JSON** (**Proyecto > Configuración > Exportar**, o `GET /projects/{project}/export/project.json`): incluye proyecto, incidencias, comentarios, registros de trabajo y vínculos, con límites de tamaño (el campo `truncated` avisa si se recortó). Solo el lead y los administradores.
-- **Exportar auditoría a CSV:** ver "Seguridad".
+- **Import issues from CSV** (**Project > Settings > Import**, step-by-step wizard; through the API: `POST /projects/{project}/import/csv`): upload the file (up to 10 MiB and 20,000 rows), review the suggested mapping of columns to fields (it recognizes the names of Jira exports and the Spanish equivalents) and start the import with `POST .../import/csv/{job}/start`. Importable fields: summary (mandatory), description, type, priority, status, assignee, reporter, labels, components, fix versions, start and due dates, points, parent and custom fields (`custom:<name>`). Check progress at `GET .../import/jobs/{job}`; rows with errors are downloaded from `.../errors.csv`.
+- **Export issues to CSV:** from the issue list, from **Project > Settings > Export** or through the API (see "Issues").
+- **Full copy of a project in JSON** (**Project > Settings > Export**, or `GET /projects/{project}/export/project.json`): includes project, issues, comments, worklogs and links, with size limits (the `truncated` field warns if it was cut). Only the lead and administrators.
+- **Export audit to CSV:** see "Security".
 
-![Asistente de importación: correspondencia de columnas](assets/guia/importacion-mapeo.webp)
+![Import wizard: column mapping](assets/guia/importacion-mapeo.webp)
 
-*Importación desde CSV, paso 2: correspondencia de columnas a campos.*
+*CSV import, step 2: mapping columns to fields.*
 
-![Página de exportación del proyecto](assets/guia/exportacion.webp)
+![Project export page](assets/guia/exportacion.webp)
 
-*Exportación de incidencias y copia completa del proyecto.*
+*Issue export and full project copy.*
 
-## Seguridad
+## Security
 
-### Verificación en dos pasos (2FA)
+### Two-step verification (2FA)
 
-1. Entra en **Perfil > Seguridad** y pulsa **Activar verificación en dos pasos**.
-2. Escanea el código QR con una aplicación de autenticación (o escribe la clave manualmente) y escribe el código de 6 dígitos para confirmar.
-3. Guarda los **10 códigos de recuperación**: se muestran una sola vez y cada uno sirve una vez.
-4. Al iniciar sesión se pide el código de 6 dígitos (cambia cada 30 segundos) o uno de recuperación. Tras 5 intentos fallidos o 5 minutos, hay que volver a empezar el inicio de sesión.
-5. Para desactivarla o regenerar los códigos de recuperación se pide la contraseña y un código.
+1. Go to **Profile > Security** and press **Enable two-step verification**.
+2. Scan the QR code with an authenticator application (or type the key manually) and enter the 6-digit code to confirm.
+3. Save the **10 recovery codes**: they are shown only once and each works once.
+4. At sign-in the 6-digit code (changes every 30 seconds) or a recovery one is requested. After 5 failed attempts or 5 minutes, you must start signing in again.
+5. To disable it or regenerate the recovery codes, the password and a code are requested.
 
-### Contraseñas
+### Passwords
 
-La contraseña debe tener al menos 10 caracteres combinando tres de: mayúsculas, minúsculas, números y símbolos (o 14 caracteres o más), como máximo 72 bytes, no contener la parte local de tu correo y no ser una contraseña muy común.
+The password must have at least 10 characters combining three of: uppercase, lowercase, numbers and symbols (or 14 characters or more), at most 72 bytes, not contain the local part of your email and not be a very common password.
 
-- **Cambiar la contraseña:** en **Perfil > Seguridad** escribe la actual y la nueva dos veces.
-- **Recuperarla:** en el inicio de sesión pulsa "¿Olvidaste tu contraseña?", escribe el correo y abre el enlace que llega por correo (caduca y solo sirve una vez). La respuesta es la misma exista o no la cuenta. Al restablecerla se cierran las demás sesiones.
+- **Changing the password:** in **Profile > Security** type the current one and the new one twice.
+- **Recovering it:** at sign-in press "Forgot your password?", type the email and open the link that arrives by mail (it expires and works only once). The answer is the same whether or not the account exists. Resetting it closes the other sessions.
 
-### Verificación del correo
+### Email verification
 
-Tras registrarte llega un correo con un enlace de verificación (`/verify-email`). Puedes pedir otro desde la pantalla de inicio de sesión. Si el administrador de la plataforma exige correo verificado, no podrás iniciar sesión hasta verificarlo.
+After registering, a mail with a verification link (`/verify-email`) arrives. You can request another from the sign-in screen. If the platform administrator requires a verified email, you cannot sign in until you verify it.
 
-### Bloqueo por intentos fallidos
+### Lockout after failed attempts
 
-Tras 5 intentos fallidos de iniciar sesión en una cuenta en 15 minutos, la cuenta se bloquea 15 minutos; cada bloqueo consecutivo duplica la espera, hasta 24 horas. La pantalla indica el tiempo restante. Además hay límites de frecuencia por dirección en el inicio de sesión, el registro, la recuperación de contraseña y la verificación del teléfono (429).
+After 5 failed sign-in attempts on an account within 15 minutes, the account is locked for 15 minutes; each consecutive lockout doubles the wait, up to 24 hours. The screen shows the remaining time. There are also per-address rate limits on sign-in, registration, password recovery and phone verification (429).
 
-### Sesiones
+### Sessions
 
-En **Perfil > Seguridad** ves tus sesiones abiertas (dispositivo y última actividad). Puedes cerrar una o **cerrar todas las demás**. Si ves una sesión que no reconoces, ciérrala y cambia la contraseña; las altas desde dispositivos nuevos también te llegan como alerta (ver "Notificaciones"). Desactivar tu cuenta (**Perfil > Privacidad**) cierra todas las sesiones.
+In **Profile > Security** you see your open sessions (device and last activity). You can close one or **close all the others**. If you see a session you do not recognize, close it and change the password; sign-ins from new devices also reach you as an alert (see "Notifications"). Deactivating your account (**Profile > Privacy**) closes all sessions.
 
-![Sesiones abiertas en Perfil > Seguridad](assets/guia/perfil-seguridad-sesiones.webp)
+![Open sessions in Profile > Security](assets/guia/perfil-seguridad-sesiones.webp)
 
-*Sesiones abiertas: dispositivo, inicio y última actividad.*
+*Open sessions: device, start and last activity.*
 
-### Auditoría
+### Audit
 
-La auditoría registra quién hizo qué y cuándo: cambios de roles y permisos, inicios de sesión relevantes, 2FA, tokens, webhooks, borrados y cambios de configuración. Cada entrada tiene una descripción legible, la persona, la dirección y el identificador de la petición.
+The audit records who did what and when: role and permission changes, relevant sign-ins, 2FA, tokens, webhooks, deletions and configuration changes. Each entry has a readable description, the person, the address and the request identifier.
 
-![Registro de auditoría de la organización](assets/guia/auditoria.webp)
+![Organization audit log](assets/guia/auditoria.webp)
 
-*Auditoría de la organización con filtros y detalle por entrada.*
+*Organization audit with filters and per-entry detail.*
 
-- **Organización > Auditoría** (propietarios y administradores): eventos de la organización, con filtros por fecha, persona, tipo y entidad, y **exportación a CSV**.
-- **Organización > Auditoría de la plataforma** (administradores de la plataforma): todos los eventos.
-- Los registros se conservan `AUDIT_RETENTION_DAYS` días (365 por omisión).
+- **Organization > Audit** (owners and administrators): organization events, with filters by date, person, type and entity, and **CSV export**.
+- **Organization > Platform audit** (platform administrators): every event.
+- Records are kept `AUDIT_RETENTION_DAYS` days (365 by default).
 
-## Privacidad y datos personales
+## Privacy and personal data
 
-En **Perfil > Privacidad** (`/profile/privacy`) gestionas lo que CoreLog sabe de ti.
+In **Profile > Privacy** (`/profile/privacy`) you manage what CoreLog knows about you.
 
-- **Nombre:** se guarda como nombre y apellidos, más un nombre visible que puedes cambiar.
-- **Consentimientos:** CoreLog publica documentos legales (política de privacidad, tratamiento de datos, términos de uso, cookies y comunicaciones). Los tres primeros son obligatorios por omisión; **comunicaciones** siempre es opcional. Al registrarte o aceptar una invitación debes aceptar los obligatorios. Cuando se publica una versión nueva de un documento obligatorio, se te pide aceptarla al iniciar sesión (o se bloquea el uso hasta aceptarla, según la configuración). Puedes ver lo que aceptaste y cuándo, y retirar un consentimiento opcional.
-- **Teléfono:** elige el país y escribe tu número. Para verificarlo: pulsa Verificar, recibe un código de 6 dígitos (vale 10 minutos, hasta 5 intentos y hasta 3 envíos por hora) y escríbelo. Cambiar el número quita la verificación. Con el proveedor de SMS de desarrollo, el código no se envía a ningún teléfono.
-- **Desactivar la cuenta:** cierra todas tus sesiones y bloquea el acceso. Se pide la contraseña.
-- Los administradores de la plataforma pueden publicar documentos legales y ver los consentimientos de las personas en `/organization/legal`.
+- **Name:** stored as first and last names, plus a display name you can change.
+- **Consents:** CoreLog publishes legal documents (privacy policy, data processing, terms of use, cookies and communications). The first three are mandatory by default; **communications** is always optional. When registering or accepting an invitation you must accept the mandatory ones. When a new version of a mandatory document is published, you are asked to accept it at sign-in (or use is blocked until you accept it, depending on configuration). You can see what you accepted and when, and withdraw an optional consent.
+- **Phone:** choose the country and type your number. To verify it: press Verify, receive a 6-digit code (valid 10 minutes, up to 5 attempts and up to 3 sends per hour) and type it. Changing the number removes the verification. With the development SMS provider, the code is not sent to any phone.
+- **Deactivating the account:** closes all your sessions and blocks access. The password is requested.
+- Platform administrators can publish legal documents and see people's consents in `/organization/legal`.
 
-## Borrado lógico: qué desaparece y qué no
+## Soft delete: what disappears and what does not
 
-Muchos elementos no se borran de inmediato: se marcan como eliminados y dejan de verse (borrado lógico), lo que permite restaurarlos y conservar el historial. Es el caso de organizaciones, proyectos, incidencias, comentarios, notas, paneles, eventos, reglas, webhooks y otros. Dos detalles que conviene conocer:
+Many items are not erased immediately: they are marked as deleted and stop being shown (soft delete), which allows restoring them and keeping the history. This is the case for organizations, projects, issues, comments, notes, dashboards, events, rules, webhooks and others. Two details worth knowing:
 
-- Los **tokens de API revocados** se ocultan de la lista de **Perfil > Tokens**; un interruptor los muestra.
-- Los **estados** y las **membresías** todavía se eliminan de forma definitiva, sin restauración.
+- **Revoked API tokens** are hidden from the **Profile > Tokens** list; a toggle shows them.
+- **Statuses** and **memberships** are still deleted permanently, without restore.
 
-## Atajos de teclado
+## Keyboard shortcuts
 
-Los atajos funcionan fuera de los campos de texto. Pulsa `?` para ver la lista.
+Shortcuts work outside text fields. Press `?` to see the list.
 
-![Ventana de atajos de teclado](assets/guia/atajos-de-teclado.webp)
+![Keyboard shortcuts window](assets/guia/atajos-de-teclado.webp)
 
-*Ventana de atajos (tecla ?).*
+*Shortcuts window (? key).*
 
-![Paleta de comandos](assets/guia/paleta-de-comandos.webp)
+![Command palette](assets/guia/paleta-de-comandos.webp)
 
-*Paleta de comandos (Ctrl+K).*
+*Command palette (Ctrl+K).*
 
-| Atajo | Acción |
+| Shortcut | Action |
 |---|---|
-| `c` | Crear incidencia |
-| `/` o `Ctrl+K` (`Cmd+K` en Mac) | Abrir la búsqueda global |
-| `?` | Mostrar los atajos |
-| `n` | Notas rápidas |
-| `g` y luego `i` | Ir a Incidencias |
-| `g` y luego `d` | Ir a Mi resumen |
-| `g` y luego `p` | Ir a Proyectos |
-| `g` y luego `b` | Ir al tablero del proyecto abierto |
+| `c` | Create issue |
+| `/` or `Ctrl+K` (`Cmd+K` on Mac) | Open global search |
+| `?` | Show the shortcuts |
+| `n` | Quick notes |
+| `g` then `i` | Go to Issues |
+| `g` then `d` | Go to My summary |
+| `g` then `p` | Go to Projects |
+| `g` then `b` | Go to the board of the open project |
 
-En una secuencia (`g` y luego otra tecla) la segunda tecla debe pulsarse enseguida.
+In a sequence (`g` and then another key) the second key must be pressed right away.
 
-## Tareas frecuentes
+## Common tasks
 
-### Asignar una incidencia
+### Assigning an issue
 
-Un contributor o lead asigna a alguien de su mismo equipo. La persona asignada recibe una notificación.
+A contributor or lead assigns someone from their own team. The assigned person receives a notification.
 
-### Planificar y cerrar un sprint
+### Planning and closing a sprint
 
-1. Como lead, crea el sprint en la pantalla de sprints con nombre, objetivo y fechas.
-2. Añade incidencias desde el backlog.
-3. Inicia el sprint. Si ya hay otro activo en el proyecto, debes cerrarlo primero.
-4. Al cerrarlo, elige qué hacer con lo no terminado: volver al backlog o pasar a un sprint planificado del mismo proyecto.
+1. As lead, create the sprint on the sprints screen with name, goal and dates.
+2. Add issues from the backlog.
+3. Start the sprint. If there is already another active one in the project, you must close it first.
+4. When closing it, choose what to do with unfinished work: return it to the backlog or move it to a planned sprint of the same project.
 
-### Cambiar el límite WIP de una columna
+### Changing a column's WIP limit
 
-Como lead, escribe el número en el campo de la cabecera de la columna y pulsa Intro o sal del campo. Deja el campo vacío para quitar el límite. El límite debe ser un entero mayor que cero.
+As lead, type the number in the column header field and press Enter or leave the field. Leave the field empty to remove the limit. The limit must be an integer greater than zero.
 
-### Cambiar el flujo de estados
+### Changing the status workflow
 
-El lead abre **Ajustes > Flujo de trabajo** y edita estados y transiciones en el editor (ver "Flujos de trabajo"). Cada transición puede limitarse por rol, responsable u otras condiciones. No es posible saltar de un estado a sí mismo ni repetir una transición.
+The lead opens **Settings > Workflow** and edits statuses and transitions in the editor (see "Workflows"). Each transition can be limited by role, assignee or other conditions. It is not possible to jump from a status to itself or to repeat a transition.
 
-## Errores frecuentes
+## Common errors
 
-- **Prohibido:** no tienes el rol que requiere la acción. Pide a un lead que te cambie el rol o que haga la acción.
-- **Conflicto (409):** la acción no es válida en el estado actual. Por ejemplo, la columna destino tiene su límite WIP lleno, el sprint no está planificado, o ya hay otro sprint activo.
-- **Datos no válidos (422):** revisa las fechas (formato AAAA-MM-DD, y el fin no puede ser anterior al inicio) y los campos obligatorios.
-- **No encontrado (404):** el recurso no existe o no pertenece al proyecto indicado.
+- **Forbidden:** you do not have the role the action requires. Ask a lead to change your role or to do the action.
+- **Conflict (409):** the action is not valid in the current state. For example, the target column has its WIP limit full, the sprint is not planned, or there is already another active sprint.
+- **Invalid data (422):** check the dates (YYYY-MM-DD format, and the end cannot be before the start) and the mandatory fields.
+- **Not found (404):** the resource does not exist or does not belong to the indicated project.
 
-## Regenerar las capturas
+## Regenerating the screenshots
 
-Las imágenes de esta guía (`docs/assets/guia/`) se generan con Playwright contra una instalación local con los datos de ejemplo, de modo que se pueden rehacer cuando cambie la interfaz:
+The images of this guide (`docs/assets/guia/`) are generated with Playwright against a local installation with the sample data, so they can be redone when the interface changes:
 
-1. Levanta la API y la base de datos con los datos de ejemplo del escenario `e2e` (cuenta propietaria `owner@corelog.test`, administradora de la plataforma `admin@corelog.local` y la organización `acme` con el proyecto `SCRUM`).
-2. Sirve la aplicación web en `http://localhost:5173` (`sh scripts/dev-host.sh` dentro de `web/`) o indica otra dirección con `E2E_BASE_URL`.
-3. Define la contraseña de las cuentas de ejemplo en `E2E_USER_PASSWORD` o en el archivo `web/.env.e2e` (no versionado).
-4. Desde `web/`, ejecuta `npm run docs:screenshots`.
+1. Start the API and database with the sample data of the `e2e` scenario (owner account `owner@corelog.test`, platform administrator `admin@corelog.local` and the `acme` organization with the `SCRUM` project).
+2. Serve the web application at `http://localhost:5173` (`sh scripts/dev-host.sh` inside `web/`) or give another address with `E2E_BASE_URL`.
+3. Define the password of the sample accounts in `E2E_USER_PASSWORD` or in the `web/.env.e2e` file (not versioned).
+4. From `web/`, run `npm run docs:screenshots`.
 
-Las capturas son WebP de 1440x900 con el tema claro (algunas con el oscuro) y pesan menos de 250 KB cada una. La ejecución es independiente de las pruebas de regresión: no forma parte de `npm run e2e`. Lo que una captura necesita crear (un webhook, una regla, eventos de calendario, una cuenta temporal) se crea por la API y se elimina al terminar; la cuenta temporal de la alerta de inicio de sesión se desactiva al final.
+The screenshots are 1440x900 WebP with the light theme (some with the dark one) and weigh under 250 KB each. The run is independent of the regression tests: it is not part of `npm run e2e`. What a screenshot needs to create (a webhook, a rule, calendar events, a temporary account) is created through the API and removed at the end; the temporary account of the sign-in alert is deactivated at the end.
