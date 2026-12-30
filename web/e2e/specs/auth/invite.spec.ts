@@ -7,8 +7,8 @@ import { expect, test } from '../../fixtures/test.ts';
 test.describe('accept invitations (/invite/:token)', () => {
   test('unknown token shows the not valid state', async ({ as }) => {
     const page = await as('member');
-    await page.goto(appPath('/invite/token-that-does-not-exist-e2e'));
-    await expect(page.getByText('This link is not valid.')).toBeVisible();
+    await page.goto(appPath('/invite/token-que-no-existe-e2e'));
+    await expect(page.getByText('Este enlace no es válido.')).toBeVisible();
   });
 
   test('revoked invitation shows the unavailable state', async ({ browser, api, data }) => {
@@ -23,7 +23,7 @@ test.describe('accept invitations (/invite/:token)', () => {
     try {
       const page = await context.newPage();
       await page.goto(appPath(`/invite/${invite.token}`));
-      await expect(page.getByText(/This invitation was revoked/)).toBeVisible();
+      await expect(page.getByText(/Esta invitación fue revocada/)).toBeVisible();
     } finally {
       await context.close();
     }
@@ -40,8 +40,8 @@ test.describe('accept invitations (/invite/:token)', () => {
 
     const page = await as('member');
     await page.goto(appPath(`/invite/${invite.token}`));
-    await expect(page.getByText(`This invitation is for ${invitee.email}`)).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Switch account' })).toBeVisible();
+    await expect(page.getByText(`Esta invitación es para ${invitee.email}`)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Cambiar de cuenta' })).toBeVisible();
   });
 
   test('accepted invitation shows the used state', async ({ browser, api, data }) => {
@@ -58,7 +58,7 @@ test.describe('accept invitations (/invite/:token)', () => {
     try {
       const page = await context.newPage();
       await page.goto(appPath(`/invite/${invite.token}`));
-      await expect(page.getByText(/This invitation has already been used/)).toBeVisible();
+      await expect(page.getByText(/Esta invitación ya se ha utilizado/)).toBeVisible();
     } finally {
       await context.close();
     }
@@ -74,18 +74,18 @@ test.describe('accept invitations (/invite/:token)', () => {
       const page = await context.newPage();
       await page.goto(appPath(`/invite/${invite.token}`));
       await expect(page.locator('body')).toContainText(invitee.email);
-      await page.getByRole('button', { name: 'Sign in' }).click();
+      await page.getByRole('button', { name: 'Iniciar sesión' }).click();
       await loginViaUi(page, invitee.email, invitee.password);
       // An account without an organization is sent to onboarding; wait for that redirect before navigating again.
       await expect(page).toHaveURL(/\/onboarding$/);
       await page.waitForLoadState('load');
 
       await page.goto(appPath(`/invite/${invite.token}`));
-      await page.getByRole('button', { name: 'Accept invitation' }).click();
+      await page.getByRole('button', { name: 'Aceptar invitación' }).click();
       await expect(page).not.toHaveURL(new RegExp(`/invite/${invite.token}`));
 
       await page.goto(appPath('/issues'));
-      await expect(page.getByLabel('Current organization')).toContainText('Acme');
+      await expect(page.getByLabel('Organización actual')).toContainText('Acme');
     } finally {
       await context.close();
     }
