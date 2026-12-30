@@ -27,8 +27,8 @@ import { InputText } from 'primeng/inputtext';
 import { qrModules, qrPath } from './qr-code';
 
 const QUIET_ZONE = 2;
-const CODE_INVALID = 'The code is not valid or was already used. Check it and try again.';
-const PASSWORD_INVALID = 'The password is not correct.';
+const CODE_INVALID = 'El código no es válido o ya se usó. Revísalo e inténtalo de nuevo.';
+const PASSWORD_INVALID = 'La contraseña no es correcta.';
 
 type Dialogs = 'enroll' | 'codes' | 'disable' | 'regenerate' | null;
 
@@ -126,7 +126,7 @@ export class ProfileTwoFactorSection {
     try {
       await this.store.confirmEnrollment(this.code.value.trim());
       this.enrollment.set(null);
-      this.notifications.success('Two-step verification turned on');
+      this.notifications.success('Verificación en dos pasos activada');
     } catch (error) {
       this.error.set(failureText(error));
       this.code.reset('');
@@ -178,7 +178,7 @@ export class ProfileTwoFactorSection {
         password: this.password.value,
         ...(this.useRecovery() ? { recoveryCode: proof } : { code: proof }),
       });
-      this.notifications.success('Two-step verification turned off');
+      this.notifications.success('Verificación en dos pasos desactivada');
       this.close();
     } catch (error) {
       this.error.set(failureText(error));
@@ -194,7 +194,7 @@ export class ProfileTwoFactorSection {
       this.copied.set(true);
       this.saved.set(true);
     } catch {
-      this.notifications.error('Could not copy. Download the file or write them down by hand.');
+      this.notifications.error('No se pudo copiar. Descarga el archivo o anótalos a mano.');
     }
   }
 
@@ -203,20 +203,20 @@ export class ProfileTwoFactorSection {
     if (!secret) return;
     try {
       await navigator.clipboard.writeText(secret);
-      this.notifications.success('Key copied');
+      this.notifications.success('Clave copiada');
     } catch {
-      this.notifications.error('The key could not be copied');
+      this.notifications.error('No se pudo copiar la clave');
     }
   }
 
   protected downloadCodes(): void {
     const codes = this.recoveryCodes();
     if (!codes) return;
-    const text = `CoreLog recovery codes\nEach code works only once.\n\n${codes.join('\n')}\n`;
+    const text = `Códigos de recuperación de CoreLog\nCada código sirve una sola vez.\n\n${codes.join('\n')}\n`;
     const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'recovery-codes.txt';
+    link.download = 'codigos-de-recuperacion.txt';
     link.click();
     URL.revokeObjectURL(url);
     this.saved.set(true);
