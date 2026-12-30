@@ -59,18 +59,18 @@ const (
 
 // Errors.
 var (
-	ErrFileTooLarge = apperror.WithCode(apperror.KindValidation, "import.file_too_large", "El archivo supera el maximo de 10 MiB")
-	ErrNotUTF8      = apperror.WithCode(apperror.KindValidation, "import.invalid_encoding", "El archivo debe estar codificado en UTF-8")
-	ErrEmptyFile    = apperror.WithCode(apperror.KindValidation, "import.empty_file", "El archivo no tiene filas de datos")
-	ErrTooManyRows  = apperror.WithCode(apperror.KindValidation, "import.too_many_rows", "El archivo supera el maximo de 20000 filas")
-	ErrBadCSV       = apperror.WithCode(apperror.KindValidation, "import.invalid_csv", "El archivo no es un CSV valido")
+	ErrFileTooLarge = apperror.WithCode(apperror.KindValidation, "import.file_too_large", "The file exceeds the maximum of 10 MiB")
+	ErrNotUTF8      = apperror.WithCode(apperror.KindValidation, "import.invalid_encoding", "The file must be UTF-8 encoded")
+	ErrEmptyFile    = apperror.WithCode(apperror.KindValidation, "import.empty_file", "The file has no data rows")
+	ErrTooManyRows  = apperror.WithCode(apperror.KindValidation, "import.too_many_rows", "The file exceeds the maximum of 20000 rows")
+	ErrBadCSV       = apperror.WithCode(apperror.KindValidation, "import.invalid_csv", "The file is not a valid CSV")
 	ErrJobNotFound  = apperror.WithCode(apperror.KindNotFound, "import.job_not_found", "Importacion no encontrada")
-	ErrAlreadyStart = apperror.WithCode(apperror.KindConflict, "import.already_started", "La importacion ya se inicio")
-	ErrNoReport     = apperror.WithCode(apperror.KindNotFound, "import.no_report", "La importacion no tiene informe de errores")
+	ErrAlreadyStart = apperror.WithCode(apperror.KindConflict, "import.already_started", "The import has already started")
+	ErrNoReport     = apperror.WithCode(apperror.KindNotFound, "import.no_report", "The import has no error report")
 )
 
 func invalidMapping(msg string) error {
-	return apperror.WithCode(apperror.KindValidation, "import.invalid_mapping", "Mapeo no valido: "+msg)
+	return apperror.WithCode(apperror.KindValidation, "import.invalid_mapping", "Invalid mapping: "+msg)
 }
 
 // Table is a parsed CSV: the header and the data rows.
@@ -228,17 +228,17 @@ func ValidateMapping(m map[string]string, header []string) error {
 		cols[h] = true
 	}
 	if m[FieldSummary] == "" {
-		return invalidMapping("la columna de resumen es obligatoria")
+		return invalidMapping("the summary column is required")
 	}
 	for field, col := range m {
 		if _, ok := headerAliases[field]; !ok && !strings.HasPrefix(field, CustomPrefix) {
-			return invalidMapping("campo desconocido: " + field)
+			return invalidMapping("unknown field: " + field)
 		}
 		if strings.HasPrefix(field, CustomPrefix) && len(field) == len(CustomPrefix) {
-			return invalidMapping("campo personalizado sin nombre")
+			return invalidMapping("custom field without a name")
 		}
 		if col != "" && !cols[col] {
-			return invalidMapping("la columna no existe: " + col)
+			return invalidMapping("the column does not exist: " + col)
 		}
 	}
 	return nil
@@ -352,30 +352,30 @@ func ParseRow(number int, header []string, rec []string, mapping map[string]stri
 	row.Summary = get(FieldSummary)
 	switch {
 	case row.Summary == "":
-		errs = append(errs, "el resumen es obligatorio")
+		errs = append(errs, "the summary is required")
 	case utf8.RuneCountInString(row.Summary) > MaxSummary:
-		errs = append(errs, "el resumen supera 255 caracteres")
+		errs = append(errs, "the summary exceeds 255 characters")
 	}
 	row.Description = get(FieldDescription)
 	if utf8.RuneCountInString(row.Description) > MaxDescription {
-		errs = append(errs, "la descripcion es demasiado larga")
+		errs = append(errs, "the description is too long")
 	}
 	row.Type, row.Priority, row.Status = get(FieldType), get(FieldPriority), get(FieldStatus)
 	row.AssigneeEmail, row.ReporterEmail = strings.ToLower(get(FieldAssignee)), strings.ToLower(get(FieldReporter))
 	for field, email := range map[string]string{"responsable": row.AssigneeEmail, "informador": row.ReporterEmail} {
 		if email != "" && !looksLikeEmail(email) {
-			errs = append(errs, field+": se esperaba un correo electronico")
+			errs = append(errs, field+": an email address was expected")
 		}
 	}
 	for name, dst := range map[string]*[]string{FieldLabels: &row.Labels, FieldComponents: &row.Components, FieldVersions: &row.FixVersions} {
 		items := list(name)
 		if len(items) > MaxListItems {
-			errs = append(errs, name+": maximo 20 elementos")
+			errs = append(errs, name+": at most 20 items")
 			items = items[:MaxListItems]
 		}
 		for _, it := range items {
 			if utf8.RuneCountInString(it) > MaxListItemLen {
-				errs = append(errs, name+": un elemento supera 50 caracteres")
+				errs = append(errs, name+": an item exceeds 50 characters")
 			}
 		}
 		*dst = items
@@ -385,7 +385,7 @@ func ParseRow(number int, header []string, rec []string, mapping map[string]stri
 			if t, ok := ParseDate(v); ok {
 				*dst = &t
 			} else {
-				errs = append(errs, field+": fecha no valida")
+				errs = append(errs, field+": invalid date")
 			}
 		}
 	}
@@ -393,7 +393,7 @@ func ParseRow(number int, header []string, rec []string, mapping map[string]stri
 		if p, err := strconv.ParseFloat(strings.ReplaceAll(v, ",", "."), 64); err == nil && p >= 0 && p <= 1000 {
 			row.StoryPoints = &p
 		} else {
-			errs = append(errs, "story_points: numero no valido")
+			errs = append(errs, "story_points: invalid number")
 		}
 	}
 	row.ParentKey = strings.ToUpper(get(FieldParent))
