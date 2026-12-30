@@ -57,7 +57,7 @@ test.describe('organization catalogs', () => {
   }) => {
     const owner = await api('owner');
     const acme = await orgIdBySlug(owner, 'acme');
-    const name = data.uniqueName('tipo');
+    const name = data.uniqueName('type');
     const page = await as('owner');
     try {
       await page.goto(appPath(CATALOGS_PATH));
@@ -68,7 +68,7 @@ test.describe('organization catalogs', () => {
       await page.getByRole('button', { name: 'New type' }).click();
       const dialog = page.getByRole('dialog');
       await dialog.getByLabel('Name').fill(name);
-      await dialog.getByRole('radio', { name: 'Rosa' }).click();
+      await dialog.getByRole('radio', { name: 'Pink' }).click();
       await dialog.getByRole('radio', { name: 'Rocket' }).click();
       await dialog.getByRole('button', { name: 'Save' }).click();
 
@@ -150,9 +150,9 @@ test.describe('organization catalogs', () => {
     const owner = await api('owner');
     const acme = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', acme, 'cat');
-    const type = await createItem(owner, acme, 'issue-types', data.uniqueName('uso'));
+    const type = await createItem(owner, acme, 'issue-types', data.uniqueName('used'));
     const standard = (await listCatalog(owner, acme, 'issue-types')).find(
-      (item) => item.name === 'Task',
+      (item) => item.name === 'Tarea',
     );
     expect(standard).toBeDefined();
     try {
@@ -176,13 +176,13 @@ test.describe('organization catalogs', () => {
       const dialog = page.getByRole('dialog');
       await expect(dialog.getByTestId('catalog-delete-in-use')).toContainText('1 issue');
       await expect(dialog.getByRole('button', { name: 'Delete' })).toBeDisabled();
-      await pickSelectOption(page, 'Move the issues to', 'Task');
+      await pickSelectOption(page, 'Move the issues to', 'Tarea');
       await dialog.getByRole('button', { name: 'Delete' }).click();
 
       await expect(row).toHaveCount(0);
       const moved = await owner.get(`issues/${issueId}`);
       const body = (await moved.json()) as { data: { issue_type: { name: string } } };
-      expect(body.data.issue_type.name).toBe('Task');
+      expect(body.data.issue_type.name).toBe('Tarea');
     } finally {
       await removeItem(owner, acme, 'issue-types', type.id, standard?.id);
     }
@@ -191,8 +191,8 @@ test.describe('organization catalogs', () => {
   test('the epic and the subtask cannot be deleted', async ({ as }) => {
     const page = await as('owner');
     await page.goto(appPath(CATALOGS_PATH));
-    await expect(page.getByRole('button', { name: 'Delete Epic' })).toBeDisabled();
-    await expect(page.getByRole('button', { name: 'Delete Subtask' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Delete Épica' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Delete Subtarea' })).toBeDisabled();
   });
 
   for (const role of ['member', 'guest'] as const) {
@@ -243,6 +243,6 @@ test.describe('organization catalogs', () => {
       data: { configured: boolean; items: Array<{ name: string }> };
     };
     expect(body.data.configured).toBe(true);
-    expect(body.data.items.map((item) => item.name)).not.toContain('Bug');
+    expect(body.data.items.map((item) => item.name)).not.toContain('Error');
   });
 });
