@@ -389,7 +389,7 @@ func (h *Handler) Notes(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) projectContext(w http.ResponseWriter, r *http.Request) (uuid.UUID, string, uuid.UUID, bool) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "No autenticado"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "Not authenticated"))
 		return uuid.Nil, "", uuid.Nil, false
 	}
 	globalRole, _ := appmw.RoleFromContext(r.Context())
@@ -418,7 +418,7 @@ func (h *Handler) projectContext(w http.ResponseWriter, r *http.Request) (uuid.U
 func versionContext(w http.ResponseWriter, r *http.Request) (uuid.UUID, string, uuid.UUID, bool) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "No autenticado"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "Not authenticated"))
 		return uuid.Nil, "", uuid.Nil, false
 	}
 	globalRole, _ := appmw.RoleFromContext(r.Context())
