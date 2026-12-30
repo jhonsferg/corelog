@@ -38,8 +38,8 @@
     <button
       type="button"
       class="user-picker__button"
-      aria-label="Quitar selección"
-      title="Quitar selección"
+      aria-label="Clear selection"
+      title="Clear selection"
       tabindex="-1"
       (click)="clear()"
     >
@@ -49,8 +49,8 @@
   <button
     type="button"
     class="user-picker__button"
-    aria-label="Mostrar personas"
-    title="Mostrar personas"
+    aria-label="Show people"
+    title="Show people"
     tabindex="-1"
     aria-haspopup="listbox"
     [attr.aria-expanded]="open() ? 'true' : 'false'"
@@ -76,7 +76,7 @@
       @if (loading()) {
         <p class="user-picker__status" role="status">
           <span class="user-picker__spinner" aria-hidden="true"></span>
-          Buscando personas…
+          Searching people…
         </p>
       }
       @if (suggestions().length > 0) {
@@ -116,7 +116,7 @@
       } @else if (showEmpty()) {
         <p class="user-picker__status" role="status">
           <i class="pi pi-search" aria-hidden="true"></i>
-          Sin resultados
+          No results
         </p>
       }
     </div>
