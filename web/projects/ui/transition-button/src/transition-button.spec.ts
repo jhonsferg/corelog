@@ -6,9 +6,9 @@ import { TransitionButton } from './transition-button';
 
 const START: IssueTransition = {
   id: 'start',
-  name: 'Iniciar',
+  name: 'Start',
   toStatus: 'in_progress',
-  to: { id: 's2', name: 'En curso', category: 'in_progress' },
+  to: { id: 's2', name: 'In Progress', category: 'in_progress' },
   requiredFields: [],
   requiresComment: false,
   requiresResolution: false,
@@ -20,7 +20,7 @@ const FINISH: IssueTransition = {
   id: 'finish',
   name: 'Terminar',
   toStatus: 'closed',
-  to: { id: 's3', name: 'Hecho', category: 'done' },
+  to: { id: 's3', name: 'Done', category: 'done' },
 };
 
 function create(
@@ -34,7 +34,7 @@ function create(
 ): { fixture: ComponentFixture<TransitionButton>; el: HTMLElement } {
   TestBed.configureTestingModule({});
   const fixture = TestBed.createComponent(TransitionButton);
-  fixture.componentRef.setInput('current', { name: 'Por hacer', category: 'todo' });
+  fixture.componentRef.setInput('current', { name: 'To Do', category: 'todo' });
   for (const [key, value] of Object.entries({ transitions: [START, FINISH], ...inputs })) {
     fixture.componentRef.setInput(key, value);
   }
@@ -54,7 +54,7 @@ describe('TransitionButton', () => {
 
   it('shows the current status with the color of its category', () => {
     const { el } = create();
-    expect(trigger(el).textContent).toContain('Por hacer');
+    expect(trigger(el).textContent).toContain('To Do');
     expect(trigger(el).classList).toContain('transition-button__trigger--todo');
   });
 
@@ -66,7 +66,7 @@ describe('TransitionButton', () => {
     const options = document.querySelectorAll('[role="menuitem"]');
     expect(options).toHaveLength(2);
     expect(options[1].querySelector('.transition-button__target--done')?.textContent).toContain(
-      'Hecho',
+      'Done',
     );
   });
 
@@ -85,7 +85,7 @@ describe('TransitionButton', () => {
   it('is inert with an explanation when there is no transition to run', () => {
     const { fixture, el } = create({ transitions: [] });
     expect(trigger(el).getAttribute('aria-disabled')).toBe('true');
-    expect(trigger(el).getAttribute('title')).toContain('No hay transiciones');
+    expect(trigger(el).getAttribute('title')).toContain('no transitions');
     trigger(el).click();
     fixture.detectChanges();
     expect(menu()).toBeNull();
@@ -103,19 +103,19 @@ describe('TransitionButton', () => {
   });
 
   it('offers a retry when the transitions could not be loaded', () => {
-    const { fixture, el } = create({ transitions: [], error: 'No se pudo cargar' });
+    const { fixture, el } = create({ transitions: [], error: 'could not be loaded' });
     let retried = 0;
     fixture.componentInstance.retry.subscribe(() => (retried += 1));
     trigger(el).click();
     fixture.detectChanges();
-    expect(document.querySelector('[role="alert"]')?.textContent).toContain('No se pudo cargar');
+    expect(document.querySelector('[role="alert"]')?.textContent).toContain('could not be loaded');
     (document.querySelector('.transition-button__retry') as HTMLElement).click();
     expect(retried).toBe(1);
   });
 
   it('blocks the button with the reason it is given', () => {
-    const { el } = create({ disabledReason: 'El proyecto está archivado' });
-    expect(trigger(el).getAttribute('title')).toBe('El proyecto está archivado');
+    const { el } = create({ disabledReason: 'The project is archived' });
+    expect(trigger(el).getAttribute('title')).toBe('The project is archived');
     expect(trigger(el).getAttribute('aria-disabled')).toBe('true');
   });
 
