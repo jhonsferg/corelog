@@ -57,7 +57,7 @@ func (e *repoEnv) issue(status string, points float64) uuid.UUID {
 		VALUES ($1, $2, $3, '', $4, 'medium', $5, 'task', $6, $7, $8,
 			(SELECT id FROM issue_types WHERE organization_id = $9 AND legacy_key = 'task'),
 			(SELECT id FROM priorities WHERE organization_id = $9 AND legacy_key = 'medium'))`,
-		id, e.project, "Incidencia", status, e.lead, e.keyNum, "r"+string(rune('a'+e.keyNum)), points, testOrg)
+		id, e.project, "Issue", status, e.lead, e.keyNum, "r"+string(rune('a'+e.keyNum)), points, testOrg)
 	return id
 }
 
