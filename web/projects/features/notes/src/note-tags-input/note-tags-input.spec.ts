@@ -9,7 +9,7 @@ import { NoteTagsInput } from './note-tags-input';
 })
 class Host {
   readonly tags = signal<readonly string[]>([]);
-  suggestions = ['trabajo', 'casa'];
+  suggestions = ['work', 'home'];
 }
 
 function setup() {
@@ -33,18 +33,18 @@ function setup() {
 describe('NoteTagsInput', () => {
   it('adds a normalized tag with Enter and clears the field', () => {
     const { host, type, enter, field } = setup();
-    type('  Trabajo ');
+    type('  Work ');
     enter();
-    expect(host.tags()).toEqual(['trabajo']);
+    expect(host.tags()).toEqual(['work']);
     expect(field().value).toBe('');
   });
 
   it('adds on comma and ignores repeated tags', () => {
     const { host, type } = setup();
-    type('uno,');
-    type('uno,');
-    type('dos,');
-    expect(host.tags()).toEqual(['uno', 'dos']);
+    type('one,');
+    type('one,');
+    type('two,');
+    expect(host.tags()).toEqual(['one', 'two']);
   });
 
   it('rejects a tag longer than 30 characters with a message', () => {
@@ -52,7 +52,7 @@ describe('NoteTagsInput', () => {
     type('a'.repeat(31));
     enter();
     expect(host.tags()).toEqual([]);
-    expect(el.querySelector('[role="alert"]')?.textContent).toContain('30 caracteres');
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('30 characters');
   });
 
   it('stops at 10 tags and disables the field', () => {
@@ -63,7 +63,7 @@ describe('NoteTagsInput', () => {
     }
     expect(host.tags()).toHaveLength(10);
     expect(field().disabled).toBe(true);
-    expect(field().placeholder).toContain('Máximo de etiquetas alcanzado');
+    expect(field().placeholder).toContain('Maximum number of labels reached');
     fixture.detectChanges();
   });
 
@@ -71,7 +71,7 @@ describe('NoteTagsInput', () => {
     const { fixture, host, el } = setup();
     el.querySelector<HTMLButtonElement>('.note-tags-input__pick')?.click();
     fixture.detectChanges();
-    expect(host.tags()).toEqual(['trabajo']);
+    expect(host.tags()).toEqual(['work']);
 
     el.querySelector<HTMLButtonElement>('.note-tags-input__remove')?.click();
     fixture.detectChanges();
