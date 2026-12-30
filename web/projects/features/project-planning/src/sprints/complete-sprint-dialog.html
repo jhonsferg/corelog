@@ -1,6 +1,6 @@
 <app-dialog
   size="md"
-  heading="Completar sprint"
+  heading="Complete sprint"
   [subtitle]="subtitle()"
   [open]="open()"
   (closeRequested)="closeRequested.emit()"
@@ -10,7 +10,7 @@
       <p-message severity="error" [closable]="false" role="alert">{{ message }}</p-message>
     }
 
-    <ul class="complete-sprint__summary" aria-label="Resumen del sprint">
+    <ul class="complete-sprint__summary" aria-label="Sprint summary">
       <li class="complete-sprint__stat complete-sprint__stat--done" data-testid="complete-done">
         <i class="pi pi-check-circle" aria-hidden="true"></i>
         {{ doneText() }}
@@ -27,9 +27,7 @@
 
     @if (hasOpen()) {
       <fieldset class="complete-sprint__destination">
-        <legend class="complete-sprint__legend">
-          ¿Qué hacemos con las incidencias sin terminar?
-        </legend>
+        <legend class="complete-sprint__legend">What do we do with the unfinished issues?</legend>
 
         <label class="complete-sprint__option">
           <input
@@ -40,7 +38,7 @@
             (change)="setKind('backlog')"
             data-testid="destination-backlog"
           />
-          <span>Devolverlas al backlog</span>
+          <span>Return them to the backlog</span>
         </label>
 
         <label
@@ -57,16 +55,16 @@
             data-testid="destination-sprint"
           />
           <span>
-            Pasarlas a otro sprint planificado
+            Move them to another planned sprint
             @if (!canPickSprint()) {
-              <span class="complete-sprint__hint">No hay sprints planificados.</span>
+              <span class="complete-sprint__hint">There are no planned sprints.</span>
             }
           </span>
         </label>
         @if (kind() === 'sprint') {
           <div class="complete-sprint__nested">
             <app-select-field
-              ariaLabel="Sprint de destino"
+              ariaLabel="Target sprint"
               [options]="sprintOptions()"
               [ngModel]="targetSprintId()"
               (ngModelChange)="targetSprintId.set($event)"
@@ -83,18 +81,18 @@
             (change)="setKind('new')"
             data-testid="destination-new"
           />
-          <span>Crear un sprint nuevo con ellas</span>
+          <span>Create a new sprint with them</span>
         </label>
         @if (kind() === 'new') {
           <div class="complete-sprint__nested">
-            <app-field-row label="Nombre del sprint nuevo" [optional]="true">
+            <app-field-row label="Name of the new sprint" [optional]="true">
               <input
                 pInputText
                 type="text"
                 class="complete-sprint__input"
                 autocomplete="off"
                 maxlength="80"
-                placeholder="Se propone el siguiente nombre"
+                placeholder="The next name is suggested"
                 [ngModel]="newName()"
                 (ngModelChange)="newName.set($event)"
                 data-testid="destination-new-name"
@@ -105,8 +103,7 @@
       </fieldset>
     } @else {
       <p class="complete-sprint__note">
-        Todas las incidencias del sprint están terminadas. Al completarlo quedará cerrado con su
-        informe.
+        All the issues of the sprint are finished. Completing it will close it with its informe.
       </p>
     }
   </div>
@@ -114,7 +111,7 @@
   <p-button
     dialogFooter
     type="button"
-    label="Cancelar"
+    label="Cancel"
     severity="secondary"
     [disabled]="busy()"
     (onClick)="closeRequested.emit()"
@@ -122,7 +119,7 @@
   <p-button
     dialogFooter
     type="button"
-    label="Completar sprint"
+    label="Complete sprint"
     data-testid="complete-confirm"
     [disabled]="invalid()"
     [loading]="busy()"
