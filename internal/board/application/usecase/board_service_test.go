@@ -119,8 +119,8 @@ func (m *fakeMover) MoveIssue(_ context.Context, _ uuid.UUID, _ string, _, _, co
 	return nil
 }
 
-// kanbanFixture: columna "abierto" con una incidencia y sin limite; columna "en curso" con limite 1
-// y ya llena con otra incidencia.
+// kanbanFixture: "open" column with an issue and no limit; "in progress" column with limit 1
+// and already full with another issue.
 type kanbanFixture struct {
 	board          *domain.Board
 	openColumn     uuid.UUID
@@ -247,7 +247,7 @@ func TestBoardServiceUpdateColumnWIP(t *testing.T) {
 
 }
 
-// TestBoardServiceGetReportsManageCapability comprueba que el tablero indica si el actor puede editarlo.
+// TestBoardServiceGetReportsManageCapability checks that the board says whether the actor can edit it.
 func TestBoardServiceGetReportsManageCapability(t *testing.T) {
 	ctx := context.Background()
 	board := &domain.Board{ID: uuid.New(), ProjectID: uuid.New(), Name: "Default", Type: domain.TypeKanban}
