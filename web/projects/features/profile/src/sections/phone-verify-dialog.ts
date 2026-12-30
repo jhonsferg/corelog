@@ -22,13 +22,13 @@ const CODE_LENGTH = 6;
 type Step = 'sending' | 'code' | 'done' | 'failed';
 
 const ERROR_COPY: Readonly<Record<string, string>> = {
-  'user.phone_send_limit': 'Pediste demasiados códigos. Espera un rato antes de pedir otro.',
-  'user.phone_code_attempts': 'Agotaste los intentos de este código. Pide uno nuevo.',
-  'user.phone_code_invalid': 'El código no es correcto. Revísalo e inténtalo de nuevo.',
-  'user.phone_code_expired': 'El código venció. Pide uno nuevo.',
-  'user.phone_taken': 'Este teléfono ya está verificado en otra cuenta.',
-  'user.phone_already_verified': 'Tu teléfono ya está verificado.',
-  'user.phone_not_set': 'Guarda primero un teléfono en tu perfil.',
+  'user.phone_send_limit': 'You asked for too many codes. Wait a while before asking for another.',
+  'user.phone_code_attempts': 'You used up the attempts for this code. Ask for a new one.',
+  'user.phone_code_invalid': 'The code is not correct. Check it and try again.',
+  'user.phone_code_expired': 'The code expired. Ask for a new one.',
+  'user.phone_taken': 'This phone is already verified on another account.',
+  'user.phone_already_verified': 'Your phone is already verified.',
+  'user.phone_not_set': 'Save a phone number in your profile first.',
 };
 
 /**
@@ -64,7 +64,7 @@ export class PhoneVerifyDialog {
   );
   protected readonly canResend = computed(() => this.wait() === 0 && !this.working());
   protected readonly heading = computed(() =>
-    this.step() === 'done' ? 'Teléfono verificado' : 'Verificar teléfono',
+    this.step() === 'done' ? 'Phone verified' : 'Verify phone',
   );
 
   constructor() {
@@ -117,7 +117,7 @@ export class PhoneVerifyDialog {
 
   private copyOf(error: unknown): string {
     const api = asApiError(error);
-    return ERROR_COPY[api.code] ?? 'No se pudo completar la operación. Inténtalo de nuevo.';
+    return ERROR_COPY[api.code] ?? 'The operation could not be completed. Try again.';
   }
 
   private startWait(): void {
