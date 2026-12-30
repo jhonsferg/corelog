@@ -208,11 +208,11 @@ func TestStatusCatalogCRUD(t *testing.T) {
 	ctx := context.Background()
 	org := uuid.New()
 
-	created, err := svc.CreateStatus(ctx, org, "  In testing  ", domain.CategoryInProgress)
-	if err != nil || created.Name != "In testing" || created.ID == uuid.Nil {
+	created, err := svc.CreateStatus(ctx, org, "  En pruebas  ", domain.CategoryInProgress)
+	if err != nil || created.Name != "En pruebas" || created.ID == uuid.Nil {
 		t.Fatalf("CreateStatus = %+v, %v", created, err)
 	}
-	if _, err := svc.CreateStatus(ctx, org, "IN TESTING", domain.CategoryTodo); apperror.CodeOf(err) != "workflow.status_name_taken" {
+	if _, err := svc.CreateStatus(ctx, org, "EN PRUEBAS", domain.CategoryTodo); apperror.CodeOf(err) != "workflow.status_name_taken" {
 		t.Fatalf("duplicate name: %v", err)
 	}
 	for name, in := range map[string]struct {
@@ -222,7 +222,7 @@ func TestStatusCatalogCRUD(t *testing.T) {
 	}{
 		"blank":        {"   ", domain.CategoryTodo, "workflow.status_name_invalid"},
 		"too long":     {strings.Repeat("x", 61), domain.CategoryTodo, "workflow.status_name_invalid"},
-		"bad category": {"New", domain.Category("later"), "workflow.invalid_category"},
+		"bad category": {"Nuevo", domain.Category("later"), "workflow.invalid_category"},
 	} {
 		if _, err := svc.CreateStatus(ctx, org, in.name, in.category); apperror.CodeOf(err) != in.code || apperror.KindOf(err) != apperror.KindValidation {
 			t.Errorf("%s: %v, want %s", name, err, in.code)
