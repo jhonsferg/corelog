@@ -25,9 +25,9 @@ describe('ProjectDangerPage', () => {
     const fixture = await mounted;
     press('danger-archive');
     fixture.detectChanges();
-    expect(document.body.textContent).toContain('read only');
+    expect(document.body.textContent).toContain('solo lectura');
     expect(environment.projectApi['archive']).not.toHaveBeenCalled();
-    buttonNamed('Archive')?.click();
+    buttonNamed('Archivar')?.click();
     expect(environment.projectApi['archive']).toHaveBeenCalledWith('p-1');
     expect(environment.current.setProject).toHaveBeenCalled();
   });
@@ -37,10 +37,10 @@ describe('ProjectDangerPage', () => {
       project: projectOf({ archivedAt: '2026-02-01T00:00:00Z' }),
     });
     const fixture = await mounted;
-    expect(document.body.textContent).toContain('Restore the project');
+    expect(document.body.textContent).toContain('Restaurar el proyecto');
     press('danger-archive');
     fixture.detectChanges();
-    buttonNamed('Restore')?.click();
+    buttonNamed('Restaurar')?.click();
     expect(environment.projectApi['restore']).toHaveBeenCalledWith('p-1');
   });
 
@@ -54,7 +54,7 @@ describe('ProjectDangerPage', () => {
     const input = document.querySelector<HTMLInputElement>('app-confirm-danger-modal input')!;
     const submit = (): HTMLButtonElement =>
       Array.from(document.querySelectorAll('app-confirm-danger-modal button')).find(
-        (button) => button.textContent?.trim() === 'Delete project',
+        (button) => button.textContent?.trim() === 'Eliminar proyecto',
       ) as HTMLButtonElement;
     input.value = 'corelog';
     input.dispatchEvent(new Event('input'));
@@ -70,7 +70,7 @@ describe('ProjectDangerPage', () => {
     expect(environment.navigateByUrl).toHaveBeenCalledWith('/projects');
   });
 
-  it('shows a failure', async () => {
+  it('shows a failure in Spanish', async () => {
     const { mounted } = mount({
       projectApi: {
         archive: () =>
@@ -85,9 +85,9 @@ describe('ProjectDangerPage', () => {
     const fixture = await mounted;
     press('danger-archive');
     fixture.detectChanges();
-    buttonNamed('Archive')?.click();
+    buttonNamed('Archivar')?.click();
     fixture.detectChanges();
-    expect(document.querySelector('[role="alert"]')?.textContent).toContain('was already archived');
+    expect(document.querySelector('[role="alert"]')?.textContent).toContain('ya estaba archivado');
   });
 
   it('hides the actions from people who cannot use them', async () => {
@@ -95,6 +95,6 @@ describe('ProjectDangerPage', () => {
     await mounted;
     expect(document.querySelector('[data-testid="danger-archive"]')).toBeNull();
     expect(document.querySelector('[data-testid="danger-delete"]')).toBeNull();
-    expect(document.body.textContent).toContain('Only leads can archive');
+    expect(document.body.textContent).toContain('Solo los líderes pueden archivar');
   });
 });
