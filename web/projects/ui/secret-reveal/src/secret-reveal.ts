@@ -27,9 +27,9 @@ export class SecretReveal {
   /** Plain value to show. Null or empty hides the panel. */
   readonly secret = input<string | null>(null);
   /** Name of the secret, as in "Token". */
-  readonly label = input('Secret');
-  readonly warning = input('You will not see this value again. Keep it somewhere safe now.');
-  readonly confirmText = input('I copied it');
+  readonly label = input('Secreto');
+  readonly warning = input('No volverás a ver este valor. Guárdalo ahora en un lugar seguro.');
+  readonly confirmText = input('Ya lo copié');
   /** Emits once the person confirmed the copy and closed the panel. */
   readonly dismissed = output<void>();
 
