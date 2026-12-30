@@ -28,7 +28,7 @@ const (
 	issueInitialChanged   = "workflow.initial_changed"
 	issueCategoryChanged  = "workflow.status_category_changed"
 	codeWorkflowInvalid   = "workflow.invalid"
-	messageWorkflowBad    = "el flujo de trabajo no es válido"
+	messageWorkflowBad    = "the workflow is not valid"
 )
 
 // migration moves the issues of a removed status to the target status of the new workflow.
@@ -113,7 +113,7 @@ func resolveStatus(p *planned, path, ref string, in port.StatusInput, byID map[u
 	}
 	name := strings.TrimSpace(in.Name)
 	if name == "" {
-		addIssue(path+".name", domain.IssueRequired, "el nombre del estado es obligatorio")
+		addIssue(path+".name", domain.IssueRequired, "the status name is required")
 		return domain.Status{ID: newStatusPrefix + ref, Category: in.Category}
 	}
 	if org, ok := byName[strings.ToLower(name)]; ok {
@@ -131,7 +131,7 @@ func resolveStatus(p *planned, path, ref string, in port.StatusInput, byID map[u
 
 func existingStatus(path string, org port.OrgStatus, category domain.Category, addIssue func(string, string, string)) domain.Status {
 	if category != "" && category != org.Category {
-		addIssue(path+".category", issueCategoryMismatch, "la categoría no coincide con la del estado de la organización; cámbiala desde el catálogo de estados")
+		addIssue(path+".category", issueCategoryMismatch, "the category does not match the organization status; change it from the status catalogue")
 	}
 	return domain.Status{ID: org.ID.String(), Name: org.Name, Category: org.Category}
 }
@@ -150,11 +150,11 @@ func (p *planned) planMappings(def port.Definition, byID map[uuid.UUID]port.OrgS
 	for _, key := range keys {
 		path := "status_mapping." + key.String()
 		if _, ok := removed[key.String()]; !ok {
-			addIssue(path, issueMappingInvalid, "el mapeo solo puede indicar estados que se eliminan del flujo")
+			addIssue(path, issueMappingInvalid, "the mapping can only list statuses removed from the workflow")
 			continue
 		}
 		if _, ok := p.workflow.Status(def.Mapping[key].String()); !ok {
-			addIssue(path, issueMappingInvalid, "el estado de destino no está en el flujo nuevo")
+			addIssue(path, issueMappingInvalid, "the target status is not in the new workflow")
 		}
 	}
 
@@ -165,7 +165,7 @@ func (p *planned) planMappings(def port.Definition, byID map[uuid.UUID]port.OrgS
 		}
 		count := counts[id]
 		if count == 0 {
-			p.warnings = append(p.warnings, domain.Issue{Path: "statuses", Code: issueStatusGone, Message: fmt.Sprintf("el estado %q se elimina del flujo", s.Name)})
+			p.warnings = append(p.warnings, domain.Issue{Path: "statuses", Code: issueStatusGone, Message: fmt.Sprintf("status %q is removed from the workflow", s.Name)})
 			continue
 		}
 		target, ok := def.Mapping[id]
@@ -180,7 +180,7 @@ func (p *planned) planMappings(def port.Definition, byID map[uuid.UUID]port.OrgS
 		from := port.OrgStatus{ID: id, Name: s.Name, Category: s.Category}
 		dest := port.OrgStatus{ID: target, Name: to.Name, Category: to.Category}
 		p.migrations = append(p.migrations, migration{from: from, to: dest, count: count})
-		p.warnings = append(p.warnings, domain.Issue{Path: "statuses", Code: issueMigrated, Message: fmt.Sprintf("%d incidencias pasan de %q a %q", count, s.Name, to.Name)})
+		p.warnings = append(p.warnings, domain.Issue{Path: "statuses", Code: issueMigrated, Message: fmt.Sprintf("%d issues move from %q to %q", count, s.Name, to.Name)})
 	}
 }
 
@@ -188,15 +188,15 @@ func (p *planned) planMappings(def port.Definition, byID map[uuid.UUID]port.OrgS
 func warningsOf(d domain.WorkflowDiff, initialChanged bool) []domain.Issue {
 	var out []domain.Issue
 	for _, t := range d.RemovedTransitions {
-		out = append(out, domain.Issue{Path: "transitions", Code: issueTransitionGone, Message: fmt.Sprintf("la transición %q se elimina del flujo", t.Name)})
+		out = append(out, domain.Issue{Path: "transitions", Code: issueTransitionGone, Message: fmt.Sprintf("transition %q is removed from the workflow", t.Name)})
 	}
 	for _, c := range d.ChangedStatuses {
 		if c.Old.Category != c.New.Category {
-			out = append(out, domain.Issue{Path: "statuses", Code: issueCategoryChanged, Message: fmt.Sprintf("el estado %q cambia de categoría", c.New.Name)})
+			out = append(out, domain.Issue{Path: "statuses", Code: issueCategoryChanged, Message: fmt.Sprintf("status %q changes category", c.New.Name)})
 		}
 	}
 	if initialChanged {
-		out = append(out, domain.Issue{Path: "initial_ref", Code: issueInitialChanged, Message: "cambia el estado inicial del flujo"})
+		out = append(out, domain.Issue{Path: "initial_ref", Code: issueInitialChanged, Message: "the initial status of the workflow changes"})
 	}
 	return out
 }
