@@ -295,8 +295,8 @@ func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
 }
 
 var (
-	errOrganizationIDRequired = apperror.WithCode(apperror.KindValidation, "validation.failed", "organization_id is required")
-	errOrganizationIDInvalid  = apperror.WithCode(apperror.KindValidation, "validation.failed", "organization_id is not a valid UUID")
+	errOrganizationIDRequired = apperror.WithCode(apperror.KindValidation, "validation.failed", "organization_id es obligatorio")
+	errOrganizationIDInvalid  = apperror.WithCode(apperror.KindValidation, "validation.failed", "organization_id no es un UUID valido")
 )
 
 func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
