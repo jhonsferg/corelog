@@ -338,7 +338,7 @@ func TestTeamHTTP_Handlers(t *testing.T) {
 		_ = f.repo.Save(context.Background(), team)
 		_ = f.repo.AddMember(context.Background(), f.orgID, &domain.Member{TeamID: team.ID, UserID: f.memberID, Role: domain.RoleMaintainer})
 
-		rec := f.do(http.MethodPatch, "/teams/"+team.ID.String(), `{"description":"new"}`, f.memberTok)
+		rec := f.do(http.MethodPatch, "/teams/"+team.ID.String(), `{"description":"nuevo"}`, f.memberTok)
 		if rec.Code != http.StatusOK {
 			t.Fatalf("patch status %d: %s", rec.Code, rec.Body.String())
 		}
@@ -381,10 +381,10 @@ func TestTeamHTTP_Handlers(t *testing.T) {
 func TestTeamListMemberFilterHTTP(t *testing.T) {
 	f := newFixture(t)
 	ctx := context.Background()
-	mine, _ := domain.NewTeam(domain.NewTeamInput{OrganizationID: f.orgID, Name: "With member"})
+	mine, _ := domain.NewTeam(domain.NewTeamInput{OrganizationID: f.orgID, Name: "Con miembro"})
 	_ = f.repo.Save(ctx, mine)
 	_ = f.repo.AddMember(ctx, f.orgID, &domain.Member{TeamID: mine.ID, UserID: f.memberID, Role: domain.RoleMember})
-	other, _ := domain.NewTeam(domain.NewTeamInput{OrganizationID: f.orgID, Name: "Without member"})
+	other, _ := domain.NewTeam(domain.NewTeamInput{OrganizationID: f.orgID, Name: "Sin miembro"})
 	_ = f.repo.Save(ctx, other)
 
 	listIDs := func(t *testing.T, rec *httptest.ResponseRecorder) []string {
