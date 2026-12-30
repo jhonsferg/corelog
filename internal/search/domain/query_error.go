@@ -46,7 +46,7 @@ type QueryError struct {
 // NewQueryError builds the error for a list of problems. The first problem decides the code and message.
 func NewQueryError(problems []Problem) *QueryError {
 	code := CodeInvalidQuery
-	message := "la consulta no es válida"
+	message := "the query is not valid"
 	if len(problems) > 0 {
 		if problems[0].Code != "" {
 			code = problems[0].Code
@@ -69,9 +69,9 @@ type Warning struct {
 
 var (
 	ErrQueryTimeout = apperror.WithCode(apperror.KindValidation, CodeQueryTimeout,
-		"la consulta tardó demasiado en ejecutarse; acótala con más condiciones")
+		"the query took too long to run; narrow it with more conditions")
 	ErrCoreQLTooLong = apperror.WithCode(apperror.KindValidation, CodeQueryTooLong,
-		"la consulta supera el máximo de 4000 caracteres")
+		"the query exceeds the maximum of 4000 characters")
 	ErrPageOutOfRange = apperror.WithCode(apperror.KindValidation, CodePageOutOfRange,
-		"la página solicitada queda fuera del rango permitido (máximo 10000 resultados navegables)")
+		"the requested page is outside the allowed range (at most 10000 navigable results)")
 )
