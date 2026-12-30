@@ -12,8 +12,8 @@ import (
 	"github.com/jmoiron/sqlx"
 )
 
-// TestDashboardReaderSummaryPostgres comprueba conteos, vencidas y sprints activos del usuario, y que
-// un sprint activo de un proyecto ajeno no aparece.
+// TestDashboardReaderSummaryPostgres checks counts, overdue and active sprints of the user, and that
+// an active sprint of another project does not appear.
 func TestDashboardReaderSummaryPostgres(t *testing.T) {
 	dsn := os.Getenv("CORELOG_TEST_DATABASE_URL")
 	if dsn == "" {
@@ -86,7 +86,7 @@ func TestDashboardReaderSummaryPostgres(t *testing.T) {
 		t.Fatal(err)
 	}
 	end := future
-	if _, err := db.Exec(`INSERT INTO sprints VALUES ($1, $2, 'Sprint activo', 'active', $3)`, uuid.New(), mine, end); err != nil {
+	if _, err := db.Exec(`INSERT INTO sprints VALUES ($1, $2, 'Active sprint', 'active', $3)`, uuid.New(), mine, end); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := db.Exec(`INSERT INTO sprints VALUES ($1, $2, 'Ajeno', 'active', $3)`, uuid.New(), foreign, end); err != nil {
@@ -123,7 +123,7 @@ func TestDashboardReaderSummaryPostgres(t *testing.T) {
 	if summary.ProjectCount != 1 {
 		t.Fatalf("project count = %d, want 1", summary.ProjectCount)
 	}
-	if len(summary.ActiveSprints) != 1 || summary.ActiveSprints[0].Name != "Sprint activo" {
+	if len(summary.ActiveSprints) != 1 || summary.ActiveSprints[0].Name != "Active sprint" {
 		t.Fatalf("active sprints = %+v, want only the sprint of my project", summary.ActiveSprints)
 	}
 	if len(summary.RecentIssues) != 4 {
