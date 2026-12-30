@@ -12,7 +12,7 @@ import { addDays, fullDateLabel, isoDate, monthGridDays, type CalendarItem } fro
 
 import { KIND_META, itemAriaLabel, itemColor, timeLabel } from '../calendar-meta';
 
-const WEEKDAY_HEADERS = ['Mon', 'Mar', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const WEEKDAY_HEADERS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const MAX_CHIPS = 3;
 
 /**
