@@ -20,15 +20,15 @@ import {
 
 const VIEW: WorkflowView = {
   statuses: [
-    { id: 's1', name: 'Por hacer', category: 'todo', position: 0, issueCount: 2 },
-    { id: 's2', name: 'En curso', category: 'in_progress', position: 1, issueCount: 0 },
-    { id: 's3', name: 'Hecho', category: 'done', position: 2, issueCount: 1 },
+    { id: 's1', name: 'To Do', category: 'todo', position: 0, issueCount: 2 },
+    { id: 's2', name: 'In Progress', category: 'in_progress', position: 1, issueCount: 0 },
+    { id: 's3', name: 'Done', category: 'done', position: 2, issueCount: 1 },
   ],
   initialStatusId: 's1',
   transitions: [
     {
       id: 'start',
-      name: 'Iniciar',
+      name: 'Start',
       from: ['s1'],
       to: 's2',
       conditions: [],
@@ -71,7 +71,9 @@ describe('workflow draft', () => {
 
   it('adds a catalog status once and gives new statuses unique refs', () => {
     let draft = draftFromView(VIEW);
-    expect(addStatus(draft, { id: 's2', name: 'En curso', category: 'in_progress' })).toBe(draft);
+    expect(addStatus(draft, { id: 's2', name: 'In Progress', category: 'in_progress' })).toBe(
+      draft,
+    );
     draft = addStatus(draft, { name: 'A', category: 'todo' });
     draft = addStatus(draft, { name: 'B', category: 'todo' });
     expect(draft.statuses.slice(3).map((status) => status.ref)).toEqual(['new-1', 'new-2']);
@@ -94,8 +96,8 @@ describe('workflow draft', () => {
   });
 
   it('renames, moves and marks the initial status', () => {
-    let draft = renameStatus(draftFromView(VIEW), 's2', 'Trabajando');
-    expect(draft.statuses[1].name).toBe('Trabajando');
+    let draft = renameStatus(draftFromView(VIEW), 's2', 'Working');
+    expect(draft.statuses[1].name).toBe('Working');
     draft = moveStatus(draft, 0, 2);
     expect(draft.statuses.map((status) => status.ref)).toEqual(['s2', 's3', 's1']);
     expect(moveStatus(draft, 0, 9)).toBe(draft);
@@ -106,14 +108,12 @@ describe('workflow draft', () => {
 
   it('creates, duplicates and edits transitions with unique ids', () => {
     let draft = draftFromView(VIEW);
-    const added = addTransition(draft, { name: 'Iniciar', from: ['s1'], to: 's2' });
-    expect(added.id).toBe('iniciar');
+    const added = addTransition(draft, { name: 'Start', from: ['s1'], to: 's2' });
+    expect(added.id).toBe('start_2');
     draft = added.draft;
-    expect(uniqueTransitionId(draft, 'Iniciar')).toBe('iniciar_2');
+    expect(uniqueTransitionId(draft, 'Start')).toBe('start_3');
     const copy = duplicateTransition(draft, 'start');
-    expect(copy?.draft.transitions.find((item) => item.id === copy.id)?.name).toBe(
-      'Iniciar (copia)',
-    );
+    expect(copy?.draft.transitions.find((item) => item.id === copy.id)?.name).toBe('Start (copy)');
     draft = updateTransition(draft, 'start', { to: 's3' });
     expect(draft.transitions[0].to).toBe('s3');
   });
