@@ -8,7 +8,7 @@ import (
 )
 
 // ErrInvalidKey is returned when a project key does not match the key rule.
-var ErrInvalidKey = apperror.WithCode(apperror.KindValidation, "project.invalid_key", "the project key must have between 2 and 10 characters, start with a letter and use only uppercase letters and numbers")
+var ErrInvalidKey = apperror.WithCode(apperror.KindValidation, "project.invalid_key", "la clave del proyecto debe tener entre 2 y 10 caracteres, empezar con una letra y usar solo letras mayusculas y numeros")
 
 var keyPattern = regexp.MustCompile(`^[A-Z][A-Z0-9]{1,9}$`)
 
