@@ -11,17 +11,17 @@ import {
   toE164,
 } from './phone-format';
 
-const PE: Country = { code: 'PE', name: 'Peru', dialCode: '+51', example: '912345678', areas: [] };
+const PE: Country = { code: 'PE', name: 'Perú', dialCode: '+51', example: '912345678', areas: [] };
 const US: Country = {
   code: 'US',
-  name: 'United States',
+  name: 'Estados Unidos',
   dialCode: '+1',
   example: '2025550123',
   areas: [],
 };
 const DO: Country = {
   code: 'DO',
-  name: 'Dominican Republic',
+  name: 'República Dominicana',
   dialCode: '+1',
   example: '8092345678',
   areas: ['809', '829', '849'],
@@ -35,7 +35,7 @@ const CO: Country = {
 };
 const NO_EXAMPLE: Country = {
   code: 'XX',
-  name: 'No example',
+  name: 'Sin ejemplo',
   dialCode: '+999',
   example: null,
   areas: [],
@@ -61,8 +61,8 @@ describe('phone formatting', () => {
 
   it('builds the placeholder from the example', () => {
     expect(phonePlaceholder(PE)).toBe('912 345 678');
-    expect(phonePlaceholder(NO_EXAMPLE)).toBe('Phone number');
-    expect(phonePlaceholder(undefined)).toBe('Phone number');
+    expect(phonePlaceholder(NO_EXAMPLE)).toBe('Número de teléfono');
+    expect(phonePlaceholder(undefined)).toBe('Número de teléfono');
   });
 
   it('judges the length against the country', () => {
