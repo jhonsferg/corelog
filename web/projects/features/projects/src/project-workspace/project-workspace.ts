@@ -32,7 +32,7 @@ import { TYPE_LABELS, VISIBILITY_LABELS } from '../projects-page/projects-page.u
 const DESCRIPTION_PREVIEW_CHARS = 70;
 
 const LOAD_FAILED_MESSAGE =
-  'No se pudo abrir el proyecto. Verifica que tengas acceso e intenta de nuevo.';
+  'The project could not be opened. Check that you have access and try again.';
 
 type LoadState =
   | { readonly status: 'loading' }
