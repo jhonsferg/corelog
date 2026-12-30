@@ -7,7 +7,7 @@ import { Routes } from '@angular/router';
 export const ROADMAP_ROUTES: Routes = [
   {
     path: 'roadmap',
-    title: 'Roadmap',
+    title: 'Hoja de ruta',
     loadComponent: () => import('./roadmap-page/roadmap-page').then((m) => m.RoadmapPage),
   },
 ];
