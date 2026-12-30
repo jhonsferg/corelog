@@ -18,17 +18,17 @@ function create(inputs: { id: string; name: string; src?: string | null }): HTML
 
 describe('Avatar', () => {
   it('shows the initials and uses the full name as accessible name', () => {
-    const el = create({ id: 'u1', name: 'Ana Perez' });
+    const el = create({ id: 'u1', name: 'Ana Pérez' });
     const avatar = el.querySelector('[role="img"]');
-    expect(avatar?.getAttribute('aria-label')).toBe('Ana Perez');
+    expect(avatar?.getAttribute('aria-label')).toBe('Ana Pérez');
     expect(avatar?.getAttribute('data-initials')).toBe('AP');
   });
 
   it('renders the photo with the name as alt text when src is given', () => {
-    const el = create({ id: 'u1', name: 'Ana Perez', src: '/media/ana.png' });
+    const el = create({ id: 'u1', name: 'Ana Pérez', src: '/media/ana.png' });
     const img = el.querySelector('img');
     expect(img).not.toBeNull();
-    expect(img?.getAttribute('alt')).toBe('Ana Perez');
+    expect(img?.getAttribute('alt')).toBe('Ana Pérez');
     expect(img?.getAttribute('src')).toBe('/media/ana.png');
   });
 
@@ -36,7 +36,7 @@ describe('Avatar', () => {
     TestBed.configureTestingModule({});
     const fixture = TestBed.createComponent(Avatar);
     fixture.componentRef.setInput('id', 'u1');
-    fixture.componentRef.setInput('name', 'Ana Perez');
+    fixture.componentRef.setInput('name', 'Ana Pérez');
     fixture.componentRef.setInput('src', '/media/broken.png');
     fixture.detectChanges();
     const img = (fixture.nativeElement as HTMLElement).querySelector('img');
@@ -51,7 +51,7 @@ describe('Avatar', () => {
     const first = create({ id: 'user-42', name: 'Ana' });
     const firstClass = first.querySelector('.avatar')?.className;
     TestBed.resetTestingModule();
-    const second = create({ id: 'user-42', name: 'Another Person' });
+    const second = create({ id: 'user-42', name: 'Otra Persona' });
     const secondClass = second.querySelector('.avatar')?.className;
     expect(firstClass).toBeTruthy();
     expect(firstClass).toBe(secondClass);
