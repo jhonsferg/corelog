@@ -126,7 +126,7 @@ func (h *Handler) ListFilters(w http.ResponseWriter, r *http.Request) {
 		if raw := q.Get(name); raw != "" {
 			n, err := strconv.Atoi(raw)
 			if err != nil {
-				httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", name+" no es válido"))
+				httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", name+" is not valid"))
 				return
 			}
 			*dst = n
@@ -172,7 +172,7 @@ func (h *Handler) CreateFilter(w http.ResponseWriter, r *http.Request) {
 	if req.OrganizationID != nil && *req.OrganizationID != "" {
 		id, err := uuid.Parse(*req.OrganizationID)
 		if err != nil {
-			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "organization_id no es válido"))
+			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "organization_id is not valid"))
 			return
 		}
 		org = id
@@ -270,7 +270,7 @@ func (h *Handler) SetFilterShares(w http.ResponseWriter, r *http.Request) {
 	for _, s := range req.Shares {
 		target, perr := uuid.Parse(s.TargetID)
 		if perr != nil {
-			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, domain.CodeShareInvalid, "target_id no es válido"))
+			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, domain.CodeShareInvalid, "target_id is not valid"))
 			return
 		}
 		shares = append(shares, domain.Share{Type: domain.ShareType(s.Type), TargetID: target, Permission: domain.Permission(s.Permission)})
