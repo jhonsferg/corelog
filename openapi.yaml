@@ -3339,7 +3339,7 @@ paths:
       tags: [reports]
       operationId: listProjectReports
       summary: Available reports of a project
-      description: Lists the report types with their description in Spanish and the parameters each accepts. Requires view_reports; a hidden project answers 404.
+      description: Lists the report types with their description in English and the parameters each accepts. Requires view_reports; a hidden project answers 404.
       security:
         - bearerAuth: []
       parameters:
@@ -3366,7 +3366,7 @@ paths:
       description: >-
         Returns a report with a uniform shape (series, table and summary). kind is one of burndown, burnup, velocity,
         cumulative-flow, control, created-vs-resolved, resolution-time, time-tracking, workload, version and sprint-report.
-        With the .csv suffix (for example burndown.csv) it returns the table as UTF-8 CSV with BOM, headers in Spanish and
+        With the .csv suffix (for example burndown.csv) it returns the table as UTF-8 CSV with BOM, headers in English and
         text cells starting with = + - o @ prefixed with an apostrophe. Dates are computed in the organization's time zone
         and ranges are inclusive (at most 366 days). filter accepts CoreQL and limits the issues considered.
         Requires view_reports; a hidden project answers 404. The response can be cached 30 seconds in the browser.
@@ -6920,7 +6920,7 @@ paths:
     get:
       tags: [releases]
       summary: Release notes
-      description: Issues that fix the version grouped by issue type, in markdown (titles in Spanish) and in JSON. Requires seeing the project.
+      description: Issues that fix the version grouped by issue type, in markdown (titles in English) and in JSON. Requires seeing the project.
       security:
         - bearerAuth: []
       responses:
@@ -10337,7 +10337,7 @@ components:
         action: {type: string, example: member.role_changed}
         entity_type: {type: string, example: member}
         entity_id: {type: string, format: uuid, nullable: true}
-        summary: {type: string, description: Summary in Spanish}
+        summary: {type: string, description: Summary in English}
         before: {type: object, nullable: true, additionalProperties: true}
         after: {type: object, nullable: true, additionalProperties: true}
         ip: {type: string, description: "Direccion anonimizada (IPv4 /24, IPv6 /48)"}
@@ -12005,7 +12005,7 @@ components:
           items:
             type: object
             properties:
-              title: {type: string, description: Issue type (Sin tipo if none)}
+              title: {type: string, description: Issue type (No type if none)}
               issues:
                 type: array
                 items:
