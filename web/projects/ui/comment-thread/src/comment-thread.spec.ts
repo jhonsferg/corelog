@@ -3,8 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { CommentThread, CommentThreadView, CommentView } from './comment-thread';
 
 const CHOICES = [
-  { key: 'thumbs_up', glyph: 'A', label: 'Me gusta' },
-  { key: 'heart', glyph: 'B', label: 'Me encanta' },
+  { key: 'thumbs_up', glyph: 'A', label: 'Like' },
+  { key: 'heart', glyph: 'B', label: 'Love it' },
 ];
 
 function comment(overrides: Partial<CommentView> = {}): CommentView {
@@ -12,9 +12,9 @@ function comment(overrides: Partial<CommentView> = {}): CommentView {
     id: 'c1',
     authorId: 'u1',
     authorName: 'Ana Torres',
-    body: 'Hola equipo',
-    timeText: 'hace 1 hora',
-    timeTitle: '27 de noviembre',
+    body: 'Hello team',
+    timeText: '1 hour ago',
+    timeTitle: 'November 27',
     edited: false,
     deleted: false,
     internal: false,
@@ -65,17 +65,17 @@ describe('CommentThread', () => {
       ...comment({ deleted: true, canEdit: true, canDelete: true }),
       replies: [],
     });
-    expect(el.textContent).toContain('Comentario eliminado');
-    expect(button(el, 'Editar')).toBeUndefined();
+    expect(el.textContent).toContain('Comment deleted');
+    expect(button(el, 'Edit')).toBeUndefined();
   });
 
   it('offers edit and delete only when the viewer may', () => {
     const { el } = mount({ ...comment(), replies: [] });
-    expect(button(el, 'Editar')).toBeUndefined();
-    expect(button(el, 'Eliminar')).toBeUndefined();
+    expect(button(el, 'Edit')).toBeUndefined();
+    expect(button(el, 'Delete')).toBeUndefined();
     const own = mount({ ...comment({ canEdit: true, canDelete: true }), replies: [] });
-    button(own.el, 'Editar')?.click();
-    button(own.el, 'Eliminar')?.click();
+    button(own.el, 'Edit')?.click();
+    button(own.el, 'Delete')?.click();
     expect(own.events['edit']).toEqual(['c1']);
     expect(own.events['remove']).toEqual(['c1']);
   });
@@ -83,9 +83,7 @@ describe('CommentThread', () => {
   it('toggles a reaction and marks the ones the viewer already gave', () => {
     const { el, events } = mount({
       ...comment({
-        reactions: [
-          { key: 'heart', glyph: 'B', label: 'Me encanta', count: 2, viewerReacted: true },
-        ],
+        reactions: [{ key: 'heart', glyph: 'B', label: 'Love it', count: 2, viewerReacted: true }],
       }),
       replies: [],
     });
@@ -97,27 +95,27 @@ describe('CommentThread', () => {
 
   it('opens the reaction picker and picks one', () => {
     const { el, events } = mount({ ...comment(), replies: [] });
-    el.querySelector<HTMLButtonElement>('[aria-label="Añadir reacción"]')?.click();
+    el.querySelector<HTMLButtonElement>('[aria-label="Add reaction"]')?.click();
     TestBed.tick();
     // The picker lives in the overlay container, so the whole document is the search root.
-    const choice = document.querySelector<HTMLButtonElement>('[aria-label="Me gusta"]');
+    const choice = document.querySelector<HTMLButtonElement>('[aria-label="Like"]');
     expect(choice).not.toBeNull();
-    expect(el.querySelector('[aria-label="Me gusta"]')).toBeNull();
+    expect(el.querySelector('[aria-label="Like"]')).toBeNull();
     choice?.click();
     expect(events['react']).toEqual([{ commentId: 'c1', key: 'thumbs_up' }]);
     TestBed.tick();
-    expect(document.querySelector('[aria-label="Me gusta"]')).toBeNull();
+    expect(document.querySelector('[aria-label="Like"]')).toBeNull();
   });
 
   it('closes the picker with Escape and returns the focus to its button', () => {
     const { el } = mount({ ...comment(), replies: [] });
-    const trigger = el.querySelector<HTMLButtonElement>('[aria-label="Añadir reacción"]');
+    const trigger = el.querySelector<HTMLButtonElement>('[aria-label="Add reaction"]');
     trigger?.click();
     TestBed.tick();
-    const group = document.querySelector('[aria-label="Reacciones"]');
+    const group = document.querySelector('[aria-label="Reactions"]');
     group?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     TestBed.tick();
-    expect(document.querySelector('[aria-label="Reacciones"]')).toBeNull();
+    expect(document.querySelector('[aria-label="Reactions"]')).toBeNull();
     expect(document.activeElement).toBe(trigger);
   });
 
