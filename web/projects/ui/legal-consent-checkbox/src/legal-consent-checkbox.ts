@@ -30,7 +30,7 @@ let nextConsentId = 0;
   ],
 })
 export class LegalConsentCheckbox implements ControlValueAccessor {
-  /** Text before the link, for example "He leído y acepto la". */
+  /** Text before the link, for example "I have read and accept the". */
   readonly before = input('');
   readonly linkLabel = input('');
   readonly after = input('');
