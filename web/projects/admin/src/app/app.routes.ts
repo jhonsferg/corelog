@@ -56,13 +56,13 @@ export const routes: Routes = [
       },
       {
         path: '403',
-        title: 'Access denied',
+        title: 'Acceso denegado',
         data: { variant: 403 },
         loadComponent: () => import('@corelog/ui/error-page').then((m) => m.ErrorPage),
       },
       {
         path: '**',
-        title: 'Page not found',
+        title: 'Página no encontrada',
         loadComponent: () => import('@corelog/ui/not-found').then((m) => m.NotFound),
       },
     ],
