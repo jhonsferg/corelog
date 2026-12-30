@@ -24,7 +24,7 @@ const PROJECT_NAV: readonly ProjectNavDefinition[] = [
   { key: 'sprints', label: 'Sprints', permission: 'browse_project', scrumOnly: true },
   { key: 'calendar', label: 'Calendar', permission: 'browse_project' },
   { key: 'roadmap', label: 'Roadmap', permission: 'browse_project' },
-  { key: 'reports', label: 'Reportes', permission: 'view_reports' },
+  { key: 'reports', label: 'Reports', permission: 'view_reports' },
   { key: 'settings', label: 'Settings', permission: 'edit_project' },
 ];
 
