@@ -14,7 +14,7 @@ function setup(): { store: ReportStore; backend: HttpTestingController } {
 
 const REPORT = {
   kind: 'workload',
-  title: 'Workload',
+  title: 'Carga de trabajo',
   generated_at: '2026-11-27T10:00:00Z',
   series: [],
   table: { columns: [], rows: [] },
@@ -37,7 +37,7 @@ describe('ReportStore', () => {
     const { store, backend } = setup();
     store.run('p-1', 'workload', {});
     backend.expectOne('/api/v1/projects/p-1/reports/workload').flush({ data: REPORT });
-    expect(store.report.value()?.title).toBe('Workload');
+    expect(store.report.value()?.title).toBe('Carga de trabajo');
   });
 
   it('clears the previous report before running another and cancels the one in flight', () => {
