@@ -39,9 +39,9 @@ describe('catalog refs', () => {
   });
 
   it('falls back to a neutral entry, always the same object for the same key', () => {
-    const first = priorityDisplayOf('urgente');
-    expect(first).toMatchObject({ name: 'urgente', color: 'gray' });
-    expect(priorityDisplayOf('urgente')).toBe(first);
+    const first = priorityDisplayOf('urgent');
+    expect(first).toMatchObject({ name: 'urgent', color: 'gray' });
+    expect(priorityDisplayOf('urgent')).toBe(first);
     expect(issueTypeDisplayOf('raro').icon).toBe('circle');
     expect(issueTypeDisplayOf('task').name).toBe('Task');
   });
