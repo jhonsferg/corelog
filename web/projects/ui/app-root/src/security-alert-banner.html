@@ -3,9 +3,9 @@
     <i class="pi pi-shield security-alert__icon" aria-hidden="true"></i>
     <div class="security-alert__body">
       @if (closed()) {
-        <p class="security-alert__title">We closed the unknown session</p>
+        <p class="security-alert__title">Cerramos la sesión desconocida</p>
         <p class="security-alert__message">
-          We recommend changing your password in case someone else knows it.
+          Te recomendamos cambiar tu contraseña por si alguien más la conoce.
         </p>
         <div class="security-alert__actions">
           <button
@@ -14,7 +14,7 @@
             data-testid="security-alert-change-password"
             (click)="changePassword()"
           >
-            Change password
+            Cambiar contraseña
           </button>
           <button
             type="button"
@@ -22,7 +22,7 @@
             data-testid="security-alert-close"
             (click)="dismiss()"
           >
-            Close
+            Cerrar
           </button>
         </div>
       } @else {
@@ -47,7 +47,7 @@
     <button
       type="button"
       class="security-alert__dismiss"
-      aria-label="Dismiss notice"
+      aria-label="Descartar aviso"
       data-testid="security-alert-dismiss"
       (click)="dismiss()"
     >
