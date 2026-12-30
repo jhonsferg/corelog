@@ -15,7 +15,7 @@ const boardDto = {
   columns: [
     {
       id: 'column-1',
-      name: 'En curso',
+      name: 'In Progress',
       status: 'in_progress',
       position: 1,
       wip_limit: 5,
@@ -24,7 +24,7 @@ const boardDto = {
         {
           id: 'issue-1',
           type: 'bug',
-          summary: 'Error al exportar',
+          summary: 'Export failed',
           status: 'in_progress',
           priority: 'high',
           assignee_id: 'user-1',
