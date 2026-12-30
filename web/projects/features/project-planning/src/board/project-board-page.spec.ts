@@ -48,7 +48,7 @@ async function renderPage(options: Options = {}) {
       of({
         issueId: '1',
         columnId: 'col-doing',
-        status: { id: 's-doing', name: 'In Progress', category: 'in_progress' },
+        status: { id: 's-doing', name: 'En curso', category: 'in_progress' },
         transitionId: 't',
         transitioned: true,
         rank: 'n',
@@ -94,12 +94,12 @@ describe('ProjectBoardPage', () => {
     const { boardApi, harness } = await renderPage();
 
     expect(boardApi.view).toHaveBeenCalledWith('board-1', { quickFilterIds: [] });
-    expect(text()).toContain('Issue 1');
+    expect(text()).toContain('Incidencia 1');
     expect(text()).toContain('CORE-3');
     const headers = Array.from(document.querySelectorAll('app-board-column-header')).map((el) =>
       el.querySelector('.board-column-header__name')?.textContent?.trim(),
     );
-    expect(headers).toEqual(['To Do', 'In Progress', 'Done']);
+    expect(headers).toEqual(['Por hacer', 'En curso', 'Hecho']);
     expect(
       document.querySelector('[data-testid="column-header-col-doing"]')?.textContent,
     ).toContain('1/1');
@@ -120,11 +120,11 @@ describe('ProjectBoardPage', () => {
     const { boardApi, harness } = await renderPage();
 
     document
-      .querySelector<HTMLButtonElement>('[aria-label="Move CORE-1 to another column"]')
+      .querySelector<HTMLButtonElement>('[aria-label="Mover CORE-1 a otra columna"]')
       ?.click();
     harness.fixture.detectChanges();
     const item = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')).find(
-      (el) => el.textContent?.trim() === 'In Progress',
+      (el) => el.textContent?.trim() === 'En curso',
     );
     item?.click();
     await settle(harness);
@@ -133,7 +133,7 @@ describe('ProjectBoardPage', () => {
     expect(boardApi.moveCard.mock.calls[0].slice(0, 2)).toEqual(['board-1', '1']);
     expect(boardApi.moveCard.mock.calls[0][2]).toMatchObject({ columnId: 'col-doing' });
     expect(document.querySelector('[role="status"]')?.textContent).toContain(
-      'CORE-1 moved to In Progress',
+      'CORE-1 movida a En curso',
     );
     harness.fixture.destroy();
   });
@@ -152,7 +152,7 @@ describe('ProjectBoardPage', () => {
   it('turns a quick filter on and reads the view with it', async () => {
     const { boardApi, harness } = await renderPage();
     const chip = document.querySelector<HTMLButtonElement>(
-      '[data-testid="quick-filter-My issues"]',
+      '[data-testid="quick-filter-Mis incidencias"]',
     );
     expect(chip?.getAttribute('aria-pressed')).toBe('false');
     chip?.click();
@@ -160,7 +160,7 @@ describe('ProjectBoardPage', () => {
     expect(boardApi.view).toHaveBeenLastCalledWith('board-1', { quickFilterIds: ['qf-1'] });
     expect(
       document
-        .querySelector('[data-testid="quick-filter-My issues"]')
+        .querySelector('[data-testid="quick-filter-Mis incidencias"]')
         ?.getAttribute('aria-pressed'),
     ).toBe('true');
     harness.fixture.destroy();
@@ -170,7 +170,7 @@ describe('ProjectBoardPage', () => {
     const { harness } = await renderPage({
       view: of(boardViewOf({ canMove: false, canManage: false })),
     });
-    expect(document.querySelector('[aria-label^="Move CORE"]')).toBeNull();
+    expect(document.querySelector('[aria-label^="Mover CORE"]')).toBeNull();
     expect(document.querySelector('[data-testid="board-create-open"]')).toBeNull();
     expect(document.querySelector('.cdk-drag-disabled')).not.toBeNull();
     expect(document.querySelector('[data-testid="swimlane-select"]')).toBeNull();
@@ -188,7 +188,7 @@ describe('ProjectBoardPage', () => {
 
   it('explains that a scrum board needs an active sprint', async () => {
     const { harness } = await renderPage({ view: of(boardViewOf({ type: 'scrum' })) });
-    expect(text()).toContain('There is no active sprint');
+    expect(text()).toContain('No hay un sprint activo');
     expect(document.querySelector('.board-grid')).toBeNull();
     harness.fixture.destroy();
   });
@@ -203,14 +203,14 @@ describe('ProjectBoardPage', () => {
     const archived = { ...projectOf(), archivedAt: '2026-02-01T00:00:00Z' };
     const { harness } = await renderPage({ project: of(archived) });
     expect(document.querySelector('[data-testid="archived-notice"]')).not.toBeNull();
-    expect(document.querySelector('[aria-label^="Move CORE"]')).toBeNull();
+    expect(document.querySelector('[aria-label^="Mover CORE"]')).toBeNull();
     expect(document.querySelector('[data-testid="board-create-open"]')).toBeNull();
     harness.fixture.destroy();
   });
 
   it('shows a skeleton while the view loads', async () => {
     const { harness } = await renderPage({ view: NEVER });
-    expect(document.querySelector('[aria-label="Loading board"]')).not.toBeNull();
+    expect(document.querySelector('[aria-label="Cargando tablero"]')).not.toBeNull();
     harness.fixture.destroy();
   });
 });
