@@ -17,7 +17,7 @@ test.describe('organization members', () => {
     try {
       const page = await as('owner');
       await page.goto(appPath(MEMBERS_PATH));
-      await pickSelectOption(page, `Role of ${invitee.name}`, 'Invitado');
+      await pickSelectOption(page, `Role of ${invitee.name}`, 'Guest');
 
       const dialog = page.getByRole('dialog');
       await expect(dialog).toContainText(
@@ -46,7 +46,7 @@ test.describe('organization members', () => {
     const created = await fetch(`${apiURL}/organizations`, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ name: data.uniqueName('solo') }),
+      body: JSON.stringify({ name: data.uniqueName('owner-only') }),
     });
     expect(created.status).toBe(201);
     const org = ((await created.json()) as { data: { id: string } }).data;
