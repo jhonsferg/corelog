@@ -15,13 +15,13 @@ const org = (role: OrgRole) => ({ id: 'o1', name: 'Acme', slug: 'acme', role });
 
 describe('workspace navigation', () => {
   describe('top menus', () => {
-    it('lists Projects, Filters, Dashboards and Teams in that order', () => {
+    it('lists Proyectos, Filtros, Paneles and Equipos in that order', () => {
       const { menus } = buildTopNav(org('member'), WORKSPACE_NAV);
       expect(menus.map((menu) => menu.label)).toEqual([
-        'Projects',
-        'Filters',
-        'Dashboards',
-        'Teams',
+        'Proyectos',
+        'Filtros',
+        'Paneles',
+        'Equipos',
       ]);
       expect(menus.map((menu) => menu.path)).toEqual([
         '/projects',
@@ -31,9 +31,9 @@ describe('workspace navigation', () => {
       ]);
     });
 
-    it('offers Teams to every member, with View people pointing at /people', () => {
+    it('offers Equipos to every member, with Ver personas pointing at /people', () => {
       const teams = buildTopNav(null, WORKSPACE_NAV).menus.find((menu) => menu.key === 'teams');
-      expect(teams?.extras).toEqual([{ key: 'people', label: 'View people', path: '/people' }]);
+      expect(teams?.extras).toEqual([{ key: 'people', label: 'Ver personas', path: '/people' }]);
     });
 
     it('shows the organization name only when there is an organization', () => {
@@ -123,15 +123,15 @@ describe('workspace navigation', () => {
       const items = buildSidebar({ kind: 'profile' }, new Set(), WORKSPACE_NAV);
       expect(items.map((item) => [item.label, item.path])).toEqual([
         ['General', '/profile'],
-        ['Security', '/profile/security'],
-        ['Notifications', '/profile/notifications'],
-        ['Appearance', '/profile/appearance'],
-        ['Access tokens', '/profile/tokens'],
-        ['Privacy', '/profile/privacy'],
+        ['Seguridad', '/profile/security'],
+        ['Notificaciones', '/profile/notifications'],
+        ['Apariencia', '/profile/appearance'],
+        ['Tokens de acceso', '/profile/tokens'],
+        ['Privacidad', '/profile/privacy'],
       ]);
       expect(items[0].exact).toBe(true);
-      expect(sidebarTitleOf({ kind: 'profile' }, WORKSPACE_NAV)).toBe('My account');
-      expect(sidebarTitleOf({ kind: 'org-admin' }, WORKSPACE_NAV)).toBe('Organization');
+      expect(sidebarTitleOf({ kind: 'profile' }, WORKSPACE_NAV)).toBe('Mi cuenta');
+      expect(sidebarTitleOf({ kind: 'org-admin' }, WORKSPACE_NAV)).toBe('Organización');
     });
   });
 
