@@ -66,23 +66,23 @@ test.describe('project settings', () => {
 
     const lead = await as('owner');
     await lead.goto(settingsPath(project, 'details'));
-    await expect(lead.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
+    await expect(lead.getByRole('heading', { name: 'Configuración' })).toBeVisible();
     const name = lead.getByTestId('details-name');
     await expect(name).toBeEnabled();
-    await expect(lead.getByRole('button', { name: 'Save changes' })).toBeDisabled();
+    await expect(lead.getByRole('button', { name: 'Guardar cambios' })).toBeDisabled();
     await name.fill(`${project.name} v2`);
-    await lead.getByRole('button', { name: 'Save changes' }).click();
-    await savedToast(lead, 'Project details saved');
+    await lead.getByRole('button', { name: 'Guardar cambios' }).click();
+    await savedToast(lead, 'Detalles del proyecto guardados');
 
     const member = await as('member');
     await member.goto(settingsPath(project, 'details'));
-    await expect(member.getByTestId('settings-readonly')).toContainText('Read only');
+    await expect(member.getByTestId('settings-readonly')).toContainText('Solo lectura');
     await expect(member.getByTestId('details-name')).toBeDisabled();
-    await expect(member.getByRole('button', { name: 'Save changes' })).toHaveCount(0);
+    await expect(member.getByRole('button', { name: 'Guardar cambios' })).toHaveCount(0);
 
     const viewer = await as('viewer');
     await viewer.goto(settingsPath(project, 'details'));
-    await expect(viewer.getByText('You do not have access to the settings')).toBeVisible();
+    await expect(viewer.getByText('No tienes acceso a la configuración')).toBeVisible();
   });
 
   test('the lead adds a person and cannot leave the project without a lead', async ({
@@ -93,26 +93,24 @@ test.describe('project settings', () => {
     const project = await projectWithTeam(api, data);
     const page = await as('owner');
     await page.goto(settingsPath(project, 'access'));
-    await expect(page.getByRole('button', { name: /Remove Member User/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Quitar a Member User/ })).toBeVisible();
 
-    // The only lead cannot be demoted: the server refuses and the page explains it.
-    await page.getByRole('combobox', { name: 'Role of Owner User' }).click();
-    await page.getByRole('option', { name: 'Viewer', exact: true }).click();
-    await expect(page.getByTestId('access-error')).toContainText('at least one lead');
+    // The only lead cannot be demoted: the server refuses and the page explains it in Spanish.
+    await page.getByRole('combobox', { name: 'Rol de Owner User' }).click();
+    await page.getByRole('option', { name: 'Observador', exact: true }).click();
+    await expect(page.getByTestId('access-error')).toContainText('al menos un líder');
 
-    await page.getByRole('button', { name: /Remove Viewer User/ }).click();
-    await page.getByRole('button', { name: 'Remove', exact: true }).click();
-    await savedToast(page, 'left the project');
-    await expect(page.getByRole('button', { name: /Remove Viewer User/ })).toHaveCount(0);
+    await page.getByRole('button', { name: /Quitar a Viewer User/ }).click();
+    await page.getByRole('button', { name: 'Quitar', exact: true }).click();
+    await savedToast(page, 'salió del proyecto');
+    await expect(page.getByRole('button', { name: /Quitar a Viewer User/ })).toHaveCount(0);
   });
 
   test('permission matrix: preview, save and restore the standard', async ({ as, api, data }) => {
     const project = await projectWithTeam(api, data);
     const page = await as('owner');
     await page.goto(settingsPath(project, 'permissions'));
-    await expect(page.getByTestId('permissions-default-state')).toContainText(
-      'Standard permissions',
-    );
+    await expect(page.getByTestId('permissions-default-state')).toContainText('Permisos estándar');
 
     // The lead's own protected permissions are locked.
     await expect(page.getByTestId('perm-manage_members-lead')).toBeDisabled();
@@ -121,20 +119,18 @@ test.describe('project settings', () => {
     await expect(box).not.toBeChecked();
     await box.check();
     await page.getByTestId('permissions-save').click();
-    await expect(page.getByTestId('permissions-diff')).toContainText('Create issues');
-    await expect(page.getByTestId('permissions-diff')).toContainText('Viewer');
+    await expect(page.getByTestId('permissions-diff')).toContainText('Crear incidencias');
+    await expect(page.getByTestId('permissions-diff')).toContainText('Observador');
     await page.getByTestId('permissions-confirm').click();
-    await savedToast(page, 'Permissions saved');
-    await expect(page.getByTestId('permissions-default-state')).toContainText('Custom');
+    await savedToast(page, 'Permisos guardados');
+    await expect(page.getByTestId('permissions-default-state')).toContainText('Personalizados');
     await expect(page.getByTestId('perm-create_issue-viewer')).toBeChecked();
 
     await page.getByTestId('permissions-reset').click();
-    await expect(page.getByTestId('permissions-diff')).toContainText('Create issues');
+    await expect(page.getByTestId('permissions-diff')).toContainText('Crear incidencias');
     await page.getByTestId('permissions-confirm').click();
-    await savedToast(page, 'The standard permissions were restored');
-    await expect(page.getByTestId('permissions-default-state')).toContainText(
-      'Standard permissions',
-    );
+    await savedToast(page, 'Se restauraron los permisos estándar');
+    await expect(page.getByTestId('permissions-default-state')).toContainText('Permisos estándar');
     await expect(page.getByTestId('perm-create_issue-viewer')).not.toBeChecked();
   });
 
@@ -144,14 +140,14 @@ test.describe('project settings', () => {
     await page.goto(settingsPath(project, 'danger'));
 
     await page.getByTestId('danger-archive').getByRole('button').click();
-    await expect(page.getByRole('dialog')).toContainText('read only');
-    await page.getByRole('dialog').getByRole('button', { name: 'Archive' }).click();
-    await expect(page.getByTestId('settings-archived')).toContainText('Project archived');
+    await expect(page.getByRole('dialog')).toContainText('solo lectura');
+    await page.getByRole('dialog').getByRole('button', { name: 'Archivar' }).click();
+    await expect(page.getByTestId('settings-archived')).toContainText('Proyecto archivado');
 
     await page.getByTestId('danger-archive').getByRole('button').click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Restore' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Restaurar' }).click();
     await expect(page.getByTestId('settings-archived')).toHaveCount(0);
-    await expect(page.getByTestId('danger-archive')).toContainText('Archive project');
+    await expect(page.getByTestId('danger-archive')).toContainText('Archivar proyecto');
   });
 
   test('deleting asks to type the name and goes back to the project list', async ({
@@ -165,7 +161,7 @@ test.describe('project settings', () => {
 
     await page.getByTestId('danger-delete').getByRole('button').click();
     const dialog = page.getByRole('dialog');
-    const confirm = dialog.getByRole('button', { name: 'Delete project' });
+    const confirm = dialog.getByRole('button', { name: 'Eliminar proyecto' });
     await expect(confirm).toBeDisabled();
     await dialog.getByRole('textbox').fill(project.name.toUpperCase());
     await expect(confirm).toBeDisabled();
