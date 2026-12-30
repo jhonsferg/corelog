@@ -216,12 +216,12 @@ describe('SprintStore', () => {
     const { store, backend } = setup();
     loadProject(store, backend);
 
-    store.setDraft({ name: 'Sprint 3', goal: 'Exportar' });
+    store.setDraft({ name: 'Sprint 3', goal: 'Export' });
     store.create();
     const create = backend.expectOne(`${API}/sprints?project_id=project-1`);
     expect(create.request.body).toEqual({
       name: 'Sprint 3',
-      goal: 'Exportar',
+      goal: 'Export',
       start_date: null,
       end_date: null,
     });
