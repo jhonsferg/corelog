@@ -55,12 +55,12 @@ describe('OidcLoginService', () => {
 
 describe('oidcSessionFailureMessage', () => {
   it.each([
-    [403, /Could not sign in/],
-    [429, /too many attempts/],
-    [0, /no connection/],
-    [500, /server problem/],
-    [503, /server problem/],
-  ])('describes status %i', (status, pattern) => {
+    [403, /No se pudo iniciar la sesión/],
+    [429, /demasiados intentos/],
+    [0, /No hay conexión/],
+    [500, /problema del servidor/],
+    [503, /problema del servidor/],
+  ])('describes status %i in Spanish', (status, pattern) => {
     expect(oidcSessionFailureMessage(status)).toMatch(pattern);
   });
 });
