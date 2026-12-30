@@ -50,7 +50,7 @@ const CATEGORY_OPTIONS: readonly SelectFieldOption[] = WORKFLOW_CATEGORIES.map((
 /**
  * Status catalog of the organization: name and category of every status the project workflows can use.
  * Admins create, rename, recategorize, reorder and delete (moving the issues of a status in use to another
- * one); other members only read. Every refusal of the API is shown in Spanish next to what was attempted.
+ * one); other members only read. Every refusal of the API is shown next to what was attempted.
  */
 @Component({
   selector: 'app-org-statuses-page',
