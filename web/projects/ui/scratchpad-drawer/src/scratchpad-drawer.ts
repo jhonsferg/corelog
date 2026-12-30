@@ -27,7 +27,7 @@ import { Textarea } from 'primeng/textarea';
 
 /**
  * Quick scratchpad of the signed-in user: a one-field composer and the five most recent notes.
- * Opens over any page. Notes are private; "View all" goes to the notes page.
+ * Opens over any page. Notes are private; "Ver todas" goes to the notes page.
  */
 @Component({
   selector: 'app-scratchpad-drawer',
@@ -68,7 +68,7 @@ export class ScratchpadDrawer {
       next: () => {
         this.draft.set('');
         this.saving.set(false);
-        this.notify.success('Note saved');
+        this.notify.success('Nota guardada');
         // The save button is disabled again: keep the focus in the field for the next note.
         this.field()?.nativeElement.focus();
       },
