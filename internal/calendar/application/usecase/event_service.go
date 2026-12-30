@@ -138,7 +138,7 @@ func (s *EventService) attendees(ctx context.Context, orgID uuid.UUID, ids []uui
 	}
 	if len(unique) > domain.MaxAttendees {
 		return nil, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidEvent, "event not valid: an event allows at most 100 guests").
-			WithDetails(apperror.FieldError{Field: "attendees", Message: "demasiados invitados"})
+			WithDetails(apperror.FieldError{Field: "attendees", Message: "too many guests"})
 	}
 	if len(unique) == 0 {
 		return nil, nil
