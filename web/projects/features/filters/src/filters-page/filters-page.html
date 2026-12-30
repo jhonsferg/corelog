@@ -1,5 +1,8 @@
 <app-page-container variant="wide" pageName="filters" [ready]="!loading()" [fill]="true">
-  <app-page-header title="Filters" subtitle="Your saved searches and the ones shared with you." />
+  <app-page-header
+    title="Filtros"
+    subtitle="Tus búsquedas guardadas y las que comparten contigo."
+  />
 
   <div class="filters-page__scopes">
     <p-selectbutton
@@ -13,7 +16,7 @@
     />
   </div>
 
-  <app-section flush [fill]="true" ariaLabel="Filter list">
+  <app-section flush [fill]="true" ariaLabel="Lista de filtros">
     <app-data-table
       tableKey="filters"
       rowKey="id"
@@ -34,7 +37,7 @@
       <ng-template appDataTableCell="access" let-row>{{ accessLabel(row) }}</ng-template>
       <ng-template appDataTableCell="subscription" let-row>
         @if (row.isSubscribed) {
-          <span class="filters-page__on"><i class="pi pi-bell" aria-hidden="true"></i> Active</span>
+          <span class="filters-page__on"><i class="pi pi-bell" aria-hidden="true"></i> Activa</span>
         } @else {
           <span class="filters-page__off">-</span>
         }
@@ -53,13 +56,13 @@
     (closeRequested)="subscriptionTarget.set(null)"
   />
   <app-confirm-modal
-    title="Delete filter"
+    title="Eliminar filtro"
     [description]="
-      'This will delete “' +
+      'Se eliminará «' +
       (deleteTarget()?.name ?? '') +
-      '” together with its shares and subscriptions.'
+      '» junto con sus comparticiones y suscripciones.'
     "
-    confirmText="Delete"
+    confirmText="Eliminar"
     [danger]="true"
     [open]="deleteTarget() !== null"
     [loading]="deleting()"
@@ -71,9 +74,9 @@
 <ng-template #emptyTpl>
   <app-empty-state
     image="empty-search"
-    title="No filters yet"
-    description="Save a search from the issue navigator to see it here."
+    title="Aún no hay filtros"
+    description="Guarda una búsqueda desde el navegador de incidencias para verla aquí."
   >
-    <p-button action label="Go to issues" icon="pi pi-search" (onClick)="goToIssues()" />
+    <p-button action label="Ir a incidencias" icon="pi pi-search" (onClick)="goToIssues()" />
   </app-empty-state>
 </ng-template>
