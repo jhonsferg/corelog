@@ -17,7 +17,7 @@ import { formatBytes } from '../import-flow';
 
 type Kind = 'csv' | 'json';
 
-/** Spanish text for the answers the export endpoints give when a size cap or a bad filter stops the download. */
+/** Text for the answers the export endpoints give when a size cap or a bad filter stops the download. */
 export function exportErrorMessage(status: number, code: string, fallback: string): string {
   if (status === 422 && code.includes('too_large')) {
     return 'The project is too large to export at once. Use a filter to reduce the issues.';
