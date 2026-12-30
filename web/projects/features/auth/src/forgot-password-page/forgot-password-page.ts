@@ -24,7 +24,7 @@ import { AuthAlert } from '../shared/auth-alert';
 import { AuthControl, AuthField } from '../shared/auth-field';
 import { AuthLayout } from '../shared/auth-layout';
 
-const EMAIL_MESSAGE = 'Enter a valid email';
+const EMAIL_MESSAGE = 'Introduce un correo electrónico válido';
 /** Seconds before the same screen allows another request. */
 export const RESEND_SECONDS = 60;
 
