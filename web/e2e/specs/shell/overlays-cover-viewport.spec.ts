@@ -15,7 +15,7 @@ const ACCOUNT = {
   lastName: 'Torres',
   phone: '+51 912 345 678',
   email: 'ana.overlays@corelog.test',
-  password: 'Secretive-12345',
+  password: 'Secreta-12345',
 };
 
 /** Pixels of slack for sub-pixel layout and the rounded corners of the panels. */
@@ -149,7 +149,7 @@ test.describe('dialogs and panels cover the screen and are not clipped', () => {
   test('create issue: window and selectors inside it', async ({ as }) => {
     const page = await as('owner');
     await openShell(page);
-    await page.getByRole('button', { name: 'Create', exact: true }).click();
+    await page.getByRole('button', { name: 'Crear', exact: true }).click();
     const dialog = page.getByRole('dialog').first();
     await expectCoversViewport(dialog, 'create-issue dialog', { modal: true, tall: true });
 
@@ -167,20 +167,20 @@ test.describe('dialogs and panels cover the screen and are not clipped', () => {
     const { issue } = await projectWithIssue(api, data, 'ovl');
     const page = await as('owner');
     await openIssueView(page, issue.key);
-    await page.getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('button', { name: 'Más acciones' }).click();
     const menu = page.locator('.p-menu-overlay').last();
     await expectCoversViewport(menu, 'actions menu');
-    await page.getByRole('menuitem', { name: 'Delete' }).click();
+    await page.getByRole('menuitem', { name: 'Eliminar' }).click();
     const confirm = page.getByRole('alertdialog').or(page.getByRole('dialog')).last();
     await expectCoversViewport(confirm, 'confirm modal', { modal: true });
-    await confirm.getByRole('button', { name: 'Cancel' }).click();
+    await confirm.getByRole('button', { name: 'Cancelar' }).click();
     await expect(confirm).toBeHidden();
   });
 
   test('legal documents and country selector in registration', async ({ page }) => {
     await page.goto(appPath('/register'));
     await expect(page.getByTestId('register-step-1')).toBeVisible();
-    await page.getByRole('button', { name: /^Country:/ }).click();
+    await page.getByRole('button', { name: /^País:/ }).click();
     const panel = page.locator('.phone-input__panel');
     await expectCoversViewport(panel, 'phone country panel');
     expect(await panel.evaluate((el) => !!el.closest('.cdk-overlay-container'))).toBe(true);
@@ -190,14 +190,14 @@ test.describe('dialogs and panels cover the screen and are not clipped', () => {
     await fillRegisterStep1(page, ACCOUNT);
     await page.getByTestId('register-next').click();
     await page.getByTestId('register-step-2').waitFor({ state: 'visible' });
-    await page.getByLabel('Email').fill(ACCOUNT.email);
-    await page.getByLabel(/^Password/).fill(ACCOUNT.password);
-    await page.getByLabel(/^Confirm password/).fill(ACCOUNT.password);
+    await page.getByLabel('Correo electrónico').fill(ACCOUNT.email);
+    await page.getByLabel(/^Contraseña/).fill(ACCOUNT.password);
+    await page.getByLabel(/^Confirmar contraseña/).fill(ACCOUNT.password);
     await page.getByTestId('register-next').click();
     await page.getByTestId('register-step-3').waitFor({ state: 'visible' });
     // The step animation leaves no transform behind (it would trap the fixed mask).
     await page.waitForTimeout(400);
-    await page.getByRole('button', { name: 'Privacy policy', exact: true }).first().click();
+    await page.getByRole('button', { name: 'Política de privacidad', exact: true }).first().click();
     const dialog = page.getByRole('dialog', { name: 'Política de privacidad' });
     await expectCoversViewport(dialog, 'legal document dialog', { modal: true });
     await page.keyboard.press('Escape');
@@ -211,60 +211,60 @@ test.describe('dialogs and panels cover the screen and are not clipped', () => {
 
     await expect(async () => {
       await page.keyboard.press('?');
-      await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeVisible({
+      await expect(page.getByRole('dialog', { name: 'Atajos de teclado' })).toBeVisible({
         timeout: 1_500,
       });
     }).toPass();
     await expectCoversViewport(
-      page.getByRole('dialog', { name: 'Keyboard shortcuts' }),
+      page.getByRole('dialog', { name: 'Atajos de teclado' }),
       'shortcuts dialog',
       {
         modal: true,
       },
     );
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeHidden();
+    await expect(page.getByRole('dialog', { name: 'Atajos de teclado' })).toBeHidden();
 
     await expect(async () => {
       await page.keyboard.press('Control+k');
-      await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeVisible({
+      await expect(page.getByRole('dialog', { name: 'Paleta de comandos' })).toBeVisible({
         timeout: 1_500,
       });
     }).toPass();
     await expectCoversViewport(
-      page.getByRole('dialog', { name: 'Command palette' }),
+      page.getByRole('dialog', { name: 'Paleta de comandos' }),
       'command palette',
       {
         modal: true,
       },
     );
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeHidden();
+    await expect(page.getByRole('dialog', { name: 'Paleta de comandos' })).toBeHidden();
   });
 
   test('notifications panel, user menu and help', async ({ as }) => {
     const page = await as('owner');
     await openShell(page);
 
-    await page.getByRole('button', { name: /^Notifications/ }).click();
+    await page.getByRole('button', { name: /^Notificaciones/ }).click();
     const bell = page.locator('.p-popover').last();
     await expectCoversViewport(bell, 'notifications panel');
     await page.keyboard.press('Escape');
     await expect(bell).toBeHidden();
 
-    const user = page.locator('.user-menu__trigger');
+    const user = page.getByRole('button', { name: /^Menú de / });
     await user.click();
-    const userMenu = page.getByRole('menu', { name: /^Account of / });
+    const userMenu = page.getByRole('menu', { name: /^Cuenta de / });
     await expectCoversViewport(userMenu, 'user menu');
     expect(await userMenu.evaluate((el) => !!el.closest('.cdk-overlay-container'))).toBe(true);
     await page.keyboard.press('Escape');
     await expect(userMenu).toBeHidden();
     await expect(user).toBeFocused();
 
-    const help = page.getByRole('button', { name: 'Help', exact: true });
+    const help = page.getByRole('button', { name: 'Ayuda', exact: true });
     test.skip(await help.isHidden(), 'the help menu is not in the top bar on this viewport');
     await help.click();
-    const helpMenu = page.getByRole('menu', { name: 'Help' });
+    const helpMenu = page.getByRole('menu', { name: 'Ayuda' });
     await expectCoversViewport(helpMenu, 'help menu');
     await page.keyboard.press('Escape');
     await expect(helpMenu).toBeHidden();
@@ -274,7 +274,7 @@ test.describe('dialogs and panels cover the screen and are not clipped', () => {
     const page = await as('owner');
     await openShell(page);
 
-    const switcher = page.getByRole('button', { name: /^Current organization/ });
+    const switcher = page.getByRole('button', { name: /^Organización actual/ });
     if (await switcher.isVisible()) {
       await switcher.click();
       const menu = page.getByRole('menu', { name: /rganiza/ });
@@ -292,7 +292,7 @@ test.describe('dialogs and panels cover the screen and are not clipped', () => {
   test('header search results', async ({ as }) => {
     const page = await as('owner');
     await openShell(page);
-    const search = page.getByRole('searchbox', { name: /Search projects/ });
+    const search = page.getByRole('searchbox', { name: /Buscar proyectos/ });
     test.skip(await search.isHidden(), 'the header search is an icon on this viewport');
     await search.fill('inc');
     const results = page.locator('.global-search__panel');
@@ -308,8 +308,8 @@ test.describe('dialogs and panels cover the screen and are not clipped', () => {
     const target = workflow.statuses.find((status) => status.id !== workflow.initial_status_id);
     expect(target, 'a second status to move to').toBeDefined();
     await addTransitionViaApi(owner, project.id, {
-      id: 'complete-data',
-      name: 'Complete with data',
+      id: 'completar',
+      name: 'Completar con datos',
       from: [workflow.initial_status_id],
       to: (target as { id: string }).id,
       validators: [
@@ -323,10 +323,10 @@ test.describe('dialogs and panels cover the screen and are not clipped', () => {
     const page = await as('owner');
     await openIssueView(page, issue.key);
     await page.getByTestId('transition-button').click();
-    const menu = page.getByRole('menu', { name: 'Change status' });
+    const menu = page.getByRole('menu', { name: 'Cambiar estado' });
     await expectCoversViewport(menu, 'transition menu');
     expect(await menu.evaluate((el) => !!el.closest('.cdk-overlay-container'))).toBe(true);
-    await page.getByTestId('transition-option-complete-data').click();
+    await page.getByTestId('transition-option-completar').click();
 
     const dialog = page.getByRole('dialog').last();
     await expectCoversViewport(dialog, 'transition dialog', { modal: true, tall: true });
