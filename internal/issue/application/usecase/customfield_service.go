@@ -299,7 +299,7 @@ func (s *CustomFieldService) ReplaceProjectLayout(ctx context.Context, actorID u
 // layoutInvalid builds a fresh layout error carrying the problems. The shared error value must not be
 // extended, because WithDetails mutates it.
 func layoutInvalid(problems []apperror.FieldError) error {
-	return apperror.WithCode(apperror.KindValidation, "project.field_layout_invalid", "the field layout is not valid").WithDetails(problems...)
+	return apperror.WithCode(apperror.KindValidation, "project.field_layout_invalid", "la disposicion de campos no es valida").WithDetails(problems...)
 }
 
 // layoutView builds the layout a project shows for an issue type.
