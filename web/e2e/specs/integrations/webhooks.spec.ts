@@ -2,8 +2,8 @@ import { expect, test } from '../../fixtures/test.ts';
 import { orgIdBySlug } from '../../lib/api.ts';
 import { appPath } from '../../lib/paths.ts';
 
-test.describe('webhooks de la organización', () => {
-  test('crea un webhook, muestra el secreto una vez, prueba el envío y lo elimina', async ({
+test.describe('organization webhooks', () => {
+  test('creates a webhook, shows the secret once, tests delivery and deletes it', async ({
     as,
     api,
     data,
@@ -79,13 +79,13 @@ test.describe('webhooks de la organización', () => {
     await expect(page.getByTestId('webhook-item').filter({ hasText: name })).toHaveCount(0);
   });
 
-  test('quien no administra la organización no entra', async ({ as }) => {
+  test('someone who does not administer the organization cannot enter', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath('/organization/webhooks'));
     await expect(page.getByRole('heading', { name: 'Webhooks', exact: true })).toHaveCount(0);
   });
 
-  test('la página cumple la auditoría de layout', async ({ as, audit }) => {
+  test('the page passes the layout audit', async ({ as, audit }) => {
     const page = await as('owner');
     await page.goto(appPath('/organization/webhooks'));
     await expect(page.getByTestId('webhook-new')).toBeVisible();

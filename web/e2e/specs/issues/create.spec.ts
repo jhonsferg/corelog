@@ -2,8 +2,12 @@ import { expect, test } from '../../fixtures/test.ts';
 import { appPath } from '../../lib/paths.ts';
 import { projectWithIssue } from './issue-fixtures.ts';
 
-test.describe('crear incidencia', () => {
-  test('el diálogo crea una incidencia, ofrece crear otra y abrirla', async ({ as, api, data }) => {
+test.describe('create issue', () => {
+  test('the dialog creates an issue, offers to create another and to open it', async ({
+    as,
+    api,
+    data,
+  }) => {
     const { project } = await projectWithIssue(api, data, 'crt');
     const page = await as('member');
     await page.goto(appPath(`/projects/${project.key}/board`));
@@ -22,7 +26,7 @@ test.describe('crear incidencia', () => {
     await expect(page.getByRole('textbox', { name: /Resumen/ })).toHaveValue('');
   });
 
-  test('el atajo c abre el diálogo y un campo obligatorio del proyecto bloquea el envío', async ({
+  test('the c shortcut opens the dialog and a required project field blocks submitting', async ({
     as,
     api,
     data,

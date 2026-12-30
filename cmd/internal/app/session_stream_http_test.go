@@ -185,7 +185,7 @@ func TestNewLoginAlertReachesOtherSessionsThroughTheStream(t *testing.T) {
 		t.Fatal("a known device must not alert")
 	}
 
-	// "No fui yo": revoking the new session from the first one closes its live stream.
+	// "It was not me": revoking the new session from the first one closes its live stream.
 	req, _ := http.NewRequest(http.MethodDelete, srv.URL+"/api/v1/users/me/sessions/"+sessionB.String(), nil)
 	req.Header.Set("Authorization", "Bearer "+tokenA)
 	resp, err := http.DefaultClient.Do(req)

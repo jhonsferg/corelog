@@ -1,8 +1,8 @@
 import { expect, test } from '../../fixtures/test.ts';
 import { appPath } from '../../lib/paths.ts';
 
-test.describe('administración de la plataforma: correo y trabajos', () => {
-  test('el administrador ve la cola de correo, filtra por estado y activa la actualización', async ({
+test.describe('platform administration: mail and jobs', () => {
+  test('the administrator sees the mail queue, filters by status and turns on refresh', async ({
     as,
   }) => {
     const page = await as('admin');
@@ -19,7 +19,7 @@ test.describe('administración de la plataforma: correo y trabajos', () => {
     await expect(page.getByRole('heading', { name: 'Cola de correo', exact: true })).toBeVisible();
   });
 
-  test('el administrador ve los trabajos programados con su última ejecución', async ({ as }) => {
+  test('the administrator sees the scheduled jobs with their last run', async ({ as }) => {
     const page = await as('admin');
     await page.goto(appPath('/organization/jobs'));
     await expect(
@@ -29,7 +29,9 @@ test.describe('administración de la plataforma: correo y trabajos', () => {
     await expect(page.getByText('Correcta').first()).toBeVisible();
   });
 
-  test('quien no administra la plataforma ve la página de acceso denegado', async ({ as }) => {
+  test('someone who does not administer the platform sees the access denied page', async ({
+    as,
+  }) => {
     const page = await as('owner');
     for (const path of ['/organization/email-outbox', '/organization/jobs']) {
       await page.goto(appPath(path));
@@ -38,7 +40,7 @@ test.describe('administración de la plataforma: correo y trabajos', () => {
     }
   });
 
-  test('las páginas cumplen la auditoría de layout', async ({ as, audit }) => {
+  test('the pages pass the layout audit', async ({ as, audit }) => {
     const page = await as('admin');
     await page.goto(appPath('/organization/email-outbox'));
     await expect(page.getByRole('heading', { name: 'Cola de correo', exact: true })).toBeVisible();

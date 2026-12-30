@@ -36,8 +36,8 @@ async function removeAccount(page: Page, password: string): Promise<void> {
   });
 }
 
-test.describe('registro de cuenta (/register)', () => {
-  test('la contraseña y su confirmación deben coincidir y el envío espera los consentimientos', async ({
+test.describe('account registration (/register)', () => {
+  test('the password and its confirmation must match and submitting waits for the consents', async ({
     page,
   }) => {
     await page.goto(appPath('/register'));
@@ -70,7 +70,7 @@ test.describe('registro de cuenta (/register)', () => {
     await expect(page.getByRole('checkbox', { name: /comunicaciones/ })).not.toBeChecked();
   });
 
-  test('los nombres y el teléfono muestran sus reglas en español', async ({ page }) => {
+  test('names and phone show their rules', async ({ page }) => {
     await page.goto(appPath('/register'));
     await page.getByLabel(/^Nombres/).fill('Ana1');
     await page.getByLabel(/^Apellidos/).fill('  ');
@@ -82,7 +82,7 @@ test.describe('registro de cuenta (/register)', () => {
     await expect(page.getByText('El teléfono no es válido para el país elegido')).toBeVisible();
   });
 
-  test('un número internacional pegado cambia el país y se da formato mientras se escribe', async ({
+  test('a pasted international number changes the country and is formatted while typing', async ({
     page,
   }) => {
     await page.goto(appPath('/register'));
@@ -98,7 +98,7 @@ test.describe('registro de cuenta (/register)', () => {
     await expect(phone).toBeFocused();
   });
 
-  test('cada documento se lee en una ventana y aceptarlo ahí marca su casilla', async ({
+  test('each document is read in a window and accepting it there ticks its box', async ({
     page,
   }) => {
     await page.goto(appPath('/register'));
@@ -126,7 +126,7 @@ test.describe('registro de cuenta (/register)', () => {
     await expect(box).toBeChecked();
   });
 
-  test('los enlaces del pie abren el documento sin marcar nada', async ({ page }) => {
+  test('the footer links open the document without ticking anything', async ({ page }) => {
     await page.goto(appPath('/register'));
     const footer = page.getByRole('navigation', { name: 'Documentos legales' });
     for (const [link, title] of [
@@ -145,7 +145,7 @@ test.describe('registro de cuenta (/register)', () => {
     await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(0);
   });
 
-  test('crea la cuenta con nombres, teléfono y consentimientos y llega a /onboarding', async ({
+  test('creates the account with names, phone and consents and reaches /onboarding', async ({
     browser,
   }) => {
     const { password } = readE2eEnv();
@@ -194,7 +194,7 @@ test.describe('registro de cuenta (/register)', () => {
     }
   });
 
-  test('un correo repetido se explica en español junto al campo', async ({ browser, data }) => {
+  test('a repeated email is explained next to the field', async ({ browser, data }) => {
     const { password } = readE2eEnv();
     test.skip(!password, 'E2E_USER_PASSWORD is not set');
     const existing = await data.registerUser('dup');
@@ -214,7 +214,7 @@ test.describe('registro de cuenta (/register)', () => {
     }
   });
 
-  test('la pantalla de registro rellena cumple la auditoría de layout', async ({ page, audit }) => {
+  test('the filled registration screen passes the layout audit', async ({ page, audit }) => {
     await page.goto(appPath('/register'));
     await expect(page.getByRole('heading', { name: 'Crear cuenta' })).toBeVisible();
     await fillRegisterStep1(page, account(uniqueEmail(), 'Secreta-12345'));

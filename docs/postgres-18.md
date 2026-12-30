@@ -1,121 +1,120 @@
-# PostgreSQL 18: migración desde PostgreSQL 17
+# PostgreSQL 18: migration from PostgreSQL 17
 
-Este documento describe la migración de la base de datos de CoreLog de PostgreSQL 17 a PostgreSQL 18: por qué se hace, qué cambia en la imagen oficial, el orden exacto del corte en el VPS, cómo verificar los datos, cómo volver atrás y qué hacer con el entorno local.
+This document describes the migration of CoreLog's database from PostgreSQL 17 to PostgreSQL 18: why it is done, what changes in the official image, the exact cutover order on the VPS, how to verify the data, how to go back and what to do with the local environment.
 
-## 1. Por qué
+## 1. Why
 
-PostgreSQL 17 deja de ser la versión más reciente con soporte completo. PostgreSQL 18 aporta mejoras de rendimiento y de mantenimiento, y el proyecto mantiene la rama 17 solo con correcciones. La base de datos de producción es pequeña (decenas de MB), así que el coste de la migración es bajo y compensa hacerla ahora, mientras el volumen de datos permite una copia lógica completa en pocos minutos.
+PostgreSQL 17 is no longer the newest fully supported version. PostgreSQL 18 brings performance and maintenance improvements, and the project keeps the 17 branch only with fixes. The production database is small (tens of MB), so the migration cost is low and it pays off to do it now, while the data volume allows a full logical copy in a few minutes.
 
-La migración usa `pg_dump` y restauración en una base nueva (no `pg_upgrade`): es más simple de verificar, deja el volumen antiguo intacto como salida de emergencia y no depende de tener los binarios de ambas versiones a la vez.
+The migration uses `pg_dump` and a restore into a new database (not `pg_upgrade`): it is simpler to verify, leaves the old volume untouched as an emergency exit and does not depend on having both versions' binaries at once.
 
-## 2. Qué cambia en la imagen oficial `postgres`
+## 2. What changes in the official `postgres` image
 
-Comprobado con las imágenes `postgres:17-alpine` y `postgres:18.7-alpine` (versiones 17.12 y 18.7):
+Checked with the `postgres:17-alpine` and `postgres:18.7-alpine` images (versions 17.12 and 18.7):
 
-| Aspecto | PostgreSQL 17 | PostgreSQL 18 |
+| Aspect | PostgreSQL 17 | PostgreSQL 18 |
 | --- | --- | --- |
 | `PGDATA` | `/var/lib/postgresql/data` | `/var/lib/postgresql/18/docker` |
-| Volumen declarado en la imagen | `/var/lib/postgresql/data` | `/var/lib/postgresql` |
-| Checksums de datos | desactivados por defecto | activados por defecto (`data_checksums = on`) |
+| Volume declared in the image | `/var/lib/postgresql/data` | `/var/lib/postgresql` |
+| Data checksums | off by default | on by default (`data_checksums = on`) |
 
-Consecuencias para el stack:
+Consequences for the stack:
 
-- El volumen de PostgreSQL 18 se monta en `/var/lib/postgresql`. Montarlo en `/var/lib/postgresql/data` (la ruta de la versión 17) con la imagen 18 deja la base de datos antigua en una subcarpeta que el contenedor no usa: la aplicación arrancaría con una base vacía.
-- Por eso el volumen nuevo tiene **otro nombre** (`corelog_pg18_data`). El volumen de PostgreSQL 17 (`corelog_db_data`) no se monta en ningún servicio nuevo y se conserva para el rollback.
-- Los checksums quedan activados en la base nueva. No afectan a la aplicación; tienen un coste pequeño de CPU en escrituras.
-- Para el corte se usa el `pg_dump` del contenedor de origen (17), que se restaura en el contenedor de destino (18). No hace falta instalar ningún cliente en el servidor.
+- The PostgreSQL 18 volume is mounted at `/var/lib/postgresql`. Mounting it at `/var/lib/postgresql/data` (version 17's path) with the 18 image leaves the old database in a subfolder the container does not use: the application would start with an empty database.
+- That is why the new volume has a **different name** (`corelog_pg18_data`). The PostgreSQL 17 volume (`corelog_db_data`) is not mounted in any new service and is kept for rollback.
+- Checksums are enabled in the new database. They do not affect the application; they have a small CPU cost on writes.
+- The cutover uses the `pg_dump` of the source container (17), restored into the target container (18). No client needs to be installed on the server.
 
-Imagen elegida: `postgres:18.7-alpine` (versión menor estable vigente al redactar esto; la imagen reporta `PG_VERSION=18.7`). Se fija la etiqueta menor para que las actualizaciones de imagen sean explícitas.
+Chosen image: `postgres:18.7-alpine` (the current stable minor version when this was written; the image reports `PG_VERSION=18.7`). The minor tag is pinned so image updates are explicit.
 
-## 3. Extensiones y SQL
+## 3. Extensions and SQL
 
-Las migraciones de `migrations/postgres` usan `pgcrypto` (migración 1) y `pg_trgm` (migración 42, con creación condicional). Ambas están disponibles en PostgreSQL 18.7 (`pgcrypto` 1.4, `pg_trgm` 1.6). Las 60 migraciones se aplican sin errores sobre PostgreSQL 18.7 y la suite Go se ejecuta contra esa base (ver la sección 8).
+The migrations in `migrations/postgres` use `pgcrypto` (migration 1) and `pg_trgm` (migration 42, created conditionally). Both are available in PostgreSQL 18.7 (`pgcrypto` 1.4, `pg_trgm` 1.6). The 60 migrations apply without errors on PostgreSQL 18.7 and the Go suite runs against that database (see section 8).
 
-Diferencia de comportamiento encontrada en el ensayo: al borrar una fila referenciada por una clave foránea `ON DELETE RESTRICT`, PostgreSQL 17 devuelve SQLSTATE `23503` (`foreign_key_violation`) y PostgreSQL 18 devuelve `23001` (`restrict_violation`). El código de la aplicación que traduce esos errores a "en uso" o "referencia no válida" acepta ahora ambos códigos (`internal/workflow`, `internal/issue`, `internal/project`, `internal/calendar` y `internal/platform/retention`). Cualquier código nuevo que compare SQLSTATE debe aceptar los dos.
+Behavior difference found in the rehearsal: when deleting a row referenced by an `ON DELETE RESTRICT` foreign key, PostgreSQL 17 returns SQLSTATE `23503` (`foreign_key_violation`) and PostgreSQL 18 returns `23001` (`restrict_violation`). The application code that translates those errors into "in use" or "invalid reference" now accepts both codes (`internal/workflow`, `internal/issue`, `internal/project`, `internal/calendar` and `internal/platform/retention`). Any new code that compares SQLSTATE must accept both.
 
-## 4. Corte en el VPS
+## 4. Cutover on the VPS
 
-Ejecutar en `/opt/corelog`. Los comandos están en `deploy/vps/postgres-17-to-18.sh`, que imprime cada paso.
+Run in `/opt/corelog`. The commands are in `deploy/vps/postgres-17-to-18.sh`, which prints each step.
 
-Tiempo de parada estimado (no medido a escala real): la API y la interfaz quedan paradas desde el paso 1 hasta el final del paso 8. Para 15-60 MB, el volcado y la restauración tardan segundos o pocos minutos; el total de parada prevista es de **5 a 15 minutos**, según el tamaño y el tiempo de arranque del contenedor. En el ensayo de la sección 8 (256 KB de volcado comprimido) el proceso completo de `migrate` tardó unos 20 segundos.
+Estimated downtime (not measured at real scale): the API and UI are stopped from step 1 to the end of step 8. For 15-60 MB, dump and restore take seconds or a few minutes; the expected total downtime is **5 to 15 minutes**, depending on size and container startup time. In the rehearsal of section 8 (256 KB compressed dump) the whole `migrate` process took about 20 seconds.
 
-Orden del corte:
+Cutover order:
 
-1. **Desactivar el despliegue automático.** En GitHub, el workflow de despliegue se ejecuta en cada `push` a `main` si `AUTO_DEPLOY` es `true`. Mientras el corte esté en curso, no debe ejecutarse: un despliegue con el archivo nuevo arrancaría una base vacía. Dejar `AUTO_DEPLOY` en `false` o no fusionar hasta terminar.
-2. **Copia de seguridad previa (sin parar nada).**
-   `sh /opt/corelog/deploy/vps/postgres-17-to-18.sh plan` (solo lectura: versión, tamaños, conteos) y después `sh .../postgres-17-to-18.sh backup`. Se genera `/var/backups/vps/corelog-pg17-AAAAMMDD-HHMMSS.sql.gz` con su `.sha256`, y los conteos y checksums de origen.
-3. **Colocar el archivo de PostgreSQL 18 sin arrancarlo.** Copiar `deploy/docker-compose.prod.yml` a `/opt/corelog/docker-compose.yml` y, si se usan capas (`COMPOSE_FILE` en `.env`), copiar también `deploy/`. No ejecutar `docker compose up` todavía. El script `migrate` se niega a continuar si el archivo sigue apuntando a PostgreSQL 17.
-4. **Corte.** `sh .../postgres-17-to-18.sh migrate`. El script hace, en este orden:
-   1. Para `api`, `worker` y `ui` (los que escriben).
-   2. Calcula conteos y checksums del origen con la base aún encendida (solo lectura).
-   3. Vuelca la base final en `/var/backups/vps/cutover-AAAAMMDD-HHMMSS/final-pg17.sql.gz`.
-   4. Para el servicio `db` de PostgreSQL 17. El contenedor antiguo se elimina al recrear el servicio; **su volumen no se toca**.
-   5. Arranca `db` con la imagen 18 y el volumen `<proyecto>_corelog_pg18_data` (vacío, creado por compose).
-   6. Restaura el volcado con `psql -v ON_ERROR_STOP=1`.
-   7. Compara conteos por tabla y checksums de claves (`issues`, `comments`, `users`, `projects`, `organizations`). **Si hay cualquier diferencia, el script termina con error y no arranca la API.**
-   8. Arranca el resto del stack y comprueba `/health`.
-5. **Verificación manual** (sección 5) y reactivar `AUTO_DEPLOY` solo cuando el archivo de PostgreSQL 18 esté en `main`.
+1. **Disable automatic deployment.** In GitHub, the deployment workflow runs on every `push` to `main` if `AUTO_DEPLOY` is `true`. While the cutover is in progress it must not run: a deployment with the new file would start an empty database. Leave `AUTO_DEPLOY` as `false` or do not merge until finished.
+2. **Backup first (without stopping anything).**
+   `sh /opt/corelog/deploy/vps/postgres-17-to-18.sh plan` (read-only: version, sizes, counts) and then `sh .../postgres-17-to-18.sh backup`. It produces `/var/backups/vps/corelog-pg17-YYYYMMDD-HHMMSS.sql.gz` with its `.sha256`, plus the source counts and checksums.
+3. **Put the PostgreSQL 18 file in place without starting it.** Copy `deploy/docker-compose.prod.yml` to `/opt/corelog/docker-compose.yml` and, if layers are used (`COMPOSE_FILE` in `.env`), copy `deploy/` too. Do not run `docker compose up` yet. The `migrate` script refuses to continue if the file still points to PostgreSQL 17.
+4. **Cutover.** `sh .../postgres-17-to-18.sh migrate`. The script does, in this order:
+   1. Stops `api`, `worker` and `ui` (the writers).
+   2. Computes source counts and checksums with the database still up (read-only).
+   3. Dumps the final database to `/var/backups/vps/cutover-YYYYMMDD-HHMMSS/final-pg17.sql.gz`.
+   4. Stops the PostgreSQL 17 `db` service. The old container is removed when the service is recreated; **its volume is not touched**.
+   5. Starts `db` with the 18 image and the `<project>_corelog_pg18_data` volume (empty, created by compose).
+   6. Restores the dump with `psql -v ON_ERROR_STOP=1`.
+   7. Compares per-table counts and key checksums (`issues`, `comments`, `users`, `projects`, `organizations`). **If there is any difference, the script ends with an error and does not start the API.**
+   8. Starts the rest of the stack and checks `/health`.
+5. **Manual verification** (section 5), and re-enable `AUTO_DEPLOY` only when the PostgreSQL 18 file is on `main`.
 
-Si el paso 4 falla antes del paso 8, la base de PostgreSQL 17 sigue en su volumen. Ver la sección 6.
+If step 4 fails before substep 8, the PostgreSQL 17 database is still on its volume. See section 6.
 
-## 5. Verificación
+## 5. Verification
 
-Consultas de comprobación en el contenedor nuevo (`docker exec -it <proyecto>-db-1 psql -U corelog -d corelog`):
+Check queries in the new container (`docker exec -it <project>-db-1 psql -U corelog -d corelog`):
 
 ```sql
 show server_version;                 -- 18.x
 show data_checksums;                 -- on
-select count(*) from issues;         -- igual que en el origen
-select md5(string_agg(id::text, ',' order by id)) from issues;   -- igual que en el origen
-select count(*) from schema_migrations where dirty;              -- 0 filas
-select version, dirty from schema_migrations;                     -- misma versión que antes del corte
+select count(*) from issues;         -- same as the source
+select md5(string_agg(id::text, ',' order by id)) from issues;   -- same as the source
+select count(*) from schema_migrations where dirty;              -- 0 rows
+select version, dirty from schema_migrations;                     -- same version as before the cutover
 ```
 
-El script ya hace la comparación por tabla de todas las tablas del esquema `public` y los checksums de claves. Los archivos `counts-pg17.txt`, `counts-pg18.txt`, `checksums-pg17.txt` y `checksums-pg18.txt` quedan en la carpeta del corte.
+The script already compares every table of the `public` schema and the key checksums. The files `counts-pg17.txt`, `counts-pg18.txt`, `checksums-pg17.txt` and `checksums-pg18.txt` remain in the cutover folder.
 
-Después del corte, comprobar también: inicio de sesión, un listado de incidencias, una búsqueda, la creación de un comentario y `GET /health` desde el propio servidor.
+After the cutover also check: sign-in, an issue list, a search, creating a comment and `GET /health` from the server itself.
 
 ## 6. Rollback
 
-Hay dos situaciones:
+There are two situations:
 
-- **Fallo durante `migrate` (antes del paso 8).** El volumen de PostgreSQL 17 (`<proyecto>_corelog_db_data`) no se ha modificado. Ejecutar `sh .../postgres-17-to-18.sh rollback`. Es lo mismo que volver atrás después de un corte correcto, pero sin volcado previo si el contenedor nuevo no está encendido.
-- **Problema después del corte.** `rollback` guarda antes un volcado de la base de PostgreSQL 18 (`/var/backups/vps/rollback-from-pg18-*.sql.gz`) para recuperar a mano las escrituras hechas después del corte. Después escribe `docker-compose.pg17-rollback.yml` (imagen `postgres:17-alpine` y volumen `corelog_db_data` en `/var/lib/postgresql/data`), para los escritores, arranca `db` con esa capa y el resto del stack.
+- **Failure during `migrate` (before substep 8).** The PostgreSQL 17 volume (`<project>_corelog_db_data`) has not been modified. Run `sh .../postgres-17-to-18.sh rollback`. It is the same as going back after a successful cutover, but without a prior dump if the new container is not up.
+- **Problem after the cutover.** `rollback` first saves a dump of the PostgreSQL 18 database (`/var/backups/vps/rollback-from-pg18-*.sql.gz`) to recover by hand the writes made after the cutover. Then it writes `docker-compose.pg17-rollback.yml` (image `postgres:17-alpine` and volume `corelog_db_data` at `/var/lib/postgresql/data`), stops the writers, and starts `db` with that layer and the rest of the stack.
 
-Puntos importantes del rollback:
+Important points about rollback:
 
-- Las escrituras hechas en PostgreSQL 18 después del corte no están en el volumen antiguo. Solo se recuperan con el volcado guardado.
-- **Añadir `docker-compose.pg17-rollback.yml` a `COMPOSE_FILE` en `/opt/corelog/.env`** (después del archivo base, separado por dos puntos). Si no se hace, el siguiente despliegue vuelve a poner la base en PostgreSQL 18 con el volumen nuevo.
-- La capa usa `!override`, que requiere Docker Compose 2.24.4 o superior. Comprobar con `docker compose version`.
-- No se elimina ningún volumen en ningún caso.
+- Writes made in PostgreSQL 18 after the cutover are not on the old volume. They can only be recovered from the saved dump.
+- **Add `docker-compose.pg17-rollback.yml` to `COMPOSE_FILE` in `/opt/corelog/.env`** (after the base file, separated by a colon). Otherwise the next deployment puts the database back on PostgreSQL 18 with the new volume.
+- The layer uses `!override`, which requires Docker Compose 2.24.4 or later. Check with `docker compose version`.
+- No volume is deleted in any case.
 
-## 7. Entorno local
+## 7. Local environment
 
-El stack local (`docker-compose.local.yaml`, proyecto `corelog-local`) sigue en PostgreSQL 17 a propósito. Su volumen `corelog-local_corelog_local_db_data` contiene datos de PostgreSQL 17 y el servicio nuevo, sin una copia previa, arrancaría una base vacía.
+The local stack (`docker-compose.local.yaml`, project `corelog-local`) stays on PostgreSQL 17 on purpose. Its `corelog-local_corelog_local_db_data` volume contains PostgreSQL 17 data, and the new service, without a prior copy, would start an empty database.
 
-Pasos para migrar el entorno local (el usuario o el orquestador):
+Steps to migrate the local environment:
 
-1. Parar la API si está en marcha (`docker stop corelog-local-api-1`), para que no escriba durante la copia.
-2. Revisar el plan sin cambios: `sh scripts/local-pg18-migrate.sh` (solo lectura, muestra conteos de origen).
-3. Copiar los datos a un volumen nuevo: `sh scripts/local-pg18-migrate.sh --yes`. Crea `corelog-local_corelog_local_pg18_db_data`, restaura el volcado en un contenedor temporal de PostgreSQL 18, compara conteos por tabla y termina con error si difieren. No modifica ni elimina el volumen antiguo ni los contenedores del stack.
-4. En `docker-compose.local.yaml`, en el servicio `db`: imagen `postgres:18.7-alpine`, volumen `corelog_local_pg18_db_data:/var/lib/postgresql`, y declarar `corelog_local_pg18_db_data:` en la sección `volumes` (manteniendo `corelog_local_db_data:` como referencia).
-5. `docker compose -f docker-compose.local.yaml up -d db api ui` y comprobar la aplicación.
+1. Stop the API if it is running (`docker stop corelog-local-api-1`), so it does not write during the copy.
+2. Dump the current database with `pg_dump --no-owner --no-privileges`.
+3. Restore the dump with `psql -v ON_ERROR_STOP=1` into a new PostgreSQL 18 volume (`corelog-local_corelog_local_pg18_db_data`) and compare per-table counts. Do not modify or delete the old volume.
+4. In `docker-compose.local.yaml`, in the `db` service: image `postgres:18.7-alpine`, volume `corelog_local_pg18_db_data:/var/lib/postgresql`, and declare `corelog_local_pg18_db_data:` in the `volumes` section (keeping `corelog_local_db_data:` for reference).
+5. `docker compose -f docker-compose.local.yaml up -d db api ui` and check the application.
 
-Para volver atrás en local, restaurar las líneas anteriores del archivo y arrancar el stack: el volumen de PostgreSQL 17 sigue intacto. Borrar el volumen nuevo solo cuando se esté seguro de que no contiene datos que interesen.
+To go back locally, restore the previous lines of the file and start the stack: the PostgreSQL 17 volume is still intact. Delete the new volume only when you are sure it holds no data you care about.
 
-## 8. Ensayo realizado
+## 8. Rehearsal performed
 
-Todo con contenedores y volúmenes de prueba (prefijo `pg18-`, puertos 17200-17219), datos sintéticos y sin credenciales reales. Ningún contenedor ni volumen del stack local se usó ni se modificó.
+Everything with test containers and volumes (prefix `pg18-`, ports 17200-17219), synthetic data and no real credentials. No container or volume of the local stack was used or modified.
 
-- Migraciones: las 60 de `migrations/postgres` aplicadas sobre PostgreSQL 18.7 con `migrate/migrate:v4.17.1`.
-- Suite Go completa (`go test ./cmd/... ./internal/...`) contra PostgreSQL 18.7: todos los paquetes en `ok` (137), y `TestPerformanceHotEndpoints` en verde. Antes de corregir el código de la sección 3 hubo un único fallo (`TestDeleteStatusInUseByAWorkflowOrAnIssue`, SQLSTATE 23001), que pasa en PostgreSQL 17 y en 18 tras la corrección.
-- Procedimiento de copia (`pg_dump --no-owner --no-privileges` desde 17.12, restauración con `psql -v ON_ERROR_STOP=1` en 18.7): 89 tablas, conteos idénticos por tabla, checksums de `issues`, `comments`, `users`, `projects`, `organizations` idénticos.
-- Scripts: `plan`, `backup`, `migrate` (sobre el proyecto de prueba, con PostgreSQL 17 antes y PostgreSQL 18 después) y `rollback` (de vuelta a PostgreSQL 17 con el volumen original, con los datos intactos).
-- Script local: dry run y ejecución con `--yes` contra un contenedor de prueba.
+- Migrations: the 60 in `migrations/postgres` applied on PostgreSQL 18.7 with `migrate/migrate:v4.17.1`.
+- Full Go suite (`go test ./cmd/... ./internal/...`) against PostgreSQL 18.7: every package `ok` (137), and `TestPerformanceHotEndpoints` green. Before fixing the code of section 3 there was a single failure (`TestDeleteStatusInUseByAWorkflowOrAnIssue`, SQLSTATE 23001), which passes on PostgreSQL 17 and on 18 after the fix.
+- Copy procedure (`pg_dump --no-owner --no-privileges` from 17.12, restore with `psql -v ON_ERROR_STOP=1` on 18.7): 89 tables, identical per-table counts, identical checksums of `issues`, `comments`, `users`, `projects`, `organizations`.
+- Scripts: `plan`, `backup`, `migrate` (on the test project, with PostgreSQL 17 before and PostgreSQL 18 after) and `rollback` (back to PostgreSQL 17 with the original volume, with the data intact).
 
-## 9. Pendiente y limitaciones
+## 9. Pending and limitations
 
-- No se probó el camino de error de `migrate` (conteos distintos) con datos reales: la comparación es la misma que la del caso correcto, pero no se ha forzado una diferencia.
-- Los tiempos de parada son estimaciones; deben medirse en el primer corte.
-- `docker-compose.yaml` (raíz, para `make docker-up`) sigue en PostgreSQL 17 con el volumen `corelog_db_data` por la misma razón que el local.
-- Revisar la versión de Docker Compose del VPS antes del corte (`!override` requiere 2.24.4 o superior).
+- The error path of `migrate` (different counts) was not tested with real data: the comparison is the same as in the successful case, but a difference was not forced.
+- Downtime figures are estimates; they must be measured at the first cutover.
+- `docker-compose.yaml` (root, for `make docker-up`) stays on PostgreSQL 17 with the `corelog_db_data` volume for the same reason as the local one.
+- Check the VPS's Docker Compose version before the cutover (`!override` requires 2.24.4 or later).

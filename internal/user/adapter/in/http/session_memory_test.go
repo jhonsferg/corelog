@@ -11,7 +11,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/user/domain"
 )
 
-// memorySessionRepo es un repositorio de sesiones en memoria para las pruebas HTTP.
+// memorySessionRepo is an in-memory session repository for the HTTP tests.
 type memorySessionRepo struct {
 	sessions map[uuid.UUID]*domain.Session
 }

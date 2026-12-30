@@ -16,7 +16,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/sprint/domain"
 )
 
-// fakeSprints implementa el servicio de sprints con errores configurables.
+// fakeSprints implements the sprint service with configurable errors.
 type fakeSprints struct {
 	port.Service
 	sprint *domain.Sprint

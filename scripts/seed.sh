@@ -8,10 +8,10 @@
 set -euo pipefail
 
 if [ -z "${SEED_PASSWORD:-}" ]; then
-  echo "SEED_PASSWORD es obligatorio: define la contrasena de las cuentas de prueba." >&2
+  echo "SEED_PASSWORD is required: set the password of the test accounts." >&2
   exit 1
 fi
 
 cd "$(dirname "$0")/.."
-echo "==> Sembrando la base de datos de CoreLog..."
+echo "==> Seeding the CoreLog database..."
 go run ./cmd/seed "$@"

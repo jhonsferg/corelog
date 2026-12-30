@@ -13,7 +13,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/platform/apperror"
 )
 
-// CalendarRepository lee hitos de sprints e incidencias. Es solo lectura: no guarda estado propio.
+// CalendarRepository reads sprint and issue milestones. It is read only: it keeps no state of its own.
 // querier is what the repository needs of the database handle; *sqlx.DB satisfies it.
 type querier interface {
 	GetContext(ctx context.Context, dest any, query string, args ...any) error
@@ -39,8 +39,8 @@ type eventRow struct {
 	Day      time.Time `db:"day"`
 }
 
-// Events combina inicio y fin de sprint con las fechas limite de incidencias. Las fechas se comparan
-// como date para que la zona horaria del servidor no mueva un evento de dia.
+// Events combines sprint start and end with issue due dates. Dates are compared
+// as date so that the server time zone does not move an event to another day.
 func (r *CalendarRepository) Events(ctx context.Context, projectID uuid.UUID, from, to time.Time) ([]port.Event, error) {
 	const query = `
 		SELECT 'sprint_start' AS kind, id AS source_id, name AS title, start_date AS day
@@ -73,7 +73,7 @@ func (r *CalendarRepository) Events(ctx context.Context, projectID uuid.UUID, fr
 	return events, nil
 }
 
-// linkFor devuelve la pantalla donde se ve el hito.
+// linkFor returns the screen where the milestone is shown.
 func linkFor(kind string, projectID, sourceID uuid.UUID) string {
 	if kind == "issue_due" {
 		return fmt.Sprintf("/issues/%s", sourceID)

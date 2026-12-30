@@ -2,8 +2,8 @@ import { orgIdBySlug } from '../../lib/api.ts';
 import { appPath } from '../../lib/paths.ts';
 import { expect, test } from '../../fixtures/test.ts';
 
-test.describe('versiones del proyecto', () => {
-  test('crea una versión, la publica moviendo lo pendiente y consulta sus notas', async ({
+test.describe('project versions', () => {
+  test('creates a version, releases it moving what is pending and reads its notes', async ({
     as,
     api,
     data,
@@ -65,7 +65,7 @@ test.describe('versiones del proyecto', () => {
     await expect(item.getByText('Archivada', { exact: true })).toBeVisible();
   });
 
-  test('un colaborador ve las versiones sin acciones de gestión', async ({ as, api, data }) => {
+  test('a contributor sees the versions without management actions', async ({ as, api, data }) => {
     const owner = await api('owner');
     const orgId = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', orgId, 'ver-ro');
@@ -82,11 +82,7 @@ test.describe('versiones del proyecto', () => {
     await expect(page.getByTestId('version-release')).toHaveCount(0);
   });
 
-  test('los componentes muestran responsable y política de asignación', async ({
-    as,
-    api,
-    data,
-  }) => {
+  test('the components show owner and assignment policy', async ({ as, api, data }) => {
     const owner = await api('owner');
     const orgId = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', orgId, 'comp');

@@ -12,7 +12,7 @@ import (
 
 var _ port.BacklogRepository = (*IssueRepository)(nil)
 
-// ListBacklog devuelve las incidencias del proyecto ordenadas por rank y, a igualdad, por id.
+// ListBacklog returns the project issues ordered by rank and, on ties, by id.
 func (r *IssueRepository) ListBacklog(ctx context.Context, projectID uuid.UUID) ([]*domain.Issue, error) {
 	var rows []issueRow
 	if err := r.db.SelectContext(ctx, &rows, `
@@ -32,7 +32,7 @@ func (r *IssueRepository) ListBacklog(ctx context.Context, projectID uuid.UUID) 
 	return items, nil
 }
 
-// SaveRanks guarda el rank de varias incidencias del proyecto en una sola transaccion.
+// SaveRanks stores the rank of several project issues in one transaction.
 func (r *IssueRepository) SaveRanks(ctx context.Context, projectID uuid.UUID, ranks map[uuid.UUID]string) error {
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {

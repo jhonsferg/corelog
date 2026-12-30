@@ -15,8 +15,8 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_API: ghcr.io/utp-devs/corelog-api
-  IMAGE_UI: ghcr.io/utp-devs/corelog-ui
+  IMAGE_API: ghcr.io/jhonsferg/corelog-api
+  IMAGE_UI: ghcr.io/jhonsferg/corelog-ui
 
 jobs:
   build-and-push:

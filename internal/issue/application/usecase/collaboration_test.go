@@ -10,7 +10,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/issue/domain"
 )
 
-// memCollab guarda comentarios, actividad y menciones en memoria.
+// memCollab stores comments, activity and mentions in memory.
 type memCollab struct {
 	comments   []*domain.Comment
 	activities []*domain.Activity

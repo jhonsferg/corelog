@@ -188,7 +188,7 @@ type rankResponse struct {
 	SprintID  *string  `json:"sprint_id"`
 }
 
-// Rank responde PUT /backlog/rank: mueve varias incidencias a una seccion junto a un ancla.
+// Rank handles PUT /backlog/rank: moves several issues to a section next to an anchor.
 func (h *Handler) Rank(w http.ResponseWriter, r *http.Request) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {

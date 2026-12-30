@@ -1,12 +1,12 @@
 # 03 · Firewall (ufw)
 
-← [02 Usuarios y SSH](02-usuarios-permisos-y-ssh.md) · [Índice](README.md) · Siguiente: [04 Endurecimiento del sistema](04-endurecimiento-del-sistema.md)
+← [02 Users and SSH](02-users-permissions-and-ssh.md) · [Index](README.md) · Next: [04 System hardening](04-system-hardening.md)
 
-**Objetivo:** que el servidor solo responda en SSH, HTTP y HTTPS, y que ningún contenedor se exponga por accidente.
+**Goal:** the server only answers on SSH, HTTP and HTTPS, and no container is exposed by accident.
 
-## 1. Configuración base
+## 1. Base configuration
 
-Script: [`recursos/scripts/ufw-setup.sh`](recursos/scripts/ufw-setup.sh).
+Script: [`resources/scripts/ufw-setup.sh`](resources/scripts/ufw-setup.sh).
 
 ```bash
 ufw default deny incoming
@@ -20,9 +20,9 @@ ufw --force enable
 ufw status verbose
 ```
 
-> **Abrir SSH antes de habilitar.** `ufw enable` con la política `deny incoming` y sin la regla del 22 corta la sesión actual y obliga a usar la consola de rescate. Verificar siempre con una **conexión nueva** antes de cerrar la sesión de trabajo.
+> **Open SSH before enabling.** `ufw enable` with the `deny incoming` policy and no rule for port 22 cuts the current session and forces you to use the rescue console. Always verify with a **new connection** before closing the working session.
 
-Resultado esperado:
+Expected result:
 
 ```
 Status: active
@@ -31,28 +31,28 @@ Default: deny (incoming), allow (outgoing), deny (routed)
 22/tcp   ALLOW IN  Anywhere   # SSH
 80/tcp   ALLOW IN  Anywhere   # HTTP
 443/tcp  ALLOW IN  Anywhere   # HTTPS
-(+ las mismas reglas en IPv6)
+(+ the same rules for IPv6)
 ```
 
-El puerto 80 solo sirve para redirigir a HTTPS y para el reto ACME si se usa `http-01`; con el certificado wildcard por DNS (documento [12](12-dns-y-certificados-tls.md)) sigue siendo necesario para la redirección.
+Port 80 is only used to redirect to HTTPS and for the ACME challenge if `http-01` is used; with the DNS wildcard certificate (document [12](12-dns-and-tls-certificates.md)) it is still needed for the redirect.
 
-## 2. La trampa: Docker se salta ufw
+## 2. The trap: Docker bypasses ufw
 
-Docker inserta sus propias reglas en `iptables` **antes** de las de ufw. Un contenedor publicado con `-p 8080:80` queda abierto a Internet aunque `ufw status` no muestre ese puerto.
+Docker inserts its own `iptables` rules **before** the ufw ones. A container published with `-p 8080:80` is open to the Internet even though `ufw status` does not show that port.
 
-Reglas para evitarlo:
+Rules to prevent it:
 
-1. **Publicar siempre en loopback**: `127.0.0.1:18080:8080`, nunca `8080:8080`.
-2. El único componente que escucha en interfaces públicas es Nginx (red `host`, puertos 80/443).
-3. Las bases de datos **no publican ningún puerto**; solo se alcanzan por la red interna de Compose.
+1. **Always publish on loopback**: `127.0.0.1:18080:8080`, never `8080:8080`.
+2. The only component listening on public interfaces is Nginx (`host` network, ports 80/443).
+3. Databases **publish no ports**; they are only reachable through the internal Compose network.
 
-Verificación (debe listar solo 22, 80 y 443 en `0.0.0.0`, y el resto en `127.0.0.1`):
+Verification (it must list only 22, 80 and 443 on `0.0.0.0`, and everything else on `127.0.0.1`):
 
 ```bash
 ss -tlnpH | awk '{print $4, $6}' | sort -u
 ```
 
-Ejemplo del servidor documentado:
+Example from the documented server:
 
 ```
 0.0.0.0:22         sshd
@@ -61,30 +61,30 @@ Ejemplo del servidor documentado:
 127.0.0.1:18080    docker-proxy   (API)
 127.0.0.1:18081    docker-proxy   (frontend)
 127.0.0.1:10020    docker-proxy   (Anubis)
-127.0.0.1:25       exim4          (correo local, ver documento 04)
+127.0.0.1:25       exim4          (local mail, see document 04)
 ```
 
-## 3. Integración con fail2ban
+## 3. Integration with fail2ban
 
-fail2ban usa `banaction = ufw`: cada baneo se convierte en una regla `REJECT` de ufw con el comentario `by Fail2Ban after N attempts against <jail>`. Ver [11](11-fail2ban.md). Los baneos permanentes se acumulan: revisar la lista de vez en cuando con `ufw status numbered | grep -c Fail2Ban`.
+fail2ban uses `banaction = ufw`: each ban becomes a ufw `REJECT` rule with the comment `by Fail2Ban after N attempts against <jail>`. See [11](11-fail2ban.md). Permanent bans accumulate: review the list from time to time with `ufw status numbered | grep -c Fail2Ban`.
 
-## 4. Opcionales
+## 4. Optional measures
 
-| Medida | Cuándo | Cómo |
+| Measure | When | How |
 |---|---|---|
-| Limitar intentos SSH | Si se prefiere ufw a fail2ban | `ufw limit 22/tcp` |
-| SSH solo por VPN (WireGuard) | Servidores críticos | `ufw allow in on wg0 to any port 2222 proto tcp` y no abrir el 22 público. **Es la configuración del servidor de referencia; no se aplicó en el nuevo** |
-| Aceptar solo IPs de Cloudflare en 80/443 | Si se activa el proxy de Cloudflare | Permitir únicamente los rangos publicados por Cloudflare y configurar `real_ip` en Nginx (documento [12](12-dns-y-certificados-tls.md)) |
-| Firewall del proveedor | Siempre que exista | Reglas equivalentes en el panel: una segunda barrera ante un error de ufw |
-| Registro | Diagnóstico | `ufw logging low` (por defecto) |
+| Limit SSH attempts | If ufw is preferred over fail2ban | `ufw limit 22/tcp` |
+| SSH over VPN only (WireGuard) | Critical servers | `ufw allow in on wg0 to any port 2222 proto tcp` and do not open public port 22. **This is the reference server's configuration; it was not applied on the new one** |
+| Accept only Cloudflare IPs on 80/443 | If the Cloudflare proxy is enabled | Allow only the ranges published by Cloudflare and configure `real_ip` in Nginx (document [12](12-dns-and-tls-certificates.md)) |
+| Provider firewall | Whenever available | Equivalent rules in the panel: a second barrier against a ufw mistake |
+| Logging | Diagnostics | `ufw logging low` (default) |
 
-## 5. Verificación
+## 5. Verification
 
-| Comprobación | Resultado esperado |
+| Check | Expected result |
 |---|---|
 | `ufw status verbose` | `active`, `deny (incoming)` |
-| `ss -tlnpH` | Solo 22/80/443 públicos |
-| `nmap -Pn -p- <IP_DEL_VPS>` (desde otro equipo) | Solo 22, 80 y 443 abiertos |
-| Conexión SSH nueva | Entra |
+| `ss -tlnpH` | Only 22/80/443 public |
+| `nmap -Pn -p- <VPS_IP>` (from another machine) | Only 22, 80 and 443 open |
+| New SSH connection | Gets in |
 
-Continuar con [04 · Endurecimiento del sistema](04-endurecimiento-del-sistema.md).
+Continue with [04 · System hardening](04-system-hardening.md).

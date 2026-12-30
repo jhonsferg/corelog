@@ -88,13 +88,13 @@ type watcherStateResponse struct {
 	Count      int  `json:"count"`
 }
 
-// assignRequest acepta assignee_id como uuid o como null (desasignar). Se distingue la ausencia del campo
-// del null: un campo omitido se rechaza.
+// assignRequest accepts assignee_id as uuid or as null (unassign). The absence of the field is told apart
+// from null: an omitted field is rejected.
 type assignRequest struct {
 	AssigneeID nullableUUID `json:"assignee_id"`
 }
 
-// nullableUUID recuerda si el campo llego en el JSON y guarda su valor textual, o nil si llego null.
+// nullableUUID remembers whether the field arrived in the JSON and keeps its textual value, or nil if null.
 type nullableUUID struct {
 	Present bool
 	Value   *string
@@ -106,7 +106,7 @@ func (n *nullableUUID) UnmarshalJSON(data []byte) error {
 		n.Value = nil
 		return nil
 	}
-	// Un valor que no es texto JSON llega tal cual y falla la validacion de uuid (validation.failed).
+	// A value that is not a JSON string arrives as is and fails the uuid validation (validation.failed).
 	value := string(data)
 	if err := json.Unmarshal(data, &value); err != nil {
 		value = string(data)
@@ -115,7 +115,7 @@ func (n *nullableUUID) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// assignedUserValidation valida el uuid de una asignacion no nula.
+// assignedUserValidation validates the uuid of a non-null assignment.
 type assignedUserValidation struct {
 	AssigneeID string `json:"assignee_id" validate:"required,uuid4"`
 }
@@ -157,7 +157,7 @@ type issueResponse struct {
 	UpdatedAt                time.Time                  `json:"updated_at"`
 }
 
-// toIssueResponse arma la respuesta de una incidencia. names contiene el nombre de cada persona implicada.
+// toIssueResponse builds the response of an issue. names holds the name of each person involved.
 func toIssueResponse(t *domain.Issue, names map[uuid.UUID]string) issueResponse {
 	resp := issueResponse{
 		ID:             t.ID.String(),
@@ -211,7 +211,7 @@ func toIssueResponses(issues []*domain.Issue, names map[uuid.UUID]string) []issu
 	return out
 }
 
-// personIDs devuelve los usuarios que aparecen en las incidencias (solicitante y responsable).
+// personIDs returns the users that appear in the issues (reporter and assignee).
 func personIDs(issues ...*domain.Issue) []uuid.UUID {
 	ids := make([]uuid.UUID, 0, len(issues)*2)
 	for _, t := range issues {

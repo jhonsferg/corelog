@@ -651,7 +651,7 @@ func TestIssueService_ListFiltersByAssignee(t *testing.T) {
 	}
 }
 
-// roleLookupOf adapta el resolutor de roles del modulo al puerto de autorizacion del hexagono authorization.
+// roleLookupOf adapts the module role resolver to the authorization port of the authorization hexagon.
 type roleLookupOf struct {
 	resolver port.ProjectRoleResolver
 }
@@ -687,8 +687,8 @@ func (r *fakeBacklogRepo) SaveRanks(_ context.Context, _ uuid.UUID, ranks map[uu
 	return nil
 }
 
-// TestIssueService_MoveInBacklogRenumbersRanks comprueba el reordenado, la renumeracion de rank,
-// la validacion de posicion y los permisos (viewer sin acceso a mover).
+// TestIssueService_MoveInBacklogRenumbersRanks checks the reorder, the rank renumbering,
+// the position validation and the permissions (viewer without access to move).
 func TestIssueService_MoveInBacklogRenumbersRanks(t *testing.T) {
 	ctx := context.Background()
 	first := &domain.Issue{ID: uuid.New(), ProjectID: domain.DefaultProjectID, Summary: "primera", Rank: "000001"}
@@ -735,8 +735,8 @@ func stringPtr(value string) *string {
 	return &value
 }
 
-// fakeSharedRepo cumple AssigneeWatcherRepository y BacklogRepository a la vez, como el repositorio de
-// Postgres. Protege contra que un case del switch de wiring tape al otro.
+// fakeSharedRepo satisfies AssigneeWatcherRepository and BacklogRepository at once, like the
+// Postgres repository. It guards against one case of the wiring switch hiding the other.
 type fakeSharedRepo struct {
 	fakeBacklogRepo
 }
@@ -745,8 +745,8 @@ func (fakeSharedRepo) UpdateAndWatchAssignee(context.Context, *domain.Issue, uui
 	return nil
 }
 
-// TestIssueService_BacklogWiredWhenRepositoryAlsoImplementsOtherPorts es la regresion del bug en que el
-// backlog no se conectaba porque el repositorio tambien cumple AssigneeWatcherRepository.
+// TestIssueService_BacklogWiredWhenRepositoryAlsoImplementsOtherPorts is the regression of the bug where the
+// backlog was not connected because the repository also satisfies AssigneeWatcherRepository.
 func TestIssueService_BacklogWiredWhenRepositoryAlsoImplementsOtherPorts(t *testing.T) {
 	shared := &fakeSharedRepo{fakeBacklogRepo: fakeBacklogRepo{items: []*domain.Issue{}}}
 	svc := NewIssueService(newFakeIssueRepo(), newFakeUserDirectory(), shared, contributorRoleResolver())
@@ -764,8 +764,8 @@ func (f *fakeNotifier) Notify(_ context.Context, userID uuid.UUID, _, _, _ strin
 	return nil
 }
 
-// TestIssueService_AssignNotifiesAssignee comprueba que asignar a otra persona la avisa, y que asignarse a si
-// mismo no genera aviso.
+// TestIssueService_AssignNotifiesAssignee checks that assigning to another person notifies them, and that assigning
+// to yourself does not generate a notice.
 func TestIssueService_AssignNotifiesAssignee(t *testing.T) {
 	ctx := context.Background()
 	repo := newFakeIssueRepo()

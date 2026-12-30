@@ -5,8 +5,8 @@ import { appPath } from '../../lib/paths.ts';
 const ROW = 'scheme-row-issue_created';
 const EMAIL_SWITCH = 'scheme-channel-issue_created-email';
 
-test.describe('notificaciones del proyecto', () => {
-  test('el propietario personaliza una regla, la guarda, persiste al recargar y la restablece', async ({
+test.describe('project notifications', () => {
+  test('the owner customizes a rule, saves it, it persists on reload and is reset', async ({
     as,
     api,
     data,
@@ -51,7 +51,7 @@ test.describe('notificaciones del proyecto', () => {
     await owner.delete(`projects/${project.id}/notification-scheme`);
   });
 
-  test('cancelar el restablecimiento no cambia nada y descartar deshace las ediciones', async ({
+  test('cancelling the reset changes nothing and discarding undoes the edits', async ({
     as,
     api,
     data,
@@ -69,7 +69,7 @@ test.describe('notificaciones del proyecto', () => {
     await expect(page.getByTestId(ROW).getByTestId('scheme-badge-inherited')).toBeVisible();
   });
 
-  test('quien no puede editar el proyecto no ve el esquema', async ({ as, api, data }) => {
+  test('someone who cannot edit the project does not see the scheme', async ({ as, api, data }) => {
     const owner = await api('owner');
     const orgId = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', orgId, 'notif-ro');
@@ -78,7 +78,7 @@ test.describe('notificaciones del proyecto', () => {
     await expect(page.getByTestId('scheme-save')).toHaveCount(0);
   });
 
-  test('la página cumple la auditoría de layout', async ({ as, api, data, audit }) => {
+  test('the page passes the layout audit', async ({ as, api, data, audit }) => {
     const owner = await api('owner');
     const orgId = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', orgId, 'notif-audit');
@@ -89,8 +89,8 @@ test.describe('notificaciones del proyecto', () => {
   });
 });
 
-test.describe('notificaciones por defecto de la organización', () => {
-  test('el administrador personaliza el esquema, lo ve guardado y lo restablece', async ({
+test.describe('default notifications of the organization', () => {
+  test('the administrator customizes the scheme, sees it saved and resets it', async ({
     as,
     api,
   }) => {
@@ -124,7 +124,7 @@ test.describe('notificaciones por defecto de la organización', () => {
     }
   });
 
-  test('la página cumple la auditoría de layout', async ({ as, audit }) => {
+  test('the page passes the layout audit', async ({ as, audit }) => {
     const page = await as('orgadmin');
     await page.goto(appPath('/organization/notifications'));
     await expect(page.getByTestId(ROW)).toBeVisible();

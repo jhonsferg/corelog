@@ -18,7 +18,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/platform/authtoken"
 )
 
-// assignViewerResolver da el rol viewer en el proyecto de pruebas: puede ver la incidencia pero no editarla.
+// assignViewerResolver gives the viewer role in the test project: it can see the issue but not edit it.
 type assignViewerResolver struct{}
 
 func (assignViewerResolver) FindRole(context.Context, uuid.UUID, uuid.UUID) (*string, error) {
@@ -188,7 +188,7 @@ func TestIssueHTTP_AssignAndUnassign(t *testing.T) {
 	})
 }
 
-// chiWithService monta el router de incidencias sobre un servicio concreto.
+// chiWithService mounts the issue router over a specific service.
 func chiWithService(service issueport.Service, jwtSecret string) *chi.Mux {
 	r := chi.NewRouter()
 	issuehttp.NewHandler(service, jwtSecret).RegisterRoutes(r)

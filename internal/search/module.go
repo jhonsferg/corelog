@@ -20,7 +20,7 @@ type Module struct {
 	jql *usecase.JQLService
 }
 
-// NewModule conecta el indice de busqueda (SQL sobre proyectos e incidencias).
+// NewModule wires the search index (SQL over projects and issues).
 func NewModule(index port.Index, jwtSecret string) *Module {
 	service := usecase.NewSearchService(index)
 	return &Module{Service: service, Handler: httpadapter.NewHandler(service, jwtSecret)}

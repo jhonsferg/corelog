@@ -42,32 +42,32 @@ func NewProjectService(repo port.Repository, memberRepo port.MemberRepository, o
 	return &ProjectService{repo: repo, memberRepo: memberRepo, orgs: orgs, catalogRepo: catalog}
 }
 
-// WithAuthorizer conecta el autorizador de acciones de proyecto. Sin el, el servicio deniega.
+// WithAuthorizer wires the project action authorizer. Without it, the service denies.
 func (s *ProjectService) WithAuthorizer(authorizer port.ProjectAuthorizer) *ProjectService {
 	s.authorizer = authorizer
 	return s
 }
 
-// WithEvents conecta el publicador de eventos de proyecto. Sin el, las acciones no publican eventos.
+// WithEvents wires the project event publisher. Without it, actions publish no events.
 func (s *ProjectService) WithEvents(events port.EventPublisher) *ProjectService {
 	s.events = events
 	return s
 }
 
-// WithTeamGrants conecta el repositorio de roles de equipo. Sin el, los equipos no aportan acceso y
-// las rutas de equipos responden como vacias o no validas.
+// WithTeamGrants wires the team role repository. Without it, teams grant no access and
+// the team routes answer as empty or not valid.
 func (s *ProjectService) WithTeamGrants(teamGrants port.TeamGrantRepository) *ProjectService {
 	s.teamGrants = teamGrants
 	return s
 }
 
-// WithRecents conecta el registro de vistas recientes. Los fallos se registran y no afectan a la lectura.
+// WithRecents wires the recent views record. Failures are logged and do not affect the read.
 func (s *ProjectService) WithRecents(recents port.RecentRecorder) *ProjectService {
 	s.recents = recents
 	return s
 }
 
-// WithTransactions conecta el gestor de transacciones. Sin el, cada escritura va sin transaccion
+// WithTransactions wires the transaction manager. Without it, each write goes without a transaction
 // envolvente.
 func (s *ProjectService) WithTransactions(tx txRunner) *ProjectService {
 	s.tx = tx
@@ -79,7 +79,7 @@ var (
 	_ port.ProjectManager = (*ProjectService)(nil)
 )
 
-// Create crea un proyecto de tipo legado (kanban o scrum) en la organizacion.
+// Create creates a legacy-type project (kanban or scrum) in the organization.
 func (s *ProjectService) Create(ctx context.Context, actorID, orgID uuid.UUID, key, name, description string, projectType domain.ProjectType, visibility domain.Visibility) (*domain.Project, error) {
 	if projectType != domain.ProjectTypeKanban && projectType != domain.ProjectTypeScrum {
 		return nil, domain.ErrInvalidProject
@@ -107,7 +107,7 @@ func (s *ProjectService) Get(ctx context.Context, actorID uuid.UUID, globalRole 
 	return project, nil
 }
 
-// List devuelve los proyectos visibles para el actor dentro de una organizacion.
+// List returns the projects visible to the actor within an organization.
 func (s *ProjectService) List(ctx context.Context, actorID uuid.UUID, globalRole string, orgID uuid.UUID) ([]*domain.Project, error) {
 	orgRole, err := s.orgRoleOf(ctx, orgID, actorID)
 	if err != nil {
@@ -136,8 +136,8 @@ func (s *ProjectService) Update(ctx context.Context, actorID uuid.UUID, globalRo
 	return project, nil
 }
 
-// Delete es la entrada legada: borra logicamente sin confirmacion escrita. Los llamadores nuevos
-// usan DeleteProject.
+// Delete is the legacy entry: soft-deletes without written confirmation. New callers
+// use DeleteProject.
 func (s *ProjectService) Delete(ctx context.Context, actorID uuid.UUID, globalRole string, id uuid.UUID) error {
 	project, orgRole, err := s.loadVisible(ctx, actorID, globalRole, id)
 	if err != nil {
@@ -335,7 +335,7 @@ func (s *ProjectService) scopeFor(actorID uuid.UUID, globalRole, orgRole string)
 	}
 }
 
-// orgRoleOf devuelve el rol del actor en la organizacion, o "" si no pertenece a ella.
+// orgRoleOf returns the role of the actor in the organization, or "" if not a member.
 func (s *ProjectService) orgRoleOf(ctx context.Context, orgID, actorID uuid.UUID) (string, error) {
 	role, found, err := s.orgs.MemberRole(ctx, orgID, actorID)
 	if err != nil {
@@ -347,8 +347,8 @@ func (s *ProjectService) orgRoleOf(ctx context.Context, orgID, actorID uuid.UUID
 	return role, nil
 }
 
-// loadVisible carga el proyecto y comprueba que el actor puede verlo. Lo que el actor no puede
-// ver responde NotFound, sin revelar que existe.
+// loadVisible loads the project and checks the actor can see it. What the actor cannot
+// see answers NotFound, without revealing that it exists.
 func (s *ProjectService) loadVisible(ctx context.Context, actorID uuid.UUID, globalRole string, id uuid.UUID) (*domain.Project, string, error) {
 	project, err := s.repo.FindByID(ctx, id)
 	if err != nil {
@@ -421,7 +421,7 @@ func forbidden() error {
 	return apperror.New(apperror.KindForbidden, "no tienes permiso para realizar esta operacion sobre el proyecto")
 }
 
-// authorize delega la decision de acceso al autorizador. Sin autorizador se deniega.
+// authorize delegates the access decision to the authorizer. Without an authorizer it denies.
 func (s *ProjectService) authorize(ctx context.Context, action string, projectID, actorID uuid.UUID, globalRole string) error {
 	if s.authorizer == nil {
 		return forbidden()
@@ -429,7 +429,7 @@ func (s *ProjectService) authorize(ctx context.Context, action string, projectID
 	return s.authorizer.Authorize(ctx, action, actorID, globalRole, projectID)
 }
 
-// allowed indica si la accion esta permitida; una denegacion no es un error para el llamador.
+// allowed says whether the action is permitted; a denial is not an error for the caller.
 func (s *ProjectService) allowed(ctx context.Context, action string, projectID, actorID uuid.UUID, globalRole string) (bool, error) {
 	err := s.authorize(ctx, action, projectID, actorID, globalRole)
 	if err == nil {

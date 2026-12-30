@@ -357,7 +357,7 @@ func (h *Handler) SetTeam(w http.ResponseWriter, r *http.Request) {
 	httpresponse.JSON(w, http.StatusOK, toPrivateUserResponse(user))
 }
 
-// currentSession devuelve la sesion del token de la peticion. Sin validacion de sesiones devuelve uuid.Nil.
+// currentSession returns the session of the request token. Without session validation it returns uuid.Nil.
 func currentSession(r *http.Request) uuid.UUID {
 	id, _ := appmw.SessionIDFromContext(r.Context())
 	return id

@@ -1,8 +1,8 @@
 import { expect, test } from '../../fixtures/test.ts';
 import { appPath } from '../../lib/paths.ts';
 
-test.describe('selector de país del teléfono', () => {
-  test('el panel se ve completo sobre el formulario en un viewport corto y elige un país', async ({
+test.describe('phone country selector', () => {
+  test('the panel is fully visible over the form in a short viewport and picks a country', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 560 });
@@ -45,7 +45,7 @@ test.describe('selector de país del teléfono', () => {
     await expect(page.getByLabel(/^Teléfono/)).toBeFocused();
   });
 
-  test('se cierra con Escape y devuelve el foco al botón', async ({ page }) => {
+  test('closes with Escape and returns the focus to the button', async ({ page }) => {
     await page.goto(appPath('/register'));
     const trigger = page.getByRole('button', { name: /^País:/ });
     await trigger.click();

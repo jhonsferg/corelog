@@ -6,7 +6,7 @@ import { expect, test } from '../../fixtures/test.ts';
 // The reset and verification tokens travel by email, so the specs intercept the requests that carry them.
 // The seeded accounts are never touched.
 
-test.describe('recuperación de contraseña y verificación de correo', () => {
+test.describe('password recovery and email verification', () => {
   test.beforeEach(async ({ page }, testInfo) => {
     const theme = testInfo.project.name.endsWith('-dark') ? 'dark' : 'light';
     await page.addInitScript(
@@ -17,14 +17,14 @@ test.describe('recuperación de contraseña y verificación de correo', () => {
     );
   });
 
-  test('el acceso ofrece el enlace para recuperar la contraseña', async ({ page }) => {
+  test('sign-in offers the link to recover the password', async ({ page }) => {
     await page.goto(appPath('/login'));
     await page.getByRole('link', { name: '¿Olvidaste tu contraseña?' }).click();
     await expect(page).toHaveURL(/\/forgot-password$/);
     await expect(page.getByRole('heading', { name: 'Recupera tu contraseña' })).toBeVisible();
   });
 
-  test('pedir el enlace muestra siempre el mismo mensaje y una cuenta atrás', async ({ page }) => {
+  test('asking for the link always shows the same message and a countdown', async ({ page }) => {
     await page.goto(appPath('/forgot-password'));
     await waitForImages(page);
     await page.getByLabel('Correo electrónico').fill('nadie-existe@example.com');
@@ -34,7 +34,7 @@ test.describe('recuperación de contraseña y verificación de correo', () => {
     await expect(page.getByTestId('forgot-resend').getByRole('button')).toBeDisabled();
   });
 
-  test('un correo inválido no se envía', async ({ page }) => {
+  test('an invalid email is not sent', async ({ page }) => {
     let calls = 0;
     await page.route('**/auth/password/forgot', async (route) => {
       calls += 1;
@@ -47,7 +47,7 @@ test.describe('recuperación de contraseña y verificación de correo', () => {
     expect(calls).toBe(0);
   });
 
-  test('restablecer: contraseña distinta, débil y correcta', async ({ page }) => {
+  test('reset: different, weak and correct password', async ({ page }) => {
     let attempt = 0;
     await page.route('**/auth/password/reset', async (route) => {
       attempt += 1;
@@ -77,7 +77,7 @@ test.describe('recuperación de contraseña y verificación de correo', () => {
     await expect(page.getByTestId('reset-login')).toHaveAttribute('href', '/login');
   });
 
-  test('un enlace vencido ofrece pedir otro', async ({ page }) => {
+  test('an expired link offers to ask for another', async ({ page }) => {
     await page.route('**/auth/password/reset', (route) =>
       route.fulfill({
         status: 400,
@@ -94,12 +94,12 @@ test.describe('recuperación de contraseña y verificación de correo', () => {
     await expect(page).toHaveURL(/\/forgot-password$/);
   });
 
-  test('sin token el enlace de restablecer es inválido', async ({ page }) => {
+  test('without a token the reset link is invalid', async ({ page }) => {
     await page.goto(appPath('/reset-password'));
     await expect(page.getByTestId('reset-invalid')).toBeVisible();
   });
 
-  test('verificar el correo: éxito y error', async ({ page }) => {
+  test('verify the email: success and error', async ({ page }) => {
     await page.route('**/auth/email/verify', async (route) => {
       const body = route.request().postDataJSON() as { token: string };
       if (body.token === 'bueno') await route.fulfill({ status: 204 });
@@ -115,7 +115,7 @@ test.describe('recuperación de contraseña y verificación de correo', () => {
     await expect(page.getByTestId('verify-error')).toBeVisible();
   });
 
-  test('el inicio de sesión explica el límite de intentos con la espera', async ({ page }) => {
+  test('sign-in explains the attempt limit with the wait', async ({ page }) => {
     await page.route('**/auth/login', (route) =>
       route.fulfill({
         status: 429,
@@ -130,7 +130,7 @@ test.describe('recuperación de contraseña y verificación de correo', () => {
     await expect(page.getByRole('alert').first()).toContainText('2 minutos');
   });
 
-  test('la cuenta bloqueada y el correo sin verificar tienen su mensaje', async ({ page }) => {
+  test('the locked account and the unverified email have their message', async ({ page }) => {
     let calls = 0;
     await page.route('**/auth/login', (route) => {
       calls += 1;
@@ -156,7 +156,7 @@ test.describe('recuperación de contraseña y verificación de correo', () => {
     await expect(page.getByRole('alert').first()).toContainText('no está verificado');
   });
 
-  test('las tres pantallas cumplen la auditoría de layout', async ({ page, audit }) => {
+  test('the three screens pass the layout audit', async ({ page, audit }) => {
     for (const [path, name] of [
       ['/forgot-password', 'forgot-password'],
       ['/reset-password?token=x', 'reset-password'],

@@ -10,7 +10,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/platform/apperror"
 )
 
-// Status es el estado de un sprint: planificado, activo o cerrado.
+// Status is the state of a sprint: planned, active or closed.
 type Status string
 
 const (
@@ -19,7 +19,7 @@ const (
 	StatusClosed  Status = "closed"
 )
 
-// defaultSprintDays es la duracion que se asume al iniciar un sprint sin fecha de fin.
+// defaultSprintDays is the duration assumed when starting a sprint without end date.
 const defaultSprintDays = 14
 
 var (
@@ -38,8 +38,8 @@ var (
 	ErrInvalidTargetSprint = apperror.WithCode(apperror.KindValidation, "sprint.invalid_target", "El sprint de destino debe estar planificado y ser del mismo proyecto")
 )
 
-// Sprint es una iteracion de trabajo de un proyecto. Nace planificado, se inicia (congelando el alcance
-// comprometido) y se completa una sola vez.
+// Sprint is a work iteration of a project. It is born planned, gets started (freezing the committed
+// scope) and is completed only once.
 type Sprint struct {
 	ID              uuid.UUID
 	ProjectID       uuid.UUID
@@ -58,7 +58,7 @@ type Sprint struct {
 	UpdatedAt       time.Time
 }
 
-// NewSprint valida los datos de un sprint nuevo. Nace planificado; el id lo asigna la base de datos.
+// NewSprint validates the data of a new sprint. It is born planned; the database assigns the id.
 func NewSprint(now time.Time, projectID uuid.UUID, name, goal string, start, end *time.Time) (*Sprint, error) {
 	name, goal, err := validateText(name, goal)
 	if err != nil {
@@ -76,7 +76,7 @@ func NewSprint(now time.Time, projectID uuid.UUID, name, goal string, start, end
 	}, nil
 }
 
-// Patch son los cambios opcionales de un sprint. Un puntero a cero (time.Time{}) en las fechas las borra.
+// Patch is the optional changes of a sprint. A pointer to zero (time.Time{}) in the dates clears them.
 type Patch struct {
 	Name      *string
 	Goal      *string
@@ -84,7 +84,7 @@ type Patch struct {
 	EndDate   *time.Time
 }
 
-// Edit aplica los cambios. Un sprint cerrado no se edita; uno activo no puede perder sus fechas.
+// Edit applies the changes. A closed sprint is not edited; an active one cannot lose its dates.
 func (s *Sprint) Edit(now time.Time, p Patch) error {
 	if s.Status == StatusClosed {
 		return ErrSprintClosed
@@ -117,7 +117,7 @@ func (s *Sprint) Edit(now time.Time, p Patch) error {
 	return nil
 }
 
-// StartParams son los datos que se confirman al iniciar el sprint; los nil conservan lo planificado.
+// StartParams is the data confirmed when starting the sprint; nil ones keep what was planned.
 type StartParams struct {
 	Name      *string
 	Goal      *string
@@ -125,7 +125,7 @@ type StartParams struct {
 	EndDate   *time.Time
 }
 
-// Start activa un sprint planificado con sus datos definitivos. Sin fechas, empieza hoy y dura dos semanas.
+// Start activates a planned sprint with its final data. Without dates, it starts today and lasts two weeks.
 func (s *Sprint) Start(now time.Time, p StartParams) error {
 	if s.Status != StatusPlanned {
 		return ErrSprintNotPlanned
@@ -151,7 +151,7 @@ func (s *Sprint) Start(now time.Time, p StartParams) error {
 	return nil
 }
 
-// Complete cierra un sprint activo y fija sus puntos completados.
+// Complete closes an active sprint and fixes its completed points.
 func (s *Sprint) Complete(now time.Time, completedPoints float64) error {
 	if s.Status != StatusActive {
 		return ErrSprintNotActive
@@ -164,7 +164,7 @@ func (s *Sprint) Complete(now time.Time, completedPoints float64) error {
 	return nil
 }
 
-// CheckDeletable indica si el sprint puede borrarse: solo los planificados.
+// CheckDeletable says whether the sprint can be deleted: only planned ones.
 func (s *Sprint) CheckDeletable() error {
 	if s.Status != StatusPlanned {
 		return ErrSprintNotDeletable
@@ -195,7 +195,7 @@ func zeroToNil(t *time.Time) *time.Time {
 	return t
 }
 
-// dateOf trunca un instante a su fecha UTC.
+// dateOf truncates an instant to its UTC date.
 func dateOf(t time.Time) time.Time {
 	t = t.UTC()
 	return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, time.UTC)

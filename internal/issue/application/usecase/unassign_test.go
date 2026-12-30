@@ -11,7 +11,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/platform/apperror"
 )
 
-// TestIssueService_Unassign cubre desasignar: permiso, historial, aviso e idempotencia.
+// TestIssueService_Unassign covers unassigning: permission, history, notice and idempotency.
 func TestIssueService_Unassign(t *testing.T) {
 	ctx := context.Background()
 

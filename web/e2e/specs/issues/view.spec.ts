@@ -3,8 +3,8 @@ import { appPath } from '../../lib/paths.ts';
 import { createIssueViaApi } from '../../lib/workflow-api.ts';
 import { openIssueView, projectWithIssue, readView } from './issue-fixtures.ts';
 
-test.describe('vista de la incidencia', () => {
-  test('quien lidera edita puntos, etiquetas y marca, y los cambios quedan guardados', async ({
+test.describe('issue view', () => {
+  test('the lead edits points, labels and flag, and the changes are saved', async ({
     as,
     api,
     data,
@@ -43,7 +43,7 @@ test.describe('vista de la incidencia', () => {
     expect([...found.labels].sort()).toEqual(['e2e-dos', 'e2e-uno']);
   });
 
-  test('quien solo observa ve los campos sin controles de edición ni registro de tiempo', async ({
+  test('a viewer sees the fields without edit controls or time logging', async ({
     as,
     api,
     data,
@@ -57,11 +57,7 @@ test.describe('vista de la incidencia', () => {
     await expect(page.getByRole('checkbox', { name: 'Incidencia marcada' })).toBeDisabled();
   });
 
-  test('una edición obsoleta se rechaza y se cargan los datos actuales', async ({
-    as,
-    api,
-    data,
-  }) => {
+  test('a stale edit is rejected and the current data is loaded', async ({ as, api, data }) => {
     const { owner, issue } = await projectWithIssue(api, data, 'stale');
     const page = await as('lead');
     await openIssueView(page, issue.key);
@@ -75,7 +71,7 @@ test.describe('vista de la incidencia', () => {
     await expect(page.getByRole('checkbox', { name: 'Incidencia marcada' })).not.toBeChecked();
   });
 
-  test('subtarea rápida, vínculo, voto y clonado desde la vista', async ({ as, api, data }) => {
+  test('quick subtask, link, vote and clone from the view', async ({ as, api, data }) => {
     const { owner, project, issue } = await projectWithIssue(api, data, 'rel');
     const targetKey = (await createIssueViaApi(owner, project.id, 'Destino del vínculo')).key;
 
@@ -111,7 +107,7 @@ test.describe('vista de la incidencia', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Copia de');
   });
 
-  test('la vista y la creación no rompen el diseño', async ({ as, api, data, audit }) => {
+  test('the view and the creation do not break the layout', async ({ as, api, data, audit }) => {
     const { issue } = await projectWithIssue(api, data, 'audit');
     const page = await as('lead');
     await openIssueView(page, issue.key);

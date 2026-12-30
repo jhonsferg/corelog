@@ -295,7 +295,7 @@ func TestActivityFeed_ResolvesUserNamesAfterRenameAndDeletion(t *testing.T) {
 		return page.Entries[0].Changes[0]
 	}
 	if got := change(); got.Label != "Responsable" || got.To == nil || *got.To != "Ana" {
-		t.Fatalf("change = %+v, want Responsable Ana", got)
+		t.Fatalf("change = %+v, want Assignee Ana", got)
 	}
 	dir.names[f.owner] = "Ana García"
 	if got := change(); got.To == nil || *got.To != "Ana García" {

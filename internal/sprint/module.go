@@ -15,7 +15,7 @@ type Module struct {
 	service *usecase.SprintService
 }
 
-// NewModule conecta el repositorio, el autorizador de proyecto, el gestor de transacciones y el reloj.
+// NewModule wires the repository, the project authorizer, the transaction manager and the clock.
 func NewModule(repo port.Repository, authorizer port.Authorizer, tx database.TxManager, clk clock.Clock, jwtSecret string) *Module {
 	service := usecase.NewSprintService(repo, authorizer, tx, clk)
 	return &Module{Service: service, Handler: httpadapter.NewHandler(service, jwtSecret), service: service}

@@ -2,11 +2,11 @@
   <img alt="CoreLog" src="docs/assets/corelog-banner.png" width="640">
 </p>
 
-<h1 align="center">CoreLog - Plataforma de gestión de trabajo</h1>
+<h1 align="center">CoreLog - Work management platform</h1>
 
 <p align="center">
-  Organizaciones, equipos, proyectos, incidencias, flujos de trabajo, tableros, sprints, búsqueda, informes,
-  automatización e integraciones en una sola aplicación.
+  Organizations, teams, projects, issues, workflows, boards, sprints, search, reports,
+  automation and integrations in a single application.
 </p>
 
 <p align="center">
@@ -30,47 +30,47 @@
   <img alt="OpenAPI" src="https://img.shields.io/badge/OpenAPI-3-6BA539?style=for-the-badge&logo=openapiinitiative&logoColor=white">
 </p>
 
-CoreLog es una plataforma de gestión de trabajo en la línea de Jira: organiza personas, proyectos e incidencias con flujos configurables, tableros kanban y scrum, búsqueda avanzada, informes y automatización. Se desarrolla con fines educativos en el curso "Herramientas de Desarrollo" de la Universidad Tecnológica del Perú.
+CoreLog is a work management platform in the spirit of Jira: it organizes people, projects and issues with configurable workflows, kanban and scrum boards, advanced search, reports and automation. It started as an educational project for the "Development Tools" course at Universidad Tecnológica del Perú.
 
-## Tabla de contenidos
+## Table of contents
 
-- [Funcionalidades](#funcionalidades)
-- [Arquitectura](#arquitectura)
-- [Prerequisitos](#prerequisitos)
-- [Inicio rápido](#inicio-rápido)
-- [Datos de prueba (seed)](#datos-de-prueba-seed)
-- [Scripts y comandos](#scripts-y-comandos)
-- [Variables de entorno](#variables-de-entorno)
-- [Pruebas](#pruebas)
-- [Integración y entrega continua](#integración-y-entrega-continua)
-- [Despliegue](#despliegue)
-- [Solución de problemas](#solución-de-problemas)
-- [Documentación](#documentación)
-- [Convenciones del proyecto](#convenciones-del-proyecto)
-- [Integrantes](#integrantes)
+- [Features](#features)
+- [Architecture](#architecture)
+- [Prerequisites](#prerequisites)
+- [Quick start](#quick-start)
+- [Sample data (seed)](#sample-data-seed)
+- [Scripts and commands](#scripts-and-commands)
+- [Environment variables](#environment-variables)
+- [Testing](#testing)
+- [Continuous integration and delivery](#continuous-integration-and-delivery)
+- [Deployment](#deployment)
+- [Troubleshooting](#troubleshooting)
+- [Documentation](#documentation)
+- [Project conventions](#project-conventions)
+- [Original team](#original-team)
 
-## Funcionalidades
+## Features
 
-| Área | Qué incluye |
+| Area | What it includes |
 |---|---|
-| Organizaciones y equipos | Organizaciones con miembros e invitaciones, roles, equipos con acceso a proyectos, catálogos y campos personalizados |
-| Proyectos | Plantillas Scrum, Kanban, tareas y errores; clave única, visibilidad, roles y permisos por proyecto, archivar, favoritos, versiones y componentes |
-| Incidencias | Jerarquía épica, historia y subtarea, vínculos, comentarios, adjuntos, seguidores, registro de tiempo, acciones masivas y exportación |
-| Flujos de trabajo | Estados y transiciones por proyecto con editor visual, condiciones y acciones posteriores |
-| Tableros, backlog, sprints y lanzamientos | Tablero con límites WIP, backlog ordenable, ciclo de sprint con informe y burndown, versiones |
-| Búsqueda | Lenguaje de consulta CoreQL, filtros guardados y suscripciones |
-| Notas | Notas personales vinculables a incidencias |
-| Tiempo e informes | Hojas de horas e informes por proyecto |
-| Paneles, hoja de ruta y calendario | Paneles con gadgets, hoja de ruta, calendario con eventos recurrentes y suscripción ICS |
-| Notificaciones | Esquemas por organización y proyecto, preferencias y resumen por correo, flujo en tiempo real (SSE) y alerta de seguridad por nuevo inicio de sesión ("No fui yo") |
-| Automatización e integraciones | Reglas con constructor visual, webhooks firmados, tokens de API, asistente de importación CSV y exportación CSV y JSON |
-| Auditoría y seguridad | Verificación en dos pasos, sesiones revocables, bloqueo por intentos y límites de frecuencia, consentimientos legales en el registro, teléfono con código de país, auditoría exportable y borrado lógico |
+| Organizations and teams | Organizations with members and invitations, roles, teams with project access, catalogs and custom fields |
+| Projects | Scrum, Kanban, task and bug templates; unique key, visibility, per-project roles and permissions, archiving, favorites, versions and components |
+| Issues | Epic, story and subtask hierarchy, links, comments, attachments, watchers, time logging, bulk actions and export |
+| Workflows | Per-project statuses and transitions with a visual editor, conditions and post actions |
+| Boards, backlog, sprints and releases | Board with WIP limits, sortable backlog, sprint cycle with report and burndown, versions |
+| Search | CoreQL query language, saved filters and subscriptions |
+| Notes | Personal notes that can be linked to issues |
+| Time and reports | Timesheets and per-project reports |
+| Dashboards, roadmap and calendar | Dashboards with gadgets, roadmap, calendar with recurring events and ICS subscription |
+| Notifications | Per-organization and per-project schemes, preferences and email digest, real-time stream (SSE) and security alert for new sign-ins ("It wasn't me") |
+| Automation and integrations | Rules with a visual builder, signed webhooks, API tokens, CSV import wizard and CSV and JSON export |
+| Audit and security | Two-step verification, revocable sessions, attempt lockout and rate limits, legal consents at registration, phone with country code, exportable audit log and soft delete |
 
-La guía de uso de cada función está en [`docs/guia-usuario.md`](docs/guia-usuario.md). La lista de cambios, en [`CHANGELOG.md`](CHANGELOG.md).
+The usage guide for each feature is in [`docs/user-guide.md`](docs/user-guide.md). The list of changes is in [`CHANGELOG.md`](CHANGELOG.md).
 
-## Arquitectura
+## Architecture
 
-Backend y frontend siguen una arquitectura hexagonal (puertos y adaptadores): el dominio y los casos de uso no conocen HTTP, SQL ni Angular, y los adaptadores se conectan mediante interfaces explícitas.
+Backend and frontend follow a hexagonal architecture (ports and adapters): the domain and the use cases know nothing about HTTP, SQL or Angular, and adapters are connected through explicit interfaces.
 
 ```mermaid
 flowchart LR
@@ -83,8 +83,8 @@ flowchart LR
     W --- L
     A --- L
   end
-  N["nginx (imagen ui)"]
-  subgraph API["API Go (cmd/api)"]
+  N["nginx (ui image)"]
+  subgraph API["Go API (cmd/api)"]
     H["adapter/in/http (chi)"]
     U["application/usecase"]
     D["domain"]
@@ -93,255 +93,251 @@ flowchart LR
     U --> R
   end
   DB[("PostgreSQL 18")]
-  O["outbox, eventos y trabajos"]
+  O["outbox, events and jobs"]
   Web --> N -->|"/api/v1"| H
   R --> DB
   U --> O
   O --> DB
-  O -->|"SSE, correo, webhooks"| Web
+  O -->|"SSE, email, webhooks"| Web
 ```
 
-Estructura del repositorio:
+Repository layout:
 
 ```
 corelog/
 ├── cmd/
-│   ├── api/                  punto de composición de la API y servidor HTTP
-│   ├── seed/                 siembra de datos deterministas
-│   └── coverage-check/       verifica el umbral de cobertura
+│   ├── api/                  API composition point and HTTP server
+│   ├── seed/                 deterministic data seeding
+│   └── coverage-check/       checks the coverage threshold
 ├── internal/
-│   ├── platform/             infraestructura transversal: configuración, base de datos, eventos (outbox), trabajos,
-│   │                         correo, flujo SSE, límites de frecuencia, JWT, middleware
-│   └── <módulo>/             un hexágono por área: user, organization, team, project, issue, workflow, board (sprint,
+│   ├── platform/             cross-cutting infrastructure: configuration, database, events (outbox), jobs,
+│   │                         email, SSE stream, rate limits, JWT, middleware
+│   └── <module>/             one hexagon per area: user, organization, team, project, issue, workflow, board (sprint,
 │                             release), search, note, report, dashboard, roadmap, calendar, notification, automation,
 │                             webhook, apitoken, importexport, audit, legal, authorization, worklog, favorite
-│       ├── domain/               entidades y reglas, sin dependencias externas
-│       ├── application/          port (interfaces) y usecase (orquestación y autorización)
-│       ├── adapter/in/http/      handlers, DTOs y rutas
-│       ├── adapter/out/postgres/ repositorios sqlx con SQL explícito
-│       └── module.go             conecta el hexágono
-├── migrations/postgres/      migraciones SQL versionadas (golang-migrate)
-├── web/                      workspace Angular: apps portal, workspace y admin; libs core, ui y features
-├── docker/                   Dockerfile de la API
-├── deploy/                   compose de producción
-├── docs/                     despliegue, guía de usuario, estándares de la API
-├── qa/                       listas de verificación y cobertura E2E
-└── openapi.yaml              contrato de la API (OpenAPI 3)
+│       ├── domain/               entities and rules, no external dependencies
+│       ├── application/          port (interfaces) and usecase (orchestration and authorization)
+│       ├── adapter/in/http/      handlers, DTOs and routes
+│       ├── adapter/out/postgres/ sqlx repositories with explicit SQL
+│       └── module.go             wires the hexagon
+├── migrations/postgres/      versioned SQL migrations (golang-migrate)
+├── web/                      Angular workspace: portal, workspace and admin apps; core, ui and features libs
+├── docker/                   API Dockerfile
+├── deploy/                   production compose
+├── docs/                     deployment, user guide, API standards
+└── openapi.yaml              API contract (OpenAPI 3)
 ```
 
-Los módulos no se importan entre sí: cada uno declara los puertos que necesita y `cmd/internal/app` (raíz de composición compartida por `cmd/api` y `cmd/worker`) conecta los adaptadores. Los eventos de dominio se publican en una tabla *outbox* dentro de la misma transacción; trabajos en segundo plano (correo, resumen, suscripciones, depuración) y el flujo SSE los consumen. Detalles del frontend en [`web/README.md`](web/README.md).
+Modules do not import each other: each one declares the ports it needs, and `cmd/internal/app` (the composition root shared by `cmd/api` and `cmd/worker`) connects the adapters. Domain events are published to an *outbox* table within the same transaction; background jobs (email, digest, subscriptions, purging) and the SSE stream consume them. Frontend details are in [`web/README.md`](web/README.md).
 
-Flujo de una solicitud, por ejemplo crear una incidencia: `adapter/in/http` -> puerto de entrada -> `usecase` (autorización y orquestación) -> `domain` -> puerto de salida -> `adapter/out/postgres`.
+Request flow, for example creating an issue: `adapter/in/http` -> input port -> `usecase` (authorization and orchestration) -> `domain` -> output port -> `adapter/out/postgres`.
 
-## Prerequisitos
+## Prerequisites
 
-- Go 1.27 o superior
-- Node.js 24 y npm
-- Docker y Docker Compose v2
-- CLI de [golang-migrate](https://github.com/golang-migrate/migrate), solo para ejecutar migraciones a mano (`make migrate-up`)
+- Go 1.27 or later
+- Node.js 24 and npm
+- Docker and Docker Compose v2
+- [golang-migrate](https://github.com/golang-migrate/migrate) CLI, only to run migrations by hand (`make migrate-up`)
 
-## Inicio rápido
+## Quick start
 
-### Con Docker Compose (recomendado)
+### With Docker Compose (recommended)
 
-Levanta base de datos, migraciones, API y la interfaz con una configuración local independiente:
+Starts the database, migrations, API and UI with a self-contained local configuration:
 
 ```sh
 docker compose -f docker-compose.local.yaml up -d --build
 ```
 
-- Interfaz: `http://localhost:5173` · API: `http://localhost:8080` · PostgreSQL: `localhost:5432`.
-- La primera cuenta registrada obtiene el rol de administrador de la plataforma.
-- Los puertos se cambian con `CORELOG_LOCAL_UI_PORT`, `CORELOG_LOCAL_API_PORT` y `CORELOG_LOCAL_DB_PORT`; las credenciales de desarrollo tienen valores por defecto y se personalizan con `DB_USER`, `DB_PASSWORD`, `DB_NAME` y `JWT_SECRET`.
-- Para detener sin perder datos: `docker compose -f docker-compose.local.yaml down` (nunca uses `-v` si quieres conservar la base).
+- UI: `http://localhost:5173` · API: `http://localhost:8080` · PostgreSQL: `localhost:5432`.
+- The first registered account gets the platform administrator role.
+- Ports are changed with `CORELOG_LOCAL_UI_PORT`, `CORELOG_LOCAL_API_PORT` and `CORELOG_LOCAL_DB_PORT`; development credentials have default values and are customized with `DB_USER`, `DB_PASSWORD`, `DB_NAME` and `JWT_SECRET`.
+- To stop without losing data: `docker compose -f docker-compose.local.yaml down` (never use `-v` if you want to keep the database).
 
-Con recarga en caliente del frontend (contenedor de desarrollo de Angular), o con el atajo del Makefile:
+With frontend hot reload (Angular development container), or with the Makefile shortcut:
 
 ```sh
 docker compose -f docker-compose.local.yaml -f docker-compose.dev.yaml up -d --build
 make stack-up
 ```
 
-`docker-compose.yaml` levanta el mismo conjunto (`db`, `migrate`, `api`, `ui`) con la configuración por defecto (`make docker-up`).
+`docker-compose.yaml` starts the same set (`db`, `migrate`, `api`, `ui`) with the default configuration (`make docker-up`).
 
-### Frontend nativo y API en Docker
+### Native frontend with the API in Docker
 
-El flujo de desarrollo habitual ejecuta solo la API y la base en Docker, y el frontend directamente en tu máquina:
+The usual development flow runs only the API and the database in Docker, and the frontend directly on your machine:
 
 ```sh
 cp .env.example .env
 docker compose -f docker-compose.local.yaml up -d db migrate api
 cd web
 npm ci --ignore-scripts
-sh scripts/dev-host.sh            # servidor de desarrollo en http://localhost:5173
+sh scripts/dev-host.sh            # development server at http://localhost:5173
 ```
 
-Alternativa de una sola aplicación: `npm run start:portal` (también `start:workspace` y `start:admin`).
+To run a single application instead: `npm run start:portal` (also `start:workspace` and `start:admin`).
 
-### Verificar
+### Verify
 
 ```sh
 curl http://localhost:8080/health
 ```
 
-Devuelve `{"status":"ok"}` cuando la API es accesible. Abre la interfaz, registra una cuenta, crea una organización y un proyecto.
+It returns `{"status":"ok"}` when the API is reachable. Open the UI, register an account, and create an organization and a project.
 
-## Datos de prueba (seed)
+## Sample data (seed)
 
-`cmd/seed` siembra la base con datos deterministas: el mismo escenario produce siempre los mismos datos. La contraseña de todas las cuentas viene de la variable `SEED_PASSWORD`, obligatoria, sin valor por defecto y nunca impresa.
+`cmd/seed` fills the database with deterministic data: the same scenario always produces the same data. The password of every account comes from the `SEED_PASSWORD` variable, which is required, has no default and is never printed.
 
 ```sh
-SEED_PASSWORD='<contrasena>' go run ./cmd/seed --scenario demo
-SEED_PASSWORD='<contrasena>' go run ./cmd/seed --scenario e2e
-SEED_PASSWORD='<contrasena>' go run ./cmd/seed --scenario scale --issues 50000
+SEED_PASSWORD='<password>' go run ./cmd/seed --scenario demo
+SEED_PASSWORD='<password>' go run ./cmd/seed --scenario e2e
+SEED_PASSWORD='<password>' go run ./cmd/seed --scenario scale --issues 50000
 ```
 
 ```powershell
-$env:SEED_PASSWORD = '<contrasena>'; .\scripts\seed.ps1 --scenario demo
+$env:SEED_PASSWORD = '<password>'; .\scripts\seed.ps1 --scenario demo
 ```
 
-`scripts/seed.sh` y `scripts/seed.ps1` exigen `SEED_PASSWORD` y reenvían el resto de argumentos a `cmd/seed`. También existe `make seed`.
+`scripts/seed.sh` and `scripts/seed.ps1` require `SEED_PASSWORD` and forward the remaining arguments to `cmd/seed`. `make seed` is also available.
 
-| Escenario | Contenido |
+| Scenario | Contents |
 |---|---|
-| `demo` | 21 cuentas (`admin@corelog.local`, `agent@corelog.local`, `requester@corelog.local` y personas `@corelog.test`), 5 equipos, 4 proyectos (CORE, OPS, SEC, WEB), 120 incidencias con comentarios, seguidores, enlaces, sprints, filtros guardados y notificaciones |
-| `e2e` | Cuentas y organizaciones de las pruebas de Playwright, equipos, proyectos (SCRUM con sprint activo, KAN, SEC privado y EMP vacío) e incidencias de ejemplo |
-| `scale` | Organización de `demo` y `--issues N` incidencias (50 000 por defecto) para pruebas de rendimiento |
+| `demo` | 21 accounts (`admin@corelog.local`, `agent@corelog.local`, `requester@corelog.local` and `@corelog.test` people), 5 teams, 4 projects (CORE, OPS, SEC, WEB), 120 issues with comments, watchers, links, sprints, saved filters and notifications |
+| `e2e` | Accounts and organizations for the Playwright tests, teams, projects (SCRUM with an active sprint, KAN, private SEC and empty EMP) and sample issues |
+| `scale` | The `demo` organization and `--issues N` issues (50,000 by default) for performance tests |
 
-Opciones: `--scenario` (`demo` por defecto, `e2e` o `scale`), `--issues N` (solo `scale`) y `--force-reset`.
+Options: `--scenario` (`demo` by default, `e2e` or `scale`), `--issues N` (`scale` only) and `--force-reset`.
 
-> **Advertencia sobre `--force-reset`.** Vacía todas las tablas de la aplicación (nunca `schema_migrations`) antes de sembrar. Sin esa opción, `cmd/seed` se niega a sembrar una base que ya tiene usuarios. Además, `--force-reset` se **niega** a ejecutarse si la base contiene cuentas reales (correos fuera de `@corelog.test` y `@corelog.local`), para no borrar el trabajo de una persona por accidente. Solo se salta esa protección con `SEED_ALLOW_DATA_LOSS=yes`: úsalo únicamente en una base desechable, tras hacer un volcado, y nunca contra producción.
+> **Warning about `--force-reset`.** It empties every application table (never `schema_migrations`) before seeding. Without it, `cmd/seed` refuses to seed a database that already has users. In addition, `--force-reset` **refuses** to run if the database contains real accounts (emails outside `@corelog.test` and `@corelog.local`), so it cannot wipe someone's work by accident. That protection is only bypassed with `SEED_ALLOW_DATA_LOSS=yes`: use it only on a disposable database, after taking a dump, and never against production.
 
-Las pruebas de la siembra necesitan PostgreSQL: con `CORELOG_TEST_DATABASE_URL` definida usan esquemas aislados; sin ella se omiten.
+The seeding tests need PostgreSQL: with `CORELOG_TEST_DATABASE_URL` set they use isolated schemas; without it they are skipped.
 
-## Scripts y comandos
+## Scripts and commands
 
-Backend, desde el `Makefile` de la raíz:
+Backend, from the root `Makefile`:
 
-| Comando | Descripción |
+| Command | Description |
 |---|---|
-| `make run` / `make build` | Ejecuta la API con `go run ./cmd/api` / compila `bin/api` |
-| `make test` | Pruebas de Go (`./cmd/... ./internal/...`) |
-| `make test-race`, `make test-coverage` | Con detector de carreras y `-p 2` / con cobertura y umbral del 70 % |
-| `make authz-audit`, `make perf-check` | Auditoría de autorización de rutas y rendimiento con 20 000 incidencias (necesitan `CORELOG_TEST_DATABASE_URL`) |
+| `make run` / `make build` | Runs the API with `go run ./cmd/api` / builds `bin/api` |
+| `make test` | Go tests (`./cmd/... ./internal/...`) |
+| `make test-race`, `make test-coverage` | With the race detector and `-p 2` / with coverage and a 70% threshold |
+| `make authz-audit`, `make perf-check` | Route authorization audit and performance with 20,000 issues (they need `CORELOG_TEST_DATABASE_URL`) |
 | `make lint`, `make tidy` | `go vet` / `go mod tidy` |
-| `make seed` | Siembra de datos (ver arriba) |
-| `make stack-up`, `make stack-down` | Stack local con recarga en caliente |
-| `make docker-up`, `make docker-down`, `make docker-logs` | Stack de `docker-compose.yaml` |
-| `make migrate-up`, `make migrate-down`, `make migrate-create name=<nombre>` | Migraciones con golang-migrate |
+| `make seed` | Data seeding (see above) |
+| `make stack-up`, `make stack-down` | Local stack with hot reload |
+| `make docker-up`, `make docker-down`, `make docker-logs` | `docker-compose.yaml` stack |
+| `make migrate-up`, `make migrate-down`, `make migrate-create name=<name>` | Migrations with golang-migrate |
 
-Frontend (`make web-*` o directamente en `web/`):
+Frontend (`make web-*` or directly in `web/`):
 
-| Comando | Descripción |
+| Command | Description |
 |---|---|
 | `make web-install` | `npm ci --ignore-scripts` |
-| `make web-build` | `npm run build:libs` y `npm run build:all:local` |
+| `make web-build` | `npm run build:libs` and `npm run build:all:local` |
 | `make web-test` | `npm run test:all` |
 | `make web-format` | `npm run format:check` (Prettier) |
-| `make web-serve` | Sirve `web/dist` como nginx y redirige `/api` |
-| `make e2e-install`, `make e2e-native`, `make e2e` | Instala Chromium / ejecuta Playwright contra `web-serve` / `npm run e2e` |
+| `make web-serve` | Serves `web/dist` like nginx and proxies `/api` |
+| `make e2e-install`, `make e2e-native`, `make e2e` | Installs Chromium / runs Playwright against `web-serve` / `npm run e2e` |
 
-`scripts/setup.sh` y `scripts/setup.ps1` envuelven la preparación del entorno (`check`, `env`, `dev`, `prod`, `build`, `package`, `clean`); ejecútalos sin argumentos para ver la ayuda.
+`scripts/setup.sh` and `scripts/setup.ps1` wrap the environment setup (`check`, `env`, `dev`, `prod`, `build`, `package`, `clean`); run them without arguments to see the help.
 
-## Variables de entorno
+## Environment variables
 
-Todas viven en `.env` (copia de `.env.example`) o en el entorno del proceso. Las principales:
+They all live in `.env` (a copy of `.env.example`) or in the process environment. The main ones:
 
-| Variable | Predeterminado | Descripción |
+| Variable | Default | Description |
 |---|---|---|
-| `APP_ENV` | `development` | Con `production` se exigen las claves de cifrado y se ignoran `RATE_LIMIT_DISABLED` y `WEBHOOK_ALLOW_PRIVATE` |
-| `SERVER_PORT` | `8080` | Puerto HTTP de la API |
-| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSLMODE` | `localhost`, `5432`, `corelog`, `corelog`, `corelog`, `disable` | Conexión a PostgreSQL |
-| `JWT_SECRET`, `JWT_EXPIRATION` | `change-me-in-production`, `24h` | Firma y vigencia de la sesión |
-| `TWO_FACTOR_ENCRYPTION_KEY`, `APP_ENCRYPTION_KEY` | vacío | Claves AES de 32 bytes en base64 (`openssl rand -base64 32`) |
-| `CORS_ALLOWED_ORIGINS` | vacío | Orígenes permitidos (la variable anterior `CORS_ALLOWED_ORIGIN` sigue funcionando) |
-| `SMTP_*`, `APP_PUBLIC_URL`, `PUBLIC_URL` | ver `.env.example` | Correo saliente y enlaces públicos |
-| `TRUSTED_PROXIES`, `RATE_LIMIT_*`, `LOCKOUT_*` | ver `.env.example` | Proxies de confianza, límites de frecuencia y bloqueo de cuentas |
-| `ATTACHMENTS_DIR`, `IMPORTS_DIR`, `AVATARS_DIR`, `LOGOS_DIR` | `data/...` | Carpetas de archivos |
-| `JOBS_ENABLED`, `PURGE_ENABLED`, `PURGE_DRY_RUN`, `AUDIT_RETENTION_DAYS` | ver `.env.example` | Tareas en segundo plano y retención |
+| `APP_ENV` | `development` | With `production`, encryption keys are required and `RATE_LIMIT_DISABLED` and `WEBHOOK_ALLOW_PRIVATE` are ignored |
+| `SERVER_PORT` | `8080` | API HTTP port |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSLMODE` | `localhost`, `5432`, `corelog`, `corelog`, `corelog`, `disable` | PostgreSQL connection |
+| `JWT_SECRET`, `JWT_EXPIRATION` | `change-me-in-production`, `24h` | Session signing and lifetime |
+| `TWO_FACTOR_ENCRYPTION_KEY`, `APP_ENCRYPTION_KEY` | empty | 32-byte AES keys in base64 (`openssl rand -base64 32`) |
+| `CORS_ALLOWED_ORIGINS` | empty | Allowed origins (the older `CORS_ALLOWED_ORIGIN` variable still works) |
+| `SMTP_*`, `APP_PUBLIC_URL`, `PUBLIC_URL` | see `.env.example` | Outgoing email and public links |
+| `TRUSTED_PROXIES`, `RATE_LIMIT_*`, `LOCKOUT_*` | see `.env.example` | Trusted proxies, rate limits and account lockout |
+| `ATTACHMENTS_DIR`, `IMPORTS_DIR`, `AVATARS_DIR`, `LOGOS_DIR` | `data/...` | File folders |
+| `JOBS_ENABLED`, `PURGE_ENABLED`, `PURGE_DRY_RUN`, `AUDIT_RETENTION_DAYS` | see `.env.example` | Background jobs and retention |
 
-La tabla completa con el valor recomendado para producción está en [`docs/despliegue.md`](docs/despliegue.md).
+The full table with the recommended production values is in [`docs/deployment.md`](docs/deployment.md).
 
-## Pruebas
+## Testing
 
 ```sh
-gofmt -l .                              # debe quedar vacío
+gofmt -l .                              # must print nothing
 go build ./...
 go vet ./cmd/... ./internal/...
-go test -p 2 ./cmd/... ./internal/...   # no uses ./... (recorre node_modules)
+go test -p 2 ./cmd/... ./internal/...   # do not use ./... (it walks node_modules)
 ```
 
-- **Base de datos real:** con la base arriba, define `CORELOG_TEST_DATABASE_URL=postgres://corelog:corelog@localhost:5432/corelog?sslmode=disable`; las pruebas crean y eliminan esquemas aislados. Sin la variable se omiten.
-- **Cobertura:** `make test-coverage` exige al menos 70 %.
-- **Frontend unitarias (Vitest):** en `web/`, `npm run build:libs` y `npm run test:all`; formato con `npx prettier --check .`.
-- **Playwright (nativo, sin Docker para el web):** con la API arriba, el escenario `e2e` sembrado y el servidor en `http://localhost:5173`, ejecuta `sh scripts/e2e-local.sh` desde `web/` (una ejecución a la vez). Cubre tres tamaños de pantalla en tema claro y oscuro. El mapa de pantallas y huecos está en [`qa/E2E-COVERAGE.md`](qa/E2E-COVERAGE.md).
-- **Accesibilidad:** `web/e2e/specs/a11y/screens.spec.ts` ejecuta axe sobre las pantallas principales; ver [`qa/ACCESIBILIDAD.md`](qa/ACCESIBILIDAD.md).
-- **Listas de QA manuales:** carpeta [`qa/`](qa/).
+- **Real database:** with the database up, set `CORELOG_TEST_DATABASE_URL=postgres://corelog:corelog@localhost:5432/corelog?sslmode=disable`; the tests create and drop isolated schemas. Without the variable they are skipped.
+- **Coverage:** `make test-coverage` requires at least 70%.
+- **Frontend unit tests (Vitest):** in `web/`, `npm run build:libs` and `npm run test:all`; formatting with `npx prettier --check .`.
+- **Playwright (native, no Docker for the web):** with the API up, the `e2e` scenario seeded and the server at `http://localhost:5173`, run `sh scripts/e2e-local.sh` from `web/` (one run at a time). It covers three screen sizes in light and dark themes. `web/e2e/specs/a11y/screens.spec.ts` runs axe on the main screens.
 
-## Integración y entrega continua
+## Continuous integration and delivery
 
-Cada Pull Request hacia `main` ejecuta estos flujos de GitHub Actions:
+Every pull request to `main` runs these GitHub Actions workflows:
 
-| Flujo | Qué valida |
+| Workflow | What it checks |
 |---|---|
-| CI (`ci.yml`) | Backend: `gofmt`, `go build`, `go vet`, `go test -race -p 2` con cobertura mínima del 70 %. Frontend: Prettier, bibliotecas, pruebas y compilación de las tres aplicaciones |
-| E2E (`e2e.yml`) | Base de datos, migraciones y API con Docker, escenario `e2e` sembrado y suite de Playwright |
-| Code Quality | `golangci-lint` y ESLint |
-| CodeQL | Análisis estático de Go y TypeScript |
-| Dependency Review | Dependencias nuevas o modificadas |
-| Secret Scan | `gitleaks` y `trufflehog` |
-| Security Scan | `govulncheck`, `nancy` y `npm audit` |
-| Supply Chain | Integridad de dependencias y acciones fijadas por versión |
-| OpenSSF Scorecard | Buenas prácticas del repositorio (semanal) |
+| CI (`ci.yml`) | Backend: `gofmt`, `go build`, `go vet`, `go test -race -p 2` with at least 70% coverage. Frontend: Prettier, libraries, tests and builds of the three applications |
+| E2E (`e2e.yml`) | Database, migrations and API with Docker, seeded `e2e` scenario and the Playwright suite |
+| Code Quality | `golangci-lint` and ESLint |
+| CodeQL | Static analysis of Go and TypeScript |
+| Dependency Review | New or changed dependencies |
+| Secret Scan | `gitleaks` and `trufflehog` |
+| Security Scan | `govulncheck`, `nancy` and `npm audit` |
+| Supply Chain | Dependency integrity and version-pinned actions |
+| OpenSSF Scorecard | Repository best practices (weekly) |
 
-La rama `main` está protegida: exige Pull Request, aprobación y checks en verde. `release.yml` publica una Release `vX.Y.Z` al fusionar cambios de código (los cambios solo de documentación o configuración no la generan). `deploy.yml` construye y publica las imágenes en GHCR y despliega al VPS.
+The `main` branch is protected: it requires a pull request, an approval and green checks. `release.yml` publishes a `vX.Y.Z` release when code changes are merged (documentation-only or configuration-only changes do not create one). `deploy.yml` builds and publishes the images to GHCR and deploys to the VPS.
 
-## Despliegue
+## Deployment
 
-El despliegue de producción (compose, variables, actualización desde la versión anterior, proxy inverso con SSE, TLS, backups) está en [`docs/despliegue.md`](docs/despliegue.md) y los archivos [`deploy/docker-compose.prod.yml`](deploy/docker-compose.prod.yml) y [`docker/Dockerfile.api`](docker/Dockerfile.api). La preparación del servidor está en [`docs/vps/`](docs/vps/README.md).
+Production deployment (compose, variables, upgrading from the previous version, reverse proxy with SSE, TLS, backups) is covered in [`docs/deployment.md`](docs/deployment.md) and the files [`deploy/docker-compose.prod.yml`](deploy/docker-compose.prod.yml) and [`docker/Dockerfile.api`](docker/Dockerfile.api). Server preparation is in [`docs/vps/`](docs/vps/README.md).
 
-## Solución de problemas
+## Troubleshooting
 
-- **Pantalla en blanco o error al navegar tras un despliegue (fragmentos obsoletos):** el navegador conserva una versión anterior de la aplicación. La interfaz se recarga sola al detectarlo; si no, recarga con `Ctrl+Shift+R`.
-- **Puerto ocupado (5173, 8080 o 5432):** cambia `CORELOG_LOCAL_UI_PORT`, `CORELOG_LOCAL_API_PORT` o `CORELOG_LOCAL_DB_PORT`, o detén el proceso que lo usa (`docker ps` para ver los contenedores).
-- **`migrate: command not found`:** instala golang-migrate o usa el servicio `migrate` del compose.
-- **`relation "users" does not exist` con Docker:** las migraciones no se aplicaron; revisa `docker compose logs migrate`.
-- **Migración atascada (`Dirty database version N`):** una migración falló a medias. Restaura un respaldo o corrige el estado con `migrate ... force <versión>` solo tras revisar qué quedó aplicado.
-- **Errores de CORS:** `CORS_ALLOWED_ORIGINS` debe coincidir con el origen exacto del frontend (por defecto `http://localhost:5173`).
-- **`401 Unauthorized`:** las rutas protegidas exigen `Authorization: Bearer <token>` de `POST /api/v1/auth/login`, o un token de API personal.
-- **Las notificaciones en tiempo real tardan o se cortan detrás de un proxy:** desactiva el búfer y sube el plazo de lectura para `/api/v1/notifications/stream` (ver `docs/despliegue.md`).
-- **`seed` se niega a ejecutar:** la base ya tiene usuarios o cuentas reales; lee la advertencia de `--force-reset` más arriba.
-- **Cuentas bloqueadas durante pruebas manuales:** el bloqueo por intentos fallidos se desactiva en local con `RATE_LIMIT_DISABLED=true` (el compose local ya lo hace; se ignora en producción).
+- **Blank screen or navigation error after a deployment (stale chunks):** the browser is holding an earlier version of the application. The UI reloads itself when it detects this; if it does not, reload with `Ctrl+Shift+R`.
+- **Port in use (5173, 8080 or 5432):** change `CORELOG_LOCAL_UI_PORT`, `CORELOG_LOCAL_API_PORT` or `CORELOG_LOCAL_DB_PORT`, or stop the process using it (`docker ps` lists the containers).
+- **`migrate: command not found`:** install golang-migrate or use the compose `migrate` service.
+- **`relation "users" does not exist` with Docker:** the migrations were not applied; check `docker compose logs migrate`.
+- **Stuck migration (`Dirty database version N`):** a migration failed halfway. Restore a backup, or fix the state with `migrate ... force <version>` only after checking what was applied.
+- **CORS errors:** `CORS_ALLOWED_ORIGINS` must match the exact frontend origin (`http://localhost:5173` by default).
+- **`401 Unauthorized`:** protected routes require `Authorization: Bearer <token>` from `POST /api/v1/auth/login`, or a personal API token.
+- **Real-time notifications are slow or drop behind a proxy:** disable buffering and raise the read timeout for `/api/v1/notifications/stream` (see `docs/deployment.md`).
+- **`seed` refuses to run:** the database already has users or real accounts; read the `--force-reset` warning above.
+- **Locked accounts during manual testing:** failed-attempt lockout is disabled locally with `RATE_LIMIT_DISABLED=true` (the local compose already does this; it is ignored in production).
 
-## Documentación
+## Documentation
 
-| Documento | Contenido |
+| Document | Contents |
 |---|---|
-| [`docs/guia-usuario.md`](docs/guia-usuario.md) | Guía de usuario de todas las funciones |
-| [`docs/despliegue.md`](docs/despliegue.md) | Despliegue, variables de entorno, actualización y operación |
-| [`docs/api-standards.md`](docs/api-standards.md) | Convenciones de la API (formato, errores, paginación, autenticación) |
-| [`openapi.yaml`](openapi.yaml) | Contrato completo de la API |
-| [`web/README.md`](web/README.md) | Estructura y comandos del frontend |
-| [`docs/vps/`](docs/vps/README.md) | Preparación y endurecimiento del servidor |
-| [`qa/`](qa/) | Listas de verificación, cobertura E2E y accesibilidad |
-| [`CHANGELOG.md`](CHANGELOG.md) | Cambios por versión |
+| [`docs/user-guide.md`](docs/user-guide.md) | User guide for every feature |
+| [`docs/deployment.md`](docs/deployment.md) | Deployment, environment variables, upgrades and operations |
+| [`docs/api-standards.md`](docs/api-standards.md) | API conventions (format, errors, pagination, authentication) |
+| [`openapi.yaml`](openapi.yaml) | Full API contract |
+| [`web/README.md`](web/README.md) | Frontend structure and commands |
+| [`docs/vps/`](docs/vps/README.md) | Server preparation and hardening |
+| [`CHANGELOG.md`](CHANGELOG.md) | Changes by version |
 
-## Convenciones del proyecto
+## Project conventions
 
-- Puertos antes que adaptadores: cada caso de uso depende de una interfaz de `application/port`, nunca de `adapter/out/*`. La raíz de composición es el único lugar donde se eligen los adaptadores concretos (`cmd/api` en el backend, `provideCorelog` en `web/projects/core` en el frontend).
-- Un adaptador, una responsabilidad de persistencia: `adapter/out/postgres` mapea filas al dominio.
-- La autorización se decide en los casos de uso; el middleware solo autentica.
-- Frontend: cada componente tiene su plantilla `.html` y sus estilos `.scss` en archivos propios, con BEM y los tokens `--cl-*`; los imports usan los alias del workspace (`@corelog/core`, `@corelog/ui/<nombre>`, `@corelog/features/<nombre>`).
-- Mensajes de la interfaz, errores de la API y documentación de producto en español; código y mensajes de commit en inglés.
+- Ports before adapters: each use case depends on an `application/port` interface, never on `adapter/out/*`. The composition root is the only place where concrete adapters are chosen (`cmd/api` in the backend, `provideCorelog` in `web/projects/core` in the frontend).
+- One adapter, one persistence responsibility: `adapter/out/postgres` maps rows to the domain.
+- Authorization is decided in the use cases; the middleware only authenticates.
+- Frontend: each component has its `.html` template and `.scss` styles in their own files, using BEM and the `--cl-*` tokens; imports use the workspace aliases (`@corelog/core`, `@corelog/ui/<name>`, `@corelog/features/<name>`).
+- Code, commit messages, documentation and user-facing text are written in English.
 
-## Integrantes
+## Original team
 
-Grupo 11, curso Herramientas de Desarrollo (UTP).
+Group 11, Development Tools course (UTP).
 
-| Integrante | Rol en el equipo |
+| Member | Team role |
 |---|---|
-| Fernandez Gutierrez, Jhon Samuel | Responsable de repositorio |
-| Vacas Neyra, Elton Smith | Responsable funcional |
-| Navarro López, Jonathan Fabrizio | Responsable de calidad / automatización |
-| Pariachi Herrera, Dalia Sahomi | Responsable de despliegue / documentación |
-| Correa Ángeles, Daleth | Tablero de actividades y mejoras de frontend |
+| Fernandez Gutierrez, Jhon Samuel | Repository owner |
+| Vacas Neyra, Elton Smith | Functional lead |
+| Navarro López, Jonathan Fabrizio | Quality / automation lead |
+| Pariachi Herrera, Dalia Sahomi | Deployment / documentation lead |
+| Correa Ángeles, Daleth | Activity board and frontend improvements |

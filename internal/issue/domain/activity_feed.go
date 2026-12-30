@@ -36,7 +36,7 @@ var (
 	ErrInvalidActivityCursor = apperror.WithCode(apperror.KindValidation, "issue.invalid_activity_cursor", "el cursor de actividad no es valido")
 )
 
-// fieldLabels maps the internal field names of changes to the Spanish names shown in the feed.
+// fieldLabels maps the internal field names of changes to the names shown in the feed.
 var fieldLabels = map[string]string{
 	"fix_versions":               "Versiones de corrección",
 	"affects_versions":           "Versiones afectadas",
@@ -65,7 +65,7 @@ var fieldLabels = map[string]string{
 	"remaining_estimate_seconds": "Estimación restante",
 }
 
-// FieldLabel returns the Spanish name of a changed field. Unknown fields keep their internal name.
+// FieldLabel returns the name of a changed field. Unknown fields keep their internal name.
 func FieldLabel(field string) string {
 	if label, ok := fieldLabels[field]; ok {
 		return label

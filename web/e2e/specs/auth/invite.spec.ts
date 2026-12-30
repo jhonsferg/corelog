@@ -4,14 +4,14 @@ import { orgIdBySlug } from '../../lib/api.ts';
 import { readE2eEnv } from '../../lib/env.ts';
 import { expect, test } from '../../fixtures/test.ts';
 
-test.describe('aceptar invitaciones (/invite/:token)', () => {
-  test('token inexistente muestra el estado no valido', async ({ as }) => {
+test.describe('accept invitations (/invite/:token)', () => {
+  test('unknown token shows the not valid state', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath('/invite/token-que-no-existe-e2e'));
     await expect(page.getByText('Este enlace no es válido.')).toBeVisible();
   });
 
-  test('invitacion revocada muestra el estado no disponible', async ({ browser, api, data }) => {
+  test('revoked invitation shows the unavailable state', async ({ browser, api, data }) => {
     const invitee = await data.registerUser('revoked');
     const owner = await api('owner');
     const acme = await orgIdBySlug(owner, 'acme');
@@ -29,15 +29,11 @@ test.describe('aceptar invitaciones (/invite/:token)', () => {
     }
   });
 
-  test.skip('invitacion caducada muestra el estado caducado', () => {
+  test.skip('expired invitation shows the expired state', () => {
     // No API backdates expires_at, so the expired state is covered by backend tests only.
   });
 
-  test('email distinto al de la invitacion avisa del cambio de cuenta', async ({
-    as,
-    api,
-    data,
-  }) => {
+  test('email different from the invitation warns to switch account', async ({ as, api, data }) => {
     const invitee = await data.registerUser('mismatch');
     const acme = await orgIdBySlug(await api('owner'), 'acme');
     const invite = await data.inviteUser('owner', acme, invitee.email, 'guest');
@@ -48,7 +44,7 @@ test.describe('aceptar invitaciones (/invite/:token)', () => {
     await expect(page.getByRole('button', { name: 'Cambiar de cuenta' })).toBeVisible();
   });
 
-  test('invitacion aceptada muestra el estado usado', async ({ browser, api, data }) => {
+  test('accepted invitation shows the used state', async ({ browser, api, data }) => {
     const invitee = await data.registerUser('used');
     const acme = await orgIdBySlug(await api('owner'), 'acme');
     const invite = await data.inviteUser('owner', acme, invitee.email, 'member');
@@ -68,11 +64,7 @@ test.describe('aceptar invitaciones (/invite/:token)', () => {
     }
   });
 
-  test('invitado nuevo inicia sesion, acepta y ve la organizacion', async ({
-    browser,
-    api,
-    data,
-  }) => {
+  test('new guest signs in, accepts and sees the organization', async ({ browser, api, data }) => {
     const invitee = await data.registerUser('accept');
     const acme = await orgIdBySlug(await api('owner'), 'acme');
     const invite = await data.inviteUser('owner', acme, invitee.email, 'member');

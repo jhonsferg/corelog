@@ -7,23 +7,23 @@ import (
 	"github.com/google/uuid"
 )
 
-// maxBurndownDays acota la serie del burndown para sprints con fechas absurdas.
+// maxBurndownDays bounds the burndown series for sprints with absurd dates.
 const maxBurndownDays = 120
 
-// StatusChange es un cambio de estado de una incidencia: desde ese instante esta (o deja de estar) terminada.
+// StatusChange is a status change of an issue: from that instant it is (or stops being) finished.
 type StatusChange struct {
 	At   time.Time
 	Done bool
 }
 
-// DoneTimeline sabe si una incidencia estaba terminada en un instante. Con historial manda el ultimo cambio
-// anterior; sin historial se usa la fecha de cierre actual (DoneAt) si la incidencia esta terminada.
+// DoneTimeline knows whether an issue was finished at an instant. With history the last earlier change
+// wins; without history the current closing date (DoneAt) is used if the issue is finished.
 type DoneTimeline struct {
 	Changes []StatusChange
 	DoneAt  *time.Time
 }
 
-// DoneBy indica si la incidencia estaba terminada en el instante dado.
+// DoneBy says whether the issue was finished at the given instant.
 func (t DoneTimeline) DoneBy(at time.Time) bool {
 	if len(t.Changes) == 0 {
 		return t.DoneAt != nil && !t.DoneAt.After(at)
@@ -38,7 +38,7 @@ func (t DoneTimeline) DoneBy(at time.Time) bool {
 	return done
 }
 
-// ReportIssue es una incidencia en una lista del informe, con los puntos que tenia en el momento relevante.
+// ReportIssue is an issue in a report list, with the points it had at the relevant moment.
 type ReportIssue struct {
 	IssueID         uuid.UUID
 	Key             string
@@ -46,12 +46,12 @@ type ReportIssue struct {
 	Points          *float64
 	StatusCategory  string
 	AddedAfterStart bool
-	// RemovedAt y RemovedKind solo se informan en la lista de retiradas.
+	// RemovedAt and RemovedKind are only reported in the removed list.
 	RemovedAt   *time.Time
 	RemovedKind EventKind
 }
 
-// BurndownDay es un dia de la serie: puntos restantes, alcance total y linea ideal (nil sin fecha de fin).
+// BurndownDay is a day of the series: remaining points, total scope and ideal line (nil without end date).
 type BurndownDay struct {
 	Date      time.Time
 	Ideal     *float64
@@ -60,8 +60,8 @@ type BurndownDay struct {
 	Completed float64
 }
 
-// Report es el informe de un sprint calculado a partir de su historial. AddedAfterStart es un subconjunto
-// de Completed e Incomplete (las incidencias que no formaban parte del alcance comprometido).
+// Report is the report of a sprint computed from its history. AddedAfterStart is a subset
+// of Completed and Incomplete (the issues that were not part of the committed scope).
 type Report struct {
 	Sprint           *Sprint
 	CommittedPoints  float64
@@ -89,9 +89,9 @@ type issueState struct {
 	removedBy  EventKind
 }
 
-// BuildReport calcula el informe. events debe venir ordenado por (happened_at, id). categories da la
-// categoria actual de cada incidencia viva: las que no estan (borradas) se ignoran. timelines da el
-// historial de estados para el burndown.
+// BuildReport computes the report. events must come ordered by (happened_at, id). categories gives the
+// current category of each live issue: missing ones (deleted) are ignored. timelines gives the
+// status history for the burndown.
 func BuildReport(sprint *Sprint, events []Event, categories map[uuid.UUID]string, timelines map[uuid.UUID]DoneTimeline, now time.Time) *Report {
 	r := &Report{Sprint: sprint}
 	if sprint.Status == StatusPlanned {
@@ -175,7 +175,7 @@ func BuildReport(sprint *Sprint, events []Event, categories map[uuid.UUID]string
 	return r
 }
 
-// buildBurndown recorre dia a dia (UTC) el alcance vigente y resta lo ya terminado ese dia.
+// buildBurndown walks day by day (UTC) the scope in force and subtracts what is finished that day.
 func buildBurndown(sprint *Sprint, events []Event, timelines map[uuid.UUID]DoneTimeline, alive map[uuid.UUID]string, committed float64, now time.Time) []BurndownDay {
 	if sprint.StartedAt == nil && sprint.StartDate == nil {
 		return nil
@@ -265,7 +265,7 @@ func buildBurndown(sprint *Sprint, events []Event, timelines map[uuid.UUID]DoneT
 	return days
 }
 
-// SortEvents ordena los eventos por instante y, a igualdad, por id.
+// SortEvents orders the events by instant and, on ties, by id.
 func SortEvents(events []Event) {
 	sort.SliceStable(events, func(i, j int) bool {
 		if !events[i].HappenedAt.Equal(events[j].HappenedAt) {

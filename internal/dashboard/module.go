@@ -14,7 +14,7 @@ type Module struct {
 	Handler    *httpadapter.Handler
 }
 
-// NewModule conecta el lector del resumen personal.
+// NewModule wires the personal summary reader.
 func NewModule(reader port.Reader, jwtSecret string) *Module {
 	service := usecase.NewDashboardService(reader)
 	return &Module{Service: service, Handler: httpadapter.NewHandler(service, jwtSecret)}

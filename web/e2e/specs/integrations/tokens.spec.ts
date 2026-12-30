@@ -7,8 +7,8 @@ interface ApiTokenRow {
   readonly revoked_at: string | null;
 }
 
-test.describe('tokens de acceso personales', () => {
-  test('crea un token, lo muestra una sola vez y lo revoca', async ({ as, api, data }) => {
+test.describe('personal access tokens', () => {
+  test('creates a token, shows it only once and revokes it', async ({ as, api, data }) => {
     const owner = await api('owner');
     const name = data.uniqueName('token');
     const page = await as('owner');
@@ -77,7 +77,7 @@ test.describe('tokens de acceso personales', () => {
     expect(rows.find((row) => row.name === name)?.revoked_at).toBeTruthy();
   });
 
-  test('pide un nombre antes de crear el token', async ({ as, data }) => {
+  test('asks for a name before creating the token', async ({ as, data }) => {
     const page = await as('owner');
     await page.goto(appPath('/profile/tokens'));
     await page.getByTestId('token-new').getByRole('button').click();
@@ -86,7 +86,7 @@ test.describe('tokens de acceso personales', () => {
     await expect(page.getByTestId('token-create').getByRole('button')).toBeEnabled();
   });
 
-  test('la página cumple la auditoría de layout', async ({ as, audit }) => {
+  test('the page passes the layout audit', async ({ as, audit }) => {
     const page = await as('owner');
     await page.goto(appPath('/profile/tokens'));
     await expect(page.getByTestId('token-new')).toBeVisible();

@@ -7,14 +7,14 @@
 $ErrorActionPreference = "Stop"
 
 if (-not $env:SEED_PASSWORD) {
-    Write-Host "SEED_PASSWORD es obligatorio: define la contrasena de las cuentas de prueba." -ForegroundColor Red
+    Write-Host "SEED_PASSWORD is required: set the password of the test accounts." -ForegroundColor Red
     exit 1
 }
 
 $root = Split-Path -Parent $PSScriptRoot
 Push-Location $root
 try {
-    Write-Host "==> Sembrando la base de datos de CoreLog..." -ForegroundColor Cyan
+    Write-Host "==> Seeding the CoreLog database..." -ForegroundColor Cyan
     & go run ./cmd/seed @args
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }

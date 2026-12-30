@@ -23,23 +23,23 @@ type Repository interface {
 	FindByID(ctx context.Context, id uuid.UUID) (*domain.User, error)
 	FindByEmail(ctx context.Context, email string) (*domain.User, error)
 	Update(ctx context.Context, u *domain.User) error
-	// RecordLogin guarda last_login_at para el usuario.
+	// RecordLogin stores last_login_at for the user.
 	RecordLogin(ctx context.Context, userID uuid.UUID, at time.Time) error
 	Search(ctx context.Context, filter SearchFilter) ([]*domain.User, error)
-	// FindOrganizationRole devuelve el rol del usuario en la organizacion; found=false si no es miembro.
+	// FindOrganizationRole returns the role of the user in the organization; found=false if not a member.
 	FindOrganizationRole(ctx context.Context, orgID, userID uuid.UUID) (role string, found bool, err error)
 	SearchOrganizationMembers(ctx context.Context, filter OrganizationSearchFilter) ([]*domain.User, error)
 	Count(ctx context.Context) (int, error)
 }
 
-// SessionRepository persiste las sesiones de login. Todas las operaciones de escritura se limitan al usuario dueño.
+// SessionRepository persists login sessions. All write operations are limited to the owning user.
 type SessionRepository interface {
 	Create(ctx context.Context, session *domain.Session) error
 	ListActive(ctx context.Context, userID uuid.UUID, now time.Time) ([]*domain.Session, error)
 	Revoke(ctx context.Context, userID, sessionID uuid.UUID, now time.Time) error
 	RevokeExcept(ctx context.Context, userID uuid.UUID, keepID *uuid.UUID, now time.Time) error
 	Touch(ctx context.Context, sessionID uuid.UUID, now time.Time) error
-	// Validate confirma que la sesion sigue activa y la cuenta no esta desactivada.
+	// Validate confirms the session is still active and the account is not deactivated.
 	Validate(ctx context.Context, sessionID, userID uuid.UUID) error
 }
 

@@ -17,7 +17,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/platform/database"
 )
 
-// NotificationRepository guarda notificaciones en PostgreSQL. Toda lectura y marca filtra por usuario.
+// NotificationRepository stores notifications in PostgreSQL. Every read and mark filters by user.
 type NotificationRepository struct {
 	db *sqlx.DB
 }
@@ -126,7 +126,7 @@ func (r *NotificationRepository) MarkRead(ctx context.Context, userID, id uuid.U
 		return apperror.Wrap(apperror.KindInternal, "failed to mark notification", err)
 	}
 	if affected == 0 {
-		// Puede estar ya leida; distinguimos "no es suya o no existe" de "ya estaba leida".
+		// It may already be read; we distinguish "not theirs or missing" from "was already read".
 		var exists bool
 		if err := r.db.GetContext(ctx, &exists, `SELECT EXISTS (SELECT 1 FROM notifications WHERE id = $1 AND user_id = $2)`, id, userID); err != nil {
 			return apperror.Wrap(apperror.KindInternal, "failed to mark notification", err)
@@ -145,7 +145,7 @@ func (r *NotificationRepository) MarkAllRead(ctx context.Context, userID uuid.UU
 	return nil
 }
 
-// GetPreferences devuelve los ajustes del usuario; sin fila aplican los valores por defecto.
+// GetPreferences returns the user settings; without a row the defaults apply.
 func (r *NotificationRepository) GetPreferences(ctx context.Context, userID uuid.UUID) (domain.Preferences, error) {
 	var row struct {
 		InApp            bool   `db:"in_app"`

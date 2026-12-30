@@ -112,7 +112,7 @@ Aggregate is the `EntityType` (`aggregate_type`). Payloads are JSON objects.
 
 | Consumer | Event types it reads |
 | --- | --- |
-| Audit log (`internal/audit`) | every type published above that has a mapping rule (unknown types are ignored), each turned into a Spanish summary |
+| Audit log (`internal/audit`) | every type published above that has a mapping rule (unknown types are ignored), each turned into a summary |
 | Notification schemes | `issue.created`, `issue.updated`, `issue.transitioned` (also derives a resolved notice when `to_category` is `done`), `version.released`, `sprint.started`, `sprint.completed`, `issue.worklogged`, `comment.updated` |
 | Mention and reply notices | `comment.mentioned`, `comment.created` |
 | Webhooks | all events, filtered by subscription; a webhook can subscribe to `issue.created`, `issue.updated`, `issue.transitioned`, `issue.deleted`, `issue.restored`, `comment.created`, `sprint.started`, `sprint.completed`, `version.released` or `*`; the subscription test event is `ping` |

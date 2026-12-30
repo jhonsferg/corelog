@@ -109,7 +109,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	h.writeIssue(w, r, http.StatusCreated, issue)
 }
 
-// writeIssue responde con una incidencia incluyendo el nombre de su solicitante y responsable.
+// writeIssue answers with an issue including the names of its reporter and assignee.
 func (h *Handler) writeIssue(w http.ResponseWriter, r *http.Request, status int, issue *domain.Issue) {
 	resp, err := h.buildIssueResponse(r, issue)
 	if err != nil {
@@ -263,7 +263,7 @@ func (h *Handler) DeleteSavedFilter(w http.ResponseWriter, r *http.Request) {
 	httpresponse.JSON(w, http.StatusNoContent, nil)
 }
 
-// Assign asigna la incidencia a assignee_id, o la desasigna cuando assignee_id es null.
+// Assign assigns the issue to assignee_id, or unassigns it when assignee_id is null.
 func (h *Handler) Assign(w http.ResponseWriter, r *http.Request) {
 	assignerID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
@@ -525,7 +525,7 @@ type backlogMoveRequest struct {
 	Position int `json:"position"`
 }
 
-// ListBacklog devuelve las incidencias del proyecto indicado en project_id, ordenadas por rank.
+// ListBacklog returns the issues of the project given in project_id, ordered by rank.
 func (h *Handler) ListBacklog(w http.ResponseWriter, r *http.Request) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
@@ -546,7 +546,7 @@ func (h *Handler) ListBacklog(w http.ResponseWriter, r *http.Request) {
 	httpresponse.JSON(w, http.StatusOK, toBacklogResponse(items))
 }
 
-// MoveInBacklog coloca una incidencia en la posicion indicada del backlog y devuelve el backlog nuevo.
+// MoveInBacklog places an issue at the given backlog position and returns the new backlog.
 func (h *Handler) MoveInBacklog(w http.ResponseWriter, r *http.Request) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {

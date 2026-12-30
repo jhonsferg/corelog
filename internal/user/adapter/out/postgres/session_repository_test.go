@@ -11,8 +11,8 @@ import (
 	"github.com/jhonsferg/corelog/internal/user/domain"
 )
 
-// TestSessionRepositoryPostgres valida el ciclo de vida de las sesiones contra PostgreSQL: creacion,
-// revocacion individual, cerrar las demas, vencimiento y desactivacion de la cuenta.
+// TestSessionRepositoryPostgres validates the session life cycle against PostgreSQL: creation,
+// individual revocation, closing the others, expiry and account deactivation.
 func TestSessionRepositoryPostgres(t *testing.T) {
 	db := testdb.New(t)
 
@@ -73,7 +73,7 @@ func TestSessionRepositoryPostgres(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Desactivar la cuenta persiste la fecha y invalida cualquier sesion, incluso una recien creada.
+	// Deactivating the account persists the date and invalidates any session, even a newly created one.
 	fresh := newSession(now.Add(time.Hour))
 	user.Deactivate(time.Now())
 	if err := users.Update(ctx, user); err != nil {

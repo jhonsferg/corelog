@@ -136,7 +136,7 @@ func TestEpicsDerivationAndStatementCountPostgres(t *testing.T) {
 		t.Fatalf("due-only child start: %+v", rows)
 	}
 	if byKey["Vacía"].StatusCategory != "done" || byKey["Vacía"].Total != 0 || byKey["Vacía"].ChildStart != nil {
-		t.Fatalf("empty epic: %+v", byKey["Vacía"])
+		t.Fatalf("empty epic: %+v", byKey["Empty"])
 	}
 
 	// The number of statements does not grow with the epics.

@@ -21,7 +21,7 @@ func NewCalendarService(repo port.Repository, authorizer port.Authorizer) *Calen
 
 var _ port.Service = (*CalendarService)(nil)
 
-// Events devuelve los hitos del proyecto entre from y to. El rango puede tener como maximo un ano.
+// Events returns the project milestones between from and to. The range can be at most one year.
 func (s *CalendarService) Events(ctx context.Context, actorID uuid.UUID, globalRole string, projectID uuid.UUID, from, to time.Time) ([]port.Event, error) {
 	if err := s.authorizer.Authorize(ctx, port.ActionViewProject, actorID, globalRole, projectID); err != nil {
 		return nil, err

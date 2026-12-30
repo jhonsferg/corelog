@@ -66,7 +66,7 @@ func ParseExportColumns(raw string) ([]string, error) {
 	return out, nil
 }
 
-// ExportHeader returns the Spanish header of a column key.
+// ExportHeader returns the header of a column key.
 func ExportHeader(key string) string {
 	for _, column := range ExportColumns {
 		if column.Key == key {

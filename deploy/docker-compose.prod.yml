@@ -1,7 +1,7 @@
 # Production compose for the VPS (/opt/corelog). Secrets live in /opt/corelog/.env (not in git).
 # Variables written as ${VAR:?message} are mandatory: compose refuses to start without them.
 # Variables written as ${VAR:-default} are optional and fall back to the value shown.
-# Reference of every variable: docs/despliegue.md.
+# Reference of every variable: docs/deployment.md.
 services:
   # PostgreSQL 18. The image keeps its data under /var/lib/postgresql/18/docker, so the volume is mounted at
   # /var/lib/postgresql (not .../data as in PostgreSQL 17). The volume is new: the PostgreSQL 17 data stays in
@@ -24,7 +24,7 @@ services:
 
   # One-shot job: applies the pending migrations and exits. "up" is idempotent, so running it on every
   # deploy is safe: with nothing pending it does nothing. The API starts only if it ends successfully.
-  # Take a database dump before upgrading (see docs/despliegue.md).
+  # Take a database dump before upgrading (see docs/deployment.md).
   migrate:
     image: migrate/migrate:v4.17.1
     restart: "no"
@@ -39,7 +39,7 @@ services:
       - "up"
 
   api:
-    image: ghcr.io/utp-devs/corelog-api:${IMAGE_TAG:-latest}
+    image: ghcr.io/jhonsferg/corelog-api:${IMAGE_TAG:-latest}
     restart: unless-stopped
     depends_on:
       db:
@@ -71,7 +71,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:?define JWT_SECRET (long random string)}
       JWT_EXPIRATION: ${JWT_EXPIRATION:-24h}
       TWO_FACTOR_ENCRYPTION_KEY: ${TWO_FACTOR_ENCRYPTION_KEY:?define TWO_FACTOR_ENCRYPTION_KEY (32 random bytes, base64)}
-      # API interna de comandos (/internal). Vacio = el grupo no se monta; nunca lo enrute la pasarela.
+      # Internal command API (/internal). Empty = the group is not mounted; the gateway must never route it.
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
       APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?define APP_ENCRYPTION_KEY (32 random bytes, base64)}
       # Public links and legal consent
@@ -141,7 +141,7 @@ services:
       start_period: 20s
 
   ui:
-    image: ghcr.io/utp-devs/corelog-ui:${IMAGE_TAG:-latest}
+    image: ghcr.io/jhonsferg/corelog-ui:${IMAGE_TAG:-latest}
     restart: unless-stopped
     environment:
       API_UPSTREAM: http://api:8080

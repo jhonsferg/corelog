@@ -37,7 +37,7 @@ async function createPair(data: DataHelpers, organizationId: string): Promise<Pa
   return { scrum: await make('scrum', 'ctx-scrum'), kanban: await make('kanban', 'ctx-kanban') };
 }
 
-test.describe('contexto de proyecto en la navegacion', () => {
+test.describe('project context in the navigation', () => {
   test.beforeEach(({}, testInfo) => {
     test.skip(
       (testInfo.project.use.viewport?.width ?? 0) < 1024,
@@ -45,7 +45,7 @@ test.describe('contexto de proyecto en la navegacion', () => {
     );
   });
 
-  test('cambiar de proyecto actualiza la cabecera y las secciones segun la plantilla', async ({
+  test('switching project updates the header and the sections according to the template', async ({
     as,
     api,
     data,
@@ -75,11 +75,7 @@ test.describe('contexto de proyecto en la navegacion', () => {
     await expect(kanbanSidebar.getByRole('link', { name: 'Sprints' })).toHaveCount(0);
   });
 
-  test('una seccion del sidebar abre su pagina y queda marcada como activa', async ({
-    as,
-    api,
-    data,
-  }) => {
+  test('a sidebar section opens its page and is marked as active', async ({ as, api, data }) => {
     const owner = await api('owner');
     const { scrum } = await createPair(data, await orgIdBySlug(owner, 'acme'));
     const page = await as('owner');
@@ -97,7 +93,7 @@ test.describe('contexto de proyecto en la navegacion', () => {
     );
   });
 
-  test('destacar un proyecto lo muestra en Destacados y los visitados en Recientes', async ({
+  test('starring a project shows it in Starred and the visited ones in Recent', async ({
     as,
     api,
     data,
@@ -145,7 +141,9 @@ test.describe('contexto de proyecto en la navegacion', () => {
     ).toHaveCount(0);
   });
 
-  test('el menu de proyectos ofrece Crear proyecto solo a quien puede crearlos', async ({ as }) => {
+  test('the projects menu offers Create project only to those who can create them', async ({
+    as,
+  }) => {
     const admin = await as('admin');
     await admin.goto(appPath('/issues'));
     await projectsMenu(admin).click();
@@ -163,7 +161,7 @@ test.describe('contexto de proyecto en la navegacion', () => {
     await expect(menu.getByRole('menuitem', { name: 'Crear proyecto' })).toHaveCount(0);
   });
 
-  test('un lector ve solo las secciones que su rol permite', async ({ as, api, data }) => {
+  test('a viewer sees only the sections the role allows', async ({ as, api, data }) => {
     const owner = await api('owner');
     const { scrum } = await createPair(data, await orgIdBySlug(owner, 'acme'));
     const page = await as('viewer');

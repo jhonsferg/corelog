@@ -1,0 +1,69 @@
+[DEFAULT]
+ignoreip = 127.0.0.1/8 ::1 <YOUR_PUBLIC_IP>
+bantime = 1h
+findtime = 10m
+maxretry = 5
+banaction = ufw
+backend = auto
+
+
+
+[nginx-limit-req]
+enabled = true
+port = http,https
+logpath = /var/log/nginx/error.log
+
+
+[nginx-modsec]
+enabled = true
+port = http,https
+logpath = /var/log/nginx/error.log
+maxretry = 5
+findtime = 10m
+bantime = 1h
+
+[sshd]
+enabled  = true
+backend  = systemd
+mode     = aggressive
+maxretry = 3
+bantime  = 24h
+
+[nginx-attack]
+# Access to private resources/credentials or a known scanner: PERMANENT ban
+enabled  = true
+port     = http,https
+logpath  = /var/log/nginx/attacks.log
+filter   = nginx-attack
+maxretry = 3
+findtime = 1h
+bantime  = -1
+
+[nginx-geoblock]
+# Outside Peru and repeating: 1 day
+enabled  = true
+port     = http,https
+logpath  = /var/log/nginx/geo_blocked.log
+filter   = nginx-geoblock
+maxretry = 10
+findtime = 10m
+bantime  = 1d
+
+[recidive]
+# Repeat offenders in any jail: PERMANENT
+enabled  = true
+logpath  = /var/log/fail2ban.log
+bantime  = -1
+findtime = 1d
+maxretry = 3
+
+[nginx-404]
+# Too many 404s from one IP (path probing): 1 hour
+enabled  = true
+port     = http,https
+logpath  = /var/log/nginx/access.log
+filter   = nginx-404
+maxretry = 15
+findtime = 10m
+bantime  = 1h
+

@@ -54,7 +54,7 @@ type User struct {
 	LastLoginAt     *time.Time
 	// EmailVerifiedAt is nil until the address is verified.
 	EmailVerifiedAt *time.Time
-	// DeactivatedAt marca una cuenta cerrada por el propio usuario (borrado logico). Nil = activa.
+	// DeactivatedAt marks an account closed by the user (soft delete). Nil = active.
 	DeactivatedAt *time.Time
 }
 
@@ -157,12 +157,12 @@ func (u *User) AssignTeam(teamID *uuid.UUID) {
 	u.UpdatedAt = time.Now().UTC()
 }
 
-// IsActive indica si la cuenta puede iniciar sesion y usar la API.
+// IsActive says whether the account can sign in and use the API.
 func (u *User) IsActive() bool {
 	return u.DeactivatedAt == nil
 }
 
-// Deactivate cierra la cuenta. Es idempotente: una cuenta ya desactivada conserva su fecha.
+// Deactivate closes the account. It is idempotent: an already deactivated account keeps its date.
 func (u *User) Deactivate(now time.Time) {
 	if u.DeactivatedAt != nil {
 		return

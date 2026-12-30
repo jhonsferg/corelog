@@ -1,9 +1,9 @@
-# Override de desarrollo: uso con docker-compose.local.yaml.
+# Development override: use with docker-compose.local.yaml.
 #   docker compose -f docker-compose.local.yaml -f docker-compose.dev.yaml up -d
-# Solo cambia el servicio ui: el codigo de web/ se monta como volumen y las tres aplicaciones
-# (portal en /, workspace en /workspace/, admin en /admin/) se recompilan al guardar, todas bajo un
-# mismo origen con /api redirigido al servicio api. db, migrate y api siguen como en el archivo base.
-# Los datos de PostgreSQL y los adjuntos viven en volumenes con nombre y no se pierden al bajar el stack.
+# It only changes the ui service: the web/ code is mounted as a volume and the three applications
+# (portal at /, workspace at /workspace/, admin at /admin/) are recompiled on save, all under the
+# same origin with /api redirected to the api service. db, migrate and api stay as in the base file.
+# PostgreSQL data and attachments live in named volumes and are not lost when the stack goes down.
 
 services:
   ui:
@@ -13,13 +13,13 @@ services:
     restart: unless-stopped
     environment:
       API_UPSTREAM: http://api:8080
-      # Aplicaciones vigiladas: all, o una lista separada por comas (portal,workspace,admin).
+      # Watched applications: all, or a comma-separated list (portal,workspace,admin).
       WATCH: ${CORELOG_WEB_WATCH:-all}
-      # Docker Desktop en Windows no propaga los eventos de archivos: el sondeo asegura la recarga.
+      # Docker Desktop on Windows does not propagate file events: polling guarantees reloading.
       POLL: "1000"
     volumes:
       - ./web:/app
-      # Evita que node_modules y la cache del host (binarios de Windows) sustituyan a los del contenedor.
+      # Keeps the host's node_modules and cache (Windows binaries) from replacing the container's.
       - web_dev_node_modules:/app/node_modules
       - web_dev_angular_cache:/app/.angular
       - web_dev_dist:/app/dist

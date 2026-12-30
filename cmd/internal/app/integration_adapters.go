@@ -569,12 +569,12 @@ func (r rowImporter) Import(ctx context.Context, in importport.ImportRow) (strin
 	}
 	if needPatch {
 		if _, err := r.issues.Patch(ctx, created.ID, in.ActorID, in.Role, patch); err != nil {
-			return key, fmt.Errorf("creada %s, pero no se aplicaron etiquetas o versiones: %w", key, err)
+			return key, fmt.Errorf("created %s, but labels or versions were not applied: %w", key, err)
 		}
 	}
 	if row.Status != "" {
 		if err := r.moveToStatus(ctx, created.ID, in, row.Status); err != nil {
-			return key, fmt.Errorf("creada %s, pero no se pudo pasar al estado %s: %w", key, row.Status, err)
+			return key, fmt.Errorf("created %s, but it could not be moved to status %s: %w", key, row.Status, err)
 		}
 	}
 	return key, nil

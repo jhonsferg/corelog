@@ -6,8 +6,8 @@ import { expect, test } from '../../fixtures/test.ts';
 
 const MEMBERS_PATH = '/organization/members';
 
-test.describe('miembros de la organizacion', () => {
-  test('owner cambia el rol de un miembro tras confirmarlo', async ({ as, api, data }) => {
+test.describe('organization members', () => {
+  test('owner changes the role of a member after confirming', async ({ as, api, data }) => {
     const owner = await api('owner');
     const acme = await orgIdBySlug(owner, 'acme');
     const invitee = await data.registerUser('role');
@@ -36,7 +36,7 @@ test.describe('miembros de la organizacion', () => {
     }
   });
 
-  test('el API rechaza dejar la organizacion sin propietario', async ({ data }) => {
+  test('the API refuses to leave the organization without an owner', async ({ data }) => {
     const { apiURL } = readE2eEnv();
     const founder = await data.registerUser('lastowner');
     const headers = {
@@ -63,7 +63,7 @@ test.describe('miembros de la organizacion', () => {
     }
   });
 
-  test('orgadmin no puede cambiar el rol de un propietario', async ({ as, api }, testInfo) => {
+  test('orgadmin cannot change the role of an owner', async ({ as, api }, testInfo) => {
     const acme = await orgIdBySlug(await api('owner'), 'acme');
     const ownerMe = (await (await (await api('owner')).get('users/me')).json()) as {
       data: { id: string; name: string };
@@ -86,7 +86,7 @@ test.describe('miembros de la organizacion', () => {
   });
 
   for (const role of ['member', 'guest'] as const) {
-    test(`${role} recibe la pagina 403 en miembros`, async ({ as }) => {
+    test(`${role} gets the 403 page in members`, async ({ as }) => {
       const page = await as(role);
       await page.goto(appPath(MEMBERS_PATH));
       await expect(

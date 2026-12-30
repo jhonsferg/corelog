@@ -10,7 +10,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/notification/domain"
 )
 
-// memoryRepo guarda notificaciones en memoria y aplica el mismo filtro por usuario que el adaptador real.
+// memoryRepo stores notifications in memory and applies the same per-user filter as the real adapter.
 type memoryRepo struct {
 	items []*domain.Notification
 	prefs map[uuid.UUID]domain.Preferences
@@ -143,7 +143,7 @@ func TestNotificationServiceDropsNotificationsWhenInAppIsOff(t *testing.T) {
 		t.Fatalf("UpdatePreferences: %v", err)
 	}
 	if err := svc.Notify(ctx, ana, "issue_assigned", "Te asignaron CORE-2", ""); err != nil {
-		t.Fatalf("Notify with avisos desactivados must not fail: %v", err)
+		t.Fatalf("Notify with notices turned off must not fail: %v", err)
 	}
 	if count, _ := svc.UnreadCount(ctx, ana); count != 0 {
 		t.Fatalf("UnreadCount = %d; want 0 when in-app notifications are off", count)

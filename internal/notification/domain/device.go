@@ -50,7 +50,7 @@ func ParseUserAgent(ua string) Device {
 	return d
 }
 
-// Label is the Spanish description of the device ("Chrome en Windows").
+// Label is the description of the device ("Chrome on Windows").
 func (d Device) Label() string {
 	switch {
 	case d.Browser != "" && d.OS != "":

@@ -47,7 +47,7 @@ type eventResponse struct {
 	Link     string `json:"link"`
 }
 
-// Events devuelve los hitos del proyecto entre from y to (AAAA-MM-DD, ambos incluidos).
+// Events returns the project milestones between from and to (YYYY-MM-DD, both inclusive).
 func (h *Handler) Events(w http.ResponseWriter, r *http.Request) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {

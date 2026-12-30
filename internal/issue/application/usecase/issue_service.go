@@ -14,8 +14,8 @@ import (
 	"github.com/jhonsferg/corelog/internal/platform/events"
 )
 
-// noTxManager ejecuta fn sin transaccion. Es el valor por defecto del servicio; el composition root
-// inyecta el TxManager real con WithTxManager.
+// noTxManager runs fn without a transaction. It is the default of the service; the composition root
+// injects the real TxManager with WithTxManager.
 type noTxManager struct{}
 
 func (noTxManager) InTx(ctx context.Context, fn func(ctx context.Context) error) error {
@@ -72,7 +72,7 @@ func NewIssueService(repo port.Repository, directory port.UserDirectory, reposit
 		if typed, ok := repository.(port.ProjectAuthorizer); ok {
 			authorizer = typed
 		}
-		// El backlog va fuera del switch: un repositorio puede cumplir un case anterior y el switch se detiene.
+		// The backlog goes outside the switch: a repository can satisfy an earlier case and the switch stops.
 		if typed, ok := repository.(port.BacklogRepository); ok {
 			backlog = typed
 		}
@@ -121,8 +121,8 @@ func NewIssueService(repo port.Repository, directory port.UserDirectory, reposit
 
 var _ port.Service = (*IssueService)(nil)
 
-// WithTxManager fija el gestor de transacciones de las escrituras multiples (asignar y desasignar).
-// Sin el, las escrituras se ejecutan sin transaccion.
+// WithTxManager sets the transaction manager of the multiple writes (assign and unassign).
+// Without it, the writes run without a transaction.
 func (s *IssueService) WithTxManager(tx database.TxManager) *IssueService {
 	if tx == nil {
 		tx = noTxManager{}
@@ -131,7 +131,7 @@ func (s *IssueService) WithTxManager(tx database.TxManager) *IssueService {
 	return s
 }
 
-// WithCatalog fija el lector de catalogos. Sin el, las incidencias usan solo los valores legacy.
+// WithCatalog sets the catalogue reader. Without it, issues use only the legacy values.
 func (s *IssueService) WithCatalog(catalog port.IssueCatalog) *IssueService {
 	s.catalog = catalog
 	return s
@@ -345,7 +345,7 @@ func (s *IssueService) List(ctx context.Context, actorID uuid.UUID, globalRole s
 	return port.ListResult{Items: items, Total: total, Page: filter.Page, PageSize: filter.PageSize}, nil
 }
 
-// UserNames devuelve el nombre visible de cada usuario indicado.
+// UserNames returns the visible name of each given user.
 func (s *IssueService) UserNames(ctx context.Context, userIDs []uuid.UUID) (map[uuid.UUID]string, error) {
 	if len(userIDs) == 0 {
 		return map[uuid.UUID]string{}, nil
@@ -375,7 +375,7 @@ func (s *IssueService) Assign(ctx context.Context, id, assignerID, assigneeID uu
 		return nil, err
 	}
 
-	// La asignacion, el seguimiento y el historial son una sola unidad: si el historial falla, la asignacion se deshace.
+	// Assignment, watching and history are one unit: if the history fails, the assignment is rolled back.
 	err = s.tx.InTx(ctx, func(ctx context.Context) error {
 		if s.assigneeWatch != nil {
 			if err := s.assigneeWatch.UpdateAndWatchAssignee(ctx, issue, assigneeID); err != nil {
@@ -401,9 +401,9 @@ func (s *IssueService) Assign(ctx context.Context, id, assignerID, assigneeID uu
 	return issue, nil
 }
 
-// Unassign quita la persona asignada con el mismo permiso que asignar (edit_issue). Si la incidencia ya
-// no tiene asignada, devuelve el estado actual sin escribir nada: la operacion es idempotente.
-// La desasignacion y su entrada de historial se escriben en una sola transaccion.
+// Unassign removes the assignee with the same permission as assigning (edit_issue). If the issue no
+// longer has an assignee, it returns the current state without writing anything: the operation is idempotent.
+// The unassignment and its history entry are written in one transaction.
 func (s *IssueService) Unassign(ctx context.Context, id, actorID uuid.UUID, globalRole string) (*domain.Issue, error) {
 	issue, err := s.repo.FindByID(ctx, id)
 	if err != nil {
@@ -430,8 +430,8 @@ func (s *IssueService) Unassign(ctx context.Context, id, actorID uuid.UUID, glob
 	return issue, nil
 }
 
-// recordAssigneeChange guarda la entrada de historial de un cambio de persona asignada. No escribe nada si
-// la persona no cambia o si no hay repositorio de colaboracion.
+// recordAssigneeChange stores the history entry of an assignee change. It writes nothing if
+// the person does not change or there is no collaboration repository.
 func (s *IssueService) recordAssigneeChange(ctx context.Context, issueID, actorID uuid.UUID, previous, next *uuid.UUID) error {
 	if s.collaboration == nil || sameAssignee(previous, next) {
 		return nil
@@ -542,7 +542,7 @@ func (s *IssueService) requireIssueCreate(ctx context.Context, projectID, actorI
 	return s.authorize(ctx, "create_issue", projectID, actorID, globalRole)
 }
 
-// authorize delega la decision de acceso al autorizador del proyecto. Sin autorizador se deniega.
+// authorize delegates the access decision to the project authorizer. Without an authorizer it denies.
 func (s *IssueService) authorize(ctx context.Context, action string, projectID, actorID uuid.UUID, globalRole string) error {
 	if s.authorizer == nil {
 		return apperror.New(apperror.KindForbidden, "forbidden project operation")
@@ -550,8 +550,8 @@ func (s *IssueService) authorize(ctx context.Context, action string, projectID, 
 	return s.authorizer.Authorize(ctx, action, actorID, globalRole, projectID)
 }
 
-// transitionRole devuelve el rol con el que el flujo evalua una transicion: admin global, o el rol
-// del actor en el proyecto (ADR-003). Un no miembro obtiene cadena vacia, que el flujo nunca permite.
+// transitionRole returns the role with which the workflow evaluates a transition: global admin, or the role
+// of the actor in the project (ADR-003). A non-member gets an empty string, which the workflow never allows.
 func (s *IssueService) transitionRole(ctx context.Context, projectID, actorID uuid.UUID, globalRole string) (string, error) {
 	if globalRole == "admin" {
 		return "admin", nil
@@ -569,7 +569,7 @@ func (s *IssueService) transitionRole(ctx context.Context, projectID, actorID uu
 	return *role, nil
 }
 
-// Backlog devuelve las incidencias del proyecto en el orden de su rank. Lo puede leer quien puede ver el proyecto.
+// Backlog returns the project issues in rank order. Whoever can see the project can read it.
 func (s *IssueService) Backlog(ctx context.Context, actorID uuid.UUID, globalRole string, projectID uuid.UUID) ([]*domain.Issue, error) {
 	if err := s.requireIssueView(ctx, projectID, actorID, globalRole); err != nil {
 		return nil, err
@@ -580,8 +580,8 @@ func (s *IssueService) Backlog(ctx context.Context, actorID uuid.UUID, globalRol
 	return s.backlog.ListBacklog(ctx, projectID)
 }
 
-// MoveInBacklog coloca una incidencia en una posicion del backlog (permiso move_cards). Renumera el rank de
-// todas las incidencias del proyecto con el orden de la lista, asi el orden queda explicito y estable.
+// MoveInBacklog places an issue at a backlog position (move_cards permission). It renumbers the rank of
+// all project issues with the list order, so the order stays explicit and stable.
 func (s *IssueService) MoveInBacklog(ctx context.Context, actorID uuid.UUID, globalRole string, projectID, issueID uuid.UUID, position int) ([]*domain.Issue, error) {
 	if err := s.authorize(ctx, port.ActionMoveCards, projectID, actorID, globalRole); err != nil {
 		return nil, err
@@ -640,13 +640,13 @@ func (s *IssueService) MoveInBacklog(ctx context.Context, actorID uuid.UUID, glo
 	return reordered, nil
 }
 
-// WithNotifier conecta el aviso in-app al asignar incidencias. Sin notificador, asignar no avisa.
+// WithNotifier wires the in-app notice on assignment. Without a notifier, assigning does not notify.
 func (s *IssueService) WithNotifier(notifier port.Notifier) *IssueService {
 	s.notifier = notifier
 	return s
 }
 
-// notifyAssignment avisa a la persona asignada. Es best-effort: un fallo al avisar no deshace la asignacion.
+// notifyAssignment notifies the assignee. It is best effort: a notification failure does not undo the assignment.
 func (s *IssueService) notifyAssignment(ctx context.Context, issue *domain.Issue, assignerID, assigneeID uuid.UUID) {
 	if s.notifier == nil || assignerID == assigneeID {
 		return

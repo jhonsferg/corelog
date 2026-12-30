@@ -87,7 +87,7 @@ type updateColumnRequest struct {
 	WIPLimit *int `json:"wip_limit"`
 }
 
-// MoveCard mueve una incidencia a otra columna del tablero y devuelve el tablero actualizado.
+// MoveCard moves an issue to another column of the board and returns the updated board.
 func (h *Handler) MoveCard(w http.ResponseWriter, r *http.Request) {
 	projectID, issueID, actorID, globalRole, ok := h.boardContext(w, r, "issue_id")
 	if !ok {
@@ -105,7 +105,7 @@ func (h *Handler) MoveCard(w http.ResponseWriter, r *http.Request) {
 	h.respondBoard(w, r, projectID, actorID, globalRole)
 }
 
-// UpdateColumnWIP fija o quita el limite WIP de una columna y devuelve el tablero actualizado.
+// UpdateColumnWIP sets or clears the WIP limit of a column and returns the updated board.
 func (h *Handler) UpdateColumnWIP(w http.ResponseWriter, r *http.Request) {
 	projectID, columnID, actorID, globalRole, ok := h.boardContext(w, r, "column_id")
 	if !ok {
@@ -123,7 +123,7 @@ func (h *Handler) UpdateColumnWIP(w http.ResponseWriter, r *http.Request) {
 	h.respondBoard(w, r, projectID, actorID, globalRole)
 }
 
-// boardContext extrae proyecto, identificador de la ruta (param), actor y rol global.
+// boardContext extracts project, route identifier (param), actor and global role.
 func (h *Handler) boardContext(w http.ResponseWriter, r *http.Request, param string) (uuid.UUID, uuid.UUID, uuid.UUID, string, bool) {
 	projectID, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {

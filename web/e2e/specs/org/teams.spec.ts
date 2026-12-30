@@ -4,8 +4,8 @@ import { expect, test } from '../../fixtures/test.ts';
 
 const TEAMS_PATH = '/teams';
 
-test.describe('equipos', () => {
-  test('member crea un equipo desde la pantalla de equipos', async ({ as, api }) => {
+test.describe('teams', () => {
+  test('member creates a team from the teams screen', async ({ as, api }) => {
     const member = await api('member');
     const acme = await orgIdBySlug(member, 'acme');
     const name = `e2e-team-${Math.random().toString(36).slice(2, 8)}`;
@@ -28,7 +28,7 @@ test.describe('equipos', () => {
     if (created) await member.delete(`teams/${created.id}`);
   });
 
-  test('member agrega a una persona al equipo', async ({ as, api, data }) => {
+  test('member adds a person to the team', async ({ as, api, data }) => {
     const acme = await orgIdBySlug(await api('member'), 'acme');
     const team = await data.createTeam('member', acme, 'team');
     const page = await as('member');
@@ -51,7 +51,7 @@ test.describe('equipos', () => {
     ).toBeVisible();
   });
 
-  test('la pagina de equipo muestra la seccion de miembros', async ({ as, api, data }) => {
+  test('the team page shows the members section', async ({ as, api, data }) => {
     const acme = await orgIdBySlug(await api('member'), 'acme');
     const team = await data.createTeam('member', acme, 'tabs');
     const page = await as('member');
@@ -59,7 +59,7 @@ test.describe('equipos', () => {
     await expect(page.getByRole('heading', { name: 'Miembros' })).toBeVisible();
   });
 
-  test('guest ve los equipos en solo lectura', async ({ as }) => {
+  test('guest sees the teams read only', async ({ as }) => {
     const page = await as('guest');
     await page.goto(appPath(TEAMS_PATH));
     await expect(page.getByRole('heading', { name: 'Equipos' }).first()).toBeVisible();
@@ -68,7 +68,7 @@ test.describe('equipos', () => {
 
   // Team creation follows the organization policy (members by default), not the project role:
   // a viewer is an organization member and may create teams.
-  test('viewer, miembro de la organizacion, puede crear equipos segun la politica', async ({
+  test('viewer, a member of the organization, can create teams according to the policy', async ({
     as,
   }) => {
     const page = await as('viewer');
@@ -77,7 +77,7 @@ test.describe('equipos', () => {
     await expect(page.getByRole('button', { name: 'Crear equipo' }).first()).toBeVisible();
   });
 
-  test('guest no puede crear equipos por API', async ({ api }) => {
+  test('guest cannot create teams through the API', async ({ api }) => {
     const guest = await api('guest');
     const acme = await orgIdBySlug(guest, 'acme');
     const response = await guest.post('teams', {

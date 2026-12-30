@@ -88,8 +88,8 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	httpresponse.JSON(w, http.StatusCreated, toProjectResponse(project))
 }
 
-// List requiere el parametro organization_id; solo devuelve proyectos de esa organizacion visibles para el actor.
-// Responde {data, meta} con la pagina y el total de coincidencias.
+// List requires the organization_id parameter; it only returns projects of that organization visible to the actor.
+// It answers {data, meta} with the page and the total number of matches.
 func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	orgID, err := uuid.Parse(r.URL.Query().Get("organization_id"))
 	if err != nil {

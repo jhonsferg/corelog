@@ -12,8 +12,8 @@ import (
 	"github.com/jmoiron/sqlx"
 )
 
-// TestBacklogRepositoryOrderAndSaveRanksPostgres comprueba que el backlog sale ordenado por rank y que
-// SaveRanks cambia el orden solo dentro del proyecto indicado.
+// TestBacklogRepositoryOrderAndSaveRanksPostgres checks that the backlog comes out ordered by rank and that
+// SaveRanks changes the order only within the given project.
 func TestBacklogRepositoryOrderAndSaveRanksPostgres(t *testing.T) {
 	dsn := os.Getenv("CORELOG_TEST_DATABASE_URL")
 	if dsn == "" {

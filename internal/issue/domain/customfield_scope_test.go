@@ -31,7 +31,7 @@ func TestBuildScopeResolvesContextsByProjectAndType(t *testing.T) {
 		t.Fatalf("scope has %d fields, want 3 (orphan excluded): %+v", len(scope), scope)
 	}
 	if scope[0].Field != taskOnly || !scope[0].Required {
-		t.Errorf("first field = %s required %v, want solo tarea required", scope[0].Field.Name, scope[0].Required)
+		t.Errorf("first field = %s required %v, want task only required", scope[0].Field.Name, scope[0].Required)
 	}
 	if scope[2].Field != allWithDefault || scope[2].DefaultValue != 7.0 {
 		t.Errorf("most specific context must give the default, got %v", scope[2].DefaultValue)

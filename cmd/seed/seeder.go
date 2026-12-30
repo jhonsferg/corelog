@@ -86,7 +86,7 @@ func Execute(ctx context.Context, db *sqlx.DB, sc Scenario, opts Options) error 
 	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(opts.Password), bcrypt.DefaultCost)
 	if err != nil {
-		return fmt.Errorf("generar hash de contrasena: %w", err)
+		return fmt.Errorf("generate password hash: %w", err)
 	}
 	opts.PasswordHash = string(hash)
 
@@ -116,13 +116,13 @@ func prepareDatabase(ctx context.Context, db *sqlx.DB, forceReset bool) error {
 			return err
 		}
 		if _, err := db.ExecContext(ctx, "TRUNCATE TABLE "+strings.Join(appTables, ", ")+" RESTART IDENTITY CASCADE"); err != nil {
-			return fmt.Errorf("vaciar tablas: %w", err)
+			return fmt.Errorf("empty tables: %w", err)
 		}
 		return nil
 	}
 	var users int
 	if err := db.GetContext(ctx, &users, `SELECT count(*) FROM users`); err != nil {
-		return fmt.Errorf("contar usuarios: %w", err)
+		return fmt.Errorf("count users: %w", err)
 	}
 	if users > 0 {
 		return errNotEmpty
@@ -141,7 +141,7 @@ func guardRealAccounts(ctx context.Context, db *sqlx.DB) error {
 	}
 	var real int
 	if err := db.GetContext(ctx, &real, `SELECT count(*) FROM users WHERE email NOT LIKE '%@corelog.test' AND email NOT LIKE '%@corelog.local'`); err != nil {
-		return fmt.Errorf("comprobar cuentas reales: %w", err)
+		return fmt.Errorf("check real accounts: %w", err)
 	}
 	if real > 0 {
 		return errRealAccounts

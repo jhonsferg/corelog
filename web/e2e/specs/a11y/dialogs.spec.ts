@@ -28,8 +28,8 @@ async function settle(page: Page): Promise<void> {
   await page.waitForTimeout(300);
 }
 
-test.describe('accesibilidad: dialogos y superposiciones', () => {
-  test('crear incidencia, paleta, atajos, apuntes y menu de cuenta', async ({ as, api, data }) => {
+test.describe('accessibility: dialogs and overlays', () => {
+  test('create issue, palette, shortcuts, notes and account menu', async ({ as, api, data }) => {
     test.setTimeout(180_000);
     const { project } = await projectWithIssue(api, data, 'axd');
     const page = await as('member');
@@ -83,7 +83,7 @@ test.describe('accesibilidad: dialogos y superposiciones', () => {
     expect(failures.join('\n'), failures.join('\n')).toBe('');
   });
 
-  test('confirmacion de eliminar proyecto', async ({ as, api, data }) => {
+  test('delete project confirmation', async ({ as, api, data }) => {
     const { project } = await projectWithIssue(api, data, 'axc');
     const page = await as('owner');
     await page.goto(appPath(`/projects/${project.key}/settings/danger`));
@@ -97,7 +97,7 @@ test.describe('accesibilidad: dialogos y superposiciones', () => {
     expect(summary, summary).toBe('');
   });
 
-  test('documentos legales del registro', async ({ page }) => {
+  test('legal documents of registration', async ({ page }) => {
     await page.goto(appPath('/register'));
     await fillRegisterSteps(page, {
       firstName: 'Ana',

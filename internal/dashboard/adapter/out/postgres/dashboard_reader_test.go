@@ -12,8 +12,8 @@ import (
 	"github.com/jmoiron/sqlx"
 )
 
-// TestDashboardReaderSummaryPostgres comprueba conteos, vencidas y sprints activos del usuario, y que
-// un sprint activo de un proyecto ajeno no aparece.
+// TestDashboardReaderSummaryPostgres checks counts, overdue and active sprints of the user, and that
+// an active sprint of another project does not appear.
 func TestDashboardReaderSummaryPostgres(t *testing.T) {
 	dsn := os.Getenv("CORELOG_TEST_DATABASE_URL")
 	if dsn == "" {

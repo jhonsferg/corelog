@@ -50,8 +50,8 @@ async function openAgenda(page: Page): Promise<void> {
   await expect(page.getByTestId('calendar-agenda')).toBeVisible();
 }
 
-test.describe('calendario', () => {
-  test('crear un evento semanal desde la interfaz, ver sus ocurrencias y cancelar una', async ({
+test.describe('calendar', () => {
+  test('create a weekly event from the interface, see its occurrences and cancel one', async ({
     as,
     api,
     data,
@@ -95,7 +95,7 @@ test.describe('calendario', () => {
     await expect.poll(async () => (await occurrencesOf(owner, title)).length).toBe(2);
   });
 
-  test('un invitado responde a la invitación y el organizador ve su respuesta', async ({
+  test('a guest answers the invitation and the organizer sees the answer', async ({
     as,
     api,
     data,
@@ -131,7 +131,7 @@ test.describe('calendario', () => {
     expect(detail.data.attendees.map((a) => a.response)).toEqual(['accepted']);
   });
 
-  test('la suscripción ICS se crea, devuelve un calendario válido y se revoca', async ({
+  test('the ICS subscription is created, returns a valid calendar and is revoked', async ({
     as,
     api,
     playwright,
@@ -164,7 +164,11 @@ test.describe('calendario', () => {
     }
   });
 
-  test('el evento propio se edita desde el panel y cambia su título', async ({ as, api, data }) => {
+  test('the own event is edited from the panel and its title changes', async ({
+    as,
+    api,
+    data,
+  }) => {
     const title = data.uniqueName('editar');
     const owner = await api('owner');
     const day = isoDay(1);
@@ -192,7 +196,7 @@ test.describe('calendario', () => {
     await expect.poll(async () => (await occurrencesOf(owner, `${title} v2`)).length).toBe(1);
   });
 
-  test('el calendario cumple la auditoría de layout en mes, semana, día y agenda', async ({
+  test('the calendar passes the layout audit in month, week, day and agenda', async ({
     as,
     audit,
   }) => {

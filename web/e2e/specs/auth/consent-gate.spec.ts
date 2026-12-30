@@ -26,8 +26,8 @@ async function pendOnePolicy(page: Page): Promise<{ accepted: () => boolean }> {
   return { accepted: () => accepted };
 }
 
-test.describe('nueva versión de un documento legal', () => {
-  test('bloquea la sesión hasta aceptar, no se cierra con Escape y se puede salir', async ({
+test.describe('new version of a legal document', () => {
+  test('blocks the session until accepted, does not close with Escape and can be left', async ({
     browser,
     data,
   }) => {
@@ -72,7 +72,7 @@ test.describe('nueva versión de un documento legal', () => {
     }
   });
 
-  test('"Cerrar sesión" desde el aviso termina la sesión', async ({ browser, data }) => {
+  test('"Sign out" from the notice ends the session', async ({ browser, data }) => {
     const user = await data.registerUser('gate-out');
     const context = await browser.newContext();
     const page = await context.newPage();

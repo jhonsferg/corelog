@@ -1,0 +1,3 @@
+# Copy to /root/.secrets/cloudflare.ini (directory 700, file 600).
+# API token limited to ONE zone with "DNS Write" and "Zone Read" permissions.
+dns_cloudflare_api_token = <CLOUDFLARE_TOKEN>

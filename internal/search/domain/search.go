@@ -10,7 +10,7 @@ import (
 const (
 	minQueryRunes = 2
 	maxQueryRunes = 100
-	// DefaultLimit y MaxLimit acotan cuantos resultados devuelve cada tipo.
+	// DefaultLimit and MaxLimit bound how many results each type returns.
 	DefaultLimit = 10
 	MaxLimit     = 25
 )
@@ -20,7 +20,7 @@ var (
 	ErrQueryTooLong  = apperror.WithCode(apperror.KindValidation, "search.query_too_long", "the search is at most 100 characters")
 )
 
-// Kind es el tipo de resultado: proyecto o incidencia.
+// Kind is the result type: project or issue.
 type Kind string
 
 const (
@@ -28,7 +28,7 @@ const (
 	KindIssue   Kind = "issue"
 )
 
-// Hit es un resultado de busqueda con lo necesario para enlazarlo.
+// Hit is a search result with what is needed to link to it.
 type Hit struct {
 	Kind     Kind
 	ID       string
@@ -37,7 +37,7 @@ type Hit struct {
 	Link     string
 }
 
-// NormalizeQuery recorta la consulta y valida su longitud en caracteres (no en bytes).
+// NormalizeQuery trims the query and validates its length in characters (not bytes).
 func NormalizeQuery(raw string) (string, error) {
 	query := strings.TrimSpace(raw)
 	length := utf8.RuneCountInString(query)
@@ -50,7 +50,7 @@ func NormalizeQuery(raw string) (string, error) {
 	return query, nil
 }
 
-// ClampLimit devuelve un limite entre 1 y MaxLimit, o el valor por defecto si no se indica.
+// ClampLimit returns a limit between 1 and MaxLimit, or the default value if not given.
 func ClampLimit(limit int) int {
 	if limit <= 0 {
 		return DefaultLimit

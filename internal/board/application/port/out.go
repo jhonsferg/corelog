@@ -12,19 +12,19 @@ type Repository interface {
 	UpdateWIPLimit(ctx context.Context, columnID uuid.UUID, limit *int) error
 }
 
-// ActionManageBoard es la accion del autorizador para gestionar tableros y columnas.
+// ActionManageBoard is the authorizer action to manage boards and columns.
 const ActionManageBoard = "manage_board"
 
-// ActionMoveCards es la accion del autorizador para mover tarjetas entre columnas.
+// ActionMoveCards is the authorizer action to move cards between columns.
 const ActionMoveCards = "move_cards"
 
-// Authorizer decide si un actor puede ejecutar una accion sobre un proyecto (matriz de permisos).
+// Authorizer decides whether an actor can run an action on a project (permission matrix).
 type Authorizer interface {
 	Authorize(ctx context.Context, action string, actorID uuid.UUID, globalRole string, projectID uuid.UUID) error
 }
 
-// IssueMover mueve una incidencia del proyecto a una columna: el modulo issue resuelve la transicion que lleva a los estados de la columna. Lo implementa el modulo issue
-// mediante un adaptador en el root de composicion, asi el tablero no importa tipos de issue.
+// IssueMover moves a project issue to a column: the issue module resolves the transition that leads to the column statuses. The issue module implements it
+// through an adapter in the composition root, so the board does not import issue types.
 type IssueMover interface {
 	MoveIssue(ctx context.Context, actorID uuid.UUID, globalRole string, projectID, issueID, columnID uuid.UUID) error
 }

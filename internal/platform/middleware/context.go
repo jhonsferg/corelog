@@ -19,7 +19,7 @@ func UserIDFromContext(ctx context.Context) (uuid.UUID, bool) {
 	return id, ok
 }
 
-// SessionIDFromContext devuelve la sesion desde la que se hizo la peticion, si el middleware la validó.
+// SessionIDFromContext returns the session the request was made from, if the middleware validated it.
 func SessionIDFromContext(ctx context.Context) (uuid.UUID, bool) {
 	id, ok := ctx.Value(sessionIDContextKey).(uuid.UUID)
 	return id, ok

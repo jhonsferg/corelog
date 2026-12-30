@@ -23,14 +23,14 @@ async function removeOrganization(token: string, id: string): Promise<void> {
   });
 }
 
-test('el código TOTP sigue el vector de prueba del estándar', () => {
+test('the TOTP code follows the standard test vector', () => {
   // RFC 6238, SHA-1, secret "12345678901234567890", T = 59 s: 94287082 (the last six digits are 287082).
   expect(totp('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 59_000)).toBe('287082');
 });
 
 // Two-step verification is enabled only on a throwaway account, never on the shared seeded ones.
-test.describe('verificación en dos pasos', () => {
-  test('activa con QR, guarda los códigos y exige el código al iniciar sesión', async ({
+test.describe('two-step verification', () => {
+  test('turns on with QR, saves the codes and requires the code when signing in', async ({
     browser,
     data,
     shots,
@@ -85,6 +85,7 @@ test.describe('verificación en dos pasos', () => {
 
       // A recovery code also works, once.
       await loginPage.getByTestId('two-factor-toggle').click();
+      await expect(loginPage.getByTestId('two-factor-code')).toHaveAttribute('maxlength', '32');
       await loginPage.getByTestId('two-factor-code').fill(recovery);
       await loginPage.getByRole('button', { name: 'Verificar' }).click();
       await expect(loginPage).not.toHaveURL(/\/login/);
@@ -95,7 +96,10 @@ test.describe('verificación en dos pasos', () => {
     }
   });
 
-  test('un reto caducado o abandonado vuelve a las credenciales', async ({ browser, data }) => {
+  test('an expired or abandoned challenge goes back to the credentials', async ({
+    browser,
+    data,
+  }) => {
     const user = await data.registerUser('twofa-back');
     const orgId = await giveOrganization(user.token, data.uniqueName('twofa'));
     // Enable the second step through the API (TOTP computed from the secret).

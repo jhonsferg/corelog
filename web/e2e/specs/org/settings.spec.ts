@@ -5,8 +5,8 @@ import { expect, test } from '../../fixtures/test.ts';
 
 const ACME_PATH = '/organization/settings';
 
-test.describe('configuracion de la organizacion', () => {
-  test('owner cambia la visibilidad por defecto y la ve tras recargar', async ({ as, api }) => {
+test.describe('organization settings', () => {
+  test('owner changes the default visibility and sees it after reload', async ({ as, api }) => {
     const owner = await api('owner');
     const acme = await orgIdBySlug(owner, 'acme');
     const before = (
@@ -45,14 +45,14 @@ test.describe('configuracion de la organizacion', () => {
     }
   });
 
-  test('owner ve la zona de peligro', async ({ as }) => {
+  test('owner sees the danger zone', async ({ as }) => {
     const page = await as('owner');
     await page.goto(appPath(ACME_PATH));
     await expect(page.getByRole('heading', { name: 'Zona de peligro' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Eliminar organización' })).toBeVisible();
   });
 
-  test('orgadmin ve la configuracion pero no las acciones de propietario', async ({ as }) => {
+  test('orgadmin sees the settings but not the owner actions', async ({ as }) => {
     const page = await as('orgadmin');
     await page.goto(appPath(ACME_PATH));
     await expect(
@@ -68,7 +68,7 @@ test.describe('configuracion de la organizacion', () => {
   });
 
   for (const role of ['member', 'guest'] as const) {
-    test(`${role} recibe la pagina 403`, async ({ as }) => {
+    test(`${role} gets the 403 page`, async ({ as }) => {
       const page = await as(role);
       await page.goto(appPath(ACME_PATH));
       await expect(
@@ -77,7 +77,7 @@ test.describe('configuracion de la organizacion', () => {
     });
   }
 
-  test('el API rechaza el cambio de politica a un miembro', async ({ api }) => {
+  test('the API refuses the policy change to a member', async ({ api }) => {
     const member = await api('member');
     const acme = await orgIdBySlug(member, 'acme');
     const response = await member.patch(`organizations/${acme}`, {

@@ -11,8 +11,8 @@ async function openSavedFilters(page: Page): Promise<void> {
   if (await toggle.isVisible()) await toggle.click();
 }
 
-test.describe('navegador de incidencias', () => {
-  test('consulta avanzada con error de validación y luego correcta', async ({ as }) => {
+test.describe('issue navigator', () => {
+  test('advanced query with a validation error and then correct', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath('/issues'));
     await page.getByRole('button', { name: 'Avanzado' }).click();
@@ -39,7 +39,7 @@ test.describe('navegador de incidencias', () => {
     );
   });
 
-  test('los filtros básicos se convierten en chips y en la dirección', async ({ as }) => {
+  test('basic filters become chips and go into the address', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath('/issues?status=todo,in_progress&page=1'));
     const chips = page.getByTestId('query-chip');
@@ -52,7 +52,7 @@ test.describe('navegador de incidencias', () => {
     await expect(page).toHaveURL(/status=in_progress/);
   });
 
-  test('guarda un filtro, lo recarga y lo comparte con otro rol', async ({ as, api, data }) => {
+  test('saves a filter, reloads it and shares it with another role', async ({ as, api, data }) => {
     const owner = await api('owner');
     const orgId = await orgIdBySlug(owner, 'acme');
     const name = data.uniqueName('filtro');
@@ -88,14 +88,14 @@ test.describe('navegador de incidencias', () => {
     await expect(member.getByTestId('result-count')).toContainText(/incidencia/);
   });
 
-  test('pasa la auditoría de maquetación en modo básico', async ({ as, audit }) => {
+  test('passes the layout audit in basic mode', async ({ as, audit }) => {
     const page = await as('member');
     await page.goto(appPath('/issues'));
     await expect(page.locator('[data-page="issues"][data-ready="true"]')).toBeVisible();
     await audit(page, { template: 'wide', name: 'issues-navigator' });
   });
 
-  test('pasa la auditoría de maquetación en modo avanzado', async ({ as, audit }) => {
+  test('passes the layout audit in advanced mode', async ({ as, audit }) => {
     const page = await as('member');
     await page.goto(appPath('/issues?jql=statusCategory%20%3D%20todo'));
     await expect(page.getByRole('textbox', { name: 'Consulta avanzada' })).toBeVisible();
@@ -103,8 +103,8 @@ test.describe('navegador de incidencias', () => {
   });
 });
 
-test.describe('página de filtros', () => {
-  test('lista, filtra por ámbito y pasa la auditoría', async ({ as, api, data, audit }) => {
+test.describe('filters page', () => {
+  test('lists, filters by scope and passes the audit', async ({ as, api, data, audit }) => {
     const owner = await api('owner');
     const name = data.uniqueName('pagina');
     const created = await owner.post('filters', { data: { name, query: 'project = KAN' } });
@@ -123,8 +123,8 @@ test.describe('página de filtros', () => {
   });
 });
 
-test.describe('búsqueda global', () => {
-  test('resalta las coincidencias y ofrece todos los resultados', async ({ as }) => {
+test.describe('global search', () => {
+  test('highlights the matches and offers all the results', async ({ as }) => {
     const page = await as('owner');
     await page.goto(appPath('/dashboard'));
     await expect(page.locator('[data-page]').first()).toBeVisible();
@@ -140,7 +140,7 @@ test.describe('búsqueda global', () => {
     await expect(page).toHaveURL(/\/issues\?jql=text/);
   });
 
-  test('la paleta agrupa resultados y abre el navegador con la consulta', async ({ as }) => {
+  test('the palette groups results and opens the navigator with the query', async ({ as }) => {
     const page = await as('owner');
     await page.goto(appPath('/dashboard'));
     await expect(page.locator('[data-page]').first()).toBeVisible();

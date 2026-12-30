@@ -8,7 +8,7 @@ import (
 // maxMessageRunes is the length limit of a stored notification message.
 const maxMessageRunes = 300
 
-// Describe returns the Spanish in-app text of an event. Empty parts are left out.
+// Describe returns the in-app text of an event. Empty parts are left out.
 func Describe(event Event, key, summary, actor, detail string) string {
 	who := strings.TrimSpace(actor)
 	if who == "" {

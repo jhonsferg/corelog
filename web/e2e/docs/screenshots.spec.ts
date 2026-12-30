@@ -198,8 +198,8 @@ async function visit(page: Page, route: string, ready?: Locator): Promise<void> 
 
 test.describe.configure({ mode: 'serial' });
 
-test.describe('capturas de la guía de usuario', () => {
-  test('acceso: inicio de sesión y registro', async ({ browser }) => {
+test.describe('user guide captures', () => {
+  test('access: sign in and registration', async ({ browser }) => {
     const context = await openContext(browser, null);
     const page = await context.newPage();
     await page.goto('/login');
@@ -225,7 +225,7 @@ test.describe('capturas de la guía de usuario', () => {
     await shoot(page, 'registro-consentimientos');
     await context.close();
   });
-  test('organización, proyectos y tablero', async ({ browser }) => {
+  test('organization, projects and board', async ({ browser }) => {
     const context = await openContext(browser, 'owner');
     const page = await context.newPage();
     await visit(page, '/organization/overview');
@@ -252,7 +252,7 @@ test.describe('capturas de la guía de usuario', () => {
     await context.close();
   });
 
-  test('incidencia y búsqueda avanzada', async ({ browser }) => {
+  test('issue and advanced search', async ({ browser }) => {
     const context = await openContext(browser, 'owner');
     const page = await context.newPage();
     await visit(page, `/browse/${PROJECT}-3`);
@@ -267,7 +267,7 @@ test.describe('capturas de la guía de usuario', () => {
     await shoot(page, 'busqueda-coreql');
     await context.close();
   });
-  test('informes y paneles', async ({ browser }) => {
+  test('reports and dashboards', async ({ browser }) => {
     const context = await openContext(browser, 'owner');
     const page = await context.newPage();
     await visit(page, `/projects/${PROJECT}/reports`, page.getByTestId('reports-hub'));
@@ -297,7 +297,7 @@ test.describe('capturas de la guía de usuario', () => {
     await context.close();
   });
 
-  test('hoja de ruta y calendario con datos de ejemplo', async ({ browser }) => {
+  test('roadmap and calendar with sample data', async ({ browser }) => {
     const context = await openContext(browser, 'owner');
     const page = await context.newPage();
     const api = await authedApi('owner');
@@ -380,7 +380,7 @@ test.describe('capturas de la guía de usuario', () => {
     }
   });
 
-  test('apuntes personales', async ({ browser }) => {
+  test('personal notes', async ({ browser }) => {
     const context = await openContext(browser, 'owner');
     const page = await context.newPage();
     const api = await authedApi('owner');
@@ -420,7 +420,7 @@ test.describe('capturas de la guía de usuario', () => {
       await context.close();
     }
   });
-  test('cuenta: tokens, seguridad, alerta de inicio de sesión y avisos', async ({ browser }) => {
+  test('account: tokens, security, sign-in alert and notices', async ({ browser }) => {
     const anonymous = await anonymousApi();
     const suffix = Math.random().toString(36).slice(2, 10);
     const email = `ana.torres.${suffix}@corelog.test`;
@@ -530,7 +530,7 @@ test.describe('capturas de la guía de usuario', () => {
       await anonymous.dispose();
     }
   });
-  test('integraciones: webhooks y automatización', async ({ browser }) => {
+  test('integrations: webhooks and automation', async ({ browser }) => {
     const context = await openContext(browser, 'owner');
     const page = await context.newPage();
     const api = await authedApi('owner');
@@ -608,7 +608,7 @@ test.describe('capturas de la guía de usuario', () => {
     }
   });
 
-  test('ajustes del proyecto, auditoría y atajos', async ({ browser }, testInfo) => {
+  test('project settings, audit and shortcuts', async ({ browser }, testInfo) => {
     const context = await openContext(browser, 'owner');
     const page = await context.newPage();
     await visit(
@@ -669,7 +669,7 @@ test.describe('capturas de la guía de usuario', () => {
     await context.close();
   });
 
-  test('administración de la plataforma', async ({ browser }) => {
+  test('platform administration', async ({ browser }) => {
     const context = await openContext(browser, 'admin');
     const page = await context.newPage();
     await visit(page, '/organization/email-outbox');
@@ -679,7 +679,7 @@ test.describe('capturas de la guía de usuario', () => {
     await context.close();
   });
 
-  test('tema oscuro', async ({ browser }) => {
+  test('dark theme', async ({ browser }) => {
     const context = await openContext(browser, 'owner', { dark: true });
     const page = await context.newPage();
     await visit(page, `/projects/${PROJECT}/board`, page.getByTestId(/^kanban-card-/));

@@ -7,7 +7,7 @@ import (
 	"github.com/google/uuid"
 )
 
-// SprintRef es un sprint activo de uno de los proyectos del usuario.
+// SprintRef is an active sprint of one of the user's projects.
 type SprintRef struct {
 	ID         uuid.UUID
 	Name       string
@@ -15,7 +15,7 @@ type SprintRef struct {
 	EndDate    *time.Time
 }
 
-// IssueRef es una incidencia abierta asignada al usuario.
+// IssueRef is an open issue assigned to the user.
 type IssueRef struct {
 	ID         uuid.UUID
 	Title      string
@@ -25,7 +25,7 @@ type IssueRef struct {
 	DueDate    *time.Time
 }
 
-// Summary es el resumen personal: trabajo asignado, retrasos, proyectos y sprints activos.
+// Summary is the personal summary: assigned work, delays, projects and active sprints.
 type Summary struct {
 	AssignedOpen     int
 	AssignedByStatus map[string]int
@@ -35,12 +35,12 @@ type Summary struct {
 	RecentIssues     []IssueRef
 }
 
-// Reader lee el resumen del usuario. Solo ve datos del propio usuario y de sus proyectos.
+// Reader reads the user summary. It only sees data of the user and their projects.
 type Reader interface {
 	Summary(ctx context.Context, userID uuid.UUID, now time.Time) (Summary, error)
 }
 
-// Service es el caso de uso del dashboard personal.
+// Service is the personal dashboard use case.
 type Service interface {
 	Me(ctx context.Context, userID uuid.UUID) (Summary, error)
 }

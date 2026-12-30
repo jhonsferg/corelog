@@ -9,8 +9,8 @@ interface AuditRow {
   readonly request_id: string;
 }
 
-test.describe('auditoría', () => {
-  test('el propietario ve los eventos que genera la propia prueba, filtra y abre el detalle', async ({
+test.describe('audit', () => {
+  test('the owner sees the events the test itself generates, filters and opens the detail', async ({
     as,
     api,
     data,
@@ -69,7 +69,7 @@ test.describe('auditoría', () => {
     await expect(page.getByTestId('audit-table')).toBeVisible();
   });
 
-  test('exporta el CSV con los filtros activos', async ({ as }) => {
+  test('exports the CSV with the active filters', async ({ as }) => {
     const page = await as('owner');
     await page.goto(appPath('/organization/audit'));
     await expect(page.getByTestId('audit-table')).toBeVisible();
@@ -79,7 +79,7 @@ test.describe('auditoría', () => {
     expect(file.suggestedFilename()).toMatch(/^auditoria-\d{4}-\d{2}-\d{2}\.csv$/);
   });
 
-  test('quien no administra la organización no entra', async ({ as }) => {
+  test('someone who does not administer the organization cannot enter', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath('/organization/audit'));
     await expect(page.getByRole('heading', { name: 'Auditoría', exact: true })).toHaveCount(0);
@@ -88,7 +88,7 @@ test.describe('auditoría', () => {
     ).toBeVisible();
   });
 
-  test('el administrador de la plataforma ve el registro global', async ({ as }) => {
+  test('the platform administrator sees the global log', async ({ as }) => {
     const page = await as('admin');
     await page.goto(appPath('/organization/platform-audit'));
     await expect(
@@ -97,7 +97,7 @@ test.describe('auditoría', () => {
     await expect(page.getByTestId('audit-table')).toBeVisible();
   });
 
-  test('la página cumple la auditoría de layout', async ({ as, audit }) => {
+  test('the page passes the layout audit', async ({ as, audit }) => {
     const page = await as('owner');
     await page.goto(appPath('/organization/audit'));
     await expect(page.getByTestId('audit-table')).toBeVisible();

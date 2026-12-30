@@ -2,8 +2,8 @@ import { expect, test } from '../../fixtures/test.ts';
 import { appPath } from '../../lib/paths.ts';
 import { projectWithIssue } from './issue-fixtures.ts';
 
-test.describe('comentarios de la incidencia', () => {
-  test('un miembro comenta mencionando a alguien, reacciona, responde y edita', async ({
+test.describe('issue comments', () => {
+  test('a member comments mentioning someone, reacts, replies and edits', async ({
     as,
     api,
     data,
@@ -52,7 +52,7 @@ test.describe('comentarios de la incidencia', () => {
     ).toBeVisible();
   });
 
-  test('el historial agrupa los cambios de una actualización', async ({ as, api, data }) => {
+  test('the history groups the changes of one update', async ({ as, api, data }) => {
     const { owner, issue } = await projectWithIssue(api, data, 'hist');
     const changed = await owner.patch(`issues/${issue.id}`, {
       data: { story_points: 3, summary: 'Título nuevo' },
@@ -66,7 +66,7 @@ test.describe('comentarios de la incidencia', () => {
     await expect(entry).toContainText('Resumen');
   });
 
-  test('quien observa no ve el compositor de comentarios', async ({ as, api, data }) => {
+  test('a viewer does not see the comment composer', async ({ as, api, data }) => {
     const { issue } = await projectWithIssue(api, data, 'cmtro');
     const page = await as('viewer');
     await page.goto(appPath(`/browse/${issue.key}`));

@@ -19,7 +19,7 @@ import (
 
 const testSecret = "test-secret"
 
-// fakeBoard implementa el servicio del tablero con respuestas configurables.
+// fakeBoard implements the board service with configurable responses.
 type fakeBoard struct {
 	port.Service
 	view    *port.BoardView

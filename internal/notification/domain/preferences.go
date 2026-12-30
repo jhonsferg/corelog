@@ -13,9 +13,9 @@ const (
 // IsValid reports whether m is a known mode.
 func (m EmailMode) IsValid() bool { return m == EmailImmediate || m == EmailDaily || m == EmailOff }
 
-// Preferences son los ajustes de avisos de un usuario. Sin fila guardada aplican los valores por defecto.
+// Preferences are the notice settings of a user. Without a stored row the defaults apply.
 type Preferences struct {
-	// InApp indica si se guardan avisos en la aplicacion.
+	// InApp says whether notices are stored in the application.
 	InApp bool
 	// Email is the delivery mode of the email channel. It only matters when the scheme asks for email.
 	Email EmailMode

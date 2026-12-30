@@ -39,7 +39,7 @@ function run(name, args, waitForEnd = false) {
         settled = true;
         resolve();
       }
-      console.log(`[${name}] terminó con código ${code}`);
+      console.log(`[${name}] exited with code ${code}`);
     });
   });
 }

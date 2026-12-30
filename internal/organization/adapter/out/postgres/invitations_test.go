@@ -319,7 +319,7 @@ func TestPreviewCarriesOrganizationAndInviterThroughPostgres(t *testing.T) {
 		t.Fatalf("organization id/logo = %s/%v", preview.OrganizationID, preview.HasLogo)
 	}
 	if preview.InvitedBy == nil || *preview.InvitedBy != "Dueña Ana" {
-		t.Fatalf("invited_by = %v, want Dueña Ana", preview.InvitedBy)
+		t.Fatalf("invited_by = %v, want Owner Ana", preview.InvitedBy)
 	}
 
 	if _, err := db.ExecContext(ctx, `UPDATE organizations SET logo_key = 'logos/preview-test.png' WHERE id = $1`, org.ID); err != nil {

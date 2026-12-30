@@ -43,7 +43,7 @@ test.describe('backlog y sprints', () => {
     test.skip(testInfo.project.name !== 'desktop', 'El flujo se ejecuta en el proyecto desktop');
   });
 
-  test('crear un sprint, planificar, iniciarlo, completarlo con destino y abrir su informe', async ({
+  test('create a sprint, plan, start it, complete it with a destination and open its report', async ({
     as,
     api,
     data,
@@ -120,11 +120,7 @@ test.describe('backlog y sprints', () => {
     expect(sprints.filter((s) => s.status === 'planned')).toHaveLength(1);
   });
 
-  test('arrastrar una incidencia del backlog a un sprint y editar sus puntos', async ({
-    as,
-    api,
-    data,
-  }) => {
+  test('drag a backlog issue into a sprint and edit its points', async ({ as, api, data }) => {
     const project = await scrumProject(api, data);
     const owner = await api('owner');
     const issue = await createIssueViaApi(owner, project.id, 'Arrastrada', { story_points: 2 });
@@ -163,8 +159,8 @@ test.describe('backlog y sprints', () => {
   });
 });
 
-test.describe('diseño del backlog', () => {
-  test('el backlog llena el ancho y no deja espacio muerto', async ({ as, api, data, audit }) => {
+test.describe('backlog layout', () => {
+  test('the backlog fills the width and leaves no dead space', async ({ as, api, data, audit }) => {
     const project = await scrumProject(api, data);
     const owner = await api('owner');
     // A planning session: a planned sprint with work in it and a backlog with several issues.

@@ -20,7 +20,7 @@ func NewUserDirectory(db *sqlx.DB) *UserDirectory {
 
 var _ port.UserDirectory = (*UserDirectory)(nil)
 
-// NamesOf devuelve el nombre de los usuarios indicados. Los ids que no existen no aparecen en el mapa.
+// NamesOf returns the name of the given users. Ids that do not exist are not in the map.
 func (d *UserDirectory) NamesOf(ctx context.Context, userIDs []uuid.UUID) (map[uuid.UUID]string, error) {
 	names := make(map[uuid.UUID]string, len(userIDs))
 	if len(userIDs) == 0 {
@@ -43,7 +43,7 @@ func (d *UserDirectory) NamesOf(ctx context.Context, userIDs []uuid.UUID) (map[u
 	return names, nil
 }
 
-// SharesTeam indica si los dos usuarios comparten al menos un equipo, segun la tabla team_members.
+// SharesTeam says whether the two users share at least one team, according to team_members.
 func (d *UserDirectory) SharesTeam(ctx context.Context, userA, userB uuid.UUID) (bool, error) {
 	var shared bool
 	query := d.db.Rebind(`SELECT EXISTS (

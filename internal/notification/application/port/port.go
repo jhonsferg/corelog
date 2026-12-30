@@ -8,7 +8,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/notification/domain"
 )
 
-// Repository persiste notificaciones. Todas las operaciones de lectura y marca se limitan al usuario dueño.
+// Repository persists notifications. All read and mark operations are limited to the owning user.
 type Repository interface {
 	Save(ctx context.Context, notification *domain.Notification) error
 	ListByUser(ctx context.Context, userID uuid.UUID, limit int) ([]*domain.Notification, error)
@@ -19,7 +19,7 @@ type Repository interface {
 	SavePreferences(ctx context.Context, userID uuid.UUID, prefs domain.Preferences) error
 }
 
-// Service es el caso de uso de notificaciones. Notify lo usan otros modulos (puerto Notifier).
+// Service is the notification use case. Other modules use Notify (Notifier port).
 type Service interface {
 	Notify(ctx context.Context, userID uuid.UUID, kind, message, link string) error
 	List(ctx context.Context, userID uuid.UUID) ([]*domain.Notification, error)

@@ -60,8 +60,8 @@ async function savedToast(page: Page, text: string): Promise<void> {
   await expect(page.getByText(text, { exact: false }).first()).toBeVisible();
 }
 
-test.describe('configuración del proyecto', () => {
-  test('líder edita, colaborador solo lee y observador no entra', async ({ as, api, data }) => {
+test.describe('project settings', () => {
+  test('lead edits, contributor only reads and viewer cannot enter', async ({ as, api, data }) => {
     const project = await projectWithTeam(api, data);
 
     const lead = await as('owner');
@@ -85,7 +85,7 @@ test.describe('configuración del proyecto', () => {
     await expect(viewer.getByText('No tienes acceso a la configuración')).toBeVisible();
   });
 
-  test('el líder agrega una persona y no puede dejar el proyecto sin líder', async ({
+  test('the lead adds a person and cannot leave the project without a lead', async ({
     as,
     api,
     data,
@@ -106,11 +106,7 @@ test.describe('configuración del proyecto', () => {
     await expect(page.getByRole('button', { name: /Quitar a Viewer User/ })).toHaveCount(0);
   });
 
-  test('matriz de permisos: vista previa, guardar y restaurar el estándar', async ({
-    as,
-    api,
-    data,
-  }) => {
+  test('permission matrix: preview, save and restore the standard', async ({ as, api, data }) => {
     const project = await projectWithTeam(api, data);
     const page = await as('owner');
     await page.goto(settingsPath(project, 'permissions'));
@@ -138,7 +134,7 @@ test.describe('configuración del proyecto', () => {
     await expect(page.getByTestId('perm-create_issue-viewer')).not.toBeChecked();
   });
 
-  test('archivar y restaurar con confirmación', async ({ as, api, data }) => {
+  test('archive and restore with confirmation', async ({ as, api, data }) => {
     const project = await projectWithTeam(api, data);
     const page = await as('owner');
     await page.goto(settingsPath(project, 'danger'));
@@ -154,7 +150,7 @@ test.describe('configuración del proyecto', () => {
     await expect(page.getByTestId('danger-archive')).toContainText('Archivar proyecto');
   });
 
-  test('eliminar pide escribir el nombre y vuelve a la lista de proyectos', async ({
+  test('deleting asks to type the name and goes back to the project list', async ({
     as,
     api,
     data,

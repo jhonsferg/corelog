@@ -6,7 +6,7 @@ import (
 	"github.com/google/uuid"
 )
 
-// Session es una sesion de login. Su id viaja en el claim jti del token y permite revocarla.
+// Session is a login session. Its id travels in the jti claim of the token and allows revoking it.
 type Session struct {
 	ID         uuid.UUID
 	UserID     uuid.UUID
@@ -17,7 +17,7 @@ type Session struct {
 	RevokedAt  *time.Time
 }
 
-// IsActive indica si la sesion sigue valida en el instante dado.
+// IsActive says whether the session is still valid at the given instant.
 func (s *Session) IsActive(now time.Time) bool {
 	return s.RevokedAt == nil && now.Before(s.ExpiresAt)
 }

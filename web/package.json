@@ -2,7 +2,7 @@
   "name": "corelog-web",
   "type": "module",
   "version": "0.0.0",
-  "description": "Aplicaciones web de CoreLog: portal, espacio de trabajo y administración",
+  "description": "CoreLog web applications: portal, workspace and administration",
   "scripts": {
     "ng": "ng",
     "format": "prettier --write .",

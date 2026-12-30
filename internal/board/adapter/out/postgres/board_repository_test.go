@@ -128,8 +128,8 @@ func TestBoardRepositoryFindDefaultByProjectPostgres(t *testing.T) {
 	}
 }
 
-// TestBoardRepositoryUpdateWIPLimitPostgres comprueba que se fija y se quita el limite WIP de una columna,
-// y que una columna inexistente responde no encontrada.
+// TestBoardRepositoryUpdateWIPLimitPostgres checks that the WIP limit of a column is set and cleared,
+// and that a missing column answers not found.
 func TestBoardRepositoryUpdateWIPLimitPostgres(t *testing.T) {
 	dsn := os.Getenv("CORELOG_TEST_DATABASE_URL")
 	if dsn == "" {

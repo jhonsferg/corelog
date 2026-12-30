@@ -1,40 +1,40 @@
-# 09 · Anubis (desafío anti-bots)
+# 09 · Anubis (anti-bot challenge)
 
-← [08 WAF](08-waf-modsecurity-crs.md) · [Índice](README.md) · Siguiente: [10 Nginx como servicio del host](10-nginx-como-servicio-del-host.md)
+← [08 WAF](08-waf-modsecurity-crs.md) · [Index](README.md) · Next: [10 Nginx as a host service](10-nginx-as-host-service.md)
 
-**Objetivo:** que los navegadores reales resuelvan un pequeño desafío de prueba de trabajo antes de ver el frontend, y que scrapers, bots de IA y herramientas automáticas queden fuera.
+**Goal:** real browsers solve a small proof-of-work challenge before seeing the frontend, and scrapers, AI bots and automated tools are kept out.
 
-[Anubis](https://github.com/TecharoHQ/anubis) es un servicio independiente que Nginx consulta con `auth_request` antes de entregar cada página.
+[Anubis](https://github.com/TecharoHQ/anubis) is a standalone service that Nginx consults with `auth_request` before serving each page.
 
-## 1. ¿"Anubis dentro" de la imagen de Nginx?
+## 1. "Anubis inside" the Nginx image?
 
-No: Anubis corre en **su propio contenedor** y Nginx lo consulta por `127.0.0.1`. Es una decisión deliberada, no una limitación:
+No: Anubis runs in **its own container** and Nginx queries it on `127.0.0.1`. It is a deliberate decision, not a limitation:
 
-| Alternativa | Problema |
+| Alternative | Problem |
 |---|---|
-| Meter Anubis en la imagen de Nginx | Dos procesos en un contenedor (necesita un supervisor, que la imagen mínima no tiene), actualizaciones acopladas y más superficie |
-| Contenedor aparte (esta guía) | Una responsabilidad por contenedor; se actualiza y reinicia por separado; si Anubis cae, Nginx sigue (ver "Fallo abierto") |
+| Putting Anubis in the Nginx image | Two processes in one container (needs a supervisor, which the minimal image lacks), coupled updates and more surface |
+| Separate container (this guide) | One responsibility per container; updated and restarted independently; if Anubis goes down, Nginx carries on (see "Fail open") |
 
-Ambos servicios forman **una sola pila**: se levantan en el mismo servidor, comparten la red `host`/loopback y se vigilan juntos con el monitoreo ([14](14-backups-monitoreo-y-alertas.md)). Se mantienen como dos proyectos de Compose (`/opt/nginx` y `/opt/anubis`); unirlos en un único `docker-compose.yml` es posible pero **no se probó**.
+Both services form **a single stack**: they are brought up on the same server, share the `host`/loopback network and are watched together by monitoring ([14](14-backups-monitoring-and-alerts.md)). They are kept as two Compose projects (`/opt/nginx` and `/opt/anubis`); merging them into a single `docker-compose.yml` is possible but **was not tested**.
 
-## 2. Flujo
+## 2. Flow
 
 ```
-Navegador ─► Nginx ──auth_request──► Anubis (127.0.0.1:10020)
+Browser ─► Nginx ──auth_request──► Anubis (127.0.0.1:10020)
                 │                         │
-                │   204 = tiene cookie válida ──► sigue al frontend
-                │   401 = sin cookie ──► 307 a /.within.website/?redir=… (página del desafío)
+                │   204 = has a valid cookie ──► continues to the frontend
+                │   401 = no cookie ──► 307 to /.within.website/?redir=… (challenge page)
                 ▼
             Frontend (127.0.0.1:18081)
 ```
 
-1. Cada petición al frontend lanza una sub-petición interna a Anubis (`/_anubis_check`).
-2. Si el visitante ya resolvió el desafío, Anubis responde 204 y Nginx entrega la página.
-3. Si no, responde 401 y Nginx redirige a la página del desafío. Al resolverlo, Anubis emite una cookie firmada (7 días) y devuelve al visitante a la URL original.
+1. Every request to the frontend triggers an internal subrequest to Anubis (`/_anubis_check`).
+2. If the visitor has already solved the challenge, Anubis answers 204 and Nginx serves the page.
+3. Otherwise it answers 401 and Nginx redirects to the challenge page. Once solved, Anubis issues a signed cookie (7 days) and sends the visitor back to the original URL.
 
-## 3. Contenedor
+## 3. Container
 
-Archivos: [`recursos/anubis/docker-compose.yml`](recursos/anubis/docker-compose.yml), [`politica.yaml`](recursos/anubis/politica.yaml), [`env.example`](recursos/anubis/env.example).
+Files: [`resources/anubis/docker-compose.yml`](resources/anubis/docker-compose.yml), [`policy.yaml`](resources/anubis/policy.yaml), [`env.example`](resources/anubis/env.example).
 
 ```yaml
 services:
@@ -45,77 +45,77 @@ services:
     env_file: .env
     environment:
       BIND: ":8923"
-      TARGET: " "                    # vacío: solo modo auth_request, no hace de proxy
+      TARGET: " "                    # empty: auth_request mode only, no proxying
       DIFFICULTY: "4"
       COOKIE_SECURE: "true"
       COOKIE_SAME_SITE: Lax
       COOKIE_EXPIRATION_TIME: 168h
       COOKIE_PARTITIONED: "false"
       REDIRECT_DOMAINS: "app.example.com,example.com"
-      POLICY_FNAME: /etc/anubis/politica.yaml
+      POLICY_FNAME: /etc/anubis/policy.yaml
       SLOG_LEVEL: INFO
     volumes:
-      - ./politica.yaml:/etc/anubis/politica.yaml:ro
+      - ./policy.yaml:/etc/anubis/policy.yaml:ro
     ports:
-      - "127.0.0.1:10020:8923"      # solo loopback
+      - "127.0.0.1:10020:8923"      # loopback only
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 ```
 
-Endurecimiento del contenedor: sistema de archivos de solo lectura, sin capacidades de Linux, sin elevación de privilegios y puerto solo en loopback.
+Container hardening: read-only file system, no Linux capabilities, no privilege escalation and a loopback-only port.
 
 ### Variables
 
-| Variable | Significado |
+| Variable | Meaning |
 |---|---|
-| `ED25519_PRIVATE_KEY_HEX` | Llave que firma las cookies. **Obligatoria y secreta**: `openssl rand -hex 32` en `/opt/anubis/.env` (`chmod 600`). Si cambia, todos los visitantes vuelven a ver el desafío |
-| `DIFFICULTY` | Ceros hexadecimales exigidos al hash de la prueba de trabajo. 4 es rápido en un navegador moderno; subirlo castiga más a los bots pero también a móviles lentos |
-| `COOKIE_SECURE` / `COOKIE_SAME_SITE` | Solo HTTPS, `Lax` |
-| `COOKIE_EXPIRATION_TIME` | Validez de la cookie tras resolver |
-| `REDIRECT_DOMAINS` | Dominios a los que Anubis puede devolver al visitante (evita redirecciones abiertas) |
-| `TARGET: " "` | Modo `auth_request`: solo valida; Nginx hace el proxy |
+| `ED25519_PRIVATE_KEY_HEX` | Key that signs the cookies. **Required and secret**: `openssl rand -hex 32` in `/opt/anubis/.env` (`chmod 600`). If it changes, every visitor sees the challenge again |
+| `DIFFICULTY` | Leading hexadecimal zeros required of the proof-of-work hash. 4 is fast on a modern browser; raising it punishes bots more, but slow phones too |
+| `COOKIE_SECURE` / `COOKIE_SAME_SITE` | HTTPS only, `Lax` |
+| `COOKIE_EXPIRATION_TIME` | Cookie validity after solving |
+| `REDIRECT_DOMAINS` | Domains Anubis may send the visitor back to (prevents open redirects) |
+| `TARGET: " "` | `auth_request` mode: validation only; Nginx does the proxying |
 
 ```bash
 mkdir -p /opt/anubis && cd /opt/anubis
 printf 'ED25519_PRIVATE_KEY_HEX=%s\n' "$(openssl rand -hex 32)" > .env
 chmod 600 .env
-chmod 644 politica.yaml docker-compose.yml        # el contenedor sin privilegios debe poder leer la política
+chmod 644 policy.yaml docker-compose.yml        # the unprivileged container must be able to read the policy
 docker compose up -d
 ```
 
-> **`umask` y política ilegible.** Si en la misma sesión se creó `.env` con `umask 077`, `politica.yaml` puede haber quedado en `600` y el contenedor (usuario sin privilegios, `read_only`, sin `CAP_DAC_OVERRIDE`) entra en bucle de reinicios con `permission denied` al leerla. Solución: `chmod 644 politica.yaml`.
+> **`umask` and an unreadable policy.** If `.env` was created in the same session with `umask 077`, `policy.yaml` may have ended up as `600` and the container (unprivileged user, `read_only`, without `CAP_DAC_OVERRIDE`) enters a restart loop with `permission denied` when reading it. Fix: `chmod 644 policy.yaml`.
 
-## 4. Política
+## 4. Policy
 
-[`politica.yaml`](recursos/anubis/politica.yaml): se evalúa en orden, gana la primera regla que coincide.
+[`policy.yaml`](resources/anubis/policy.yaml): evaluated in order, the first matching rule wins.
 
-| Regla | Acción |
+| Rule | Action |
 |---|---|
-| User-Agent vacío | `DENY` (403) |
-| Scrapers de IA (`GPTBot`, `ClaudeBot`, `CCBot`, `PerplexityBot`, `Bytespider`, …) | `DENY` |
-| Escáneres y herramientas (`sqlmap`, `nikto`, `nmap`, `masscan`, `python-requests`, `playwright`, …) | `DENY` |
-| Todo lo demás | `CHALLENGE` (dificultad 4, algoritmo `fast`) |
+| Empty User-Agent | `DENY` (403) |
+| AI scrapers (`GPTBot`, `ClaudeBot`, `CCBot`, `PerplexityBot`, `Bytespider`, …) | `DENY` |
+| Scanners and tools (`sqlmap`, `nikto`, `nmap`, `masscan`, `python-requests`, `playwright`, …) | `DENY` |
+| Everything else | `CHALLENGE` (difficulty 4, `fast` algorithm) |
 
-Para permitir a un bot legítimo (un monitor, un buscador) se añade **antes** de la regla general una entrada con `action: ALLOW` y su User-Agent. Ojo: un User-Agent se falsifica con facilidad; Anubis frena a los bots perezosos, no a los atacantes decididos (para eso están el WAF y fail2ban).
+To allow a legitimate bot (a monitor, a search engine), add an entry with `action: ALLOW` and its User-Agent **before** the general rule. Note that a User-Agent is easy to forge; Anubis stops lazy bots, not determined attackers (that is what the WAF and fail2ban are for).
 
-## 5. Integración con Nginx
+## 5. Integration with Nginx
 
-### Mapa de exclusiones
+### Exclusion map
 
-[`conf.d/anubis-map.conf`](recursos/nginx/conf.d/anubis-map.conf): rutas que **no** pasan por el desafío (necesarias para que otros sistemas funcionen):
+[`conf.d/anubis-map.conf`](resources/nginx/conf.d/anubis-map.conf): paths that do **not** go through the challenge (needed so other systems work):
 
 ```nginx
 map "$host|$request_uri" $anubis_skip {
     default 0;
-    "~^[^|]+\|.*(\.\.|%2[eE]|%5[cC]|//)" 0;        # rutas con trucos de traversal: nunca se saltan
+    "~^[^|]+\|.*(\.\.|%2[eE]|%5[cC]|//)" 0;        # paths with traversal tricks: never skipped
     "~^[^|]+\|/(\.well-known/|favicon\.ico($|\?)|robots\.txt($|\?))" 1;
 }
 ```
 
-### Puerta (`anubis-gate.conf`)
+### Gate (`anubis-gate.conf`)
 
-[`snippets/anubis-gate.conf`](recursos/nginx/snippets/anubis-gate.conf), incluido en el `server` del frontend:
+[`snippets/anubis-gate.conf`](resources/nginx/snippets/anubis-gate.conf), included in the frontend's `server` block:
 
 ```nginx
 auth_request /_anubis_check;
@@ -133,11 +133,11 @@ location = /_anubis_check {
     proxy_connect_timeout 2s;
     proxy_read_timeout 5s;
     proxy_intercept_errors on;
-    error_page 500 502 503 504 = @anubis_abierto;      # fallo abierto
+    error_page 500 502 503 504 = @anubis_abierto;      # fail open
 }
 location @anubis_abierto { return 204; }
 
-location ^~ /.within.website/ {                          # la página del desafío y sus recursos
+location ^~ /.within.website/ {                          # the challenge page and its assets
     auth_request off;
     proxy_pass http://127.0.0.1:10020;
     …
@@ -149,49 +149,49 @@ location @anubis_challenge {
 }
 ```
 
-### Decisiones de diseño
+### Design decisions
 
-- **Fallo abierto (`@anubis_abierto`).** Si Anubis no responde (5xx, caído), Nginx deja pasar en lugar de dejar el sitio fuera de línea. Es una elección de **disponibilidad sobre protección**; si se prefiere lo contrario, quitar esa línea y el sitio devolverá error mientras Anubis esté caído. El monitoreo ([14](14-backups-monitoreo-y-alertas.md)) alerta de que el contenedor `anubis-corelog` se detuvo.
-- **Solo el frontend.** La API la consume el navegador con `fetch`/XHR: no puede resolver un desafío, y la cookie de Anubis del dominio del frontend no se envía al dominio de la API. Se protege con WAF, límites de tasa, CORS y fail2ban ([07](07-nginx-configuracion.md)).
-- **CSP propia en la página del desafío.** Necesita scripts en línea y *workers* (`worker-src blob:`) para calcular el hash; la CSP estricta del frontend la rompería. [`security-headers-anubis.conf`](recursos/nginx/snippets/security-headers-anubis.conf) repite HSTS y define esa CSP (los `add_header` de un `location` reemplazan a los heredados).
-- **Redirección 307**, no 302: conserva el método HTTP.
+- **Fail open (`@anubis_abierto`).** If Anubis does not answer (5xx, down), Nginx lets the request through instead of taking the site offline. It is a choice of **availability over protection**; if you prefer the opposite, remove that line and the site will return an error while Anubis is down. Monitoring ([14](14-backups-monitoring-and-alerts.md)) alerts that the `anubis-corelog` container stopped.
+- **Frontend only.** The browser consumes the API with `fetch`/XHR: it cannot solve a challenge, and the Anubis cookie for the frontend domain is not sent to the API domain. The API is protected with the WAF, rate limits, CORS and fail2ban ([07](07-nginx-configuration.md)).
+- **Its own CSP on the challenge page.** It needs inline scripts and *workers* (`worker-src blob:`) to compute the hash; the frontend's strict CSP would break it. [`security-headers-anubis.conf`](resources/nginx/snippets/security-headers-anubis.conf) repeats HSTS and defines that CSP (the `add_header` directives of a `location` replace the inherited ones).
+- **307 redirect**, not 302: it preserves the HTTP method.
 
-## 6. Probar
+## 6. Testing
 
-Desde un equipo del país permitido:
+From a machine in the allowed country:
 
 ```bash
 UA="Mozilla/5.0 (Windows NT 10.0) Chrome/120 Safari/537.36"
 curl -s -o /dev/null -A "$UA" -w "%{http_code} -> %{redirect_url}\n" https://app.example.com/
 # 307 -> https://app.example.com/.within.website/?redir=https://app.example.com/
-curl -s -o /dev/null -A "sqlmap/1.7" -w "%{http_code}\n" https://app.example.com/      # 403 (política)
-curl -s -o /dev/null -A "" -w "%{http_code}\n" https://app.example.com/                # 403 (sin UA)
-curl -s -o /dev/null -A "$UA" -w "%{http_code}\n" "https://app.example.com/.within.website/?redir=https://app.example.com/"   # 200 (desafío)
-curl -s -o /dev/null -A "$UA" -w "%{http_code}\n" https://app.example.com/robots.txt   # 200 (excluido)
+curl -s -o /dev/null -A "sqlmap/1.7" -w "%{http_code}\n" https://app.example.com/      # 403 (policy)
+curl -s -o /dev/null -A "" -w "%{http_code}\n" https://app.example.com/                # 403 (no UA)
+curl -s -o /dev/null -A "$UA" -w "%{http_code}\n" "https://app.example.com/.within.website/?redir=https://app.example.com/"   # 200 (challenge)
+curl -s -o /dev/null -A "$UA" -w "%{http_code}\n" https://app.example.com/robots.txt   # 200 (excluded)
 ```
 
-> **Con `curl` no se puede completar el desafío** (requiere ejecutar JavaScript). La prueba final es abrir el sitio en un navegador real, resolverlo y comprobar que la página carga y que el login funciona. Esa comprobación **debe hacerse a mano** tras cada cambio de política o de CSP.
+> **The challenge cannot be completed with `curl`** (it requires running JavaScript). The final test is to open the site in a real browser, solve it and check that the page loads and sign-in works. That check **must be done by hand** after every policy or CSP change.
 
-## 7. Operación
+## 7. Operations
 
 ```bash
 docker logs --tail 50 anubis-corelog
 docker compose -f /opt/anubis/docker-compose.yml pull && docker compose -f /opt/anubis/docker-compose.yml up -d
 ```
 
-- La imagen usa `latest`: fijar una versión concreta si se quiere control total de cuándo cambia el comportamiento.
-- El almacén es `memory` (estado en RAM, se pierde al reiniciar). Las cookies ya emitidas dependen de la llave del `.env`, que persiste.
-- Probar el sitio con un navegador real después de cada actualización.
+- The image uses `latest`: pin a specific version if you want full control over when behavior changes.
+- The store is `memory` (state in RAM, lost on restart). Cookies already issued depend on the key in `.env`, which persists.
+- Test the site with a real browser after every update.
 
-## 8. Verificación
+## 8. Verification
 
-| Comprobación | Resultado esperado |
+| Check | Expected result |
 |---|---|
 | `docker ps --filter name=anubis` | `Up` |
-| Navegador sin cookie → frontend | Desafío y luego la aplicación |
-| `curl` con UA de navegador | `307` al desafío |
-| `curl -A sqlmap` / sin UA | `403` |
+| Browser without cookie → frontend | Challenge and then the application |
+| `curl` with a browser UA | `307` to the challenge |
+| `curl -A sqlmap` / no UA | `403` |
 | `curl /robots.txt` | `200` |
-| `docker stop anubis-corelog` y repetir | El sitio sigue respondiendo (fallo abierto) y el monitoreo alerta |
+| `docker stop anubis-corelog` and repeat | The site still answers (fail open) and monitoring alerts |
 
-Continuar con [10 · Nginx como servicio por defecto del host](10-nginx-como-servicio-del-host.md).
+Continue with [10 · Nginx as the host's default service](10-nginx-as-host-service.md).

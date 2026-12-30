@@ -36,8 +36,8 @@ async function purge(client: APIRequestContext, marker: string): Promise<void> {
 const cardOf = (page: Page, title: string) =>
   page.getByTestId('note-card').filter({ hasText: title });
 
-test.describe('mis apuntes', () => {
-  test('crea una nota desde el compositor con etiqueta y color', async ({ as, api, data }) => {
+test.describe('my notes', () => {
+  test('creates a note from the composer with a label and color', async ({ as, api, data }) => {
     const marker = data.uniqueName('nota');
     const member = await api('member');
     try {
@@ -65,7 +65,7 @@ test.describe('mis apuntes', () => {
     }
   });
 
-  test('una nota vacía no se guarda y pide un título o texto', async ({ as }) => {
+  test('an empty note is not saved and asks for a title or text', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath('/notes'));
     await page.getByRole('button', { name: 'Escribe una nota…' }).click();
@@ -73,7 +73,7 @@ test.describe('mis apuntes', () => {
     await expect(page.getByRole('alert').filter({ hasText: 'Escribe un título' })).toBeVisible();
   });
 
-  test('fija una nota y pasa a la sección Fijadas', async ({ as, api, data }) => {
+  test('pins a note and it moves to the Pinned section', async ({ as, api, data }) => {
     const title = data.uniqueName('fijar');
     const note = await createNote(data, { title, body: 'x' });
     const page = await as('member');
@@ -91,7 +91,7 @@ test.describe('mis apuntes', () => {
       .toBe(true);
   });
 
-  test('filtra por etiqueta desde la barra lateral', async ({ as, data }) => {
+  test('filters by label from the sidebar', async ({ as, data }) => {
     const tag = `e2e-${Math.random().toString(36).slice(2, 7)}`;
     const tagged = data.uniqueName('con-etiqueta');
     const other = data.uniqueName('sin-etiqueta');
@@ -112,7 +112,7 @@ test.describe('mis apuntes', () => {
     await expect(cardOf(page, other)).toBeVisible();
   });
 
-  test('busca en las notas por texto', async ({ as, data }) => {
+  test('searches the notes by text', async ({ as, data }) => {
     const hit = data.uniqueName('busqueda');
     const miss = data.uniqueName('ajena');
     await createNote(data, { title: hit });
@@ -124,7 +124,7 @@ test.describe('mis apuntes', () => {
     await expect(cardOf(page, miss)).toHaveCount(0);
   });
 
-  test('elimina una nota y la recupera con Deshacer', async ({ as, api, data }) => {
+  test('deletes a note and recovers it with Undo', async ({ as, api, data }) => {
     const title = data.uniqueName('borrar');
     const note = await createNote(data, { title });
     const page = await as('member');
@@ -139,7 +139,7 @@ test.describe('mis apuntes', () => {
     expect((await client.get(`notes/${note.id}`)).status()).toBe(200);
   });
 
-  test('vincula una nota a una incidencia y aparece en Mis apuntes de la incidencia', async ({
+  test('links a note to an issue and it appears in My notes of the issue', async ({
     as,
     api,
     data,
@@ -179,11 +179,7 @@ test.describe('mis apuntes', () => {
     await expect(section.getByRole('link', { name: new RegExp(title) })).toBeVisible();
   });
 
-  test('"Añadir a mis apuntes" crea una nota vinculada a la incidencia', async ({
-    as,
-    api,
-    data,
-  }) => {
+  test('"Add to my notes" creates a note linked to the issue', async ({ as, api, data }) => {
     const member = await api('member');
     const project = await data.createProject('member', await orgIdBySlug(member, 'acme'), 'notas');
     const issue = await data.create<{ id: string; key: string }>('member', 'issues', {
@@ -206,7 +202,7 @@ test.describe('mis apuntes', () => {
     }
   });
 
-  test('las notas son privadas: otro rol no las ve en la interfaz ni por la API', async ({
+  test('notes are private: another role does not see them in the interface or through the API', async ({
     as,
     api,
     data,
@@ -231,11 +227,7 @@ test.describe('mis apuntes', () => {
     expect((await (await api('member')).get(`notes/${note.id}`)).status()).toBe(200);
   });
 
-  test('el borrador rápido se abre con n, guarda y se cierra con Escape', async ({
-    as,
-    api,
-    data,
-  }) => {
+  test('the quick draft opens with n, saves and closes with Escape', async ({ as, api, data }) => {
     const marker = data.uniqueName('rapida');
     const member = await api('member');
     try {
@@ -268,7 +260,7 @@ test.describe('mis apuntes', () => {
     }
   });
 
-  test('n no abre el borrador mientras se escribe en un campo', async ({ as }) => {
+  test('n does not open the draft while typing in a field', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath('/notes'));
     await page.getByRole('button', { name: 'Escribe una nota…' }).click();
@@ -276,7 +268,7 @@ test.describe('mis apuntes', () => {
     await expect(page.getByRole('dialog', { name: 'Mis apuntes' })).toHaveCount(0);
   });
 
-  test('diseño de la página de notas y del borrador rápido', async ({ as, data, audit }) => {
+  test('layout of the notes page and the quick draft', async ({ as, data, audit }) => {
     for (let index = 0; index < 4; index++) {
       await createNote(data, {
         title: data.uniqueName(`diseno${index}`),

@@ -58,16 +58,12 @@ async function dragCardToColumn(page: Page, key: string, columnIndex: number): P
   await page.mouse.up();
 }
 
-test.describe('tablero kanban', () => {
+test.describe('kanban board', () => {
   test.beforeEach(({}, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop', 'El flujo se ejecuta en el proyecto desktop');
   });
 
-  test('mover una tarjeta con el menú, con el teclado y con el puntero', async ({
-    as,
-    api,
-    data,
-  }) => {
+  test('move a card with the menu, the keyboard and the pointer', async ({ as, api, data }) => {
     const project = await kanbanProject(api, data);
     const owner = await api('owner');
     const first = await createIssueViaApi(owner, project.id, 'Primera tarjeta');
@@ -101,7 +97,7 @@ test.describe('tablero kanban', () => {
     ).toBeVisible();
   });
 
-  test('superar el límite WIP avisa y no impide mover', async ({ as, api, data }) => {
+  test('exceeding the WIP limit warns and does not prevent moving', async ({ as, api, data }) => {
     const project = await kanbanProject(api, data);
     const owner = await api('owner');
     const boardId = await mainBoardId(owner, project.id);
@@ -124,11 +120,7 @@ test.describe('tablero kanban', () => {
     await expect(page.getByTestId('column-count').nth(1)).toContainText('2/1');
   });
 
-  test('un filtro rápido deja solo las tarjetas que cumplen la consulta', async ({
-    as,
-    api,
-    data,
-  }) => {
+  test('a quick filter leaves only the cards matching the query', async ({ as, api, data }) => {
     const project = await kanbanProject(api, data);
     const owner = await api('owner');
     const boardId = await mainBoardId(owner, project.id);
@@ -155,7 +147,7 @@ test.describe('tablero kanban', () => {
     await expect(card(page, other.key)).toBeVisible();
   });
 
-  test('agrupar por responsable crea un carril por persona y se puede plegar', async ({
+  test('grouping by assignee creates a swimlane per person and can be collapsed', async ({
     as,
     api,
     data,
@@ -187,7 +179,7 @@ test.describe('tablero kanban', () => {
     await expect(card(page, loose.key)).toBeVisible();
   });
 
-  test('quien solo observa no puede arrastrar, mover ni crear', async ({ as, api, data }) => {
+  test('someone who only views cannot drag, move or create', async ({ as, api, data }) => {
     const project = await kanbanProject(api, data);
     const owner = await api('owner');
     const viewer = await api('viewer');
@@ -206,11 +198,7 @@ test.describe('tablero kanban', () => {
     await expect(page.locator('.board-cell__item--draggable')).toHaveCount(0);
   });
 
-  test('el lead edita el límite de una columna desde la configuración del tablero', async ({
-    as,
-    api,
-    data,
-  }) => {
+  test('the lead edits a column limit from the board settings', async ({ as, api, data }) => {
     const project = await kanbanProject(api, data);
     const owner = await api('owner');
     const boardId = await mainBoardId(owner, project.id);
@@ -238,13 +226,8 @@ test.describe('tablero kanban', () => {
   });
 });
 
-test.describe('diseño del tablero', () => {
-  test('las columnas llenan el ancho y no sobra espacio muerto', async ({
-    as,
-    api,
-    data,
-    audit,
-  }) => {
+test.describe('board layout', () => {
+  test('the columns fill the width and no dead space is left', async ({ as, api, data, audit }) => {
     const project = await kanbanProject(api, data);
     const owner = await api('owner');
     for (const summary of ['Una', 'Dos', 'Tres']) {

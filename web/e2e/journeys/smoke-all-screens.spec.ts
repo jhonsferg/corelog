@@ -247,7 +247,7 @@ async function smokeIds(client: APIRequestContext, orgId: string): Promise<Ids> 
 }
 
 for (const key of ROLE_KEYS) {
-  test(`recorre las pantallas de ${key} @smoke`, async ({ as, api, shots }, testInfo) => {
+  test(`walks through the screens of ${key} @smoke`, async ({ as, api, shots }, testInfo) => {
     test.setTimeout(420_000);
     const viewport = testInfo.project.name;
     const client = await api(key);

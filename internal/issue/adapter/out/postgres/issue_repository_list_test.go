@@ -15,7 +15,7 @@ import (
 	"github.com/jmoiron/sqlx"
 )
 
-// newListTestRepository crea un esquema aislado con la tabla issues y devuelve el repositorio sobre el.
+// newListTestRepository creates an isolated schema with the issues table and returns the repository over it.
 func newListTestRepository(t *testing.T) *IssueRepository {
 	t.Helper()
 	dsn := os.Getenv("CORELOG_TEST_DATABASE_URL")
@@ -73,8 +73,8 @@ func insertProjectRow(t *testing.T, db *sqlx.DB, id uuid.UUID) {
 	}
 }
 
-// TestIssueRepositoryCountMatchesFindAllPostgres verifica que Count y FindAll usan la misma
-// clausula WHERE: el total cuenta todas las coincidencias y la pagina devuelve solo su parte.
+// TestIssueRepositoryCountMatchesFindAllPostgres verifies that Count and FindAll use the same
+// WHERE clause: the total counts all matches and the page returns only its part.
 func TestIssueRepositoryCountMatchesFindAllPostgres(t *testing.T) {
 	repo := newListTestRepository(t)
 	projectID := uuid.New()
@@ -118,8 +118,8 @@ func TestIssueRepositoryCountMatchesFindAllPostgres(t *testing.T) {
 	}
 }
 
-// TestIssueRepositoryAssigneeFilterPostgres verifica el filtro de responsable: Unassigned devuelve solo
-// las incidencias sin persona asignada y AssigneeID solo las de esa persona.
+// TestIssueRepositoryAssigneeFilterPostgres verifies the assignee filter: Unassigned returns only
+// issues without assignee and AssigneeID only those of that person.
 func TestIssueRepositoryAssigneeFilterPostgres(t *testing.T) {
 	repo := newListTestRepository(t)
 	ctx := context.Background()

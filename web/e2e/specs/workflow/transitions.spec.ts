@@ -9,8 +9,8 @@ import {
   userIdOf,
 } from '../../lib/workflow-api.ts';
 
-test.describe('transiciones de incidencias', () => {
-  test('una transición solo para el responsable la ve quien está asignado y no el resto', async ({
+test.describe('issue transitions', () => {
+  test('a transition only for the assignee is seen by whoever is assigned and not by the rest', async ({
     as,
     api,
     data,
@@ -59,7 +59,7 @@ test.describe('transiciones de incidencias', () => {
     ).toBeVisible();
   });
 
-  test('mover una tarjeta en el tablero usa el flujo y el servidor explica cuando no hay transición', async ({
+  test('moving a card on the board uses the workflow and the server explains when there is no transition', async ({
     as,
     api,
     data,

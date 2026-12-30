@@ -8,8 +8,8 @@ function workflowPath(projectKey: string): string {
   return appPath(`/projects/${projectKey}/settings/workflow`);
 }
 
-test.describe('editor del flujo de trabajo', () => {
-  test('el líder añade un estado y una transición con comentario obligatorio, valida y guarda; luego ejecuta la transición', async ({
+test.describe('workflow editor', () => {
+  test('the lead adds a status and a transition with a required comment, validates and saves; then runs the transition', async ({
     as,
     api,
     data,
@@ -69,7 +69,7 @@ test.describe('editor del flujo de trabajo', () => {
     await expect(page.getByTestId('transition-button')).toContainText(statusName);
   });
 
-  test('el diagrama dibuja los estados y las transiciones y la tabla es su alternativa textual', async ({
+  test('the diagram draws the statuses and transitions and the table is its text alternative', async ({
     as,
     api,
     data,
@@ -103,7 +103,7 @@ test.describe('editor del flujo de trabajo', () => {
     await expect(page.getByTestId('workflow-transition-panel')).toBeVisible();
   });
 
-  test('quien no gestiona el flujo lo ve en solo lectura y un observador no ve el botón de transición', async ({
+  test('someone who does not manage the workflow sees it read only and a viewer does not see the transition button', async ({
     as,
     api,
     data,

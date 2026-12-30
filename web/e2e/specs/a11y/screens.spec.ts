@@ -37,8 +37,8 @@ async function scanAll(page: Page, screens: readonly Screen[]): Promise<string> 
   return failures.join('\n');
 }
 
-test.describe('accesibilidad: pantallas', () => {
-  test('pantallas publicas del portal', async ({ browser }, testInfo) => {
+test.describe('accessibility: screens', () => {
+  test('public screens of the portal', async ({ browser }, testInfo) => {
     const context = await browser.newContext({
       baseURL: readE2eEnv().baseURL,
       viewport: testInfo.project.use.viewport ?? null,
@@ -64,13 +64,13 @@ test.describe('accesibilidad: pantallas', () => {
     expect(failures, failures).toBe('');
   });
 
-  test('onboarding sin organizacion', async ({ as }) => {
+  test('onboarding without organization', async ({ as }) => {
     const page = await as('newbie');
     const failures = await scanAll(page, [{ name: 'onboarding', path: '/onboarding' }]);
     expect(failures, failures).toBe('');
   });
 
-  test('pantallas del espacio de trabajo', async ({ as, api, data }) => {
+  test('screens of the workspace', async ({ as, api, data }) => {
     test.setTimeout(300_000);
     const admin = await api('admin');
     const org = await orgIdBySlug(admin, 'corelog');
@@ -127,7 +127,7 @@ test.describe('accesibilidad: pantallas', () => {
     expect(failures, failures).toBe('');
   });
 
-  test('pantallas de administracion de la organizacion', async ({ as }) => {
+  test('organization administration screens', async ({ as }) => {
     test.setTimeout(240_000);
     const page = await as('admin');
     const sections = [

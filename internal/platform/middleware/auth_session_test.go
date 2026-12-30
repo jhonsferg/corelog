@@ -15,7 +15,7 @@ import (
 
 const sessionTestSecret = "session-test-secret-long-enough-for-hs256"
 
-// Estas pruebas registran un validador global: se limpia al terminar para no afectar a otras pruebas.
+// These tests register a global validator: it is cleared at the end so as not to affect other tests.
 func TestAuthenticateRequiresActiveSessionWhenValidatorIsSet(t *testing.T) {
 	userID := uuid.New()
 	activeSession := uuid.New()

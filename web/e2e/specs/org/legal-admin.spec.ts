@@ -1,10 +1,8 @@
 import { expect, test } from '../../fixtures/test.ts';
 import { appPath } from '../../lib/paths.ts';
 
-test.describe('documentos legales (administración de la plataforma)', () => {
-  test('el administrador ve los documentos vigentes y la auditoría de consentimientos', async ({
-    as,
-  }) => {
+test.describe('legal documents (platform administration)', () => {
+  test('the administrator sees the current documents and the consent audit', async ({ as }) => {
     const page = await as('admin');
     await page.goto(appPath('/organization/legal'));
     await expect(page.getByRole('heading', { name: 'Documentos legales' }).first()).toBeVisible();
@@ -13,7 +11,7 @@ test.describe('documentos legales (administración de la plataforma)', () => {
     await expect(page.getByRole('heading', { name: 'Auditoría de consentimientos' })).toBeVisible();
   });
 
-  test('el publicador tiene vista previa y pide confirmación; cancelar no publica nada', async ({
+  test('the publisher has a preview and asks for confirmation; cancelling publishes nothing', async ({
     as,
     api,
   }) => {
@@ -44,13 +42,13 @@ test.describe('documentos legales (administración de la plataforma)', () => {
     expect(after.data.length).toBe(before.data.length);
   });
 
-  test('un miembro sin permisos no entra a la página', async ({ as }) => {
+  test('a member without permissions cannot enter the page', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath('/organization/legal'));
     await expect(page.getByRole('heading', { name: 'Documentos legales' })).toHaveCount(0);
   });
 
-  test('la página cumple la auditoría de layout', async ({ as, audit }) => {
+  test('the page passes the layout audit', async ({ as, audit }) => {
     const page = await as('admin');
     await page.goto(appPath('/organization/legal'));
     await expect(page.getByText('Documentos publicados')).toBeVisible();

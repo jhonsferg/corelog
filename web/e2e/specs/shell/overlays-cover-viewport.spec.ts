@@ -145,8 +145,8 @@ async function openShell(page: Page): Promise<void> {
   await expect(page.locator('header.top-bar')).toBeVisible();
 }
 
-test.describe('los dialogos y paneles cubren la pantalla y no se recortan', () => {
-  test('crear incidencia: ventana y selectores dentro de ella', async ({ as }) => {
+test.describe('dialogs and panels cover the screen and are not clipped', () => {
+  test('create issue: window and selectors inside it', async ({ as }) => {
     const page = await as('owner');
     await openShell(page);
     await page.getByRole('button', { name: 'Crear', exact: true }).click();
@@ -163,7 +163,7 @@ test.describe('los dialogos y paneles cubren la pantalla y no se recortan', () =
     await expect(dialog).toBeVisible();
   });
 
-  test('menu de acciones y confirmacion de eliminar incidencia', async ({ as, api, data }) => {
+  test('actions menu and delete issue confirmation', async ({ as, api, data }) => {
     const { issue } = await projectWithIssue(api, data, 'ovl');
     const page = await as('owner');
     await openIssueView(page, issue.key);
@@ -177,7 +177,7 @@ test.describe('los dialogos y paneles cubren la pantalla y no se recortan', () =
     await expect(confirm).toBeHidden();
   });
 
-  test('documentos legales y selector de pais en el registro', async ({ page }) => {
+  test('legal documents and country selector in registration', async ({ page }) => {
     await page.goto(appPath('/register'));
     await expect(page.getByTestId('register-step-1')).toBeVisible();
     await page.getByRole('button', { name: /^País:/ }).click();
@@ -204,7 +204,7 @@ test.describe('los dialogos y paneles cubren la pantalla y no se recortan', () =
     await expect(dialog).toBeHidden();
   });
 
-  test('atajos de teclado y paleta de comandos', async ({ as }) => {
+  test('keyboard shortcuts and command palette', async ({ as }) => {
     const page = await as('owner');
     await openShell(page);
     await page.locator('body').click({ position: { x: 2, y: 2 } });
@@ -242,7 +242,7 @@ test.describe('los dialogos y paneles cubren la pantalla y no se recortan', () =
     await expect(page.getByRole('dialog', { name: 'Paleta de comandos' })).toBeHidden();
   });
 
-  test('panel de notificaciones, menu de usuario y ayuda', async ({ as }) => {
+  test('notifications panel, user menu and help', async ({ as }) => {
     const page = await as('owner');
     await openShell(page);
 
@@ -270,7 +270,7 @@ test.describe('los dialogos y paneles cubren la pantalla y no se recortan', () =
     await expect(helpMenu).toBeHidden();
   });
 
-  test('selector de organizacion', async ({ as }, testInfo) => {
+  test('organization selector', async ({ as }, testInfo) => {
     const page = await as('owner');
     await openShell(page);
 
@@ -289,7 +289,7 @@ test.describe('los dialogos y paneles cubren la pantalla y no se recortan', () =
     }
   });
 
-  test('resultados de la busqueda del encabezado', async ({ as }) => {
+  test('header search results', async ({ as }) => {
     const page = await as('owner');
     await openShell(page);
     const search = page.getByRole('searchbox', { name: /Buscar proyectos/ });
@@ -302,11 +302,7 @@ test.describe('los dialogos y paneles cubren la pantalla y no se recortan', () =
     await expect(results).toBeHidden();
   });
 
-  test('menu de transiciones, dialogo de transicion con selectores y fecha', async ({
-    as,
-    api,
-    data,
-  }) => {
+  test('transitions menu, transition dialog with selectors and date', async ({ as, api, data }) => {
     const { owner, project, issue } = await projectWithIssue(api, data, 'ovt');
     const workflow = await readWorkflow(owner, project.id);
     const target = workflow.statuses.find((status) => status.id !== workflow.initial_status_id);

@@ -2,8 +2,8 @@ import { expect, test } from '../../fixtures/test.ts';
 import { appPath } from '../../lib/paths.ts';
 import { projectWithIssue } from './issue-fixtures.ts';
 
-test.describe('registro de tiempo', () => {
-  test('un miembro registra tiempo, lo ve en la lista y en su hoja de horas, y lo elimina', async ({
+test.describe('time tracking', () => {
+  test('a member logs time, sees it in the list and in the timesheet, and deletes it', async ({
     as,
     api,
     data,
@@ -38,7 +38,7 @@ test.describe('registro de tiempo', () => {
     await expect(page.getByTestId('worklog-item')).toHaveCount(0);
   });
 
-  test('un texto de duración inválido se explica y no se envía', async ({ as, api, data }) => {
+  test('an invalid duration text is explained and not sent', async ({ as, api, data }) => {
     const { issue } = await projectWithIssue(api, data, 'wlbad');
     const page = await as('member');
     await page.goto(appPath(`/browse/${issue.key}`));
@@ -49,7 +49,7 @@ test.describe('registro de tiempo', () => {
     await expect(page.getByTestId('worklog-error')).toBeVisible();
   });
 
-  test('quien lidera edita la estimación original y se actualiza el progreso', async ({
+  test('the lead edits the original estimate and the progress updates', async ({
     as,
     api,
     data,

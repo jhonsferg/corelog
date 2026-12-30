@@ -20,7 +20,7 @@ func NewDashboardService(reader port.Reader) *DashboardService {
 
 var _ port.Service = (*DashboardService)(nil)
 
-// Me devuelve el resumen personal con la hora actual, que decide que incidencias estan vencidas.
+// Me returns the personal summary with the current time, which decides which issues are overdue.
 func (s *DashboardService) Me(ctx context.Context, userID uuid.UUID) (port.Summary, error) {
 	return s.reader.Summary(ctx, userID, s.now())
 }

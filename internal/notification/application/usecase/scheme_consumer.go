@@ -94,7 +94,7 @@ func transitionDetail(payload map[string]any) string {
 	return strings.TrimSpace(from) + " -> " + strings.TrimSpace(to)
 }
 
-// changedFields lists the names of the fields an update touched, as "campos: a, b".
+// changedFields lists the names of the fields an update touched, as "fields: a, b".
 func changedFields(payload map[string]any) string {
 	list, _ := payload["changes"].([]any)
 	var names []string

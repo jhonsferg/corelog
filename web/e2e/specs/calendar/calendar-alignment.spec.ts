@@ -36,8 +36,8 @@ async function openCalendar(page: Page, key: string, view: string): Promise<void
   await page.getByRole('button', { name: view, exact: true }).click();
 }
 
-test.describe('alineacion del calendario', () => {
-  test('en Semana las cabeceras coinciden con sus columnas y Todo el dia no se parte', async ({
+test.describe('calendar alignment', () => {
+  test('in Week the headers match their columns and All day does not wrap', async ({
     as,
     api,
     data,
@@ -64,11 +64,7 @@ test.describe('alineacion del calendario', () => {
     expect(await label.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   });
 
-  test('en Mes los nombres de dia coinciden con las columnas', async ({
-    as,
-    api,
-    data,
-  }, testInfo) => {
+  test('in Month the day names match the columns', async ({ as, api, data }, testInfo) => {
     test.skip((testInfo.project.use.viewport?.width ?? 0) < 700, 'phones use the day view');
     const owner = await api('owner');
     const project = await data.createProject('owner', await orgIdBySlug(owner, 'acme'));
@@ -84,7 +80,7 @@ test.describe('alineacion del calendario', () => {
     );
   });
 
-  test('en Dia la cabecera y la columna coinciden', async ({ as, api, data }) => {
+  test('in Day the header and the column match', async ({ as, api, data }) => {
     const owner = await api('owner');
     const project = await data.createProject('owner', await orgIdBySlug(owner, 'acme'));
     const page = await as('owner');

@@ -46,9 +46,9 @@ async function expectCoversViewport(page: Page): Promise<void> {
   expect(Math.abs(panel.x + panel.width / 2 - viewport.width / 2)).toBeLessThanOrEqual(2);
 }
 
-test.describe('documentos legales en el último paso del registro', () => {
+test.describe('legal documents on the last registration step', () => {
   for (const viewport of VIEWPORTS) {
-    test(`la ventana cubre toda la pantalla (${viewport.width}x${viewport.height})`, async ({
+    test(`the window covers the whole screen (${viewport.width}x${viewport.height})`, async ({
       page,
     }) => {
       await page.setViewportSize(viewport);

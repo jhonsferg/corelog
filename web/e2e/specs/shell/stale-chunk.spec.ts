@@ -19,7 +19,7 @@ async function failNextChunk(page: Page): Promise<void> {
   });
 }
 
-test.describe('version nueva de la aplicacion', () => {
+test.describe('new version of the application', () => {
   test.beforeEach(({}, testInfo) => {
     test.skip(
       (testInfo.project.use.viewport?.width ?? 0) < 1024,
@@ -27,7 +27,7 @@ test.describe('version nueva de la aplicacion', () => {
     );
   });
 
-  test('un chunk perdido recarga la pagina una vez y abre Reportes', async ({ as, api, data }) => {
+  test('a lost chunk reloads the page once and opens Reports', async ({ as, api, data }) => {
     const owner = await api('owner');
     const project = await data.createProject('owner', await orgIdBySlug(owner, 'acme'));
     const page = await as('owner');
@@ -46,7 +46,11 @@ test.describe('version nueva de la aplicacion', () => {
     await expect(page.getByRole('heading', { name: 'Reportes' }).first()).toBeVisible();
   });
 
-  test('si falla otra vez muestra el aviso con el boton Recargar', async ({ as, api, data }) => {
+  test('if it fails again it shows the notice with the Reload button', async ({
+    as,
+    api,
+    data,
+  }) => {
     const owner = await api('owner');
     const project = await data.createProject('owner', await orgIdBySlug(owner, 'acme'));
     const page = await as('owner');

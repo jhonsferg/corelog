@@ -10,7 +10,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/search/domain"
 )
 
-// recordingIndex guarda lo que recibe el indice para comprobar la normalizacion y la regla de admin.
+// recordingIndex stores what the index receives to check the normalization and the admin rule.
 type recordingIndex struct {
 	admin bool
 	query string

@@ -96,7 +96,7 @@ func (s *Sender) pick(ctx context.Context, host string) (net.IP, error) {
 	}
 	ips, err := s.resolver.LookupIP(ctx, "ip", host)
 	if err != nil {
-		return nil, fmt.Errorf("no se pudo resolver el destino: %w", err)
+		return nil, fmt.Errorf("could not resolve the target: %w", err)
 	}
 	if len(ips) == 0 {
 		return nil, errors.New("el destino no tiene direcciones")

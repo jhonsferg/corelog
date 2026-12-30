@@ -1,8 +1,8 @@
 import { expect, test } from '../../fixtures/test.ts';
 import { appPath } from '../../lib/paths.ts';
 
-test.describe('preferencias de notificación de la persona', () => {
-  test('guarda el modo de correo y la opción de acciones propias, y persisten al recargar', async ({
+test.describe('notification preferences of the person', () => {
+  test('saves the email mode and the own actions option, and they persist on reload', async ({
     as,
     api,
   }) => {
@@ -37,7 +37,7 @@ test.describe('preferencias de notificación de la persona', () => {
     }
   });
 
-  test('la sección cumple la auditoría de layout', async ({ as, audit }) => {
+  test('the section passes the layout audit', async ({ as, audit }) => {
     const page = await as('member');
     await page.goto(appPath('/profile/notifications'));
     await expect(page.getByTestId('notifications-digest-note')).toBeVisible();

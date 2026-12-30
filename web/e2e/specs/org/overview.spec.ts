@@ -1,8 +1,8 @@
 import { expect, test } from '../../fixtures/test.ts';
 import { appPath } from '../../lib/paths.ts';
 
-test.describe('resumen de la organización', () => {
-  test('el administrador aterriza en el resumen con cifras, actividad y accesos', async ({
+test.describe('organization overview', () => {
+  test('the administrator lands on the overview with figures, activity and shortcuts', async ({
     as,
   }) => {
     const page = await as('orgadmin');
@@ -27,9 +27,7 @@ test.describe('resumen de la organización', () => {
     await expect(page).toHaveURL(/\/organization\/members$/);
   });
 
-  test('el administrador de la plataforma ve además los accesos de la plataforma', async ({
-    as,
-  }) => {
+  test('the platform administrator also sees the platform shortcuts', async ({ as }) => {
     const page = await as('admin');
     await page.goto(appPath('/organization/overview'));
     const shortcuts = page.getByTestId('overview-shortcuts');
@@ -37,13 +35,13 @@ test.describe('resumen de la organización', () => {
     await expect(shortcuts.getByRole('link', { name: /Trabajos programados/ })).toBeVisible();
   });
 
-  test('un miembro sin permisos no entra al resumen', async ({ as }) => {
+  test('a member without permissions cannot enter the overview', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath('/organization/overview'));
     await expect(page.getByTestId('overview-tiles')).toHaveCount(0);
   });
 
-  test('la página cumple la auditoría de layout', async ({ as, audit }) => {
+  test('the page passes the layout audit', async ({ as, audit }) => {
     const page = await as('orgadmin');
     await page.goto(appPath('/organization/overview'));
     await expect(page.getByTestId('overview-tiles')).toBeVisible();

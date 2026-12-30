@@ -5,8 +5,8 @@ import { expect, test } from '../../fixtures/test.ts';
 
 const NEW_PROJECT_PATH = '/projects/new';
 
-test.describe('asistente de nuevo proyecto', () => {
-  test('member crea un proyecto Scrum y aterriza en el', async ({ as, api, data }) => {
+test.describe('new project wizard', () => {
+  test('member creates a Scrum project and lands on it', async ({ as, api, data }) => {
     const member = await api('member');
     const acme = await orgIdBySlug(member, 'acme');
     const name = data.uniqueName('wiz');
@@ -38,7 +38,7 @@ test.describe('asistente de nuevo proyecto', () => {
     }
   });
 
-  test('una clave repetida muestra el error y bloquea el paso', async ({ as, api, data }) => {
+  test('a repeated key shows the error and blocks the step', async ({ as, api, data }) => {
     const member = await api('member');
     const acme = await orgIdBySlug(member, 'acme');
     const existing = await createProjectViaApi(member, acme, data.uniqueName('taken'));
@@ -55,14 +55,14 @@ test.describe('asistente de nuevo proyecto', () => {
     await expect(page.getByTestId('wizard-step-details')).toHaveAttribute('aria-current', 'step');
   });
 
-  test('guest no puede crear proyectos desde el asistente', async ({ as }) => {
+  test('guest cannot create projects from the wizard', async ({ as }) => {
     const page = await as('guest');
     await page.goto(appPath(NEW_PROJECT_PATH));
     await expect(page.getByText('No puedes crear proyectos')).toBeVisible();
     await expect(page.getByTestId('wizard-next')).toHaveCount(0);
   });
 
-  test('el asistente se puede recorrer con el teclado', async ({ as }) => {
+  test('the wizard can be completed with the keyboard', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath(NEW_PROJECT_PATH));
     await page.getByTestId('template-kanban').locator('input').focus();
@@ -73,7 +73,7 @@ test.describe('asistente de nuevo proyecto', () => {
     await expect(page.getByRole('heading', { name: 'Detalles del proyecto' })).toBeVisible();
   });
 
-  test('el asistente pasa la auditoria de maquetacion', async ({ as, audit }) => {
+  test('the wizard passes the layout audit', async ({ as, audit }) => {
     const page = await as('member');
     await page.goto(appPath(NEW_PROJECT_PATH));
     await expect(page.locator('[data-page="project-new"][data-ready="true"]')).toBeVisible();

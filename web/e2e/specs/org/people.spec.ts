@@ -4,8 +4,8 @@ import { expect, test } from '../../fixtures/test.ts';
 
 const PEOPLE_PATH = '/people';
 
-test.describe('personas', () => {
-  test('el directorio lista a los miembros y filtra por correo', async ({ as, api }) => {
+test.describe('people', () => {
+  test('the directory lists the members and filters by email', async ({ as, api }) => {
     const member = await api('member');
     const acme = await orgIdBySlug(member, 'acme');
     const listed = (await (await member.get(`organizations/${acme}/members`)).json()) as {
@@ -25,7 +25,7 @@ test.describe('personas', () => {
     await expect(page.getByText(target.name).first()).toBeVisible();
   });
 
-  test('la ficha de una persona muestra su nombre', async ({ as, api }) => {
+  test('the profile of a person shows the name', async ({ as, api }) => {
     const member = await api('member');
     const acme = await orgIdBySlug(member, 'acme');
     const listed = (await (await member.get(`organizations/${acme}/members`)).json()) as {

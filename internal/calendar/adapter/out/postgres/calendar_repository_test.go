@@ -12,8 +12,8 @@ import (
 	"github.com/jmoiron/sqlx"
 )
 
-// TestCalendarRepositoryEventsPostgres comprueba que se devuelven inicio y fin de sprint y fechas limite
-// dentro del rango, y que los hitos de otro proyecto no aparecen.
+// TestCalendarRepositoryEventsPostgres checks that sprint start and end and due dates within
+// the range are returned, and that milestones of another project do not appear.
 func TestCalendarRepositoryEventsPostgres(t *testing.T) {
 	dsn := os.Getenv("CORELOG_TEST_DATABASE_URL")
 	if dsn == "" {

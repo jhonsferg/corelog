@@ -32,8 +32,8 @@ async function removeOrganization(token: string, id: string): Promise<void> {
   });
 }
 
-test.describe('perfil personal (general)', () => {
-  test('guarda nombre para mostrar, cargo y los mantiene tras recargar', async ({
+test.describe('personal profile (general)', () => {
+  test('saves display name and job title and keeps them after reload', async ({
     browser,
     data,
   }) => {
@@ -61,7 +61,7 @@ test.describe('perfil personal (general)', () => {
     }
   });
 
-  test('sube una foto de perfil y la quita', async ({ browser, data }, testInfo) => {
+  test('uploads a profile photo and removes it', async ({ browser, data }, testInfo) => {
     const user = await data.registerUser('avatar');
     const orgId = await giveOrganization(user.token, data.uniqueName('avatar'));
     const context = await browser.newContext();

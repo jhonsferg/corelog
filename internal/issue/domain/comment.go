@@ -89,8 +89,8 @@ func (c *Comment) IsEdited() bool {
 	return c.EditedAt != nil
 }
 
-// NewAssigneeActivity registra un cambio de persona asignada. previous y next son nil cuando no hay persona
-// asignada antes o despues (asignar desde vacio, desasignar).
+// NewAssigneeActivity records an assignee change. previous and next are nil when there is no
+// assignee before or after (assigning from empty, unassigning).
 func NewAssigneeActivity(issueID, actorID uuid.UUID, previous, next *uuid.UUID) *Activity {
 	field := "assignee_id"
 	activity := &Activity{

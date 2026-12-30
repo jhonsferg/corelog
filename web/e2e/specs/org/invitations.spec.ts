@@ -10,8 +10,8 @@ function freshEmail(): string {
   return `e2e.inv.${Math.random().toString(36).slice(2, 10)}@corelog.test`;
 }
 
-test.describe('invitaciones de la organizacion', () => {
-  test('owner crea una invitacion y copia su enlace', async ({ as, api, data }) => {
+test.describe('organization invitations', () => {
+  test('owner creates an invitation and copies its link', async ({ as, api, data }) => {
     const email = freshEmail();
     const page = await as('owner');
     await page
@@ -37,11 +37,7 @@ test.describe('invitaciones de la organizacion', () => {
     data.track('owner', `organizations/${acme}/invitations/${created?.id}`);
   });
 
-  test('owner reenvia una invitacion pendiente (nuevo enlace)', async ({
-    as,
-    api,
-    data,
-  }, testInfo) => {
+  test('owner resends a pending invitation (new link)', async ({ as, api, data }, testInfo) => {
     test.skip(
       (testInfo.project.use.viewport?.width ?? 0) < 900,
       'row actions are listed in the table, which becomes cards below 900px',
@@ -63,7 +59,7 @@ test.describe('invitaciones de la organizacion', () => {
     ).toBeVisible();
   });
 
-  test('owner revoca una invitacion pendiente', async ({ as, api, data }, testInfo) => {
+  test('owner revokes a pending invitation', async ({ as, api, data }, testInfo) => {
     test.skip(
       (testInfo.project.use.viewport?.width ?? 0) < 900,
       'row actions are listed in the table, which becomes cards below 900px',
@@ -85,7 +81,7 @@ test.describe('invitaciones de la organizacion', () => {
   });
 
   for (const role of ['member', 'guest'] as const) {
-    test(`${role} recibe la pagina 403 en invitaciones`, async ({ as }) => {
+    test(`${role} gets the 403 page in invitations`, async ({ as }) => {
       const page = await as(role);
       await page.goto(appPath(INVITATIONS_PATH));
       await expect(

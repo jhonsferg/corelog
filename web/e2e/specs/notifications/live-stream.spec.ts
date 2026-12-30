@@ -59,8 +59,8 @@ function streamBody(): string {
   ].join('');
 }
 
-test.describe('avisos en vivo', () => {
-  test('el contador sube al llegar un aviso y el inicio de sesión nuevo se puede rechazar', async ({
+test.describe('live notices', () => {
+  test('the counter goes up when a notice arrives and the new sign-in can be rejected', async ({
     as,
   }) => {
     const page = await as('owner');
@@ -127,7 +127,7 @@ test.describe('avisos en vivo', () => {
     await expect(page.getByTestId('security-alert')).toHaveCount(0);
   });
 
-  test('"Ver mis sesiones" abre la seguridad de la cuenta', async ({ as }) => {
+  test('"View my sessions" opens the account security', async ({ as }) => {
     const page = await as('owner');
     let opened = 0;
     await page.route('**/notifications/stream', async (route) => {

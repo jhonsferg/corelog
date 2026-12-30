@@ -108,7 +108,7 @@ func TestBoardV2CreateReplaceAndAmbiguousMoves(t *testing.T) {
 	if status, body := c.do(http.MethodPost, move, env.contrib, map[string]any{"column_id": pending}); status != http.StatusOK || tfData(t, body)["transition_id"] != "reopen" {
 		t.Fatalf("move back: %d %v", status, body)
 	}
-	// From En curso both pause (to Por hacer) and send_to_review (to En revisión) lead into Pendiente.
+	// From "En curso" both pause (to "Por hacer") and send_to_review (to "En revisión") lead into "Pendiente".
 	if status, body := c.do(http.MethodPost, "/issues/"+issueID+"/transitions", env.contrib, map[string]any{"transition_id": "start"}); status != http.StatusOK {
 		t.Fatalf("start: %d %v", status, body)
 	}

@@ -9,8 +9,8 @@ interface IssueRow {
   readonly summary: string;
 }
 
-test.describe('importar y exportar', () => {
-  test('importa un CSV: sube, mapea, revisa, importa y verifica las incidencias creadas', async ({
+test.describe('import and export', () => {
+  test('imports a CSV: upload, map, review, import and verify the created issues', async ({
     as,
     api,
     data,
@@ -78,7 +78,7 @@ test.describe('importar y exportar', () => {
     expect(list.filter((issue) => issue.summary.startsWith(tag))).toHaveLength(2);
   });
 
-  test('exporta las incidencias en CSV con filtro y la copia completa en JSON', async ({
+  test('exports the issues to CSV with a filter and the full copy to JSON', async ({
     as,
     api,
     data,
@@ -113,7 +113,7 @@ test.describe('importar y exportar', () => {
     await expect(page.getByTestId('export-json-done')).toBeVisible();
   });
 
-  test('un filtro CoreQL no válido se explica en español', async ({ as, api, data }) => {
+  test('an invalid CoreQL filter is explained', async ({ as, api, data }) => {
     const owner = await api('owner');
     const orgId = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', orgId, 'exp');
@@ -126,7 +126,7 @@ test.describe('importar y exportar', () => {
     await expect(page.getByTestId('export-csv-error')).toBeVisible();
   });
 
-  test('las páginas cumplen la auditoría de layout', async ({ as, api, data, audit }) => {
+  test('the pages pass the layout audit', async ({ as, api, data, audit }) => {
     const owner = await api('owner');
     const orgId = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', orgId, 'imp');

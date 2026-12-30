@@ -88,7 +88,7 @@ function settingsPath(project: ApiProject, section: string): string {
   return appPath(`/projects/${project.key}/settings/${section}`);
 }
 
-test.describe('ciclo de vida de un proyecto', () => {
+test.describe('life cycle of a project', () => {
   test.beforeEach(({}, testInfo) => {
     test.skip(
       testInfo.project.name !== 'desktop',
@@ -96,7 +96,7 @@ test.describe('ciclo de vida de un proyecto', () => {
     );
   });
 
-  test('un member crea un proyecto Kanban con el asistente y aterriza en él', async ({
+  test('a member creates a Kanban project with the wizard and lands on it', async ({
     as,
     api,
     data,
@@ -129,7 +129,7 @@ test.describe('ciclo de vida de un proyecto', () => {
     }
   });
 
-  test('el líder abre un permiso al observador, se lo quita al colaborador y restaura el estándar', async ({
+  test('the lead opens a permission to the viewer, takes it from the contributor and restores the standard', async ({
     as,
     api,
     data,
@@ -166,7 +166,11 @@ test.describe('ciclo de vida de un proyecto', () => {
     expect((await createIssue(viewer, project)).status()).toBe(403);
   });
 
-  test('un proyecto privado no existe para quien no es miembro', async ({ as, api, data }) => {
+  test('a private project does not exist for someone who is not a member', async ({
+    as,
+    api,
+    data,
+  }) => {
     const project = await ownerProject(api, data, 'private');
     const outsider = await api('member');
     const acme = await orgIdBySlug(outsider, 'acme');
@@ -193,7 +197,7 @@ test.describe('ciclo de vida de un proyecto', () => {
     await expect(lead.getByTestId(`project-row-${project.key}`)).toBeVisible();
   });
 
-  test('archivar deja el proyecto en solo lectura y restaurar devuelve la escritura', async ({
+  test('archiving leaves the project read only and restoring gives writing back', async ({
     as,
     api,
     data,
@@ -237,7 +241,7 @@ test.describe('ciclo de vida de un proyecto', () => {
     expect((await editProject(owner, project)).status()).toBe(200);
   });
 
-  test('eliminar con el nombre escrito vuelve a la lista y el proyecto desaparece', async ({
+  test('deleting with the typed name goes back to the list and the project disappears', async ({
     as,
     api,
     data,

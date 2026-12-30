@@ -169,7 +169,7 @@ test.describe('sign-in with an identity provider request', () => {
     expect(page.url()).not.toContain('/oidc/');
   });
 
-  test('shows a Spanish message with a retry when the session is refused, then continues', async ({
+  test('shows a message with a retry when the session is refused, then continues', async ({
     page,
   }) => {
     await signedIn(page);

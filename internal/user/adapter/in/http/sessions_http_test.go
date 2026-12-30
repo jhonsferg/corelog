@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// doJSON envia una peticion JSON con un token opcional y devuelve la respuesta.
+// doJSON sends a JSON request with an optional token and returns the response.
 func doJSON(t *testing.T, router http.Handler, method, path, body, bearer string) *httptest.ResponseRecorder {
 	t.Helper()
 	req := httptest.NewRequest(method, path, bytes.NewBufferString(body))

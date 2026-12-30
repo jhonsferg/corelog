@@ -49,8 +49,8 @@ async function removeItem(
   await client.delete(`organizations/${orgId}/${kind}/${id}${suffix}`);
 }
 
-test.describe('catalogos de la organizacion', () => {
-  test('owner crea un tipo de incidencia desde el dialogo y aparece en la lista', async ({
+test.describe('organization catalogs', () => {
+  test('owner creates an issue type from the dialog and it appears in the list', async ({
     as,
     api,
     data,
@@ -87,7 +87,7 @@ test.describe('catalogos de la organizacion', () => {
     }
   });
 
-  test('un nombre repetido se explica en el dialogo en espanol', async ({ as, api, data }) => {
+  test('a repeated name is explained in the dialog', async ({ as, api, data }) => {
     const owner = await api('owner');
     const acme = await orgIdBySlug(owner, 'acme');
     const name = data.uniqueName('rep');
@@ -106,7 +106,7 @@ test.describe('catalogos de la organizacion', () => {
     }
   });
 
-  test('owner reordena las prioridades con los botones y el orden se guarda', async ({
+  test('owner reorders the priorities with the buttons and the order is saved', async ({
     as,
     api,
     data,
@@ -140,7 +140,7 @@ test.describe('catalogos de la organizacion', () => {
     }
   });
 
-  test('eliminar un tipo en uso pide a que tipo mover las incidencias y las mueve', async ({
+  test('deleting a type in use asks which type to move the issues to and moves them', async ({
     as,
     api,
     data,
@@ -186,7 +186,7 @@ test.describe('catalogos de la organizacion', () => {
     }
   });
 
-  test('la epica y la subtarea no se pueden eliminar', async ({ as }) => {
+  test('the epic and the subtask cannot be deleted', async ({ as }) => {
     const page = await as('owner');
     await page.goto(appPath(CATALOGS_PATH));
     await expect(page.getByRole('button', { name: 'Eliminar Épica' })).toBeDisabled();
@@ -194,7 +194,7 @@ test.describe('catalogos de la organizacion', () => {
   });
 
   for (const role of ['member', 'guest'] as const) {
-    test(`${role} recibe la pagina 403 en la administracion de catalogos`, async ({ as }) => {
+    test(`${role} gets the 403 page in the catalog administration`, async ({ as }) => {
       const page = await as(role);
       await page.goto(appPath(CATALOGS_PATH));
       await expect(
@@ -203,7 +203,7 @@ test.describe('catalogos de la organizacion', () => {
     });
   }
 
-  test('un miembro lee los catalogos pero el API rechaza cambiarlos', async ({ api }) => {
+  test('a member reads the catalogs but the API refuses to change them', async ({ api }) => {
     const owner = await api('owner');
     const acme = await orgIdBySlug(owner, 'acme');
     const member = await api('member');
@@ -215,7 +215,7 @@ test.describe('catalogos de la organizacion', () => {
     expect(write.status()).toBe(403);
   });
 
-  test('el lider configura los tipos de incidencia del proyecto', async ({ as, api, data }) => {
+  test('the lead configures the issue types of the project', async ({ as, api, data }) => {
     const owner = await api('owner');
     const acme = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', acme, 'tip');

@@ -59,7 +59,7 @@ async function expectFocusTrapped(page: Page, dialog: Locator): Promise<void> {
   }
 }
 
-test.describe('accesibilidad: solo teclado', () => {
+test.describe('accessibility: keyboard only', () => {
   test.beforeEach(({}, testInfo) => {
     test.skip(
       testInfo.project.name !== 'desktop',
@@ -67,7 +67,7 @@ test.describe('accesibilidad: solo teclado', () => {
     );
   });
 
-  test('inicio de sesion', async ({ browser }) => {
+  test('sign in', async ({ browser }) => {
     const context = await browser.newContext({ baseURL: readE2eEnv().baseURL });
     const page = await context.newPage();
     await page.goto(appPath('/login'));
@@ -84,9 +84,7 @@ test.describe('accesibilidad: solo teclado', () => {
     await context.close();
   });
 
-  test('asistente de registro: avanzar, retroceder y abrir un documento legal', async ({
-    browser,
-  }) => {
+  test('registration wizard: move forward, back and open a legal document', async ({ browser }) => {
     const context = await browser.newContext({ baseURL: readE2eEnv().baseURL });
     const page = await context.newPage();
     await page.goto(appPath('/register'));
@@ -143,7 +141,7 @@ test.describe('accesibilidad: solo teclado', () => {
     await context.close();
   });
 
-  test('dialogo de crear incidencia: foco atrapado y devuelto al boton', async ({
+  test('create issue dialog: focus trapped and returned to the button', async ({
     as,
     api,
     data,
@@ -164,7 +162,7 @@ test.describe('accesibilidad: solo teclado', () => {
     await expect.poll(() => isFocused(opener)).toBe(true);
   });
 
-  test('tablero: mover una tarjeta de columna con Alt+Flecha', async ({ as, api, data }) => {
+  test('board: move a card between columns with Alt+Arrow', async ({ as, api, data }) => {
     const owner = await api('owner');
     const acme = await orgIdBySlug(owner, 'acme');
     const project = await createProjectViaApi(
@@ -196,7 +194,7 @@ test.describe('accesibilidad: solo teclado', () => {
       .toBe(true);
   });
 
-  test('backlog: seleccionar varias incidencias con el teclado', async ({ as, api, data }) => {
+  test('backlog: select several issues with the keyboard', async ({ as, api, data }) => {
     const owner = await api('owner');
     const acme = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', acme, 'kbl');
@@ -221,7 +219,7 @@ test.describe('accesibilidad: solo teclado', () => {
     await expect(rowTwo).not.toHaveClass(/backlog-row--selected/);
   });
 
-  test('editor del flujo: abrir una transicion y editarla con el teclado', async ({
+  test('workflow editor: open a transition and edit it with the keyboard', async ({
     as,
     api,
     data,
@@ -253,7 +251,7 @@ test.describe('accesibilidad: solo teclado', () => {
     await expect(select).toHaveAttribute('aria-pressed', 'true');
   });
 
-  test('paleta de comandos: abrir, elegir con flechas y cerrar con Escape', async ({ as }) => {
+  test('command palette: open, choose with arrows and close with Escape', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath('/dashboard'));
     await expect(page.getByRole('main')).toBeVisible();
@@ -275,7 +273,7 @@ test.describe('accesibilidad: solo teclado', () => {
     await expect(page).toHaveURL(/\/issues$/);
   });
 
-  test('atajos y apuntes: foco atrapado y devuelto', async ({ as }) => {
+  test('shortcuts and notes: focus trapped and returned', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath('/issues'));
     await expect(page.getByRole('main')).toBeVisible();
@@ -299,7 +297,7 @@ test.describe('accesibilidad: solo teclado', () => {
     await expect.poll(() => isFocused(notes)).toBe(true);
   });
 
-  test('enlace de salto, foco al cambiar de ruta y avisos', async ({ as }) => {
+  test('skip link, focus on route change and announcements', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath('/issues'));
     const main = page.locator('main#main-content');
@@ -329,8 +327,8 @@ test.describe('accesibilidad: solo teclado', () => {
   });
 });
 
-test.describe('accesibilidad: solo teclado en telefono', () => {
-  test('el menu de navegacion es un cajon con foco atrapado', async ({ as }, testInfo) => {
+test.describe('accessibility: keyboard only on phones', () => {
+  test('the navigation menu is a drawer with trapped focus', async ({ as }, testInfo) => {
     test.skip(testInfo.project.name !== 'mobile', 'Only the phone layout has the drawer');
     const page = await as('member');
     await page.goto(appPath('/issues'));

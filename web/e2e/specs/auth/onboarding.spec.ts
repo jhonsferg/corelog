@@ -4,15 +4,15 @@ import { fillRegisterSteps } from '../../lib/register.ts';
 import { loginViaUi } from '../../lib/auth.ts';
 import { expect, test } from '../../fixtures/test.ts';
 
-test.describe('onboarding de cuentas nuevas', () => {
-  test('la cuenta sin organizacion (newbie) llega a /onboarding', async ({ as }) => {
+test.describe('onboarding of new accounts', () => {
+  test('the account without organization (newbie) reaches /onboarding', async ({ as }) => {
     const page = await as('newbie');
     await page.goto(appPath('/issues'));
     await expect(page).toHaveURL(/\/onboarding/);
     await expect(page.getByRole('button', { name: 'Crear organización' })).toBeVisible();
   });
 
-  test('registro desde la UI y primer acceso a /onboarding', async ({ browser }) => {
+  test('registration from the UI and first access to /onboarding', async ({ browser }) => {
     const { password } = readE2eEnv();
     test.skip(!password, 'E2E_USER_PASSWORD is not set');
     const context = await browser.newContext();
@@ -49,7 +49,7 @@ test.describe('onboarding de cuentas nuevas', () => {
     }
   });
 
-  test('registro, crear organizacion con slug propio, invitar, copiar enlace y terminar', async ({
+  test('register, create an organization with its own slug, invite, copy the link and finish', async ({
     browser,
     data,
   }) => {

@@ -51,13 +51,13 @@ func (s *BoardService) Get(ctx context.Context, projectID, actorID uuid.UUID, gl
 	return view, nil
 }
 
-// MoveCard mueve una incidencia a la columna indicada. La columna define los estados destino.
-// Respeta el limite WIP de la columna destino y delega en el modulo issue la regla de flujo y permisos.
+// MoveCard moves an issue to the given column. The column defines the target statuses.
+// It honors the WIP limit of the target column and delegates the workflow rule and permissions to the issue module.
 func (s *BoardService) MoveCard(ctx context.Context, projectID, actorID uuid.UUID, globalRole string, issueID, columnID uuid.UUID) error {
 	if _, err := s.projects.Get(ctx, actorID, globalRole, projectID); err != nil {
 		return err
 	}
-	// El permiso va antes que el limite WIP para no revelar el estado de una columna a quien no puede mover.
+	// The permission goes before the WIP limit so as not to reveal the state of a column to who cannot move.
 	if err := s.authorizer.Authorize(ctx, port.ActionMoveCards, actorID, globalRole, projectID); err != nil {
 		return err
 	}
@@ -92,7 +92,7 @@ func (s *BoardService) MoveCard(ctx context.Context, projectID, actorID uuid.UUI
 	return s.mover.MoveIssue(ctx, actorID, globalRole, projectID, issueID, target.ID)
 }
 
-// UpdateColumnWIP fija o quita el limite WIP de una columna. Solo lead y admin (manage_board).
+// UpdateColumnWIP sets or clears the WIP limit of a column. Lead and admin only (manage_board).
 func (s *BoardService) UpdateColumnWIP(ctx context.Context, projectID, actorID uuid.UUID, globalRole string, columnID uuid.UUID, limit *int) error {
 	if err := s.authorizer.Authorize(ctx, port.ActionManageBoard, actorID, globalRole, projectID); err != nil {
 		return err

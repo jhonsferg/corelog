@@ -17,8 +17,8 @@ interface CommentRow {
   readonly content?: string;
 }
 
-test.describe('automatización', () => {
-  test('crea una regla, la valida, la activa y la ve actuar sobre una incidencia nueva', async ({
+test.describe('automation', () => {
+  test('creates a rule, validates it, activates it and sees it act on a new issue', async ({
     as,
     api,
     data,
@@ -102,11 +102,7 @@ test.describe('automatización', () => {
     await expect(page.getByTestId('rule-item').filter({ hasText: ruleName })).toHaveCount(0);
   });
 
-  test('muestra los errores de una regla incompleta antes de guardar', async ({
-    as,
-    api,
-    data,
-  }) => {
+  test('shows the errors of an incomplete rule before saving', async ({ as, api, data }) => {
     const owner = await api('owner');
     const orgId = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', orgId, 'auto');
@@ -119,7 +115,7 @@ test.describe('automatización', () => {
     ).toBeVisible();
   });
 
-  test('quien no gestiona automatizaciones no entra', async ({ as, api, data }) => {
+  test('someone who does not manage automations cannot enter', async ({ as, api, data }) => {
     const owner = await api('owner');
     const orgId = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', orgId, 'auto');
@@ -128,7 +124,7 @@ test.describe('automatización', () => {
     await expect(page.getByTestId('rule-new')).toHaveCount(0);
   });
 
-  test('las páginas cumplen la auditoría de layout', async ({ as, api, data, audit }) => {
+  test('the pages pass the layout audit', async ({ as, api, data, audit }) => {
     const owner = await api('owner');
     const orgId = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', orgId, 'auto');

@@ -9,19 +9,19 @@ import (
 	"github.com/jhonsferg/corelog/internal/sprint/domain"
 )
 
-// Acciones del autorizador de proyecto que usa el modulo sprint (nombres de la matriz de permisos).
+// Project authorizer actions used by the sprint module (names of the permission matrix).
 const (
 	ActionViewProject   = "view_project"
 	ActionManageSprints = "manage_sprint"
 	ActionMoveCards     = "move_cards"
 )
 
-// Authorizer decide si un actor puede ejecutar una accion sobre un proyecto. Lo implementa el root.
+// Authorizer decides whether an actor can run an action on a project. The root implements it.
 type Authorizer interface {
 	Authorize(ctx context.Context, action string, actorID uuid.UUID, globalRole string, projectID uuid.UUID) error
 }
 
-// IssueState es el estado de una incidencia viva del proyecto, bloqueada para la transaccion en curso.
+// IssueState is the state of a live issue of the project, locked for the current transaction.
 type IssueState struct {
 	ID       uuid.UUID
 	SprintID *uuid.UUID
@@ -29,37 +29,37 @@ type IssueState struct {
 	Category string
 }
 
-// Repository persiste sprints, su historial de alcance y la asignacion de incidencias (issues.sprint_id).
-// Todos los metodos participan en la transaccion del contexto si la hay.
+// Repository persists sprints, their scope history and the assignment of issues (issues.sprint_id).
+// All methods join the context transaction if there is one.
 type Repository interface {
 	Save(ctx context.Context, sprint *domain.Sprint) error
 	FindByID(ctx context.Context, id uuid.UUID) (*domain.Sprint, error)
-	// FindByIDForUpdate bloquea la fila del sprint hasta el final de la transaccion.
+	// FindByIDForUpdate locks the sprint row until the end of the transaction.
 	FindByIDForUpdate(ctx context.Context, id uuid.UUID) (*domain.Sprint, error)
 	ListByProject(ctx context.Context, projectID uuid.UUID) ([]*domain.Sprint, error)
 	Update(ctx context.Context, sprint *domain.Sprint) error
 	Delete(ctx context.Context, id uuid.UUID) error
 	HasActive(ctx context.Context, projectID, exceptID uuid.UUID) (bool, error)
 
-	// SetIssueSprint asigna la incidencia del proyecto al sprint, o la quita si es nil.
+	// SetIssueSprint assigns the project issue to the sprint, or removes it if nil.
 	SetIssueSprint(ctx context.Context, projectID, issueID uuid.UUID, sprintID *uuid.UUID) error
 	RemoveIssueFromSprint(ctx context.Context, projectID, sprintID, issueID uuid.UUID) error
-	// IssueProjects devuelve el proyecto de cada incidencia viva indicada.
+	// IssueProjects returns the project of each live issue given.
 	IssueProjects(ctx context.Context, ids []uuid.UUID) (map[uuid.UUID]uuid.UUID, error)
-	// LockIssues carga y bloquea las incidencias vivas del proyecto indicadas.
+	// LockIssues loads and locks the given live issues of the project.
 	LockIssues(ctx context.Context, projectID uuid.UUID, ids []uuid.UUID) ([]IssueState, error)
-	// LockMembers carga y bloquea las incidencias vivas del sprint.
+	// LockMembers loads and locks the live issues of the sprint.
 	LockMembers(ctx context.Context, sprintID uuid.UUID) ([]domain.Member, error)
-	// PlaceIssues fija sprint y rank de cada incidencia.
+	// PlaceIssues sets sprint and rank of each issue.
 	PlaceIssues(ctx context.Context, projectID uuid.UUID, sprintID *uuid.UUID, ranks map[uuid.UUID]string) error
-	// MoveIssues cambia el sprint de las incidencias sin tocar su rank.
+	// MoveIssues changes the sprint of the issues without touching their rank.
 	MoveIssues(ctx context.Context, ids []uuid.UUID, sprintID *uuid.UUID) error
-	// SectionRanks lista, por rank, las incidencias de una seccion (sprint o backlog) del proyecto, sin las excluidas.
+	// SectionRanks lists, by rank, the issues of a section (sprint or backlog) of the project, without the excluded ones.
 	SectionRanks(ctx context.Context, projectID uuid.UUID, sprintID *uuid.UUID, exclude []uuid.UUID) ([]domain.RankedID, error)
 
 	AddEvents(ctx context.Context, events []domain.Event) error
 	Events(ctx context.Context, sprintID uuid.UUID) ([]domain.Event, error)
-	// LiveCategories da la categoria actual de las incidencias vivas (no borradas) indicadas.
+	// LiveCategories gives the current category of the given live (not deleted) issues.
 	LiveCategories(ctx context.Context, issueIDs []uuid.UUID) (map[uuid.UUID]string, error)
 	DoneTimelines(ctx context.Context, issueIDs []uuid.UUID) (map[uuid.UUID]domain.DoneTimeline, error)
 
@@ -68,7 +68,7 @@ type Repository interface {
 	Backlog(ctx context.Context, projectID uuid.UUID, filter BacklogFilter) (*BacklogData, error)
 }
 
-// IssueRef es la vista de una incidencia dentro de un sprint, con lo necesario para el burndown.
+// IssueRef is the view of an issue within a sprint, with what the burndown needs.
 type IssueRef struct {
 	ID          uuid.UUID
 	Title       string
@@ -78,28 +78,28 @@ type IssueRef struct {
 	ClosedAt    *time.Time
 }
 
-// VelocityPoint son los puntos completados de un sprint cerrado.
+// VelocityPoint is the completed points of a closed sprint.
 type VelocityPoint struct {
 	SprintID uuid.UUID
 	Name     string
 	Points   float64
 }
 
-// BacklogFilter son los filtros de la lectura del backlog. Version se acepta pero aun no filtra.
+// BacklogFilter are the filters of the backlog read. Version is accepted but does not filter yet.
 type BacklogFilter struct {
 	EpicID  *uuid.UUID
 	Version string
 	Query   string
 }
 
-// BacklogLabel es una etiqueta de una incidencia del backlog.
+// BacklogLabel is a label of a backlog issue.
 type BacklogLabel struct {
 	ID    uuid.UUID
 	Name  string
 	Color string
 }
 
-// BacklogIssue es una fila del backlog.
+// BacklogIssue is a row of the backlog.
 type BacklogIssue struct {
 	ID                      uuid.UUID
 	Key                     string
@@ -128,7 +128,7 @@ type BacklogIssue struct {
 	Labels                  []BacklogLabel
 }
 
-// BacklogEpic resume una epica con el progreso de sus incidencias hijas.
+// BacklogEpic summarizes an epic with the progress of its child issues.
 type BacklogEpic struct {
 	ID         uuid.UUID
 	Key        string
@@ -140,7 +140,7 @@ type BacklogEpic struct {
 	DonePoints float64
 }
 
-// BacklogData es lo que lee el repositorio: sprints abiertos, incidencias ordenadas por rank y epicas.
+// BacklogData is what the repository reads: open sprints, issues ordered by rank and epics.
 type BacklogData struct {
 	Sprints   []*domain.Sprint
 	Issues    []BacklogIssue

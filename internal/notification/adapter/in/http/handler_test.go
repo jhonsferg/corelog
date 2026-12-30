@@ -18,7 +18,7 @@ import (
 
 const testSecret = "test-secret"
 
-// fakeService implementa solo lo que usan los endpoints probados.
+// fakeService implements only what the tested endpoints use.
 type fakeService struct {
 	port.Service
 	items   []*domain.Notification

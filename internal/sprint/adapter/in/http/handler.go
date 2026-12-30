@@ -79,7 +79,7 @@ type createSprintRequest struct {
 	EndDate   *string `json:"end_date"`
 }
 
-// optionalDate distingue un campo ausente, null (borrar) y una fecha.
+// optionalDate distinguishes an absent field, null (clear) and a date.
 type optionalDate struct {
 	set   bool
 	value *string
@@ -269,7 +269,7 @@ func (h *Handler) Start(w http.ResponseWriter, r *http.Request) {
 	httpresponse.JSON(w, http.StatusOK, toSprintResponse(sprint))
 }
 
-// Close cierra el sprint con la forma antigua (unfinished/target_sprint_id) y devuelve solo el sprint.
+// Close closes the sprint the old way (unfinished/target_sprint_id) and returns only the sprint.
 func (h *Handler) Close(w http.ResponseWriter, r *http.Request) {
 	result, ok := h.completeSprint(w, r)
 	if !ok {
@@ -287,7 +287,7 @@ type completeResponse struct {
 	CommittedPoints float64         `json:"committed_points"`
 }
 
-// Complete cierra el sprint y devuelve el resumen del cierre.
+// Complete closes the sprint and returns the closing summary.
 func (h *Handler) Complete(w http.ResponseWriter, r *http.Request) {
 	result, ok := h.completeSprint(w, r)
 	if !ok {
@@ -499,7 +499,7 @@ func (h *Handler) Velocity(w http.ResponseWriter, r *http.Request) {
 	httpresponse.JSON(w, http.StatusOK, response)
 }
 
-// requestContext lee el actor, su rol global y el proyecto indicado en project_id.
+// requestContext reads the actor, its global role and the project given in project_id.
 func (h *Handler) requestContext(w http.ResponseWriter, r *http.Request) (uuid.UUID, string, uuid.UUID, bool) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
@@ -515,8 +515,8 @@ func (h *Handler) requestContext(w http.ResponseWriter, r *http.Request) (uuid.U
 	return actorID, globalRole, projectID, true
 }
 
-// sprintContext lee el sprint de la ruta y su proyecto: el de project_id si viene y, si no, el del propio
-// sprint. Un sprint inexistente responde 404 igual que uno de otro proyecto.
+// sprintContext reads the sprint of the route and its project: the one in project_id if present, otherwise the
+// sprint's own. A missing sprint answers 404 just like one of another project.
 func (h *Handler) sprintContext(w http.ResponseWriter, r *http.Request) (uuid.UUID, string, uuid.UUID, uuid.UUID, bool) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
@@ -542,7 +542,7 @@ func (h *Handler) sprintContext(w http.ResponseWriter, r *http.Request) (uuid.UU
 	return actorID, globalRole, projectID, sprintID, true
 }
 
-// decodeStrict lee el cuerpo rechazando campos desconocidos. Con optional, un cuerpo vacio es valido.
+// decodeStrict reads the body rejecting unknown fields. With optional, an empty body is valid.
 func decodeStrict(r *http.Request, into any, optional bool) error {
 	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 	if err != nil {
@@ -571,7 +571,7 @@ func parseDate(raw *string) (*time.Time, error) {
 	return &parsed, nil
 }
 
-// patchDate traduce un campo de fecha del PATCH: ausente = sin cambio (nil), null = borrar (fecha cero).
+// patchDate translates a date field of the PATCH: absent = no change (nil), null = clear (zero date).
 func patchDate(o optionalDate) (*time.Time, error) {
 	if !o.set {
 		return nil, nil

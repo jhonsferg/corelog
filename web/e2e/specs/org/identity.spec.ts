@@ -40,8 +40,8 @@ async function setPhone(token: string, country: string, number: string): Promise
   expect(response.status).toBe(200);
 }
 
-test.describe('identidad en el perfil', () => {
-  test('edita nombres y teléfono y los conserva tras recargar', async ({ browser, data }) => {
+test.describe('identity in the profile', () => {
+  test('edits names and phone and keeps them after reload', async ({ browser, data }) => {
     const user = await data.registerUser('identity');
     const orgId = await giveOrganization(user.token, data.uniqueName('identidad'));
     const context = await browser.newContext();
@@ -76,7 +76,7 @@ test.describe('identidad en el perfil', () => {
     }
   });
 
-  test('un teléfono inválido o con dígitos en el nombre se explica en el campo', async ({
+  test('an invalid phone or digits in the name are explained in the field', async ({
     browser,
     data,
   }) => {
@@ -100,7 +100,7 @@ test.describe('identidad en el perfil', () => {
     }
   });
 
-  test('verificar teléfono: estados del diálogo con el envío y la comprobación interceptados', async ({
+  test('verify phone: dialog states with sending and checking intercepted', async ({
     browser,
     data,
   }) => {
@@ -179,7 +179,7 @@ test.describe('identidad en el perfil', () => {
     }
   });
 
-  test('cambiar la contraseña exige la confirmación y la valida al instante', async ({
+  test('changing the password requires confirmation and validates it instantly', async ({
     browser,
     data,
   }) => {
@@ -211,8 +211,8 @@ async function openPrivacy(page: Page): Promise<void> {
   await expect(page.getByTestId('consent-documents')).toBeVisible();
 }
 
-test.describe('privacidad y consentimientos', () => {
-  test('lista los documentos aceptados, se pueden leer y la autorización de comunicaciones se activa y se retira', async ({
+test.describe('privacy and consents', () => {
+  test('lists the accepted documents, they can be read and the communications authorization is turned on and withdrawn', async ({
     browser,
     data,
   }) => {
@@ -255,13 +255,13 @@ test.describe('privacidad y consentimientos', () => {
     }
   });
 
-  test('la pantalla de privacidad cumple la auditoría de layout', async ({ as, audit }) => {
+  test('the privacy screen passes the layout audit', async ({ as, audit }) => {
     const page = await as('member');
     await openPrivacy(page);
     await audit(page, { template: 'content', name: 'profile-privacy' });
   });
 
-  test('el perfil general con teléfono cumple la auditoría de layout', async ({ as, audit }) => {
+  test('the general profile with phone passes the layout audit', async ({ as, audit }) => {
     const page = await as('member');
     await page.goto(appPath('/profile'));
     await expect(page.getByLabel(/^Nombres/)).toBeVisible();

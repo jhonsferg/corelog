@@ -93,8 +93,10 @@ async function expectFullViewport(page: Page): Promise<void> {
   }
 }
 
-test.describe('estructura de las pantallas de acceso', () => {
-  test('el registro llena el viewport en cada paso, con y sin errores', async ({ page }) => {
+test.describe('structure of the access screens', () => {
+  test('registration fills the viewport on every step, with and without errors', async ({
+    page,
+  }) => {
     await page.goto(appPath('/login'));
     await expect(page.getByRole('heading', { name: 'Iniciar sesión' })).toBeVisible();
     await expectFullViewport(page);
@@ -127,7 +129,7 @@ test.describe('estructura de las pantallas de acceso', () => {
     await expectFullViewport(page);
   });
 
-  test('login, olvido de contraseña y registro comparten la estructura en todos los viewports', async ({
+  test('login, forgot password and registration share the structure in every viewport', async ({
     page,
   }) => {
     for (const viewport of VIEWPORTS) {

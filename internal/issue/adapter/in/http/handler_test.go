@@ -579,7 +579,7 @@ func TestIssueHTTP_ResponsesIncludePersonNames(t *testing.T) {
 	}
 }
 
-// roleLookupOf adapta el resolutor de roles del modulo al puerto de autorizacion del hexagono authorization.
+// roleLookupOf adapts the module role resolver to the authorization port of the authorization hexagon.
 type roleLookupOf struct {
 	resolver issueport.ProjectRoleResolver
 }
