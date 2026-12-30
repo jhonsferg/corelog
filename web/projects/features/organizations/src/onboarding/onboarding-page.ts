@@ -22,10 +22,10 @@ interface StepInfo {
 }
 
 const STEPS: readonly StepInfo[] = [
-  { title: 'Choose', optional: false },
-  { title: 'Organization', optional: false },
-  { title: 'Team', optional: true },
-  { title: 'Finish', optional: false },
+  { title: 'Elegir', optional: false },
+  { title: 'Organización', optional: false },
+  { title: 'Equipo', optional: true },
+  { title: 'Finalizar', optional: false },
 ];
 
 /** Photograph beside each step of the wizard. */
@@ -71,7 +71,7 @@ export class OnboardingPage {
   protected readonly art = computed(() => ART[this.step()]);
   protected readonly orgName = computed(() => this.org()?.name ?? null);
   protected readonly stepLabel = computed(
-    () => `Step ${this.step() + 1} of ${STEPS.length}: ${STEPS[this.step()].title}`,
+    () => `Paso ${this.step() + 1} de ${STEPS.length}: ${STEPS[this.step()].title}`,
   );
 
   constructor() {
