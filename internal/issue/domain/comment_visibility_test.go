@@ -76,10 +76,10 @@ func TestCommentBodyLifecycle(t *testing.T) {
 	}
 
 	later := at.Add(time.Minute)
-	if err := c.Update("  new  ", later); err != nil {
+	if err := c.Update("  nuevo  ", later); err != nil {
 		t.Fatal(err)
 	}
-	if c.Body != "new" || c.EditedAt == nil || !c.EditedAt.Equal(later) || !c.IsEdited() {
+	if c.Body != "nuevo" || c.EditedAt == nil || !c.EditedAt.Equal(later) || !c.IsEdited() {
 		t.Fatalf("update did not mark the edit: %+v", c)
 	}
 	if err := c.Update(" ", later); !errors.Is(err, ErrInvalidComment) {
