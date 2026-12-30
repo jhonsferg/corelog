@@ -17,7 +17,7 @@ func insertFeedComment(t *testing.T, e v2Env, issueID uuid.UUID, at time.Time) u
 	var id uuid.UUID
 	if err := e.db.QueryRow(`
 		INSERT INTO comments (issue_id, author_id, body, created_at, updated_at)
-		VALUES ($1, $2, 'body', $3, $3) RETURNING id`, issueID, e.lead, at).Scan(&id); err != nil {
+		VALUES ($1, $2, 'cuerpo', $3, $3) RETURNING id`, issueID, e.lead, at).Scan(&id); err != nil {
 		t.Fatal(err)
 	}
 	return id
@@ -32,7 +32,7 @@ func insertFeedActivity(t *testing.T, e v2Env, issueID, batch uuid.UUID, field s
 	}
 	if _, err := e.db.Exec(`
 		INSERT INTO activities (issue_id, actor_id, action, field_name, old_value, new_value, created_at, batch_id)
-		VALUES ($1, $2, 'field_changed', $3, 'before', 'after', $4, $5)`,
+		VALUES ($1, $2, 'field_changed', $3, 'antes', 'despues', $4, $5)`,
 		issueID, e.lead, field, at, batchArg); err != nil {
 		t.Fatal(err)
 	}
