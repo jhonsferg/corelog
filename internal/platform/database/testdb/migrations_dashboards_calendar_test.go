@@ -31,7 +31,7 @@ func TestMigrationsDashboardsCalendarRoundTrip(t *testing.T) {
 	}
 	must(`INSERT INTO users (id, name, display_name, email, password_hash, role) VALUES ($1, 'dc', 'dc', 'dc@example.test', 'x', 'user')`, dcUser)
 	must(`INSERT INTO organization_members (organization_id, user_id, role) VALUES ($1, $2, 'member')`, dcOrg, dcUser)
-	must(`INSERT INTO projects (id, organization_id, key, name, type, template, lead_id, visibility) VALUES ($1, $2, 'DCM', 'Paneles', 'scrum', 'scrum', $3, 'open')`, dcProject, dcOrg, dcUser)
+	must(`INSERT INTO projects (id, organization_id, key, name, type, template, lead_id, visibility) VALUES ($1, $2, 'DCM', 'Dashboards', 'scrum', 'scrum', $3, 'open')`, dcProject, dcOrg, dcUser)
 
 	for round := 0; round < 2; round++ {
 		env.runFile(t, 48, ".up.sql")
@@ -59,11 +59,11 @@ func assertDashboardSchema(t *testing.T, env *orgMigEnv, exec func(string, ...an
 	assertOrgMigValue(t, env.pool, `SELECT layout ->> 'template' FROM dashboards WHERE name = 'Panel'`, "2", "default layout")
 	refuse("a blank name", `INSERT INTO dashboards (owner_id, organization_id, name) VALUES ($1, $2, '   ')`, dcUser, dcOrg)
 	refuse("a duplicate name of the same owner", `INSERT INTO dashboards (owner_id, organization_id, name) VALUES ($1, $2, 'PANEL')`, dcUser, dcOrg)
-	refuse("a second default of the owner", `INSERT INTO dashboards (owner_id, organization_id, name, is_default) VALUES ($1, $2, 'Otro', true)`, dcUser, dcOrg)
+	refuse("a second default of the owner", `INSERT INTO dashboards (owner_id, organization_id, name, is_default) VALUES ($1, $2, 'Other', true)`, dcUser, dcOrg)
 	refuse("a non-object layout", `INSERT INTO dashboards (owner_id, organization_id, name, layout) VALUES ($1, $2, 'Raro', '[]')`, dcUser, dcOrg)
 	refuse("a long description", `INSERT INTO dashboards (owner_id, organization_id, name, description) VALUES ($1, $2, 'Largo', repeat('x', 501))`, dcUser, dcOrg)
 
-	must(`INSERT INTO dashboard_gadgets (dashboard_id, type, title, config, position, column_index) VALUES ('00000000-0000-4000-8000-0000000000f1', 'text', 'Nota', '{"markdown": "a"}', 0, 2)`)
+	must(`INSERT INTO dashboard_gadgets (dashboard_id, type, title, config, position, column_index) VALUES ('00000000-0000-4000-8000-0000000000f1', 'text', 'Note', '{"markdown": "a"}', 0, 2)`)
 	refuse("a fourth column", `INSERT INTO dashboard_gadgets (dashboard_id, type, column_index) VALUES ('00000000-0000-4000-8000-0000000000f1', 'text', 3)`)
 	refuse("a negative position", `INSERT INTO dashboard_gadgets (dashboard_id, type, position) VALUES ('00000000-0000-4000-8000-0000000000f1', 'text', -1)`)
 	refuse("an array config", `INSERT INTO dashboard_gadgets (dashboard_id, type, config) VALUES ('00000000-0000-4000-8000-0000000000f1', 'text', '[]')`)
@@ -94,7 +94,7 @@ func assertDashboardSchema(t *testing.T, env *orgMigEnv, exec func(string, ...an
 func assertCalendarSchema(t *testing.T, env *orgMigEnv, exec func(string, ...any) error, must func(string, ...any), refuse func(string, string, ...any)) {
 	t.Helper()
 	const event = "00000000-0000-4000-8000-0000000000a1"
-	must(`INSERT INTO calendar_events (id, owner_id, organization_id, title, starts_at, ends_at) VALUES ($1, $2, $3, 'Reunión', '2026-12-07T09:00:00Z', '2026-12-07T10:00:00Z')`, event, dcUser, dcOrg)
+	must(`INSERT INTO calendar_events (id, owner_id, organization_id, title, starts_at, ends_at) VALUES ($1, $2, $3, 'Meeting', '2026-12-07T09:00:00Z', '2026-12-07T10:00:00Z')`, event, dcUser, dcOrg)
 	assertOrgMigValue(t, env.pool, `SELECT visibility || '/' || color || '/' || timezone || '/' || recurrence_exceptions::text FROM calendar_events`, "private/blue/UTC/[]", "defaults")
 	refuse("a blank title", `INSERT INTO calendar_events (owner_id, organization_id, title, starts_at, ends_at) VALUES ($1, $2, ' ', now(), now())`, dcUser, dcOrg)
 	refuse("an end before the start", `INSERT INTO calendar_events (owner_id, organization_id, title, starts_at, ends_at) VALUES ($1, $2, 'x', now(), now() - interval '1 hour')`, dcUser, dcOrg)
@@ -102,7 +102,7 @@ func assertCalendarSchema(t *testing.T, env *orgMigEnv, exec func(string, ...any
 	refuse("a project event without project", `INSERT INTO calendar_events (owner_id, organization_id, title, starts_at, ends_at, visibility) VALUES ($1, $2, 'x', now(), now(), 'project')`, dcUser, dcOrg)
 	refuse("an unknown color", `INSERT INTO calendar_events (owner_id, organization_id, title, starts_at, ends_at, color) VALUES ($1, $2, 'x', now(), now(), 'beige')`, dcUser, dcOrg)
 	refuse("non-array exceptions", `INSERT INTO calendar_events (owner_id, organization_id, title, starts_at, ends_at, recurrence_exceptions) VALUES ($1, $2, 'x', now(), now(), '{}')`, dcUser, dcOrg)
-	must(`INSERT INTO calendar_events (owner_id, organization_id, project_id, title, starts_at, ends_at, visibility, recurrence_rule) VALUES ($1, $2, $3, 'Del proyecto', now(), now(), 'project', 'FREQ=DAILY')`, dcUser, dcOrg, dcProject)
+	must(`INSERT INTO calendar_events (owner_id, organization_id, project_id, title, starts_at, ends_at, visibility, recurrence_rule) VALUES ($1, $2, $3, 'Project event', now(), now(), 'project', 'FREQ=DAILY')`, dcUser, dcOrg, dcProject)
 
 	must(`INSERT INTO calendar_event_attendees (event_id, user_id) VALUES ($1, $2)`, event, dcUser)
 	assertOrgMigValue(t, env.pool, `SELECT response FROM calendar_event_attendees`, "needs_action", "default response")
@@ -115,7 +115,7 @@ func assertCalendarSchema(t *testing.T, env *orgMigEnv, exec func(string, ...any
 	// Deleting the project removes its events; deleting the event removes its guests; deleting the user removes the token.
 	must(`DELETE FROM calendar_events WHERE id = $1`, event)
 	assertOrgMigValue(t, env.pool, `SELECT count(*)::text FROM calendar_event_attendees`, "0", "attendee cascade")
-	must(`UPDATE calendar_events SET deleted_at = now() WHERE title = 'Del proyecto'`)
+	must(`UPDATE calendar_events SET deleted_at = now() WHERE title = 'Project event'`)
 	assertOrgMigValue(t, env.pool, `SELECT count(*)::text FROM calendar_events WHERE deleted_at IS NULL`, "0", "soft delete")
 	// The token hash is unique even across users.
 	other := "00000000-0000-4000-8000-0000000000e9"
