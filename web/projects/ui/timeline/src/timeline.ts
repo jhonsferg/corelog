@@ -29,7 +29,7 @@ export interface TimelineRow {
   readonly percent: number;
   readonly start: string | null;
   readonly end: string | null;
-  /** Text read by assistive technology and shown in the tooltip, for example "Nov 12 - Dec 3, 40 %". */
+  /** Text read by assistive technology and shown in the tooltip, for example "12 nov - 3 dic, 40 %". */
   readonly description: string;
 }
 
@@ -89,9 +89,9 @@ export class Timeline {
   readonly dependencies = input<readonly TimelineDependency[]>([]);
   readonly reorderable = input(false);
   /** Accessible name of the scrollable region. */
-  readonly label = input('Timeline');
+  readonly label = input('Línea de tiempo');
   /** Title of the first column. */
-  readonly columnTitle = input('Epics');
+  readonly columnTitle = input('Épicas');
 
   /** A row or bar was chosen (click, Enter or Space). */
   readonly rowActivated = output<string>();
