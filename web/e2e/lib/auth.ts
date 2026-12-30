@@ -13,7 +13,7 @@ export async function loginViaUi(
   await page.goto(appPath('/login'));
   await page.locator('input[type="email"]').fill(email);
   await page.locator('input[type="password"]').fill(password);
-  await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+  await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).not.toHaveURL(/\/login/);
   // Leaving the portal for the workspace is a full-page navigation: let it finish before the caller navigates.
   await page.waitForLoadState('load');
