@@ -7,8 +7,8 @@ import (
 	"github.com/google/uuid"
 )
 
-// DefaultProjectID es el proyecto al que se asignan los issues creados sin project_id.
-// Coincide con el proyecto CORE de las migraciones.
+// DefaultProjectID is the project assigned to issues created without project_id.
+// It matches the CORE project of the migrations.
 var DefaultProjectID = uuid.MustParse("00000000-0000-4000-8000-000000000001")
 
 type Issue struct {
@@ -175,7 +175,7 @@ func (t *Issue) AssignTo(assigneeID uuid.UUID) error {
 	return nil
 }
 
-// ClearAssignee quita la persona asignada. El estado no cambia: desasignar no reabre ni mueve la incidencia.
+// ClearAssignee removes the assignee. The status does not change: unassigning neither reopens nor moves the issue.
 func (t *Issue) ClearAssignee() {
 	t.AssigneeID = nil
 	t.UpdatedAt = time.Now().UTC()
