@@ -94,7 +94,7 @@ describe('boardRows', () => {
 });
 
 describe('texts', () => {
-  it('writes the estimate and the announcement in Spanish', () => {
+  it('writes the estimate and the announcement', () => {
     expect(estimateText(8, 'story_points')).toBe('8 pts');
     expect(estimateText(2.5, 'time')).toBe('2.5 h');
     expect(estimateText(3, 'issue_count')).toBe('');
