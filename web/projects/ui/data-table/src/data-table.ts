@@ -161,7 +161,7 @@ function compareCells(a: unknown, b: unknown): number {
   if (typeof a === 'number' && typeof b === 'number') {
     return a - b;
   }
-  return String(a).localeCompare(String(b), 'en', { numeric: true, sensitivity: 'base' });
+  return String(a).localeCompare(String(b), 'es', { numeric: true, sensitivity: 'base' });
 }
 
 /**
@@ -233,7 +233,7 @@ export class DataTable<T extends object> {
 
   protected readonly groupName = `corelog-density-${nextTableId++}`;
   protected readonly pageSizeOptions = computed(() =>
-    this.pageSizes().map((value) => ({ label: `${value} / page`, value })),
+    this.pageSizes().map((value) => ({ label: `${value} / página`, value })),
   );
   protected readonly rowMenuItems = signal<MenuItem[]>([]);
 
