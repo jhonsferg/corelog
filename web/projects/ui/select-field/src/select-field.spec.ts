@@ -5,13 +5,13 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { SELECT_FILTER_THRESHOLD, SelectField, SelectFieldOption } from './select-field';
 
 function optionsOf(count: number): SelectFieldOption[] {
-  return Array.from({ length: count }, (_, i) => ({ value: `v${i}`, label: `Opción ${i}` }));
+  return Array.from({ length: count }, (_, i) => ({ value: `v${i}`, label: `Option ${i}` }));
 }
 
 @Component({
   imports: [SelectField, ReactiveFormsModule],
   template: `<app-select-field
-    ariaLabel="Rol"
+    ariaLabel="Role"
     [formControl]="control"
     [options]="options()"
     [size]="size()"
@@ -22,7 +22,7 @@ class SelectHost {
   readonly control = new FormControl<string | null>('v1');
   readonly options = signal(optionsOf(3));
   readonly size = signal<'default' | 'compact'>('default');
-  readonly reason = 'Solo un administrador puede cambiar el rol.';
+  readonly reason = 'Only an administrator can change the role.';
 }
 
 function setup() {
@@ -44,8 +44,8 @@ describe('SelectField', () => {
     const { fixture, el } = setup();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(el.querySelector('[role="combobox"]')?.getAttribute('aria-label')).toBe('Rol');
-    expect(el.textContent).toContain('Opción 1');
+    expect(el.querySelector('[role="combobox"]')?.getAttribute('aria-label')).toBe('Role');
+    expect(el.textContent).toContain('Option 1');
   });
 
   it('turns the filter box on only for long lists', () => {
