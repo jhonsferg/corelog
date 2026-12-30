@@ -65,7 +65,7 @@ func TestWorklogsThroughTheRealRouter(t *testing.T) {
 	if status, _ = env.client.do(http.MethodPatch, "/worklogs/"+worklog, env.viewer, map[string]any{"description": "x"}); status != http.StatusForbidden {
 		t.Fatalf("viewer edit: %d", status)
 	}
-	if status, _ = env.client.do(http.MethodPatch, "/worklogs/"+worklog, env.lead, map[string]any{"description": "Revisado por lead"}); status != http.StatusOK {
+	if status, _ = env.client.do(http.MethodPatch, "/worklogs/"+worklog, env.lead, map[string]any{"description": "Reviewed by lead"}); status != http.StatusOK {
 		t.Fatalf("lead edit: %d", status)
 	}
 	if status, _ = env.client.do(http.MethodPatch, "/worklogs/"+worklog, env.contrib, map[string]any{"time_spent": "2h"}); status != http.StatusOK {
