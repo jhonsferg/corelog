@@ -99,7 +99,7 @@ export class TransitionRunner {
           this.open.set(false);
           this.pending.set(null);
           this.notify.success(
-            `Status changed to "${issue.workflowStatus?.name ?? transition.to.name}"`,
+            `Estado cambiado a «${issue.workflowStatus?.name ?? transition.to.name}»`,
           );
           this.finished.emit(issue);
         },
