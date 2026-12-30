@@ -1,51 +1,51 @@
-# 16 · Mantenimiento y versionado de la imagen
+# 16 · Maintenance and versioning of the image
 
-← [15 Verificación y auditoría](15-verificacion-y-auditoria.md) · [Índice](README.md)
+← [15 Verification and audit](15-verificacion-y-auditoria.md) · [Index](README.md)
 
-**Objetivo:** que la imagen `nginx-clang` y esta documentación no se queden atrás: cómo se versiona cada revisión, cómo se detectan versiones nuevas de las dependencias, cómo se actualiza y se despliega sin sorpresas, cómo se compila más rápido y qué limitaciones del compilador conviene conocer.
+**Goal:** keep the `nginx-clang` image and this documentation from falling behind: how each revision is versioned, how new dependency versions are detected, how to update and deploy without surprises, how to compile faster and which compiler limitations are worth knowing.
 
-Archivos: [`recursos/nginx-image/`](recursos/nginx-image/): `Dockerfile` (vigente), `CHANGELOG.md`, `build.sh`, `smoke-test.sh`, `check-updates.sh`, `check-docs.sh`, `repro-clang.sh`.
+Files: [`recursos/nginx-image/`](recursos/nginx-image/): `Dockerfile` (current), `CHANGELOG.md`, `build.sh`, `smoke-test.sh`, `check-updates.sh`, `check-docs.sh`, `repro-clang.sh`.
 
-## 1. Esquema de versionado
+## 1. Versioning scheme
 
-Cada imagen se etiqueta **`nginx-clang:<versión de nginx>-r<revisión>`**:
+Each image is tagged **`nginx-clang:<nginx version>-r<revision>`**:
 
-| Parte | Significado |
+| Part | Meaning |
 |---|---|
-| `<versión de nginx>` | La de nginx incluida (`1.31.9`) |
-| `r<N>` | **Revisión de la imagen**: sube cuando cambia algo (dependencias, banderas, módulos, Dockerfile) con la **misma** versión de nginx. Vuelve a `r1` con cada versión nueva de nginx |
+| `<nginx version>` | The bundled nginx version (`1.31.9`) |
+| `r<N>` | **Image revision**: goes up when something changes (dependencies, flags, modules, Dockerfile) with the **same** nginx version. It goes back to `r1` with each new nginx version |
 
-Ejemplos reales: `1.31.6-r1` (original) → `1.31.9-r1` → `1.31.9-r2` → `1.31.9-r3` (vigente, añade `ngx_otel_module`).
+Real examples: `1.31.6-r1` (original) → `1.31.9-r1` → `1.31.9-r2` → `1.31.9-r3` (current, adds `ngx_otel_module`).
 
-Reglas:
+Rules:
 
-- **Una revisión publicada no se modifica.** Si hay que cambiar algo, se sube `IMAGE_REVISION`.
-- **Cada revisión se recupera del historial de git**, así cualquier etiqueta publicada se puede reconstruir.
-- El `Dockerfile` de la raíz es siempre el de la última revisión.
-- Las revisiones de prueba usan sufijo (`r2-test`, `r2-ossl3.6.5`) y no se archivan ni se despliegan.
-- La imagen lleva etiquetas OCI y `nginx-clang.revision`, `.nginx`, `.openssl`, `.zlib`, `.pcre2`, `.modsecurity`, `.llvm`: se puede consultar la versión de cada componente de un contenedor en marcha con `docker image inspect`.
-- Las etiquetas viejas se conservan en el servidor **al menos una revisión** para poder volver atrás (sección 7).
+- **A published revision is not modified.** If something must change, bump `IMAGE_REVISION`.
+- **Each revision is recovered from the git history**, so any published tag can be rebuilt.
+- The `Dockerfile` in the folder is always that of the latest revision.
+- Test revisions use a suffix (`r2-test`, `r2-ossl3.6.5`) and are neither archived nor deployed.
+- The image carries OCI labels and `nginx-clang.revision`, `.nginx`, `.openssl`, `.zlib`, `.pcre2`, `.modsecurity`, `.llvm`: the version of each component of a running container can be queried with `docker image inspect`.
+- Old tags are kept on the server **for at least one revision** so you can go back (section 7).
 
-### Cada Dockerfile declara su revisión
+### Each Dockerfile declares its revision
 
-Las versiones están en un único bloque `ARG` al inicio del Dockerfile (incluida `IMAGE_REVISION`), junto con el SHA-256 de cada descarga. Es la **única fuente de verdad**: `check-updates.sh`, `check-docs.sh`, `build.sh` y las etiquetas de la imagen leen de ahí.
+Versions are in a single block of `ARG`s at the top of the Dockerfile (including `IMAGE_REVISION`), together with the SHA-256 of each download. It is the **single source of truth**: `check-updates.sh`, `check-docs.sh`, `build.sh` and the image labels read from there.
 
-## 2. Mantener Dockerfile y documentación sincronizados
+## 2. Keeping Dockerfile and documentation in sync
 
-| Herramienta | Qué hace | Cuándo |
+| Tool | What it does | When |
 |---|---|---|
-| [`check-updates.sh`](recursos/nginx-image/check-updates.sh) | Compara cada versión fijada con la última publicada (nginx, LLVM, CMake, Ninja, OpenSSL, PCRE2, zlib, libmaxminddb, Brotli, yajl, libxml2, ModSecurity, módulos, pkgconf, ngx_brotli) y clasifica `ok` / `PATCH` / `MINOR` / `MAJOR` | Al menos una vez al mes, y siempre que haya un aviso de seguridad |
-| [`build.sh`](recursos/nginx-image/build.sh) | Construye, etiqueta según el Dockerfile, verifica y ejecuta la prueba funcional | En cada cambio |
-| [`smoke-test.sh`](recursos/nginx-image/smoke-test.sh) | 15 comprobaciones funcionales sobre un nginx de prueba en puertos altos | Lo ejecuta `build.sh`; también a mano antes de desplegar |
-| [`check-docs.sh`](recursos/nginx-image/check-docs.sh) | **Falla** si la tabla de versiones del documento 06 no coincide con el Dockerfile, si falta la entrada del `CHANGELOG` o si `nginx-container` no apunta a la etiqueta vigente | Antes de abrir el PR; ideal en CI |
+| [`check-updates.sh`](recursos/nginx-image/check-updates.sh) | Compares each pinned version with the latest published one (nginx, LLVM, CMake, Ninja, OpenSSL, PCRE2, zlib, libmaxminddb, Brotli, yajl, libxml2, ModSecurity, modules, pkgconf, ngx_brotli) and classifies `ok` / `PATCH` / `MINOR` / `MAJOR` | At least once a month, and whenever there is a security advisory |
+| [`build.sh`](recursos/nginx-image/build.sh) | Builds, tags according to the Dockerfile, verifies and runs the functional test | On every change |
+| [`smoke-test.sh`](recursos/nginx-image/smoke-test.sh) | 15 functional checks on a test nginx on high ports | Run by `build.sh`; also by hand before deploying |
+| [`check-docs.sh`](recursos/nginx-image/check-docs.sh) | **Fails** if the version table of document 06 does not match the Dockerfile, if the `CHANGELOG` entry is missing or if `nginx-container` does not point to the current tag | Before opening the PR; ideally in CI |
 
 ```bash
 cd docs/vps/recursos/nginx-image
-./check-updates.sh                 # ¿qué hay de nuevo?
-./check-docs.sh                    # ¿la documentación coincide con el Dockerfile?
+./check-updates.sh                 # what is new?
+./check-docs.sh                    # does the documentation match the Dockerfile?
 ```
 
-Salida de `check-updates.sh` en el momento de redactar esto (todo al día; LLVM 23.1.6 existe pero no se puede verificar):
+`check-updates.sh` output at the time of writing (everything up to date; LLVM 23.1.6 exists but cannot be verified):
 
 ```
 COMPONENT    PINNED   LATEST   STATUS  NOTE
@@ -56,107 +56,107 @@ zlib         1.4      1.4      ok
 ...
 ```
 
-## 3. Política de versiones
+## 3. Version policy
 
-| Componente | Política |
+| Component | Policy |
 |---|---|
-| **nginx** | Mainline (`1.31.x`) por defecto: recibe antes las correcciones. Si se prefiere estabilidad, la rama estable (`1.30.x`) cambia el ritmo de actualizaciones, no la seguridad. Subir **en cuanto haya un aviso de seguridad** |
-| **OpenSSL** | Última versión de la rama **LTS** (hoy 3.5.x). Ver "Por qué OpenSSL 3.5 y no una rama más nueva" |
-| **zlib, PCRE2, libxml2, Brotli, libmaxminddb** | Última versión estable. Una subida de versión **mayor o menor** se prueba con `smoke-test.sh` antes de adoptarla (zlib 1.4 incluye cambios incompatibles y correcciones de seguridad; se adoptó tras la prueba) |
-| **ModSecurity, ModSecurity-nginx, headers-more, geoip2, ngx_brotli** | Última release; ngx_brotli se fija por *commit* (no publica versiones) |
-| **ngx_otel_module** | Última etiqueta de `nginxinc/nginx-otel`. Al subirla, revisar también las versiones fijadas en su `CMakeLists.txt` (gRPC, SDK de OpenTelemetry): cambian con la etiqueta y se compilan en la etapa `otel-grpc` |
-| **LLVM/Clang** | Última versión **con firma GPG** publicada. Si una versión nueva no la trae, no se adopta hasta poder verificarla (ver sección 6) |
-| **CMake, Ninja, pkgconf** | Última estable (herramientas de build; no están en la imagen final) |
-| **Base Debian** | La versión estable vigente; la imagen final solo copia glibc, libstdc++ y libgcc de paquetes totalmente actualizados al construir |
+| **nginx** | Mainline (`1.31.x`) by default: gets fixes first. If stability is preferred, the stable branch (`1.30.x`) changes the pace of updates, not the security. Bump **as soon as there is a security advisory** |
+| **OpenSSL** | Latest version of the **LTS** branch (3.5.x today). See "Why OpenSSL 3.5 and not a newer branch" |
+| **zlib, PCRE2, libxml2, Brotli, libmaxminddb** | Latest stable version. A **major or minor** bump is tested with `smoke-test.sh` before adopting it (zlib 1.4 includes incompatible changes and security fixes; it was adopted after the test) |
+| **ModSecurity, ModSecurity-nginx, headers-more, geoip2, ngx_brotli** | Latest release; ngx_brotli is pinned by *commit* (it publishes no versions) |
+| **ngx_otel_module** | Latest tag of `nginxinc/nginx-otel`. When bumping it, also review the versions pinned in its `CMakeLists.txt` (gRPC, OpenTelemetry SDK): they change with the tag and are compiled in the `otel-grpc` stage |
+| **LLVM/Clang** | Latest version **with a published GPG signature**. If a new version does not have one, it is not adopted until it can be verified (see section 6) |
+| **CMake, Ninja, pkgconf** | Latest stable (build tools; not in the final image) |
+| **Debian base** | The current stable release; the final image only copies glibc, libstdc++ and libgcc from packages fully updated at build time |
 
-### Por qué OpenSSL 3.5 y no una rama más nueva
+### Why OpenSSL 3.5 and not a newer branch
 
-`check-updates.sh` muestra la última versión de cada rama de OpenSSL. En la fecha de este documento:
+`check-updates.sh` shows the latest version of each OpenSSL branch. At the date of this document:
 
-| Rama | Última | Fecha | Compila con nginx 1.31.9 | `smoke-test.sh` | Reconstrucción |
+| Branch | Latest | Date | Builds with nginx 1.31.9 | `smoke-test.sh` | Rebuild |
 |---|---|---|---|---|---|
-| **3.5 (LTS)** | **3.5.9** | 2026-09-29 | Sí | 15/15 | (valor por defecto) |
-| 3.6 | 3.6.5 | 2026-09-29 | Sí | 15/15 | 52 s |
-| 4.0 | 4.0.3 | 2026-09-29 | Sí | 15/15 | 52 s |
-| 4.1 | 4.1.0 | 2026-10-23 | Sí | 15/15 | 57 s |
+| **3.5 (LTS)** | **3.5.9** | 2026-09-29 | Yes | 15/15 | (default) |
+| 3.6 | 3.6.5 | 2026-09-29 | Yes | 15/15 | 52 s |
+| 4.0 | 4.0.3 | 2026-09-29 | Yes | 15/15 | 52 s |
+| 4.1 | 4.1.0 | 2026-10-23 | Yes | 15/15 | 57 s |
 
-Lectura de los datos:
+Reading the data:
 
-- **No falta ningún parche.** 3.5.9 es la última de su rama y se publicó el mismo día que las últimas de 3.6 y 4.0: las correcciones de seguridad de ese día están en todas.
-- Las ramas más nuevas **sí funcionan** con esta imagen (se compilaron y pasaron la prueba funcional completa, incluidos TLS 1.3 con HTTP/2 y los rechazos de TLS 1.0). Probarlo es barato: `./build.sh --build-arg OPENSSL_VERSION=4.1.0 --build-arg IMAGE_REVISION=r2-test` (~1 minuto).
-- Se prefiere la **rama LTS** porque recibe correcciones durante más tiempo y cambia menos entre actualizaciones; una rama nueva (versión mayor) puede retirar opciones y comportamientos heredados que la prueba funcional no cubre (cifrados, certificados antiguos, clientes viejos). Conviene revisar las notas de la versión y las capacidades de los clientes reales antes de pasar a producción.
-- La decisión es del operador: cambiar es una línea (`ARG OPENSSL_VERSION`), subir `IMAGE_REVISION` y ~1 minuto de compilación. Esta tabla debe revisarse cada vez que salga una rama nueva o la LTS cambie de fecha de soporte (consultar la política de soporte de OpenSSL).
+- **No patch is missing.** 3.5.9 is the latest of its branch and was published the same day as the latest 3.6 and 4.0: that day's security fixes are in all of them.
+- The newer branches **do work** with this image (they compiled and passed the full functional test, including TLS 1.3 with HTTP/2 and the TLS 1.0 rejections). Trying them is cheap: `./build.sh --build-arg OPENSSL_VERSION=4.1.0 --build-arg IMAGE_REVISION=r2-test` (~1 minute).
+- The **LTS branch** is preferred because it receives fixes for longer and changes less between updates; a new branch (major version) may remove options and legacy behaviors that the functional test does not cover (ciphers, old certificates, old clients). Review the release notes and the capabilities of real clients before going to production.
+- The decision belongs to the operator: changing is one line (`ARG OPENSSL_VERSION`), bumping `IMAGE_REVISION` and ~1 minute of compilation. This table must be reviewed every time a new branch appears or the LTS support date changes (check OpenSSL's support policy).
 
-## 4. Checklist de actualización
+## 4. Update checklist
 
-Seguir en este orden. **Cada paso que toca la imagen toca también la documentación.**
+Follow this order. **Every step that touches the image touches the documentation too.**
 
-1. **Detectar.** `./check-updates.sh`. Leer las notas de versión de lo que cambia (seguridad, cambios incompatibles). Los `MAJOR` no se aplican a ciegas.
-2. **Rama.** `git checkout -b docs/nginx-image-<tag>` desde `main`.
+1. **Detect.** `./check-updates.sh`. Read the release notes of what changes (security, incompatible changes). Do not apply `MAJOR` ones blindly.
+2. **Branch.** `git checkout -b docs/nginx-image-<tag>` from `main`.
 3. **Dockerfile.**
-   - Cambiar el `ARG` de cada componente.
-   - Si el componente no publica firma/suma verificable, **recalcular y actualizar su `*_SHA256`** (`curl -fsSL URL | sha256sum`).
-   - Subir `IMAGE_REVISION` (`r2` → `r3`), o ponerlo en `r1` si cambia la versión de nginx.
-4. **Construir y probar.** `./build.sh`: construye, verifica, ejecuta `smoke-test.sh` (debe dar 15/15).
-5. **Actualizar la documentación.**
-   - [`CHANGELOG.md`](recursos/nginx-image/CHANGELOG.md): nueva entrada **encima** con fecha, etiqueta y qué cambió respecto de la anterior (separar seguridad, versiones, compilación, operación).
-   - La tabla de versiones y la etiqueta del documento [06](06-imagen-nginx-clang.md).
-   - `recursos/scripts/nginx-container`: valor por defecto de `IMAGE`.
-   - Si cambian banderas, módulos o etapas: documento 06; si cambia lo operativo: [10](10-nginx-como-servicio-del-host.md).
-6. **Comprobar el desfase.** `./check-docs.sh` debe terminar sin `OUT OF DATE`.
-7. **PR.** Commit y descripción en inglés, plantilla del repositorio, sin atribuciones. Incluir en la descripción la salida de `check-updates.sh`, el resultado de `smoke-test.sh` y los tiempos.
-8. **Desplegar** en cada servidor (sección 7) y **medir**: respuestas idénticas a la línea base y `nginx -V` con la versión nueva. Anotar en el `CHANGELOG` en qué servidores quedó desplegada.
+   - Change the `ARG` of each component.
+   - If the component publishes no verifiable signature/checksum, **recompute and update its `*_SHA256`** (`curl -fsSL URL | sha256sum`).
+   - Bump `IMAGE_REVISION` (`r2` → `r3`), or set it to `r1` if the nginx version changes.
+4. **Build and test.** `./build.sh`: builds, verifies, runs `smoke-test.sh` (must give 15/15).
+5. **Update the documentation.**
+   - [`CHANGELOG.md`](recursos/nginx-image/CHANGELOG.md): new entry **on top** with date, tag and what changed from the previous one (separate security, versions, compilation, operation).
+   - The version table and the tag in document [06](06-imagen-nginx-clang.md).
+   - `recursos/scripts/nginx-container`: default value of `IMAGE`.
+   - If flags, modules or stages change: document 06; if operation changes: [10](10-nginx-como-servicio-del-host.md).
+6. **Check for drift.** `./check-docs.sh` must finish without `OUT OF DATE`.
+7. **PR.** Commit and description in English, repository template, without attributions. Include in the description the `check-updates.sh` output, the `smoke-test.sh` result and the timings.
+8. **Deploy** on each server (section 7) and **measure**: responses identical to the baseline and `nginx -V` with the new version. Note in the `CHANGELOG` which servers it was deployed on.
 
-## 5. Compilar más rápido: qué funcionó y qué no
+## 5. Building faster: what worked and what did not
 
-Mediciones en el servidor de producción (4 CPU, 8 GB, imagen de toolchain en caché), comparando el diseño anterior (etapas en serie, OpenSSL dentro de nginx) con el actual.
+Measurements on the production server (4 CPUs, 8 GB, cached toolchain image), comparing the previous design (serial stages, OpenSSL inside nginx) with the current one.
 
-### Lo que sí aceleró
+### What did speed things up
 
-| Escenario | Antes (r1) | Ahora (r2) | Mejora |
+| Scenario | Before (r1) | Now (r2) | Improvement |
 |---|---|---|---|
-| Subir **solo nginx** | ~80 s (nginx 74 s + fuentes) | **17 s** | ~4,7 veces |
-| Subir **OpenSSL** | ~165 s (invalida todas las capas siguientes de la etapa en serie) | 50 s | ~3,3 veces |
-| Subir **ModSecurity** | ~140 s | 82 s | ~1,7 veces |
-| Reconstruir **todas las bibliotecas** + nginx | ~165 s (en serie) | **114 s** (en paralelo) | ~1,4 veces |
-| Sin ninguna capa en caché (LLVM descargado) | — | 212 s | — |
-| Paso de **LLVM** | 118 s (`.tar.xz`, 2,0 GB) | 25 s con descarga en caché (`.tar.zst`, 1,2 GB); 52 s de descarga la primera vez | ~4,7 veces |
+| Bump **only nginx** | ~80 s (nginx 74 s + sources) | **17 s** | ~4.7 times |
+| Bump **OpenSSL** | ~165 s (invalidates all following layers of the serial stage) | 50 s | ~3.3 times |
+| Bump **ModSecurity** | ~140 s | 82 s | ~1.7 times |
+| Rebuild **all libraries** + nginx | ~165 s (serial) | **114 s** (parallel) | ~1.4 times |
+| No layer cached at all (LLVM downloaded) | — | 212 s | — |
+| **LLVM** step | 118 s (`.tar.xz`, 2.0 GB) | 25 s with cached download (`.tar.zst`, 1.2 GB); 52 s of download the first time | ~4.7 times |
 
-(Los valores "antes" son **estimaciones**: suma de los tiempos de etapa del registro del build anterior, que era en serie, contando las capas que un cambio de versión invalida. Los "ahora" son tiempos reales de pared medidos con `--no-cache-filter` para forzar la reconstrucción de esas etapas.)
+(The "before" values are **estimates**: the sum of stage times in the log of the previous build, which was serial, counting the layers a version change invalidates. The "now" values are real wall-clock times measured with `--no-cache-filter` to force those stages to rebuild.)
 
-Qué lo explica, en orden de importancia:
+What explains it, in order of importance:
 
-1. **OpenSSL fuera de nginx, enlazado estáticamente.** Antes cada versión nueva de nginx recompilaba OpenSSL. Ahora OpenSSL, PCRE2 y zlib viven en etapas propias que la caché de capas reutiliza.
-2. **Etapas en paralelo.** `openssl`, `zlib`, `pcre2`, `maxminddb`, `yajl`, `libxml2` y `brotli` no dependen entre sí; BuildKit las ejecuta a la vez. El camino más largo pasa a ser `modsecurity` (82 s) en lugar de la suma.
-3. **LLVM en `.tar.zst`.** Un archivo 40 % más pequeño y una descompresión mucho más rápida. Requiere `zstd --long=31` (ver sección 6).
-4. **Caché de BuildKit para la descarga de LLVM** (`RUN --mount=type=cache`): cambiar un `ARG` ya no vuelve a bajar 1,2 GB.
+1. **OpenSSL outside nginx, statically linked.** Previously each new nginx version recompiled OpenSSL. Now OpenSSL, PCRE2 and zlib live in their own stages that the layer cache reuses.
+2. **Parallel stages.** `openssl`, `zlib`, `pcre2`, `maxminddb`, `yajl`, `libxml2` and `brotli` do not depend on each other; BuildKit runs them at once. The longest path becomes `modsecurity` (82 s) instead of the sum.
+3. **LLVM as `.tar.zst`.** A 40 % smaller file and much faster decompression. Requires `zstd --long=31` (see section 6).
+4. **BuildKit cache for the LLVM download** (`RUN --mount=type=cache`): changing an `ARG` no longer downloads 1.2 GB again.
 
-### Lo que casi no aportó: Ninja y Meson
+### What barely helped: Ninja and Meson
 
-Se midieron configurar + compilar libxml2 (la mayor de las dependencias con CMake), 4 CPU, promedio de 3 ejecuciones:
+Configure + compile of libxml2 (the largest CMake dependency) was measured, 4 CPUs, average of 3 runs:
 
-| Herramienta | Tiempo | Notas |
+| Tool | Time | Notes |
 |---|---|---|
-| CMake + Make (`-j4`) | 3,2 s | Lo que se usaba |
-| CMake + **Ninja** | 3,4 s | Diferencia dentro del ruido de medición |
-| **Meson** + Ninja | 3,5 s | Exige instalar `python3`, `meson` y `git` desde `apt` (~8 s y decenas de MB extra) solo para esta medición |
+| CMake + Make (`-j4`) | 3.2 s | What was used |
+| CMake + **Ninja** | 3.4 s | Difference within measurement noise |
+| **Meson** + Ninja | 3.5 s | Requires installing `python3`, `meson` and `git` from `apt` (~8 s and tens of extra MB) just for this measurement |
 
-**Conclusión:** las bibliotecas con CMake compilan en segundos; el generador no es el cuello de botella. El Dockerfile usa Ninja (`-G Ninja`) porque no cuesta nada y es el estándar, **pero no es lo que acelera el build**. Meson no se adopta: no lo usa ninguna otra pieza (nginx, OpenSSL y ModSecurity tienen sus propios sistemas de compilación) y añadiría Python a la cadena de herramientas.
+**Conclusion:** the CMake libraries compile in seconds; the generator is not the bottleneck. The Dockerfile uses Ninja (`-G Ninja`) because it costs nothing and is the standard, **but it is not what speeds up the build**. Meson is not adopted: no other piece uses it (nginx, OpenSSL and ModSecurity have their own build systems) and it would add Python to the toolchain.
 
-Las piezas realmente lentas (nginx con LTO ~15 s, OpenSSL ~50 s, libmodsecurity ~80 s) no se acortan cambiando de generador: usan `make`/autotools propios.
+The really slow pieces (nginx with LTO ~15 s, OpenSSL ~50 s, libmodsecurity ~80 s) are not shortened by changing generators: they use their own `make`/autotools.
 
-### Otras opciones, sin medir
+### Other options, not measured
 
-| Opción | Efecto esperado | Coste |
+| Option | Expected effect | Cost |
 |---|---|---|
-| Publicar la etapa `toolchain` como imagen (p. ej. en GHCR) y usarla como base | Un equipo o un CI limpio se ahorra bajar LLVM y compilar pkgconf (~140 s) | Mantener otra imagen y su versionado |
-| Caché de BuildKit en el registro (`--cache-to/--cache-from type=registry`) en CI | Un *runner* efímero reutiliza capas | Configurar el pipeline |
-| `ccache` con caché de BuildKit | Ayuda cuando se invalida la capa pero casi nada cambió | Complejidad; el diseño por etapas ya evita la mayoría de recompilaciones |
-| Quitar `-flto=thin` | Enlace más rápido | Pérdida de optimización en tiempo de ejecución; **no recomendado** |
+| Publish the `toolchain` stage as an image (e.g. on GHCR) and use it as a base | A clean machine or CI saves downloading LLVM and compiling pkgconf (~140 s) | Maintaining another image and its versioning |
+| BuildKit cache in the registry (`--cache-to/--cache-from type=registry`) in CI | An ephemeral *runner* reuses layers | Configuring the pipeline |
+| `ccache` with a BuildKit cache | Helps when the layer is invalidated but almost nothing changed | Complexity; the staged design already avoids most recompilations |
+| Remove `-flto=thin` | Faster linking | Loss of runtime optimization; **not recommended** |
 
-## 6. Limitación conocida del toolchain: Clang sin `libgcc-dev`
+## 6. Known toolchain limitation: Clang without `libgcc-dev`
 
-**Síntoma.** Con el LLVM descargado de su proyecto (no el de `apt`) en un Debian con solo `libc6-dev`, cualquier enlace falla aunque Clang compile bien los objetos:
+**Symptom.** With the LLVM downloaded from its project (not the `apt` one) on a Debian with only `libc6-dev`, any link fails even though Clang compiles the objects fine:
 
 ```
 ld.lld: error: cannot open crtbeginS.o: No such file or directory
@@ -166,21 +166,21 @@ ld.lld: error: cannot open crtendS.o: No such file or directory
 clang: error: linker command failed with exit code 1
 ```
 
-Y en C++:
+And in C++:
 
 ```
 /t.cpp:1:10: fatal error: 'iostream' file not found
 ```
 
-**Causa.** El LLVM de la release solo trae Clang, `lld` y sus bibliotecas; **no** incluye el *runtime* de GCC que Clang usa por defecto en Linux. Clang busca una instalación de GCC en `/usr/lib/gcc/x86_64-linux-gnu/<N>/` y de ahí toma:
+**Cause.** The release LLVM only ships Clang, `lld` and their libraries; it does **not** include GCC's *runtime*, which Clang uses by default on Linux. Clang looks for a GCC installation in `/usr/lib/gcc/x86_64-linux-gnu/<N>/` and takes from there:
 
-- `crtbeginS.o` y `crtendS.o` (objetos de arranque y cierre),
-- `libgcc.a` y **`libgcc_s.so`** (el enlace simbólico de desarrollo para `-lgcc_s`),
-- `libstdc++.so` y las cabeceras de C++.
+- `crtbeginS.o` and `crtendS.o` (startup and shutdown objects),
+- `libgcc.a` and **`libgcc_s.so`** (the development symlink for `-lgcc_s`),
+- `libstdc++.so` and the C++ headers.
 
-En Debian esos archivos **no** están en `libc6-dev` ni en los paquetes de ejecución (`libgcc-s1`, `libstdc++6`, que sí traen `libgcc_s.so.1`, pero **no** el `.so` de enlace sin número de versión): están en **`libgcc-<N>-dev`** y **`libstdc++-<N>-dev`**. Por eso "falta un `.so`": el `libgcc_s.so` de desarrollo.
+On Debian those files are **not** in `libc6-dev` nor in the runtime packages (`libgcc-s1`, `libstdc++6`, which do ship `libgcc_s.so.1`, but **not** the unversioned link `.so`): they are in **`libgcc-<N>-dev`** and **`libstdc++-<N>-dev`**. That is why "a `.so` is missing": the development `libgcc_s.so`.
 
-**Reproducirlo y ver la solución.** [`recursos/nginx-image/repro-clang.sh`](recursos/nginx-image/repro-clang.sh) arranca un contenedor con la etapa `toolchain`, desinstala esos dos paquetes, muestra los errores, los vuelve a instalar y comprueba que C y C++ enlazan (tarda unos 6 s con la imagen en caché):
+**Reproducing it and seeing the fix.** [`recursos/nginx-image/repro-clang.sh`](recursos/nginx-image/repro-clang.sh) starts a container with the `toolchain` stage, uninstalls those two packages, shows the errors, installs them again and checks that C and C++ link (takes about 6 s with the image cached):
 
 ```
 == state B: remove the two development packages
@@ -194,39 +194,39 @@ files that come from the dev packages:
 crtbegin.o crtbeginS.o crtbeginT.o crtend.o crtendS.o libgcc.a libgcc_s.so libstdc++.a libstdc++.so libstdc++exp.a libstdc++fs.a
 ```
 
-**Solución adoptada.** En la etapa `toolchain`, de `apt` se instalan solo `libc6-dev`, `libgcc-<N>-dev` y `libstdc++-<N>-dev` (N = versión de GCC de la distro: 12 en Debian 12, 14 en Debian 13, parametrizada con `ARG GCC_MAJOR`). Son el único uso de `apt` en el toolchain porque definen la ABI del sistema y **no se pueden sustituir** por el LLVM descargado. Al cambiar de versión de Debian hay que cambiar `GCC_MAJOR` (y `gcc-<N>-base` en el `rootfs`).
+**Adopted solution.** In the `toolchain` stage, only `libc6-dev`, `libgcc-<N>-dev` and `libstdc++-<N>-dev` are installed from `apt` (N = the distro's GCC version: 12 on Debian 12, 14 on Debian 13, parameterized with `ARG GCC_MAJOR`). They are the only use of `apt` in the toolchain because they define the system ABI and **cannot be replaced** by the downloaded LLVM. When changing Debian version, change `GCC_MAJOR` (and `gcc-<N>-base` in the `rootfs`).
 
-**Alternativa sin GCC** (no adoptada): usar el *runtime* propio de LLVM (`compiler-rt`, `libunwind`, `libc++`) con `--rtlib=compiler-rt --unwindlib=libunwind --stdlib=libc++`. Evita depender de los paquetes de GCC, pero obliga a compilar `libc++` y enlazar libmodsecurity (C++) contra ella, y a que todo el resto sea consistente. Más trabajo y más riesgo de incompatibilidad ABI con las bibliotecas del sistema.
+**Alternative without GCC** (not adopted): use LLVM's own *runtime* (`compiler-rt`, `libunwind`, `libc++`) with `--rtlib=compiler-rt --unwindlib=libunwind --stdlib=libc++`. It avoids depending on the GCC packages, but forces compiling `libc++` and linking libmodsecurity (C++) against it, and everything else being consistent. More work and more risk of ABI incompatibility with the system libraries.
 
-### Otras particularidades del toolchain descubiertas al actualizar
+### Other toolchain peculiarities found while updating
 
-- **`zstd` necesita `--long=31` para abrir el `.tar.zst` de LLVM.** Sus *frames* usan una ventana de 1 GB y `tar --zstd` falla con `Window size larger than maximum: 1073741824 > 134217728`. El Dockerfile usa `zstd -d --long=31 -c … | tar -x`.
-- **LLVM 23.1.6 no publica `.sig`.** Desde esa versión solo hay atestaciones Sigstore (`.jsonl`); el build verifica la firma GPG separada, así que usa la última que sí la trae (23.1.5). Cuando se quiera adoptar una versión sin `.sig`, hay que añadir antes la verificación Sigstore (p. ej. con `cosign`/`gh attestation verify`); **no** se debe quitar la verificación.
-- **`set -e` no detiene un `! comando`.** Una comprobación escrita como `! llvm-readelf … | grep …` dentro de un `RUN set -eux` **no** hace fallar el build aunque el `grep` coincida; hay que usar `if … ; then exit 1; fi`.
+- **`zstd` needs `--long=31` to open LLVM's `.tar.zst`.** Its *frames* use a 1 GB window and `tar --zstd` fails with `Window size larger than maximum: 1073741824 > 134217728`. The Dockerfile uses `zstd -d --long=31 -c … | tar -x`.
+- **LLVM 23.1.6 does not publish `.sig`.** Since that version there are only Sigstore attestations (`.jsonl`); the build verifies the detached GPG signature, so it uses the latest one that has it (23.1.5). When a version without `.sig` is wanted, Sigstore verification must be added first (e.g. with `cosign`/`gh attestation verify`); verification must **not** be removed.
+- **`set -e` does not stop on a `! command`.** A check written as `! llvm-readelf … | grep …` inside a `RUN set -eux` does **not** fail the build even if `grep` matches; use `if … ; then exit 1; fi`.
 
-## 7. Desplegar una revisión nueva y volver atrás
+## 7. Deploying a new revision and rolling back
 
-Con el modo servicio del host ([10](10-nginx-como-servicio-del-host.md)). El procedimiento se aplicó en **dos servidores**: el nuevo (migrado desde Compose) y el de referencia (de `1.31.6-r1` a `1.31.9-r2`, con 19 nombres de sitio).
+With the host service mode ([10](10-nginx-como-servicio-del-host.md)). The procedure was applied on **two servers**: the new one (migrated from Compose) and the reference one (from `1.31.6-r1` to `1.31.9-r2`, with 19 site names).
 
-### Antes de tocar el servicio
+### Before touching the service
 
-1. **Cargar la imagen** en el servidor (si se construyó en otro equipo):
+1. **Load the image** on the server (if built on another machine):
    ```bash
-   ssh construccion 'docker save nginx-clang:1.31.10-r1' | ssh servidor 'docker load'
+   ssh build 'docker save nginx-clang:1.31.10-r1' | ssh server 'docker load'
    ```
-2. **Comprobar la compatibilidad de la configuración.** Si la revisión quitó módulos (la `r2` no compila DAV, FLV, MP4, `random_index`, `addition`, `autoindex`, SSI, FastCGI, SCGI ni uwsgi), buscar sus directivas en la configuración **efectiva**:
+2. **Check configuration compatibility.** If the revision removed modules (`r2` does not compile DAV, FLV, MP4, `random_index`, `addition`, `autoindex`, SSI, FastCGI, SCGI or uwsgi), look for their directives in the **effective** configuration:
    ```bash
    nginx -T 2>/dev/null | grep -nE '^\s*(autoindex|ssi|fastcgi_|scgi_|uwsgi_|dav_methods|mp4|flv|random_index|add_before_body|add_after_body)' | grep -v '^\S*\s*#'
-   # sin salida = la configuración no usa ninguno
+   # no output = the configuration uses none of them
    ```
-   Y comprobar que los `load_module` de la configuración existen en la imagen nueva.
-3. **Pre-vuelo con la configuración real**, sin tocar el servicio:
+   And check that the configuration's `load_module`s exist in the new image.
+3. **Preflight with the real configuration**, without touching the service:
    ```bash
-   NGINX_IMAGE=nginx-clang:1.31.10-r1 nginx-container test       # debe terminar en "test is successful"
-   ./smoke-test.sh nginx-clang:1.31.10-r1                         # prueba funcional en puertos altos
+   NGINX_IMAGE=nginx-clang:1.31.10-r1 nginx-container test       # must end in "test is successful"
+   ./smoke-test.sh nginx-clang:1.31.10-r1                         # functional test on high ports
    ```
 
-### Conmutar con línea base y retroceso automático
+### Switching with a baseline and automatic rollback
 
 [`recursos/scripts/upgrade-nginx-image.sh`](recursos/scripts/upgrade-nginx-image.sh):
 
@@ -234,75 +234,75 @@ Con el modo servicio del host ([10](10-nginx-como-servicio-del-host.md)). El pro
 NEW=nginx-clang:1.31.10-r1 ./upgrade-nginx-image.sh
 ```
 
-1. Lee los `server_name` de la configuración efectiva y mide **dos veces** cada sitio (HTTP, HTTPS y tamaño): lo que cambia entre las dos muestras es contenido dinámico y solo se compara su código de estado.
-2. Guarda un respaldo del script de arranque y registra los puertos en escucha, el SNI desconocido y una ruta de ataque.
-3. Cambia la etiqueta en `nginx-container` y ejecuta `systemctl restart nginx` (la unidad valida la configuración antes de arrancar). Imprime el corte.
-4. **Compara todo con la línea base.** Si **cualquier** código, tamaño estable o comprobación extra difiere, restaura el script anterior, reinicia y termina con error.
-5. Comprueba que el envoltorio `nginx` sea el primero del `PATH`, `nginx -t`, `systemctl reload nginx`, el usuario de los workers y el estado del servicio.
+1. Reads the `server_name`s from the effective configuration and measures each site **twice** (HTTP, HTTPS and size): what changes between the two samples is dynamic content and only its status code is compared.
+2. Saves a backup of the startup script and records listening ports, unknown SNI and an attack path.
+3. Changes the tag in `nginx-container` and runs `systemctl restart nginx` (the unit validates the configuration before starting). Prints the outage.
+4. **Compares everything with the baseline.** If **any** status code, stable size or extra check differs, it restores the previous script, restarts and ends with an error.
+5. Checks that the `nginx` wrapper is first on `PATH`, `nginx -t`, `systemctl reload nginx`, the workers' user and the service status.
 
-### Resultado en el servidor de referencia (`1.31.6-r1` → `1.31.9-r2`)
+### Result on the reference server (`1.31.6-r1` → `1.31.9-r2`)
 
-| Comprobación | Resultado |
+| Check | Result |
 |---|---|
-| Configuración con la imagen nueva (pre-vuelo) | Válida, sin cambios (805 reglas de ModSecurity cargadas) |
-| 19 nombres de sitio, HTTP y HTTPS | Idénticos a la línea base |
-| Puertos en escucha, SNI desconocido, ruta de ataque | Idénticos |
-| Corte | **2,4 s** |
+| Configuration with the new image (preflight) | Valid, unchanged (805 ModSecurity rules loaded) |
+| 19 site names, HTTP and HTTPS | Identical to the baseline |
+| Listening ports, unknown SNI, attack path | Identical |
+| Outage | **2.4 s** |
 | Workers | `www-data` |
-| TLS | TLS 1.3, certificado válido; Brotli y gzip activos; la cabecera `Server` sigue oculta |
-| WAF | Sigue evaluando y registrando en el log de auditoría |
-| Logs por sitio y consola | Reciben tráfico; sin `emerg`/`alert`/`crit` nuevos |
-| fail2ban, logrotate, `systemctl --failed` | Sin cambios; 0 unidades fallidas |
-| `certbot renew --dry-run` | Las 12 renovaciones simuladas pasan (varios certificados usan el *plugin* `nginx`, que llama a `nginx -V`, `-t` y `-s reload` por el envoltorio) |
+| TLS | TLS 1.3, valid certificate; Brotli and gzip active; the `Server` header stays hidden |
+| WAF | Still evaluates and records in the audit log |
+| Per-site logs and console | Receive traffic; no new `emerg`/`alert`/`crit` |
+| fail2ban, logrotate, `systemctl --failed` | Unchanged; 0 failed units |
+| `certbot renew --dry-run` | The 12 simulated renewals pass (several certificates use the `nginx` *plugin*, which calls `nginx -V`, `-t` and `-s reload` through the wrapper) |
 
-> **La línea base de `GET /` no basta.** Cubre que el sitio responde, no el comportamiento de cada aplicación. Tras el despliegue se probaron además un WebSocket, el WAF, TLS y la compresión. Dos resultados parecían una regresión y **no lo eran**: un WebSocket dio 404 y un SQLi a una API dio 200. Se comprobó que (1) el backend responde igual **sin nginx** (404 a `/ws`, 200 al SQLi) y (2) el CRS de ese servidor usa un umbral de anomalía de 10, de modo que una sola regla crítica (5 puntos) no bloquea. Ante una diferencia así, antes de culpar a la imagen hay que separar **qué responde la aplicación** de **qué decide el WAF** y de **qué hace nginx**.
+> **A `GET /` baseline is not enough.** It covers that the site answers, not each application's behavior. After the deployment a WebSocket, the WAF, TLS and compression were also tested. Two results looked like a regression and **were not**: a WebSocket returned 404 and an SQLi against an API returned 200. It was verified that (1) the backend answers the same **without nginx** (404 on `/ws`, 200 on the SQLi) and (2) that server's CRS uses an anomaly threshold of 10, so a single critical rule (5 points) does not block. Faced with such a difference, before blaming the image separate **what the application answers** from **what the WAF decides** and **what nginx does**.
 
-### Volver atrás
+### Rolling back
 
 ```bash
 sed -i 's#nginx-clang:1.31.10-r1#nginx-clang:1.31.9-r2#' /usr/local/sbin/nginx-container
 systemctl restart nginx
 ```
 
-Por eso **no se borra la imagen anterior** hasta tener la nueva comprobada y estable.
+That is why **the previous image is not deleted** until the new one is checked and stable.
 
-Para una migración desde el modo Compose o una puesta en marcha, el script [`migrate-nginx-to-host.sh`](recursos/scripts/migrate-nginx-to-host.sh) hace lo equivalente.
+For a migration from Compose mode or a first start-up, the script [`migrate-nginx-to-host.sh`](recursos/scripts/migrate-nginx-to-host.sh) does the equivalent.
 
-## 8. Verificación
+## 8. Verification
 
-| Comprobación | Esperado |
+| Check | Expected |
 |---|---|
-| `./check-updates.sh` | Todo `ok` (o `MAJOR` conocidos y justificados) |
-| `./check-docs.sh` | Sin `OUT OF DATE` |
+| `./check-updates.sh` | Everything `ok` (or known and justified `MAJOR`s) |
+| `./check-docs.sh` | No `OUT OF DATE` |
 | `./build.sh` | `15 passed, 0 failed` |
-| `docker image inspect nginx-clang:<tag> --format '{{json .Config.Labels}}'` | Revisión y versiones coherentes con la tabla del documento 06 |
-| `nginx -V` en el servidor | La versión de nginx y de OpenSSL esperadas, `built by clang` |
-| Línea base de sitios antes y después de desplegar | Idéntica |
+| `docker image inspect nginx-clang:<tag> --format '{{json .Config.Labels}}'` | Revision and versions consistent with the table in document 06 |
+| `nginx -V` on the server | The expected nginx and OpenSSL versions, `built by clang` |
+| Site baseline before and after deploying | Identical |
 
-## 9. Compilar `ngx_otel_module`: incidencias y medidas
+## 9. Compiling `ngx_otel_module`: incidents and measurements
 
-Revisión `1.31.9-r3` (2026-11-28). Medido en un equipo de desarrollo con Docker Desktop (32 CPU lógicas, 64 GB de RAM asignables; el build usa `nproc` en cada paso).
+Revision `1.31.9-r3` (2026-11-28). Measured on a development machine with Docker Desktop (32 logical CPUs, 64 GB of assignable RAM; the build uses `nproc` in each step).
 
-**Incidencias encontradas y su solución** (todas en la etapa `otel-grpc` u `otel-module`, sin tocar el resto de la imagen):
+**Incidents found and their fixes** (all in the `otel-grpc` or `otel-module` stage, without touching the rest of the image):
 
-| Síntoma | Causa | Solución |
+| Symptom | Cause | Fix |
 |---|---|---|
-| `error: missing template argument list after a name prefixed by the template keyword` al compilar gRPC 1.49.4 | Clang 23 convierte en error por defecto ese diagnóstico, que el código de gRPC de esa versión incumple | `-Wno-missing-template-arg-list-after-template-kw -Wno-error` solo en `CFLAGS`/`CXXFLAGS` de las etapas `otel-*`; nginx conserva sus banderas |
-| `'ngx_config.h' file not found` en el módulo | El `configure` de `otel-grpc` se ejecuta sin nginx y deja `NGX_OTEL_NGINX_DIR` vacío en la caché de CMake | Pasar `-DNGX_OTEL_NGINX_DIR` explícito en `otel-module` |
-| `'pcre2.h' file not found` | Las cabeceras de nginx incluyen PCRE2 de `$DEPS` | Copiar `/opt/nginx-deps` de la etapa `pcre2` y exponer las cabeceras con `CPATH` (no cambia los flags de gRPC ya compilado) |
-| `Shared library: [libcares.so.2]` | `libc-ares-dev` de Debian resuelve c-ares como biblioteca compartida (`c-ares::cares`) | Se añade `libcares2` al sistema de archivos mínimo (con su registro dpkg). Forzar la estática obligaría a parchear el CMake de gRPC |
-| `dpkg-query: package 'libc-ares2' is not installed` | El paquete de runtime de Debian 13 se llama `libcares2` (`libc-ares2` solo es el nombre del desarrollo) | Corregido en `rootfs` |
+| `error: missing template argument list after a name prefixed by the template keyword` when compiling gRPC 1.49.4 | Clang 23 turns that diagnostic into an error by default, and that gRPC version's code violates it | `-Wno-missing-template-arg-list-after-template-kw -Wno-error` only in `CFLAGS`/`CXXFLAGS` of the `otel-*` stages; nginx keeps its flags |
+| `'ngx_config.h' file not found` in the module | The `otel-grpc` `configure` runs without nginx and leaves `NGX_OTEL_NGINX_DIR` empty in the CMake cache | Pass `-DNGX_OTEL_NGINX_DIR` explicitly in `otel-module` |
+| `'pcre2.h' file not found` | The nginx headers include PCRE2 from `$DEPS` | Copy `/opt/nginx-deps` from the `pcre2` stage and expose the headers with `CPATH` (does not change the flags of the already compiled gRPC) |
+| `Shared library: [libcares.so.2]` | Debian's `libc-ares-dev` resolves c-ares as a shared library (`c-ares::cares`) | `libcares2` is added to the minimal file system (with its dpkg record). Forcing the static one would require patching gRPC's CMake |
+| `dpkg-query: package 'libc-ares2' is not installed` | Debian 13's runtime package is called `libcares2` (`libc-ares2` is only the development name) | Fixed in `rootfs` |
 
-**Medidas** (build con la caché de LLVM y del toolchain):
+**Measurements** (build with the LLVM and toolchain cache):
 
-| Paso | Tiempo |
+| Step | Time |
 |---|---|
-| Etapa `otel-grpc` (gRPC, protobuf, abseil, re2, SDK, OpenSSL con hilos) + resto del build, sin caché de esa etapa | **428 s** de pared (reconstrucción completa de las dependencias del módulo) |
-| Compilación del propio `ngx_otel_module.so` (`otel-module`) | pocos segundos: 12,1 MB antes de `strip`, 9,9 MB después |
+| `otel-grpc` stage (gRPC, protobuf, abseil, re2, SDK, OpenSSL with threads) + rest of the build, without that stage's cache | **428 s** wall clock (full rebuild of the module's dependencies) |
+| Compilation of `ngx_otel_module.so` itself (`otel-module`) | a few seconds: 12.1 MB before `strip`, 9.9 MB after |
 
-- Tamaño de la imagen: **`nginx-clang:1.31.9-r3` 46,0 MB** frente a `1.31.9-r2` 31,7 MB.
-- Uso de CPU máximo durante el build: no se midió con precisión; el build no tiene límite de CPU ni de memoria.
+- Image size: **`nginx-clang:1.31.9-r3` 46.0 MB** against `1.31.9-r2` 31.7 MB.
+- Maximum CPU usage during the build: not measured accurately; the build has no CPU or memory limit.
 
-Lo que hay que tener en cuenta al subir la versión de gRPC, OpenTelemetry o Clang: los errores de diagnóstico de Clang cambian entre versiones; si `otel-grpc` falla, empezar por la lista de arriba.
+What to keep in mind when bumping the gRPC, OpenTelemetry or Clang version: Clang's diagnostic errors change between versions; if `otel-grpc` fails, start with the list above.
 
-← Volver al [índice](README.md)
+← Back to the [index](README.md)
