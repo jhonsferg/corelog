@@ -12,18 +12,18 @@ import { IssuePriority, IssueType } from '../models/issue.model';
  * plain keys (`bug`, `high`, ...). Each key is shown with the palette entry of the default catalogs.
  */
 const LEGACY_TYPE_REFS: Readonly<Record<IssueType, IssueTypeRef>> = {
-  epic: { id: '', name: 'Épica', icon: 'epic', color: 'purple', hierarchyLevel: 1 },
-  story: { id: '', name: 'Historia', icon: 'story', color: 'green', hierarchyLevel: 0 },
-  task: { id: '', name: 'Tarea', icon: 'task', color: 'blue', hierarchyLevel: 0 },
-  bug: { id: '', name: 'Error', icon: 'bug', color: 'red', hierarchyLevel: 0 },
-  subtask: { id: '', name: 'Subtarea', icon: 'subtask', color: 'teal', hierarchyLevel: -1 },
+  epic: { id: '', name: 'Epic', icon: 'epic', color: 'purple', hierarchyLevel: 1 },
+  story: { id: '', name: 'Story', icon: 'story', color: 'green', hierarchyLevel: 0 },
+  task: { id: '', name: 'Task', icon: 'task', color: 'blue', hierarchyLevel: 0 },
+  bug: { id: '', name: 'Bug', icon: 'bug', color: 'red', hierarchyLevel: 0 },
+  subtask: { id: '', name: 'Subtask', icon: 'subtask', color: 'teal', hierarchyLevel: -1 },
 };
 
 const LEGACY_PRIORITY_REFS: Readonly<Record<IssuePriority, PriorityRef>> = {
-  critical: { id: '', name: 'Máxima', icon: 'chevrons-up', color: 'red' },
-  high: { id: '', name: 'Alta', icon: 'arrow-up', color: 'orange' },
-  medium: { id: '', name: 'Media', icon: 'minus', color: 'amber' },
-  low: { id: '', name: 'Baja', icon: 'arrow-down', color: 'blue' },
+  critical: { id: '', name: 'Highest', icon: 'chevrons-up', color: 'red' },
+  high: { id: '', name: 'High', icon: 'arrow-up', color: 'orange' },
+  medium: { id: '', name: 'Medium', icon: 'minus', color: 'amber' },
+  low: { id: '', name: 'Low', icon: 'arrow-down', color: 'blue' },
 };
 
 /** Display reference of a legacy issue type key; undefined when the key is not a known type. */
@@ -41,6 +41,12 @@ function normalize(name: string): string {
 }
 
 const LEGACY_TYPE_BY_NAME: Readonly<Record<string, IssueType>> = {
+  // Catalogues seeded by the database still use Spanish names; both languages are recognized.
+  epic: 'epic',
+  story: 'story',
+  task: 'task',
+  bug: 'bug',
+  subtask: 'subtask',
   epica: 'epic',
   historia: 'story',
   tarea: 'task',
@@ -49,6 +55,10 @@ const LEGACY_TYPE_BY_NAME: Readonly<Record<string, IssueType>> = {
 };
 
 const LEGACY_PRIORITY_BY_NAME: Readonly<Record<string, IssuePriority>> = {
+  highest: 'critical',
+  high: 'high',
+  medium: 'medium',
+  low: 'low',
   maxima: 'critical',
   alta: 'high',
   media: 'medium',
