@@ -44,14 +44,14 @@ func NewLoginAlert(l NewLogin) (*Notification, error) {
 		ipText = "IP " + ip
 	}
 	at := l.At.UTC()
-	message := fmt.Sprintf("Se inició sesión desde %s (%s) el %s UTC", device.Label(), ipText, at.Format("02/01/2006 15:04"))
+	message := fmt.Sprintf("Signed in from %s (%s) on %s UTC", device.Label(), ipText, at.Format("02/01/2006 15:04"))
 	n, err := New(l.UserID, KindNewLogin, message, SecurityLink)
 	if err != nil {
 		return nil, err
 	}
 	n.CreatedAt = at
 	n.Data = map[string]any{
-		"title":      "Nuevo inicio de sesión",
+		"title":      "New sign-in",
 		"session_id": l.SessionID.String(),
 		"device":     device.Label(),
 		"browser":    device.Browser,
@@ -60,7 +60,7 @@ func NewLoginAlert(l NewLogin) (*Notification, error) {
 		"at":         at.Format(time.RFC3339),
 		"actions": []map[string]string{
 			{"id": "revoke_session", "label": "No fui yo", "method": "DELETE", "path": "/users/me/sessions/" + l.SessionID.String()},
-			{"id": "view_sessions", "label": "Ver mis sesiones", "link": SecurityLink},
+			{"id": "view_sessions", "label": "View my sessions", "link": SecurityLink},
 		},
 	}
 	return n, nil
