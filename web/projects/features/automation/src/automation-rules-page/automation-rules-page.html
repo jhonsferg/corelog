@@ -1,9 +1,9 @@
 <div class="automation-rules">
   <app-section
     fill
-    title="Automation"
-    description="Rules that act on their own: when something happens in the project, they do what you tell them."
-    ariaLabel="Automation rules"
+    title="Automatización"
+    description="Reglas que actúan solas: cuando pasa algo en el proyecto, hacen lo que les indiques."
+    ariaLabel="Reglas de automatización"
   >
     @if (canEdit()) {
       <a
@@ -13,7 +13,7 @@
         data-testid="rule-new"
       >
         <i class="pi pi-plus" aria-hidden="true"></i>
-        <span>Create rule</span>
+        <span>Crear regla</span>
       </a>
     }
 
@@ -28,13 +28,13 @@
           decoding="async"
         />
         <app-empty-state
-          title="You cannot manage automations"
-          description="This section is for project leads. Ask a lead to give you the permission if you need it."
+          title="No puedes gestionar automatizaciones"
+          description="Esta sección es para quienes lideran el proyecto. Pide a un líder que te dé el permiso si lo necesitas."
         />
       </div>
     } @else if (status() === 'error') {
       <app-error-state
-        message="The rules could not be loaded."
+        message="No se pudieron cargar las reglas."
         [canRetry]="true"
         (retry)="load()"
       />
@@ -51,8 +51,8 @@
           decoding="async"
         />
         <app-empty-state
-          title="No rules yet"
-          description="Automate repetitive tasks: assign, comment, label or move issues without doing it by hand."
+          title="Aún no hay reglas"
+          description="Automatiza tareas repetitivas: asignar, comentar, etiquetar o mover incidencias sin hacerlo a mano."
         />
       </div>
     } @else {
@@ -73,36 +73,36 @@
                 <p-toggleswitch
                   [ngModel]="rule.enabled"
                   [disabled]="!canEdit()"
-                  [ariaLabel]="'Rule ' + rule.name + (rule.enabled ? ' active' : ' disabled')"
+                  [ariaLabel]="'Regla ' + rule.name + (rule.enabled ? ' activa' : ' desactivada')"
                   data-testid="rule-enabled"
                   (onChange)="setEnabled(rule, $event.checked)"
                 />
-                <span>{{ rule.enabled ? 'Active' : 'Disabled' }}</span>
+                <span>{{ rule.enabled ? 'Activa' : 'Desactivada' }}</span>
               </label>
             </div>
             <dl class="automation-rules__facts">
               <div>
-                <dt>Runs</dt>
+                <dt>Ejecuciones</dt>
                 <dd data-testid="rule-run-count">{{ rule.runCount }}</dd>
               </div>
               <div>
-                <dt>Last run</dt>
+                <dt>Última ejecución</dt>
                 <dd>
                   @if (rule.lastRunAt) {
-                    {{ rule.lastRunAt | date: 'MM/dd/yyyy HH:mm' }}
+                    {{ rule.lastRunAt | date: 'dd/MM/yyyy HH:mm' }}
                   } @else {
-                    Never
+                    Nunca
                   }
                 </dd>
               </div>
               <div>
-                <dt>Version</dt>
+                <dt>Versión</dt>
                 <dd>{{ rule.version }}</dd>
               </div>
             </dl>
             <div class="automation-rules__actions">
               <p-button
-                label="History"
+                label="Historial"
                 icon="pi pi-history"
                 severity="secondary"
                 [outlined]="true"
@@ -115,12 +115,12 @@
                   class="automation-rules__link"
                   [routerLink]="link(rule.id)"
                   data-testid="rule-edit"
-                  [attr.aria-label]="'Edit rule ' + rule.name"
+                  [attr.aria-label]="'Editar la regla ' + rule.name"
                 >
-                  <i class="pi pi-pencil" aria-hidden="true"></i> Edit
+                  <i class="pi pi-pencil" aria-hidden="true"></i> Editar
                 </a>
                 <p-button
-                  label="Duplicate"
+                  label="Duplicar"
                   icon="pi pi-copy"
                   severity="secondary"
                   [text]="true"
@@ -130,7 +130,7 @@
                   (onClick)="duplicate(rule)"
                 />
                 <p-button
-                  label="Delete"
+                  label="Eliminar"
                   icon="pi pi-trash"
                   severity="danger"
                   [text]="true"
@@ -140,7 +140,7 @@
                 />
               } @else {
                 <a class="automation-rules__link" [routerLink]="link(rule.id)">
-                  <i class="pi pi-eye" aria-hidden="true"></i> View
+                  <i class="pi pi-eye" aria-hidden="true"></i> Ver
                 </a>
               }
             </div>
@@ -155,9 +155,9 @@
 
 <app-confirm-modal
   [open]="deleting() !== null"
-  [title]="'Delete the rule “' + (deleting()?.name ?? '') + '”?'"
-  description="The rule and its run history are deleted. This cannot be undone."
-  confirmText="Delete rule"
+  [title]="'¿Eliminar la regla «' + (deleting()?.name ?? '') + '»?'"
+  description="La regla y su historial de ejecuciones se eliminan. No se puede deshacer."
+  confirmText="Eliminar regla"
   [danger]="true"
   [loading]="busy()"
   (confirmed)="remove()"
