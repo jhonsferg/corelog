@@ -30,11 +30,11 @@ describe('CalendarMonth', () => {
     const headers = Array.from(el.querySelectorAll('[role="columnheader"]')).map((h) =>
       h.textContent?.trim(),
     );
-    expect(headers[0]).toBe('Mon');
-    expect(headers[6]).toBe('Sun');
+    expect(headers[0]).toBe('Lun');
+    expect(headers[6]).toBe('Dom');
     expect(el.querySelectorAll('[role="gridcell"]').length % 7).toBe(0);
     expect(el.querySelector('[data-day="2026-11-25"]')?.getAttribute('aria-description')).toContain(
-      'Wednesday, November 25, 2026',
+      'miércoles, 25 de noviembre de 2026',
     );
   });
 
@@ -43,7 +43,7 @@ describe('CalendarMonth', () => {
     const selected = vi.fn();
     component.itemSelected.subscribe(selected);
     const chip = el.querySelector<HTMLButtonElement>(
-      '[data-day="2026-11-25"] button[aria-label^="Event"]',
+      '[data-day="2026-11-25"] button[aria-label^="Evento"]',
     );
     expect(chip?.textContent).toContain('Demo');
     chip?.click();
@@ -51,11 +51,11 @@ describe('CalendarMonth', () => {
     expect(selected).toHaveBeenCalledWith(expect.objectContaining({ title: 'Demo' }));
   });
 
-  it('collapses extra items into a "+N more" link', () => {
+  it('collapses extra items into a "+N más" link', () => {
     const many = ['A', 'B', 'C', 'D', 'E'].map((title) => item({ title, sourceId: title }));
     const { el } = setup(many);
     const more = el.querySelector('[data-day="2026-11-25"] .calendar-month__more');
-    expect(more?.textContent).toContain('+2 more');
+    expect(more?.textContent).toContain('+2 más');
   });
 
   it('moves focus with the arrow keys and asks the host when leaving the window', () => {
