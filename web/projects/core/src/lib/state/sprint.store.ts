@@ -44,11 +44,11 @@ export interface SprintIssueTotals {
 }
 
 const EMPTY_DRAFT: SprintDraft = { name: '', goal: '', startDate: '', endDate: '' };
-const MESSAGE_NAME_REQUIRED = 'El nombre del sprint es obligatorio.';
-const MESSAGE_DETAIL_FAILED = 'No se pudieron cargar las incidencias del sprint.';
+const MESSAGE_NAME_REQUIRED = 'The sprint name is required.';
+const MESSAGE_DETAIL_FAILED = 'The sprint issues could not be loaded.';
 const MESSAGE_OVERVIEW_FAILED =
-  'No se pudieron cargar los sprints. Verifica que tengas acceso al proyecto e intenta de nuevo.';
-const MESSAGE_ACTION_FAILED = 'No se pudo completar la acción. Intenta de nuevo.';
+  'The sprints could not be loaded. Check that you have access to the project and try again.';
+const MESSAGE_ACTION_FAILED = 'The action could not be completed. Try again.';
 
 /**
  * Sprint planning for one project: the list, the selected sprint with its issues, burndown and
@@ -309,13 +309,13 @@ export class SprintStore {
 
 function actionErrorMessage(error: { readonly status: number }): string {
   if (error.status === 403) {
-    return 'Solo el lead del proyecto o el administrador pueden gestionar sprints.';
+    return 'Only the project lead or the administrator can manage sprints.';
   }
   if (error.status === 409) {
-    return 'Esa acción no está permitida en el estado actual del sprint o ya hay otro sprint activo.';
+    return 'That action is not allowed in the current sprint state or another sprint is already active.';
   }
   if (error.status === 422) {
-    return 'Revisa los datos del sprint: fechas en formato AAAA-MM-DD y fin posterior al inicio.';
+    return 'Check the sprint data: dates in YYYY-MM-DD format and the end after the start.';
   }
   return MESSAGE_ACTION_FAILED;
 }
