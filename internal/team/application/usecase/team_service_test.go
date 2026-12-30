@@ -292,7 +292,7 @@ func TestCreatePolicyMatrix(t *testing.T) {
 				f.orgs.join(f.orgA, actor, tt.role)
 			}
 
-			team, err := f.svc.Create(context.Background(), actor, port.CreateInput{OrganizationID: f.orgA, Name: "Team " + tt.name})
+			team, err := f.svc.Create(context.Background(), actor, port.CreateInput{OrganizationID: f.orgA, Name: "Equipo " + tt.name})
 			if tt.allow {
 				if err != nil {
 					t.Fatalf("expected allowed, got %v", err)
@@ -330,7 +330,7 @@ func TestCreateRequiresOrganization(t *testing.T) {
 
 func TestCrossOrgIsolation(t *testing.T) {
 	f := newFixture()
-	teamB := f.seedTeam(t, f.orgB, "Team B", f.outsider)
+	teamB := f.seedTeam(t, f.orgB, "Equipo B", f.outsider)
 	ctx := context.Background()
 
 	// The owner of org A must not see, change or delete the team of org B.
@@ -356,7 +356,7 @@ func TestCrossOrgIsolation(t *testing.T) {
 	if err != nil || len(teams) != 1 {
 		t.Fatalf("org B member list: %v / %d", err, len(teams))
 	}
-	f.seedTeam(t, f.orgA, "Team A", f.owner)
+	f.seedTeam(t, f.orgA, "Equipo A", f.owner)
 	teams, _ = f.svc.List(ctx, f.owner, f.orgA, uuid.Nil)
 	for _, tm := range teams {
 		if tm.OrganizationID != f.orgA {
@@ -402,7 +402,7 @@ func TestManageAuthorization(t *testing.T) {
 func TestMemberManagement(t *testing.T) {
 	f := newFixture()
 	ctx := context.Background()
-	team := f.seedTeam(t, f.orgA, "Design", f.owner)
+	team := f.seedTeam(t, f.orgA, "Diseño", f.owner)
 
 	// Target must belong to the organization.
 	_, err := f.svc.AddMember(ctx, f.owner, team.ID, f.outsider, "")
@@ -439,14 +439,14 @@ func TestMemberManagement(t *testing.T) {
 func TestUpdateRenameConflict(t *testing.T) {
 	f := newFixture()
 	ctx := context.Background()
-	f.seedTeam(t, f.orgA, "One", f.owner)
-	two := f.seedTeam(t, f.orgA, "Two", f.owner)
+	f.seedTeam(t, f.orgA, "Uno", f.owner)
+	two := f.seedTeam(t, f.orgA, "Dos", f.owner)
 
-	_, err := f.svc.Update(ctx, f.owner, two.ID, domain.TeamPatch{Name: strPtr("One")})
+	_, err := f.svc.Update(ctx, f.owner, two.ID, domain.TeamPatch{Name: strPtr("Uno")})
 	wantCode(t, err, "team.name_taken")
 
 	// Keeping the same name is not a conflict.
-	if _, err := f.svc.Update(ctx, f.owner, two.ID, domain.TeamPatch{Name: strPtr("Two")}); err != nil {
+	if _, err := f.svc.Update(ctx, f.owner, two.ID, domain.TeamPatch{Name: strPtr("Dos")}); err != nil {
 		t.Errorf("same name: %v", err)
 	}
 }
