@@ -8,15 +8,15 @@ describe('profileFieldErrors', () => {
       code: 'validation.failed',
       message: 'x',
       details: [
-        { field: 'job_title', message: 'Too long' },
-        { field: 'display_name', message: 'Too long' },
-        { field: 'unknown_field', message: 'ignored' },
+        { field: 'job_title', message: 'Demasiado largo' },
+        { field: 'display_name', message: 'Demasiado largo' },
+        { field: 'unknown_field', message: 'ignorado' },
       ],
     };
 
     expect(profileFieldErrors(error)).toEqual({
-      jobTitle: 'Too long',
-      displayName: 'Too long',
+      jobTitle: 'Demasiado largo',
+      displayName: 'Demasiado largo',
     });
   });
 
@@ -27,7 +27,7 @@ describe('profileFieldErrors', () => {
       message: 'x',
       details: [],
     };
-    expect(profileFieldErrors(error)).toEqual({ timezone: 'Invalid time zone.' });
+    expect(profileFieldErrors(error)).toEqual({ timezone: 'Zona horaria no válida.' });
   });
 
   it('returns an empty object for errors that belong to no field', () => {
@@ -43,10 +43,10 @@ describe('profileFieldErrors', () => {
       code: 'validation.failed',
       message: 'x',
       details: [
-        { field: 'name', message: 'first' },
+        { field: 'name', message: 'primero' },
         { field: 'name', message: 'segundo' },
       ],
     };
-    expect(profileFieldErrors(error)).toEqual({ name: 'first' });
+    expect(profileFieldErrors(error)).toEqual({ name: 'primero' });
   });
 });
