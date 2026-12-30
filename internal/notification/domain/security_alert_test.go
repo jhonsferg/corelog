@@ -75,13 +75,13 @@ func TestNewLoginAlert(t *testing.T) {
 		t.Fatalf("data: %v", n.Data)
 	}
 	actions := n.Data["actions"].([]map[string]string)
-	if actions[0]["label"] != "No fui yo" || actions[0]["path"] != "/users/me/sessions/"+session.String() || actions[1]["label"] != "View my sessions" {
+	if actions[0]["label"] != "It was not me" || actions[0]["path"] != "/users/me/sessions/"+session.String() || actions[1]["label"] != "View my sessions" {
 		t.Fatalf("actions: %v", actions)
 	}
 
 	login.IP = ""
 	n, _ = NewLoginAlert(login)
-	if !strings.Contains(n.Message, "(IP desconocida)") {
+	if !strings.Contains(n.Message, "(unknown IP)") {
 		t.Fatalf("message = %q", n.Message)
 	}
 	if _, err := NewLoginAlert(NewLogin{}); err == nil {
