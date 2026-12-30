@@ -9,9 +9,9 @@ import { TransitionDialog, TransitionDialogValue } from './transition-dialog';
 
 const CLOSE: IssueTransition = {
   id: 'close',
-  name: 'Close',
+  name: 'Cerrar',
   toStatus: 'closed',
-  to: { id: 's3', name: 'Done', category: 'done' },
+  to: { id: 's3', name: 'Hecho', category: 'done' },
   requiredFields: ['due_date', 'story_points'],
   requiresComment: true,
   requiresResolution: false,
@@ -55,44 +55,44 @@ describe('TransitionDialog', () => {
     ).toBe('number');
     expect(el.querySelector('app-date-field')).not.toBeNull();
     expect(el.querySelector('[data-testid="transition-comment"]')).not.toBeNull();
-    expect(el.querySelector('.dialog__subtitle')?.textContent).toContain('Done');
+    expect(el.querySelector('.dialog__subtitle')?.textContent).toContain('Hecho');
   });
 
   it('does not confirm until every required value is there and shows what is missing', () => {
     const { fixture, el, confirmed } = create();
     confirm(fixture, el);
     expect(confirmed).toEqual([]);
-    expect(el.textContent).toContain('Write a comment.');
-    expect(el.textContent).toContain('This field is required.');
+    expect(el.textContent).toContain('Escribe un comentario.');
+    expect(el.textContent).toContain('Este campo es obligatorio.');
   });
 
   it('emits the typed values once the requirements are met', () => {
     const { fixture, el, confirmed } = create({ ...CLOSE, requiredFields: ['story_points'] });
     type(el, '[data-testid="transition-field-story_points"]', '5');
-    type(el, '[data-testid="transition-comment"]', ' Verified ');
+    type(el, '[data-testid="transition-comment"]', ' Verificado ');
     fixture.detectChanges();
     confirm(fixture, el);
-    expect(confirmed).toEqual([{ fields: { story_points: '5' }, comment: 'Verified' }]);
+    expect(confirmed).toEqual([{ fields: { story_points: '5' }, comment: 'Verificado' }]);
   });
 
   it('puts the server details next to the fields they name', () => {
     const { fixture, el } = create();
     fixture.componentRef.setInput('serverErrors', [
-      { field: 'comment', message: 'the comment is required for this transition' },
-      { field: 'subtasks', message: 'all subtasks must be completed' },
+      { field: 'comment', message: 'el comentario es obligatorio para esta transición' },
+      { field: 'subtasks', message: 'todas las subtareas deben estar completadas' },
     ]);
     fixture.detectChanges();
-    expect(el.textContent).toContain('the comment is required for this transition');
+    expect(el.textContent).toContain('el comentario es obligatorio para esta transición');
     // A detail without a field of its own is shown as an alert in the dialog.
-    expect(el.querySelector('[role="alert"]')?.textContent).toContain('subtasks');
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('subtareas');
   });
 
   it('shows a failure that has no field next to it and keeps the dialog usable', () => {
     const { fixture, el } = create();
-    fixture.componentRef.setInput('error', 'Someone else changed the status');
+    fixture.componentRef.setInput('error', 'Otra persona cambió el estado');
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="transition-error"]')?.textContent).toContain(
-      'Someone else',
+      'Otra persona',
     );
   });
 
@@ -104,8 +104,8 @@ describe('TransitionDialog', () => {
       requiresResolution: true,
       requiresAssignee: true,
     });
-    expect(el.textContent).toContain('Resolution');
-    expect(el.textContent).toContain('Assignee');
-    expect(el.textContent).toContain('(optional)');
+    expect(el.textContent).toContain('Resolución');
+    expect(el.textContent).toContain('Responsable');
+    expect(el.textContent).toContain('(opcional)');
   });
 });
