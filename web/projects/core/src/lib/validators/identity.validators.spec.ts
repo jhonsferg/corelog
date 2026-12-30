@@ -18,7 +18,7 @@ describe('personNameValidator', () => {
   });
 
   it('accepts letters with accents, spaces, hyphens and apostrophes', () => {
-    expect(check('Mary Jane')).toBeNull();
+    expect(check('María José')).toBeNull();
     expect(check("O'Brien")).toBeNull();
     expect(check('Anne-Marie')).toBeNull();
     expect(check('  Ñandú  ')).toBeNull();
@@ -78,7 +78,7 @@ describe('password confirmation', () => {
     group.controls.confirm.setValue('Abcdef12!');
     expect(group.controls.confirm.valid).toBe(true);
 
-    group.controls.password.setValue('Other-password-1');
+    group.controls.password.setValue('Otra-clave-1');
     expect(group.controls.confirm.errors).toEqual({ mismatch: true });
     group.controls.password.setValue('Abcdef12!');
     expect(group.controls.confirm.valid).toBe(true);
