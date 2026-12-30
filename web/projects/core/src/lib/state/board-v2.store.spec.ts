@@ -200,14 +200,14 @@ describe('BoardViewStore', () => {
 });
 
 describe('board error messages', () => {
-  it('maps the move codes to Spanish', () => {
+  it('maps the move codes to copy', () => {
     expect(boardMoveErrorMessage(errorOf(409, 'project.archived'))).toContain('archived');
     expect(boardMoveErrorMessage(errorOf(409, 'issue.status_conflict'))).toContain('Someone else');
     expect(boardMoveErrorMessage(errorOf(403, 'forbidden'))).toContain('permission');
     expect(boardMoveErrorMessage(errorOf(500, 'x'))).toContain('could not be moved');
   });
 
-  it('maps the settings codes to Spanish', () => {
+  it('maps the settings codes to copy', () => {
     expect(boardSettingsErrorMessage(errorOf(409, 'board.name_taken'))).toContain('already exists');
     expect(boardSettingsErrorMessage(errorOf(422, 'board.invalid_query'))).toContain('query');
     expect(boardSettingsErrorMessage(errorOf(403, 'x'))).toContain('administrator');
