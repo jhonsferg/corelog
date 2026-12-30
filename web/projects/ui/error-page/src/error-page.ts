@@ -14,19 +14,19 @@ type VariantCopy = {
 
 const COPY: Record<ErrorPageVariant, VariantCopy> = {
   403: {
-    title: 'No tienes acceso a esta página',
+    title: 'You do not have access to this page',
     description:
-      'Tu cuenta no tiene permiso para ver este contenido. Pide acceso a un administrador de la organización.',
+      'Your account does not have permission to see this content. Ask an organization administrator for access.',
     image: 'error-403',
   },
   404: {
-    title: 'No encontramos esta página',
-    description: 'La dirección no existe o el contenido se ha movido o eliminado.',
+    title: 'We could not find this page',
+    description: 'The address does not exist or the content has been moved or deleted.',
     image: 'error-404',
   },
   500: {
-    title: 'Algo salió mal',
-    description: 'No se pudo cargar esta página. Inténtalo de nuevo o vuelve al inicio.',
+    title: 'Something went wrong',
+    description: 'This page could not be loaded. Try again or go back home.',
     image: 'error-500',
   },
 };
@@ -48,7 +48,7 @@ export class ErrorPage {
   readonly title = input<string>();
   /** Replaces the default Spanish description for the variant. */
   readonly description = input<string>();
-  /** Enables the "Reintentar" action, which exists on the 500 variant only. */
+  /** Enables the "Retry" action, which exists on the 500 variant only. */
   readonly canRetry = input(false);
   /** Draws the message inside a bordered surface that fills the page area (for pages with a header). */
   readonly framed = input(false);
