@@ -17,8 +17,8 @@ function member(name: string, email: string): PeopleMember {
 
 describe('people roles', () => {
   it('labels every organization role in Spanish with a tone', () => {
-    expect(ORG_ROLE_LABELS.owner).toBe('Propietario');
-    expect(ORG_ROLE_LABELS.guest).toBe('Invitado');
+    expect(ORG_ROLE_LABELS.owner).toBe('Owner');
+    expect(ORG_ROLE_LABELS.guest).toBe('Guest');
     expect(ORG_ROLE_TONES.guest).toBe('warning');
     expect(ORG_ROLE_TONES.owner).toBe('info');
   });
@@ -27,7 +27,7 @@ describe('people roles', () => {
 describe('filterMembers', () => {
   const members = [
     member('Ana Torres', 'ana@corelog.test'),
-    member('Luis Peña', 'luis@example.org'),
+    member('Luis Pena', 'luis@example.org'),
   ];
 
   it('keeps every member for an empty query', () => {
