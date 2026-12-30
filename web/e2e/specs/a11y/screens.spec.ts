@@ -38,7 +38,7 @@ async function scanAll(page: Page, screens: readonly Screen[]): Promise<string> 
 }
 
 test.describe('accesibilidad: pantallas', () => {
-  test('pantallas publicas del portal', async ({ browser }, testInfo) => {
+  test('public screens of the portal', async ({ browser }, testInfo) => {
     const context = await browser.newContext({
       baseURL: readE2eEnv().baseURL,
       viewport: testInfo.project.use.viewport ?? null,
@@ -54,28 +54,28 @@ test.describe('accesibilidad: pantallas', () => {
     const failures = await scanAll(page, [
       { name: 'login', path: '/login' },
       { name: 'registro', path: '/register' },
-      { name: 'recuperar contrasena', path: '/forgot-password' },
-      { name: 'restablecer contrasena', path: '/reset-password?token=e2e-invalid-token' },
-      { name: 'verificar correo', path: '/verify-email?token=e2e-invalid-token' },
+      { name: 'recover password', path: '/forgot-password' },
+      { name: 'reset password', path: '/reset-password?token=e2e-invalid-token' },
+      { name: 'verify email', path: '/verify-email?token=e2e-invalid-token' },
       { name: 'invitacion', path: '/invite/e2e-invalid-token' },
-      { name: 'no encontrada', path: '/e2e-missing-page' },
+      { name: 'not found', path: '/e2e-missing-page' },
     ]);
     await context.close();
     expect(failures, failures).toBe('');
   });
 
-  test('onboarding sin organizacion', async ({ as }) => {
+  test('onboarding without organization', async ({ as }) => {
     const page = await as('newbie');
     const failures = await scanAll(page, [{ name: 'onboarding', path: '/onboarding' }]);
     expect(failures, failures).toBe('');
   });
 
-  test('pantallas del espacio de trabajo', async ({ as, api, data }) => {
+  test('screens of the workspace', async ({ as, api, data }) => {
     test.setTimeout(300_000);
     const admin = await api('admin');
     const org = await orgIdBySlug(admin, 'corelog');
     const project = await data.createProject('admin', org, 'axe');
-    const issue = await createIssueViaApi(admin, project.id, 'Incidencia de accesibilidad');
+    const issue = await createIssueViaApi(admin, project.id, 'Accessibility issue');
     const me = (await (await admin.get('users/me')).json()) as { data: { id: string } };
     const team = await data.createTeam('admin', org, 'axe');
     const page = await as('admin');
@@ -100,20 +100,20 @@ test.describe('accesibilidad: pantallas', () => {
     const screens: Screen[] = [
       { name: 'panel', path: '/dashboard' },
       { name: 'paneles', path: '/dashboards' },
-      { name: 'incidencias', path: '/issues' },
-      { name: 'incidencia nueva', path: '/issues/new' },
+      { name: 'issues', path: '/issues' },
+      { name: 'new issue', path: '/issues/new' },
       { name: 'incidencia', path: `/browse/${issue.key}` },
       { name: 'filtros', path: '/filters' },
       { name: 'proyectos', path: '/projects' },
-      { name: 'proyecto nuevo', path: '/projects/new' },
+      { name: 'new project', path: '/projects/new' },
       { name: 'tablero', path: `/projects/${key}/board` },
       { name: 'backlog', path: `/projects/${key}/backlog` },
       { name: 'sprints', path: `/projects/${key}/sprints` },
-      { name: 'calendario de proyecto', path: `/projects/${key}/calendar` },
-      { name: 'informes de proyecto', path: `/projects/${key}/reports` },
-      { name: 'informe burndown', path: `/projects/${key}/reports/burndown` },
-      { name: 'hoja de ruta', path: `/projects/${key}/roadmap` },
-      ...settings.map((s) => ({ name: `ajustes ${s}`, path: `/projects/${key}/settings/${s}` })),
+      { name: 'project calendar', path: `/projects/${key}/calendar` },
+      { name: 'project reports', path: `/projects/${key}/reports` },
+      { name: 'burndown report', path: `/projects/${key}/reports/burndown` },
+      { name: 'roadmap', path: `/projects/${key}/roadmap` },
+      ...settings.map((s) => ({ name: `settings ${s}`, path: `/projects/${key}/settings/${s}` })),
       { name: 'equipos', path: '/teams' },
       { name: 'equipo', path: `/teams/${team.id}` },
       { name: 'notas', path: '/notes' },
@@ -121,13 +121,13 @@ test.describe('accesibilidad: pantallas', () => {
       { name: 'horas', path: '/timesheet' },
       { name: 'personas', path: '/people' },
       { name: 'persona', path: `/people/${me.data.id}` },
-      ...profile.map((s) => ({ name: `perfil ${s}`, path: `/profile/${s}` })),
+      ...profile.map((s) => ({ name: `profile ${s}`, path: `/profile/${s}` })),
     ];
     const failures = await scanAll(page, screens);
     expect(failures, failures).toBe('');
   });
 
-  test('pantallas de administracion de la organizacion', async ({ as }) => {
+  test('organization administration screens', async ({ as }) => {
     test.setTimeout(240_000);
     const page = await as('admin');
     const sections = [
