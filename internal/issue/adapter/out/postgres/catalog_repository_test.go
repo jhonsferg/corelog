@@ -114,7 +114,7 @@ func TestCatalogDeleteInUseIsRefusedAndMoveIssuesUnblocksIt(t *testing.T) {
 
 	bug := catalogByName(t, repo, org, domain.CatalogIssueType, "Error")
 	tarea := catalogByName(t, repo, org, domain.CatalogIssueType, "Tarea")
-	issue := newKeyTestIssue(project, lead, "Con error")
+	issue := newKeyTestIssue(project, lead, "With error")
 	issue.IssueTypeID = bug.ID
 	issue.IssueType = domain.IssueTypeBug
 	if err := issues.Save(ctx, issue); err != nil {
@@ -172,7 +172,7 @@ func TestCatalogNamesAreUniquePerOrganization(t *testing.T) {
 	if err := repo.InsertItem(ctx, second); apperror.CodeOf(err) != "catalog.name_taken" {
 		t.Fatalf("duplicate type name = %v", err)
 	}
-	extraEpic := &domain.CatalogItem{OrganizationID: org, Kind: domain.CatalogIssueType, Name: "Otra", HierarchyLevel: domain.HierarchyEpic, Icon: "epic", Color: "purple"}
+	extraEpic := &domain.CatalogItem{OrganizationID: org, Kind: domain.CatalogIssueType, Name: "Other", HierarchyLevel: domain.HierarchyEpic, Icon: "epic", Color: "purple"}
 	if err := repo.InsertItem(ctx, extraEpic); apperror.CodeOf(err) != "catalog.hierarchy_level_taken" {
 		t.Fatalf("second epic-level type = %v, want catalog.hierarchy_level_taken", err)
 	}
