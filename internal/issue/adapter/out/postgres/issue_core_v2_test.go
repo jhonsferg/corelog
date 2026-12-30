@@ -65,7 +65,7 @@ func (e v2Env) newIssue(t *testing.T, summary string) *domain.Issue {
 func TestIssueV2FieldsRoundTrip(t *testing.T) {
 	e := newV2Env(t)
 	ctx := context.Background()
-	issue := newKeyTestIssue(e.project, e.lead, "Campos nuevos")
+	issue := newKeyTestIssue(e.project, e.lead, "New fields")
 	original, remaining, points := int64(28800), int64(7200), 13.5
 	start, due := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC), time.Date(2026, 12, 15, 0, 0, 0, 0, time.UTC)
 	issue.OriginalEstimateSeconds, issue.RemainingEstimateSeconds = &original, &remaining
@@ -220,7 +220,7 @@ func TestPatchWritesOneBatchOneEventAndRollsBackTogether(t *testing.T) {
 	svc := e.service(e.publisher())
 
 	res, err := svc.Patch(ctx, issue.ID, e.lead, "user", port.PatchInput{
-		Summary: port.Some("Nuevo"), StoryPoints: port.Some(5.0), Flagged: port.Some(true), DueDate: port.Some(time.Date(2026, 12, 20, 0, 0, 0, 0, time.UTC)),
+		Summary: port.Some("New"), StoryPoints: port.Some(5.0), Flagged: port.Some(true), DueDate: port.Some(time.Date(2026, 12, 20, 0, 0, 0, 0, time.UTC)),
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -243,11 +243,11 @@ func TestPatchWritesOneBatchOneEventAndRollsBackTogether(t *testing.T) {
 
 	// A failing outbox rolls the whole patch back.
 	broken := e.service(failingPublisher{})
-	if _, err := broken.Patch(ctx, issue.ID, e.lead, "user", port.PatchInput{Summary: port.Some("No debe quedar")}); err == nil {
+	if _, err := broken.Patch(ctx, issue.ID, e.lead, "user", port.PatchInput{Summary: port.Some("Must not remain")}); err == nil {
 		t.Fatal("patch succeeded although the event failed")
 	}
 	after, _ := e.repo.FindByID(ctx, issue.ID)
-	if after.Summary != "Nuevo" {
+	if after.Summary != "New" {
 		t.Fatalf("summary = %q, the failed patch must roll back", after.Summary)
 	}
 	var total int
