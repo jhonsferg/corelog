@@ -45,7 +45,7 @@ describe('ErrorState', () => {
     expect(el.textContent).toContain('Check your connection');
   });
 
-  it('replaces a raw English API message with friendly Spanish copy', () => {
+  it('replaces a raw API message with friendly copy', () => {
     const fixture = create();
     fixture.componentInstance.message.set('Internal Server Error: request failed');
     fixture.componentInstance.status.set(500);
