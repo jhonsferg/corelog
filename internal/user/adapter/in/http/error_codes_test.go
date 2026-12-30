@@ -57,7 +57,7 @@ func TestUserHTTP_ErrorCodes(t *testing.T) {
 	})
 
 	t.Run("invalid body returns validation.failed with field details", func(t *testing.T) {
-		rec := doJSON(t, router, http.MethodPost, "/auth/register", `{"name":"","email":"no-es-correo","password":"x","password_confirmation":"x"}`, "")
+		rec := doJSON(t, router, http.MethodPost, "/auth/register", `{"name":"","email":"not-an-email","password":"x","password_confirmation":"x"}`, "")
 		if rec.Code != http.StatusUnprocessableEntity {
 			t.Fatalf("status %d, want 422", rec.Code)
 		}
