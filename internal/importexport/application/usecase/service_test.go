@@ -96,13 +96,13 @@ func (f *fakeImporter) Import(_ context.Context, in port.ImportRow) (string, err
 	f.rows = append(f.rows, in.Row)
 	f.dry = append(f.dry, in.DryRun)
 	if in.Row.Summary == f.reject {
-		return "", apperror.New(apperror.KindValidation, "unknown issue type: X")
+		return "", apperror.New(apperror.KindValidation, "tipo de incidencia desconocido: X")
 	}
 	if in.Row.Summary == "boom" {
 		return "", errors.New("pq: connection secret")
 	}
 	if in.Row.Summary == f.partial {
-		return "K-9", errors.New("created K-9, but it could not be moved to the status")
+		return "K-9", errors.New("creada K-9, pero no se pudo pasar al estado")
 	}
 	if in.DryRun {
 		return "", nil
@@ -165,12 +165,12 @@ func newEnv(rows []port.ExportRow) *env {
 	return e
 }
 
-const sample = "Summary,Description,Labels\nOne,d1,a\nTwo,d2,b\nboom,d3,\nrejected,d4,\n,no summary,\n"
+const sample = "Summary,Description,Labels\nUno,d1,a\nDos,d2,b\nboom,d3,\nrechazada,d4,\n,sin resumen,\n"
 
 func TestUploadPreviewStartAndRun(t *testing.T) {
 	e := newEnv(nil)
 	ctx := context.Background()
-	e.importer.reject = "rejected"
+	e.importer.reject = "rechazada"
 	pv, err := e.svc.Upload(ctx, e.actor, "user", e.project, `C:\temp\..\jira.csv`, []byte(sample))
 	if err != nil {
 		t.Fatal(err)
@@ -207,7 +207,7 @@ func TestUploadPreviewStartAndRun(t *testing.T) {
 	for _, re := range done.Errors {
 		byRow[re.Row] = strings.Join(re.Errors, ";")
 	}
-	if !strings.Contains(byRow[4], "issue type") || byRow[5] != "the summary is required" || strings.Contains(byRow[3], "secret") {
+	if !strings.Contains(byRow[4], "tipo de incidencia") || byRow[5] != "el resumen es obligatorio" || strings.Contains(byRow[3], "secret") {
 		t.Fatalf("report %v (internal errors must not leak)", byRow)
 	}
 	if len(e.pub.events) != 1 || e.pub.events[0].Type != "import.completed" {
@@ -215,7 +215,7 @@ func TestUploadPreviewStartAndRun(t *testing.T) {
 	}
 	// Error report as CSV.
 	var buf bytes.Buffer
-	if err := e.svc.ErrorReport(ctx, e.actor, "user", e.project, pv.JobID, &buf); err != nil || !strings.Contains(buf.String(), "row,errors") || !strings.Contains(buf.String(), "issue type") {
+	if err := e.svc.ErrorReport(ctx, e.actor, "user", e.project, pv.JobID, &buf); err != nil || !strings.Contains(buf.String(), "fila,errores") || !strings.Contains(buf.String(), "tipo de incidencia") {
 		t.Fatalf("report %q %v", buf.String(), err)
 	}
 	if jobs, _ := e.svc.Jobs(ctx, e.actor, "user", e.project); len(jobs) != 1 {
@@ -226,8 +226,8 @@ func TestUploadPreviewStartAndRun(t *testing.T) {
 func TestDryRunCreatesNothingAndPartialRowsAreReported(t *testing.T) {
 	e := newEnv(nil)
 	ctx := context.Background()
-	e.importer.partial = "Two"
-	pv, _ := e.svc.Upload(ctx, e.actor, "user", e.project, "a.csv", []byte("Summary\nOne\nTwo\n"))
+	e.importer.partial = "Dos"
+	pv, _ := e.svc.Upload(ctx, e.actor, "user", e.project, "a.csv", []byte("Summary\nUno\nDos\n"))
 	_, _ = e.svc.Start(ctx, e.actor, "user", e.project, pv.JobID, pv.SuggestedMapping, true)
 	_ = e.svc.RunQueued(ctx)
 	for _, d := range e.importer.dry {
@@ -310,7 +310,7 @@ func TestExportNeutralizesFormulas(t *testing.T) {
 	rows := []port.ExportRow{
 		{Key: "CORE-1", Summary: "=HYPERLINK(\"http://evil\")", Description: "+cmd|' /C calc'!A0", Type: "Bug", Priority: "High", Status: "Open",
 			AssigneeEmail: "@admin", Labels: []string{"a", "-b"}, Created: due, Updated: due, DueDate: &due, StoryPoints: &points},
-		{Key: "CORE-2", Summary: "Normal, with comma", Created: due, Updated: due},
+		{Key: "CORE-2", Summary: "Normal, con coma", Created: due, Updated: due},
 	}
 	e := newEnv(rows)
 	e.search.ids = []uuid.UUID{uuid.New(), uuid.New()}
@@ -320,7 +320,7 @@ func TestExportNeutralizesFormulas(t *testing.T) {
 		t.Fatalf("export: %q %v query %q", key, err, e.search.query)
 	}
 	out := buf.String()
-	for _, want := range []string{"'=HYPERLINK", "'+cmd", "'@admin", "2026-08-01", "2.5", `"Normal, with comma"`, "a,-b"} {
+	for _, want := range []string{"'=HYPERLINK", "'+cmd", "'@admin", "2026-08-01", "2.5", `"Normal, con coma"`, "a,-b"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("export lacks %q:\n%s", want, out)
 		}
