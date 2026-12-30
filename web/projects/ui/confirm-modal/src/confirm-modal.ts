@@ -19,8 +19,8 @@ export class ConfirmModal {
   readonly title = input.required<string>();
   /** Consequence of the action, visible before confirming. */
   readonly description = input<string>();
-  readonly confirmText = input('Confirm');
-  readonly cancelText = input('Cancel');
+  readonly confirmText = input('Confirmar');
+  readonly cancelText = input('Cancelar');
   /** Marks the action as destructive: the confirm button uses the danger style. */
   readonly danger = input(false);
   readonly loading = input(false);
