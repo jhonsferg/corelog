@@ -56,7 +56,7 @@ export class WorkflowRuleList {
     specsOfKind(this.kind()).map((spec) => ({ value: spec.type, label: spec.label })),
   );
   protected readonly resolutionOptions = computed<SelectFieldOption[]>(() => [
-    { value: DEFAULT_DONE_RESOLUTION, label: 'Hecho (resolución predeterminada)' },
+    { value: DEFAULT_DONE_RESOLUTION, label: 'Done (default resolution)' },
     ...this.resolutions(),
   ]);
 
