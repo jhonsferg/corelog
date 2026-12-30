@@ -23,12 +23,12 @@
               size="small"
               severity="secondary"
               [outlined]="true"
-              label="Columnas"
+              label="Columns"
               icon="pi pi-sliders-h"
               (onClick)="chooser.toggle($event)"
             />
             <p-popover appendTo="body" #chooser>
-              <div class="data-table__chooser" role="group" aria-label="Columnas visibles">
+              <div class="data-table__chooser" role="group" aria-label="Visible columns">
                 @for (column of columns(); track column.key) {
                   <label class="data-table__check">
                     <input
@@ -43,7 +43,7 @@
               </div>
             </p-popover>
           }
-          <div class="data-table__density" role="group" aria-label="Densidad">
+          <div class="data-table__density" role="group" aria-label="Density">
             <label class="data-table__segment">
               <input
                 type="radio"
@@ -52,7 +52,7 @@
                 [checked]="activeDensity() === 'comfortable'"
                 (change)="setDensity('comfortable')"
               />
-              <span>Cómoda</span>
+              <span>Comfortable</span>
             </label>
             <label class="data-table__segment">
               <input
@@ -62,7 +62,7 @@
                 [checked]="activeDensity() === 'compact'"
                 (change)="setDensity('compact')"
               />
-              <span>Compacta</span>
+              <span>Compact</span>
             </label>
           </div>
         </div>
@@ -82,9 +82,9 @@
     <div class="data-table__footer">
       <span class="data-table__total">
         @if (range(); as r) {
-          {{ r.from }} a {{ r.to }} de {{ r.total }} elementos
+          {{ r.from }} to {{ r.to }} of {{ r.total }} items
         } @else {
-          0 elementos
+          0 items
         }
       </span>
       <div class="data-table__pager">
@@ -94,26 +94,26 @@
           [options]="pageSizeOptions()"
           optionLabel="label"
           optionValue="value"
-          ariaLabel="Elementos por página"
+          ariaLabel="Items per page"
           [ngModel]="page.pageSize"
           (ngModelChange)="onPageSizeChange($event)"
         />
         <button
           type="button"
           class="data-table__icon-button"
-          aria-label="Página anterior"
-          appTooltip="Página anterior"
+          aria-label="Previous page"
+          appTooltip="Previous page"
           [disabled]="page.page <= 1"
           (click)="changePage(page.page - 1, page.pageSize)"
         >
           <i class="pi pi-chevron-left" aria-hidden="true"></i>
         </button>
-        <span class="data-table__page-status">Página {{ page.page }} de {{ totalPages() }}</span>
+        <span class="data-table__page-status">Page {{ page.page }} of {{ totalPages() }}</span>
         <button
           type="button"
           class="data-table__icon-button"
-          aria-label="Página siguiente"
-          appTooltip="Página siguiente"
+          aria-label="Next page"
+          appTooltip="Next page"
           [disabled]="page.page >= totalPages()"
           (click)="changePage(page.page + 1, page.pageSize)"
         >
@@ -129,7 +129,7 @@
     @if (emptyState(); as custom) {
       <ng-container *ngTemplateOutlet="custom" />
     } @else {
-      <app-empty-state title="Sin resultados" description="No hay elementos que mostrar." />
+      <app-empty-state title="No results" description="There are no items to show." />
     }
   </div>
 </ng-template>
@@ -154,8 +154,8 @@
     <button
       type="button"
       class="data-table__icon-button"
-      aria-label="Acciones de la fila"
-      appTooltip="Acciones de la fila"
+      aria-label="Row actions"
+      appTooltip="Row actions"
       aria-haspopup="menu"
       (click)="openRowMenu($event, row, rowMenu)"
     >
@@ -175,7 +175,7 @@
       />
     </div>
   } @else if (showSkeleton()) {
-    <div role="status" aria-busy="true" aria-label="Cargando">
+    <div role="status" aria-busy="true" aria-label="Loading">
       <p-table [value]="skeletonRows()">
         <ng-template pTemplate="header">
           <tr>
@@ -211,7 +211,7 @@
               <label class="data-table__check data-table__check--touch">
                 <input
                   type="checkbox"
-                  aria-label="Seleccionar fila"
+                  aria-label="Select row"
                   [checked]="isSelected(row)"
                   (change)="toggleRow(row, $event)"
                 />
@@ -270,7 +270,7 @@
                   <label class="data-table__check data-table__check--touch">
                     <input
                       type="checkbox"
-                      aria-label="Seleccionar todas las filas"
+                      aria-label="Select all rows"
                       [checked]="allChecked()"
                       [indeterminate]="someChecked()"
                       (change)="toggleAll($event)"
@@ -307,7 +307,7 @@
               }
               @if (showActionsColumn()) {
                 <th class="data-table__col-actions">
-                  <span class="data-table__sr-only">Acciones</span>
+                  <span class="data-table__sr-only">Actions</span>
                 </th>
               }
             </tr>
@@ -327,7 +327,7 @@
                   <label class="data-table__check data-table__check--touch">
                     <input
                       type="checkbox"
-                      aria-label="Seleccionar fila"
+                      aria-label="Select row"
                       [checked]="isSelected(row)"
                       (change)="toggleRow(row, $event)"
                     />
