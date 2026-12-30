@@ -60,11 +60,11 @@ export class OrgLogoField {
       .subscribe({
         next: () => {
           this.busy.set(false);
-          this.notify.success('Logo actualizado');
+          this.notify.success('Logo updated');
         },
         error: (error: unknown) => {
           this.busy.set(false);
-          this.notify.error(adminErrorMessage(error, 'No se pudo subir el logo.'));
+          this.notify.error(adminErrorMessage(error, 'The logo could not be uploaded.'));
         },
       });
   }
@@ -73,10 +73,10 @@ export class OrgLogoField {
     this.busy.set(true);
     firstValueFrom(this.admin.removeLogo(this.organizationId()))
       .then(() => {
-        this.notify.success('Logo eliminado');
+        this.notify.success('Logo deleted');
       })
       .catch((error: unknown) => {
-        this.notify.error(adminErrorMessage(error, 'No se pudo quitar el logo.'));
+        this.notify.error(adminErrorMessage(error, 'The logo could not be removed.'));
       })
       .finally(() => {
         this.busy.set(false);
