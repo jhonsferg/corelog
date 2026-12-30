@@ -98,9 +98,9 @@ func TestValidateSettings(t *testing.T) {
 
 func TestQueryGrammar(t *testing.T) {
 	me, other := uuid.New(), uuid.New()
-	card := Card{Key: "ABC-1", Summary: "Fix the login", Type: "Bug", TypeKey: "bug", Priority: "Alta", PriorityKey: "high",
+	card := Card{Key: "ABC-1", Summary: "Arreglar el login", Type: "Bug", TypeKey: "bug", Priority: "Alta", PriorityKey: "high",
 		AssigneeID: &me, AssigneeName: "Ada", Labels: []string{"backend", "urgente"}, StatusName: "En curso", Flagged: true}
-	unassigned := Card{Summary: "other", Type: "Tarea", TypeKey: "task", Priority: "Baja", PriorityKey: "low"}
+	unassigned := Card{Summary: "otra", Type: "Tarea", TypeKey: "task", Priority: "Baja", PriorityKey: "low"}
 	ctx := QueryContext{CurrentUser: me}
 	for _, tc := range []struct {
 		query         string
@@ -184,7 +184,7 @@ func TestAssembleViewColumnsWIPAndUnmapped(t *testing.T) {
 	if c := view.Columns[1]; c.Count != 0 || c.Total != 3 || c.WIP != WIPOverMax {
 		t.Errorf("doing column count=%d total=%d wip=%s, want 0/3/over_max", c.Count, c.Total, c.WIP)
 	}
-	if view.UnmappedCount != 1 || view.Unmapped.Name != "Unassigned" {
+	if view.UnmappedCount != 1 || view.Unmapped.Name != "Sin asignar" {
 		t.Errorf("unmapped = %d %q", view.UnmappedCount, view.Unmapped.Name)
 	}
 	all := AssembleView(board, cards, nil, nil, QueryContext{})
@@ -212,7 +212,7 @@ func TestAssembleViewSwimlanes(t *testing.T) {
 	for _, l := range v.Swimlanes {
 		names = append(names, l.Name)
 	}
-	if len(names) != 3 || names[0] != "Ada" || names[1] != "Bob" || names[2] != "Unassigned" || v.Swimlanes[0].Count != 2 {
+	if len(names) != 3 || names[0] != "Ada" || names[1] != "Bob" || names[2] != "Sin asignar" || v.Swimlanes[0].Count != 2 {
 		t.Errorf("assignee lanes = %+v", v.Swimlanes)
 	}
 	if v.Columns[0].Cards[0].SwimlaneID != bob.String() || v.Columns[0].Cards[1].SwimlaneID != LaneUnassigned {
@@ -236,7 +236,7 @@ func TestAssembleViewSwimlanes(t *testing.T) {
 	byQuery := base
 	byQuery.SwimlaneMode = SwimlanesQuery
 	laneID := uuid.New()
-	byQuery.Swimlanes = []Swimlane{{ID: laneID, Name: "Bugs", Query: "type = bug"}, {ID: uuid.New(), Name: "Empty", Query: "labels = zzz"}}
+	byQuery.Swimlanes = []Swimlane{{ID: laneID, Name: "Bugs", Query: "type = bug"}, {ID: uuid.New(), Name: "Vacia", Query: "labels = zzz"}}
 	q1, _ := ParseQuery("type = bug")
 	q2, _ := ParseQuery("labels = zzz")
 	v = AssembleView(&byQuery, cards, nil, []Matcher{q1, q2}, QueryContext{})
