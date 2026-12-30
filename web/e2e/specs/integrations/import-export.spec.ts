@@ -9,7 +9,7 @@ interface IssueRow {
   readonly summary: string;
 }
 
-test.describe('importar y exportar', () => {
+test.describe('import and export', () => {
   test('imports a CSV: upload, map, review, import and verify the created issues', async ({
     as,
     api,
@@ -21,8 +21,8 @@ test.describe('importar y exportar', () => {
     const tag = data.uniqueName('imp');
     const csv = [
       'Title,Priority,Labels',
-      `${tag} uno,High,a;b`,
-      `${tag} dos,Low,c`,
+      `${tag} one,High,a;b`,
+      `${tag} two,Low,c`,
       ',Medium,no-title',
     ].join('\n');
     const file = testInfo.outputPath('issues.csv');
@@ -34,7 +34,7 @@ test.describe('importar y exportar', () => {
 
     // Files over the limit or of another kind are refused before any request.
     await page.getByTestId('import-file').setInputFiles({
-      name: 'datos.xlsx',
+      name: 'data.xlsx',
       mimeType: 'application/octet-stream',
       buffer: Buffer.from('x'),
     });
@@ -86,7 +86,7 @@ test.describe('importar y exportar', () => {
     const owner = await api('owner');
     const orgId = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', orgId, 'exp');
-    const summary = data.uniqueName('exportada');
+    const summary = data.uniqueName('exported');
     const created = await owner.post('issues', {
       data: { project_id: project.id, summary, description: 'e2e' },
     });
