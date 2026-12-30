@@ -333,7 +333,7 @@ func (r *ProjectRepository) AllocateIssueNumber(ctx context.Context, projectID u
 
 // FindByOrganization lists the live projects of the organization that the scope allows to see.
 // Projects where the user is an explicit member, or a member of a team with access, are always
-// se incluyen.
+// included.
 func (r *ProjectRepository) FindByOrganization(ctx context.Context, orgID uuid.UUID, scope port.VisibilityScope) ([]*domain.Project, error) {
 	var rows []projectRow
 	if err := sqlx.SelectContext(ctx, r.exec(ctx), &rows, `
