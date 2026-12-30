@@ -16,8 +16,8 @@ import {
 
 const rule = (patch: Partial<AutomationRuleDraft> = {}): AutomationRuleDraft => ({
   ...emptyRule(),
-  name: 'Regla',
-  actions: [{ type: 'add_comment', text: 'Hola' }],
+  name: 'Rule',
+  actions: [{ type: 'add_comment', text: 'Hello' }],
   ...patch,
 });
 
@@ -37,7 +37,7 @@ describe('list operations', () => {
   });
 
   it('parses comma lists', () => {
-    expect(parseList(' Error, Tarea ,, ')).toEqual(['Error', 'Tarea']);
+    expect(parseList(' Bug, Task ,, ')).toEqual(['Bug', 'Task']);
   });
 });
 
@@ -45,13 +45,13 @@ describe('summarizeRule', () => {
   it('reads the rule as a sentence', () => {
     const text = summarizeRule(
       rule({
-        trigger: { type: 'issue_transitioned', to: 'Hecho' },
-        conditions: [{ type: 'field_equals', field: 'priority', value: 'Alta' }],
-        actions: [{ type: 'add_comment', text: 'Listo {{issue.key}}' }],
+        trigger: { type: 'issue_transitioned', to: 'Done' },
+        conditions: [{ type: 'field_equals', field: 'priority', value: 'High' }],
+        actions: [{ type: 'add_comment', text: 'Ready {{issue.key}}' }],
       }),
     );
     expect(text).toBe(
-      'Cuando una incidencia pase a «Hecho», si prioridad es «Alta», entonces añadir el comentario «Listo {{issue.key}}».',
+      'When an issue moves to "Done", if priority is "High", then add the comment "Ready {{issue.key}}".',
     );
   });
 
@@ -59,13 +59,13 @@ describe('summarizeRule', () => {
     const text = summarizeRule(
       rule({
         actions: [
-          { type: 'add_label', label: 'urgente' },
+          { type: 'add_label', label: 'urgent' },
           { type: 'assign_issue', who: 'lead' },
         ],
       }),
     );
     expect(text).toBe(
-      'Cuando se cree una incidencia, entonces añadir la etiqueta «urgente» y asignarla a la persona líder del proyecto.',
+      'When an issue is created, then add the label "urgent" and assign it to the project lead.',
     );
   });
 
@@ -83,7 +83,7 @@ describe('summarizeRule', () => {
   it('describes a scheduled trigger', () => {
     expect(
       summarizeRule(rule({ trigger: { type: 'scheduled', everyMinutes: 60, query: 'a = b' } })),
-    ).toMatch(/^Cada 60 minutos, para las incidencias que cumplan «a = b»/);
+    ).toMatch(/^Every 60 minutes, for the issues matching "a = b"/);
   });
 });
 
@@ -124,9 +124,9 @@ describe('validateRule', () => {
   });
 
   it('rejects unknown smart values and unclosed braces', () => {
-    expect(smartValueProblem('Hola {{issue.key}}')).toBeNull();
-    expect(smartValueProblem('Hola {{issue.nope}}')).not.toBeNull();
-    expect(smartValueProblem('Hola {{issue.key')).not.toBeNull();
+    expect(smartValueProblem('Hello {{issue.key}}')).toBeNull();
+    expect(smartValueProblem('Hello {{issue.nope}}')).not.toBeNull();
+    expect(smartValueProblem('Hello {{issue.key')).not.toBeNull();
     expect(validateRule(rule({ actions: [{ type: 'add_comment', text: '{{x}}' }] }))).toHaveLength(
       1,
     );
@@ -149,7 +149,7 @@ describe('duplicateDraft', () => {
   it('copies the definition disabled with a new name', () => {
     const original = rule({ enabled: true, actions: [actionOfType('add_label')] });
     const copy = duplicateDraft(original);
-    expect(copy.name).toBe('Regla (copia)');
+    expect(copy.name).toBe('Rule (copy)');
     expect(copy.enabled).toBe(false);
     expect(copy.actions[0]).not.toBe(original.actions[0]);
   });
