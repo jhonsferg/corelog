@@ -34,7 +34,7 @@ func addPlanningSeed(ds *dataset, orgID, owner, guest, project uuid.UUID) {
 	// Monday 2026-11-30 09:30 in Madrid (UTC+1 in winter), every weekday; the Tuesday holiday is cancelled.
 	start := time.Date(2026, 11, 30, 8, 30, 0, 0, time.UTC)
 	cancelled := time.Date(2026, 12, 8, 8, 30, 0, 0, time.UTC)
-	events.add(daily, owner, orgID, nil, "Team daily", "Daily team follow-up", "Sala Atenea",
+	events.add(daily, owner, orgID, nil, "Team daily", "Daily team follow-up", "Athena Room",
 		start, start.Add(15*time.Minute), false, "Europe/Madrid", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR",
 		`[{"original_start":"`+cancelled.Format(time.RFC3339)+`","cancelled":true}]`, "organization", "teal", at, at)
 	attendees.add(daily, guest, "accepted", at)
