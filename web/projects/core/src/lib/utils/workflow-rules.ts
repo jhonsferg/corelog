@@ -28,28 +28,28 @@ export interface RuleSpec {
 }
 
 export const PROJECT_ROLE_OPTIONS: readonly RuleOption[] = [
-  { value: 'lead', label: 'Lead' },
-  { value: 'contributor', label: 'Contributor' },
-  { value: 'viewer', label: 'Viewer' },
+  { value: 'lead', label: 'Líder' },
+  { value: 'contributor', label: 'Colaborador' },
+  { value: 'viewer', label: 'Observador' },
 ];
 
 export const ASSIGN_TARGET_OPTIONS: readonly RuleOption[] = [
-  { value: 'reporter', label: 'Whoever reported the issue' },
-  { value: 'current_user', label: 'Whoever runs the transition' },
-  { value: 'lead', label: 'The project lead' },
-  { value: 'unassigned', label: 'Nobody (unassigned)' },
+  { value: 'reporter', label: 'Quien reportó la incidencia' },
+  { value: 'current_user', label: 'Quien ejecuta la transición' },
+  { value: 'lead', label: 'El líder del proyecto' },
+  { value: 'unassigned', label: 'Nadie (sin responsable)' },
 ];
 
 export const PERMISSION_OPTIONS: readonly RuleOption[] = [
-  { value: 'edit_issue', label: 'Edit issues' },
-  { value: 'assign_issue', label: 'Assign issues' },
-  { value: 'transition_issue', label: 'Change status' },
-  { value: 'comment_issue', label: 'Comment' },
-  { value: 'move_cards', label: 'Move cards' },
-  { value: 'manage_sprints', label: 'Manage sprints' },
-  { value: 'manage_workflow', label: 'Manage the workflow' },
-  { value: 'manage_members', label: 'Manage members' },
-  { value: 'edit_project', label: 'Edit the project' },
+  { value: 'edit_issue', label: 'Editar incidencias' },
+  { value: 'assign_issue', label: 'Asignar incidencias' },
+  { value: 'transition_issue', label: 'Cambiar de estado' },
+  { value: 'comment_issue', label: 'Comentar' },
+  { value: 'move_cards', label: 'Mover tarjetas' },
+  { value: 'manage_sprints', label: 'Gestionar sprints' },
+  { value: 'manage_workflow', label: 'Gestionar el flujo de trabajo' },
+  { value: 'manage_members', label: 'Gestionar miembros' },
+  { value: 'edit_project', label: 'Editar el proyecto' },
 ];
 
 /** Value of the "done" resolution that the server maps to the organization default. */
@@ -57,17 +57,17 @@ export const DEFAULT_DONE_RESOLUTION = 'done';
 
 /** Standard fields a transition may ask for, besides the custom ones (`cf_` plus 32 hex digits). */
 export const STANDARD_FIELD_OPTIONS: readonly RuleOption[] = [
-  { value: 'story_points', label: 'Story points' },
-  { value: 'due_date', label: 'Due date' },
-  { value: 'start_date', label: 'Start date' },
-  { value: 'flagged', label: 'Flagged' },
+  { value: 'story_points', label: 'Puntos de historia' },
+  { value: 'due_date', label: 'Fecha de vencimiento' },
+  { value: 'start_date', label: 'Fecha de inicio' },
+  { value: 'flagged', label: 'Marcada' },
 ];
 
 const FIELD_PARAM: RuleParamSpec = {
   key: 'field',
-  label: 'Field',
+  label: 'Campo',
   control: 'field',
-  help: 'A standard field or a custom field (cf_…).',
+  help: 'Un campo estándar o un campo personalizado (cf_…).',
 };
 
 /** Typed registry of every rule the engine understands. The editor builds its forms from it. */
@@ -75,127 +75,127 @@ export const RULE_SPECS: readonly RuleSpec[] = [
   {
     type: 'user_in_role',
     kind: 'condition',
-    label: 'The actor has a role',
-    description: 'Only people with one of the checked roles see the transition.',
-    params: [{ key: 'roles', label: 'Allowed roles', control: 'roles' }],
+    label: 'Quien ejecuta tiene un rol',
+    description: 'Solo las personas con alguno de los roles marcados ven la transición.',
+    params: [{ key: 'roles', label: 'Roles permitidos', control: 'roles' }],
   },
   {
     type: 'is_assignee',
     kind: 'condition',
-    label: 'The actor is the assignee',
-    description: 'Only the person assigned to the issue can run it.',
+    label: 'Quien ejecuta es el responsable',
+    description: 'Solo la persona asignada a la incidencia puede ejecutarla.',
     params: [],
   },
   {
     type: 'is_reporter',
     kind: 'condition',
-    label: 'The actor reported the issue',
-    description: 'Only the person who reported the issue can run it.',
+    label: 'Quien ejecuta reportó la incidencia',
+    description: 'Solo quien reportó la incidencia puede ejecutarla.',
     params: [],
   },
   {
     type: 'permission',
     kind: 'condition',
-    label: 'The actor has a permission',
-    description: 'Requires a project permission.',
-    params: [{ key: 'permission', label: 'Permission', control: 'permission' }],
+    label: 'Quien ejecuta tiene un permiso',
+    description: 'Exige un permiso del proyecto.',
+    params: [{ key: 'permission', label: 'Permiso', control: 'permission' }],
   },
   {
     type: 'field_equals',
     kind: 'condition',
-    label: 'A field has a value',
-    description: 'The transition is only available if the field has the given value.',
-    params: [FIELD_PARAM, { key: 'value', label: 'Value', control: 'text' }],
+    label: 'Un campo tiene un valor',
+    description: 'La transición solo está disponible si el campo vale lo indicado.',
+    params: [FIELD_PARAM, { key: 'value', label: 'Valor', control: 'text' }],
   },
   {
     type: 'required_field',
     kind: 'validator',
-    label: 'A field is required',
-    description: 'Asks for a value of the field before changing status.',
+    label: 'Un campo es obligatorio',
+    description: 'Pide un valor para el campo antes de cambiar de estado.',
     params: [FIELD_PARAM],
   },
   {
     type: 'comment_required',
     kind: 'validator',
-    label: 'Require a comment',
-    description: 'The actor must write a comment.',
+    label: 'Exigir un comentario',
+    description: 'Quien ejecuta debe escribir un comentario.',
     params: [],
   },
   {
     type: 'resolution_required',
     kind: 'validator',
-    label: 'Require a resolution',
-    description: 'The actor must choose a resolution.',
+    label: 'Exigir una resolución',
+    description: 'Quien ejecuta debe elegir una resolución.',
     params: [],
   },
   {
     type: 'subtasks_done',
     kind: 'validator',
-    label: 'Subtasks completed',
-    description: 'All subtasks must be in a status of the Done category.',
+    label: 'Subtareas completadas',
+    description: 'Todas las subtareas deben estar en un estado de categoría Hecho.',
     params: [],
   },
   {
     type: 'assignee_set',
     kind: 'validator',
-    label: 'Require an assignee',
-    description: 'The issue must have an assignee or one will be requested.',
+    label: 'Exigir un responsable',
+    description: 'La incidencia debe tener responsable o se pedirá uno.',
     params: [],
   },
   {
     type: 'set_resolution',
     kind: 'postFunction',
-    label: 'Set the resolution',
-    description: 'Sets the issue resolution when the transition runs.',
-    params: [{ key: 'resolution', label: 'Resolution', control: 'resolution' }],
+    label: 'Establecer la resolución',
+    description: 'Fija la resolución de la incidencia al ejecutar la transición.',
+    params: [{ key: 'resolution', label: 'Resolución', control: 'resolution' }],
   },
   {
     type: 'clear_resolution',
     kind: 'postFunction',
-    label: 'Clear the resolution',
-    description: 'Removes the resolution, for example on reopening.',
+    label: 'Borrar la resolución',
+    description: 'Quita la resolución, por ejemplo al reabrir.',
     params: [],
   },
   {
     type: 'assign',
     kind: 'postFunction',
-    label: 'Assign the issue',
-    description: 'Changes the assignee when the transition runs.',
-    params: [{ key: 'to', label: 'Assign to', control: 'assignTarget' }],
+    label: 'Asignar la incidencia',
+    description: 'Cambia el responsable al ejecutar la transición.',
+    params: [{ key: 'to', label: 'Asignar a', control: 'assignTarget' }],
   },
   {
     type: 'set_field',
     kind: 'postFunction',
-    label: 'Set the value of a field',
-    description: 'Writes a fixed value into a field.',
-    params: [FIELD_PARAM, { key: 'value', label: 'Value', control: 'text' }],
+    label: 'Fijar el valor de un campo',
+    description: 'Escribe un valor fijo en un campo.',
+    params: [FIELD_PARAM, { key: 'value', label: 'Valor', control: 'text' }],
   },
   {
     type: 'add_comment',
     kind: 'postFunction',
-    label: 'Add a comment',
-    description: 'Leaves an automatic comment on the issue.',
+    label: 'Añadir un comentario',
+    description: 'Deja un comentario automático en la incidencia.',
     params: [
       {
         key: 'text',
-        label: 'Comment text',
+        label: 'Texto del comentario',
         control: 'textarea',
-        help: 'At most 2000 characters.',
+        help: 'Máximo 2000 caracteres.',
       },
     ],
   },
   {
     type: 'emit',
     kind: 'postFunction',
-    label: 'Emit an event',
-    description: 'Publishes a named event for the automations.',
+    label: 'Emitir un evento',
+    description: 'Publica un evento con nombre para las automatizaciones.',
     params: [
       {
         key: 'event',
-        label: 'Event name',
+        label: 'Nombre del evento',
         control: 'text',
         placeholder: 'issue.reviewed',
-        help: 'Lowercase letters, numbers and underscores separated by dots.',
+        help: 'Minúsculas, números y guiones bajos separados por puntos.',
       },
     ],
   },
@@ -223,11 +223,11 @@ export function newRule(type: string): WorkflowRule {
   return { type, params };
 }
 
-/** Name of a field for display: standard fields by name, custom ones as "Custom field". */
+/** Name of a field for display: standard fields by name, custom ones as "Campo personalizado". */
 export function fieldLabel(field: string): string {
   const standard = STANDARD_FIELD_OPTIONS.find((option) => option.value === field);
   if (standard) return standard.label;
-  return field.startsWith('cf_') ? 'Custom field' : field;
+  return field.startsWith('cf_') ? 'Campo personalizado' : field;
 }
 
 function optionLabel(options: readonly RuleOption[], value: unknown): string {
@@ -260,17 +260,17 @@ export function describeRule(rule: WorkflowRule): string {
   }
 }
 
-/** Client-side check of a rule form: a message for the first missing parameter, or null. */
+/** Client-side check of a rule form: a Spanish message for the first missing parameter, or null. */
 export function ruleFieldError(rule: WorkflowRule): string | null {
   const spec = ruleSpec(rule.type);
-  if (!spec) return 'Unknown rule type.';
+  if (!spec) return 'Tipo de regla desconocido.';
   for (const param of spec.params) {
     const value = rule.params[param.key];
     if (param.control === 'roles') {
-      if (!Array.isArray(value) || value.length === 0) return 'Choose at least one role.';
+      if (!Array.isArray(value) || value.length === 0) return 'Elige al menos un rol.';
     } else if (typeof value !== 'string' || value.trim() === '') {
       if (param.control !== 'text' || spec.type !== 'field_equals') {
-        return `Enter "${param.label.toLowerCase()}".`;
+        return `Indica «${param.label.toLowerCase()}».`;
       }
     }
   }
