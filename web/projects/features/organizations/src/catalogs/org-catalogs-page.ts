@@ -65,7 +65,7 @@ export class OrgCatalogsPage {
   protected readonly canManage = computed(() => canManageOrg(this.orgs.currentRole()));
   protected readonly subtitle = computed(() => {
     const org = this.orgs.currentOrg();
-    return org ? `Catálogos de ${org.name}` : undefined;
+    return org ? `Catalogs of ${org.name}` : undefined;
   });
 
   protected readonly loading = computed(() => this.store.loading() && !this.store.loaded());
@@ -153,13 +153,11 @@ export class OrgCatalogsPage {
       next: (saved) => {
         this.busy.set(false);
         this.formOpen.set(false);
-        this.notify.success(
-          item ? `Se guardaron los cambios de ${saved.name}` : `Se creó ${saved.name}`,
-        );
+        this.notify.success(item ? `Saved the changes of ${saved.name}` : `Created ${saved.name}`);
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.formError.set(catalogErrorMessage(error, 'No se pudo guardar. Inténtalo de nuevo.'));
+        this.formError.set(catalogErrorMessage(error, 'Could not save. Try again.'));
       },
     });
   }
@@ -170,11 +168,11 @@ export class OrgCatalogsPage {
     this.store.reorder(this.active(), ids).subscribe({
       next: () => {
         this.busy.set(false);
-        this.announcement.set('Orden actualizado');
+        this.announcement.set('Order updated');
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.listError.set(catalogErrorMessage(error, 'No se pudo cambiar el orden.'));
+        this.listError.set(catalogErrorMessage(error, 'The order could not be changed.'));
       },
     });
   }
@@ -185,12 +183,12 @@ export class OrgCatalogsPage {
     this.store.update(this.active(), item.id, { isDefault: true }).subscribe({
       next: () => {
         this.busy.set(false);
-        this.announcement.set(`${item.name} es ahora el predeterminado`);
-        this.notify.success(`${item.name} es ahora el predeterminado`);
+        this.announcement.set(`${item.name} is now the default`);
+        this.notify.success(`${item.name} is now the default`);
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.listError.set(catalogErrorMessage(error, 'No se pudo cambiar el predeterminado.'));
+        this.listError.set(catalogErrorMessage(error, 'The default could not be changed.'));
       },
     });
   }
@@ -214,15 +212,13 @@ export class OrgCatalogsPage {
       next: () => {
         this.busy.set(false);
         this.deleteOpen.set(false);
-        this.notify.success(`Se eliminó ${item.name}`);
+        this.notify.success(`Deleted ${item.name}`);
         // The issues moved to another item changed its usage count.
         if (reassignTo) this.store.refresh(this.active());
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.deleteError.set(
-          catalogErrorMessage(error, 'No se pudo eliminar. Inténtalo de nuevo.'),
-        );
+        this.deleteError.set(catalogErrorMessage(error, 'Could not delete. Try again.'));
       },
     });
   }
