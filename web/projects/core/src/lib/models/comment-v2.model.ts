@@ -1,4 +1,4 @@
-/** The six reactions the API accepts, with the glyph and the Spanish name shown in the UI. */
+/** The six reactions the API accepts, with the glyph and the name shown in the UI. */
 export const COMMENT_REACTIONS = [
   { key: 'thumbs_up', glyph: '\u{1F44D}', label: 'Like' },
   { key: 'heart', glyph: '❤️', label: 'Love it' },
