@@ -8,7 +8,7 @@ import { unsavedChangesGuard } from '@corelog/core';
 export const DASHBOARD_ROUTES: Routes = [
   {
     path: '',
-    title: 'My summary',
+    title: 'Mi resumen',
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./dashboard-page/dashboard-page').then((m) => m.DashboardPage),
   },
@@ -18,12 +18,12 @@ export const DASHBOARD_ROUTES: Routes = [
 export const DASHBOARDS_ROUTES: Routes = [
   {
     path: '',
-    title: 'Dashboards',
+    title: 'Paneles',
     loadComponent: () => import('./dashboards-page/dashboards-page').then((m) => m.DashboardsPage),
   },
   {
     path: ':id',
-    title: 'Dashboard',
+    title: 'Panel',
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./dashboard-page/dashboard-page').then((m) => m.DashboardPage),
   },
