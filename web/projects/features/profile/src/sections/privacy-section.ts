@@ -77,7 +77,7 @@ export class ProfilePrivacySection {
         await this.consents.revoke(document.slug);
       }
     } catch {
-      this.failure.set('No se pudo guardar tu elección. Inténtalo de nuevo.');
+      this.failure.set('Your choice could not be saved. Try again.');
       await this.consents.load();
     }
   }
