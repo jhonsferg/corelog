@@ -34,7 +34,7 @@ describe('ProfileNotificationsSection', () => {
     const fixture = setup(() => NEVER);
     const el = fixture.nativeElement as HTMLElement;
 
-    expect(loadingStatus(el)?.textContent).toContain('Cargando preferencias');
+    expect(loadingStatus(el)?.textContent).toContain('Loading preferences');
     expect(loadingStatus(el)?.querySelector('.pi-spinner')).not.toBeNull();
     expect(el.querySelector<HTMLInputElement>('p-toggleswitch input')?.disabled).toBe(true);
   });
