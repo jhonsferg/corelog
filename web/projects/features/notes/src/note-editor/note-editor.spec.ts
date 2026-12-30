@@ -11,8 +11,8 @@ const BASE = '/api/v1/notes';
 
 const NOTE: Note = {
   id: 'n1',
-  title: 'Meeting',
-  body: 'Topics',
+  title: 'Reunión',
+  body: 'Temas',
   color: 'yellow',
   pinned: false,
   tags: [],
@@ -25,8 +25,8 @@ const NOTE: Note = {
 function dto(extra: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     id: 'n1',
-    title: 'Meeting',
-    body: 'Topics',
+    title: 'Reunión',
+    body: 'Temas',
     color: 'yellow',
     pinned: false,
     tags: [],
@@ -72,24 +72,24 @@ describe('NoteEditor', () => {
   it('opens as a labelled panel with the note values and the privacy hint', () => {
     const { el } = setup();
     const dialog = el.querySelector('[role="dialog"]') as HTMLElement;
-    expect(dialog.textContent).toContain('Only you can see your notes.');
-    expect((el.querySelector('#note-editor-title') as HTMLInputElement).value).toBe('Meeting');
+    expect(dialog.textContent).toContain('Solo tú puedes ver tus notas.');
+    expect((el.querySelector('#note-editor-title') as HTMLInputElement).value).toBe('Reunión');
   });
 
-  it('saves a change after the pause and shows the Saved indicator', () => {
+  it('saves a change after the pause and shows the Guardado indicator', () => {
     const { fixture, el, backend } = setup();
     const title = el.querySelector('#note-editor-title') as HTMLInputElement;
-    title.value = 'Team meeting';
+    title.value = 'Reunión de equipo';
     title.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(el.querySelector('[data-testid="note-save-state"]')?.textContent).toContain('Saving');
+    expect(el.querySelector('[data-testid="note-save-state"]')?.textContent).toContain('Guardando');
 
     vi.advanceTimersByTime(NOTE_AUTOSAVE_DELAY_MS);
     const request = backend.expectOne((r) => r.method === 'PATCH' && r.url === `${BASE}/n1`);
-    expect(request.request.body).toEqual({ title: 'Team meeting' });
-    request.flush({ data: dto({ title: 'Team meeting' }) });
+    expect(request.request.body).toEqual({ title: 'Reunión de equipo' });
+    request.flush({ data: dto({ title: 'Reunión de equipo' }) });
     fixture.detectChanges();
-    expect(el.querySelector('[data-testid="note-save-state"]')?.textContent).toContain('Saved');
+    expect(el.querySelector('[data-testid="note-save-state"]')?.textContent).toContain('Guardado');
   });
 
   it('shows an error message when the save fails', () => {
@@ -101,23 +101,23 @@ describe('NoteEditor', () => {
     backend.expectOne(`${BASE}/n1`).flush(null, { status: 500, statusText: 'Err' });
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="note-save-state"]')?.textContent).toContain(
-      'Could not save',
+      'No se pudo guardar',
     );
   });
 
-  it('sends pending edits when the panel is closed with Done and emits closed', () => {
+  it('sends pending edits when the panel is closed with Listo and emits closed', () => {
     const { fixture, el, backend } = setup();
     const closed = vi.fn();
     fixture.componentInstance.closed.subscribe(closed);
     const title = el.querySelector('#note-editor-title') as HTMLInputElement;
-    title.value = 'Fast';
+    title.value = 'Rápido';
     title.dispatchEvent(new Event('input'));
 
     const buttons = Array.from(
       el.querySelectorAll<HTMLButtonElement>('.side-panel__footer button'),
     );
     buttons[buttons.length - 1].click();
-    backend.expectOne((r) => r.method === 'PATCH').flush({ data: dto({ title: 'Fast' }) });
+    backend.expectOne((r) => r.method === 'PATCH').flush({ data: dto({ title: 'Rápido' }) });
     expect(closed).toHaveBeenCalledTimes(1);
   });
 
