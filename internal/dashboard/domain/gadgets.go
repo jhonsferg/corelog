@@ -135,31 +135,31 @@ type CalendarUpcomingConfig struct {
 func DefaultTitle(gadgetType string) string {
 	switch gadgetType {
 	case GadgetAssignedToMe:
-		return "Assigned to me"
+		return "Asignadas a mí"
 	case GadgetCreatedByMe:
-		return "Created by me"
+		return "Creadas por mí"
 	case GadgetFilterResults:
-		return "Filter results"
+		return "Resultados del filtro"
 	case GadgetIssueStatistics:
-		return "Issue statistics"
+		return "Estadísticas de incidencias"
 	case GadgetPie:
-		return "Pie chart"
+		return "Gráfico circular"
 	case GadgetTwoDimensional:
-		return "Two dimensional statistics"
+		return "Estadísticas en dos dimensiones"
 	case GadgetCreatedVsResolved:
-		return "Created versus resolved"
+		return "Creadas frente a resueltas"
 	case GadgetSprintBurndown:
-		return "Sprint burndown"
+		return "Burndown del sprint"
 	case GadgetActivityStream:
-		return "Recent activity"
+		return "Actividad reciente"
 	case GadgetRecentProjects:
-		return "Recent projects"
+		return "Proyectos recientes"
 	case GadgetFavorites:
-		return "Favorites"
+		return "Favoritos"
 	case GadgetText:
-		return "Text"
+		return "Texto"
 	case GadgetCalendarUpcoming:
-		return "Upcoming events"
+		return "Próximos eventos"
 	}
 	return ""
 }
@@ -182,7 +182,7 @@ func configError(field, message string) *apperror.Error {
 // object.
 func decodeConfig(raw json.RawMessage, dst any) error {
 	if len(raw) > MaxConfigBytes {
-		return configError("", "the configuration is too large")
+		return configError("", "la configuración es demasiado grande")
 	}
 	trimmed := bytes.TrimSpace(raw)
 	if len(trimmed) == 0 || bytes.Equal(trimmed, []byte("null")) {
@@ -191,10 +191,10 @@ func decodeConfig(raw json.RawMessage, dst any) error {
 	dec := json.NewDecoder(bytes.NewReader(trimmed))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(dst); err != nil {
-		return configError("", "the configuration is not valid for this gadget: "+err.Error())
+		return configError("", "la configuración no es válida para este gadget: "+err.Error())
 	}
 	if _, err := dec.Token(); err != io.EOF {
-		return configError("", "the configuration is not valid for this gadget")
+		return configError("", "la configuración no es válida para este gadget")
 	}
 	return nil
 }
@@ -204,7 +204,7 @@ func rows(field string, v *int) error {
 		*v = DefaultRows
 	}
 	if *v < 1 || *v > MaxRows {
-		return configError(field, "must be between 1 and 50")
+		return configError(field, "debe estar entre 1 y 50")
 	}
 	return nil
 }
@@ -215,7 +215,7 @@ func oneOf(field, value string, allowed []string) error {
 			return nil
 		}
 	}
-	return configError(field, "must be one of: "+strings.Join(allowed, ", "))
+	return configError(field, "debe ser uno de: "+strings.Join(allowed, ", "))
 }
 
 // NormalizeConfig validates the configuration of a gadget type, fills the defaults and returns it re-encoded in
@@ -239,16 +239,16 @@ func NormalizeConfig(gadgetType string, raw json.RawMessage) (json.RawMessage, e
 		}
 		c.Query = strings.TrimSpace(c.Query)
 		if (c.FilterID == nil) == (c.Query == "") {
-			return nil, configError("filter_id", "give a saved filter (filter_id) or a query (query), but not both")
+			return nil, configError("filter_id", "indica un filtro guardado (filter_id) o una consulta (query), pero no ambos")
 		}
 		if utf8.RuneCountInString(c.Query) > MaxQueryLength {
-			return nil, configError("query", "the query allows at most 2000 characters")
+			return nil, configError("query", "la consulta admite como máximo 2000 caracteres")
 		}
 		if c.Columns == nil {
 			c.Columns = []string{"key", "summary", "status", "assignee", "updated"}
 		}
 		if len(c.Columns) == 0 || len(c.Columns) > len(IssueColumns) {
-			return nil, configError("columns", "give between 1 and 8 columns")
+			return nil, configError("columns", "indica entre 1 y 8 columnas")
 		}
 		seen := map[string]bool{}
 		for _, col := range c.Columns {
@@ -256,7 +256,7 @@ func NormalizeConfig(gadgetType string, raw json.RawMessage) (json.RawMessage, e
 				return nil, err
 			}
 			if seen[col] {
-				return nil, configError("columns", "columns cannot repeat")
+				return nil, configError("columns", "las columnas no pueden repetirse")
 			}
 			seen[col] = true
 		}
@@ -279,7 +279,7 @@ func NormalizeConfig(gadgetType string, raw json.RawMessage) (json.RawMessage, e
 			c.Limit = DefaultRows
 		}
 		if c.Limit < 1 || c.Limit > MaxStatGroups {
-			return nil, configError("limit", "must be between 1 and 20")
+			return nil, configError("limit", "debe estar entre 1 y 20")
 		}
 		cfg = c
 	case GadgetTwoDimensional:
@@ -299,13 +299,13 @@ func NormalizeConfig(gadgetType string, raw json.RawMessage) (json.RawMessage, e
 			}
 		}
 		if c.XAxis == c.YAxis {
-			return nil, configError("y_axis", "the two axes must be different")
+			return nil, configError("y_axis", "los dos ejes deben ser distintos")
 		}
 		if c.Limit == 0 {
 			c.Limit = DefaultRows
 		}
 		if c.Limit < 1 || c.Limit > MaxStatGroups {
-			return nil, configError("limit", "must be between 1 and 20")
+			return nil, configError("limit", "debe estar entre 1 y 20")
 		}
 		cfg = c
 	case GadgetCreatedVsResolved:
@@ -317,7 +317,7 @@ func NormalizeConfig(gadgetType string, raw json.RawMessage) (json.RawMessage, e
 			c.Days = DefaultDays
 		}
 		if c.Days < MinDays || c.Days > MaxDays {
-			return nil, configError("days", "must be between 7 and 90")
+			return nil, configError("days", "debe estar entre 7 y 90")
 		}
 		cfg = c
 	case GadgetSprintBurndown:
@@ -365,7 +365,7 @@ func NormalizeConfig(gadgetType string, raw json.RawMessage) (json.RawMessage, e
 			return nil, err
 		}
 		if utf8.RuneCountInString(c.Markdown) > MaxTextLength {
-			return nil, configError("markdown", "the text allows at most 10000 characters")
+			return nil, configError("markdown", "el texto admite como máximo 10000 caracteres")
 		}
 		cfg = c
 	case GadgetCalendarUpcoming:
@@ -377,15 +377,15 @@ func NormalizeConfig(gadgetType string, raw json.RawMessage) (json.RawMessage, e
 			c.Days = 14
 		}
 		if c.Days < 1 || c.Days > MaxUpcomingDays {
-			return nil, configError("days", "must be between 1 and 60")
+			return nil, configError("days", "debe estar entre 1 y 60")
 		}
 		if err := rows("limit", &c.Limit); err != nil {
 			return nil, err
 		}
 		cfg = c
 	default:
-		return nil, apperror.WithCode(apperror.KindValidation, CodeInvalidGadget, "unknown gadget type: "+gadgetType).
-			WithDetails(apperror.FieldError{Field: "type", Message: "unknown gadget type"})
+		return nil, apperror.WithCode(apperror.KindValidation, CodeInvalidGadget, "tipo de gadget desconocido: "+gadgetType).
+			WithDetails(apperror.FieldError{Field: "type", Message: "tipo de gadget desconocido"})
 	}
 	out, err := json.Marshal(cfg)
 	if err != nil {
