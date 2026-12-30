@@ -49,7 +49,7 @@ func TestMoveRequiresMappingForTypesTheTargetLacks(t *testing.T) {
 func TestMoveWithMappingKeepsOldKeyAndReportsDrops(t *testing.T) {
 	f := newOpsFixture(t)
 	ctx := context.Background()
-	root := f.issue(t, f.projA, f.owner, "Move")
+	root := f.issue(t, f.projA, f.owner, "Mover")
 	f.setType(t, root.ID, f.epic)
 	label := uuid.New()
 	f.ops.labelNames[label] = "deuda"
@@ -70,7 +70,7 @@ func TestMoveWithMappingKeepsOldKeyAndReportsDrops(t *testing.T) {
 	if res.Issue.Key() == oldKey || !strings.HasPrefix(res.Issue.Key(), "OTHR-") {
 		t.Fatalf("new key = %q, old %q", res.Issue.Key(), oldKey)
 	}
-	if len(res.Warnings) != 1 || !strings.Contains(res.Warnings[0], "labels") {
+	if len(res.Warnings) != 1 || !strings.Contains(res.Warnings[0], "etiquetas") {
 		t.Fatalf("warnings = %v, want the dropped label", res.Warnings)
 	}
 	if len(res.Moved) != 1 || res.Moved[0].FromKey != oldKey || res.Moved[0].ToKey != res.Issue.Key() {
@@ -92,7 +92,7 @@ func TestMoveTakesChildrenAlong(t *testing.T) {
 	ctx := context.Background()
 	// The target accepts epics too, so the epic moves without a mapping and its child keeps the parent.
 	f.catalog.projectTypes[f.projB] = []uuid.UUID{f.task, f.story, f.epic}
-	epic := f.issue(t, f.projA, f.owner, "Epic with children")
+	epic := f.issue(t, f.projA, f.owner, "Epica con hijos")
 	f.setType(t, epic.ID, f.epic)
 	child, err := f.svc.Create(ctx, port.CreateInput{
 		Summary: "Hijo", Description: "d", Priority: domain.PriorityMedium, ReporterID: f.owner, GlobalRole: "user",
@@ -130,7 +130,7 @@ func TestMoveRejectsSameProjectAndUnknownTypeFromCaller(t *testing.T) {
 
 func TestMoveNeedsCreatePermissionOnTarget(t *testing.T) {
 	f := newOpsFixture(t)
-	root := f.issue(t, f.projA, f.owner, "No permission")
+	root := f.issue(t, f.projA, f.owner, "Sin permiso")
 	_, err := f.svc.MoveIssue(context.Background(), root.ID, f.viewer, "user", port.MoveInput{ProjectID: f.projB})
 	if apperror.KindOf(err) != apperror.KindForbidden && apperror.KindOf(err) != apperror.KindNotFound {
 		t.Fatalf("viewer move err = %v, want forbidden or not found", err)
