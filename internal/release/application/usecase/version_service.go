@@ -295,7 +295,7 @@ func (s *VersionService) Release(ctx context.Context, actorID uuid.UUID, globalR
 // createNextVersion creates the unreleased version that receives the unresolved issues. Its name derives from the
 // released one and gets a numeric suffix when the name is taken.
 func (s *VersionService) createNextVersion(ctx context.Context, released *domain.Version) (*domain.Version, error) {
-	base := []rune("Siguiente a " + released.Name)
+	base := []rune("Follow-up to " + released.Name)
 	if len(base) > domain.MaxVersionNameLength-6 {
 		base = base[:domain.MaxVersionNameLength-6]
 	}
