@@ -7,8 +7,8 @@ import { LegalStore, type ConsentRef, type LegalDocumentSummary } from '@corelog
 import { LegalConsentGroup } from './legal-consent-group';
 
 const DOCS: LegalDocumentSummary[] = [
-  ['privacy_policy', 'Privacidad', true, 2],
-  ['data_processing', 'Datos', true, 1],
+  ['privacy_policy', 'Privacy', true, 2],
+  ['data_processing', 'Data', true, 1],
   ['terms_of_use', 'Terms', true, 5],
   ['communications', 'Communications', false, 1],
 ].map(([slug, title, required, version]) => ({
