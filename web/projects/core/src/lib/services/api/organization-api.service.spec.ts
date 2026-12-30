@@ -31,7 +31,7 @@ const orgDto = {
 
 const memberDto = {
   user_id: 'u-2',
-  name: 'Luis Brown',
+  name: 'Luis Pardo',
   email: 'luis@acme.test',
   role: 'member',
   joined_at: '2026-02-01T00:00:00Z',
@@ -284,7 +284,7 @@ describe('OrganizationApiService', () => {
       expect(await pending).toEqual([
         {
           userId: 'u-2',
-          name: 'Luis Brown',
+          name: 'Luis Pardo',
           displayName: '',
           email: 'luis@acme.test',
           jobTitle: '',
