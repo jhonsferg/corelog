@@ -1,9 +1,9 @@
 <div class="appearance-section">
   <app-section
-    title="Tema"
-    description="El tema se guarda en este navegador y se aplica al abrir la aplicación."
+    title="Theme"
+    description="The theme is saved in this browser and applied when the application opens."
   >
-    <div class="appearance-section__choices" role="radiogroup" aria-label="Tema de la aplicación">
+    <div class="appearance-section__choices" role="radiogroup" aria-label="Application theme">
       @for (option of themeOptions; track option.value) {
         <label
           class="appearance-section__choice"
@@ -51,8 +51,8 @@
     </div>
   </app-section>
 
-  <app-section title="Densidad" description="Controla el espacio de las filas en tablas y listas.">
-    <div class="appearance-section__choices" role="radiogroup" aria-label="Densidad de las tablas">
+  <app-section title="Density" description="Controls the spacing of rows in tables and lists.">
+    <div class="appearance-section__choices" role="radiogroup" aria-label="Table density">
       @for (option of densityOptions; track option.value) {
         <label
           class="appearance-section__choice appearance-section__choice--plain"
