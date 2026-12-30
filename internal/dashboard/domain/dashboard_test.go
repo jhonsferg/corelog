@@ -75,7 +75,7 @@ func TestNormalizeConfigMatrix(t *testing.T) {
 		{"favorites types", GadgetFavorites, `{"types":["project","filter","project"]}`, `{"types":["filter","project"],"limit":10}`, ""},
 		{"favorites bad type", GadgetFavorites, `{"types":["team"]}`, "", "types"},
 
-		{"text", GadgetText, `{"markdown":"# Hello"}`, `{"markdown":"# Hello"}`, ""},
+		{"text", GadgetText, `{"markdown":"# Hola"}`, `{"markdown":"# Hola"}`, ""},
 		{"text empty", GadgetText, `{}`, `{"markdown":""}`, ""},
 		{"text long", GadgetText, `{"markdown":"` + strings.Repeat("a", 10001) + `"}`, "", "markdown"},
 
@@ -143,7 +143,7 @@ func TestNormalizeGadgets(t *testing.T) {
 	two := 2
 	zero := 0
 	in := []GadgetInput{
-		{Type: GadgetText, Title: "  Note ", Config: json.RawMessage(`{"markdown":"a"}`), ColumnIndex: 1},
+		{Type: GadgetText, Title: "  Nota ", Config: json.RawMessage(`{"markdown":"a"}`), ColumnIndex: 1},
 		{ID: &keep, Type: GadgetAssignedToMe, ColumnIndex: 0, Position: &two},
 		{Type: GadgetFavorites, ColumnIndex: 0, Position: &zero},
 		{Type: GadgetRecentProjects, ColumnIndex: 1},
@@ -165,7 +165,7 @@ func TestNormalizeGadgets(t *testing.T) {
 	if got[0].Position != 0 || got[1].Position != 1 || got[2].Position != 0 || got[3].Position != 1 {
 		t.Fatalf("positions not consecutive per column: %+v", got)
 	}
-	if got[1].ID != keep || got[2].Title != "Note" {
+	if got[1].ID != keep || got[2].Title != "Nota" {
 		t.Fatalf("id or title lost: %+v", got)
 	}
 
