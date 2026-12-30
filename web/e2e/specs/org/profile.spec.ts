@@ -38,7 +38,7 @@ test.describe('personal profile (general)', () => {
     data,
   }) => {
     const user = await data.registerUser('profile');
-    const orgId = await giveOrganization(user.token, data.uniqueName('perfil'));
+    const orgId = await giveOrganization(user.token, data.uniqueName('profile'));
     const context = await browser.newContext();
     const page = await context.newPage();
     try {
