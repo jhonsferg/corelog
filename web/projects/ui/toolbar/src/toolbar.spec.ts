@@ -29,14 +29,14 @@ function mockViewport(narrow: boolean): () => void {
     <app-toolbar [sticky]="sticky()">
       @if (showLeft()) {
         <div appToolbarLeft>
-          <input aria-label="Buscar" />
+          <input aria-label="Search" />
         </div>
       }
       <div appToolbarRight>
-        <button type="button">Crear</button>
+        <button type="button">Create</button>
       </div>
       @if (showSecondary()) {
-        <button appToolbarSecondary type="button">Exportar</button>
+        <button appToolbarSecondary type="button">Export</button>
       }
     </app-toolbar>
   `,
@@ -76,33 +76,33 @@ describe('Toolbar', () => {
   it('is exposed as a named toolbar and renders left and right slots', () => {
     const { el } = create();
     const toolbar = el.querySelector('[role="toolbar"]');
-    expect(toolbar?.getAttribute('aria-label')).toBe('Barra de acciones');
-    expect(toolbar?.querySelector('input[aria-label="Buscar"]')).not.toBeNull();
-    expect(buttonByText(el, 'Crear')).not.toBeNull();
+    expect(toolbar?.getAttribute('aria-label')).toBe('Action bar');
+    expect(toolbar?.querySelector('input[aria-label="Search"]')).not.toBeNull();
+    expect(buttonByText(el, 'Create')).not.toBeNull();
   });
 
-  it('shows secondary actions inline at 1280 px and wider, with no "Más" menu', () => {
+  it('shows secondary actions inline at 1280 px and wider, with no "More" menu', () => {
     const { el } = create();
-    expect(buttonByText(el, 'Exportar')).not.toBeNull();
-    expect(buttonByText(el, 'Más')).toBeNull();
+    expect(buttonByText(el, 'Export')).not.toBeNull();
+    expect(buttonByText(el, 'More')).toBeNull();
   });
 
-  it('moves secondary actions into a "Más" menu below 1280 px', () => {
+  it('moves secondary actions into a "More" menu below 1280 px', () => {
     restore();
     restore = mockViewport(true);
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({ imports: [Host] });
     const { fixture, el } = create();
 
-    expect(buttonByText(el, 'Exportar')).toBeNull();
-    const more = buttonByText(el, 'Más');
+    expect(buttonByText(el, 'Export')).toBeNull();
+    const more = buttonByText(el, 'More');
     expect(more).not.toBeNull();
     expect(more?.getAttribute('aria-haspopup')).toBe('true');
 
     more?.click();
     fixture.detectChanges();
-    expect(buttonByText(el, 'Exportar')).not.toBeNull();
-    expect(buttonByText(el, 'Exportar')?.closest('.cdk-overlay-container')).not.toBeNull();
+    expect(buttonByText(el, 'Export')).not.toBeNull();
+    expect(buttonByText(el, 'Export')?.closest('.cdk-overlay-container')).not.toBeNull();
     expect(more?.getAttribute('aria-expanded')).toBe('true');
     expect(document.getElementById(more?.getAttribute('aria-controls') ?? '')).not.toBeNull();
   });
@@ -113,10 +113,10 @@ describe('Toolbar', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({ imports: [Host] });
     const { fixture, el } = create();
-    buttonByText(el, 'Más')?.click();
+    buttonByText(el, 'More')?.click();
     fixture.detectChanges();
-    expect(buttonByText(el, 'Exportar')).not.toBeNull();
-    expect(buttonByText(el, 'Crear')).not.toBeNull();
+    expect(buttonByText(el, 'Export')).not.toBeNull();
+    expect(buttonByText(el, 'Create')).not.toBeNull();
   });
 
   it('closes the overflow menu on Escape and on a click outside the toolbar', () => {
@@ -126,22 +126,22 @@ describe('Toolbar', () => {
     TestBed.configureTestingModule({ imports: [Host] });
     const { fixture, el } = create();
 
-    buttonByText(el, 'Más')?.click();
+    buttonByText(el, 'More')?.click();
     fixture.detectChanges();
-    expect(buttonByText(el, 'Exportar')).not.toBeNull();
+    expect(buttonByText(el, 'Export')).not.toBeNull();
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     fixture.detectChanges();
-    expect(buttonByText(el, 'Exportar')).toBeNull();
+    expect(buttonByText(el, 'Export')).toBeNull();
 
-    buttonByText(el, 'Más')?.click();
+    buttonByText(el, 'More')?.click();
     fixture.detectChanges();
     document.body.click();
     fixture.detectChanges();
-    expect(buttonByText(el, 'Exportar')).toBeNull();
+    expect(buttonByText(el, 'Export')).toBeNull();
   });
 
-  it('does not render a "Más" button when there are no secondary actions', () => {
+  it('does not render a "More" button when there are no secondary actions', () => {
     restore();
     restore = mockViewport(true);
     TestBed.resetTestingModule();
@@ -149,7 +149,7 @@ describe('Toolbar', () => {
     const { fixture, el } = create();
     fixture.componentInstance.showSecondary.set(false);
     fixture.detectChanges();
-    expect(buttonByText(el, 'Más')).toBeNull();
+    expect(buttonByText(el, 'More')).toBeNull();
   });
 
   it('marks the toolbar as sticky only when requested', () => {
