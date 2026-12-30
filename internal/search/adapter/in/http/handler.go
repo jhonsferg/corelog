@@ -83,7 +83,7 @@ type hitResponse struct {
 	Link     string `json:"link"`
 }
 
-// Search busca proyectos e incidencias visibles para el usuario. q tiene entre 2 y 100 caracteres.
+// Search looks up projects and issues visible to the user. q has between 2 and 100 characters.
 func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
