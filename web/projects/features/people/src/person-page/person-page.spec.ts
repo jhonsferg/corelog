@@ -101,7 +101,7 @@ describe('PersonPage', () => {
     expect(el.textContent).toContain('America/Bogota');
     // Wide page with the teams in the side panel (no dead space beside the details).
     expect(el.querySelector('[data-page="person"]')?.getAttribute('data-variant')).toBe('wide');
-    expect(el.querySelector('aside[aria-label="Equipos de la persona"]')).not.toBeNull();
+    expect(el.querySelector('aside[aria-label="Teams of the person"]')).not.toBeNull();
   });
 
   it('shows a header card with the role line, the email and the role lozenge', async () => {
@@ -115,7 +115,7 @@ describe('PersonPage', () => {
     );
     expect(el.querySelector('a[href="mailto:luis@corelog.test"]')).not.toBeNull();
     expect(el.querySelector('.person-page__header app-lozenge')?.textContent?.trim()).toBe(
-      'Miembro',
+      'Member',
     );
   });
 
@@ -137,21 +137,21 @@ describe('PersonPage', () => {
     ) as HTMLAnchorElement;
     expect(link).not.toBeNull();
     expect(link.textContent).toContain('Plataforma');
-    expect(harness.fixture.nativeElement.textContent).toContain('4 miembros');
+    expect(harness.fixture.nativeElement.textContent).toContain('4 members');
   });
 
   it('shows the empty teams message when the person has no team', async () => {
     setup({ listForMember: () => of([]) });
     const harness = await render();
 
-    await expectText(harness, 'Sin equipos.');
+    await expectText(harness, 'No teams.');
   });
 
   it('keeps the profile when only the team list fails', async () => {
     setup({ listForMember: () => throwError(() => new Error('x')) });
     const harness = await render();
 
-    await expectText(harness, 'No se pudieron cargar los equipos.');
+    await expectText(harness, 'The teams could not be loaded.');
     expect(harness.fixture.nativeElement.textContent).toContain('Luis P.');
   });
 
@@ -162,7 +162,7 @@ describe('PersonPage', () => {
     });
     const harness = await render();
 
-    await expectText(harness, 'No tienes acceso a esta página');
+    await expectText(harness, 'You do not have access to this page');
   });
 
   it('shows the not-found page when the person is not a member (404)', async () => {
@@ -172,7 +172,7 @@ describe('PersonPage', () => {
     });
     const harness = await render();
 
-    await expectText(harness, 'Persona no encontrada');
+    await expectText(harness, 'Person not found');
   });
 
   it('shows an error with retry and loads again on retry', async () => {
@@ -193,7 +193,7 @@ describe('PersonPage', () => {
     });
     const retry = Array.from(
       harness.fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
-    ).find((button) => button.textContent?.includes('Reintentar'));
+    ).find((button) => button.textContent?.includes('Retry'));
     retry?.click();
 
     await expectText(harness, 'Luis P.');
@@ -204,6 +204,6 @@ describe('PersonPage', () => {
     setup({ org: null });
     const harness = await render();
 
-    await expectText(harness, 'Persona no encontrada');
+    await expectText(harness, 'Person not found');
   });
 });
