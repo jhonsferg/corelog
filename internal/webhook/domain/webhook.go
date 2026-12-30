@@ -74,8 +74,8 @@ const (
 
 // Errors.
 var (
-	ErrNotFound         = apperror.WithCode(apperror.KindNotFound, "webhook.not_found", "Webhook no encontrado")
-	ErrDeliveryNotFound = apperror.WithCode(apperror.KindNotFound, "webhook.delivery_not_found", "Entrega no encontrada")
+	ErrNotFound         = apperror.WithCode(apperror.KindNotFound, "webhook.not_found", "Webhook not found")
+	ErrDeliveryNotFound = apperror.WithCode(apperror.KindNotFound, "webhook.delivery_not_found", "Delivery not found")
 	ErrProjectNotInOrg  = apperror.WithCode(apperror.KindNotFound, "webhook.project_not_found", "Project not found in the organization")
 	ErrUnavailable      = apperror.WithCode(apperror.KindInternal, "webhook.unavailable", "Webhooks are not available")
 )
