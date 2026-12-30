@@ -17,17 +17,17 @@ func TestExtractMentions(t *testing.T) {
 		body string
 		want []uuid.UUID
 	}{
-		{"plain text has none", "hello @ana without token", nil},
-		{"valid token", "revisa @[Ana Torres](user:" + ana + ") please", []uuid.UUID{anaID}},
-		{"repeated token is kept once", "@[Ana](user:" + ana + ") and again @[Ana](user:" + ana + ")", []uuid.UUID{anaID}},
+		{"plain text has none", "hola @ana sin token", nil},
+		{"valid token", "revisa @[Ana Torres](user:" + ana + ") por favor", []uuid.UUID{anaID}},
+		{"repeated token is kept once", "@[Ana](user:" + ana + ") y otra vez @[Ana](user:" + ana + ")", []uuid.UUID{anaID}},
 		{"order of first appearance", "@[Luis](user:" + luis + ") y @[Ana](user:" + ana + ")", []uuid.UUID{luisID, anaID}},
 		{"malformed uuid is not a mention", "@[Ana](user:1234) y @[Ana](user:" + ana + "0)", nil},
 		{"nil uuid is not a mention", "@[Nadie](user:00000000-0000-0000-0000-000000000000)", nil},
-		{"inline code is ignored", "use `@[Ana](user:" + ana + ")` as an example", nil},
+		{"inline code is ignored", "usa `@[Ana](user:" + ana + ")` como ejemplo", nil},
 		{"double backtick span is ignored", "``@[Ana](user:" + ana + ")``", nil},
-		{"fenced block is ignored", "before\n```\n@[Ana](user:" + ana + ")\n```\n@[Luis](user:" + luis + ")", []uuid.UUID{luisID}},
+		{"fenced block is ignored", "antes\n```\n@[Ana](user:" + ana + ")\n```\n@[Luis](user:" + luis + ")", []uuid.UUID{luisID}},
 		{"tilde fence is ignored", "~~~\n@[Ana](user:" + ana + ")\n~~~", nil},
-		{"unmatched backtick keeps the rest", "a stray ` @[Ana](user:" + ana + ")", []uuid.UUID{anaID}},
+		{"unmatched backtick keeps the rest", "un ` suelto @[Ana](user:" + ana + ")", []uuid.UUID{anaID}},
 		{"empty name is not a mention", "@[](user:" + ana + ")", nil},
 	}
 	for _, tt := range tests {
