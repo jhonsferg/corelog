@@ -7,7 +7,7 @@ describe('storeError', () => {
     const apiError = {
       status: 409,
       code: 'team.name_taken',
-      message: 'ya existe',
+      message: 'already exists',
       details: [],
     };
     expect(storeError(apiError, 'fallback')).toBe(apiError);
@@ -22,10 +22,10 @@ describe('storeError', () => {
   });
 
   it('uses the fallback message for unexpected failures', () => {
-    expect(storeError(new Error('boom'), 'No se pudo guardar')).toEqual({
+    expect(storeError(new Error('boom'), 'Could not save')).toEqual({
       status: 0,
       code: 'unknown',
-      message: 'No se pudo guardar',
+      message: 'Could not save',
       details: [],
     });
   });
