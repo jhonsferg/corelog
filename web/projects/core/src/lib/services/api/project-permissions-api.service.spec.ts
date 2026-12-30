@@ -135,7 +135,7 @@ describe('ProjectPermissionsApiService', () => {
     backend
       .expectOne(`${BASE}/permissions`)
       .flush(
-        { error: { code: 'authorization.invalid_scheme', message: 'Invalid scheme' } },
+        { error: { code: 'authorization.invalid_scheme', message: 'Esquema no valido' } },
         { status: 422, statusText: 'Unprocessable Entity' },
       );
 
