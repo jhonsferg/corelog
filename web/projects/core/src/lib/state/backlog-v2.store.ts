@@ -19,7 +19,7 @@ import { resetOnLogout } from './session-scoped';
 /** How a click changes the selection. */
 export type SelectionMode = 'single' | 'toggle' | 'range';
 
-/** Spanish message for a failed backlog change, by the code of the server answer. */
+/** Message for a failed backlog change, by the code of the server answer. */
 export function backlogErrorMessage(error: ApiError): string {
   switch (error.code) {
     case 'sprint.closed':
@@ -56,7 +56,7 @@ export class BacklogViewStore {
   readonly epicFilter = this.epicState.asReadonly();
   readonly search = this.searchState.asReadonly();
   readonly selectedIds = this.selectedState.asReadonly();
-  /** Failure of the last change, in Spanish. */
+  /** Failure of the last change,. */
   readonly changeError = this.errorState.asReadonly();
   readonly announcement = this.announcementState.asReadonly();
 
