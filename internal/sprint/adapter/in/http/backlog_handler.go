@@ -88,7 +88,7 @@ type backlogResponse struct {
 func (h *Handler) Backlog(w http.ResponseWriter, r *http.Request) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "No autenticado"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "Not authenticated"))
 		return
 	}
 	globalRole, _ := appmw.RoleFromContext(r.Context())
@@ -192,7 +192,7 @@ type rankResponse struct {
 func (h *Handler) Rank(w http.ResponseWriter, r *http.Request) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "No autenticado"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "Not authenticated"))
 		return
 	}
 	globalRole, _ := appmw.RoleFromContext(r.Context())
