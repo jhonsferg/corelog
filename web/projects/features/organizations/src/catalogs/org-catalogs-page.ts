@@ -32,7 +32,7 @@ import { CatalogTable } from './catalog-table';
 /**
  * Issue types, priorities and resolutions of the organization, in one tab each. Owners and admins create,
  * edit, reorder, mark as default and delete (moving the issues that use an item to another one); other
- * members only read. Every refusal of the API is shown in Spanish next to what was attempted.
+ * members only read. Every refusal of the API is shown next to what was attempted.
  */
 @Component({
   selector: 'app-org-catalogs-page',
