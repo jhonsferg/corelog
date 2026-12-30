@@ -49,7 +49,7 @@ func seedUser(t *testing.T, repo *memoryUserRepo, name string, role domain.Role)
 
 func TestUserHTTP_ProfileFieldsAndValidation(t *testing.T) {
 	router, _, repo := setupUserRouter()
-	user, token := seedUser(t, repo, "Ana Test", domain.RoleUser)
+	user, token := seedUser(t, repo, "Ana Prueba", domain.RoleUser)
 
 	t.Run("GET /users/me returns the profile fields with defaults", func(t *testing.T) {
 		rec := doJSON(t, router, http.MethodGet, "/users/me", "", token)
@@ -57,7 +57,7 @@ func TestUserHTTP_ProfileFieldsAndValidation(t *testing.T) {
 			t.Fatalf("status %d: %s", rec.Code, rec.Body.String())
 		}
 		data := decodeProfileEnvelope(t, rec).Data
-		if data["display_name"] != "Ana Test" || data["timezone"] != "UTC" || data["role"] != "user" {
+		if data["display_name"] != "Ana Prueba" || data["timezone"] != "UTC" || data["role"] != "user" {
 			t.Errorf("unexpected defaults: %v", data)
 		}
 		for _, key := range []string{"job_title", "department", "avatar_key", "last_login_at", "email_verified_at"} {
