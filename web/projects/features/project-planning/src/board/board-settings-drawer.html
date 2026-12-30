@@ -1,6 +1,6 @@
 <app-side-panel
   size="lg"
-  heading="Configure board"
+  heading="Configurar tablero"
   [subtitle]="board().name"
   [open]="open()"
   (closeRequested)="closeRequested.emit()"
@@ -9,7 +9,7 @@
     <div
       class="board-settings__tabs"
       role="tablist"
-      aria-label="Sections"
+      aria-label="Secciones"
       (keydown)="onTabKeydown($event)"
     >
       @for (item of tabs; track item.id) {
@@ -44,9 +44,9 @@
       @switch (tab()) {
         @case ('columns') {
           <p class="board-settings__help">
-            Drag the columns to order them. Each status of the workflow belongs to a single column;
-            those with no column are shown under "Unassigned". The maximum limit is a warning, it
-            does not prevent moving cards.
+            Arrastra las columnas para ordenarlas. Cada estado del flujo pertenece a una sola
+            columna; los que no tengan columna se muestran en «Sin asignar». El límite máximo es un
+            aviso, no impide mover tarjetas.
           </p>
           <div
             class="board-settings__list"
@@ -60,7 +60,7 @@
                   <span
                     class="board-settings__handle"
                     cdkDragHandle
-                    appTooltip="Drag to order"
+                    appTooltip="Arrastrar para ordenar"
                     aria-hidden="true"
                   >
                     <i class="pi pi-bars"></i>
@@ -71,8 +71,8 @@
                     class="board-settings__name"
                     autocomplete="off"
                     maxlength="80"
-                    placeholder="Column name"
-                    [attr.aria-label]="'Column name ' + (index + 1)"
+                    placeholder="Nombre de la columna"
+                    [attr.aria-label]="'Nombre de la columna ' + (index + 1)"
                     [ngModel]="column.name"
                     (ngModelChange)="patchColumn(column.key, { name: $event })"
                     [attr.data-testid]="'column-name-' + index"
@@ -80,8 +80,8 @@
                   <button
                     type="button"
                     class="board-settings__icon"
-                    appTooltip="Move up"
-                    [attr.aria-label]="'Move up column ' + (index + 1)"
+                    appTooltip="Subir"
+                    [attr.aria-label]="'Subir la columna ' + (index + 1)"
                     [disabled]="index === 0"
                     (click)="moveColumn(index, -1)"
                   >
@@ -90,8 +90,8 @@
                   <button
                     type="button"
                     class="board-settings__icon"
-                    appTooltip="Move down"
-                    [attr.aria-label]="'Move down column ' + (index + 1)"
+                    appTooltip="Bajar"
+                    [attr.aria-label]="'Bajar la columna ' + (index + 1)"
                     [disabled]="last"
                     (click)="moveColumn(index, 1)"
                   >
@@ -100,8 +100,8 @@
                   <button
                     type="button"
                     class="board-settings__icon board-settings__icon--danger"
-                    appTooltip="Remove column"
-                    [attr.aria-label]="'Remove column ' + (index + 1)"
+                    appTooltip="Quitar columna"
+                    [attr.aria-label]="'Quitar la columna ' + (index + 1)"
                     [disabled]="columns().length <= 1"
                     (click)="removeColumn(column.key)"
                   >
@@ -110,21 +110,21 @@
                 </div>
                 <div class="board-settings__row-body">
                   <label class="board-settings__field board-settings__field--wide">
-                    <span class="board-settings__label">Statuses</span>
+                    <span class="board-settings__label">Estados</span>
                     <p-multiselect
                       appendTo="body"
                       display="chip"
-                      placeholder="No statuses"
+                      placeholder="Sin estados"
                       [options]="statusOptions()"
                       optionLabel="label"
                       optionValue="value"
                       [ngModel]="column.statusIds"
                       (ngModelChange)="setStatuses(column.key, $event ?? [])"
-                      [ariaLabel]="'Statuses of column ' + (index + 1)"
+                      [ariaLabel]="'Estados de la columna ' + (index + 1)"
                     />
                   </label>
                   <label class="board-settings__field">
-                    <span class="board-settings__label">Minimum</span>
+                    <span class="board-settings__label">Mínimo</span>
                     <input
                       pInputText
                       type="number"
@@ -138,7 +138,7 @@
                     />
                   </label>
                   <label class="board-settings__field">
-                    <span class="board-settings__label">Maximum (WIP)</span>
+                    <span class="board-settings__label">Máximo (WIP)</span>
                     <input
                       pInputText
                       type="number"
@@ -166,8 +166,8 @@
                         role="radio"
                         class="board-settings__swatch board-settings__swatch--none"
                         [attr.aria-checked]="column.color === ''"
-                        aria-label="No color"
-                        appTooltip="No color"
+                        aria-label="Sin color"
+                        appTooltip="Sin color"
                         (click)="patchColumn(column.key, { color: '' })"
                       ></button>
                       @for (color of colors; track color) {
@@ -190,18 +190,18 @@
           </div>
           @if (unassignedNames().length > 0) {
             <p class="board-settings__note" data-testid="unassigned-statuses">
-              No column: {{ unassignedNames().join(', ') }}.
+              Sin columna: {{ unassignedNames().join(', ') }}.
             </p>
           }
           @if (columnsInvalid()) {
             <p class="board-settings__problem" role="alert">
-              Each column needs a name and the minimum cannot exceed the maximum.
+              Cada columna necesita nombre y el mínimo no puede superar el máximo.
             </p>
           }
           <div class="board-settings__actions">
             <p-button
               type="button"
-              label="Add column"
+              label="Añadir columna"
               icon="pi pi-plus"
               severity="secondary"
               [disabled]="!canAddColumn()"
@@ -209,7 +209,7 @@
             />
             <p-button
               type="button"
-              label="Save columns"
+              label="Guardar columnas"
               data-testid="save-columns"
               [disabled]="columnsInvalid()"
               [loading]="busy()"
@@ -220,13 +220,13 @@
 
         @case ('swimlanes') {
           <p class="board-settings__help">
-            Swimlanes group the cards into rows. Dropping a card in another swimlane may change its
-            assignee or its epic.
+            Los carriles agrupan las tarjetas en filas. Soltar una tarjeta en otro carril puede
+            cambiar su responsable o su épica.
           </p>
           <label class="board-settings__field board-settings__field--wide">
-            <span class="board-settings__label">Group by</span>
+            <span class="board-settings__label">Agrupar por</span>
             <app-select-field
-              ariaLabel="Group by"
+              ariaLabel="Agrupar por"
               [options]="swimlaneOptions"
               [ngModel]="swimlaneMode()"
               (ngModelChange)="swimlaneMode.set($event)"
@@ -235,8 +235,8 @@
           </label>
           @if (swimlaneMode() === 'query') {
             <p class="board-settings__help">
-              Each card falls into the first swimlane whose query it matches; the rest go to
-              "Others". Example: <code>type = bug</code>
+              Cada tarjeta cae en el primer carril cuya consulta cumple; el resto va a «Otras».
+              Ejemplo: <code>type = bug</code>
             </p>
             @for (lane of swimlanes(); track lane.key; let index = $index) {
               <div class="board-settings__query">
@@ -245,8 +245,8 @@
                   type="text"
                   class="board-settings__name"
                   maxlength="60"
-                  placeholder="Swimlane name"
-                  [attr.aria-label]="'Swimlane name ' + (index + 1)"
+                  placeholder="Nombre del carril"
+                  [attr.aria-label]="'Nombre del carril ' + (index + 1)"
                   [ngModel]="lane.name"
                   (ngModelChange)="patchQuery('swimlanes', lane.key, { name: $event })"
                 />
@@ -255,16 +255,16 @@
                   type="text"
                   class="board-settings__query-text"
                   maxlength="500"
-                  placeholder="Query, for example labels = urgent"
-                  [attr.aria-label]="'Query of swimlane ' + (index + 1)"
+                  placeholder="Consulta, por ejemplo labels = urgente"
+                  [attr.aria-label]="'Consulta del carril ' + (index + 1)"
                   [ngModel]="lane.query"
                   (ngModelChange)="patchQuery('swimlanes', lane.key, { query: $event })"
                 />
                 <button
                   type="button"
                   class="board-settings__icon board-settings__icon--danger"
-                  appTooltip="Remove swimlane"
-                  [attr.aria-label]="'Remove swimlane ' + (index + 1)"
+                  appTooltip="Quitar carril"
+                  [attr.aria-label]="'Quitar el carril ' + (index + 1)"
                   (click)="removeQuery('swimlanes', lane.key)"
                 >
                   <i class="pi pi-trash" aria-hidden="true"></i>
@@ -274,7 +274,7 @@
             <div>
               <p-button
                 type="button"
-                label="Add swimlane"
+                label="Añadir carril"
                 icon="pi pi-plus"
                 severity="secondary"
                 [disabled]="!canAddLane()"
@@ -285,7 +285,7 @@
           <div class="board-settings__actions">
             <p-button
               type="button"
-              label="Save swimlanes"
+              label="Guardar carriles"
               data-testid="save-swimlanes"
               [disabled]="lanesInvalid()"
               [loading]="busy()"
@@ -296,9 +296,10 @@
 
         @case ('filters') {
           <p class="board-settings__help">
-            Quick filters appear as buttons above the board. Join conditions with AND. Examples:
-            <code>assignee = currentUser()</code>, <code>priority in (High, Critical)</code>,
-            <code>labels = urgent</code>, <code>type = bug</code>, <code>text ~ "payment"</code>,
+            Los filtros rápidos aparecen como botones sobre el tablero. Une condiciones con AND.
+            Ejemplos:
+            <code>assignee = currentUser()</code>, <code>priority in (Alta, Crítica)</code>,
+            <code>labels = urgente</code>, <code>type = bug</code>, <code>text ~ "pago"</code>,
             <code>flagged = true</code>.
           </p>
           @for (filter of filters(); track filter.key; let index = $index) {
@@ -308,8 +309,8 @@
                 type="text"
                 class="board-settings__name"
                 maxlength="60"
-                placeholder="Filter name"
-                [attr.aria-label]="'Filter name ' + (index + 1)"
+                placeholder="Nombre del filtro"
+                [attr.aria-label]="'Nombre del filtro ' + (index + 1)"
                 [ngModel]="filter.name"
                 (ngModelChange)="patchQuery('filters', filter.key, { name: $event })"
                 [attr.data-testid]="'filter-name-' + index"
@@ -319,8 +320,8 @@
                 type="text"
                 class="board-settings__query-text"
                 maxlength="500"
-                placeholder="Query"
-                [attr.aria-label]="'Query of filter ' + (index + 1)"
+                placeholder="Consulta"
+                [attr.aria-label]="'Consulta del filtro ' + (index + 1)"
                 [ngModel]="filter.query"
                 (ngModelChange)="patchQuery('filters', filter.key, { query: $event })"
                 [attr.data-testid]="'filter-query-' + index"
@@ -328,25 +329,25 @@
               <button
                 type="button"
                 class="board-settings__icon board-settings__icon--danger"
-                appTooltip="Remove filter"
-                [attr.aria-label]="'Remove filter ' + (index + 1)"
+                appTooltip="Quitar filtro"
+                [attr.aria-label]="'Quitar el filtro ' + (index + 1)"
                 (click)="removeQuery('filters', filter.key)"
               >
                 <i class="pi pi-trash" aria-hidden="true"></i>
               </button>
             </div>
           } @empty {
-            <p class="board-settings__note">There are no quick filters yet.</p>
+            <p class="board-settings__note">Todavía no hay filtros rápidos.</p>
           }
           @if (filtersInvalid()) {
             <p class="board-settings__problem" role="alert">
-              Each filter needs a name and a query.
+              Cada filtro necesita nombre y consulta.
             </p>
           }
           <div class="board-settings__actions">
             <p-button
               type="button"
-              label="Add filter"
+              label="Añadir filtro"
               icon="pi pi-plus"
               severity="secondary"
               data-testid="add-filter"
@@ -355,7 +356,7 @@
             />
             <p-button
               type="button"
-              label="Save filters"
+              label="Guardar filtros"
               data-testid="save-filters"
               [disabled]="filtersInvalid()"
               [loading]="busy()"
@@ -366,7 +367,7 @@
 
         @case ('cards') {
           <label class="board-settings__field board-settings__field--wide">
-            <span class="board-settings__label">Board name</span>
+            <span class="board-settings__label">Nombre del tablero</span>
             <input
               pInputText
               type="text"
@@ -378,7 +379,7 @@
             />
           </label>
           <fieldset class="board-settings__fieldset">
-            <legend class="board-settings__label">Data shown on each card</legend>
+            <legend class="board-settings__label">Datos que muestra cada tarjeta</legend>
             <div class="board-settings__checks">
               @for (item of fieldLabels; track item.id) {
                 <label class="board-settings__check">
@@ -394,9 +395,9 @@
             </div>
           </fieldset>
           <label class="board-settings__field board-settings__field--wide">
-            <span class="board-settings__label">Column estimation</span>
+            <span class="board-settings__label">Estimación de las columnas</span>
             <app-select-field
-              ariaLabel="Estimate"
+              ariaLabel="Estimación"
               [options]="estimationOptions"
               [ngModel]="estimation()"
               (ngModelChange)="estimation.set($event)"
@@ -408,10 +409,10 @@
               [checked]="showUnmapped()"
               (change)="showUnmapped.set($any($event.target).checked)"
             />
-            <span>Show the "Unassigned" column when there are cards with no column</span>
+            <span>Mostrar la columna «Sin asignar» cuando haya tarjetas sin columna</span>
           </label>
           <label class="board-settings__field">
-            <span class="board-settings__label">Days that finished issues are shown</span>
+            <span class="board-settings__label">Días que se muestran las terminadas</span>
             <input
               pInputText
               type="number"
@@ -419,7 +420,7 @@
               max="3650"
               inputmode="numeric"
               class="board-settings__number"
-              placeholder="All"
+              placeholder="Todas"
               [ngModel]="retention()"
               (ngModelChange)="retention.set($event === '' || $event === null ? null : $event)"
             />
@@ -427,7 +428,7 @@
           <div class="board-settings__actions">
             <p-button
               type="button"
-              label="Save cards"
+              label="Guardar tarjetas"
               data-testid="save-cards"
               [disabled]="!name().trim()"
               [loading]="busy()"
