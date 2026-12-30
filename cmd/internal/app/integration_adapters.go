@@ -317,7 +317,7 @@ func isNumber(s string) bool { _, err := strconv.ParseFloat(s, 64); return err =
 // catalogID resolves a priority by name in the organization of the issue.
 func (a automationActions) catalogID(ctx context.Context, issueID uuid.UUID, table, name string) (uuid.UUID, error) {
 	if table != "priorities" {
-		return uuid.Nil, errors.New("catalogo no admitido")
+		return uuid.Nil, errors.New("catalogue not supported")
 	}
 	var id uuid.UUID
 	err := sqlx.GetContext(ctx, a.db, &id, `SELECT c.id FROM priorities c JOIN projects p ON p.organization_id = c.organization_id
@@ -447,7 +447,7 @@ func (r rowImporter) catalog(ctx context.Context, table string, org uuid.UUID, n
 		query = `SELECT id FROM priorities WHERE organization_id = $1 AND deleted_at IS NULL AND (lower(name) = lower($2) OR legacy_key = $3)`
 		aliases = priorityAliases
 	default:
-		return nil, errors.New("catalogo no admitido")
+		return nil, errors.New("catalogue not supported")
 	}
 	id, ok, err := r.lookup(ctx, query, org, name, aliases.key(name))
 	if err != nil {
