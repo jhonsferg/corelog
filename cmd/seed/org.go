@@ -128,9 +128,9 @@ func addBoard(ds *dataset, projectID uuid.UUID, projectKey, name, kind string, i
 	}
 	filters := ds.table("board_quick_filters", "id", "board_id", "name", "query_text", "position")
 	for i, f := range []struct{ name, query string }{
-		{"Mis incidencias", "assignee = currentUser()"},
-		{"Sin responsable", "assignee is EMPTY"},
-		{"Prioridad alta", "priority in (high, critical)"},
+		{"My issues", "assignee = currentUser()"},
+		{"Unassigned", "assignee is EMPTY"},
+		{"High priority", "priority in (high, critical)"},
 	} {
 		filters.add(idFor("board_quick_filter", id.String(), f.name), id, f.name, f.query, i)
 	}
@@ -250,7 +250,7 @@ func buildOrg(ds *dataset, spec orgSpec, users []uuid.UUID) orgModel {
 			pm.components = append(pm.components, cid)
 		}
 
-		addBoard(ds, pid, ps.key, "Tablero principal", ps.kind, true, catalogCreated)
+		addBoard(ds, pid, ps.key, "Main board", ps.kind, true, catalogCreated)
 
 		model.projects = append(model.projects, pm)
 	}
