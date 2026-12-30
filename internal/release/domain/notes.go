@@ -41,7 +41,7 @@ type ReleaseNotes struct {
 }
 
 // NoIssueTypeTitle is the heading of issues without an issue type.
-const NoIssueTypeTitle = "No type"
+const NoIssueTypeTitle = "Sin tipo"
 
 // BuildReleaseNotes groups the issues by issue type (sorted by type name, the untyped group last) and renders
 // the markdown. Issues keep the order of the input inside each group.
@@ -81,16 +81,16 @@ func BuildReleaseNotes(v *Version, issues []NoteIssue) ReleaseNotes {
 
 func renderMarkdown(n ReleaseNotes) string {
 	var b strings.Builder
-	b.WriteString("# Release notes ")
+	b.WriteString("# Notas de la versión ")
 	b.WriteString(escapeMarkdown(n.VersionName))
 	b.WriteString("\n\n")
 	if n.ReleaseDate != "" {
-		b.WriteString("Release date: ")
+		b.WriteString("Fecha de publicación: ")
 		b.WriteString(n.ReleaseDate)
 		b.WriteString("\n\n")
 	}
 	if len(n.Groups) == 0 {
-		b.WriteString("There are no issues associated with this version.\n")
+		b.WriteString("No hay incidencias asociadas a esta versión.\n")
 		return b.String()
 	}
 	for _, group := range n.Groups {
