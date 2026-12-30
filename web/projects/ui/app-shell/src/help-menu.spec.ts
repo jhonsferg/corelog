@@ -43,7 +43,7 @@ describe('HelpMenu', () => {
     expect(links.every((link) => link.target === '_blank')).toBe(true);
     expect(menu.textContent).toContain('Documentation');
     expect(menu.textContent).toContain("What's new");
-    expect(menu.textContent).toContain('Soporte');
+    expect(menu.textContent).toContain('Support');
   });
 
   it('opens the shortcuts from the first row', () => {
