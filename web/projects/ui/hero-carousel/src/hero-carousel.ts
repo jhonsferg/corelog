@@ -47,7 +47,7 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 export class HeroCarousel {
   readonly slides = input.required<readonly HeroSlide[]>();
   /** Accessible name of the carousel region. */
-  readonly label = input('Featured images');
+  readonly label = input('Imágenes destacadas');
   readonly intervalMs = input(7000);
   /** Emits the index of the active slide, also the first one, so a backdrop can follow the carousel. */
   readonly slideChange = output<number>();
@@ -75,7 +75,7 @@ export class HeroCarousel {
   );
   protected readonly status = computed(() => {
     const slide = this.current();
-    return slide ? `${this.index() + 1} of ${this.count()}: ${slide.caption}` : '';
+    return slide ? `${this.index() + 1} de ${this.count()}: ${slide.caption}` : '';
   });
 
   constructor() {
