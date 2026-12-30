@@ -78,11 +78,11 @@ func newFixture(t *testing.T) *fixture {
 	f := &fixture{t: t, db: db, repo: repo, data: data, counter: counter, org: uuid.MustParse(defaultOrg), otherOr: uuid.New(), open: uuid.New(), secret: uuid.New(), team: uuid.New()}
 	f.owner, f.member, f.admin, f.teamer, f.other = f.user("ana"), f.user("beto"), f.user("carla"), f.user("dani"), f.user("eva")
 	f.exec(`INSERT INTO organization_members (organization_id, user_id, role) VALUES ($1, $2, 'member'), ($1, $3, 'member'), ($1, $4, 'admin'), ($1, $5, 'member')`, f.org, f.owner, f.member, f.admin, f.teamer)
-	f.exec(`INSERT INTO organizations (id, name, slug) VALUES ($1, 'Otra', 'otra')`, f.otherOr)
+	f.exec(`INSERT INTO organizations (id, name, slug) VALUES ($1, 'Other', 'otra')`, f.otherOr)
 	f.exec(`INSERT INTO organization_members (organization_id, user_id, role) VALUES ($1, $2, 'owner')`, f.otherOr, f.other)
-	f.exec(`INSERT INTO projects (id, organization_id, key, name, type, template, lead_id, visibility) VALUES ($1, $3, 'OPN', 'Abierto', 'kanban', 'scrum', $4, 'open'), ($2, $3, 'SEC', 'Secreto', 'kanban', 'scrum', $4, 'private')`, f.open, f.secret, f.org, f.owner)
+	f.exec(`INSERT INTO projects (id, organization_id, key, name, type, template, lead_id, visibility) VALUES ($1, $3, 'OPN', 'Open', 'kanban', 'scrum', $4, 'open'), ($2, $3, 'SEC', 'Secret', 'kanban', 'scrum', $4, 'private')`, f.open, f.secret, f.org, f.owner)
 	f.exec(`INSERT INTO project_members (project_id, user_id, role) VALUES ($1, $3, 'lead'), ($2, $3, 'lead')`, f.open, f.secret, f.owner)
-	f.exec(`INSERT INTO teams (id, name, organization_id) VALUES ($1, 'Equipo', $2)`, f.team, f.org)
+	f.exec(`INSERT INTO teams (id, name, organization_id) VALUES ($1, 'Team', $2)`, f.team, f.org)
 	f.exec(`INSERT INTO team_members (team_id, user_id) VALUES ($1, $2)`, f.team, f.teamer)
 	return f
 }
@@ -106,7 +106,7 @@ func gadget(t string, col, pos int, cfg string) domain.Gadget {
 func TestDashboardAccessMatrixPostgres(t *testing.T) {
 	f := newFixture(t)
 	ctx := context.Background()
-	d := f.create(f.owner, "Compartido", gadget(domain.GadgetText, 0, 0, `{"markdown":"hola"}`))
+	d := f.create(f.owner, "Compartido", gadget(domain.GadgetText, 0, 0, `{"markdown":"hello"}`))
 	now := time.Now().UTC()
 
 	shares := []domain.Share{
@@ -177,7 +177,7 @@ func TestDashboardAccessMatrixPostgres(t *testing.T) {
 		}
 	}
 	list, err := f.repo.Shares(ctx, d.ID)
-	if err != nil || len(list) != 1 || list[0].TargetName != "Abierto" {
+	if err != nil || len(list) != 1 || list[0].TargetName != "Open" {
 		t.Fatalf("shares after rejections: %+v %v", list, err)
 	}
 	if err := f.repo.ReplaceShares(ctx, d.ID, f.org, nil, now); err != nil {
@@ -191,7 +191,7 @@ func TestDashboardAccessMatrixPostgres(t *testing.T) {
 func TestDashboardCrudPostgres(t *testing.T) {
 	f := newFixture(t)
 	ctx := context.Background()
-	d := f.create(f.owner, "Uno", gadget(domain.GadgetText, 1, 1, `{"markdown":"b"}`), gadget(domain.GadgetAssignedToMe, 1, 0, `{"limit":10,"include_done":false}`))
+	d := f.create(f.owner, "One", gadget(domain.GadgetText, 1, 1, `{"markdown":"b"}`), gadget(domain.GadgetAssignedToMe, 1, 0, `{"limit":10,"include_done":false}`))
 	got, err := f.repo.Get(ctx, v(f.owner), d.ID)
 	if err != nil || got.OwnerName != "ana" || got.Layout != domain.Layout2 || len(got.Gadgets) != 2 || got.Gadgets[0].Type != domain.GadgetAssignedToMe {
 		t.Fatalf("get: %+v %v", got, err)
@@ -199,14 +199,14 @@ func TestDashboardCrudPostgres(t *testing.T) {
 	if string(got.Gadgets[1].Config) != `{"markdown": "b"}` {
 		t.Fatalf("config = %s", got.Gadgets[1].Config)
 	}
-	if err := f.repo.Create(ctx, &domain.Dashboard{OwnerID: f.owner, OrganizationID: f.org, Name: "uno", Layout: domain.Layout1}); apperror.CodeOf(err) != domain.CodeNameTaken {
+	if err := f.repo.Create(ctx, &domain.Dashboard{OwnerID: f.owner, OrganizationID: f.org, Name: "one", Layout: domain.Layout1}); apperror.CodeOf(err) != domain.CodeNameTaken {
 		t.Fatalf("duplicate name: %v", err)
 	}
 	// Another owner can reuse the name.
-	f.create(f.member, "Uno")
+	f.create(f.member, "One")
 
 	// The default is unique per owner and swaps atomically.
-	two := f.create(f.owner, "Dos")
+	two := f.create(f.owner, "Two")
 	yes, no := true, false
 	now := time.Now().UTC()
 	if err := f.repo.UpdateFields(ctx, d.ID, port.FieldsPatch{IsDefault: &yes}, now); err != nil {
@@ -232,7 +232,7 @@ func TestDashboardCrudPostgres(t *testing.T) {
 		t.Fatal("somebody else's default found")
 	}
 	// A default created through Create replaces the previous one.
-	f.create(f.owner, "Tres")
+	f.create(f.owner, "Three")
 	third := &domain.Dashboard{OwnerID: f.owner, OrganizationID: f.org, Name: "Cuatro", Layout: domain.Layout1, IsDefault: true, CreatedAt: now, UpdatedAt: now}
 	if err := f.repo.Create(ctx, third); err != nil {
 		t.Fatal(err)
@@ -245,7 +245,7 @@ func TestDashboardCrudPostgres(t *testing.T) {
 	}
 
 	// Fields.
-	name, desc, layout := "Renombrado", "descripción", domain.Layout21
+	name, desc, layout := "Renombrado", "description", domain.Layout21
 	if err := f.repo.UpdateFields(ctx, d.ID, port.FieldsPatch{Name: &name, Description: &desc, Layout: &layout}, now); err != nil {
 		t.Fatal(err)
 	}
@@ -253,21 +253,21 @@ func TestDashboardCrudPostgres(t *testing.T) {
 	if got.Name != name || got.Description != desc || got.Layout != domain.Layout21 || !got.UpdatedAt.Equal(now.Truncate(time.Microsecond)) {
 		t.Fatalf("fields: %+v", got)
 	}
-	if err := f.repo.UpdateFields(ctx, d.ID, port.FieldsPatch{Name: &[]string{"Dos"}[0]}, now); apperror.CodeOf(err) != domain.CodeNameTaken {
+	if err := f.repo.UpdateFields(ctx, d.ID, port.FieldsPatch{Name: &[]string{"Two"}[0]}, now); apperror.CodeOf(err) != domain.CodeNameTaken {
 		t.Fatalf("rename to a used name: %v", err)
 	}
 
 	// Replacing gadgets keeps ids and swaps the rest.
 	keep := got.Gadgets[0]
 	stored, err := f.repo.ReplaceGadgets(ctx, d.ID, nil, []domain.Gadget{
-		{ID: keep.ID, Type: keep.Type, Title: "Mía", Config: keep.Config, Position: 1, ColumnIndex: 0},
+		{ID: keep.ID, Type: keep.Type, Title: "Mine", Config: keep.Config, Position: 1, ColumnIndex: 0},
 		gadget(domain.GadgetFavorites, 0, 0, `{"types":[],"limit":10}`),
 	}, now)
 	if err != nil || len(stored) != 2 || stored[0].ID != keep.ID || stored[1].ID == uuid.Nil {
 		t.Fatalf("replace: %+v %v", stored, err)
 	}
 	got, _ = f.repo.Get(ctx, v(f.owner), d.ID)
-	if len(got.Gadgets) != 2 || got.Gadgets[0].Type != domain.GadgetFavorites || got.Gadgets[1].ID != keep.ID || got.Gadgets[1].Title != "Mía" {
+	if len(got.Gadgets) != 2 || got.Gadgets[0].Type != domain.GadgetFavorites || got.Gadgets[1].ID != keep.ID || got.Gadgets[1].Title != "Mine" {
 		t.Fatalf("after replace: %+v", got.Gadgets)
 	}
 	one := domain.Layout1
@@ -326,8 +326,8 @@ func TestDashboardListPostgres(t *testing.T) {
 	mine := f.create(f.owner, "Alfa", gadget(domain.GadgetText, 0, 0, `{}`))
 	f.create(f.owner, "Beta 100%")
 	f.create(f.owner, "Gamma")
-	foreign := f.create(f.member, "Compartido por beto")
-	f.create(f.member, "Privado de beto")
+	foreign := f.create(f.member, "Shared by beto")
+	f.create(f.member, "Private of beto")
 	if err := f.repo.ReplaceShares(ctx, foreign.ID, f.org, []domain.Share{{Type: domain.ShareUser, TargetID: f.owner, Permission: domain.PermissionView}}, time.Now().UTC()); err != nil {
 		t.Fatal(err)
 	}
