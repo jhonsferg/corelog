@@ -43,41 +43,41 @@ test.describe('accessibility: dialogs and overlays', () => {
     };
 
     // Create issue dialog.
-    await page.getByRole('button', { name: 'Create', exact: true }).click();
-    const create = page.getByRole('dialog', { name: 'Create issue' });
+    await page.getByRole('button', { name: 'Crear', exact: true }).click();
+    const create = page.getByRole('dialog', { name: 'Crear incidencia' });
     await expect(create).toBeVisible();
-    await scan('create issue dialog');
+    await scan('dialogo crear incidencia');
     await page.keyboard.press('Escape');
     await expect(create).toBeHidden();
 
     // Command palette.
-    const palette = page.getByRole('dialog', { name: 'Command palette' });
+    const palette = page.getByRole('dialog', { name: 'Paleta de comandos' });
     await pressUntilVisible(page, () => page.keyboard.press('Control+K'), palette);
-    await palette.getByLabel('Search or type a command').fill('Issues');
-    await scan('command palette');
+    await palette.getByLabel('Buscar o escribir un comando').fill('Incidencias');
+    await scan('paleta de comandos');
     await page.keyboard.press('Escape');
     await expect(palette).toBeHidden();
 
     // Keyboard shortcuts dialog.
-    const shortcuts = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+    const shortcuts = page.getByRole('dialog', { name: 'Atajos de teclado' });
     await pressUntilVisible(page, () => page.keyboard.type('?'), shortcuts);
-    await scan('shortcuts dialog');
+    await scan('dialogo de atajos');
     await page.keyboard.press('Escape');
     await expect(shortcuts).toBeHidden();
 
     // Notes drawer (the button is in the top bar of every work page).
-    const notesButton = page.getByRole('button', { name: 'My notes' });
+    const notesButton = page.getByRole('button', { name: 'Mis apuntes' });
     if (await notesButton.isVisible()) {
       await notesButton.click();
-      await expect(page.getByRole('dialog', { name: /My notes/i })).toBeVisible();
-      await scan('notes drawer');
+      await expect(page.getByRole('dialog', { name: /apuntes/i })).toBeVisible();
+      await scan('cajon de apuntes');
       await page.keyboard.press('Escape');
     }
 
     // Account menu.
-    await page.locator('.user-menu__trigger').click();
+    await page.getByRole('button', { name: /^Menú de / }).click();
     await expect(page.getByRole('menu').first()).toBeVisible();
-    await scan('account menu');
+    await scan('menu de cuenta');
     await page.keyboard.press('Escape');
 
     expect(failures.join('\n'), failures.join('\n')).toBe('');
@@ -93,7 +93,7 @@ test.describe('accessibility: dialogs and overlays', () => {
       await page.getByTestId('danger-delete').getByRole('button').click();
       await expect(dialog).toBeVisible({ timeout: 2000 });
     }).toPass();
-    const summary = await axeSummary(page, { name: 'delete project confirmation' });
+    const summary = await axeSummary(page, { name: 'confirmacion de eliminar proyecto' });
     expect(summary, summary).toBe('');
   });
 
@@ -104,13 +104,13 @@ test.describe('accessibility: dialogs and overlays', () => {
       lastName: 'Torres',
       phone: '+51 912 345 678',
       email: 'ana.axe@corelog.test',
-      password: 'Secretive-12345',
+      password: 'Secreta-12345',
     });
     await page.waitForTimeout(400);
-    await page.getByRole('button', { name: 'Privacy policy', exact: true }).first().click();
+    await page.getByRole('button', { name: 'Política de privacidad', exact: true }).first().click();
     await expect(page.getByRole('dialog', { name: 'Política de privacidad' })).toBeVisible();
     await settle(page);
-    const summary = await axeSummary(page, { name: 'legal document' });
+    const summary = await axeSummary(page, { name: 'documento legal' });
     expect(summary, summary).toBe('');
   });
 });
