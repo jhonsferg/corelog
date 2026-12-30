@@ -29,7 +29,7 @@ function create(
   TestBed.configureTestingModule({});
   const fixture = TestBed.createComponent(WorkflowRuleList);
   fixture.componentRef.setInput('kind', kind);
-  fixture.componentRef.setInput('title', 'Reglas');
+  fixture.componentRef.setInput('title', 'Rules');
   fixture.componentRef.setInput('rules', rules);
   fixture.componentRef.setInput('canEdit', canEdit);
   const emitted: WorkflowRule[][] = [];
@@ -58,7 +58,7 @@ describe('WorkflowRuleList', () => {
 
   it('flags a condition without roles', () => {
     const { el } = create('condition', [{ type: 'user_in_role', params: { roles: [] } }]);
-    expect(el.querySelector('[role="alert"]')?.textContent).toContain('al menos un rol');
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('at least one role');
   });
 
   it('shows the text parameters of a validator and writes them back', () => {
@@ -83,7 +83,7 @@ describe('WorkflowRuleList', () => {
       { type: 'emit', params: { event: 'x.y' } },
     ]);
     (
-      el.querySelector('button[aria-label="Quitar Borrar la resolución"]') as HTMLButtonElement
+      el.querySelector('button[aria-label="Remove Clear the resolution"]') as HTMLButtonElement
     ).click();
     expect(emitted[0].map((rule) => rule.type)).toEqual(['emit']);
     expect(specsOfKind('postFunction')).toHaveLength(6);
@@ -91,7 +91,7 @@ describe('WorkflowRuleList', () => {
 
   it('is read-only without edit rights', () => {
     const { el } = create('validator', [{ type: 'comment_required', params: {} }], false);
-    expect(el.querySelector('button[aria-label^="Quitar"]')).toBeNull();
-    expect(el.textContent).toContain('Exigir un comentario');
+    expect(el.querySelector('button[aria-label^="Remove"]')).toBeNull();
+    expect(el.textContent).toContain('Require a comment');
   });
 });
