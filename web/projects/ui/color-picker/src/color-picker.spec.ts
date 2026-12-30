@@ -29,12 +29,12 @@ function keydown(fixture: ComponentFixture<ColorPicker>, target: HTMLElement, ke
 
 describe('ColorPicker', () => {
   it('renders 12 palette swatches inside a named radio group', () => {
-    const fixture = create({ label: 'Color de la etiqueta', value: 'palette-3' });
+    const fixture = create({ label: 'Label color', value: 'palette-3' });
     const el = fixture.nativeElement as HTMLElement;
     const group = el.querySelector('[role="radiogroup"]') as HTMLElement;
-    expect(group.getAttribute('aria-label')).toBe('Color de la etiqueta');
+    expect(group.getAttribute('aria-label')).toBe('Label color');
     expect(el.querySelectorAll('[role="radio"]')).toHaveLength(12);
-    expect(el.querySelector('[aria-label="Amarillo"]')?.getAttribute('aria-checked')).toBe('true');
+    expect(el.querySelector('[aria-label="Yellow"]')?.getAttribute('aria-checked')).toBe('true');
     expect(el.querySelectorAll('.pi-check')).toHaveLength(1);
   });
 
