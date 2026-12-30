@@ -16,16 +16,16 @@ test.describe('issue view', () => {
 
     // Story points through the inline editor.
     await page
-      .getByRole('button', { name: /Puntos de historia/ })
+      .getByRole('button', { name: /Story points/ })
       .first()
       .click();
-    await page.getByRole('textbox', { name: /Puntos de historia/ }).fill('5');
+    await page.getByRole('textbox', { name: /Story points/ }).fill('5');
     await page.keyboard.press('Enter');
     await expect(page.getByText('Points updated').first()).toBeVisible();
 
     // Labels are typed as free text; the server creates the missing ones.
-    const labels = page.getByRole('textbox', { name: /Etiquetas/ });
-    await labels.fill('e2e-uno, e2e-dos');
+    const labels = page.getByRole('textbox', { name: /Labels/ });
+    await labels.fill('e2e-one, e2e-two');
     await labels.blur();
     await expect(page.getByText('Labels updated').first()).toBeVisible();
 
@@ -40,7 +40,7 @@ test.describe('issue view', () => {
       params: { jql: `key = "${issue.key}"`, fields: 'labels', page_size: '1', total: 'false' },
     });
     const found = ((await search.json()) as { data: { labels: string[] }[] }).data[0];
-    expect([...found.labels].sort()).toEqual(['e2e-dos', 'e2e-uno']);
+    expect([...found.labels].sort()).toEqual(['e2e-one', 'e2e-two']);
   });
 
   test('a viewer sees the fields without edit controls or time logging', async ({
@@ -51,7 +51,7 @@ test.describe('issue view', () => {
     const { issue } = await projectWithIssue(api, data, 'viewro');
     const page = await as('viewer');
     await openIssueView(page, issue.key);
-    await expect(page.getByRole('textbox', { name: /Etiquetas/ })).toHaveCount(0);
+    await expect(page.getByRole('textbox', { name: /Labels/ })).toHaveCount(0);
     await expect(page.getByTestId('log-work-open')).toHaveCount(0);
     await expect(page.getByTestId('link-open')).toHaveCount(0);
     await expect(page.getByRole('checkbox', { name: 'Issue flagged' })).toBeDisabled();
@@ -87,13 +87,13 @@ test.describe('issue view', () => {
     // Link with a kind and an issue search.
     await page.getByTestId('link-open').click();
     await page.getByRole('combobox', { name: 'Link type' }).click();
-    await page.getByRole('option', { name: 'Bloquea', exact: true }).click();
+    await page.getByRole('option', { name: 'Blocks', exact: true }).click();
     await page.getByRole('combobox', { name: 'Issue to link' }).fill('Target');
     await page.getByRole('option', { name: new RegExp(targetKey) }).click();
     await page.getByTestId('link-submit').click();
     const link = page.getByTestId('link-item').filter({ hasText: targetKey });
     await expect(link).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'bloquea', level: 3 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'blocks', level: 3 })).toBeVisible();
 
     // Vote.
     await page.getByTestId('issue-vote').click();
