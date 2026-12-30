@@ -15,7 +15,7 @@ type SyntaxError struct {
 }
 
 func (e *SyntaxError) Error() string {
-	return fmt.Sprintf("coreql: position %d: %s", e.Pos, e.Message)
+	return fmt.Sprintf("coreql: posición %d: %s", e.Pos, e.Message)
 }
 
 // Parse parses a CoreQL query. Empty or blank input yields an empty query.
@@ -75,12 +75,12 @@ func (p *parser) unexpected(t Token, expected ...string) *SyntaxError {
 	case TokIllegal:
 		return &SyntaxError{Pos: t.Pos, Len: t.Len, Message: t.Message, Expected: expected}
 	case TokEOF:
-		return &SyntaxError{Pos: t.Pos, Message: "unexpected end of query; expected " + want, Expected: expected}
+		return &SyntaxError{Pos: t.Pos, Message: "fin inesperado de la consulta; se esperaba " + want, Expected: expected}
 	}
 	return &SyntaxError{
 		Pos:      t.Pos,
 		Len:      t.Len,
-		Message:  fmt.Sprintf("unexpected token '%s'; expected %s", p.raw(t), want),
+		Message:  fmt.Sprintf("token inesperado '%s'; se esperaba %s", p.raw(t), want),
 		Expected: expected,
 	}
 }
@@ -88,11 +88,11 @@ func (p *parser) unexpected(t Token, expected ...string) *SyntaxError {
 func joinExpected(items []string) string {
 	switch len(items) {
 	case 0:
-		return "a token"
+		return "un token"
 	case 1:
 		return items[0]
 	}
-	return strings.Join(items[:len(items)-1], ", ") + " or " + items[len(items)-1]
+	return strings.Join(items[:len(items)-1], ", ") + " o " + items[len(items)-1]
 }
 
 func (p *parser) query() (*Query, error) {
@@ -111,12 +111,12 @@ func (p *parser) query() (*Query, error) {
 		}
 		q.OrderBy = ord
 		if t := p.cur(); t.Kind != TokEOF {
-			return nil, p.unexpected(t, "','", "end of query")
+			return nil, p.unexpected(t, "','", "fin de la consulta")
 		}
 		return q, nil
 	}
 	if t := p.cur(); t.Kind != TokEOF {
-		return nil, p.unexpected(t, "AND", "OR", "ORDER BY", "end of query")
+		return nil, p.unexpected(t, "AND", "OR", "ORDER BY", "fin de la consulta")
 	}
 	return q, nil
 }
@@ -183,7 +183,7 @@ func (p *parser) primary() (Expr, error) {
 	case TokWord, TokCustomField:
 		return p.clause()
 	}
-	return nil, p.unexpected(t, "a field", "NOT", "'('")
+	return nil, p.unexpected(t, "un campo", "NOT", "'('")
 }
 
 func (p *parser) clause() (Expr, error) {
@@ -227,7 +227,7 @@ func (p *parser) clause() (Expr, error) {
 		p.next()
 		return p.inList(field, true)
 	}
-	return nil, p.unexpected(t, "an operator", "IS", "IN", "NOT IN")
+	return nil, p.unexpected(t, "un operador", "IS", "IN", "NOT IN")
 }
 
 func (p *parser) inList(field Field, negated bool) (Expr, error) {
@@ -274,7 +274,7 @@ func (p *parser) value() (Value, error) {
 		p.next()
 		amount, err := strconv.Atoi(t.Text[:len(t.Text)-1])
 		if err != nil {
-			return nil, &SyntaxError{Pos: t.Pos, Len: t.Len, Message: "relative date magnitude out of range", Expected: []string{"relative date"}}
+			return nil, &SyntaxError{Pos: t.Pos, Len: t.Len, Message: "magnitud de fecha relativa fuera de rango", Expected: []string{"fecha relativa"}}
 		}
 		return &RelativeDate{Span: spanOf(t), Amount: amount, Unit: t.Text[len(t.Text)-1:]}, nil
 	case TokWord:
@@ -284,7 +284,7 @@ func (p *parser) value() (Value, error) {
 		}
 		return &Word{Span: spanOf(t), Text: t.Text}, nil
 	}
-	return nil, p.unexpected(t, "a value")
+	return nil, p.unexpected(t, "un valor")
 }
 
 func (p *parser) funcCall(name Token) (Value, error) {
@@ -324,7 +324,7 @@ func (p *parser) orderBy() ([]*Order, error) {
 	for {
 		ft := p.cur()
 		if ft.Kind != TokWord && ft.Kind != TokCustomField {
-			return nil, p.unexpected(ft, "a field")
+			return nil, p.unexpected(ft, "un campo")
 		}
 		p.next()
 		o := &Order{Field: Field{Span: spanOf(ft), Name: p.raw(ft)}}
