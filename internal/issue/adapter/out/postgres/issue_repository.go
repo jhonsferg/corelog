@@ -45,13 +45,13 @@ func (r *IssueRepository) save(ctx context.Context, t *domain.Issue) error {
 	exec := database.Executor(ctx, r.db)
 
 	if t.ProjectID == domain.DefaultProjectID {
-		// El proyecto por defecto puede no existir en una BD recien migrada. Se crea en la
-		// organizacion mas antigua; si no hay ninguna, no se crea y el INSERT del issue falla con FK.
+		// The default project may not exist in a freshly migrated database. It is created in the
+		// oldest organization; if there is none, it is not created and the issue INSERT fails on the FK.
 		if _, err := exec.ExecContext(ctx, `
 			INSERT INTO projects (
 				id, organization_id, key, name, description, type, lead_id, visibility, archived_at, created_at, updated_at
 			)
-			SELECT $1, o.id, 'CORE', 'CoreLog', 'Proyecto por defecto', 'kanban', $2, 'open', NULL, $3, $3
+			SELECT $1, o.id, 'CORE', 'CoreLog', 'Default project', 'kanban', $2, 'open', NULL, $3, $3
 			FROM organizations o
 			WHERE o.deleted_at IS NULL
 			ORDER BY o.created_at
@@ -208,8 +208,8 @@ func (r *IssueRepository) FindByID(ctx context.Context, id uuid.UUID) (*domain.I
 	return row.toDomain(), nil
 }
 
-// listWhere arma la clausula WHERE compartida por la consulta de datos y el conteo,
-// para que ambas devuelvan exactamente el mismo conjunto de issues.
+// listWhere builds the WHERE clause shared by the data query and the count,
+// so that both return exactly the same set of issues.
 func listWhere(filter port.ListFilter) (string, []any) {
 	query := " WHERE 1 = 1 AND deleted_at IS NULL AND EXISTS (SELECT 1 FROM projects p WHERE p.id = issues.project_id AND p.deleted_at IS NULL)"
 	args := []any{}
@@ -268,7 +268,7 @@ func listWhere(filter port.ListFilter) (string, []any) {
 	return query, args
 }
 
-// Count devuelve cuantos issues cumplen el filtro, sin paginar.
+// Count returns how many issues match the filter, without pagination.
 func (r *IssueRepository) Count(ctx context.Context, filter port.ListFilter) (int, error) {
 	where, args := listWhere(filter)
 	var total int
@@ -339,8 +339,8 @@ func (r *IssueRepository) Update(ctx context.Context, t *domain.Issue) error {
 	return nil
 }
 
-// UpdateAndWatchAssignee guarda la asignacion y deja a la persona asignada siguiendo la incidencia. Usa la
-// transaccion de ctx si existe; si no, abre una propia para que las dos escrituras no queden a medias.
+// UpdateAndWatchAssignee saves the assignment and leaves the assignee following the issue. It uses the
+// ctx transaction if there is one; otherwise it opens its own so the two writes are not left half done.
 func (r *IssueRepository) UpdateAndWatchAssignee(ctx context.Context, t *domain.Issue, assigneeID uuid.UUID) error {
 	return database.NewTxManager(r.db).InTx(ctx, func(ctx context.Context) error {
 		return r.updateAndWatchAssignee(ctx, t, assigneeID)
