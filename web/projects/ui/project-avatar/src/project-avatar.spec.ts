@@ -19,7 +19,7 @@ describe('ProjectAvatar', () => {
   it('shows the uppercase key initials and names the project', () => {
     const el = create({ name: 'Corelog', projectKey: 'cl' });
     const tile = el.querySelector('[role="img"]');
-    expect(tile?.getAttribute('aria-label')).toBe('Proyecto Corelog');
+    expect(tile?.getAttribute('aria-label')).toBe('Project Corelog');
     expect(tile?.textContent).toContain('CL');
   });
 
