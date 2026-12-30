@@ -119,7 +119,7 @@ export class ReportsHubPage {
     return [
       {
         id: 'other',
-        title: 'Otros',
+        title: 'Others',
         cards: extra.map((descriptor) => ({
           kind: descriptor.kind,
           title: descriptor.title,
