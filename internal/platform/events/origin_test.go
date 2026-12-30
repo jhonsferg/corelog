@@ -9,12 +9,12 @@ import (
 
 func TestOriginIsWrittenToThePayload(t *testing.T) {
 	rule := uuid.New()
-	ctx := WithOrigin(context.Background(), Origin{RuleID: rule, Name: "Regla", Depth: 2})
+	ctx := WithOrigin(context.Background(), Origin{RuleID: rule, Name: "Rule", Depth: 2})
 	if o, ok := OriginFrom(ctx); !ok || o.RuleID != rule {
 		t.Fatalf("origin = %+v %v", o, ok)
 	}
 	got := withMeta(ctx, map[string]any{"key": "A-1"})
-	if got[PayloadAutomationRuleID] != rule.String() || got[PayloadAutomationName] != "Regla" || got[PayloadAutomationDepth] != 2 || got["key"] != "A-1" {
+	if got[PayloadAutomationRuleID] != rule.String() || got[PayloadAutomationName] != "Rule" || got[PayloadAutomationDepth] != 2 || got["key"] != "A-1" {
 		t.Fatalf("payload = %v", got)
 	}
 	if _, ok := OriginFrom(context.Background()); ok {
