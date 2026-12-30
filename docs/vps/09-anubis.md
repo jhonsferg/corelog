@@ -1,6 +1,6 @@
 # 09 · Anubis (anti-bot challenge)
 
-← [08 WAF](08-waf-modsecurity-crs.md) · [Index](README.md) · Next: [10 Nginx as a host service](10-nginx-como-servicio-del-host.md)
+← [08 WAF](08-waf-modsecurity-crs.md) · [Index](README.md) · Next: [10 Nginx as a host service](10-nginx-as-host-service.md)
 
 **Goal:** real browsers solve a small proof-of-work challenge before seeing the frontend, and scrapers, AI bots and automated tools are kept out.
 
@@ -15,7 +15,7 @@ No: Anubis runs in **its own container** and Nginx queries it on `127.0.0.1`. It
 | Putting Anubis in the Nginx image | Two processes in one container (needs a supervisor, which the minimal image lacks), coupled updates and more surface |
 | Separate container (this guide) | One responsibility per container; updated and restarted independently; if Anubis goes down, Nginx carries on (see "Fail open") |
 
-Both services form **a single stack**: they are brought up on the same server, share the `host`/loopback network and are watched together by monitoring ([14](14-backups-monitoreo-y-alertas.md)). They are kept as two Compose projects (`/opt/nginx` and `/opt/anubis`); merging them into a single `docker-compose.yml` is possible but **was not tested**.
+Both services form **a single stack**: they are brought up on the same server, share the `host`/loopback network and are watched together by monitoring ([14](14-backups-monitoring-and-alerts.md)). They are kept as two Compose projects (`/opt/nginx` and `/opt/anubis`); merging them into a single `docker-compose.yml` is possible but **was not tested**.
 
 ## 2. Flow
 
@@ -34,7 +34,7 @@ Browser ─► Nginx ──auth_request──► Anubis (127.0.0.1:10020)
 
 ## 3. Container
 
-Files: [`recursos/anubis/docker-compose.yml`](recursos/anubis/docker-compose.yml), [`politica.yaml`](recursos/anubis/politica.yaml), [`env.example`](recursos/anubis/env.example).
+Files: [`resources/anubis/docker-compose.yml`](resources/anubis/docker-compose.yml), [`politica.yaml`](resources/anubis/politica.yaml), [`env.example`](resources/anubis/env.example).
 
 ```yaml
 services:
@@ -88,7 +88,7 @@ docker compose up -d
 
 ## 4. Policy
 
-[`politica.yaml`](recursos/anubis/politica.yaml): evaluated in order, the first matching rule wins.
+[`politica.yaml`](resources/anubis/politica.yaml): evaluated in order, the first matching rule wins.
 
 | Rule | Action |
 |---|---|
@@ -103,7 +103,7 @@ To allow a legitimate bot (a monitor, a search engine), add an entry with `actio
 
 ### Exclusion map
 
-[`conf.d/anubis-map.conf`](recursos/nginx/conf.d/anubis-map.conf): paths that do **not** go through the challenge (needed so other systems work):
+[`conf.d/anubis-map.conf`](resources/nginx/conf.d/anubis-map.conf): paths that do **not** go through the challenge (needed so other systems work):
 
 ```nginx
 map "$host|$request_uri" $anubis_skip {
@@ -115,7 +115,7 @@ map "$host|$request_uri" $anubis_skip {
 
 ### Gate (`anubis-gate.conf`)
 
-[`snippets/anubis-gate.conf`](recursos/nginx/snippets/anubis-gate.conf), included in the frontend's `server` block:
+[`snippets/anubis-gate.conf`](resources/nginx/snippets/anubis-gate.conf), included in the frontend's `server` block:
 
 ```nginx
 auth_request /_anubis_check;
@@ -151,9 +151,9 @@ location @anubis_challenge {
 
 ### Design decisions
 
-- **Fail open (`@anubis_abierto`).** If Anubis does not answer (5xx, down), Nginx lets the request through instead of taking the site offline. It is a choice of **availability over protection**; if you prefer the opposite, remove that line and the site will return an error while Anubis is down. Monitoring ([14](14-backups-monitoreo-y-alertas.md)) alerts that the `anubis-corelog` container stopped.
-- **Frontend only.** The browser consumes the API with `fetch`/XHR: it cannot solve a challenge, and the Anubis cookie for the frontend domain is not sent to the API domain. The API is protected with the WAF, rate limits, CORS and fail2ban ([07](07-nginx-configuracion.md)).
-- **Its own CSP on the challenge page.** It needs inline scripts and *workers* (`worker-src blob:`) to compute the hash; the frontend's strict CSP would break it. [`security-headers-anubis.conf`](recursos/nginx/snippets/security-headers-anubis.conf) repeats HSTS and defines that CSP (the `add_header` directives of a `location` replace the inherited ones).
+- **Fail open (`@anubis_abierto`).** If Anubis does not answer (5xx, down), Nginx lets the request through instead of taking the site offline. It is a choice of **availability over protection**; if you prefer the opposite, remove that line and the site will return an error while Anubis is down. Monitoring ([14](14-backups-monitoring-and-alerts.md)) alerts that the `anubis-corelog` container stopped.
+- **Frontend only.** The browser consumes the API with `fetch`/XHR: it cannot solve a challenge, and the Anubis cookie for the frontend domain is not sent to the API domain. The API is protected with the WAF, rate limits, CORS and fail2ban ([07](07-nginx-configuration.md)).
+- **Its own CSP on the challenge page.** It needs inline scripts and *workers* (`worker-src blob:`) to compute the hash; the frontend's strict CSP would break it. [`security-headers-anubis.conf`](resources/nginx/snippets/security-headers-anubis.conf) repeats HSTS and defines that CSP (the `add_header` directives of a `location` replace the inherited ones).
 - **307 redirect**, not 302: it preserves the HTTP method.
 
 ## 6. Testing
@@ -194,4 +194,4 @@ docker compose -f /opt/anubis/docker-compose.yml pull && docker compose -f /opt/
 | `curl /robots.txt` | `200` |
 | `docker stop anubis-corelog` and repeat | The site still answers (fail open) and monitoring alerts |
 
-Continue with [10 · Nginx as the host's default service](10-nginx-como-servicio-del-host.md).
+Continue with [10 · Nginx as the host's default service](10-nginx-as-host-service.md).
