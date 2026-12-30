@@ -45,7 +45,7 @@ function projectOf(
 const ISSUE = {
   id: '1234abcd-0000-4000-8000-000000000000',
   key: 'CORE-7',
-  summary: 'Falla el login',
+  summary: 'Sign-in fails',
 } as Issue;
 
 function catalogItem(id: string, name: string, extra: Partial<CatalogItem> = {}): CatalogItem {
@@ -66,14 +66,14 @@ function catalogItem(id: string, name: string, extra: Partial<CatalogItem> = {})
 }
 
 const TYPES = [
-  catalogItem('type-task', 'Tarea', { isDefault: true }),
-  catalogItem('type-bug', 'Error', { icon: 'bug', color: 'red' }),
-  catalogItem('type-story', 'Historia'),
-  catalogItem('type-sub', 'Subtarea', { hierarchyLevel: -1 }),
+  catalogItem('type-task', 'Task', { isDefault: true }),
+  catalogItem('type-bug', 'Bug', { icon: 'bug', color: 'red' }),
+  catalogItem('type-story', 'Story'),
+  catalogItem('type-sub', 'Subtask', { hierarchyLevel: -1 }),
 ];
 const PRIORITIES = [
-  catalogItem('prio-high', 'Alta', { icon: 'arrow-up' }),
-  catalogItem('prio-medium', 'Media', { isDefault: true }),
+  catalogItem('prio-high', 'High', { icon: 'arrow-up' }),
+  catalogItem('prio-medium', 'Medium', { isDefault: true }),
 ];
 
 interface Options {
@@ -161,8 +161,8 @@ function formOf(fixture: ComponentFixture<CreateIssueForm>): IssueDraftFormGroup
   return (fixture.componentInstance as unknown as FormAccess).form;
 }
 
-function fill(fixture: ComponentFixture<CreateIssueForm>, summary = 'Falla el login'): void {
-  formOf(fixture).patchValue({ summary, description: 'No se puede iniciar sesión.' });
+function fill(fixture: ComponentFixture<CreateIssueForm>, summary = 'Sign-in fails'): void {
+  formOf(fixture).patchValue({ summary, description: 'Cannot sign in.' });
   fixture.detectChanges();
 }
 
@@ -172,17 +172,17 @@ describe('CreateIssueForm', () => {
 
   it('opens the project list and the form with the first project selected', () => {
     const { fixture, fetchProjects } = setup({
-      projects: [projectOf('p-1', 'Core', 'CORE'), projectOf('p-2', 'Seguridad', 'SEC')],
+      projects: [projectOf('p-1', 'Core', 'CORE'), projectOf('p-2', 'Security', 'SEC')],
     });
     expect(fetchProjects).toHaveBeenCalled();
-    expect(el(fixture).textContent).toContain('Crear incidencia');
-    expect(el(fixture).textContent).toContain('Resumen');
-    expect(el(fixture).textContent).toContain('Descripción');
+    expect(el(fixture).textContent).toContain('Create issue');
+    expect(el(fixture).textContent).toContain('Summary');
+    expect(el(fixture).textContent).toContain('Description');
     expect(formOf(fixture).controls.projectId.value).toBe('p-1');
   });
 
   it('preselects the project in view, then the last one used', () => {
-    const projects = [projectOf('p-1', 'Core', 'CORE'), projectOf('p-2', 'Seguridad', 'SEC')];
+    const projects = [projectOf('p-1', 'Core', 'CORE'), projectOf('p-2', 'Security', 'SEC')];
     const inView = setup({ projects, url: '/projects/p-2/board', stored: 'p-1' });
     expect(formOf(inView.fixture).controls.projectId.value).toBe('p-2');
     TestBed.resetTestingModule();
@@ -194,7 +194,7 @@ describe('CreateIssueForm', () => {
   it('never offers archived projects', () => {
     const { fixture } = setup({
       projects: [
-        projectOf('p-1', 'Viejo', 'OLD', '2026-02-01T00:00:00Z'),
+        projectOf('p-1', 'Old', 'OLD', '2026-02-01T00:00:00Z'),
         projectOf('p-2', 'Core', 'CORE'),
       ],
     });
@@ -209,45 +209,45 @@ describe('CreateIssueForm', () => {
     const options = (fixture.componentInstance as unknown as { typeOptions: () => CatalogItem[] })
       .typeOptions()
       .map((item) => item.name);
-    expect(options).toEqual(['Tarea', 'Error', 'Historia']);
+    expect(options).toEqual(['Task', 'Bug', 'Story']);
   });
 
   it('does not create and shows messages when the form is incomplete', () => {
     const { fixture, createIssue } = setup();
-    buttonNamed(fixture, 'Crear incidencia')?.click();
+    buttonNamed(fixture, 'Create issue')?.click();
     fixture.detectChanges();
 
     expect(createIssue).not.toHaveBeenCalled();
-    expect(el(fixture).textContent).toContain('Escribe un resumen.');
-    expect(el(fixture).textContent).toContain('Describe la incidencia.');
+    expect(el(fixture).textContent).toContain('Write a summary.');
+    expect(el(fixture).textContent).toContain('Describe the issue.');
   });
 
   it('creates the issue in the chosen project through the issue store', () => {
     const { fixture, createIssue, notify, storage } = setup();
     fill(fixture);
     formOf(fixture).patchValue({ issueTypeId: 'type-bug', priorityId: 'prio-high' });
-    buttonNamed(fixture, 'Crear incidencia')?.click();
+    buttonNamed(fixture, 'Create issue')?.click();
     fixture.detectChanges();
 
     expect(createIssue).toHaveBeenCalledWith({
       projectId: 'p-1',
-      summary: 'Falla el login',
-      description: 'No se puede iniciar sesión.',
+      summary: 'Sign-in fails',
+      description: 'Cannot sign in.',
       priorityId: 'prio-high',
       issueTypeId: 'type-bug',
     });
     expect(notify.success).toHaveBeenCalled();
     expect(storage.get(LAST_CREATE_PROJECT_KEY)).toBe('p-1');
-    expect(buttonNamed(fixture, 'Ver incidencia')).toBeDefined();
-    expect(buttonNamed(fixture, 'Crear otra')).toBeDefined();
-    expect(el(fixture).textContent).toContain('Incidencia creada');
+    expect(buttonNamed(fixture, 'View issue')).toBeDefined();
+    expect(buttonNamed(fixture, 'Create another')).toBeDefined();
+    expect(el(fixture).textContent).toContain('Issue created');
   });
 
   it('assigns the issue when an assignee is chosen', () => {
     const { fixture, assign } = setup();
     fill(fixture);
     formOf(fixture).controls.assigneeId.setValue('u-9');
-    buttonNamed(fixture, 'Crear incidencia')?.click();
+    buttonNamed(fixture, 'Create issue')?.click();
 
     expect(assign).toHaveBeenCalledWith(ISSUE.id, 'u-9');
   });
@@ -256,19 +256,21 @@ describe('CreateIssueForm', () => {
     const { fixture, notify } = setup({ assign: () => throwError(() => new Error('nope')) });
     fill(fixture);
     formOf(fixture).controls.assigneeId.setValue('u-9');
-    buttonNamed(fixture, 'Crear incidencia')?.click();
+    buttonNamed(fixture, 'Create issue')?.click();
     fixture.detectChanges();
 
-    expect(notify.info).toHaveBeenCalledWith('La incidencia se creó, pero no se pudo asignar.');
-    expect(buttonNamed(fixture, 'Ver incidencia')).toBeDefined();
+    expect(notify.info).toHaveBeenCalledWith(
+      'The issue was created, but it could not be assigned.',
+    );
+    expect(buttonNamed(fixture, 'View issue')).toBeDefined();
   });
 
   it('opens the created issue and closes the dialog', () => {
     const { fixture, router, closed } = setup();
     fill(fixture);
-    buttonNamed(fixture, 'Crear incidencia')?.click();
+    buttonNamed(fixture, 'Create issue')?.click();
     fixture.detectChanges();
-    buttonNamed(fixture, 'Ver incidencia')?.click();
+    buttonNamed(fixture, 'View issue')?.click();
 
     expect(closed).toHaveBeenCalled();
     expect(router.navigateByUrl).toHaveBeenCalledWith(`/browse/${ISSUE.key}`);
@@ -278,9 +280,9 @@ describe('CreateIssueForm', () => {
     const { fixture } = setup();
     fill(fixture);
     formOf(fixture).patchValue({ issueTypeId: 'type-story' });
-    buttonNamed(fixture, 'Crear incidencia')?.click();
+    buttonNamed(fixture, 'Create issue')?.click();
     fixture.detectChanges();
-    buttonNamed(fixture, 'Crear otra')?.click();
+    buttonNamed(fixture, 'Create another')?.click();
     fixture.detectChanges();
 
     const form = formOf(fixture);
@@ -288,19 +290,21 @@ describe('CreateIssueForm', () => {
     expect(form.controls.description.value).toBe('');
     expect(form.controls.projectId.value).toBe('p-1');
     expect(form.controls.issueTypeId.value).toBe('type-story');
-    expect(buttonNamed(fixture, 'Crear incidencia')).toBeDefined();
+    expect(buttonNamed(fixture, 'Create issue')).toBeDefined();
   });
 
   it('shows a translated error inside the dialog when the creation fails', () => {
     const forbidden = { status: 403, code: 'http.403', message: 'forbidden', details: [] };
     const { fixture, notify } = setup({ create: () => throwError(() => forbidden) });
     fill(fixture);
-    buttonNamed(fixture, 'Crear incidencia')?.click();
+    buttonNamed(fixture, 'Create issue')?.click();
     fixture.detectChanges();
 
-    expect(el(fixture).querySelector('[role="alert"]')?.textContent).toContain('No tienes permiso');
+    expect(el(fixture).querySelector('[role="alert"]')?.textContent).toContain(
+      'You do not have permission',
+    );
     expect(notify.success).not.toHaveBeenCalled();
-    expect(buttonNamed(fixture, 'Ver incidencia')).toBeUndefined();
+    expect(buttonNamed(fixture, 'View issue')).toBeUndefined();
   });
 
   it('asks before discarding typed text', () => {
@@ -312,45 +316,45 @@ describe('CreateIssueForm', () => {
     fixture.detectChanges();
 
     expect(closed).not.toHaveBeenCalled();
-    expect(document.body.textContent ?? '').toContain('Tienes cambios sin guardar');
+    expect(document.body.textContent ?? '').toContain('You have unsaved changes');
   });
 
   it('closes at once when nothing was typed', () => {
     const { fixture, closed } = setup();
-    buttonNamed(fixture, 'Cancelar')?.click();
+    buttonNamed(fixture, 'Cancel')?.click();
     expect(closed).toHaveBeenCalled();
   });
 
   describe('without projects', () => {
     it('explains it to a member who may not create projects', () => {
       const { fixture } = setup({ projects: [], role: 'member', policy: 'admins' });
-      expect(el(fixture).textContent).toContain('Aún no hay proyectos');
-      expect(el(fixture).textContent).toContain('Pide a quien administra');
-      expect(buttonNamed(fixture, 'Crear un proyecto')).toBeUndefined();
+      expect(el(fixture).textContent).toContain('No projects yet');
+      expect(el(fixture).textContent).toContain('Ask whoever administers');
+      expect(buttonNamed(fixture, 'Create a project')).toBeUndefined();
     });
 
     it('offers to create a project when the person is allowed to', () => {
       const { fixture, router, closed } = setup({ projects: [], role: 'admin' });
-      buttonNamed(fixture, 'Crear un proyecto')?.click();
+      buttonNamed(fixture, 'Create a project')?.click();
       expect(closed).toHaveBeenCalled();
       expect(router.navigateByUrl).toHaveBeenCalledWith('/projects');
     });
 
     it('lets members create projects when the organization policy allows it', () => {
       const { fixture } = setup({ projects: [], role: 'member', policy: 'members' });
-      expect(buttonNamed(fixture, 'Crear un proyecto')).toBeDefined();
+      expect(buttonNamed(fixture, 'Create a project')).toBeDefined();
     });
   });
 
   it('shows a loading note while the projects load', () => {
     const { fixture } = setup({ projects: [], status: 'loading' });
-    expect(el(fixture).textContent).toContain('Cargando proyectos');
+    expect(el(fixture).textContent).toContain('Loading projects');
   });
 
   it('offers to retry when the projects fail to load', () => {
     const { fixture, fetchProjects } = setup({ projects: [], status: 'error' });
     fetchProjects.mockClear();
-    buttonNamed(fixture, 'Reintentar')?.click();
+    buttonNamed(fixture, 'Retry')?.click();
     expect(fetchProjects).toHaveBeenCalledTimes(1);
   });
 });
