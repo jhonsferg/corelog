@@ -41,14 +41,14 @@ export function createSettingsForm(values: SettingsFormValues) {
     name: new FormControl(values.name, {
       nonNullable: true,
       validators: [
-        ruleOf((v) => typeof v === 'string' && v.trim().length > 0, 'El nombre es obligatorio'),
-        ruleOf((v) => isEmptyValue(v) || String(v).length <= 120, 'Máximo 120 caracteres'),
+        ruleOf((v) => typeof v === 'string' && v.trim().length > 0, 'The name is required'),
+        ruleOf((v) => isEmptyValue(v) || String(v).length <= 120, 'At most 120 characters'),
       ],
     }),
     description: new FormControl(values.description, {
       nonNullable: true,
       validators: [
-        ruleOf((v) => isEmptyValue(v) || String(v).length <= 500, 'Máximo 500 caracteres'),
+        ruleOf((v) => isEmptyValue(v) || String(v).length <= 500, 'At most 500 characters'),
       ],
     }),
     whoCanCreateProjects: new FormControl<OrgWhoCan>(values.whoCanCreateProjects, {
@@ -64,23 +64,23 @@ export function createSettingsForm(values: SettingsFormValues) {
     hoursPerDay: new FormControl(values.hoursPerDay, {
       nonNullable: true,
       validators: [
-        ruleOf((v) => !isEmptyValue(v), 'Introduce un número de horas'),
-        ruleOf((v) => isEmptyValue(v) || Number(v) >= 1, 'Mínimo 1 hora'),
-        ruleOf((v) => isEmptyValue(v) || Number(v) <= 24, 'Máximo 24 horas'),
+        ruleOf((v) => !isEmptyValue(v), 'Enter a number of hours'),
+        ruleOf((v) => isEmptyValue(v) || Number(v) >= 1, 'At least 1 hour'),
+        ruleOf((v) => isEmptyValue(v) || Number(v) <= 24, 'At most 24 hours'),
       ],
     }),
     daysPerWeek: new FormControl(values.daysPerWeek, {
       nonNullable: true,
       validators: [
-        ruleOf((v) => !isEmptyValue(v), 'Introduce un número de días'),
-        ruleOf((v) => isEmptyValue(v) || Number.isInteger(Number(v)), 'Introduce un número entero'),
-        ruleOf((v) => isEmptyValue(v) || Number(v) >= 1, 'Mínimo 1 día'),
-        ruleOf((v) => isEmptyValue(v) || Number(v) <= 7, 'Máximo 7 días'),
+        ruleOf((v) => !isEmptyValue(v), 'Enter a number of days'),
+        ruleOf((v) => isEmptyValue(v) || Number.isInteger(Number(v)), 'Enter a whole number'),
+        ruleOf((v) => isEmptyValue(v) || Number(v) >= 1, 'At least 1 day'),
+        ruleOf((v) => isEmptyValue(v) || Number(v) <= 7, 'At most 7 days'),
       ],
     }),
     timezone: new FormControl(values.timezone, {
       nonNullable: true,
-      validators: [ruleOf((v) => !isEmptyValue(v), 'Elige una zona horaria')],
+      validators: [ruleOf((v) => !isEmptyValue(v), 'Choose a time zone')],
     }),
   });
 }
