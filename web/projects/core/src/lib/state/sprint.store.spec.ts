@@ -27,7 +27,7 @@ function sprint(id: string, status: string, name = id) {
 function issue(id: string, storyPoints: number | null = null) {
   return {
     id,
-    title: `Issue ${id}`,
+    title: `Incidencia ${id}`,
     status: 'open',
     priority: 'low',
     story_points: storyPoints,
@@ -39,7 +39,7 @@ function backlogItem(id: string) {
   return {
     id,
     project_id: 'project-1',
-    summary: `Pending ${id}`,
+    summary: `Pendiente ${id}`,
     type: 'task',
     status: 'open',
     priority: 'low',
@@ -149,7 +149,7 @@ describe('SprintStore', () => {
     backend.verify();
   });
 
-  it('reports a failure loading the sprint issues', () => {
+  it('reports a failure loading the sprint issues in Spanish', () => {
     const { store, backend } = setup();
     store.load('project-1');
     backend.expectOne(SPRINTS_URL).flush({ data: [sprint('sprint-2', 'active')] });
@@ -159,7 +159,7 @@ describe('SprintStore', () => {
       .flush({}, { status: 500, statusText: 'Server Error' });
 
     // The failed request cancels the burndown and backlog requests that were started with it.
-    expect(store.actionError()).toBe('The sprint issues could not be loaded.');
+    expect(store.actionError()).toBe('No se pudieron cargar las incidencias del sprint.');
     backend.verify({ ignoreCancelled: true });
   });
 
@@ -182,7 +182,7 @@ describe('SprintStore', () => {
     backend.expectOne(SPRINTS_URL).flush({}, { status: 403, statusText: 'Forbidden' });
 
     expect(store.loadErrorMessage()).toBe(
-      'The sprints could not be loaded. Check that you have access to the project and try again.',
+      'No se pudieron cargar los sprints. Verifica que tengas acceso al proyecto e intenta de nuevo.',
     );
     expect(store.selectedId()).toBeUndefined();
     backend.verify({ ignoreCancelled: true });
@@ -193,7 +193,7 @@ describe('SprintStore', () => {
     loadProject(store, backend);
     store.setDraft({ name: '   ' });
     store.create();
-    expect(store.actionError()).toBe('The sprint name is required.');
+    expect(store.actionError()).toBe('El nombre del sprint es obligatorio.');
 
     store.clearActionError();
 
@@ -208,7 +208,7 @@ describe('SprintStore', () => {
     store.setDraft({ name: '   ' });
     store.create();
 
-    expect(store.actionError()).toBe('The sprint name is required.');
+    expect(store.actionError()).toBe('El nombre del sprint es obligatorio.');
     backend.verify();
   });
 
@@ -216,12 +216,12 @@ describe('SprintStore', () => {
     const { store, backend } = setup();
     loadProject(store, backend);
 
-    store.setDraft({ name: 'Sprint 3', goal: 'Export' });
+    store.setDraft({ name: 'Sprint 3', goal: 'Exportar' });
     store.create();
     const create = backend.expectOne(`${API}/sprints?project_id=project-1`);
     expect(create.request.body).toEqual({
       name: 'Sprint 3',
-      goal: 'Export',
+      goal: 'Exportar',
       start_date: null,
       end_date: null,
     });
@@ -253,7 +253,7 @@ describe('SprintStore', () => {
 
     expect(store.draft().name).toBe('Sprint 3');
     expect(store.actionError()).toBe(
-      'Check the sprint data: dates in YYYY-MM-DD format and the end after the start.',
+      'Revisa los datos del sprint: fechas en formato AAAA-MM-DD y fin posterior al inicio.',
     );
     backend.verify();
   });
@@ -268,7 +268,7 @@ describe('SprintStore', () => {
       .flush({}, { status: 409, statusText: 'Conflict' });
 
     expect(store.actionError()).toBe(
-      'That action is not allowed in the current sprint state or another sprint is already active.',
+      'Esa acción no está permitida en el estado actual del sprint o ya hay otro sprint activo.',
     );
     backend.verify();
   });
@@ -336,7 +336,7 @@ describe('SprintStore', () => {
 
     expect(store.issueToAdd()).toBeUndefined();
     expect(store.actionError()).toBe(
-      'That action is not allowed in the current sprint state or another sprint is already active.',
+      'Esa acción no está permitida en el estado actual del sprint o ya hay otro sprint activo.',
     );
     backend.verify();
   });
@@ -351,7 +351,7 @@ describe('SprintStore', () => {
       .flush({}, { status: 403, statusText: 'Forbidden' });
 
     expect(store.actionError()).toBe(
-      'Only the project lead or the administrator can manage sprints.',
+      'Solo el lead del proyecto o el administrador pueden gestionar sprints.',
     );
     backend.verify();
   });
