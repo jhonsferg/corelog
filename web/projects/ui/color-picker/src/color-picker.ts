@@ -43,7 +43,7 @@ let nextColorPickerId = 0;
   ],
 })
 export class ColorPicker implements ControlValueAccessor {
-  /** Accessible name of the group, for example "Color de la etiqueta". */
+  /** Accessible name of the group, for example "Label color". */
   readonly label = input.required<string>();
   /** 'palette-N' for a palette color, '#RRGGBB' for a custom color, null when there is none. */
   readonly value = model<string | null>(null);
