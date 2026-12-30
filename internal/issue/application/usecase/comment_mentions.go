@@ -13,7 +13,7 @@ import (
 const mentionRejectedCode = "issue.comment_mention_invalid"
 
 // mentionRejectedMessage is shared by unknown users and users without access, so it reveals nothing about them.
-const mentionRejectedMessage = "this user cannot be mentioned in this comment"
+const mentionRejectedMessage = "no se puede mencionar a este usuario en este comentario"
 
 // resolvedMentions are the mentions of a body that the author may keep, and the ones that were rejected.
 type resolvedMentions struct {
