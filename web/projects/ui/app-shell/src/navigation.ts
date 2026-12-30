@@ -142,7 +142,7 @@ export const DEFAULT_SHELL_NAV_CONFIG: ShellNavConfig = {
       },
       { key: 'appearance', label: 'Appearance', path: '/profile/appearance', icon: 'appearance' },
       { key: 'tokens', label: 'Access tokens', path: '/profile/tokens', icon: 'security' },
-      { key: 'privacy', label: 'Privacidad', path: '/profile/privacy', icon: 'security' },
+      { key: 'privacy', label: 'Privacy', path: '/profile/privacy', icon: 'security' },
     ],
   },
   sidebarTitles: {
