@@ -62,7 +62,7 @@ export function boardHeaders(
   if (unmapped) {
     headers.push({
       id: UNMAPPED_COLUMN_ID,
-      name: unmapped.name || 'Unassigned',
+      name: unmapped.name || 'Sin asignar',
       color: 'gray',
       count: unmapped.count,
       total: unmapped.total,
@@ -114,7 +114,7 @@ export function boardRows(view: BoardView): BoardRow[] {
   const stray = [...cardsOf.values()].some((cards) =>
     cards.some((card) => !known.has(card.swimlaneId)),
   );
-  if (stray) lanes.push({ id: '__other', name: 'Others' });
+  if (stray) lanes.push({ id: '__other', name: 'Otras' });
 
   return lanes.map((lane) => {
     const cells = headers.map((header) => ({
@@ -135,15 +135,15 @@ export function boardRows(view: BoardView): BoardRow[] {
   });
 }
 
-/** Text for the live region after a move by keyboard or menu. */
+/** Spanish text for the live region after a move by keyboard or menu. */
 export function moveAnnouncement(cardKey: string, columnName: string): string {
-  return `${cardKey} moved to ${columnName}`;
+  return `${cardKey} movida a ${columnName}`;
 }
 
 /** Text of the card estimate a column header shows under the chosen estimation. */
 export function estimateText(estimate: number, estimation: BoardEstimation): string {
   if (estimation === 'issue_count') return '';
   const rounded = Math.round(estimate * 10) / 10;
-  const text = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(rounded);
+  const text = new Intl.NumberFormat('es', { maximumFractionDigits: 1 }).format(rounded);
   return estimation === 'time' ? `${text} h` : `${text} pts`;
 }
