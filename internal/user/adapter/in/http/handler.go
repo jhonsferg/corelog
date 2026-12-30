@@ -295,8 +295,8 @@ func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
 }
 
 var (
-	errOrganizationIDRequired = apperror.WithCode(apperror.KindValidation, "validation.failed", "organization_id es obligatorio")
-	errOrganizationIDInvalid  = apperror.WithCode(apperror.KindValidation, "validation.failed", "organization_id no es un UUID valido")
+	errOrganizationIDRequired = apperror.WithCode(apperror.KindValidation, "validation.failed", "organization_id is required")
+	errOrganizationIDInvalid  = apperror.WithCode(apperror.KindValidation, "validation.failed", "organization_id is not a valid UUID")
 )
 
 func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
@@ -357,7 +357,7 @@ func (h *Handler) SetTeam(w http.ResponseWriter, r *http.Request) {
 	httpresponse.JSON(w, http.StatusOK, toPrivateUserResponse(user))
 }
 
-// currentSession devuelve la sesion del token de la peticion. Sin validacion de sesiones devuelve uuid.Nil.
+// currentSession returns the session of the request token. Without session validation it returns uuid.Nil.
 func currentSession(r *http.Request) uuid.UUID {
 	id, _ := appmw.SessionIDFromContext(r.Context())
 	return id
