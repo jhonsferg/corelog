@@ -160,11 +160,11 @@ func TestNewLoginAlertReachesOtherSessionsThroughTheStream(t *testing.T) {
 	if err := json.Unmarshal([]byte(strings.TrimPrefix(data, "data: ")), &note); err != nil {
 		t.Fatal(err)
 	}
-	if note["kind"] != "security.new_login" || note["message"] != nil && !strings.Contains(note["message"].(string), "Firefox on Linux (IP 127.0.0.x)") {
+	if note["kind"] != "security.new_login" || note["message"] != nil && !strings.Contains(note["message"].(string), "Firefox en Linux (IP 127.0.0.x)") {
 		t.Fatalf("notification: %v", note)
 	}
 	extra, _ := note["data"].(map[string]any)
-	if extra["session_id"] != sessionB.String() || extra["title"] != "New sign-in" {
+	if extra["session_id"] != sessionB.String() || extra["title"] != "Nuevo inicio de sesión" {
 		t.Fatalf("alert data: %v", extra)
 	}
 	streamA.until("event: session")
