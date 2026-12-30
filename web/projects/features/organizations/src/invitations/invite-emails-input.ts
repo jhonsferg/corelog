@@ -44,7 +44,7 @@ export class InviteEmailsInput implements ControlValueAccessor {
 
   /** Id of the native input, so the label of the field row points at it. */
   readonly inputId = input.required<string>();
-  readonly placeholder = input('ana@empresa.com');
+  readonly placeholder = input('ana@company.com');
   readonly invalid = input(false);
   /** Id of the text that describes the field (counter or error). */
   readonly describedBy = input<string | null>(null);
