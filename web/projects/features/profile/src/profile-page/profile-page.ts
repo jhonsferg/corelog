@@ -24,27 +24,27 @@ interface SectionMeta {
 const SECTIONS: Readonly<Record<SectionKey, SectionMeta>> = {
   general: {
     title: 'General',
-    description: 'Your photo, your personal details and your time zone.',
+    description: 'Tu foto, tus datos personales y tu zona horaria.',
   },
   security: {
-    title: 'Security',
-    description: 'Password, open sessions and account deletion.',
+    title: 'Seguridad',
+    description: 'Contraseña, sesiones abiertas y eliminación de la cuenta.',
   },
   notifications: {
-    title: 'Notifications',
-    description: 'Choose how you want to receive notices.',
+    title: 'Notificaciones',
+    description: 'Elige cómo quieres recibir los avisos.',
   },
   appearance: {
-    title: 'Appearance',
-    description: 'Theme and density of the interface in this browser.',
+    title: 'Apariencia',
+    description: 'Tema y densidad de la interfaz en este navegador.',
   },
   tokens: {
-    title: 'Access tokens',
-    description: 'Connect programs and scripts to your account without sharing your password.',
+    title: 'Tokens de acceso',
+    description: 'Conecta programas y scripts a tu cuenta sin compartir tu contraseña.',
   },
   privacy: {
-    title: 'Privacy and consents',
-    description: 'The legal documents you accepted and your optional authorizations.',
+    title: 'Privacidad y consentimientos',
+    description: 'Los documentos legales que aceptaste y tus autorizaciones opcionales.',
   },
 };
 
