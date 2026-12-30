@@ -54,7 +54,7 @@ const MESSAGE_ACTION_FAILED = 'The action could not be completed. Try again.';
  * Sprint planning for one project: the list, the selected sprint with its issues, burndown and
  * assignable backlog, the lifecycle actions (plan, start, close) and the velocity.
  * Every action reloads the overview and the selected sprint on success, so the page always shows
- * the server state; a failure leaves the data untouched and stores a Spanish message.
+ * the server state; a failure leaves the data untouched and stores a message.
  */
 @Injectable({ providedIn: 'root' })
 export class SprintStore {
