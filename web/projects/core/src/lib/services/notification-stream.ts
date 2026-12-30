@@ -37,7 +37,7 @@ export const SECURITY_ALERT_LIFE_MS = 60_000;
 /** A new login on the account, as the alert shows it. */
 export interface SecurityAlert {
   readonly notificationId: string | null;
-  /** Session that was just opened: the one "It wasn't me" closes. */
+  /** Session that was just opened: the one "No fui yo" closes. */
   readonly sessionId: string | null;
   readonly title: string;
   readonly message: string;
@@ -301,7 +301,7 @@ export class NotificationStream {
     this.alertState.set({
       notificationId: event.notification_id ?? null,
       sessionId,
-      title: event.data?.title ?? 'New sign-in',
+      title: event.data?.title ?? 'Nuevo inicio de sesión',
       message: event.message ?? '',
       actions: event.data?.actions ?? [],
     });
