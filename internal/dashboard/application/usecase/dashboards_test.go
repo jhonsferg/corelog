@@ -247,7 +247,7 @@ func wantErr(t *testing.T, err error, kind apperror.Kind, code string) {
 func (e *env) shared(t *testing.T) uuid.UUID {
 	t.Helper()
 	ctx := context.Background()
-	d, err := e.svc.Create(ctx, v(e.owner), port.CreateInput{Name: "Team"})
+	d, err := e.svc.Create(ctx, v(e.owner), port.CreateInput{Name: "Equipo"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -261,7 +261,7 @@ func (e *env) shared(t *testing.T) uuid.UUID {
 
 func TestPermissionMatrix(t *testing.T) {
 	ctx := context.Background()
-	name := "New"
+	name := "Nuevo"
 	gadgets := []port.GadgetInput{{Type: domain.GadgetText}}
 
 	type action struct {
@@ -355,11 +355,11 @@ func TestCreateUpdateValidation(t *testing.T) {
 	wantErr(t, err, apperror.KindValidation, domain.CodeInvalidDashboard)
 	_, err = e.svc.Create(ctx, v(uuid.New()), port.CreateInput{Name: "x"})
 	wantErr(t, err, apperror.KindValidation, domain.CodeNoOrganization)
-	d, err := e.svc.Create(ctx, v(e.owner), port.CreateInput{Name: "  My dashboard ", Layout: "3"})
-	if err != nil || d.Name != "My dashboard" || d.Layout != domain.Layout3 || d.Access != domain.AccessOwner {
+	d, err := e.svc.Create(ctx, v(e.owner), port.CreateInput{Name: "  Mi panel ", Layout: "3"})
+	if err != nil || d.Name != "Mi panel" || d.Layout != domain.Layout3 || d.Access != domain.AccessOwner {
 		t.Fatalf("create: %+v %v", d, err)
 	}
-	_, err = e.svc.Create(ctx, v(e.owner), port.CreateInput{Name: "my DASHBOARD"})
+	_, err = e.svc.Create(ctx, v(e.owner), port.CreateInput{Name: "mi PANEL"})
 	wantErr(t, err, apperror.KindConflict, domain.CodeNameTaken)
 
 	// The layout cannot drop a column that still has gadgets.
@@ -411,12 +411,12 @@ func TestDuplicate(t *testing.T) {
 	e := newEnv()
 	ctx := context.Background()
 	id := e.shared(t)
-	if _, err := e.svc.ReplaceGadgets(ctx, v(e.owner), id, nil, []port.GadgetInput{{Type: domain.GadgetText, Config: json.RawMessage(`{"markdown":"hello"}`)}, {Type: domain.GadgetFavorites, ColumnIndex: 1}}); err != nil {
+	if _, err := e.svc.ReplaceGadgets(ctx, v(e.owner), id, nil, []port.GadgetInput{{Type: domain.GadgetText, Config: json.RawMessage(`{"markdown":"hola"}`)}, {Type: domain.GadgetFavorites, ColumnIndex: 1}}); err != nil {
 		t.Fatal(err)
 	}
 	// A viewer can copy it; the copy belongs to them, has fresh ids and no shares.
 	copy1, err := e.svc.Duplicate(ctx, v(e.vw), id, "")
-	if err != nil || copy1.Name != "Copy of Team" || copy1.OwnerID != e.vw || len(copy1.Gadgets) != 2 || copy1.Access != domain.AccessOwner || len(copy1.Shares) != 0 {
+	if err != nil || copy1.Name != "Copia de Equipo" || copy1.OwnerID != e.vw || len(copy1.Gadgets) != 2 || copy1.Access != domain.AccessOwner || len(copy1.Shares) != 0 {
 		t.Fatalf("duplicate: %+v %v", copy1, err)
 	}
 	original, _ := e.svc.Get(ctx, v(e.owner), id)
@@ -425,11 +425,11 @@ func TestDuplicate(t *testing.T) {
 	}
 	// The same name again gets a numeric suffix.
 	copy2, err := e.svc.Duplicate(ctx, v(e.vw), id, "")
-	if err != nil || copy2.Name != "Copy of Team (2)" {
+	if err != nil || copy2.Name != "Copia de Equipo (2)" {
 		t.Fatalf("second copy: %v %v", copy2, err)
 	}
-	named, err := e.svc.Duplicate(ctx, v(e.vw), id, "  Mine ")
-	if err != nil || named.Name != "Mine" {
+	named, err := e.svc.Duplicate(ctx, v(e.vw), id, "  Mío ")
+	if err != nil || named.Name != "Mío" {
 		t.Fatalf("named copy: %v %v", named, err)
 	}
 	_, err = e.svc.Duplicate(ctx, v(e.stranger), id, "")
@@ -440,7 +440,7 @@ func TestDefaultDashboard(t *testing.T) {
 	e := newEnv()
 	ctx := context.Background()
 	first, err := e.svc.Default(ctx, v(e.owner))
-	if err != nil || !first.IsDefault || first.Name != "My dashboard" || len(first.Gadgets) != 6 {
+	if err != nil || !first.IsDefault || first.Name != "Mi panel" || len(first.Gadgets) != 6 {
 		t.Fatalf("first use: %+v %v", first, err)
 	}
 	for _, g := range first.Gadgets {
@@ -461,11 +461,11 @@ func TestDefaultDashboard(t *testing.T) {
 	wantErr(t, err, apperror.KindValidation, domain.CodeNoOrganization)
 	// The name is taken by a non-default dashboard.
 	other := newEnv()
-	if _, err := other.svc.Create(ctx, v(other.owner), port.CreateInput{Name: "My dashboard"}); err != nil {
+	if _, err := other.svc.Create(ctx, v(other.owner), port.CreateInput{Name: "Mi panel"}); err != nil {
 		t.Fatal(err)
 	}
 	d, err := other.svc.Default(ctx, v(other.owner))
-	if err != nil || d.Name != "My main dashboard" || !d.IsDefault {
+	if err != nil || d.Name != "Mi panel principal" || !d.IsDefault {
 		t.Fatalf("name clash: %+v %v", d, err)
 	}
 }
@@ -473,7 +473,7 @@ func TestDefaultDashboard(t *testing.T) {
 func TestGadgetDataPerType(t *testing.T) {
 	e := newEnv()
 	ctx := context.Background()
-	d, _ := e.svc.Create(ctx, v(e.owner), port.CreateInput{Name: "Data"})
+	d, _ := e.svc.Create(ctx, v(e.owner), port.CreateInput{Name: "Datos"})
 	fid := uuid.New()
 	inputs := []port.GadgetInput{
 		{Type: domain.GadgetAssignedToMe}, {Type: domain.GadgetCreatedByMe, Config: json.RawMessage(`{"include_done":true}`)},
@@ -482,7 +482,7 @@ func TestGadgetDataPerType(t *testing.T) {
 		{Type: domain.GadgetIssueStatistics}, {Type: domain.GadgetPie, Config: json.RawMessage(`{"group_by":"assignee"}`)},
 		{Type: domain.GadgetTwoDimensional}, {Type: domain.GadgetCreatedVsResolved}, {Type: domain.GadgetSprintBurndown},
 		{Type: domain.GadgetActivityStream}, {Type: domain.GadgetRecentProjects}, {Type: domain.GadgetFavorites},
-		{Type: domain.GadgetText, Config: json.RawMessage(`{"markdown":"**hello**"}`)}, {Type: domain.GadgetCalendarUpcoming, Config: json.RawMessage(`{"days":3}`)},
+		{Type: domain.GadgetText, Config: json.RawMessage(`{"markdown":"**hola**"}`)}, {Type: domain.GadgetCalendarUpcoming, Config: json.RawMessage(`{"days":3}`)},
 	}
 	full, err := e.svc.ReplaceGadgets(ctx, v(e.owner), d.ID, nil, inputs)
 	if err != nil {
@@ -563,7 +563,7 @@ func TestGadgetDataIsComputedPerViewerAndCached(t *testing.T) {
 		t.Fatalf("expired entry not recomputed: %d", len(e.issues.queries))
 	}
 	// Changing the dashboard invalidates the entries.
-	name := "Other"
+	name := "Otro"
 	if _, err := e.svc.Update(ctx, v(e.owner), id, port.UpdateInput{Name: &name}); err != nil {
 		t.Fatal(err)
 	}
