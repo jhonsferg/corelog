@@ -61,12 +61,12 @@ func writeError(w http.ResponseWriter, err error) {
 // invalidRequest builds the refusal of a request whose shape is wrong before any use case runs.
 func invalidRequest(issues []domain.Issue) error {
 	return &port.ValidationFailure{
-		Err:    apperror.WithCode(apperror.KindValidation, "workflow.invalid", "the workflow is not valid"),
+		Err:    apperror.WithCode(apperror.KindValidation, "workflow.invalid", "el flujo de trabajo no es válido"),
 		Issues: issues,
 	}
 }
 
 // malformedBody is the answer to a body that is not JSON or has unknown fields.
 func malformedBody() error {
-	return apperror.WithCode(apperror.KindValidation, "validation.failed", "the request body is not valid")
+	return apperror.WithCode(apperror.KindValidation, "validation.failed", "el cuerpo de la petición no es válido")
 }
