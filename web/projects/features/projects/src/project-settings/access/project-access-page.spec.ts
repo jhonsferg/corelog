@@ -24,18 +24,18 @@ describe('ProjectAccessPage', () => {
       settingsEnvironment({
         members: [
           memberOf('u-me', 'lead'),
-          memberOf('u-2', 'viewer', { viaTeam: true, teamName: 'Support' }),
+          memberOf('u-2', 'viewer', { viaTeam: true, teamName: 'Soporte' }),
         ],
       }),
     );
     const text = fixture.nativeElement.textContent as string;
-    expect(text).toContain('Ana Perez');
-    expect(text).toContain('(you)');
-    expect(text).toContain('Direct');
-    expect(text).toContain('Through team: Support');
+    expect(text).toContain('Ana Pérez');
+    expect(text).toContain('(tú)');
+    expect(text).toContain('Directo');
+    expect(text).toContain('Por equipo: Soporte');
     // A person who reaches the project only through a team has no role select or remove button.
-    expect(buttonLabelled('Remove Luis Gomez')).toBeNull();
-    expect(buttonLabelled('Remove Ana Perez')).not.toBeNull();
+    expect(buttonLabelled('Quitar a Luis Gómez')).toBeNull();
+    expect(buttonLabelled('Quitar a Ana Pérez')).not.toBeNull();
   });
 
   it('adds a person from the organization with the chosen role', async () => {
@@ -43,7 +43,7 @@ describe('ProjectAccessPage', () => {
     const fixture = await mountSettingsPage(ProjectAccessPage, environment);
     (fixture.componentInstance as unknown as Internals).newUserId.set('u-3');
     fixture.detectChanges();
-    buttonNamed('Add')?.click();
+    buttonNamed('Agregar')?.click();
     fixture.detectChanges();
     expect(environment.projectApi['addMember']).toHaveBeenCalledWith('p-1', 'u-3', 'contributor', {
       silent: true,
@@ -51,12 +51,12 @@ describe('ProjectAccessPage', () => {
   });
 
   it('adds a team with a role', async () => {
-    const environment = settingsEnvironment({ teams: [teamOf('t-1', 'Support')] });
+    const environment = settingsEnvironment({ teams: [teamOf('t-1', 'Soporte')] });
     const fixture = await mountSettingsPage(ProjectAccessPage, environment);
     (fixture.componentInstance as unknown as Internals).newTeamId.set('t-1');
     fixture.detectChanges();
     const addButtons = Array.from(document.querySelectorAll('button')).filter(
-      (button) => button.textContent?.trim() === 'Add',
+      (button) => button.textContent?.trim() === 'Agregar',
     );
     addButtons[1].click();
     expect(environment.permissionsApi['putTeamRole']).toHaveBeenCalledWith(
@@ -70,17 +70,17 @@ describe('ProjectAccessPage', () => {
   it('removes a person only after the confirmation', async () => {
     const environment = settingsEnvironment();
     const fixture = await mountSettingsPage(ProjectAccessPage, environment);
-    buttonLabelled('Remove Luis Gomez')?.click();
+    buttonLabelled('Quitar a Luis Gómez')?.click();
     fixture.detectChanges();
     expect(environment.projectApi['removeMember']).not.toHaveBeenCalled();
-    expect(document.body.textContent).toContain('Remove Luis Gomez from the project?');
-    buttonNamed('Remove')?.click();
+    expect(document.body.textContent).toContain('¿Quitar a Luis Gómez del proyecto?');
+    buttonNamed('Quitar')?.click();
     expect(environment.projectApi['removeMember']).toHaveBeenCalledWith('p-1', 'u-2', {
       silent: true,
     });
   });
 
-  it('explains the last lead rule and keeps the previous role', async () => {
+  it('explains the last lead rule in Spanish and keeps the previous role', async () => {
     const environment = settingsEnvironment({
       projectApi: { updateMember: () => throwError(() => LAST_LEAD) },
     });
@@ -90,17 +90,17 @@ describe('ProjectAccessPage', () => {
     const control = page.personRoleControl(row);
     control.setValue('viewer');
     fixture.detectChanges();
-    expect(document.querySelector('[role="alert"]')?.textContent).toContain('at least one lead');
+    expect(document.querySelector('[role="alert"]')?.textContent).toContain('al menos un líder');
     expect((control as unknown as { value: string }).value).toBe('lead');
   });
 
   it('is read-only without the permission to manage people', async () => {
     const environment = settingsEnvironment({ role: 'contributor' });
     await mountSettingsPage(ProjectAccessPage, environment);
-    expect(buttonNamed('Add')).toBeUndefined();
-    expect(buttonLabelled('Remove Luis Gomez')).toBeNull();
+    expect(buttonNamed('Agregar')).toBeUndefined();
+    expect(buttonLabelled('Quitar a Luis Gómez')).toBeNull();
     // Team roles are only readable with the permission to manage people.
     expect(environment.permissionsApi['listTeamRoles']).not.toHaveBeenCalled();
-    expect(document.body.textContent).not.toContain('Teams');
+    expect(document.body.textContent).not.toContain('Equipos');
   });
 });
