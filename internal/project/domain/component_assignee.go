@@ -26,17 +26,17 @@ func ValidAssigneePolicy(p string) bool {
 
 // Typed errors of the component catalog. The codes are part of the API contract.
 var (
-	ErrComponentNotFound  = apperror.WithCode(apperror.KindNotFound, "component.not_found", "Component not found")
+	ErrComponentNotFound  = apperror.WithCode(apperror.KindNotFound, "component.not_found", "Componente no encontrado")
 	ErrComponentNameTaken = apperror.WithCode(apperror.KindConflict, "component.name_taken",
-		"A component with that name already exists in the project")
+		"Ya existe un componente con ese nombre en el proyecto")
 	ErrComponentLead = apperror.WithCode(apperror.KindValidation, "component.lead_invalid",
-		"The component lead must be a member of the project")
+		"El responsable del componente debe ser miembro del proyecto")
 	ErrComponentLeadRequired = apperror.WithCode(apperror.KindValidation, "component.lead_required",
-		"The default component policy needs a lead")
+		"La politica por defecto del componente necesita un responsable")
 	ErrComponentPolicy = apperror.WithCode(apperror.KindValidation, "component.policy_invalid",
-		"The default assignment policy is not valid")
+		"La politica de asignacion por defecto no es valida")
 	ErrComponentMoveTarget = apperror.WithCode(apperror.KindValidation, "component.move_target_invalid",
-		"The target component must belong to this project and differ from the one being deleted")
+		"El componente de destino debe ser de este proyecto y distinto del que se borra")
 )
 
 // ComponentInput is the body of a new component.
