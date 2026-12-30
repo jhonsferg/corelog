@@ -61,7 +61,7 @@ func (h *Handler) RegisterRoutes(r chi.Router) {
 func requestActor(w http.ResponseWriter, r *http.Request) (uuid.UUID, string, bool) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "Not authenticated"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "No autenticado"))
 		return uuid.Nil, "", false
 	}
 	globalRole, _ := appmw.RoleFromContext(r.Context())
@@ -82,7 +82,7 @@ func pathID(w http.ResponseWriter, r *http.Request, name string, notFound error)
 func decodeStrict(r *http.Request, into any, optional bool) error {
 	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 	if err != nil {
-		return apperror.WithCode(apperror.KindValidation, "validation.failed", "The request body could not be read")
+		return apperror.WithCode(apperror.KindValidation, "validation.failed", "No se pudo leer el cuerpo de la peticion")
 	}
 	if optional && len(bytes.TrimSpace(raw)) == 0 {
 		return nil
@@ -90,10 +90,10 @@ func decodeStrict(r *http.Request, into any, optional bool) error {
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(into); err != nil {
-		return apperror.WithCode(apperror.KindValidation, "validation.failed", "The request body is not valid")
+		return apperror.WithCode(apperror.KindValidation, "validation.failed", "El cuerpo de la peticion no es valido")
 	}
 	if dec.More() {
-		return apperror.WithCode(apperror.KindValidation, "validation.failed", "The request body is not valid")
+		return apperror.WithCode(apperror.KindValidation, "validation.failed", "El cuerpo de la peticion no es valido")
 	}
 	return nil
 }
@@ -136,7 +136,7 @@ func toDuration(raw json.RawMessage) (*port.Duration, error) {
 	}
 	var text string
 	if err := json.Unmarshal(raw, &text); err != nil {
-		return nil, apperror.WithCode(apperror.KindValidation, domain.CodeDurationInvalid, "The duration must be text, for example 1d 2h, or null")
+		return nil, apperror.WithCode(apperror.KindValidation, domain.CodeDurationInvalid, "La duracion debe ser texto, por ejemplo 1d 2h, o null")
 	}
 	return &port.Duration{Text: &text}, nil
 }
@@ -364,7 +364,7 @@ func (h *Handler) Timesheet(w http.ResponseWriter, r *http.Request) {
 	if raw := r.URL.Query().Get("user"); raw != "" {
 		id, err := uuid.Parse(raw)
 		if err != nil {
-			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "The user identifier is not valid"))
+			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "El identificador de usuario no es valido"))
 			return
 		}
 		q.UserID = &id
@@ -409,7 +409,7 @@ func (h *Handler) Summary(w http.ResponseWriter, r *http.Request) {
 	}
 	projectID, err := uuid.Parse(chi.URLParam(r, "project"))
 	if err != nil {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindNotFound, "project.not_found", "The project does not exist"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindNotFound, "project.not_found", "El proyecto no existe"))
 		return
 	}
 	query := r.URL.Query()
