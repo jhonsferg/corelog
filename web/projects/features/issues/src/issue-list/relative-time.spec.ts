@@ -5,7 +5,7 @@ import { relativeTime } from './relative-time';
 const NOW = new Date('2026-11-26T12:00:00Z');
 
 describe('relativeTime', () => {
-  it('describes recent dates in Spanish', () => {
+  it('describes recent dates', () => {
     expect(relativeTime('2026-11-26T11:59:40Z', NOW)).toBe('just now');
     expect(relativeTime('2026-11-26T11:30:00Z', NOW)).toBe('30 minutes ago');
     expect(relativeTime('2026-11-26T09:00:00Z', NOW)).toBe('3 hours ago');
