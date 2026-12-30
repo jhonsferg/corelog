@@ -14,7 +14,7 @@ export interface PermissionGroup {
 export const PERMISSION_GROUPS: readonly PermissionGroup[] = [
   {
     key: 'project',
-    label: 'Proyecto',
+    label: 'Project',
     permissions: [
       'browse_project',
       'view_reports',
@@ -26,7 +26,7 @@ export const PERMISSION_GROUPS: readonly PermissionGroup[] = [
   },
   {
     key: 'issues',
-    label: 'Incidencias',
+    label: 'Issues',
     permissions: [
       'create_issue',
       'edit_issue',
@@ -40,7 +40,7 @@ export const PERMISSION_GROUPS: readonly PermissionGroup[] = [
   },
   {
     key: 'comments',
-    label: 'Comentarios y adjuntos',
+    label: 'Comments and attachments',
     permissions: [
       'comment_issue',
       'edit_own_comment',
@@ -53,12 +53,12 @@ export const PERMISSION_GROUPS: readonly PermissionGroup[] = [
   },
   {
     key: 'follow',
-    label: 'Seguimiento y tiempo',
+    label: 'Tracking and time',
     permissions: ['watch_issue', 'vote_issue', 'log_work', 'manage_worklogs'],
   },
   {
     key: 'planning',
-    label: 'Tablero y planificación',
+    label: 'Board and planning',
     permissions: [
       'move_cards',
       'manage_board',
@@ -71,106 +71,106 @@ export const PERMISSION_GROUPS: readonly PermissionGroup[] = [
   },
 ];
 
-export const OTHER_GROUP_LABEL = 'Otros permisos';
+export const OTHER_GROUP_LABEL = 'Other permissions';
 
 const COPY: Readonly<Record<string, PermissionCopy>> = {
   browse_project: {
-    label: 'Ver el proyecto',
-    description: 'Abrir el proyecto y ver sus incidencias.',
+    label: 'View the project',
+    description: 'Open the project and see its issues.',
   },
   view_reports: {
-    label: 'Ver reportes',
-    description: 'Consultar los reportes y métricas del proyecto.',
+    label: 'View reports',
+    description: 'Look at the reports and metrics of the project.',
   },
   export_issues: {
-    label: 'Exportar incidencias',
-    description: 'Descargar las incidencias en un archivo.',
+    label: 'Export issues',
+    description: 'Download the issues in a file.',
   },
   edit_project: {
-    label: 'Editar el proyecto',
-    description: 'Cambiar nombre, descripción, apariencia y permisos, y archivar el proyecto.',
+    label: 'Edit the project',
+    description: 'Change name, description, appearance and permissions, and archive the project.',
   },
   manage_members: {
-    label: 'Gestionar personas',
-    description: 'Agregar y quitar personas y equipos, y cambiar sus roles.',
+    label: 'Manage people',
+    description: 'Add and remove people and teams, and change their roles.',
   },
   delete_project: {
-    label: 'Eliminar el proyecto',
-    description: 'Eliminar el proyecto de forma definitiva.',
+    label: 'Delete the project',
+    description: 'Delete the project permanently.',
   },
-  create_issue: { label: 'Crear incidencias', description: 'Dar de alta incidencias nuevas.' },
+  create_issue: { label: 'Create issues', description: 'Register new issues.' },
   edit_issue: {
-    label: 'Editar incidencias',
-    description: 'Cambiar los campos de cualquier incidencia.',
+    label: 'Edit issues',
+    description: 'Change the fields of any issue.',
   },
   edit_own_issue: {
-    label: 'Editar las propias',
-    description: 'Editar las incidencias que la persona creó.',
+    label: 'Edit own',
+    description: 'Edit the issues the person created.',
   },
-  delete_issue: { label: 'Eliminar incidencias', description: 'Borrar incidencias del proyecto.' },
+  delete_issue: { label: 'Delete issues', description: 'Delete issues of the project.' },
   assign_issue: {
-    label: 'Asignar incidencias',
-    description: 'Elegir quién se encarga de una incidencia.',
+    label: 'Assign issues',
+    description: 'Choose who takes care of an issue.',
   },
   transition_issue: {
-    label: 'Cambiar de estado',
-    description: 'Mover una incidencia por el flujo de trabajo.',
+    label: 'Change status',
+    description: 'Move an issue through the workflow.',
   },
   link_issue: {
-    label: 'Vincular incidencias',
-    description: 'Relacionar una incidencia con otra.',
+    label: 'Link issues',
+    description: 'Relate one issue to another.',
   },
-  bulk_change: { label: 'Cambios en lote', description: 'Editar varias incidencias a la vez.' },
-  comment_issue: { label: 'Comentar', description: 'Escribir comentarios en las incidencias.' },
+  bulk_change: { label: 'Bulk changes', description: 'Edit several issues at once.' },
+  comment_issue: { label: 'Comment', description: 'Write comments on issues.' },
   edit_own_comment: {
-    label: 'Editar sus comentarios',
-    description: 'Corregir los comentarios propios.',
+    label: 'Edit own comments',
+    description: 'Correct their own comments.',
   },
   delete_own_comment: {
-    label: 'Borrar sus comentarios',
-    description: 'Eliminar los comentarios propios.',
+    label: 'Delete own comments',
+    description: 'Delete their own comments.',
   },
   manage_comments: {
-    label: 'Moderar comentarios',
-    description: 'Editar o borrar los comentarios de otras personas.',
+    label: 'Moderate comments',
+    description: 'Edit or delete the comments of other people.',
   },
-  add_attachment: { label: 'Adjuntar archivos', description: 'Subir archivos a las incidencias.' },
+  add_attachment: { label: 'Attach files', description: 'Upload files to issues.' },
   delete_own_attachment: {
-    label: 'Borrar sus adjuntos',
-    description: 'Quitar los archivos que subió la persona.',
+    label: 'Delete own attachments',
+    description: 'Remove the files the person uploaded.',
   },
   manage_attachments: {
-    label: 'Gestionar adjuntos',
-    description: 'Quitar los archivos que subieron otras personas.',
+    label: 'Manage attachments',
+    description: 'Remove the files other people uploaded.',
   },
-  watch_issue: { label: 'Seguir incidencias', description: 'Recibir avisos de una incidencia.' },
-  vote_issue: { label: 'Votar incidencias', description: 'Marcar las incidencias que importan.' },
+  watch_issue: { label: 'Follow issues', description: 'Receive notices of an issue.' },
+  vote_issue: { label: 'Vote for issues', description: 'Mark the issues that matter.' },
   log_work: {
-    label: 'Registrar tiempo',
-    description: 'Anotar el tiempo trabajado en una incidencia.',
+    label: 'Log time',
+    description: 'Record the time worked on an issue.',
   },
   manage_worklogs: {
-    label: 'Gestionar registros de tiempo',
-    description: 'Editar o borrar el tiempo registrado por otras personas.',
+    label: 'Manage time entries',
+    description: 'Edit or delete the time logged by other people.',
   },
-  move_cards: { label: 'Mover tarjetas', description: 'Reordenar el tablero y el backlog.' },
+  move_cards: { label: 'Move cards', description: 'Reorder the board and the backlog.' },
   manage_board: {
-    label: 'Configurar el tablero',
-    description: 'Editar columnas y límites de trabajo en curso.',
+    label: 'Configure the board',
+    description: 'Edit columns and work-in-progress limits.',
   },
-  manage_sprints: { label: 'Planificar sprints', description: 'Crear, iniciar y cerrar sprints.' },
-  manage_versions: { label: 'Gestionar versiones', description: 'Crear y publicar versiones.' },
+  manage_sprints: { label: 'Plan sprints', description: 'Create, start and close sprints.' },
+  manage_versions: { label: 'Manage versions', description: 'Create and release versions.' },
   manage_components: {
-    label: 'Gestionar componentes',
-    description: 'Crear y editar los componentes del proyecto.',
+    label: 'Manage components',
+    description: 'Create and edit the project components.',
   },
   manage_workflow: {
-    label: 'Gestionar el flujo',
-    description: 'Definir los estados y transiciones permitidas.',
+    label: 'Manage the workflow',
+    description: 'Define the allowed statuses and transitions.',
   },
   manage_automation: {
-    label: 'Gestionar automatizaciones',
-    description: 'Crear y editar reglas automáticas.',
+    label: 'Manage automations',
+    description: 'Create and edit automatic rules.',
   },
 };
 
