@@ -13,14 +13,14 @@ describe('validators', () => {
     const error: ApiError = {
       status: 422,
       code: 'validation.failed',
-      message: 'Datos inválidos',
+      message: 'Invalid data',
       details: [
-        { field: 'email', message: 'correo ya registrado' },
+        { field: 'email', message: 'email already registered' },
         { field: 'otro', message: 'n/a' },
       ],
     };
     expect(applyServerErrors(form, error)).toBe(true);
-    expect(form.controls.email.errors).toEqual({ [SERVER_ERROR_KEY]: 'correo ya registrado' });
+    expect(form.controls.email.errors).toEqual({ [SERVER_ERROR_KEY]: 'email already registered' });
     expect(form.controls.email.touched).toBe(true);
     expect(form.controls.nombre.errors).toBeNull();
   });
