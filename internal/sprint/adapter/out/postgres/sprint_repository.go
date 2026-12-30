@@ -20,8 +20,8 @@ import (
 
 const pgUniqueViolation = "23505"
 
-// SprintRepository persiste sprints, su historial de alcance y la asignacion de incidencias
-// (issues.sprint_id) en PostgreSQL. Usa la transaccion del contexto cuando la hay.
+// SprintRepository persists sprints, their scope history and the assignment of issues
+// (issues.sprint_id) in PostgreSQL. It uses the context transaction when there is one.
 type SprintRepository struct {
 	db *sqlx.DB
 }
@@ -40,7 +40,7 @@ func internal(msg string, err error) error {
 	return apperror.Wrap(apperror.KindInternal, msg, err)
 }
 
-// idStrings convierte ids en texto para pasarlos como uuid[] a PostgreSQL.
+// idStrings turns ids into text to pass them to PostgreSQL as uuid[].
 func idStrings(ids []uuid.UUID) []string {
 	out := make([]string, len(ids))
 	for i, id := range ids {
@@ -289,8 +289,8 @@ func (r *SprintRepository) MoveIssues(ctx context.Context, ids []uuid.UUID, spri
 	return nil
 }
 
-// sectionFilter es el criterio de pertenencia de una incidencia a una seccion del backlog: las epicas no
-// aparecen y el backlog sin sprint no muestra las terminadas.
+// sectionFilter is the criterion for an issue to belong to a backlog section: epics do not
+// appear and the backlog without sprint does not show finished ones.
 const (
 	notEpic            = `i.issue_type <> 'epic'`
 	backlogOnlyPending = `corelog_issue_category(i.status_id, i.status) <> 'done'`
@@ -476,9 +476,9 @@ type velocityRow struct {
 	Points float64   `db:"points"`
 }
 
-// Velocity devuelve los puntos completados de los ultimos sprints cerrados, del mas reciente al mas antiguo.
-// Usa los puntos fijados al completar el sprint y, para los sprints anteriores a ese registro, los de las
-// incidencias cerradas que aun tiene.
+// Velocity returns the completed points of the last closed sprints, newest first.
+// It uses the points fixed when completing the sprint and, for sprints older than that record, those of the
+// closed issues it still has.
 func (r *SprintRepository) Velocity(ctx context.Context, projectID uuid.UUID, limit int) ([]port.VelocityPoint, error) {
 	var rows []velocityRow
 	if err := sqlx.SelectContext(ctx, r.ext(ctx), &rows, `
@@ -502,7 +502,7 @@ func (r *SprintRepository) Velocity(ctx context.Context, projectID uuid.UUID, li
 	return points, nil
 }
 
-// requireAffected convierte "ninguna fila cambiada" en incidencia no encontrada en el proyecto.
+// requireAffected turns "no row changed" into issue not found in the project.
 func requireAffected(result sql.Result) error {
 	affected, err := result.RowsAffected()
 	if err != nil {
