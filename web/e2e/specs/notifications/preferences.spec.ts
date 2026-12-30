@@ -12,12 +12,12 @@ test.describe('notification preferences of the person', () => {
       await page.goto(appPath('/profile/notifications'));
       await expect(page.getByTestId('notifications-digest-note')).toContainText('08:00 UTC');
 
-      await page.getByRole('combobox', { name: 'Email' }).click();
-      await page.getByRole('option', { name: 'Daily digest', exact: true }).click();
+      await page.getByRole('combobox', { name: 'Correo' }).click();
+      await page.getByRole('option', { name: 'Resumen diario', exact: true }).click();
       await page
-        .locator('p-toggleswitch:has(input[aria-label="Notify me of my own actions"])')
+        .locator('p-toggleswitch:has(input[aria-label="Notificarme de mis propias acciones"])')
         .click();
-      await expect(page.getByRole('status').filter({ hasText: 'own actions' })).toBeVisible();
+      await expect(page.getByRole('status').filter({ hasText: 'propias acciones' })).toBeVisible();
 
       const saved = await member.get('notifications/preferences');
       expect(((await saved.json()) as { data: unknown }).data).toMatchObject({
@@ -26,8 +26,10 @@ test.describe('notification preferences of the person', () => {
       });
 
       await page.reload();
-      await expect(page.getByRole('combobox', { name: 'Email' })).toContainText('Daily digest');
-      await expect(page.getByRole('switch', { name: 'Notify me of my own actions' })).toBeChecked();
+      await expect(page.getByRole('combobox', { name: 'Correo' })).toContainText('Resumen diario');
+      await expect(
+        page.getByRole('switch', { name: 'Notificarme de mis propias acciones' }),
+      ).toBeChecked();
     } finally {
       await member.put('notifications/preferences', {
         data: { in_app: true, email: 'immediate', notify_own_actions: false },
