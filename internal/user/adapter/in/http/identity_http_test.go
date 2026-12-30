@@ -541,7 +541,7 @@ func TestIdentityHTTP_Countries(t *testing.T) {
 	}
 	found := false
 	for _, c := range body.Data {
-		if c.Code == "PE" && c.DialCode == "+51" && c.Name == "Perú" {
+		if c.Code == "PE" && c.DialCode == "+51" && c.Name == "Peru" {
 			found = true
 		}
 	}
