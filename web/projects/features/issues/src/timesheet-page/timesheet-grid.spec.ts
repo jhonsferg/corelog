@@ -24,7 +24,7 @@ describe('buildTimesheetGrid', () => {
     id,
     issueId,
     issueKey: key,
-    issueTitle: `Title ${key}`,
+    issueTitle: `Titulo ${key}`,
     startedAt: '2026-11-24T10:00:00Z',
     timeSpentSeconds: seconds,
     timeSpent: '',
