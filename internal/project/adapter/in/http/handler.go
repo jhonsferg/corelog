@@ -88,8 +88,8 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	httpresponse.JSON(w, http.StatusCreated, toProjectResponse(project))
 }
 
-// List requiere el parametro organization_id; solo devuelve proyectos de esa organizacion visibles para el actor.
-// Responde {data, meta} con la pagina y el total de coincidencias.
+// List requires the organization_id parameter; it only returns projects of that organization visible to the actor.
+// It answers {data, meta} with the page and the total number of matches.
 func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	orgID, err := uuid.Parse(r.URL.Query().Get("organization_id"))
 	if err != nil {
@@ -348,7 +348,7 @@ func boolQuery(query url.Values, name string) (bool, error) {
 	}
 	parsed, err := strconv.ParseBool(value)
 	if err != nil {
-		return false, apperror.New(apperror.KindValidation, name+" debe ser true o false")
+		return false, apperror.New(apperror.KindValidation, name+" must be true or false")
 	}
 	return parsed, nil
 }
@@ -360,7 +360,7 @@ func intQuery(query url.Values, name string) (int, error) {
 	}
 	parsed, err := strconv.Atoi(value)
 	if err != nil {
-		return 0, apperror.New(apperror.KindValidation, name+" debe ser un numero entero")
+		return 0, apperror.New(apperror.KindValidation, name+" must be an integer")
 	}
 	return parsed, nil
 }
@@ -478,7 +478,7 @@ func (h *Handler) UpdateLabel(w http.ResponseWriter, r *http.Request) {
 
 // organizationRequiredError is returned when organization_id is missing or is not a UUID.
 func organizationRequiredError() error {
-	return apperror.WithCode(apperror.KindValidation, "project.organization_required", "organization_id es obligatorio y debe ser un UUID valido")
+	return apperror.WithCode(apperror.KindValidation, "project.organization_required", "organization_id is required and must be a valid UUID")
 }
 
 func actorFromRequest(r *http.Request) (uuid.UUID, string, bool) {
