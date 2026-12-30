@@ -61,7 +61,7 @@ export function activityVerb(item: ActivityGadgetItem): string {
   }
 }
 
-/** Names of the favorite types in Spanish. */
+/** Names of the favorite types. */
 export const FAVORITE_TYPE_LABELS: Readonly<Record<string, string>> = {
   project: 'Project',
   filter: 'Filter',
