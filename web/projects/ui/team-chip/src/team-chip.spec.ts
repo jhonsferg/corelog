@@ -39,10 +39,10 @@ describe('TeamChip', () => {
   });
 
   it('uses the singular for one member and hides the count when absent', () => {
-    const single = create({ id: 't-2', name: 'Soporte', memberCount: 1 });
+    const single = create({ id: 't-2', name: 'Support', memberCount: 1 });
     expect(findByText(single, '1 member')).toBeDefined();
     TestBed.resetTestingModule();
-    const none = create({ id: 't-3', name: 'Soporte' });
+    const none = create({ id: 't-3', name: 'Support' });
     expect(none.textContent).not.toMatch(/member/);
   });
 
