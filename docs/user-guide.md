@@ -6,17 +6,17 @@ This guide describes how to use CoreLog according to what you can do in each pro
 
 Sign in with your email and password. If your account has two-step verification, CoreLog also asks for the code from your authenticator application.
 
-![Sign-in screen](assets/guia/inicio-de-sesion.webp)
+![Sign-in screen](assets/guide/sign-in.webp)
 
 *Signing in.*
 
 To create an account, registration has three steps: your details (first names, last names and phone with country code), your account (email and password) and privacy, where you read and accept the mandatory legal documents. Consent to receive product news is optional.
 
-![Registration, step 1: your details](assets/guia/registro-datos.webp)
+![Registration, step 1: your details](assets/guide/register-details.webp)
 
 *Registration, step 1: personal details.*
 
-![Registration, step 3: consents](assets/guia/registro-consentimientos.webp)
+![Registration, step 3: consents](assets/guide/register-consents.webp)
 
 *Registration, step 3: reading and accepting the legal documents.*
 
@@ -65,7 +65,7 @@ Organization owners and administrators act as lead in all its projects, includin
 
 ## Projects
 
-![Project list](assets/guia/proyectos-lista.webp)
+![Project list](assets/guide/project-list.webp)
 
 *Project list with search, filters and sorting.*
 
@@ -156,7 +156,7 @@ An organization groups people, teams, projects and catalogues. Each person has a
 | **Member** | Sees open projects and works in their own. Can create projects if the organization's policy allows it |
 | **Guest** | Only sees projects in which they have a direct role or one through a team. Does not create projects |
 
-![Summary of the Acme organization](assets/guia/organizacion-resumen.webp)
+![Summary of the Acme organization](assets/guide/organization-overview.webp)
 
 *Organization summary: members, projects, teams and pending invitations.*
 
@@ -187,11 +187,11 @@ The administrator defines what all the organization's projects use:
 
 ## Issues
 
-![View of an issue](assets/guia/incidencia.webp)
+![View of an issue](assets/guide/issue.webp)
 
 *View of an issue: description, time, subtasks and details panel.*
 
-![View of an issue with the dark theme](assets/guia/incidencia-oscuro.webp)
+![View of an issue with the dark theme](assets/guide/issue-dark.webp)
 
 *The same issue with the dark theme (Profile > Appearance).*
 
@@ -303,11 +303,11 @@ Only the lead edits the workflow. A viewer can only change the status of an issu
 
 The board (`/projects/<key>/board`) shows one column per group of statuses. Drag a card to another column to run the transition; if the workflow needs data (resolution, comment), a dialog opens.
 
-![Board of a Scrum project](assets/guia/tablero.webp)
+![Board of a Scrum project](assets/guide/board.webp)
 
 *Board of a Scrum project with the active sprint and its columns.*
 
-![Board with the dark theme](assets/guia/tablero-oscuro.webp)
+![Board with the dark theme](assets/guide/board-dark.webp)
 
 *The board with the dark theme.*
 
@@ -325,7 +325,7 @@ Only projects with the Scrum template have sprints.
 
 `/projects/<key>/backlog` lists the issues by priority order, with the planned sprints and the active one at the top. Drag an issue to reorder it or to take it into a sprint. A contributor can order the backlog; the lead manages the sprints.
 
-![Backlog with the project's issues](assets/guia/backlog.webp)
+![Backlog with the project's issues](assets/guide/backlog.webp)
 
 *Backlog: issues in priority order and planned sprints.*
 
@@ -362,7 +362,7 @@ Requires the manage versions permission (lead by default).
 
 The global search in the header (shortcut `/` or `Ctrl+K`) finds projects and issues by text. The **issue navigator** (`/issues`) also lets you search with **CoreQL**, a query language.
 
-![Advanced search with a CoreQL query](assets/guia/busqueda-coreql.webp)
+![Advanced search with a CoreQL query](assets/guide/search-coreql.webp)
 
 *Advanced search: a CoreQL query and its results.*
 
@@ -439,7 +439,7 @@ A filter stores a CoreQL query, the columns and the order.
 
 `/notes` is a private notepad: only you see your notes.
 
-![Personal notes with labels and colors](assets/guia/apuntes.webp)
+![Personal notes with labels and colors](assets/guide/notes.webp)
 
 *My notes: pinned notes, colors and labels.*
 
@@ -452,15 +452,15 @@ A filter stores a CoreQL query, the columns and the order.
 
 In **Reports** (`/projects/<key>/reports`) there are eleven reports. Almost all accept a date range (by default the last 30 days, maximum 366), an optional CoreQL filter and a grouping.
 
-![Project report center](assets/guia/informes-centro.webp)
+![Project report center](assets/guide/reports-hub.webp)
 
 *Report center grouped by topic.*
 
-![Sprint burndown report](assets/guia/informe-burndown.webp)
+![Sprint burndown report](assets/guide/burndown-report.webp)
 
 *A report: the sprint burndown with its parameters.*
 
-![Burndown report with the dark theme](assets/guia/informe-burndown-oscuro.webp)
+![Burndown report with the dark theme](assets/guide/burndown-report-dark.webp)
 
 *The same report with the dark theme.*
 
@@ -484,7 +484,7 @@ Sprint reports ask you to choose the sprint. Charts have an equivalent table. If
 
 A dashboard is a page of gadgets. **My summary** (`/dashboard`) is your default dashboard; in **Dashboards** (`/dashboards`) you create more.
 
-![Dashboard with gadgets](assets/guia/paneles.webp)
+![Dashboard with gadgets](assets/guide/dashboards.webp)
 
 *A dashboard with gadgets: assigned issues, activity and a created versus resolved chart.*
 
@@ -500,7 +500,7 @@ Available gadgets: assigned to me, created by me, filter results, issue statisti
 
 `/projects/<key>/roadmap` shows a timeline of the project.
 
-![Roadmap with an epic on the timeline](assets/guia/hoja-de-ruta.webp)
+![Roadmap with an epic on the timeline](assets/guide/roadmap.webp)
 
 *Roadmap: timeline with epics and sprints.*
 
@@ -514,7 +514,7 @@ Available gadgets: assigned to me, created by me, filter results, issue statisti
 
 `/calendar` shows your events and the project's, together with sprints, versions and issue due dates. There are month, week, day and agenda views.
 
-![Calendar in week view](assets/guia/calendario-semana.webp)
+![Calendar in week view](assets/guide/calendar-week.webp)
 
 *Calendar in week view with your own events.*
 
@@ -548,7 +548,7 @@ Notices arrive instantly without reloading the page: the application keeps a rea
 
 Every time a new session is opened on your account you immediately receive a security notice (in the application and, depending on your preferences, by mail) with the sign-in date and two actions: **View my sessions** (takes you to **Profile > Security**) and **It wasn't me**. If it was you, ignore it. If not, press **It wasn't me**: that session is closed immediately and you are advised to change your password.
 
-![New sign-in alert with the actions It wasn't me and View my sessions](assets/guia/alerta-nuevo-inicio-de-sesion.webp)
+![New sign-in alert with the actions It wasn't me and View my sessions](assets/guide/new-sign-in-alert.webp)
 
 *The alert appears instantly in the open session when the account signs in from another device.*
 
@@ -556,7 +556,7 @@ Every time a new session is opened on your account you immediately receive a sec
 
 A **notification scheme** decides, for each event, whom to notify and through which channel (in the application, by mail or both). The events are: issue created, assigned, commented, mentioned, transitioned, resolved or updated; comment edited; time logged; version released; sprint started or completed; and filter subscription. The recipients can be the reporter, the assignee, the watchers, the project lead, the component lead, the mentioned people, the author of a comment being replied to, a person, a team or a project role.
 
-![Editor of the project's notification scheme](assets/guia/esquema-de-notificaciones.webp)
+![Editor of the project's notification scheme](assets/guide/notification-scheme.webp)
 
 *Project notification scheme: rows inherited from the organization and customizable.*
 
@@ -574,17 +574,17 @@ In **Profile > Notifications** (`/profile/notifications`) each person decides:
 2. **Mail:** **immediate** (one mail per notice), **daily digest** (a single mail with all the day's notices, at the time the administrator configures) or **off**. It only affects the events the scheme sends by mail.
 3. **My own actions:** also receive notices of what you do.
 
-![Account notification preferences](assets/guia/preferencias-de-notificacion.webp)
+![Account notification preferences](assets/guide/notification-preferences.webp)
 
 *Personal notification preferences.*
 
 Mails go out through a queue with retries. Platform administrators see the queue and failed deliveries in **Administration > Mail queue** and can retry one; scheduled jobs (digest, purge, subscriptions) are seen in **Administration > Scheduled jobs**.
 
-![Platform mail queue](assets/guia/plataforma-bandeja-de-correo.webp)
+![Platform mail queue](assets/guide/platform-email-outbox.webp)
 
 *Mail queue (platform administrators); addresses are shown masked.*
 
-![Platform scheduled jobs](assets/guia/plataforma-tareas-programadas.webp)
+![Platform scheduled jobs](assets/guide/platform-scheduled-jobs.webp)
 
 *Scheduled jobs and the result of their last run.*
 
@@ -592,11 +592,11 @@ Mails go out through a queue with retries. Platform administrators see the queue
 
 Automation rules run actions when something happens in a project. The lead manages them in **Project > Settings > Automation** (list of rules with their state, and a builder to create or edit each rule: choose the trigger, add conditions and actions, and enable or disable the rule). Each rule shows its run history. They are also available through the API (`/projects/{project}/automation-rules`).
 
-![List of a project's automation rules](assets/guia/automatizacion-reglas.webp)
+![List of a project's automation rules](assets/guide/automation-rules.webp)
 
 *A project's automation rules.*
 
-![Automation rule builder](assets/guia/automatizacion-constructor.webp)
+![Automation rule builder](assets/guide/automation-builder.webp)
 
 *Rule builder: when, only if and then, with smart values.*
 
@@ -642,11 +642,11 @@ To avoid loops, a rule fired by the effect of another rule stops after 5 chainin
 
 A webhook sends to an external URL every event it subscribes to. Organization owners and administrators manage them in **Administration > Organization > Webhooks** (`/admin/organization/webhooks`), or through the API (`/organizations/{org}/webhooks`). From the screen you create, edit, enable or disable, test, rotate the secret and review deliveries.
 
-![List of the organization's webhooks](assets/guia/webhooks-lista.webp)
+![List of the organization's webhooks](assets/guide/webhooks-list.webp)
 
 *Organization webhooks with their events and state.*
 
-![Dialog to create a webhook](assets/guia/webhooks-dialogo.webp)
+![Dialog to create a webhook](assets/guide/webhooks-dialog.webp)
 
 *Creating a webhook: address, events and optional project.*
 
@@ -705,11 +705,11 @@ Answer with a 2xx code in under 10 seconds. Otherwise CoreLog retries up to 6 at
 
 A personal API token lets a script or integration use the API with your permissions, without a password.
 
-![Personal access tokens](assets/guia/perfil-tokens.webp)
+![Personal access tokens](assets/guide/profile-tokens.webp)
 
 *Profile > Access tokens: only each token's prefix is shown.*
 
-![Token list with revoked ones visible](assets/guia/perfil-tokens-revocados.webp)
+![Token list with revoked ones visible](assets/guide/profile-tokens-revoked.webp)
 
 *With **Show revoked tokens** they appear dimmed with their revocation date.*
 
@@ -734,11 +734,11 @@ A token can never do more than its owner and cannot be used to sign in, change p
 - **Full copy of a project in JSON** (**Project > Settings > Export**, or `GET /projects/{project}/export/project.json`): includes project, issues, comments, worklogs and links, with size limits (the `truncated` field warns if it was cut). Only the lead and administrators.
 - **Export audit to CSV:** see "Security".
 
-![Import wizard: column mapping](assets/guia/importacion-mapeo.webp)
+![Import wizard: column mapping](assets/guide/import-mapping.webp)
 
 *CSV import, step 2: mapping columns to fields.*
 
-![Project export page](assets/guia/exportacion.webp)
+![Project export page](assets/guide/export.webp)
 
 *Issue export and full project copy.*
 
@@ -771,7 +771,7 @@ After 5 failed sign-in attempts on an account within 15 minutes, the account is 
 
 In **Profile > Security** you see your open sessions (device and last activity). You can close one or **close all the others**. If you see a session you do not recognize, close it and change the password; sign-ins from new devices also reach you as an alert (see "Notifications"). Deactivating your account (**Profile > Privacy**) closes all sessions.
 
-![Open sessions in Profile > Security](assets/guia/perfil-seguridad-sesiones.webp)
+![Open sessions in Profile > Security](assets/guide/profile-security-sessions.webp)
 
 *Open sessions: device, start and last activity.*
 
@@ -779,7 +779,7 @@ In **Profile > Security** you see your open sessions (device and last activity).
 
 The audit records who did what and when: role and permission changes, relevant sign-ins, 2FA, tokens, webhooks, deletions and configuration changes. Each entry has a readable description, the person, the address and the request identifier.
 
-![Organization audit log](assets/guia/auditoria.webp)
+![Organization audit log](assets/guide/audit.webp)
 
 *Organization audit with filters and per-entry detail.*
 
@@ -808,11 +808,11 @@ Many items are not erased immediately: they are marked as deleted and stop being
 
 Shortcuts work outside text fields. Press `?` to see the list.
 
-![Keyboard shortcuts window](assets/guia/atajos-de-teclado.webp)
+![Keyboard shortcuts window](assets/guide/keyboard-shortcuts.webp)
 
 *Shortcuts window (? key).*
 
-![Command palette](assets/guia/paleta-de-comandos.webp)
+![Command palette](assets/guide/command-palette.webp)
 
 *Command palette (Ctrl+K).*
 
@@ -859,7 +859,7 @@ The lead opens **Settings > Workflow** and edits statuses and transitions in the
 
 ## Regenerating the screenshots
 
-The images of this guide (`docs/assets/guia/`) are generated with Playwright against a local installation with the sample data, so they can be redone when the interface changes:
+The images of this guide (`docs/assets/guide/`) are generated with Playwright against a local installation with the sample data, so they can be redone when the interface changes:
 
 1. Start the API and database with the sample data of the `e2e` scenario (owner account `owner@corelog.test`, platform administrator `admin@corelog.local` and the `acme` organization with the `SCRUM` project).
 2. Serve the web application at `http://localhost:5173` (`sh scripts/dev-host.sh` inside `web/`) or give another address with `E2E_BASE_URL`.
