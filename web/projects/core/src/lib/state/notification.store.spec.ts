@@ -14,7 +14,7 @@ function notification(id: string, read: boolean): AppNotification {
   return {
     id,
     kind: 'issue_assigned',
-    message: `Aviso ${id}`,
+    message: `Notice ${id}`,
     link: `/issues/${id}`,
     read,
     createdAt: '2026-11-22T10:00:00Z',
@@ -124,7 +124,7 @@ describe('NotificationStore', () => {
         {
           id: 'n-1',
           kind: 'issue_assigned',
-          message: 'Uno',
+          message: 'One',
           link: '/issues/1',
           read: false,
           created_at: '2026-11-22T10:00:00Z',
@@ -132,7 +132,7 @@ describe('NotificationStore', () => {
         {
           id: 'n-2',
           kind: 'issue_assigned',
-          message: 'Dos',
+          message: 'Two',
           link: '/issues/2',
           read: true,
           created_at: '2026-11-22T09:00:00Z',
@@ -170,7 +170,7 @@ describe('NotificationStore', () => {
         {
           id: 'n-1',
           kind: 'k',
-          message: 'Uno',
+          message: 'One',
           link: '/',
           read: false,
           created_at: '2026-11-22T10:00:00Z',
@@ -201,7 +201,7 @@ describe('NotificationStore', () => {
     put.flush({ data: { in_app: false } });
 
     expect(store.inAppEnabled()).toBe(false);
-    expect(store.preferenceStatus()).toBe('Avisos en la aplicación desactivados');
+    expect(store.preferenceStatus()).toBe('In-app notices turned off');
     expect(store.preferenceError()).toBeNull();
     backend.verify();
   });
@@ -215,12 +215,12 @@ describe('NotificationStore', () => {
     backend
       .expectOne(PREFERENCES_URL)
       .flush(
-        { error: { message: 'No se pudo guardar tu preferencia.', code: 'preferences.save' } },
+        { error: { message: 'Your preference could not be saved.', code: 'preferences.save' } },
         { status: 500, statusText: 'Server Error' },
       );
 
     expect(store.inAppEnabled()).toBe(true);
-    expect(store.preferenceError()).toBe('No se pudo guardar tu preferencia.');
+    expect(store.preferenceError()).toBe('Your preference could not be saved.');
     expect(store.preferenceStatus()).toBeNull();
     backend.verify();
   });
