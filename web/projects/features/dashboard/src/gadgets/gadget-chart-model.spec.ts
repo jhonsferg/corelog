@@ -124,7 +124,7 @@ describe('gadget format helpers', () => {
     expect(groupLabel(' ')).toBe('No value');
   });
 
-  it('describes activity in Spanish', () => {
+  it('describes activity', () => {
     const base = {
       id: '1',
       issueId: 'i',
