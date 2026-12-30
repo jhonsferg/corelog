@@ -44,21 +44,21 @@ export type InvitableRole = Exclude<OrgRole, 'owner'>;
 
 /**
  * Rules for the emails field, checked in order: at least one email, no invalid entry, at most the API
- * limit. Each failure carries its message under the `message` key.
+ * limit. Each failure carries its Spanish message under the `message` key.
  */
 export const inviteEmailsValidator: ValidatorFn = (
   control: AbstractControl,
 ): ValidationErrors | null => {
   const parsed = parseInviteEmails(String(control.value ?? ''));
   if (parsed.emails.length === 0) {
-    return { message: 'Enter at least one email' };
+    return { message: 'Introduce al menos un correo electrónico' };
   }
   if (parsed.invalid.length > 0) {
-    return { message: 'Check the emails: some do not have a valid format' };
+    return { message: 'Revisa los correos: alguno no tiene un formato válido' };
   }
   if (parsed.emails.length > MAX_INVITATIONS_PER_REQUEST) {
     return {
-      message: `You can invite at most ${MAX_INVITATIONS_PER_REQUEST} people per request`,
+      message: `Puedes invitar a ${MAX_INVITATIONS_PER_REQUEST} personas como máximo por envío`,
     };
   }
   return null;
