@@ -57,8 +57,8 @@ func (s *Service) checkFilter(ctx context.Context, q *string) (*string, error) {
 		return q, err
 	}
 	if err := s.Matcher.Validate(ctx, *q); err != nil {
-		return nil, apperror.WithCode(apperror.KindValidation, "webhook.invalid_filter", "The filter is not a valid query").
-			WithDetails(apperror.FieldError{Field: "filter_query", Message: "query not valid"})
+		return nil, apperror.WithCode(apperror.KindValidation, "webhook.invalid_filter", "El filtro no es una consulta valida").
+			WithDetails(apperror.FieldError{Field: "filter_query", Message: "consulta no valida"})
 	}
 	return q, nil
 }
@@ -95,11 +95,11 @@ func (s *Service) Create(ctx context.Context, actorID, orgID uuid.UUID, in port.
 	}
 	secret, err := domain.NewSecret()
 	if err != nil {
-		return domain.Webhook{}, "", apperror.Wrap(apperror.KindInternal, "could not generate the secret", err)
+		return domain.Webhook{}, "", apperror.Wrap(apperror.KindInternal, "no se pudo generar el secreto", err)
 	}
 	sealed, err := s.Box.Seal(secret)
 	if err != nil {
-		return domain.Webhook{}, "", apperror.Wrap(apperror.KindInternal, "could not protect the secret", err)
+		return domain.Webhook{}, "", apperror.Wrap(apperror.KindInternal, "no se pudo proteger el secreto", err)
 	}
 	now := s.Clock.Now()
 	enabled := true
@@ -211,11 +211,11 @@ func (s *Service) RotateSecret(ctx context.Context, actorID, orgID, id uuid.UUID
 	}
 	secret, err := domain.NewSecret()
 	if err != nil {
-		return "", apperror.Wrap(apperror.KindInternal, "could not generate the secret", err)
+		return "", apperror.Wrap(apperror.KindInternal, "no se pudo generar el secreto", err)
 	}
 	sealed, err := s.Box.Seal(secret)
 	if err != nil {
-		return "", apperror.Wrap(apperror.KindInternal, "could not protect the secret", err)
+		return "", apperror.Wrap(apperror.KindInternal, "no se pudo proteger el secreto", err)
 	}
 	err = s.Tx.InTx(ctx, func(ctx context.Context) error {
 		if err := s.Repo.UpdateSecret(ctx, orgID, id, sealed, s.Clock.Now()); err != nil {
@@ -259,7 +259,7 @@ func (s *Service) Test(ctx context.Context, actorID, orgID, id uuid.UUID) (domai
 		"actor": map[string]any{"id": actorID.String()}, "webhook_id": id.String(),
 	})
 	if err != nil {
-		return domain.Delivery{}, apperror.Wrap(apperror.KindInternal, "could not create the ping", err)
+		return domain.Delivery{}, apperror.Wrap(apperror.KindInternal, "no se pudo crear el ping", err)
 	}
 	d := domain.Delivery{WebhookID: id, EventType: domain.EventPing, Payload: payload, Status: domain.StatusPending, NextAttemptAt: &now, CreatedAt: now}
 	if _, err := s.Repo.InsertDelivery(ctx, &d); err != nil {
