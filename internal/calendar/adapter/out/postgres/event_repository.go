@@ -139,7 +139,7 @@ func (r *CalendarRepository) OrganizationFor(ctx context.Context, userID, reques
 		WHERE om.user_id = $1::uuid AND ($2::uuid IS NULL OR om.organization_id = $2::uuid)
 		ORDER BY om.joined_at, om.organization_id LIMIT 1`, userID, req)
 	if errors.Is(err, sql.ErrNoRows) {
-		return uuid.Nil, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidEvent, "you do not belong to any organization")
+		return uuid.Nil, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidEvent, "no perteneces a ninguna organización")
 	}
 	if err != nil {
 		return uuid.Nil, internal("failed to resolve the event organization", err)
@@ -152,7 +152,7 @@ func (r *CalendarRepository) ProjectOrganization(ctx context.Context, projectID 
 	var id uuid.UUID
 	err := r.db.GetContext(ctx, &id, `SELECT organization_id FROM projects WHERE id = $1 AND deleted_at IS NULL`, projectID)
 	if errors.Is(err, sql.ErrNoRows) {
-		return uuid.Nil, apperror.WithCode(apperror.KindNotFound, "project.not_found", "project not found")
+		return uuid.Nil, apperror.WithCode(apperror.KindNotFound, "project.not_found", "proyecto no encontrado")
 	}
 	if err != nil {
 		return uuid.Nil, internal("failed to read the project organization", err)
@@ -227,7 +227,7 @@ func (r *CalendarRepository) Create(ctx context.Context, e *domain.Event) error 
 func mapEventError(err error, msg string) error {
 	var pg *pgconn.PgError
 	if errors.As(err, &pg) && (pg.Code == "23503" || pg.Code == "23001") {
-		return apperror.WithCode(apperror.KindValidation, domain.CodeInvalidEvent, "event not valid: a reference does not exist")
+		return apperror.WithCode(apperror.KindValidation, domain.CodeInvalidEvent, "evento no válido: una referencia no existe")
 	}
 	return internal(msg, err)
 }
