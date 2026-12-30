@@ -75,7 +75,7 @@ describe('requireOrgGuard', () => {
     const failure: ApiError = {
       status: 500,
       code: 'http.500',
-      message: 'Server error.',
+      message: 'Error del servidor.',
       details: [],
     };
     let calls = 0;
@@ -88,7 +88,7 @@ describe('requireOrgGuard', () => {
     const outcome = run();
     expect(outcome.result).toBe(false);
     expect(recorder.urls).toEqual([]);
-    expect(TestBed.inject(OrganizationStore).error()?.message).toBe('Server error.');
+    expect(TestBed.inject(OrganizationStore).error()?.message).toBe('Error del servidor.');
 
     TestBed.inject(OrganizationStore).fetchOrgs();
     expect(TestBed.inject(OrganizationStore).loaded()).toBe(true);
