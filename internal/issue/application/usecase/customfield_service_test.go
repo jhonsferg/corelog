@@ -229,7 +229,7 @@ func ptrFloat(v float64) *float64 { return &v }
 func TestUpdateCustomFieldArchivesUsedOptionsAndDropsUnused(t *testing.T) {
 	fx := newCFFixture(t)
 	ctx := context.Background()
-	field := fx.newField(t, "Estado", domain.FieldSelect, domain.OptionInput{Label: "Uno"}, domain.OptionInput{Label: "Dos"})
+	field := fx.newField(t, "Status", domain.FieldSelect, domain.OptionInput{Label: "One"}, domain.OptionInput{Label: "Two"})
 	used, unused := field.Options[0], field.Options[1]
 	fx.store.usage[field.ID.String()+"/"+used.ID] = 3
 
@@ -256,7 +256,7 @@ func TestUpdateCustomFieldArchivesUsedOptionsAndDropsUnused(t *testing.T) {
 
 func TestDeleteCustomFieldRemovesValues(t *testing.T) {
 	fx := newCFFixture(t)
-	field := fx.newField(t, "Enlace", domain.FieldURL)
+	field := fx.newField(t, "Link", domain.FieldURL)
 	if err := fx.service.DeleteCustomField(context.Background(), fx.admin, fx.org, field.ID); err != nil {
 		t.Fatalf("delete: %v", err)
 	}
@@ -270,7 +270,7 @@ func TestDeleteCustomFieldRemovesValues(t *testing.T) {
 func TestReplaceContextsChecksScopeDuplicatesAndDefaults(t *testing.T) {
 	fx := newCFFixture(t)
 	ctx := context.Background()
-	field := fx.newField(t, "Fecha", domain.FieldDate)
+	field := fx.newField(t, "Date", domain.FieldDate)
 	foreignProject := uuid.New()
 	fx.store.projects[foreignProject] = uuid.New()
 
@@ -397,7 +397,7 @@ func TestIssueCreateValidatesCustomValuesAndAppliesDefaults(t *testing.T) {
 		t.Fatal(err)
 	}
 	reporter := uuid.New()
-	base := port.CreateInput{Summary: "Resumen", Description: "Descripcion", Priority: domain.PriorityMedium, ReporterID: reporter, GlobalRole: "member", ProjectID: &project}
+	base := port.CreateInput{Summary: "Summary", Description: "Description", Priority: domain.PriorityMedium, ReporterID: reporter, GlobalRole: "member", ProjectID: &project}
 
 	// Missing required value: one problem for the required field.
 	_, err := service.Create(ctx, base)
@@ -435,20 +435,20 @@ func TestIssueCreateValidatesCustomValuesAndAppliesDefaults(t *testing.T) {
 func TestIssueUpdateChecksUserVisibility(t *testing.T) {
 	service, fx, _, visible := issueCustomFixture(t)
 	ctx := context.Background()
-	owner := fx.newField(t, "Responsable", domain.FieldUser)
+	owner := fx.newField(t, "Assignee", domain.FieldUser)
 	project := fx.project
 	if _, err := fx.service.ReplaceCustomFieldContexts(ctx, fx.admin, fx.org, owner.ID, []port.ContextInput{{ProjectID: &project}}); err != nil {
 		t.Fatal(err)
 	}
 	reporter := uuid.New()
-	issue, err := service.Create(ctx, port.CreateInput{Summary: "Resumen", Description: "Descripcion", Priority: domain.PriorityMedium,
+	issue, err := service.Create(ctx, port.CreateInput{Summary: "Summary", Description: "Description", Priority: domain.PriorityMedium,
 		ReporterID: reporter, GlobalRole: "member", ProjectID: &project})
 	if err != nil {
 		t.Fatal(err)
 	}
 	update := func(custom map[string]json.RawMessage) error {
 		_, err := service.UpdateDetails(ctx, issue.ID, reporter, "member", port.UpdateDetailsInput{
-			Summary: "Resumen", Description: "Descripcion", Priority: domain.PriorityMedium, IssueType: domain.IssueTypeTask, Custom: custom,
+			Summary: "Summary", Description: "Description", Priority: domain.PriorityMedium, IssueType: domain.IssueTypeTask, Custom: custom,
 		})
 		return err
 	}
