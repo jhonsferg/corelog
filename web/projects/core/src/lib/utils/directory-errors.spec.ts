@@ -11,9 +11,9 @@ describe('describeDirectoryError', () => {
     const error: ApiError = {
       status: 500,
       code: 'http.500',
-      message: 'Internal failure',
+      message: 'Fallo interno',
       details: [],
     };
-    expect(describeDirectoryError(error)).toBe('Internal failure');
+    expect(describeDirectoryError(error)).toBe('Fallo interno');
   });
 });
