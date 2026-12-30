@@ -61,7 +61,7 @@ export class SaveFilterDialog {
 
   protected setReplace(replace: boolean): void {
     this.replace.set(replace);
-    if (!replace && this.current()) this.name.set(`${this.current()?.name} (copia)`);
+    if (!replace && this.current()) this.name.set(`${this.current()?.name} (copy)`);
     if (replace && this.current()) this.name.set(this.current()?.name ?? '');
   }
 
