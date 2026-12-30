@@ -126,9 +126,9 @@ describe('ApiTokensSection', () => {
     const items = el.querySelectorAll('[data-testid="token-item"]');
     expect(items).toHaveLength(2);
     expect(items[1].classList).toContain('api-tokens__item--revoked');
-    expect(items[1].textContent).toContain('Revocado');
+    expect(items[1].textContent).toContain('Revoked');
     expect(items[1].querySelector('[data-testid="token-revoked-at"]')?.textContent).toContain(
-      '03/02/2026',
+      '02/03/2026',
     );
   });
 });
