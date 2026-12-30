@@ -19,18 +19,18 @@ test.describe('password recovery and email verification', () => {
 
   test('sign-in offers the link to recover the password', async ({ page }) => {
     await page.goto(appPath('/login'));
-    await page.getByRole('link', { name: 'Forgot your password?' }).click();
+    await page.getByRole('link', { name: '¿Olvidaste tu contraseña?' }).click();
     await expect(page).toHaveURL(/\/forgot-password$/);
-    await expect(page.getByRole('heading', { name: 'Recover your password' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Recupera tu contraseña' })).toBeVisible();
   });
 
   test('asking for the link always shows the same message and a countdown', async ({ page }) => {
     await page.goto(appPath('/forgot-password'));
     await waitForImages(page);
-    await page.getByLabel('Email').fill('nadie-existe@example.com');
+    await page.getByLabel('Correo electrónico').fill('nadie-existe@example.com');
     await page.getByTestId('forgot-submit').getByRole('button').click();
-    await expect(page.getByTestId('forgot-sent')).toContainText('If the email is registered');
-    await expect(page.getByTestId('forgot-resend')).toContainText('Resend in');
+    await expect(page.getByTestId('forgot-sent')).toContainText('Si el correo está registrado');
+    await expect(page.getByTestId('forgot-resend')).toContainText('Reenviar en');
     await expect(page.getByTestId('forgot-resend').getByRole('button')).toBeDisabled();
   });
 
@@ -41,9 +41,9 @@ test.describe('password recovery and email verification', () => {
       await route.fulfill({ status: 202, json: { message: 'ok' } });
     });
     await page.goto(appPath('/forgot-password'));
-    await page.getByLabel('Email').fill('not-an-email');
+    await page.getByLabel('Correo electrónico').fill('no-es-un-correo');
     await page.getByTestId('forgot-submit').getByRole('button').click();
-    await expect(page.getByText('Enter a valid email')).toBeVisible();
+    await expect(page.getByText('Introduce un correo electrónico válido')).toBeVisible();
     expect(calls).toBe(0);
   });
 
@@ -60,17 +60,17 @@ test.describe('password recovery and email verification', () => {
         await route.fulfill({ status: 204 });
       }
     });
-    await page.goto(appPath('/reset-password?token=test-token'));
+    await page.goto(appPath('/reset-password?token=token-de-prueba'));
     await waitForImages(page);
     const fields = page.locator('input[type="password"]');
-    await fields.nth(0).fill('Secure-Password-2026!');
-    await fields.nth(1).fill('other-password');
+    await fields.nth(0).fill('Clave-Segura-2026!');
+    await fields.nth(1).fill('otra-clave');
     await page.getByTestId('reset-submit').getByRole('button').click();
-    await expect(page.getByText('The passwords do not match').first()).toBeVisible();
+    await expect(page.getByText('Las contraseñas no coinciden').first()).toBeVisible();
 
-    await fields.nth(1).fill('Secure-Password-2026!');
+    await fields.nth(1).fill('Clave-Segura-2026!');
     await page.getByTestId('reset-submit').getByRole('button').click();
-    await expect(page.getByText('too weak')).toBeVisible();
+    await expect(page.getByText('demasiado débil')).toBeVisible();
 
     await page.getByTestId('reset-submit').getByRole('button').click();
     await expect(page.getByTestId('reset-done')).toBeVisible();
@@ -84,10 +84,10 @@ test.describe('password recovery and email verification', () => {
         json: { error: { code: 'auth.reset_token_invalid', message: 'invalid' } },
       }),
     );
-    await page.goto(appPath('/reset-password?token=old'));
+    await page.goto(appPath('/reset-password?token=viejo'));
     const fields = page.locator('input[type="password"]');
-    await fields.nth(0).fill('Secure-Password-2026!');
-    await fields.nth(1).fill('Secure-Password-2026!');
+    await fields.nth(0).fill('Clave-Segura-2026!');
+    await fields.nth(1).fill('Clave-Segura-2026!');
     await page.getByTestId('reset-submit').getByRole('button').click();
     await expect(page.getByTestId('reset-invalid')).toBeVisible();
     await page.getByTestId('reset-again').click();
@@ -102,16 +102,16 @@ test.describe('password recovery and email verification', () => {
   test('verify the email: success and error', async ({ page }) => {
     await page.route('**/auth/email/verify', async (route) => {
       const body = route.request().postDataJSON() as { token: string };
-      if (body.token === 'good') await route.fulfill({ status: 204 });
+      if (body.token === 'bueno') await route.fulfill({ status: 204 });
       else
         await route.fulfill({
           status: 400,
           json: { error: { code: 'auth.verification_token_invalid', message: 'invalid' } },
         });
     });
-    await page.goto(appPath('/verify-email?token=good'));
+    await page.goto(appPath('/verify-email?token=bueno'));
     await expect(page.getByTestId('verify-success')).toBeVisible();
-    await page.goto(appPath('/verify-email?token=bad'));
+    await page.goto(appPath('/verify-email?token=malo'));
     await expect(page.getByTestId('verify-error')).toBeVisible();
   });
 
@@ -124,10 +124,10 @@ test.describe('password recovery and email verification', () => {
       }),
     );
     await page.goto(appPath('/login'));
-    await page.getByLabel('Email').fill('alguien@example.com');
-    await page.getByRole('textbox', { name: 'Password' }).fill('cualquier-cosa');
-    await page.getByRole('button', { name: 'Sign in' }).click();
-    await expect(page.getByRole('alert').first()).toContainText('2 minutes');
+    await page.getByLabel('Correo electrónico').fill('alguien@example.com');
+    await page.getByRole('textbox', { name: 'Contraseña' }).fill('cualquier-cosa');
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+    await expect(page.getByRole('alert').first()).toContainText('2 minutos');
   });
 
   test('the locked account and the unverified email have their message', async ({ page }) => {
@@ -148,12 +148,12 @@ test.describe('password recovery and email verification', () => {
       );
     });
     await page.goto(appPath('/login'));
-    await page.getByLabel('Email').fill('alguien@example.com');
-    await page.getByRole('textbox', { name: 'Password' }).fill('cualquier-cosa');
-    await page.getByRole('button', { name: 'Sign in' }).click();
-    await expect(page.getByRole('alert').first()).toContainText('locked');
-    await page.getByRole('button', { name: 'Sign in' }).click();
-    await expect(page.getByRole('alert').first()).toContainText('is not verified');
+    await page.getByLabel('Correo electrónico').fill('alguien@example.com');
+    await page.getByRole('textbox', { name: 'Contraseña' }).fill('cualquier-cosa');
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+    await expect(page.getByRole('alert').first()).toContainText('bloqueada');
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+    await expect(page.getByRole('alert').first()).toContainText('no está verificado');
   });
 
   test('the three screens pass the layout audit', async ({ page, audit }) => {
