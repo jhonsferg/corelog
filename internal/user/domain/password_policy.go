@@ -22,7 +22,7 @@ const CodePasswordWeak = "user.password_weak"
 
 // ErrPasswordWeak builds the policy error with a Spanish reason and the field in its details.
 func ErrPasswordWeak(field, reason string) *apperror.Error {
-	msg := "The password is too weak: " + reason
+	msg := "La contraseña es demasiado débil: " + reason
 	return apperror.WithCode(apperror.KindValidation, CodePasswordWeak, msg).
 		WithDetails(apperror.FieldError{Field: field, Message: msg})
 }
@@ -34,20 +34,20 @@ func ValidatePassword(password, email, field string) error {
 	n := len([]rune(password))
 	switch {
 	case n < PasswordMinLength:
-		return ErrPasswordWeak(field, "use at least 10 characters")
+		return ErrPasswordWeak(field, "usa al menos 10 caracteres")
 	case len(password) > PasswordMaxBytes:
-		return ErrPasswordWeak(field, "use at most 72 bytes")
+		return ErrPasswordWeak(field, "usa como máximo 72 bytes")
 	}
 	if n < PasswordLongLength && characterClasses(password) < passwordMinClasses {
-		return ErrPasswordWeak(field, "combine uppercase, lowercase, numbers and symbols, or use 14 characters or more")
+		return ErrPasswordWeak(field, "combina mayúsculas, minúsculas, números y símbolos, o usa 14 caracteres o más")
 	}
 	lower := strings.ToLower(password)
 	if local, _, ok := strings.Cut(strings.ToLower(strings.TrimSpace(email)), "@"); ok &&
 		len(local) >= emailLocalMinForSubstr && strings.Contains(lower, local) {
-		return ErrPasswordWeak(field, "it cannot contain your email address")
+		return ErrPasswordWeak(field, "no puede contener tu correo electrónico")
 	}
 	if isCommonPassword(lower) {
-		return ErrPasswordWeak(field, "it is a very common password")
+		return ErrPasswordWeak(field, "es una contraseña muy común")
 	}
 	return nil
 }
