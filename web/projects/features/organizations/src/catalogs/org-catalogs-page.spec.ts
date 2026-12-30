@@ -41,16 +41,16 @@ function item(id: string, name: string, extra: Partial<CatalogItem> = {}): Catal
 }
 
 const TYPES = [
-  item('epic', 'Épica', { hierarchyLevel: 1, icon: 'epic' }),
-  item('task', 'Tarea', { isDefault: true, usageCount: 3 }),
-  item('bug', 'Error', { icon: 'bug', color: 'red' }),
-  item('sub', 'Subtarea', { hierarchyLevel: -1 }),
+  item('epic', 'Epic', { hierarchyLevel: 1, icon: 'epic' }),
+  item('task', 'Task', { isDefault: true, usageCount: 3 }),
+  item('bug', 'Bug', { icon: 'bug', color: 'red' }),
+  item('sub', 'Subtask', { hierarchyLevel: -1 }),
 ];
 const PRIORITIES = [
-  item('p1', 'Alta', { icon: 'arrow-up' }),
-  item('p2', 'Media', { isDefault: true }),
+  item('p1', 'High', { icon: 'arrow-up' }),
+  item('p2', 'Medium', { isDefault: true }),
 ];
-const RESOLUTIONS = [item('r1', 'Hecho', { icon: null, color: null, isDefault: true })];
+const RESOLUTIONS = [item('r1', 'Done', { icon: null, color: null, isDefault: true })];
 
 type Api = Record<'list' | 'create' | 'update' | 'remove' | 'reorder', ReturnType<typeof vi.fn>>;
 
@@ -62,7 +62,7 @@ function mount(
     list: vi.fn((_org: string, kind: string) =>
       of(kind === 'issue-types' ? TYPES : kind === 'priorities' ? PRIORITIES : RESOLUTIONS),
     ),
-    create: vi.fn(() => of(item('new', 'Nuevo'))),
+    create: vi.fn(() => of(item('new', 'New'))),
     update: vi.fn(() => of(item('x', 'X'))),
     remove: vi.fn(() => of(undefined)),
     reorder: vi.fn((_org: string, _kind: string, ids: string[]) =>
@@ -98,22 +98,22 @@ describe('OrgCatalogsPage', () => {
 
   it('lists the issue types first and switches tabs with the arrow keys', () => {
     const { fixture } = mount('owner');
-    expect(rowNames()).toEqual(['Épica', 'Tarea', 'Error', 'Subtarea']);
+    expect(rowNames()).toEqual(['Epic', 'Task', 'Bug', 'Subtask']);
     const tabs = Array.from(document.querySelectorAll<HTMLElement>('[role="tab"]'));
     expect(tabs.map((tab) => tab.textContent?.trim())).toEqual([
-      'Tipos de incidencia',
-      'Prioridades',
-      'Resoluciones',
+      'Issue types',
+      'Priorities',
+      'Resolutions',
     ]);
     tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     fixture.detectChanges();
-    expect(rowNames()).toEqual(['Alta', 'Media']);
+    expect(rowNames()).toEqual(['High', 'Medium']);
     expect(tabs[1].getAttribute('aria-selected')).toBe('true');
   });
 
   it('is read-only for members: a notice, no create button and no row actions', () => {
     mount('member');
-    expect(document.body.textContent).toContain('Solo lectura');
+    expect(document.body.textContent).toContain('Read only');
     expect(document.querySelector('[data-testid="catalog-create"]')).toBeNull();
     expect(document.querySelector('[data-testid="catalog-row"] button')).toBeNull();
     expect(rowNames()).toHaveLength(4);
@@ -121,15 +121,15 @@ describe('OrgCatalogsPage', () => {
 
   it('creates a type from the dialog with the chosen name, color and icon', () => {
     const { api, fixture, success } = mount('admin');
-    click('Nuevo tipo');
+    click('New type');
     fixture.detectChanges();
     const name = document.querySelector<HTMLInputElement>('input[formcontrolname="name"]');
     if (!name) throw new Error('no name field');
     name.value = 'Hotfix';
     name.dispatchEvent(new Event('input'));
-    document.querySelector<HTMLElement>('[role="radio"][aria-label="Rosa"]')?.click();
+    document.querySelector<HTMLElement>('[role="radio"][aria-label="Pink"]')?.click();
     fixture.detectChanges();
-    click('Guardar');
+    click('Save');
     fixture.detectChanges();
 
     expect(api.create).toHaveBeenCalledWith(
@@ -137,28 +137,28 @@ describe('OrgCatalogsPage', () => {
       'issue-types',
       expect.objectContaining({ name: 'Hotfix', color: 'pink', icon: 'task' }),
     );
-    expect(success).toHaveBeenCalledWith('Se creó Nuevo');
+    expect(success).toHaveBeenCalledWith('Created New');
   });
 
   it('shows the Spanish message of a refused create inside the dialog', () => {
     const taken = { status: 409, code: 'catalog.name_taken', message: 'x', details: [] };
     const { fixture } = mount('owner', { create: () => throwError(() => taken) });
-    click('Nuevo tipo');
+    click('New type');
     fixture.detectChanges();
     const name = document.querySelector<HTMLInputElement>('input[formcontrolname="name"]');
     if (!name) throw new Error('no name field');
-    name.value = 'Tarea';
+    name.value = 'Task';
     name.dispatchEvent(new Event('input'));
-    click('Guardar');
+    click('Save');
     fixture.detectChanges();
     expect(document.querySelector('[role="alert"]')?.textContent).toContain(
-      'Ya existe un elemento',
+      'An item with that name already exists',
     );
   });
 
   it('sends the new order of the catalog when a row moves', () => {
     const { api, fixture } = mount('owner');
-    click('Bajar Tarea');
+    click('Move down Task');
     fixture.detectChanges();
     expect(api.reorder).toHaveBeenCalledWith('org-1', 'issue-types', [
       'epic',
@@ -170,13 +170,13 @@ describe('OrgCatalogsPage', () => {
 
   it('asks for a destination before deleting a type that is in use', () => {
     const { api, fixture } = mount('owner');
-    click('Eliminar Tarea');
+    click('Delete Task');
     fixture.detectChanges();
     expect(document.querySelector('[data-testid="catalog-delete-in-use"]')?.textContent).toContain(
-      '3 incidencias',
+      '3 issues',
     );
     const confirm = Array.from(document.querySelectorAll('button')).find(
-      (button) => button.textContent?.trim() === 'Eliminar',
+      (button) => button.textContent?.trim() === 'Delete',
     );
     expect(confirm?.disabled).toBe(true);
     expect(api.remove).not.toHaveBeenCalled();
@@ -184,11 +184,11 @@ describe('OrgCatalogsPage', () => {
 
   it('deletes an unused item without a destination', () => {
     const { api, fixture } = mount('owner');
-    click('Eliminar Error');
+    click('Delete Bug');
     fixture.detectChanges();
     expect(document.querySelector('[data-testid="catalog-delete-in-use"]')).toBeNull();
     const confirm = Array.from(document.querySelectorAll('button')).find(
-      (button) => button.textContent?.trim() === 'Eliminar',
+      (button) => button.textContent?.trim() === 'Delete',
     );
     confirm?.click();
     fixture.detectChanges();
@@ -197,7 +197,7 @@ describe('OrgCatalogsPage', () => {
 
   it('marks another item as the default', () => {
     const { api, fixture } = mount('owner');
-    click('Usar Error como predeterminado');
+    click('Use Bug as default');
     fixture.detectChanges();
     expect(api.update).toHaveBeenCalledWith('org-1', 'issue-types', 'bug', { isDefault: true });
   });
