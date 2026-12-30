@@ -91,6 +91,13 @@ func (r *memoryUserRepo) FindByEmail(_ context.Context, email string) (*domain.U
 	return nil, domain.ErrUserNotFound
 }
 
+func (r *memoryUserRepo) ReplaceTeam(_ context.Context, userID uuid.UUID, teamID *uuid.UUID) error {
+	if u, ok := r.users[userID]; ok {
+		u.TeamID = teamID
+	}
+	return nil
+}
+
 func (r *memoryUserRepo) Update(_ context.Context, u *domain.User) error {
 	if _, ok := r.users[u.ID]; !ok {
 		return domain.ErrUserNotFound
