@@ -1,16 +1,16 @@
 <div class="project-issue-types">
   <app-section
-    title="Tipos de incidencia"
+    title="Issue types"
     [description]="
       configured()
-        ? 'Estos son los tipos que se pueden elegir al crear una incidencia en este proyecto.'
-        : 'Este proyecto usa todos los tipos de la organización. Desactiva los que no necesites.'
+        ? 'These are the types that can be chosen when creating an issue in this project.'
+        : 'This project uses all the types of the organization. Turn off the ones you do not need.'
     "
-    ariaLabel="Tipos de incidencia del proyecto"
+    ariaLabel="Project issue types"
   >
     @if (status() === 'error') {
       <app-error-state
-        message="No se pudieron cargar los tipos de incidencia."
+        message="The issue types could not be loaded."
         [canRetry]="true"
         (retry)="retry()"
       />
@@ -49,14 +49,14 @@
       @if (canEdit()) {
         <div class="project-issue-types__actions">
           <p-button
-            label="Descartar cambios"
+            label="Discard changes"
             severity="secondary"
             [outlined]="true"
             [disabled]="!dirty() || saving()"
             (onClick)="reset()"
           />
           <p-button
-            label="Guardar"
+            label="Save"
             data-testid="project-issue-types-save"
             [loading]="saving()"
             [disabled]="!dirty()"
