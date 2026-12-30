@@ -1,6 +1,6 @@
 # 12 · DNS, Cloudflare and TLS certificates
 
-← [11 fail2ban](11-fail2ban.md) · [Index](README.md) · Next: [13 Deployment user and CI/CD](13-usuario-de-despliegue-y-cicd.md)
+← [11 fail2ban](11-fail2ban.md) · [Index](README.md) · Next: [13 Deployment user and CI/CD](13-deploy-user-and-cicd.md)
 
 **Goal:** point the domain and all its subdomains to the VPS with *wildcard* records, and get a **single wildcard certificate** from Let's Encrypt with automatic renewal, so new subdomains can be created without issuing anything else.
 
@@ -77,7 +77,7 @@ EOF
 chmod 600 /root/.secrets/cloudflare.ini
 ```
 
-Template: [`recursos/certbot/cloudflare.ini.example`](recursos/certbot/cloudflare.ini.example). The token does not expire by default: write down a rotation date and, if possible, set `expires_on` when creating it. If compromised, it can be revoked from the dashboard or with `cf` without affecting anything else.
+Template: [`resources/certbot/cloudflare.ini.example`](resources/certbot/cloudflare.ini.example). The token does not expire by default: write down a rotation date and, if possible, set `expires_on` when creating it. If compromised, it can be revoked from the dashboard or with `cf` without affecting anything else.
 
 ## 4. Wildcard certificate
 
@@ -94,7 +94,7 @@ certbot certonly --dns-cloudflare \
 certbot certificates
 ```
 
-Result: a single `example.com` certificate with the three names, in `/etc/letsencrypt/live/example.com/`. Every vhost points to it ([07](07-nginx-configuracion.md)):
+Result: a single `example.com` certificate with the three names, in `/etc/letsencrypt/live/example.com/`. Every vhost points to it ([07](07-nginx-configuration.md)):
 
 ```nginx
 ssl_certificate     /etc/letsencrypt/live/example.com/fullchain.pem;
@@ -103,7 +103,7 @@ ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
 
 A **new subdomain** at the same level needs no DNS or certificate: a `server` block in Nginx is enough. A different third level (`x.other.example.com`) requires adding `*.other.example.com` to the certificate (`certbot certonly … --expand` with the full list).
 
-> **No email.** `--register-unsafely-without-email` avoids asking for one, but then Let's Encrypt **will not warn** you if renewal fails. Compensate with expiry monitoring ([14](14-backups-monitoreo-y-alertas.md): alert below 14 days).
+> **No email.** `--register-unsafely-without-email` avoids asking for one, but then Let's Encrypt **will not warn** you if renewal fails. Compensate with expiry monitoring ([14](14-backups-monitoring-and-alerts.md): alert below 14 days).
 
 ## 5. Renewal and Nginx reload
 
@@ -118,7 +118,7 @@ EOF
 chmod 755 /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
 ```
 
-Template: [`recursos/certbot/reload-nginx.sh`](recursos/certbot/reload-nginx.sh).
+Template: [`resources/certbot/reload-nginx.sh`](resources/certbot/reload-nginx.sh).
 
 ### Testing the renewal
 
@@ -131,7 +131,7 @@ certbot renew --dry-run --no-random-sleep-on-renew --cert-name example.com
 
 ## 6. Nginx TLS parameters
 
-[`snippets/ssl-params.conf`](recursos/nginx/snippets/ssl-params.conf): TLS 1.2 and 1.3; ECDHE suites with AES-GCM and ChaCha20; one-year HSTS with `includeSubDomains`; no *session tickets*. `ssl_stapling` is not configured: Let's Encrypt stopped publishing OCSP, and Nginx would only log `"ssl_stapling" ignored, no OCSP responder URL`.
+[`snippets/ssl-params.conf`](resources/nginx/snippets/ssl-params.conf): TLS 1.2 and 1.3; ECDHE suites with AES-GCM and ChaCha20; one-year HSTS with `includeSubDomains`; no *session tickets*. `ssl_stapling` is not configured: Let's Encrypt stopped publishing OCSP, and Nginx would only log `"ssl_stapling" ignored, no OCSP responder URL`.
 
 Check from outside:
 
@@ -141,7 +141,7 @@ echo | openssl s_client -connect api.app.example.com:443 -servername api.app.exa
 # issuer Let's Encrypt, SAN: example.com, *.example.com, *.app.example.com
 ```
 
-A host without a vhost must be rejected at the handshake ([07](07-nginx-configuracion.md)):
+A host without a vhost must be rejected at the handshake ([07](07-nginx-configuration.md)):
 
 ```bash
 echo | openssl s_client -connect <VPS_IP>:443 -servername unknown.example.com 2>&1 | grep -i alert
@@ -168,4 +168,4 @@ echo | openssl s_client -connect <VPS_IP>:443 -servername unknown.example.com 2>
 | `openssl s_client` to a subdomain | Valid Let's Encrypt chain |
 | Unknown SNI | `unrecognized name` |
 
-Continue with [13 · Deployment user and CI/CD](13-usuario-de-despliegue-y-cicd.md).
+Continue with [13 · Deployment user and CI/CD](13-deploy-user-and-cicd.md).
