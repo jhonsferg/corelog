@@ -454,7 +454,7 @@ func (r rowImporter) catalog(ctx context.Context, table string, org uuid.UUID, n
 		return nil, err
 	}
 	if !ok {
-		return nil, apperror.New(apperror.KindValidation, label+" desconocido: "+name)
+		return nil, apperror.New(apperror.KindValidation, label+" not found: "+name)
 	}
 	return &id, nil
 }
@@ -467,7 +467,7 @@ func (r rowImporter) named(ctx context.Context, query string, project uuid.UUID,
 			return nil, err
 		}
 		if !ok {
-			return nil, apperror.New(apperror.KindValidation, label+" desconocido: "+n)
+			return nil, apperror.New(apperror.KindValidation, label+" not found: "+n)
 		}
 		out = append(out, id)
 	}
@@ -511,7 +511,7 @@ func (r rowImporter) Import(ctx context.Context, in importport.ImportRow) (strin
 		}
 		parent = &id
 	}
-	components, err := r.named(ctx, `SELECT id FROM components WHERE project_id = $1 AND deleted_at IS NULL AND lower(name) = lower($2)`, in.ProjectID, row.Components, "componente")
+	components, err := r.named(ctx, `SELECT id FROM components WHERE project_id = $1 AND deleted_at IS NULL AND lower(name) = lower($2)`, in.ProjectID, row.Components, "component")
 	if err != nil {
 		return "", err
 	}
