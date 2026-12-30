@@ -27,7 +27,7 @@ describe('HotkeysService', () => {
   it('fires a single key binding', () => {
     const hotkeys = setup();
     const run = vi.fn();
-    hotkeys.register([{ keys: '?', description: 'Ayuda', group: 'General', run }]);
+    hotkeys.register([{ keys: '?', description: 'Help', group: 'General', run }]);
     press('?');
     expect(run).toHaveBeenCalledTimes(1);
   });
@@ -35,7 +35,7 @@ describe('HotkeysService', () => {
   it('fires a sequence when the second key arrives in time', () => {
     const hotkeys = setup();
     const run = vi.fn();
-    hotkeys.register([{ keys: 'g b', description: 'Tablero', group: 'Nav', run }]);
+    hotkeys.register([{ keys: 'g b', description: 'Board', group: 'Nav', run }]);
     press('g');
     vi.advanceTimersByTime(SEQUENCE_TIMEOUT_MS - 100);
     press('b');
@@ -45,7 +45,7 @@ describe('HotkeysService', () => {
   it('drops a sequence after the timeout', () => {
     const hotkeys = setup();
     const run = vi.fn();
-    hotkeys.register([{ keys: 'g b', description: 'Tablero', group: 'Nav', run }]);
+    hotkeys.register([{ keys: 'g b', description: 'Board', group: 'Nav', run }]);
     press('g');
     vi.advanceTimersByTime(SEQUENCE_TIMEOUT_MS + 1);
     press('b');
@@ -55,7 +55,7 @@ describe('HotkeysService', () => {
   it('ignores keys typed inside inputs, textareas and contenteditable elements', () => {
     const hotkeys = setup();
     const run = vi.fn();
-    hotkeys.register([{ keys: 'c', description: 'Crear', group: 'General', run }]);
+    hotkeys.register([{ keys: 'c', description: 'Create', group: 'General', run }]);
     const input = document.createElement('input');
     const textarea = document.createElement('textarea');
     const editable = document.createElement('div');
@@ -73,7 +73,7 @@ describe('HotkeysService', () => {
   it('ignores bindings with Ctrl, Meta or Alt', () => {
     const hotkeys = setup();
     const run = vi.fn();
-    hotkeys.register([{ keys: 'c', description: 'Crear', group: 'General', run }]);
+    hotkeys.register([{ keys: 'c', description: 'Create', group: 'General', run }]);
     press('c', { ctrlKey: true });
     press('c', { metaKey: true });
     press('c', { altKey: true });
@@ -84,7 +84,7 @@ describe('HotkeysService', () => {
     const hotkeys = setup();
     const run = vi.fn();
     hotkeys.register([
-      { keys: 'n', description: 'Notas', group: 'General', comingSoon: true, run },
+      { keys: 'n', description: 'Notes', group: 'General', comingSoon: true, run },
     ]);
     press('n');
     expect(run).not.toHaveBeenCalled();
@@ -119,12 +119,12 @@ describe('HotkeysService', () => {
   it('removes its bindings from the registry when unregistered', () => {
     const hotkeys = setup();
     const bindings: HotkeyBinding[] = [
-      { keys: 'c', description: 'Crear incidencia', group: 'General', run: () => undefined },
+      { keys: 'c', description: 'Create issue', group: 'General', run: () => undefined },
     ];
     const unregister = hotkeys.register(bindings);
-    expect(hotkeys.registered().map((b) => b.description)).toContain('Crear incidencia');
+    expect(hotkeys.registered().map((b) => b.description)).toContain('Create issue');
     unregister();
-    expect(hotkeys.registered().map((b) => b.description)).not.toContain('Crear incidencia');
+    expect(hotkeys.registered().map((b) => b.description)).not.toContain('Create issue');
   });
 });
 
@@ -133,7 +133,7 @@ describe('HotkeysService global shortcuts', () => {
     TestBed.resetTestingModule();
   });
 
-  it('navega a la creacion de incidencia con la tecla c', async () => {
+  it('navigates to issue creation with the c key', async () => {
     const hotkeys = setup();
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/issues');
@@ -153,7 +153,7 @@ describe('HotkeysService global shortcuts', () => {
     expect(router.url).toBe('/issues');
   });
 
-  it('no dispara los atajos mientras se escribe en un campo', async () => {
+  it('does not fire shortcuts while typing in a field', async () => {
     const hotkeys = setup();
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/issues');
@@ -172,7 +172,7 @@ describe('HotkeysService global shortcuts', () => {
     await router.navigateByUrl('/issues');
     hotkeys.registerGlobalShortcuts();
     const search = document.createElement('input');
-    search.setAttribute('aria-label', 'Buscar proyectos e incidencias');
+    search.setAttribute('aria-label', 'Search projects and issues');
     document.body.appendChild(search);
     press('/');
     await new Promise((resolve) => setTimeout(resolve, 0));
