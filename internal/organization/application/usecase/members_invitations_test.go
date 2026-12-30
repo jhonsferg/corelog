@@ -159,7 +159,7 @@ func TestInviteRolePolicyAndInputs(t *testing.T) {
 		{"unknown role", f.owner, []port.InviteInput{{Email: "a3@acme.test", Role: "boss"}}, apperror.KindValidation, "org.role_invalid"},
 		{"empty batch", f.owner, nil, apperror.KindValidation, "org.invitation_batch_invalid"},
 		{"oversized batch", f.owner, many, apperror.KindValidation, "org.invitation_batch_invalid"},
-		{"malformed email", f.owner, []port.InviteInput{{Email: "not-an-email", Role: domain.RoleMember}}, apperror.KindValidation, "org.invitation_email_invalid"},
+		{"malformed email", f.owner, []port.InviteInput{{Email: "no-es-correo", Role: domain.RoleMember}}, apperror.KindValidation, "org.invitation_email_invalid"},
 		{"display name form", f.owner, []port.InviteInput{{Email: "Ana <ana@acme.test>", Role: domain.RoleMember}}, apperror.KindValidation, "org.invitation_email_invalid"},
 		{"invite existing member", f.owner, []port.InviteInput{{Email: membrEmail, Role: domain.RoleGuest}}, apperror.KindConflict, "org.already_member"},
 		{"duplicate inside batch", f.owner, []port.InviteInput{{Email: "dup@acme.test", Role: domain.RoleMember}, {Email: "DUP@acme.test", Role: domain.RoleGuest}}, apperror.KindConflict, "org.invitation_exists"},
@@ -194,7 +194,7 @@ func TestDuplicatePendingInvitation(t *testing.T) {
 func TestInvitationLifecycle(t *testing.T) {
 	f := newFixture(t)
 	ctx := context.Background()
-	newUser := addUser(f, "New User", "new@acme.test")
+	newUser := addUser(f, "Nuevo Usuario", "new@acme.test")
 
 	inv := createOne(t, f, f.owner, "new@acme.test", domain.RoleMember)
 	if inv.Invitation.ID == uuid.Nil || inv.PlainToken == "" {
@@ -234,7 +234,7 @@ func TestInvitationLifecycle(t *testing.T) {
 	found := false
 	for _, v := range views {
 		if v.UserID == newUser {
-			found = v.Email == "new@acme.test" && v.Name == "New User" && v.Role == domain.RoleMember
+			found = v.Email == "new@acme.test" && v.Name == "Nuevo Usuario" && v.Role == domain.RoleMember
 		}
 	}
 	if !found {
@@ -254,7 +254,7 @@ func TestAcceptRejectsEmailMismatchWithoutSideEffects(t *testing.T) {
 	ctx := context.Background()
 	inv := createOne(t, f, f.owner, "new@acme.test", domain.RoleGuest)
 	before := len(f.pub.Events())
-	other := addUser(f, "Another Person", "other@acme.test")
+	other := addUser(f, "Otra Persona", "other@acme.test")
 
 	_, err := f.svc.AcceptInvitation(ctx, other, "other@acme.test", inv.PlainToken)
 	requireErr(t, err, apperror.KindForbidden, "org.email_mismatch")
@@ -270,7 +270,7 @@ func TestAcceptRejectsEmailMismatchWithoutSideEffects(t *testing.T) {
 func TestAcceptWhenAlreadyMember(t *testing.T) {
 	f := newFixture(t)
 	ctx := context.Background()
-	user := addUser(f, "Already Member", "again@acme.test")
+	user := addUser(f, "Ya Miembro", "again@acme.test")
 	inv := createOne(t, f, f.owner, "again@acme.test", domain.RoleMember)
 	addMember(f, user, domain.RoleGuest) // joined by another path after the invitation was sent
 
@@ -495,7 +495,7 @@ func TestRemoveMemberRules(t *testing.T) {
 	})
 	t.Run("owner removes another owner when one remains", func(t *testing.T) {
 		f := newFixture(t)
-		owner2 := addUser(f, "Second Owner", "owner2@acme.test")
+		owner2 := addUser(f, "Segundo Dueño", "owner2@acme.test")
 		addMember(f, owner2, domain.RoleOwner)
 		if err := f.svc.RemoveMember(ctx, f.owner, f.org, owner2); err != nil {
 			t.Fatalf("remove second owner: %v", err)
