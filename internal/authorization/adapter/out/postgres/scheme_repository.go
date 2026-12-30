@@ -14,7 +14,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/platform/database"
 )
 
-// SchemeRepository guarda los esquemas de permisos editados en la tabla project_permissions.
+// SchemeRepository stores the edited permission schemes in the project_permissions table.
 type SchemeRepository struct {
 	db *sqlx.DB
 	tx *database.SQLTxManager
@@ -26,7 +26,7 @@ func NewSchemeRepository(db *sqlx.DB) *SchemeRepository {
 
 var _ port.SchemeRepository = (*SchemeRepository)(nil)
 
-// Load devuelve el esquema guardado del proyecto, o nil si no tiene filas propias.
+// Load returns the stored scheme of the project, or nil if it has no rows of its own.
 func (r *SchemeRepository) Load(ctx context.Context, projectID uuid.UUID) (*domain.Scheme, error) {
 	rows, err := database.Executor(ctx, r.db).QueryContext(ctx,
 		`SELECT permission, holder FROM project_permissions WHERE project_id = $1 ORDER BY permission, holder`,
@@ -65,7 +65,7 @@ func (r *SchemeRepository) Load(ctx context.Context, projectID uuid.UUID) (*doma
 	return &scheme, nil
 }
 
-// Replace sustituye todas las filas del proyecto por las del esquema, en una sola transaccion.
+// Replace substitutes all the project rows with those of the scheme, in one transaction.
 func (r *SchemeRepository) Replace(ctx context.Context, projectID uuid.UUID, scheme domain.Scheme) error {
 	return r.tx.InTx(ctx, func(ctx context.Context) error {
 		exec := database.Executor(ctx, r.db)
@@ -92,7 +92,7 @@ func (r *SchemeRepository) Replace(ctx context.Context, projectID uuid.UUID, sch
 	})
 }
 
-// Reset borra las filas del proyecto, que vuelve al esquema por defecto.
+// Reset deletes the project rows, which goes back to the default scheme.
 func (r *SchemeRepository) Reset(ctx context.Context, projectID uuid.UUID) error {
 	if _, err := database.Executor(ctx, r.db).ExecContext(ctx, `DELETE FROM project_permissions WHERE project_id = $1`, projectID); err != nil {
 		return apperror.Wrap(apperror.KindInternal, "failed to reset permission scheme", err)
