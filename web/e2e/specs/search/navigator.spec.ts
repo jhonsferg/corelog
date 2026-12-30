@@ -7,23 +7,23 @@ import { expect, test } from '../../fixtures/test.ts';
 /** On narrow screens the saved filters sit behind a button. */
 async function openSavedFilters(page: Page): Promise<void> {
   await expect(page.locator('[data-page="issues"][data-ready="true"]')).toBeVisible();
-  const toggle = page.getByRole('button', { name: 'Filtros guardados' });
+  const toggle = page.getByRole('button', { name: 'Saved filters' });
   if (await toggle.isVisible()) await toggle.click();
 }
 
-test.describe('navegador de incidencias', () => {
-  test('consulta avanzada con error de validación y luego correcta', async ({ as }) => {
+test.describe('issue navigator', () => {
+  test('advanced query with a validation error and then correct', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath('/issues'));
-    await page.getByRole('button', { name: 'Avanzado' }).click();
+    await page.getByRole('button', { name: 'Advanced' }).click();
 
-    const editor = page.getByRole('textbox', { name: 'Consulta avanzada' });
+    const editor = page.getByRole('textbox', { name: 'Advanced query' });
     await editor.fill('statu = todo');
     // The validation runs while typing: the problem is listed with its position and a suggested fix.
     const problems = page.getByTestId('coreql-problems');
-    await expect(problems).toContainText("campo desconocido 'statu'");
-    await expect(problems).toContainText('posición 1');
-    await page.getByRole('button', { name: 'Usar «status»' }).click();
+    await expect(problems).toContainText("unknown field 'statu'");
+    await expect(problems).toContainText('position 1');
+    await page.getByRole('button', { name: 'Use "status"' }).click();
     await expect(editor).toHaveValue('status = todo');
 
     await editor.fill('statusCategory = todo ORDER BY created DESC');
@@ -34,25 +34,25 @@ test.describe('navegador de incidencias', () => {
 
     // The search survives a reload.
     await page.reload();
-    await expect(page.getByRole('textbox', { name: 'Consulta avanzada' })).toHaveValue(
+    await expect(page.getByRole('textbox', { name: 'Advanced query' })).toHaveValue(
       'statusCategory = todo ORDER BY created DESC',
     );
   });
 
-  test('los filtros básicos se convierten en chips y en la dirección', async ({ as }) => {
+  test('basic filters become chips and go into the address', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath('/issues?status=todo,in_progress&page=1'));
     const chips = page.getByTestId('query-chip');
     await expect(chips).toHaveCount(2);
     await chips
       .first()
-      .getByRole('button', { name: /Quitar filtro/ })
+      .getByRole('button', { name: /Remove filter/ })
       .click();
     await expect(chips).toHaveCount(1);
     await expect(page).toHaveURL(/status=in_progress/);
   });
 
-  test('guarda un filtro, lo recarga y lo comparte con otro rol', async ({ as, api, data }) => {
+  test('saves a filter, reloads it and shares it with another role', async ({ as, api, data }) => {
     const owner = await api('owner');
     const orgId = await orgIdBySlug(owner, 'acme');
     const name = data.uniqueName('filtro');
@@ -88,23 +88,23 @@ test.describe('navegador de incidencias', () => {
     await expect(member.getByTestId('result-count')).toContainText(/incidencia/);
   });
 
-  test('pasa la auditoría de maquetación en modo básico', async ({ as, audit }) => {
+  test('passes the layout audit in basic mode', async ({ as, audit }) => {
     const page = await as('member');
     await page.goto(appPath('/issues'));
     await expect(page.locator('[data-page="issues"][data-ready="true"]')).toBeVisible();
     await audit(page, { template: 'wide', name: 'issues-navigator' });
   });
 
-  test('pasa la auditoría de maquetación en modo avanzado', async ({ as, audit }) => {
+  test('passes the layout audit in advanced mode', async ({ as, audit }) => {
     const page = await as('member');
     await page.goto(appPath('/issues?jql=statusCategory%20%3D%20todo'));
-    await expect(page.getByRole('textbox', { name: 'Consulta avanzada' })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Advanced query' })).toBeVisible();
     await audit(page, { template: 'wide', name: 'issues-navigator-advanced' });
   });
 });
 
-test.describe('página de filtros', () => {
-  test('lista, filtra por ámbito y pasa la auditoría', async ({ as, api, data, audit }) => {
+test.describe('filters page', () => {
+  test('lists, filters by scope and passes the audit', async ({ as, api, data, audit }) => {
     const owner = await api('owner');
     const name = data.uniqueName('pagina');
     const created = await owner.post('filters', { data: { name, query: 'project = KAN' } });
@@ -115,24 +115,24 @@ test.describe('página de filtros', () => {
     const page = await as('owner');
     await page.goto(appPath('/filters'));
     await expect(page.getByTestId('filter-row-name').filter({ hasText: name })).toBeVisible();
-    await page.getByRole('button', { name: 'Compartidos conmigo' }).click();
+    await page.getByRole('button', { name: 'Shared with me' }).click();
     await expect(page.getByTestId('filter-row-name').filter({ hasText: name })).toHaveCount(0);
-    await page.getByRole('button', { name: 'Míos' }).click();
+    await page.getByRole('button', { name: 'Mine' }).click();
     await expect(page.getByTestId('filter-row-name').filter({ hasText: name })).toBeVisible();
     await audit(page, { template: 'wide', name: 'filters-page' });
   });
 });
 
-test.describe('búsqueda global', () => {
-  test('resalta las coincidencias y ofrece todos los resultados', async ({ as }) => {
+test.describe('global search', () => {
+  test('highlights the matches and offers all the results', async ({ as }) => {
     const page = await as('owner');
     await page.goto(appPath('/dashboard'));
     await expect(page.locator('[data-page]').first()).toBeVisible();
     test.skip(
-      !(await page.getByRole('searchbox', { name: 'Buscar proyectos e incidencias' }).isVisible()),
+      !(await page.getByRole('searchbox', { name: 'Search projects and issues' }).isVisible()),
       'The header field is an icon on narrow screens',
     );
-    const field = page.getByRole('searchbox', { name: 'Buscar proyectos e incidencias' });
+    const field = page.getByRole('searchbox', { name: 'Search projects and issues' });
     await field.fill('kanban');
     await expect(page.locator('.global-search__result mark').first()).toBeVisible();
     await expect(page.locator('.global-search__result mark').first()).toHaveText(/kan/i);
@@ -140,15 +140,15 @@ test.describe('búsqueda global', () => {
     await expect(page).toHaveURL(/\/issues\?jql=text/);
   });
 
-  test('la paleta agrupa resultados y abre el navegador con la consulta', async ({ as }) => {
+  test('the palette groups results and opens the navigator with the query', async ({ as }) => {
     const page = await as('owner');
     await page.goto(appPath('/dashboard'));
     await expect(page.locator('[data-page]').first()).toBeVisible();
     await page.keyboard.press('Control+k');
-    const input = page.getByRole('combobox', { name: 'Buscar o escribir un comando' });
+    const input = page.getByRole('combobox', { name: 'Search or type a command' });
     await input.fill('ana');
-    await expect(page.getByRole('group', { name: 'Personas' })).toBeVisible();
-    await page.getByRole('option', { name: /Ver todos los resultados/ }).click();
+    await expect(page.getByRole('group', { name: 'People' })).toBeVisible();
+    await page.getByRole('option', { name: /View all results/ }).click();
     await expect(page).toHaveURL(/jql=text/);
   });
 });
