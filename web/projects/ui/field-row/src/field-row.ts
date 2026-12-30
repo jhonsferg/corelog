@@ -13,7 +13,7 @@ import type { AbstractControl } from '@angular/forms';
 let nextFieldRowId = 0;
 
 /** Fallback text when a control is invalid and `messages` has no text for its first error. */
-export const FIELD_DEFAULT_ERROR = 'Revisa este campo.';
+export const FIELD_DEFAULT_ERROR = 'Check this field.';
 
 /**
  * Label, control, helper and error for forms and detail panels. The label is associated with the
@@ -34,9 +34,9 @@ export class FieldRow {
   readonly label = input.required<string>();
   /** Label above the control (forms, default) or beside it (detail panels). */
   readonly variant = input<'stacked' | 'inline'>('stacked');
-  /** Marks the field as obligatory: asterisk for sighted users and "(obligatorio)" for screen readers. */
+  /** Marks the field as obligatory: asterisk for sighted users and "(required)" for screen readers. */
   readonly required = input(false);
-  /** Shows a muted "(opcional)" next to the label. Use it in forms where most fields are required. */
+  /** Shows a muted "(optional)" next to the label. Use it in forms where most fields are required. */
   readonly optional = input(false);
   /** Helper text under the control. */
   readonly helper = input<string>();
@@ -46,7 +46,7 @@ export class FieldRow {
   readonly disabledReason = input<string>();
   /** Form control whose validity drives the error message (shown only after touch or submit). */
   readonly control = input<AbstractControl | null>(null);
-  /** Message per validation error key, for example `{ required: 'Escribe un título.' }`. */
+  /** Message per validation error key, for example `{ required: 'Write a title.' }`. */
   readonly messages = input<Readonly<Record<string, string>>>({});
   /** True after the owning form was submitted: errors of untouched controls become visible. */
   readonly submitted = input(false);
