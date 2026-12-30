@@ -1,24 +1,24 @@
 import { bulkFailureText } from './issue-bulk-dialog';
 
 describe('bulkFailureText', () => {
-  it('explains the usual refusals', () => {
+  it('explains the usual refusals in Spanish', () => {
     expect(bulkFailureText({ issue: 'COR-1', code: 'issue.forbidden', message: 'x' })).toContain(
-      'You do not have permission',
+      'No tienes permiso',
     );
     expect(bulkFailureText({ issue: 'COR-1', code: 'issue.not_found', message: 'x' })).toContain(
-      'no longer exists',
+      'ya no existe',
     );
     expect(
       bulkFailureText({ issue: 'COR-1', code: 'issue.move_mapping_required', message: 'x' }),
-    ).toContain('does not accept');
+    ).toContain('no admite');
   });
 
   it('falls back to the server message and then to a generic one', () => {
-    expect(bulkFailureText({ issue: 'COR-1', code: 'other', message: 'Server message' })).toBe(
-      'Server message',
+    expect(bulkFailureText({ issue: 'COR-1', code: 'otro', message: 'Mensaje del servidor' })).toBe(
+      'Mensaje del servidor',
     );
-    expect(bulkFailureText({ issue: 'COR-1', code: 'other', message: '' })).toBe(
-      'Could not change.',
+    expect(bulkFailureText({ issue: 'COR-1', code: 'otro', message: '' })).toBe(
+      'No se pudo cambiar.',
     );
   });
 });
