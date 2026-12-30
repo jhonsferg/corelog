@@ -37,36 +37,36 @@ func (w Workflow) Validate() []Issue {
 		path := fmt.Sprintf("statuses[%d]", i)
 		switch {
 		case s.ID == "":
-			add(path+".id", IssueRequired, "the status identifier is required")
+			add(path+".id", IssueRequired, "el identificador del estado es obligatorio")
 		case ids[s.ID]:
-			add(path+".id", IssueDuplicateID, "the status identifier is repeated")
+			add(path+".id", IssueDuplicateID, "el identificador del estado está repetido")
 		}
 		ids[s.ID] = true
 		key := normalizeName(s.Name)
 		switch {
 		case key == "":
-			add(path+".name", IssueRequired, "the status name is required")
+			add(path+".name", IssueRequired, "el nombre del estado es obligatorio")
 		case names[key]:
-			add(path+".name", IssueDuplicateStatusName, "a status with that name already exists")
+			add(path+".name", IssueDuplicateStatusName, "ya existe un estado con ese nombre")
 		}
 		names[key] = true
 		if !s.Category.IsValid() {
-			add(path+".category", IssueInvalidCategory, "the status category is not valid")
+			add(path+".category", IssueInvalidCategory, "la categoría del estado no es válida")
 		}
 		if s.Category == CategoryDone {
 			hasDone = true
 		}
 	}
 	if !hasDone {
-		add("statuses", IssueNoDoneStatus, "the workflow must have at least one status of category \"done\"")
+		add("statuses", IssueNoDoneStatus, "el flujo debe tener al menos un estado de categoría \"done\"")
 	}
 
 	initialOK := false
 	switch {
 	case w.Initial == "":
-		add("initial", IssueNoInitialStatus, "the workflow must have exactly one initial status")
+		add("initial", IssueNoInitialStatus, "el flujo debe tener exactamente un estado inicial")
 	case !ids[w.Initial]:
-		add("initial", IssueUnknownInitialStatus, "the initial status does not exist in the workflow")
+		add("initial", IssueUnknownInitialStatus, "el estado inicial no existe en el flujo")
 	default:
 		initialOK = true
 	}
@@ -78,49 +78,49 @@ func (w Workflow) Validate() []Issue {
 		path := fmt.Sprintf("transitions[%d]", i)
 		switch {
 		case t.ID == "":
-			add(path+".id", IssueRequired, "the transition identifier is required")
+			add(path+".id", IssueRequired, "el identificador de la transición es obligatorio")
 		case transitionIDs[t.ID]:
-			add(path+".id", IssueDuplicateID, "the transition identifier is repeated")
+			add(path+".id", IssueDuplicateID, "el identificador de la transición está repetido")
 		}
 		transitionIDs[t.ID] = true
 		name := normalizeName(t.Name)
 		if name == "" {
-			add(path+".name", IssueRequired, "the transition name is required")
+			add(path+".name", IssueRequired, "el nombre de la transición es obligatorio")
 		}
 		toOK := ids[t.To]
 		if !toOK {
-			add(path+".to", IssueUnknownStatus, "the target status does not exist in the workflow")
+			add(path+".to", IssueUnknownStatus, "el estado de destino no existe en el flujo")
 		}
 		for j, from := range t.From {
 			switch {
 			case !ids[from]:
-				add(fmt.Sprintf("%s.from[%d]", path, j), IssueUnknownStatus, "the source status does not exist in the workflow")
+				add(fmt.Sprintf("%s.from[%d]", path, j), IssueUnknownStatus, "el estado de origen no existe en el flujo")
 			case from == t.To:
-				add(fmt.Sprintf("%s.from[%d]", path, j), IssueSelfTransition, "a transition cannot go from a status to itself")
+				add(fmt.Sprintf("%s.from[%d]", path, j), IssueSelfTransition, "una transición no puede ir de un estado a sí mismo")
 			}
 		}
 		for j, f := range t.RequiredFields {
 			if !validFieldName(f) {
-				add(fmt.Sprintf("%s.required_fields[%d]", path, j), IssueInvalidField, "the field name is not valid")
+				add(fmt.Sprintf("%s.required_fields[%d]", path, j), IssueInvalidField, "el nombre del campo no es válido")
 			}
 		}
 		for j, c := range t.Conditions {
 			if c == nil {
-				add(fmt.Sprintf("%s.conditions[%d]", path, j), IssueInvalidRule, "the condition is empty")
+				add(fmt.Sprintf("%s.conditions[%d]", path, j), IssueInvalidRule, "la condición está vacía")
 			} else if err := c.Validate(); err != nil {
 				add(fmt.Sprintf("%s.conditions[%d]", path, j), IssueInvalidRule, c.Type()+": "+err.Error())
 			}
 		}
 		for j, v := range t.Validators {
 			if v == nil {
-				add(fmt.Sprintf("%s.validators[%d]", path, j), IssueInvalidRule, "the validator is empty")
+				add(fmt.Sprintf("%s.validators[%d]", path, j), IssueInvalidRule, "el validador está vacío")
 			} else if err := v.Validate(); err != nil {
 				add(fmt.Sprintf("%s.validators[%d]", path, j), IssueInvalidRule, v.Type()+": "+err.Error())
 			}
 		}
 		for j, p := range t.PostFunctions {
 			if p == nil {
-				add(fmt.Sprintf("%s.post_functions[%d]", path, j), IssueInvalidRule, "the post function is empty")
+				add(fmt.Sprintf("%s.post_functions[%d]", path, j), IssueInvalidRule, "la post-función está vacía")
 			} else if err := p.Validate(); err != nil {
 				add(fmt.Sprintf("%s.post_functions[%d]", path, j), IssueInvalidRule, p.Type()+": "+err.Error())
 			}
@@ -140,7 +140,7 @@ func (w Workflow) Validate() []Issue {
 				perSource[src] = map[string]bool{}
 			}
 			if perSource[src][name] {
-				add(path+".name", IssueDuplicateTransition, "a transition with that name from the same status already exists")
+				add(path+".name", IssueDuplicateTransition, "ya existe una transición con ese nombre desde el mismo estado")
 				break
 			}
 			perSource[src][name] = true
@@ -162,7 +162,7 @@ func (w Workflow) Validate() []Issue {
 		}
 		for i, s := range w.Statuses {
 			if s.ID != "" && !reached[s.ID] {
-				add(fmt.Sprintf("statuses[%d]", i), IssueUnreachableStatus, "the status is not reachable from the initial status")
+				add(fmt.Sprintf("statuses[%d]", i), IssueUnreachableStatus, "el estado no es alcanzable desde el estado inicial")
 			}
 		}
 	}
