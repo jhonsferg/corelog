@@ -20,7 +20,7 @@ import {
 const conflict: ApiError = {
   status: 409,
   code: 'org.last_owner',
-  message: 'Es el último propietario.',
+  message: 'Is the last owner.',
   details: [],
 };
 
@@ -213,29 +213,34 @@ describe('OrganizationAdminStore', () => {
         failure({
           status: 422,
           code: 'validation.failed',
-          message: 'Nombre no válido.',
+          message: 'Invalid name.',
           details: [],
         }),
     });
     const result = capture(store.updateOrganization(ORG.id, { name: '' }));
     expect(result.error?.code).toBe('validation.failed');
-    expect(store.error()?.message).toBe('Nombre no válido.');
+    expect(store.error()?.message).toBe('Invalid name.');
   });
 
-  it('falls back to the Spanish message when a write fails without an API error', () => {
+  it('falls back to the default message when a write fails without an API error', () => {
     const store = setup({ revokeInvitation: () => throwError(() => new Error('network down')) });
     const result = capture(store.revokeInvitation(ORG.id, 'i-1'));
     expect(result.error).toMatchObject({
       code: 'unknown',
-      message: 'No se pudo revocar la invitación.',
+      message: 'The invitation could not be revoked.',
     });
-    expect(store.error()?.message).toBe('No se pudo revocar la invitación.');
+    expect(store.error()?.message).toBe('The invitation could not be revoked.');
   });
 
   it('does not refresh the invitation list when a create fails', () => {
     const store = setup({
       createInvitations: () =>
-        failure({ status: 409, code: 'org.invitation_exists', message: 'Ya existe.', details: [] }),
+        failure({
+          status: 409,
+          code: 'org.invitation_exists',
+          message: 'Already exists.',
+          details: [],
+        }),
     });
     const result = capture(
       store.createInvitations(ORG.id, [{ email: 'ana@acme.test', role: 'member' }]),
