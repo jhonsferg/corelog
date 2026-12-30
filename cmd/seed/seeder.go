@@ -62,7 +62,7 @@ func scenarioNames() []string {
 }
 
 // errNotEmpty is returned when the database already has users and --force-reset was not given.
-var errNotEmpty = errors.New("la base de datos ya tiene usuarios; usa --force-reset para vaciar las tablas de la aplicacion y volver a sembrar")
+var errNotEmpty = errors.New("the database already has users; use --force-reset to empty the application tables and seed again")
 
 // appTables lists every application table, children before parents. schema_migrations is never touched.
 var appTables = []string{
@@ -79,14 +79,14 @@ var appTables = []string{
 // Execute hashes the password, prepares the database and runs the scenario.
 func Execute(ctx context.Context, db *sqlx.DB, sc Scenario, opts Options) error {
 	if opts.Password == "" {
-		return errors.New("falta la contrasena de las cuentas de prueba")
+		return errors.New("the test account password is missing")
 	}
 	if opts.Out == nil {
 		opts.Out = io.Discard
 	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(opts.Password), bcrypt.DefaultCost)
 	if err != nil {
-		return fmt.Errorf("generar hash de contrasena: %w", err)
+		return fmt.Errorf("generate password hash: %w", err)
 	}
 	opts.PasswordHash = string(hash)
 
@@ -122,7 +122,7 @@ func prepareDatabase(ctx context.Context, db *sqlx.DB, forceReset bool) error {
 	}
 	var users int
 	if err := db.GetContext(ctx, &users, `SELECT count(*) FROM users`); err != nil {
-		return fmt.Errorf("contar usuarios: %w", err)
+		return fmt.Errorf("count users: %w", err)
 	}
 	if users > 0 {
 		return errNotEmpty
@@ -131,7 +131,7 @@ func prepareDatabase(ctx context.Context, db *sqlx.DB, forceReset bool) error {
 }
 
 // errRealAccounts is returned when a reset would delete accounts that were not created by the seed.
-var errRealAccounts = errors.New("la base contiene cuentas que no son de la semilla (correos fuera de @corelog.test y @corelog.local); un reinicio las borraria. Haz un volcado y define SEED_ALLOW_DATA_LOSS=yes si de verdad quieres continuar")
+var errRealAccounts = errors.New("the database contains accounts that do not come from the seed (emails outside @corelog.test and @corelog.local); a reset would delete them. Take a dump and set SEED_ALLOW_DATA_LOSS=yes if you really want to continue")
 
 // guardRealAccounts refuses to truncate a database that holds hand-made accounts unless the caller
 // opts in with SEED_ALLOW_DATA_LOSS=yes.
