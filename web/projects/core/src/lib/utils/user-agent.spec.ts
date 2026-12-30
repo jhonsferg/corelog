@@ -33,7 +33,7 @@ describe('describeUserAgent', () => {
 
   it('keeps unknown clients readable and handles an empty value', () => {
     expect(describeUserAgent('curl/8.21.0')).toBe('curl/8.21.0');
-    expect(describeUserAgent('')).toBe('Unidentified browser');
+    expect(describeUserAgent('')).toBe('Navegador sin identificar');
     expect(describeUserAgent('x'.repeat(100))).toHaveLength(60);
   });
 });
