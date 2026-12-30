@@ -40,8 +40,8 @@ async function setPhone(token: string, country: string, number: string): Promise
   expect(response.status).toBe(200);
 }
 
-test.describe('identidad en el perfil', () => {
-  test('edita nombres y teléfono y los conserva tras recargar', async ({ browser, data }) => {
+test.describe('identity in the profile', () => {
+  test('edits names and phone and keeps them after reload', async ({ browser, data }) => {
     const user = await data.registerUser('identity');
     const orgId = await giveOrganization(user.token, data.uniqueName('identidad'));
     const context = await browser.newContext();
@@ -49,26 +49,26 @@ test.describe('identidad en el perfil', () => {
     try {
       await loginViaUi(page, user.email, user.password);
       await page.goto(appPath('/profile'));
-      await expect(page.getByLabel(/^Nombres/)).toHaveValue('Usuario');
+      await expect(page.getByLabel(/^First name/)).toHaveValue('User');
 
-      await page.getByLabel(/^Nombres/).fill('María  José');
-      await page.getByLabel(/^Apellidos/).fill('Quispe-Huamán');
-      await page.getByLabel(/^Teléfono/).fill('+51 987 654 321');
-      await expect(page.getByRole('button', { name: /País: Perú/ })).toBeVisible();
-      await page.getByRole('button', { name: 'Guardar cambios' }).click();
-      await expect(page.getByRole('button', { name: 'Guardar cambios' })).toBeDisabled();
+      await page.getByLabel(/^First name/).fill('Maria  Jose');
+      await page.getByLabel(/^Last name/).fill('Quispe-Huaman');
+      await page.getByLabel(/^Phone/).fill('+51 987 654 321');
+      await expect(page.getByRole('button', { name: /Country: Peru/ })).toBeVisible();
+      await page.getByRole('button', { name: 'Save changes' }).click();
+      await expect(page.getByRole('button', { name: 'Save changes' })).toBeDisabled();
 
       await page.reload();
-      await expect(page.getByLabel(/^Nombres/)).toHaveValue('María José');
-      await expect(page.getByLabel(/^Apellidos/)).toHaveValue('Quispe-Huamán');
-      await expect(page.getByLabel(/^Teléfono/)).toHaveValue('987 654 321');
-      await expect(page.getByText('Sin verificar')).toBeVisible();
+      await expect(page.getByLabel(/^First name/)).toHaveValue('Mary Jane');
+      await expect(page.getByLabel(/^Last name/)).toHaveValue('Quispe-Huaman');
+      await expect(page.getByLabel(/^Phone/)).toHaveValue('987 654 321');
+      await expect(page.getByText('Not verified')).toBeVisible();
 
       const me = await apiGet<{ first_name: string; phone: { e164: string } }>(
         'users/me',
         user.token,
       );
-      expect(me.first_name).toBe('María José');
+      expect(me.first_name).toBe('Mary Jane');
       expect(me.phone.e164).toBe('+51987654321');
     } finally {
       await context.close();
@@ -76,7 +76,7 @@ test.describe('identidad en el perfil', () => {
     }
   });
 
-  test('un teléfono inválido o con dígitos en el nombre se explica en el campo', async ({
+  test('an invalid phone or digits in the name are explained in the field', async ({
     browser,
     data,
   }) => {
@@ -87,20 +87,24 @@ test.describe('identidad en el perfil', () => {
     try {
       await loginViaUi(page, user.email, user.password);
       await page.goto(appPath('/profile'));
-      await page.getByLabel(/^Nombres/).fill('Ana2');
-      await page.getByRole('button', { name: 'Guardar cambios' }).click();
-      await expect(page.getByText('Usa solo letras, espacios, guiones y apóstrofes')).toBeVisible();
-      await page.getByLabel(/^Nombres/).fill('Ana');
-      await page.getByLabel(/^Teléfono/).fill('+51 12');
-      await page.getByRole('button', { name: 'Guardar cambios' }).click();
-      await expect(page.getByText('El teléfono no es válido para el país elegido')).toBeVisible();
+      await page.getByLabel(/^First name/).fill('Ana2');
+      await page.getByRole('button', { name: 'Save changes' }).click();
+      await expect(
+        page.getByText('Use only letters, spaces, hyphens and apostrophes'),
+      ).toBeVisible();
+      await page.getByLabel(/^First name/).fill('Ana');
+      await page.getByLabel(/^Phone/).fill('+51 12');
+      await page.getByRole('button', { name: 'Save changes' }).click();
+      await expect(
+        page.getByText('The phone number is not valid for the chosen country'),
+      ).toBeVisible();
     } finally {
       await context.close();
       await removeOrganization(user.token, orgId);
     }
   });
 
-  test('verificar teléfono: estados del diálogo con el envío y la comprobación interceptados', async ({
+  test('verify phone: dialog states with sending and checking intercepted', async ({
     browser,
     data,
   }) => {
@@ -157,29 +161,29 @@ test.describe('identidad en el perfil', () => {
     try {
       await loginViaUi(page, user.email, user.password);
       await page.goto(appPath('/profile'));
-      await page.getByRole('button', { name: 'Verificar teléfono' }).click();
+      await page.getByRole('button', { name: 'Verify phone' }).click();
 
       const dialog = page.getByRole('dialog');
       await expect(dialog.getByText('+51******321')).toBeVisible();
-      await expect(dialog.getByText(/Podrás pedir otro código en \d+ s/)).toBeVisible();
-      await expect(dialog.getByRole('button', { name: 'Verificar', exact: true })).toBeDisabled();
+      await expect(dialog.getByText(/You can request another code in \d+ s/)).toBeVisible();
+      await expect(dialog.getByRole('button', { name: 'Verify', exact: true })).toBeDisabled();
 
-      await dialog.getByLabel('Código de verificación').fill('000000');
-      await dialog.getByRole('button', { name: 'Verificar', exact: true }).click();
-      await expect(dialog.getByRole('alert')).toContainText('El código no es correcto');
+      await dialog.getByLabel('Verification code').fill('000000');
+      await dialog.getByRole('button', { name: 'Verify', exact: true }).click();
+      await expect(dialog.getByRole('alert')).toContainText('The code is not correct');
 
-      await dialog.getByLabel('Código de verificación').fill('123456');
-      await dialog.getByRole('button', { name: 'Verificar', exact: true }).click();
-      await expect(dialog.getByText('Listo, tu teléfono quedó verificado.')).toBeVisible();
-      await dialog.getByRole('button', { name: 'Cerrar', exact: true }).last().click();
-      await expect(page.getByText('Verificado', { exact: true })).toBeVisible();
+      await dialog.getByLabel('Verification code').fill('123456');
+      await dialog.getByRole('button', { name: 'Verify', exact: true }).click();
+      await expect(dialog.getByText('Done, your phone is verified.')).toBeVisible();
+      await dialog.getByRole('button', { name: 'Close', exact: true }).last().click();
+      await expect(page.getByText('Verified', { exact: true })).toBeVisible();
     } finally {
       await context.close();
       await removeOrganization(user.token, orgId);
     }
   });
 
-  test('cambiar la contraseña exige la confirmación y la valida al instante', async ({
+  test('changing the password requires confirmation and validates it instantly', async ({
     browser,
     data,
   }) => {
@@ -190,15 +194,15 @@ test.describe('identidad en el perfil', () => {
     try {
       await loginViaUi(page, user.email, user.password);
       await page.goto(appPath('/profile/security'));
-      const form = page.getByRole('form', { name: 'Cambiar contraseña' });
-      await form.getByLabel(/^Contraseña actual/).fill(user.password);
-      await form.getByLabel(/^Nueva contraseña/).fill('Nueva-clave-123');
-      await form.getByLabel(/^Confirmar nueva contraseña/).fill('Nueva-clave-12');
-      await expect(form.getByText('Las contraseñas no coinciden')).toBeVisible();
-      await form.getByLabel(/^Nueva contraseña/).fill('Nueva-clave-12');
-      await expect(form.getByText('Las contraseñas no coinciden')).toBeHidden();
-      await form.getByRole('button', { name: 'Cambiar contraseña' }).click();
-      await expect(page.getByText('Contraseña cambiada')).toBeVisible();
+      const form = page.getByRole('form', { name: 'Change password' });
+      await form.getByLabel(/^Current password/).fill(user.password);
+      await form.getByLabel(/^New password/).fill('New-password-123');
+      await form.getByLabel(/^Confirm new password/).fill('New-password-12');
+      await expect(form.getByText('The passwords do not match')).toBeVisible();
+      await form.getByLabel(/^New password/).fill('New-password-12');
+      await expect(form.getByText('The passwords do not match')).toBeHidden();
+      await form.getByRole('button', { name: 'Change password' }).click();
+      await expect(page.getByText('Password changed')).toBeVisible();
     } finally {
       await context.close();
       await removeOrganization(user.token, orgId);
@@ -212,7 +216,7 @@ async function openPrivacy(page: Page): Promise<void> {
 }
 
 test.describe('privacidad y consentimientos', () => {
-  test('lista los documentos aceptados, se pueden leer y la autorización de comunicaciones se activa y se retira', async ({
+  test('lists the accepted documents, they can be read and the communications authorization is turned on and withdrawn', async ({
     browser,
     data,
   }) => {
@@ -224,19 +228,19 @@ test.describe('privacidad y consentimientos', () => {
       await loginViaUi(page, user.email, user.password);
       await openPrivacy(page);
       const list = page.getByTestId('consent-documents');
-      await expect(list.getByText(/Aceptaste la versión \d+ el \d{2}\/\d{2}\/\d{4}/)).toHaveCount(
+      await expect(list.getByText(/You accepted version \d+ on \d{2}\/\d{2}\/\d{4}/)).toHaveCount(
         3,
       );
-      await expect(list.getByText('Obligatorio')).toHaveCount(3);
+      await expect(list.getByText('Required')).toHaveCount(3);
 
-      await page.getByRole('button', { name: 'Leer Política de privacidad' }).click();
+      await page.getByRole('button', { name: 'Read Política de privacidad' }).click();
       const dialog = page.getByRole('dialog', { name: 'Política de privacidad' });
       await expect(dialog).toBeVisible();
-      await expect(dialog.getByRole('button', { name: 'Aceptar y cerrar' })).toHaveCount(0);
+      await expect(dialog.getByRole('button', { name: 'Accept and close' })).toHaveCount(0);
       await page.keyboard.press('Escape');
       await expect(dialog).toBeHidden();
 
-      const toggle = page.getByRole('switch', { name: /comunicaciones y novedades/ });
+      const toggle = page.getByRole('switch', { name: /communications and news/ });
       await expect(toggle).toHaveAttribute('aria-checked', 'false');
       await toggle.click();
       await expect(toggle).toHaveAttribute('aria-checked', 'true');
@@ -255,16 +259,16 @@ test.describe('privacidad y consentimientos', () => {
     }
   });
 
-  test('la pantalla de privacidad cumple la auditoría de layout', async ({ as, audit }) => {
+  test('the privacy screen passes the layout audit', async ({ as, audit }) => {
     const page = await as('member');
     await openPrivacy(page);
     await audit(page, { template: 'content', name: 'profile-privacy' });
   });
 
-  test('el perfil general con teléfono cumple la auditoría de layout', async ({ as, audit }) => {
+  test('the general profile with phone passes the layout audit', async ({ as, audit }) => {
     const page = await as('member');
     await page.goto(appPath('/profile'));
-    await expect(page.getByLabel(/^Nombres/)).toBeVisible();
+    await expect(page.getByLabel(/^First name/)).toBeVisible();
     await audit(page, { template: 'content', name: 'profile-general' });
   });
 });
