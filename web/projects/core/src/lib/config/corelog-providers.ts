@@ -1,6 +1,4 @@
-import { registerLocaleData } from '@angular/common';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
-import localeEsPe from '@angular/common/locales/es-PE';
 import {
   EnvironmentProviders,
   LOCALE_ID,
@@ -35,7 +33,7 @@ import { API_URL, CORELOG_APP } from './api.config';
 import { ChunkRecovery } from './chunk-recovery';
 import { AppTitleStrategy } from './app-title.strategy';
 import { normalizePrimeAutofocus } from './primeng-autofocus';
-import { PRIMENG_TRANSLATION_ES, CL_Z_INDEX, CorelogPreset } from './theme';
+import { PRIMENG_TRANSLATION, CL_Z_INDEX, CorelogPreset } from './theme';
 
 export interface CorelogOptions {
   /** Application name: portal, workspace or admin. */
@@ -71,7 +69,6 @@ export function provideCorelogDomain(): Provider[] {
 
 /** Application-wide providers shared by portal, workspace and admin. */
 export function provideCorelog(options: CorelogOptions): EnvironmentProviders {
-  registerLocaleData(localeEsPe);
   normalizePrimeAutofocus();
   const providers: (Provider | EnvironmentProviders)[] = [
     provideBrowserGlobalErrorListeners(),
@@ -89,7 +86,7 @@ export function provideCorelog(options: CorelogOptions): EnvironmentProviders {
       }),
     ),
     { provide: TitleStrategy, useClass: AppTitleStrategy },
-    { provide: LOCALE_ID, useValue: 'es-PE' },
+    { provide: LOCALE_ID, useValue: 'en-US' },
     { provide: API_URL, useValue: options.apiUrl },
     { provide: CORELOG_APP, useValue: options.app },
     provideHttpClient(
@@ -107,7 +104,7 @@ export function provideCorelog(options: CorelogOptions): EnvironmentProviders {
         menu: CL_Z_INDEX.menu,
         tooltip: CL_Z_INDEX.tooltip,
       },
-      translation: PRIMENG_TRANSLATION_ES,
+      translation: PRIMENG_TRANSLATION,
       theme: {
         preset: CorelogPreset,
         options: { darkModeSelector: "[data-theme='dark']", cssLayer: false },
