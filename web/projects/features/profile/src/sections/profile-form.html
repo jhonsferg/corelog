@@ -3,9 +3,9 @@
   [formGroup]="form"
   (ngSubmit)="submit()"
   novalidate
-  aria-label="Personal data"
+  aria-label="Datos personales"
 >
-  <app-field-row label="First name" [required]="true" [error]="errorOf('firstName')">
+  <app-field-row label="Nombres" [required]="true" [error]="errorOf('firstName')">
     <input
       pInputText
       appFieldControl
@@ -16,7 +16,7 @@
     />
   </app-field-row>
 
-  <app-field-row label="Last name" [required]="true" [error]="errorOf('lastName')">
+  <app-field-row label="Apellidos" [required]="true" [error]="errorOf('lastName')">
     <input
       pInputText
       appFieldControl
@@ -30,7 +30,7 @@
   <app-field-row
     #phoneRow
     class="profile-form__phone"
-    label="Phone"
+    label="Teléfono"
     [optional]="true"
     [error]="errorOf('phone')"
   >
@@ -44,11 +44,11 @@
       @if (!form.controls.phone.dirty) {
         <div class="profile-form__phone-state">
           @if (saved.verified) {
-            <app-tone-tag label="Verified" tone="green" />
+            <app-tone-tag label="Verificado" tone="green" />
           } @else {
-            <app-tone-tag label="Not verified" tone="neutral" />
+            <app-tone-tag label="Sin verificar" tone="neutral" />
             <p-button
-              label="Verify phone"
+              label="Verificar teléfono"
               severity="secondary"
               size="small"
               [outlined]="true"
@@ -61,43 +61,46 @@
   </app-field-row>
 
   <app-field-row
-    label="Display name"
-    helper="This is how you will appear in lists and mentions. If left empty, your name is used."
+    label="Nombre para mostrar"
+    helper="Así aparecerás en listas y menciones. Si lo dejas vacío se usa tu nombre."
     [error]="errorOf('displayName')"
   >
     <input pInputText appFieldControl type="text" formControlName="displayName" maxlength="120" />
   </app-field-row>
 
-  <app-field-row label="Job title" [optional]="true" [error]="errorOf('jobTitle')">
+  <app-field-row label="Cargo" [optional]="true" [error]="errorOf('jobTitle')">
     <input pInputText appFieldControl type="text" formControlName="jobTitle" maxlength="120" />
   </app-field-row>
 
-  <app-field-row label="Department" [optional]="true" [error]="errorOf('department')">
+  <app-field-row label="Departamento" [optional]="true" [error]="errorOf('department')">
     <input pInputText appFieldControl type="text" formControlName="department" maxlength="120" />
   </app-field-row>
 
-  <app-field-row #timezoneRow label="Time zone" [required]="true" [error]="errorOf('timezone')">
+  <app-field-row #timezoneRow label="Zona horaria" [required]="true" [error]="errorOf('timezone')">
     <app-select-field
       [inputId]="timezoneRow.controlId"
       [ariaLabelledBy]="timezoneRow.labelId"
-      ariaLabel="Time zone"
+      ariaLabel="Zona horaria"
       filter="on"
-      placeholder="Choose a time zone"
-      emptyMessage="No results"
+      placeholder="Elige una zona horaria"
+      emptyMessage="Sin resultados"
       [options]="timezoneOptions()"
       [invalid]="!!errorOf('timezone')"
       formControlName="timezone"
     />
   </app-field-row>
 
-  <app-field-row label="Email" disabledReason="Your sign-in email cannot be changed from here.">
+  <app-field-row
+    label="Correo electrónico"
+    disabledReason="Tu correo de acceso no se puede cambiar desde aquí."
+  >
     <input pInputText appFieldControl type="email" [value]="user().email" disabled readonly />
   </app-field-row>
 
   <div class="profile-form__actions">
     <p-button
       type="submit"
-      label="Save changes"
+      label="Guardar cambios"
       [loading]="isSubmitting()"
       [disabled]="!dirty() || isSubmitting()"
     />
