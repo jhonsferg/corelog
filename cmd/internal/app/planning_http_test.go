@@ -61,7 +61,7 @@ func TestDashboardsThroughTheRealRouter(t *testing.T) {
 	if status, _ := c.do(http.MethodPost, "/dashboards", env.lead, map[string]any{"name": " "}); status != http.StatusUnprocessableEntity {
 		t.Fatalf("blank name: %d", status)
 	}
-	status, body := c.do(http.MethodPost, "/dashboards", env.lead, map[string]any{"name": "Equipo", "layout": "2-1"})
+	status, body := c.do(http.MethodPost, "/dashboards", env.lead, map[string]any{"name": "Team", "layout": "2-1"})
 	if status != http.StatusCreated {
 		t.Fatalf("create: %d %v", status, body)
 	}
@@ -70,7 +70,7 @@ func TestDashboardsThroughTheRealRouter(t *testing.T) {
 	if d["layout"] != "2-1" || d["access"] != "owner" || d["can_manage"] != true || len(d["gadgets"].([]any)) != 0 && d["gadgets"] != nil {
 		t.Fatalf("created: %v", d)
 	}
-	if status, body := c.do(http.MethodPost, "/dashboards", env.lead, map[string]any{"name": "equipo"}); status != http.StatusConflict || tfErrorCode(t, body) != "dashboard.name_taken" {
+	if status, body := c.do(http.MethodPost, "/dashboards", env.lead, map[string]any{"name": "team"}); status != http.StatusConflict || tfErrorCode(t, body) != "dashboard.name_taken" {
 		t.Fatalf("duplicate name: %d %v", status, body)
 	}
 
@@ -84,7 +84,7 @@ func TestDashboardsThroughTheRealRouter(t *testing.T) {
 	status, body = c.do(http.MethodPut, "/dashboards/"+id+"/gadgets", env.lead, map[string]any{"gadgets": []any{
 		map[string]any{"type": "issue_statistics", "config": map[string]any{"group_by": "status"}, "column_index": 0},
 		map[string]any{"type": "filter_results", "config": map[string]any{"query": "statusCategory != done"}, "column_index": 0},
-		map[string]any{"type": "text", "config": map[string]any{"markdown": "hola"}, "column_index": 1},
+		map[string]any{"type": "text", "config": map[string]any{"markdown": "hello"}, "column_index": 1},
 	}})
 	if status != http.StatusOK {
 		t.Fatalf("gadgets: %d %v", status, body)
@@ -169,7 +169,7 @@ func TestDashboardsThroughTheRealRouter(t *testing.T) {
 		t.Fatalf("plain mine: %d %v", status, body)
 	}
 	status, body = c.do(http.MethodPost, "/dashboards/"+id+"/duplicate", plain, nil)
-	if status != http.StatusCreated || tfData(t, body)["name"] != "Copia de Equipo" || tfData(t, body)["access"] != "owner" || len(list(t, body, "gadgets")) != 3 {
+	if status != http.StatusCreated || tfData(t, body)["name"] != "Copy of Team" || tfData(t, body)["access"] != "owner" || len(list(t, body, "gadgets")) != 3 {
 		t.Fatalf("duplicate: %d %v", status, body)
 	}
 	if status, _ := c.do(http.MethodDelete, "/dashboards/"+id, env.lead, nil); status != http.StatusNoContent {
@@ -243,7 +243,7 @@ func TestCalendarEventsThroughTheRealRouter(t *testing.T) {
 		t.Fatalf("no token: %d", status)
 	}
 	event := map[string]any{
-		"title": "Revisión semanal; con, comas", "description": "Línea 1\nLínea 2", "starts_at": "2026-12-07T09:00:00Z", "ends_at": "2026-12-07T10:00:00Z",
+		"title": "Weekly review; with, commas", "description": "Line 1\nLine 2", "starts_at": "2026-12-07T09:00:00Z", "ends_at": "2026-12-07T10:00:00Z",
 		"timezone": "UTC", "recurrence_rule": "FREQ=WEEKLY;BYDAY=MO;COUNT=4", "attendees": []string{contribID.String()},
 	}
 	status, body := c.do(http.MethodPost, "/calendar/events", env.lead, event)
@@ -372,7 +372,7 @@ func TestCalendarEventsThroughTheRealRouter(t *testing.T) {
 	if rec.Code != http.StatusOK || !strings.HasPrefix(rec.Header().Get("Content-Type"), "text/calendar") || !strings.HasPrefix(text, "BEGIN:VCALENDAR\r\n") || !strings.HasSuffix(text, "END:VCALENDAR\r\n") {
 		t.Fatalf("ics: %d %v %q", rec.Code, rec.Header(), text)
 	}
-	for _, want := range []string{"RRULE:FREQ=WEEKLY;BYDAY=MO;COUNT=4\r\n", "EXDATE:20261221T090000Z\r\n", "RECURRENCE-ID:20261214T090000Z\r\n", `SUMMARY:Revisión semanal\; con\, comas`, `DESCRIPTION:Línea 1\nLínea 2`} {
+	for _, want := range []string{"RRULE:FREQ=WEEKLY;BYDAY=MO;COUNT=4\r\n", "EXDATE:20261221T090000Z\r\n", "RECURRENCE-ID:20261214T090000Z\r\n", `SUMMARY:Weekly review\; with\, commas`, `DESCRIPTION:Line 1\nLine 2`} {
 		if !strings.Contains(text, want) {
 			t.Errorf("ics lacks %q\n%s", want, text)
 		}
@@ -473,7 +473,7 @@ func TestCalendarMergesDerivedDatesAndProjectEvents(t *testing.T) {
 	if status, _ := c.do(http.MethodPatch, "/calendar/events/"+id, env.viewer, map[string]any{"title": "x"}); status != http.StatusForbidden {
 		t.Fatalf("viewer edit: %d", status)
 	}
-	if status, _ := c.do(http.MethodPatch, "/calendar/events/"+id, env.lead, map[string]any{"title": "Demo con cliente"}); status != http.StatusOK {
+	if status, _ := c.do(http.MethodPatch, "/calendar/events/"+id, env.lead, map[string]any{"title": "Demo with client"}); status != http.StatusOK {
 		t.Fatalf("lead edit of a project event: %d", status)
 	}
 	if status, _ := c.do(http.MethodGet, "/calendar/events/"+id, env.outside, nil); status != http.StatusNotFound {
@@ -500,7 +500,7 @@ func TestRoadmapThroughTheRealRouter(t *testing.T) {
 	}
 	e1 := insert("epic", "Plataforma", "open", nil, nil, nil)
 	e2 := insert("epic", "Pagos", "open", nil, "2026-02-01", "2026-03-01")
-	insert("epic", "Sin hijas ni fechas", "open", nil, nil, nil)
+	insert("epic", "Without children or dates", "open", nil, nil, nil)
 	insert("story", "h1", "closed", e1, "2026-01-10", "2026-01-20")
 	insert("story", "h2", "open", e1, nil, "2026-02-15")
 	env.exec(`INSERT INTO issue_links (id, source_issue_id, target_issue_id, kind, created_by) VALUES ($1, $2, $3, 'blocks', $4)`, uuid.New(), e1, e2, leadID)
@@ -532,7 +532,7 @@ func TestRoadmapThroughTheRealRouter(t *testing.T) {
 	if pagos := bars["Pagos"]; pagos["start_source"] != "own" || pagos["dated"] != true {
 		t.Fatalf("own bar: %v", pagos)
 	}
-	if undated := bars["Sin hijas ni fechas"]; undated["dated"] != false || undated["start"] != nil {
+	if undated := bars["Without children or dates"]; undated["dated"] != false || undated["start"] != nil {
 		t.Fatalf("undated bar: %v", undated)
 	}
 	if deps := list(t, body, "dependencies"); len(deps) != 1 || deps[0].(map[string]any)["from"] != e1 || deps[0].(map[string]any)["to"] != e2 {
