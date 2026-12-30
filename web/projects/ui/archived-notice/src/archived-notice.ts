@@ -14,7 +14,7 @@ import { Button } from 'primeng/button';
 
 /**
  * Notice shown while a project is archived: it is read-only. Managers (those who may edit the project)
- * get a "Restaurar" action. By default it follows the project of the current route; pages outside the
+ * get a "Restore" action. By default it follows the project of the current route; pages outside the
  * project area pass `archived`, `projectId` and `canRestore` themselves. Renders nothing otherwise.
  */
 @Component({
@@ -53,7 +53,7 @@ export class ArchivedNotice {
         next: (project) => {
           this.busy.set(false);
           this.current.setProject(project);
-          this.notify.success('Proyecto restaurado');
+          this.notify.success('Project restored');
           this.restored.emit(project);
         },
         // The store already reports the failure with a toast.
