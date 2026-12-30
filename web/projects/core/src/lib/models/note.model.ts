@@ -14,7 +14,7 @@ export type NoteColor = (typeof NOTE_COLORS)[number];
 
 export const DEFAULT_NOTE_COLOR: NoteColor = 'yellow';
 
-/** Spanish names of the colors, used as accessible names of the palette. */
+/** Names of the colors, used as accessible names of the palette. */
 export const NOTE_COLOR_LABELS: Readonly<Record<NoteColor, string>> = {
   yellow: 'Yellow',
   blue: 'Blue',
