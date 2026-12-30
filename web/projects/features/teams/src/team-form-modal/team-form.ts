@@ -4,11 +4,12 @@ export const TEAM_NAME_MIN_LENGTH = 2;
 export const TEAM_NAME_MAX_LENGTH = 120;
 export const TEAM_DESCRIPTION_MAX_LENGTH = 500;
 
-export const TEAM_NAME_LENGTH_MESSAGE = 'El nombre debe tener entre 2 y 120 caracteres.';
-export const TEAM_NAME_HELP = 'Entre 2 y 120 caracteres.';
-export const TEAM_DESCRIPTION_LENGTH_MESSAGE = 'La descripción no puede superar 500 caracteres.';
-export const TEAM_NAME_TAKEN_MESSAGE = 'Ya existe un equipo con ese nombre en la organización.';
-export const TEAM_SAVE_FALLBACK_MESSAGE = 'No se pudo guardar el equipo.';
+export const TEAM_NAME_LENGTH_MESSAGE = 'The name must have between 2 and 120 characters.';
+export const TEAM_NAME_HELP = 'Between 2 and 120 characters.';
+export const TEAM_DESCRIPTION_LENGTH_MESSAGE =
+  'The description cannot be longer than 500 characters.';
+export const TEAM_NAME_TAKEN_MESSAGE = 'A team with that name already exists in the organization.';
+export const TEAM_SAVE_FALLBACK_MESSAGE = 'The team could not be saved.';
 
 /** Values the form sends to the page. The color is a hex value for the API, or null for the derived color. */
 export interface TeamFormValues {
