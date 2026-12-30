@@ -53,36 +53,36 @@ const (
 )
 
 var (
-	ErrProjectNotFound = apperror.WithCode(apperror.KindNotFound, "project.not_found", "project not found")
-	ErrInvalidProject  = apperror.WithCode(apperror.KindValidation, "project.invalid", "project not valid")
-	ErrProjectKeyTaken = apperror.WithCode(apperror.KindConflict, "project.key_taken", "a project with this key already exists in the organization")
+	ErrProjectNotFound = apperror.WithCode(apperror.KindNotFound, "project.not_found", "proyecto no encontrado")
+	ErrInvalidProject  = apperror.WithCode(apperror.KindValidation, "project.invalid", "proyecto no valido")
+	ErrProjectKeyTaken = apperror.WithCode(apperror.KindConflict, "project.key_taken", "ya existe un proyecto con esta clave en la organizacion")
 	// ErrOrganizationNotFound hides organizations the actor does not belong to.
-	ErrOrganizationNotFound = apperror.WithCode(apperror.KindNotFound, "organization.not_found", "organization not found")
+	ErrOrganizationNotFound = apperror.WithCode(apperror.KindNotFound, "organization.not_found", "organizacion no encontrada")
 	// ErrProjectCreationNotAllowed: the actor's org role cannot create projects under the org policy.
-	ErrProjectCreationNotAllowed = apperror.WithCode(apperror.KindForbidden, "project.creation_not_allowed", "you do not have permission to create projects in this organization")
+	ErrProjectCreationNotAllowed = apperror.WithCode(apperror.KindForbidden, "project.creation_not_allowed", "no tienes permiso para crear proyectos en esta organizacion")
 	// ErrUserNotInOrg: the target user is not a member of the project's organization.
-	ErrUserNotInOrg = apperror.WithCode(apperror.KindValidation, "project.user_not_in_org", "the user does not belong to the project organization")
+	ErrUserNotInOrg = apperror.WithCode(apperror.KindValidation, "project.user_not_in_org", "el usuario no pertenece a la organizacion del proyecto")
 	// ErrUserNotFound: the referenced user does not exist (database foreign key violation).
-	ErrUserNotFound = apperror.WithCode(apperror.KindNotFound, "project.user_not_found", "user not found")
+	ErrUserNotFound = apperror.WithCode(apperror.KindNotFound, "project.user_not_found", "usuario no encontrado")
 	// ErrTeamNotInOrg: a team passed on creation does not belong to the project's organization.
-	ErrTeamNotInOrg = apperror.WithCode(apperror.KindValidation, "project.team_not_in_org", "the team does not belong to the project organization")
+	ErrTeamNotInOrg = apperror.WithCode(apperror.KindValidation, "project.team_not_in_org", "el equipo no pertenece a la organizacion del proyecto")
 	// ErrTeamGrantNotFound: the team has no role on the project.
-	ErrTeamGrantNotFound = apperror.WithCode(apperror.KindNotFound, "project.team_grant_not_found", "the team has no access to this project")
+	ErrTeamGrantNotFound = apperror.WithCode(apperror.KindNotFound, "project.team_grant_not_found", "el equipo no tiene acceso a este proyecto")
 	// ErrProjectKeyAmbiguous: the key exists in several organizations the caller belongs to and no
 	// organization_id was given.
-	ErrProjectKeyAmbiguous = apperror.WithCode(apperror.KindConflict, "project.key_ambiguous", "the key exists in several organizations; give organization_id")
+	ErrProjectKeyAmbiguous = apperror.WithCode(apperror.KindConflict, "project.key_ambiguous", "la clave existe en varias organizaciones; indica organization_id")
 	// ErrLastLead: the change would leave the project without a direct lead.
-	ErrLastLead = apperror.WithCode(apperror.KindConflict, "project.last_lead", "the project must keep at least one lead")
+	ErrLastLead = apperror.WithCode(apperror.KindConflict, "project.last_lead", "el proyecto debe conservar al menos un lead")
 	// ErrProjectArchived: the project is archived and therefore read-only.
-	ErrProjectArchived = apperror.WithCode(apperror.KindConflict, "project.archived", "the project is archived and accepts no changes")
+	ErrProjectArchived = apperror.WithCode(apperror.KindConflict, "project.archived", "el proyecto esta archivado y no admite cambios")
 	// ErrProjectAlreadyArchived: archive was requested for a project that is already archived.
-	ErrProjectAlreadyArchived = apperror.WithCode(apperror.KindConflict, "project.already_archived", "the project is already archived")
+	ErrProjectAlreadyArchived = apperror.WithCode(apperror.KindConflict, "project.already_archived", "el proyecto ya esta archivado")
 	// ErrProjectNotArchived: restore was requested for a project that is not archived.
-	ErrProjectNotArchived = apperror.WithCode(apperror.KindConflict, "project.not_archived", "the project is not archived")
+	ErrProjectNotArchived = apperror.WithCode(apperror.KindConflict, "project.not_archived", "el proyecto no esta archivado")
 	// ErrConfirmationMismatch: the typed confirmation does not equal the project name.
-	ErrConfirmationMismatch = apperror.WithCode(apperror.KindValidation, "project.confirmation_mismatch", "the typed name does not match the project name")
+	ErrConfirmationMismatch = apperror.WithCode(apperror.KindValidation, "project.confirmation_mismatch", "el nombre escrito no coincide con el nombre del proyecto")
 	// ErrInvalidAssigneePolicy: unknown default assignee policy.
-	ErrInvalidAssigneePolicy = apperror.WithCode(apperror.KindValidation, "project.invalid_assignee_policy", "default assignment policy not valid")
+	ErrInvalidAssigneePolicy = apperror.WithCode(apperror.KindValidation, "project.invalid_assignee_policy", "politica de asignacion por defecto no valida")
 )
 
 type Project struct {
