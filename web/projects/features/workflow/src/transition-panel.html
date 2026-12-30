@@ -1,16 +1,16 @@
 <section
   class="transition-panel"
-  aria-label="Editar transición"
+  aria-label="Edit transition"
   data-testid="workflow-transition-panel"
 >
   <header class="transition-panel__header">
-    <h3 class="transition-panel__title">{{ canEdit() ? 'Editar transición' : 'Transición' }}</h3>
+    <h3 class="transition-panel__title">{{ canEdit() ? 'Edit transition' : 'Transition' }}</h3>
     <p-button
       icon="pi pi-times"
       severity="secondary"
       [text]="true"
       class="touch-target"
-      ariaLabel="Cerrar el panel de la transición"
+      ariaLabel="Close the transition panel"
       (onClick)="closed.emit()"
     />
   </header>
@@ -20,7 +20,7 @@
   }
 
   <div class="transition-panel__field">
-    <label class="transition-panel__label" for="workflow-transition-name">Nombre</label>
+    <label class="transition-panel__label" for="workflow-transition-name">Name</label>
     <input
       pInputText
       id="workflow-transition-name"
@@ -36,7 +36,7 @@
   </div>
 
   <fieldset class="transition-panel__field transition-panel__fieldset">
-    <legend class="transition-panel__label">Desde</legend>
+    <legend class="transition-panel__label">From</legend>
     <label class="transition-panel__check">
       <input
         type="checkbox"
@@ -45,7 +45,7 @@
         [checked]="anySource()"
         (change)="setAnySource($any($event.target).checked)"
       />
-      <span>Cualquier estado</span>
+      <span>Any status</span>
     </label>
     @if (!anySource()) {
       @for (status of statuses(); track status.ref) {
@@ -65,7 +65,7 @@
   </fieldset>
 
   <div class="transition-panel__field">
-    <span class="transition-panel__label" id="workflow-transition-to-label">Hasta</span>
+    <span class="transition-panel__label" id="workflow-transition-to-label">To</span>
     <app-select-field
       ariaLabelledBy="workflow-transition-to-label"
       [disabled]="!canEdit()"
@@ -77,10 +77,10 @@
 
   <div class="transition-panel__field">
     <label class="transition-panel__label" for="workflow-required-field"
-      >Campos que se piden al ejecutarla</label
+      >Fields asked for when running it</label
     >
     @if (transition().requiredFields.length > 0) {
-      <ul class="transition-panel__chips" aria-label="Campos obligatorios">
+      <ul class="transition-panel__chips" aria-label="Required fields">
         @for (field of transition().requiredFields; track field) {
           <li class="transition-panel__chip">
             <span>{{ fieldLabelOf(field) }}</span>
@@ -88,7 +88,7 @@
               <button
                 type="button"
                 class="transition-panel__chip-remove"
-                [attr.aria-label]="'Quitar el campo ' + fieldLabelOf(field)"
+                [attr.aria-label]="'Remove field ' + fieldLabelOf(field)"
                 (click)="removeField(field)"
               >
                 <i class="pi pi-times" aria-hidden="true"></i>
@@ -117,37 +117,31 @@
             <option [value]="option.value">{{ option.label }}</option>
           }
         </datalist>
-        <p-button
-          type="submit"
-          label="Añadir"
-          severity="secondary"
-          size="small"
-          [outlined]="true"
-        />
+        <p-button type="submit" label="Add" severity="secondary" size="small" [outlined]="true" />
       </form>
     }
   </div>
 
   <app-workflow-rule-list
     kind="condition"
-    title="Condiciones"
-    hint="Quién puede ver y ejecutar la transición."
+    title="Conditions"
+    hint="Who can see and run the transition."
     [rules]="transition().conditions"
     [canEdit]="canEdit()"
     (rulesChange)="setRules('conditions', $event)"
   />
   <app-workflow-rule-list
     kind="validator"
-    title="Validaciones"
-    hint="Lo que se debe cumplir o pedir antes de cambiar de estado."
+    title="Validations"
+    hint="What must be met or asked for before changing status."
     [rules]="transition().validators"
     [canEdit]="canEdit()"
     (rulesChange)="setRules('validators', $event)"
   />
   <app-workflow-rule-list
     kind="postFunction"
-    title="Acciones posteriores"
-    hint="Lo que ocurre automáticamente después del cambio."
+    title="Later actions"
+    hint="What happens automatically after the change."
     [rules]="transition().postFunctions"
     [resolutions]="resolutions()"
     [canEdit]="canEdit()"
