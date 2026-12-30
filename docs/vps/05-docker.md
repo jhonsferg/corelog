@@ -1,10 +1,10 @@
-# 05 · Docker desde el repositorio oficial
+# 05 · Docker from the official repository
 
-← [04 Endurecimiento](04-endurecimiento-del-sistema.md) · [Índice](README.md) · Siguiente: [06 Imagen Nginx](06-imagen-nginx-clang.md)
+← [04 Hardening](04-endurecimiento-del-sistema.md) · [Index](README.md) · Next: [06 Nginx image](06-imagen-nginx-clang.md)
 
-**Objetivo:** Docker CE instalado **únicamente** desde `download.docker.com`, sin mezclar paquetes de Debian, con logs acotados y sin exponer puertos por accidente.
+**Goal:** Docker CE installed **only** from `download.docker.com`, without mixing in Debian packages, with bounded logs and without exposing ports by accident.
 
-## 1. Instalación desde el repositorio oficial
+## 1. Installation from the official repository
 
 ```bash
 install -m 0755 -d /etc/apt/keyrings
@@ -21,15 +21,15 @@ apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin do
 systemctl enable --now docker
 ```
 
-Se instalan solo los cinco paquetes necesarios. No se instalan `docker-ce-rootless-extras` ni `docker-model-plugin` (el script de conveniencia `get.docker.com` los añade): ampliarían la superficie sin aportar nada a este despliegue.
+Only the five required packages are installed. `docker-ce-rootless-extras` and `docker-model-plugin` are not (the `get.docker.com` convenience script adds them): they would widen the surface without adding anything to this deployment.
 
-> Evitar `curl … | sh` y `get.docker.com` en servidores: ejecuta como root un script remoto y decide por ti qué instalar. La instalación explícita de arriba es reproducible y auditable.
+> Avoid `curl … | sh` and `get.docker.com` on servers: it runs a remote script as root and decides for you what to install. The explicit installation above is reproducible and auditable.
 
-## 2. Fijar el origen: nada de paquetes Docker de Debian
+## 2. Pin the origin: no Debian Docker packages
 
-Debian publica sus propios `docker.io`, `docker-compose`, `containerd` y `runc`, que entran en conflicto con los oficiales. Para que un `apt upgrade` o una dependencia no los instale jamás:
+Debian publishes its own `docker.io`, `docker-compose`, `containerd` and `runc`, which conflict with the official ones. So that neither an `apt upgrade` nor a dependency ever installs them:
 
-Archivo `/etc/apt/preferences.d/docker-official`:
+File `/etc/apt/preferences.d/docker-official`:
 
 ```
 # Docker must come only from download.docker.com. Block the Debian-packaged variants.
@@ -42,32 +42,32 @@ Pin: origin download.docker.com
 Pin-Priority: 900
 ```
 
-Verificar:
+Verify:
 
 ```bash
-apt-cache policy docker-ce | sed -n '1,3p'     # Candidate desde download.docker.com
+apt-cache policy docker-ce | sed -n '1,3p'     # Candidate from download.docker.com
 apt-cache policy docker.io | grep Candidate    # Candidate: (none)
 dpkg -l | awk '/^ii/ && /docker|containerd/ {print $2, $3}'
 ```
 
-Todas las versiones deben terminar en `~debian.<N>~<codename>` (compilación de Docker para Debian) y ninguna debe ser `docker.io`.
+Every version must end in `~debian.<N>~<codename>` (Docker's build for Debian) and none must be `docker.io`.
 
-## 3. Actualizar Docker
+## 3. Updating Docker
 
 ```bash
 apt-get update
-apt-cache policy docker-ce | sed -n '1,3p'          # comparar Installed y Candidate
+apt-cache policy docker-ce | sed -n '1,3p'          # compare Installed and Candidate
 apt-get install -y --only-upgrade docker-ce docker-ce-cli containerd.io \
   docker-buildx-plugin docker-compose-plugin
 docker version --format 'server={{.Server.Version}} client={{.Client.Version}}'
-docker ps                                           # los contenedores siguen arriba
+docker ps                                           # the containers are still up
 ```
 
-Con `live-restore` (siguiente sección) un reinicio del demonio no detiene los contenedores. Programarlo en una ventana de bajo tráfico de todos modos.
+With `live-restore` (next section) a daemon restart does not stop the containers. Schedule it in a low-traffic window anyway.
 
-## 4. Configuración del demonio
+## 4. Daemon configuration
 
-Archivo: [`recursos/docker/daemon.json`](recursos/docker/daemon.json) → `/etc/docker/daemon.json`.
+File: [`recursos/docker/daemon.json`](recursos/docker/daemon.json) → `/etc/docker/daemon.json`.
 
 ```json
 {
@@ -78,71 +78,71 @@ Archivo: [`recursos/docker/daemon.json`](recursos/docker/daemon.json) → `/etc/
 }
 ```
 
-| Opción | Efecto |
+| Option | Effect |
 |---|---|
-| `log-opts max-size/max-file` | Cada contenedor guarda como máximo 3 × 10 MB de logs; sin esto los logs de Docker llenan el disco |
-| `live-restore` | Los contenedores siguen vivos mientras se reinicia o actualiza `dockerd` |
-| `no-new-privileges` | Ningún proceso en un contenedor puede ganar privilegios (`setuid`) |
+| `log-opts max-size/max-file` | Each container keeps at most 3 × 10 MB of logs; without this, Docker logs fill the disk |
+| `live-restore` | Containers stay alive while `dockerd` restarts or updates |
+| `no-new-privileges` | No process in a container can gain privileges (`setuid`) |
 
-Aplicar con `systemctl restart docker` y **recrear** los contenedores existentes: heredan la configuración de logs al crearse, no al reiniciarse.
+Apply with `systemctl restart docker` and **recreate** existing containers: they inherit the logging configuration when created, not when restarted.
 
 ```bash
-docker inspect <contenedor> --format '{{.HostConfig.LogConfig}}'
+docker inspect <container> --format '{{.HostConfig.LogConfig}}'
 ```
 
-### Variante endurecida (servidor de referencia)
+### Hardened variant (reference server)
 
-[`recursos/docker/daemon-hardened.json`](recursos/docker/daemon-hardened.json) añade:
+[`recursos/docker/daemon-hardened.json`](recursos/docker/daemon-hardened.json) adds:
 
-| Opción | Efecto | Costo |
+| Option | Effect | Cost |
 |---|---|---|
-| `"icc": false` | Los contenedores de la red `bridge` por defecto no se hablan entre sí | Hay que usar redes definidas por Compose |
-| `"userns-remap": "default"` | `root` dentro del contenedor es un uid sin privilegios en el host | Los datos pasan a `/var/lib/docker/<uid>.<gid>/`; los *bind mounts* deben ser legibles por el uid remapeado; un contenedor en red `host` o que lee llaves TLS de root necesita `--userns host` (ver [10](10-nginx-como-servicio-del-host.md)) |
+| `"icc": false` | Containers on the default `bridge` network cannot talk to each other | You must use Compose-defined networks |
+| `"userns-remap": "default"` | `root` inside the container is an unprivileged uid on the host | Data moves to `/var/lib/docker/<uid>.<gid>/`; *bind mounts* must be readable by the remapped uid; a container on the `host` network or one that reads root's TLS keys needs `--userns host` (see [10](10-nginx-como-servicio-del-host.md)) |
 
-No se activó `userns-remap` en el servidor nuevo para no complicar los *bind mounts* de Nginx; es la mejora recomendada si se dispone de tiempo para probarla.
+`userns-remap` was not enabled on the new server to avoid complicating the Nginx *bind mounts*; it is the recommended improvement if there is time to test it.
 
-## 5. El grupo `docker` equivale a `root`
+## 5. The `docker` group equals `root`
 
-Quien puede hablar con `/var/run/docker.sock` puede montar `/` dentro de un contenedor y leerlo o modificarlo todo. Por eso:
+Whoever can talk to `/var/run/docker.sock` can mount `/` inside a container and read or modify everything. Therefore:
 
-- Ninguna persona va en el grupo `docker`; administran como `root`.
-- La única excepción es la cuenta de CI/CD ([13](13-usuario-de-despliegue-y-cicd.md)), con llave dedicada, sin reenvíos y solo para el pipeline.
-- Alternativas más estrictas: Docker *rootless* para el usuario de CI, o un despliegue por *pull* (un servicio del servidor que consulta el registro y se actualiza) en lugar de por SSH.
+- No person belongs to the `docker` group; administration is done as `root`.
+- The only exception is the CI/CD account ([13](13-usuario-de-despliegue-y-cicd.md)), with a dedicated key, no forwarding and used only by the pipeline.
+- Stricter alternatives: *rootless* Docker for the CI user, or *pull*-based deployment (a service on the server that polls the registry and updates itself) instead of SSH.
 
 ```bash
-getent group docker      # solo la cuenta de CI
+getent group docker      # only the CI account
 ```
 
-## 6. Publicación de puertos
+## 6. Publishing ports
 
-Ver [03](03-firewall-ufw.md): **siempre** `127.0.0.1:<puerto>:<puerto>`. Nginx es el único que escucha en 80/443.
+See [03](03-firewall-ufw.md): **always** `127.0.0.1:<port>:<port>`. Nginx is the only listener on 80/443.
 
 ```yaml
 ports:
-  - "127.0.0.1:18080:8080"   # correcto
-  # - "8080:8080"            # expone el puerto a Internet saltándose ufw
+  - "127.0.0.1:18080:8080"   # correct
+  # - "8080:8080"            # exposes the port to the Internet, bypassing ufw
 ```
 
-## 7. Mantenimiento
+## 7. Maintenance
 
 ```bash
-docker system df                 # uso de disco
-docker image prune -f            # imágenes colgantes (el pipeline lo ejecuta)
-docker image ls                  # revisar etiquetas antiguas
+docker system df                 # disk usage
+docker image prune -f            # dangling images (the pipeline runs it)
+docker image ls                  # review old tags
 ```
 
-- Etiquetar las imágenes propias con el SHA del commit; `latest` solo como alias.
-- Para imágenes de terceros usar etiquetas de versión concretas (`postgres:18-alpine`), no `latest`, salvo que se asuma el riesgo de cambios no controlados.
-- Escanear imágenes de forma periódica (`docker scout cves <imagen>` o `trivy image <imagen>`).
+- Tag your own images with the commit SHA; `latest` only as an alias.
+- For third-party images use specific version tags (`postgres:18-alpine`), not `latest`, unless you accept the risk of uncontrolled changes.
+- Scan images periodically (`docker scout cves <image>` or `trivy image <image>`).
 
-## 8. Verificación
+## 8. Verification
 
-| Comprobación | Resultado esperado |
+| Check | Expected result |
 |---|---|
-| `docker version` | Cliente y servidor de la misma versión del repo oficial |
+| `docker version` | Client and server on the same version from the official repo |
 | `apt-cache policy docker.io` | `Candidate: (none)` |
 | `docker info --format '{{.LiveRestoreEnabled}} {{.LoggingDriver}}'` | `true json-file` |
-| `getent group docker` | Solo la cuenta de CI |
-| `ss -tlnp \| grep docker-proxy` | Todo en `127.0.0.1` |
+| `getent group docker` | Only the CI account |
+| `ss -tlnp \| grep docker-proxy` | Everything on `127.0.0.1` |
 
-Continuar con [06 · Imagen Nginx compilada](06-imagen-nginx-clang.md).
+Continue with [06 · Compiled Nginx image](06-imagen-nginx-clang.md).
