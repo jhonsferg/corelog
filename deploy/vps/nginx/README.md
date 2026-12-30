@@ -17,10 +17,10 @@ Everything else is reused as is from the server: `ssl-params.conf`, `block-attac
 
 ## Assumptions you must check on the server
 
-The server's real snippets are not in the repository: `docs/vps/recursos/nginx/` contains the reference version with `example.com`, and it is the one used for the tests. Before applying:
+The server's real snippets are not in the repository: `docs/vps/resources/nginx/` contains the reference version with `example.com`, and it is the one used for the tests. Before applying:
 
 1. The wildcard certificate is in `/etc/letsencrypt/live/utpdevs.dev/` (change the two `ssl_certificate*` lines of each vhost if the lineage has another name: `ls /etc/letsencrypt/live/`).
-2. The server's snippets are named and behave like those in `docs/vps/recursos/nginx/snippets/` (especially `proxy-params.conf` with `proxy_read_timeout 60s` and `Connection $connection_upgrade`, and `security-headers-app.conf` with the real CSP).
+2. The server's snippets are named and behave like those in `docs/vps/resources/nginx/snippets/` (especially `proxy-params.conf` with `proxy_read_timeout 60s` and `Connection $connection_upgrade`, and `security-headers-app.conf` with the real CSP).
 3. The real nginx has the `brotli` and `headers-more` modules (the vhosts use `brotli off;`). The standard nginx image does not ship them: `test/run.sh` removes them from a temporary copy.
 4. Anubis listens on `127.0.0.1:10020` as in `anubis-gate.conf`.
 
@@ -34,7 +34,7 @@ TRAEFIK_CONTAINER=<traefik-container> sh deploy/vps/nginx/test/run.sh   # also t
 sh deploy/vps/nginx/test/headers-dedup.sh               # each security header appears only once (starts hdr-*)
 ```
 
-`headers-dedup.sh` starts three temporary containers (`hdr-api`, `hdr-ui`, `hdr-host`) on their own network, publishes 443 on port 18200 and removes them when done. With `HDR_REF=HEAD` it tests the original files and must fail. Details of the rule in [docs/vps/07-nginx-configuracion.md](../../../docs/vps/07-nginx-configuracion.md#one-copy-of-each-header).
+`headers-dedup.sh` starts three temporary containers (`hdr-api`, `hdr-ui`, `hdr-host`) on their own network, publishes 443 on port 18200 and removes them when done. With `HDR_REF=HEAD` it tests the original files and must fail. Details of the rule in [docs/vps/07-nginx-configuration.md](../../../docs/vps/07-nginx-configuration.md#one-copy-of-each-header).
 
 On the server, with the templates already copied to a test folder (not the active one):
 
