@@ -7,8 +7,8 @@ import { CardGrid } from './card-grid';
   imports: [CardGrid],
   template: `
     <app-card-grid [minCardWidth]="min()" [ariaLabel]="label()" [fill]="fill()">
-      <article>Equipo A</article>
-      <article>Equipo B</article>
+      <article>Team A</article>
+      <article>Team B</article>
     </app-card-grid>
   `,
 })
@@ -27,8 +27,8 @@ describe('CardGrid', () => {
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[data-card-grid]')).not.toBeNull();
-    expect(fixture.nativeElement.textContent).toContain('Equipo A');
-    expect(fixture.nativeElement.textContent).toContain('Equipo B');
+    expect(fixture.nativeElement.textContent).toContain('Team A');
+    expect(fixture.nativeElement.textContent).toContain('Team B');
   });
 
   it('defaults the minimum card width to 280 px and accepts an override', () => {
@@ -43,20 +43,20 @@ describe('CardGrid', () => {
 
   it('names the grid as a group when ariaLabel is given', () => {
     const fixture = TestBed.createComponent(Host);
-    fixture.componentInstance.label.set('Proyectos');
+    fixture.componentInstance.label.set('Projects');
     fixture.detectChanges();
     const group = fixture.nativeElement.querySelector('[role="group"]') as HTMLElement;
-    expect(group.getAttribute('aria-label')).toBe('Proyectos');
+    expect(group.getAttribute('aria-label')).toBe('Projects');
   });
 
   it('wraps the grid in a filled panel with fill and keeps the group name on the panel', () => {
     const fixture = TestBed.createComponent(Host);
     fixture.componentInstance.fill.set(true);
-    fixture.componentInstance.label.set('Proyectos');
+    fixture.componentInstance.label.set('Projects');
     fixture.detectChanges();
     const panel = fixture.nativeElement.querySelector('[data-fill="true"]') as HTMLElement;
     expect(panel.getAttribute('role')).toBe('group');
-    expect(panel.getAttribute('aria-label')).toBe('Proyectos');
+    expect(panel.getAttribute('aria-label')).toBe('Projects');
     expect(panel.querySelector('[data-card-grid]')).not.toBeNull();
   });
 });
