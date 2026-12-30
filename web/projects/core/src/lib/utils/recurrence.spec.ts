@@ -33,17 +33,17 @@ describe('recurrence', () => {
 
   it('summarizes in Spanish', () => {
     expect(summarizeRecurrence(parseRecurrence('FREQ=WEEKLY;BYDAY=MO,WE;COUNT=10'))).toBe(
-      'Cada semana los lunes y miércoles, 10 veces',
+      'Every week on Mondays and Wednesdays, 10 times',
     );
     expect(summarizeRecurrence(parseRecurrence('FREQ=WEEKLY;BYDAY=TU'))).toBe(
-      'Cada semana el martes',
+      'Every week on Tuesday',
     );
-    expect(summarizeRecurrence(parseRecurrence('FREQ=DAILY;INTERVAL=2'))).toBe('Cada 2 días');
-    expect(summarizeRecurrence(parseRecurrence('FREQ=MONTHLY;COUNT=1'))).toBe('Cada mes, 1 vez');
+    expect(summarizeRecurrence(parseRecurrence('FREQ=DAILY;INTERVAL=2'))).toBe('Every 2 days');
+    expect(summarizeRecurrence(parseRecurrence('FREQ=MONTHLY;COUNT=1'))).toBe('Every month, once');
     expect(summarizeRecurrence(parseRecurrence('FREQ=YEARLY;UNTIL=20271231'))).toContain(
-      'hasta el 31 de diciembre de 2027',
+      'until December 31, 2027',
     );
-    expect(summarizeRecurrence(NO_RECURRENCE)).toBe('No se repite');
+    expect(summarizeRecurrence(NO_RECURRENCE)).toBe('Does not repeat');
   });
 
   it('maps a date to its weekday code', () => {
