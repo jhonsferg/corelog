@@ -2,21 +2,23 @@
 
 This guide describes how to use CoreLog according to what you can do in each project. The permission rules are the ones the server enforces; the interface hides or disables what you cannot do, but the API always makes the final decision.
 
+The CoreLog interface is in Spanish, so this guide quotes screen, menu and button names as they appear in the application.
+
 ## Signing in and creating an account
 
 Sign in with your email and password. If your account has two-step verification, CoreLog also asks for the code from your authenticator application.
 
-![Sign-in screen](assets/guide/sign-in.webp)
+![Sign-in screen](assets/guia/inicio-de-sesion.webp)
 
 *Signing in.*
 
 To create an account, registration has three steps: your details (first names, last names and phone with country code), your account (email and password) and privacy, where you read and accept the mandatory legal documents. Consent to receive product news is optional.
 
-![Registration, step 1: your details](assets/guide/register-details.webp)
+![Registration, step 1: your details](assets/guia/registro-datos.webp)
 
 *Registration, step 1: personal details.*
 
-![Registration, step 3: consents](assets/guide/register-consents.webp)
+![Registration, step 3: consents](assets/guia/registro-consentimientos.webp)
 
 *Registration, step 3: reading and accepting the legal documents.*
 
@@ -57,15 +59,15 @@ Organization owners and administrators act as lead in all its projects, includin
 - **Backlog:** every issue of the project in priority order. Use the arrows to move an issue up or down.
 - **Sprints:** plan a sprint with name, goal and dates. There can only be one active sprint per project. When a sprint is closed, unfinished issues move to the backlog or to another planned sprint. The burndown chart shows the remaining work against the ideal line, and needs start and end dates.
 - **Calendar:** sprint starts and ends, issue due dates and your own events of the month. You can view it as a grid or a list (on mobile the day is shown).
-- **Roadmap, reports and dashboards:** each project has its roadmap (`Projects > project > Roadmap`) and reports; in **Dashboards** you build your own gadget boards. See the corresponding sections below.
+- **Roadmap, reports and dashboards:** each project has its roadmap (`Projects > project > Roadmap`) and reports; in **Paneles** you build your own gadget boards. See the corresponding sections below.
 - **Administration:** the administration application (`/admin`) gathers the organization (summary, members, catalogues, fields, statuses, invitations, legal documents), the organization's notifications, webhooks and the audit. For the platform it adds the mail queue, scheduled jobs and the global audit.
 - **My summary:** your open issues, the overdue ones, your projects, the active sprints of those projects and the most urgent issues.
 - **Search:** in the header, searches projects (by name or key) and issues (by title or description). Only what you can see appears. Type at least two characters.
-- **Notifications:** the header bell shows how many unread notices you have and updates in real time. See "Notifications".
+- **Notifications:** the header bell shows how many unread notices you have and updates in real time. See "Notificaciones".
 
 ## Projects
 
-![Project list](assets/guide/project-list.webp)
+![Project list](assets/guia/proyectos-lista.webp)
 
 *Project list with search, filters and sorting.*
 
@@ -136,7 +138,7 @@ Example: if you grant "create issues" to viewer, a viewer can create issues in t
 
 ### Archiving and deleting
 
-- **Archiving** leaves the project read-only: you cannot change its name, configuration, visibility or template, and the API answers 409 (`project.archived`). The project disappears from the normal list and can be seen with the archived filter. **Restore** returns it to the active list. In this version the lock covers the project configuration; issues and the board are not yet locked when archiving.
+- **Archiving** leaves the project read-only: you cannot change its name, configuration, visibility or template, and the API answers 409 (`project.archived`). The project disappears from the normal list and can be seen with the archived filter. **Restaurar** returns it to the active list. In this version the lock covers the project configuration; issues and the board are not yet locked when archiving.
 - **Deleting** is a soft delete. Only the lead and the organization's owners or administrators can do it. You must type the project's exact name to confirm. The project no longer appears in any view and its key is freed. The interface offers no way to recover it. With purging enabled it is permanently removed after 30 days.
 
 ### What guests and viewers can do
@@ -156,22 +158,22 @@ An organization groups people, teams, projects and catalogues. Each person has a
 | **Member** | Sees open projects and works in their own. Can create projects if the organization's policy allows it |
 | **Guest** | Only sees projects in which they have a direct role or one through a team. Does not create projects |
 
-![Summary of the Acme organization](assets/guide/organization-overview.webp)
+![Summary of the Acme organization](assets/guia/organizacion-resumen.webp)
 
 *Organization summary: members, projects, teams and pending invitations.*
 
 ### Inviting a person
 
-1. Go to **Organization > Invitations** (administrator or owner).
+1. Go to **Organización > Invitaciones** (administrator or owner).
 2. Type the email, choose the role and send the invitation.
 3. The person opens the link (`/invite/<token>`), accepts the current legal documents and joins. If they have no account, they create it in that step.
 4. You can resend or cancel a pending invitation. An expired or cancelled link stops working.
 
 ### Managing members
 
-1. Go to **Organization > Members**.
+1. Go to **Organización > Miembros**.
 2. Change a person's role with the selector in their row, or remove them from the organization.
-3. To transfer ownership, the owner chooses another member in **Settings > Danger zone** and confirms.
+3. To transfer ownership, the owner chooses another member in **Configuración > Zona de peligro** and confirms.
 4. Anyone can leave an organization, except the last owner.
 
 The **Teams** tab of the main menu lets you create teams and assign members (team role `maintainer` or `member`). A team can receive a role in one or several projects (see "Team access").
@@ -180,20 +182,20 @@ The **Teams** tab of the main menu lets you create teams and assign members (tea
 
 The administrator defines what all the organization's projects use:
 
-- **Issue types, priorities and resolutions** (**Organization > Issues**): create, rename, reorder and change icon and color. There is exactly one epic-level type and one subtask-level type.
-- **Custom fields** (**Organization > Fields**): types text, paragraph, number, date, date and time, select, multi-select, checkbox, user, link and labels. Each field is enabled per project and issue type (context), and can be mandatory.
-- **Statuses** (**Organization > Statuses**): catalogue of statuses with their category (to do, in progress, done), reusable in workflows.
-- **Audit** (**Organization > Audit**): see "Security".
+- **Issue types, priorities and resolutions** (**Organización > Incidencias**): create, rename, reorder and change icon and color. There is exactly one epic-level type and one subtask-level type.
+- **Custom fields** (**Organización > Campos**): types text, paragraph, number, date, date and time, select, multi-select, checkbox, user, link and labels. Each field is enabled per project and issue type (context), and can be mandatory.
+- **Estados** (**Organización > Estados**): catalogue of statuses with their category (to do, in progress, done), reusable in workflows.
+- **Audit** (**Organización > Auditoría**): see "Seguridad".
 
 ## Issues
 
-![View of an issue](assets/guide/issue.webp)
+![View of an issue](assets/guia/incidencia.webp)
 
 *View of an issue: description, time, subtasks and details panel.*
 
-![View of an issue with the dark theme](assets/guide/issue-dark.webp)
+![View of an issue with the dark theme](assets/guia/incidencia-oscuro.webp)
 
-*The same issue with the dark theme (Profile > Appearance).*
+*The same issue with the dark theme (Mi perfil > Apariencia).*
 
 ### Types, priorities and resolutions
 
@@ -203,7 +205,7 @@ The types are those of the project template (epic, story, task, bug, subtask, an
 - **Standard:** story, task, bug, etc. Can hang from an epic.
 - **Subtask:** always hangs from a standard issue; cannot have children.
 
-**Priority** orders urgency (by default: critical, high, medium and low). **Resolution** explains why an issue was finished (for example "Done"). Moving to a status of the "done" category assigns a resolution and reopening the issue removes it, according to the transition configuration.
+**Priority** orders urgency (by default: critical, high, medium and low). **Resolution** explains why an issue was finished (for example "Hecho"). Moving to a status of the "done" category assigns a resolution and reopening the issue removes it, according to the transition configuration.
 
 ### Creating and editing
 
@@ -235,7 +237,7 @@ Blocking links cannot form cycles. To create one: in the detail, **Links** secti
 ### Labels, components and versions
 
 - **Labels:** free words with a color, per project. They are created by typing them and managed by the lead.
-- **Components:** parts of the product (for example "API" or "Frontend"). Each component can have a component lead. The lead manages them in **Settings > Components**.
+- **Components:** parts of the product (for example "API" or "Frontend"). Each component can have a component lead. The lead manages them in **Configuración > Componentes**.
 - **Versions:** see "Versions and releases". An issue has affected versions and fix versions.
 
 ### Comments
@@ -258,7 +260,7 @@ The **Time** section of the detail shows the original estimate, the logged time 
 3. Choose how the remaining time changes: **automatic** (subtracts what was logged), **set** a value, **reduce** by an amount or **leave it as is**.
 4. Edit or delete your entries; the lead can delete any.
 
-**My timesheet** (`/timesheet`) shows your entries by day and week. In **Reports** there is a summary of the project's time by person, issue or day.
+**My timesheet** (`/timesheet`) shows your entries by day and week. In **Reportes** there is a summary of the project's time by person, issue or day.
 
 ### Cloning, moving and converting
 
@@ -272,7 +274,7 @@ In the issue list, select several with the checkboxes and use the action bar: **
 
 ### Exporting to CSV
 
-In the list, press **Export** to download the issues of the current search as CSV (the file starts with a BOM so spreadsheets open it correctly, and it neutralizes cells starting with `=`, `+`, `-` or `@`). From the API: `GET /api/v1/projects/{project}/export/issues.csv` exports a project, and `/api/v1/issues/export` exports a search.
+In the list, press **Exportar** to download the issues of the current search as CSV (the file starts with a BOM so spreadsheets open it correctly, and it neutralizes cells starting with `=`, `+`, `-` or `@`). From the API: `GET /api/v1/projects/{project}/export/issues.csv` exports a project, and `/api/v1/issues/export` exports a search.
 
 ### Deleting and restoring
 
@@ -280,7 +282,7 @@ Deleting an issue is a soft delete: it disappears from every view. The lead can 
 
 ## Workflows
 
-A workflow defines a project's **statuses** and the **transitions** between them. Each template ships a workflow; the lead edits it in **Settings > Workflow** (`/projects/<key>/workflow`).
+A workflow defines a project's **statuses** and the **transitions** between them. Each template ships a workflow; the lead edits it in **Configuración > Flujo de trabajo** (`/projects/<key>/workflow`).
 
 - **Statuses:** each has a name and a category: to do, in progress or done. The category decides where the issue is counted in boards and reports. There must be an initial status and all must be reachable.
 - **Transitions:** a transition has a name ("Start"), one or several source statuses and a target status. The board and the status selector only offer the allowed transitions.
@@ -303,18 +305,18 @@ Only the lead edits the workflow. A viewer can only change the status of an issu
 
 The board (`/projects/<key>/board`) shows one column per group of statuses. Drag a card to another column to run the transition; if the workflow needs data (resolution, comment), a dialog opens.
 
-![Board of a Scrum project](assets/guide/board.webp)
+![Board of a Scrum project](assets/guia/tablero.webp)
 
 *Board of a Scrum project with the active sprint and its columns.*
 
-![Board with the dark theme](assets/guide/board-dark.webp)
+![Board with the dark theme](assets/guia/tablero-oscuro.webp)
 
 *The board with the dark theme.*
 
 - **Columns:** the lead creates, renames, reorders and assigns statuses to each in the board configuration panel.
 - **WIP limit:** maximum number of cards in a column. With the limit full the column accepts no more and the API answers 409. It is changed in the column header.
 - **Swimlanes:** group cards into rows by **assignee**, **epic**, **story (subtasks under their parent)** or by **query** (each lane is a CoreQL query). Choose the grouping in the board selector. Lanes can be collapsed.
-- **Quick filters:** buttons above the board, each one a CoreQL query (for example "My issues": `assignee = currentUser()`). Activate one or several to narrow the cards; the lead creates them in the configuration panel. New boards come with "My issues", "Unassigned" and "High priority".
+- **Quick filters:** buttons above the board, each one a CoreQL query (for example "Mis incidencias": `assignee = currentUser()`). Activate one or several to narrow the cards; the lead creates them in the configuration panel. New boards come with "Mis incidencias", "Sin asignar" and "High priority".
 - **Multiple boards:** a project can have more than one board with its own configuration (estimation in points or in time, card fields).
 
 ## Backlog and sprints
@@ -325,15 +327,15 @@ Only projects with the Scrum template have sprints.
 
 `/projects/<key>/backlog` lists the issues by priority order, with the planned sprints and the active one at the top. Drag an issue to reorder it or to take it into a sprint. A contributor can order the backlog; the lead manages the sprints.
 
-![Backlog with the project's issues](assets/guide/backlog.webp)
+![Backlog with the project's issues](assets/guia/backlog.webp)
 
 *Backlog: issues in priority order and planned sprints.*
 
 ### Starting a sprint
 
-1. Press **Create sprint** and write name, goal and dates.
+1. Press **Crear sprint** and write name, goal and dates.
 2. Drag the issues into the sprint.
-3. Press **Start sprint**. A snapshot of what was committed (issues and points) is saved. There can only be one active sprint per board.
+3. Press **Iniciar sprint**. A snapshot of what was committed (issues and points) is saved. There can only be one active sprint per board.
 
 ### Completing a sprint
 
@@ -347,7 +349,7 @@ Only projects with the Scrum template have sprints.
 
 ## Versions and releases
 
-Versions group the issues that arrive in a release. They are managed in **Settings > Versions** (`/projects/<key>/versions`).
+Versions group the issues that arrive in a release. They are managed in **Configuración > Versiones** (`/projects/<key>/versions`).
 
 1. Create a version with a name (unique in the project), planned start and release dates and a description.
 2. On each issue choose the **fix version** (in which it will be resolved) and the **affected versions** (in which it happens).
@@ -362,7 +364,7 @@ Requires the manage versions permission (lead by default).
 
 The global search in the header (shortcut `/` or `Ctrl+K`) finds projects and issues by text. The **issue navigator** (`/issues`) also lets you search with **CoreQL**, a query language.
 
-![Advanced search with a CoreQL query](assets/guide/search-coreql.webp)
+![Advanced search with a CoreQL query](assets/guia/busqueda-coreql.webp)
 
 *Advanced search: a CoreQL query and its results.*
 
@@ -379,7 +381,7 @@ clause    := field operator value
 ```
 
 - Keywords (`AND`, `OR`, `NOT`, `IN`, `IS`, `EMPTY`, `ORDER BY`, `ASC`, `DESC`) and field names are not case-sensitive.
-- Values with spaces go in quotes: `status = "In Progress"`.
+- Values with spaces go in quotes: `status = "En curso"`.
 - Custom fields are written `cf[key]`.
 - Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `~` (contains) and `!~` (does not contain). Text supports `=`, `!=`, `~`, `!~`; numbers and dates support comparisons; the other types support `=`, `!=`, `IN` and `IS`.
 - Dates: `2026-11-30`, or relative such as `-7d`, `+3d`, `1M`.
@@ -417,7 +419,7 @@ You can sort by: `project`, `key`, `issuetype`, `status`, `statusCategory`, `res
 assignee = currentUser() AND statusCategory != done ORDER BY priority ASC, updated DESC
 project = CORE AND type = Bug AND priority IN (High, Critical) AND resolution IS EMPTY
 due < startOfDay() AND statusCategory != done
-labels IN (urgent, infra) AND NOT status = "In Review"
+labels IN (urgent, infra) AND NOT status = "En revisión"
 sprint IN openSprints() AND assignee IS EMPTY
 fixVersion IN unreleasedVersions() AND created >= -30d
 summary ~ "certificate" OR comment ~ "certificate"
@@ -430,7 +432,7 @@ The navigator validates the query as you type: it underlines the error with its 
 
 A filter stores a CoreQL query, the columns and the order.
 
-1. Write the query in `/issues` and press **Save filter**; give it a name and description.
+1. Write the query in `/issues` and press **Guardar filtro**; give it a name and description.
 2. **Sharing:** open Share and choose with whom: people (can view or edit), teams, a project or the whole organization (view only).
 3. **Subscribing:** open Subscription and choose the frequency (daily at a time, or weekly on a day). You receive by mail and in the application the issues that match the filter. Each person manages their own subscription.
 4. From `/filters` you can view, open, rename and delete your filters and those shared with you. Filters can be used in dashboard gadgets and in webhooks.
@@ -439,28 +441,28 @@ A filter stores a CoreQL query, the columns and the order.
 
 `/notes` is a private notepad: only you see your notes.
 
-![Personal notes with labels and colors](assets/guide/notes.webp)
+![Personal notes with labels and colors](assets/guia/apuntes.webp)
 
 *My notes: pinned notes, colors and labels.*
 
-1. Press **New note** (or the `n` key) and write a title, text and labels (up to 10, of 30 characters).
+1. Press **Nueva nota** (or the `n` key) and write a title, text and labels (up to 10, of 30 characters).
 2. Choose a color and **pin** the important ones so they stay on top.
 3. Link a note to an issue with the issue selector; from the issue you reach the note.
 4. Filter by label or search by text. A title allows up to 120 characters and the text up to 20,000.
 
 ## Reports
 
-In **Reports** (`/projects/<key>/reports`) there are eleven reports. Almost all accept a date range (by default the last 30 days, maximum 366), an optional CoreQL filter and a grouping.
+In **Reportes** (`/projects/<key>/reports`) there are eleven reports. Almost all accept a date range (by default the last 30 days, maximum 366), an optional CoreQL filter and a grouping.
 
-![Project report center](assets/guide/reports-hub.webp)
+![Project report center](assets/guia/informes-centro.webp)
 
 *Report center grouped by topic.*
 
-![Sprint burndown report](assets/guide/burndown-report.webp)
+![Sprint burndown report](assets/guia/informe-burndown.webp)
 
 *A report: the sprint burndown with its parameters.*
 
-![Burndown report with the dark theme](assets/guide/burndown-report-dark.webp)
+![Burndown report with the dark theme](assets/guia/informe-burndown-oscuro.webp)
 
 *The same report with the dark theme.*
 
@@ -482,13 +484,13 @@ Sprint reports ask you to choose the sprint. Charts have an equivalent table. If
 
 ## Dashboards and gadgets
 
-A dashboard is a page of gadgets. **My summary** (`/dashboard`) is your default dashboard; in **Dashboards** (`/dashboards`) you create more.
+A dashboard is a page of gadgets. **My summary** (`/dashboard`) is your default dashboard; in **Paneles** (`/dashboards`) you create more.
 
-![Dashboard with gadgets](assets/guide/dashboards.webp)
+![Dashboard with gadgets](assets/guia/paneles.webp)
 
 *A dashboard with gadgets: assigned issues, activity and a created versus resolved chart.*
 
-1. Press **New dashboard**, name it and choose a column layout.
+1. Press **Crear panel**, name it and choose a column layout.
 2. In the editor, add gadgets (up to 20), configure each one and drag them between columns.
 3. Save. **Duplicate** creates a copy you can edit freely.
 
@@ -500,7 +502,7 @@ Available gadgets: assigned to me, created by me, filter results, issue statisti
 
 `/projects/<key>/roadmap` shows a timeline of the project.
 
-![Roadmap with an epic on the timeline](assets/guide/roadmap.webp)
+![Roadmap with an epic on the timeline](assets/guia/hoja-de-ruta.webp)
 
 *Roadmap: timeline with epics and sprints.*
 
@@ -514,13 +516,13 @@ Available gadgets: assigned to me, created by me, filter results, issue statisti
 
 `/calendar` shows your events and the project's, together with sprints, versions and issue due dates. There are month, week, day and agenda views.
 
-![Calendar in week view](assets/guide/calendar-week.webp)
+![Calendar in week view](assets/guia/calendario-semana.webp)
 
 *Calendar in week view with your own events.*
 
 ### Creating an event
 
-1. Press **New event** or click a cell.
+1. Press **Nuevo evento** or click a cell.
 2. Write title, start and end date and time (or tick **All day**), time zone, place, description and color.
 3. Choose the **visibility**: private (only you and the guests), project (a project's members) or organization.
 4. Add guests (up to 100). Each one answers: accept, decline, maybe or no answer.
@@ -546,9 +548,9 @@ Notices arrive instantly without reloading the page: the application keeps a rea
 
 ### New sign-in alert
 
-Every time a new session is opened on your account you immediately receive a security notice (in the application and, depending on your preferences, by mail) with the sign-in date and two actions: **View my sessions** (takes you to **Profile > Security**) and **It wasn't me**. If it was you, ignore it. If not, press **It wasn't me**: that session is closed immediately and you are advised to change your password.
+Every time a new session is opened on your account you immediately receive a security notice (in the application and, depending on your preferences, by mail) with the sign-in date and two actions: **Ver mis sesiones** (takes you to **Mi perfil > Seguridad**) and **No fui yo**. If it was you, ignore it. If not, press **No fui yo**: that session is closed immediately and you are advised to change your password.
 
-![New sign-in alert with the actions It wasn't me and View my sessions](assets/guide/new-sign-in-alert.webp)
+![New sign-in alert with the actions It wasn't me and View my sessions](assets/guia/alerta-nuevo-inicio-de-sesion.webp)
 
 *The alert appears instantly in the open session when the account signs in from another device.*
 
@@ -556,47 +558,47 @@ Every time a new session is opened on your account you immediately receive a sec
 
 A **notification scheme** decides, for each event, whom to notify and through which channel (in the application, by mail or both). The events are: issue created, assigned, commented, mentioned, transitioned, resolved or updated; comment edited; time logged; version released; sprint started or completed; and filter subscription. The recipients can be the reporter, the assignee, the watchers, the project lead, the component lead, the mentioned people, the author of a comment being replied to, a person, a team or a project role.
 
-![Editor of the project's notification scheme](assets/guide/notification-scheme.webp)
+![Editor of the project's notification scheme](assets/guia/esquema-de-notificaciones.webp)
 
 *Project notification scheme: rows inherited from the organization and customizable.*
 
 - **Default scheme:** notifies in the application the assignee, anyone mentioned and the author of a comment being replied to.
-- **Organization scheme:** replaces the default event by event. It is edited in **Administration > Organization > Notifications** (`/admin/organization/notifications`); also through the API: `GET`/`PUT /organizations/{org}/notification-scheme`.
-- **Project scheme:** replaces the organization's event by event. It is edited in **Project > Settings > Notifications**; also through the API: `GET`/`PUT /projects/{project}/notification-scheme`.
+- **Organization scheme:** replaces the default event by event. It is edited in **Administración > Organización > Notificaciones** (`/admin/organization/notifications`); also through the API: `GET`/`PUT /organizations/{org}/notification-scheme`.
+- **Project scheme:** replaces the organization's event by event. It is edited in **Proyecto > Configuración > Notificaciones**; also through the API: `GET`/`PUT /projects/{project}/notification-scheme`.
 
 Whoever comments or changes something receives no notice of their own actions, unless they enable that preference.
 
 ### Personal preferences
 
-In **Profile > Notifications** (`/profile/notifications`) each person decides:
+In **Mi perfil > Notificaciones** (`/profile/notifications`) each person decides:
 
 1. **In the application:** whether notices are stored in the bell.
 2. **Mail:** **immediate** (one mail per notice), **daily digest** (a single mail with all the day's notices, at the time the administrator configures) or **off**. It only affects the events the scheme sends by mail.
 3. **My own actions:** also receive notices of what you do.
 
-![Account notification preferences](assets/guide/notification-preferences.webp)
+![Account notification preferences](assets/guia/preferencias-de-notificacion.webp)
 
 *Personal notification preferences.*
 
-Mails go out through a queue with retries. Platform administrators see the queue and failed deliveries in **Administration > Mail queue** and can retry one; scheduled jobs (digest, purge, subscriptions) are seen in **Administration > Scheduled jobs**.
+Mails go out through a queue with retries. Platform administrators see the queue and failed deliveries in **Administración > Cola de correo** and can retry one; scheduled jobs (digest, purge, subscriptions) are seen in **Administración > Trabajos programados**.
 
-![Platform mail queue](assets/guide/platform-email-outbox.webp)
+![Platform mail queue](assets/guia/plataforma-bandeja-de-correo.webp)
 
 *Mail queue (platform administrators); addresses are shown masked.*
 
-![Platform scheduled jobs](assets/guide/platform-scheduled-jobs.webp)
+![Platform scheduled jobs](assets/guia/plataforma-tareas-programadas.webp)
 
 *Scheduled jobs and the result of their last run.*
 
 ## Automation
 
-Automation rules run actions when something happens in a project. The lead manages them in **Project > Settings > Automation** (list of rules with their state, and a builder to create or edit each rule: choose the trigger, add conditions and actions, and enable or disable the rule). Each rule shows its run history. They are also available through the API (`/projects/{project}/automation-rules`).
+Automation rules run actions when something happens in a project. The lead manages them in **Proyecto > Configuración > Automatización** (list of rules with their state, and a builder to create or edit each rule: choose the trigger, add conditions and actions, and enable or disable the rule). Each rule shows its run history. They are also available through the API (`/projects/{project}/automation-rules`).
 
-![List of a project's automation rules](assets/guide/automation-rules.webp)
+![List of a project's automation rules](assets/guia/automatizacion-reglas.webp)
 
 *A project's automation rules.*
 
-![Automation rule builder](assets/guide/automation-builder.webp)
+![Automation rule builder](assets/guia/automatizacion-constructor.webp)
 
 *Rule builder: when, only if and then, with smart values.*
 
@@ -640,13 +642,13 @@ To avoid loops, a rule fired by the effect of another rule stops after 5 chainin
 
 ## Webhooks
 
-A webhook sends to an external URL every event it subscribes to. Organization owners and administrators manage them in **Administration > Organization > Webhooks** (`/admin/organization/webhooks`), or through the API (`/organizations/{org}/webhooks`). From the screen you create, edit, enable or disable, test, rotate the secret and review deliveries.
+A webhook sends to an external URL every event it subscribes to. Organization owners and administrators manage them in **Administración > Organización > Webhooks** (`/admin/organization/webhooks`), or through the API (`/organizations/{org}/webhooks`). From the screen you create, edit, enable or disable, test, rotate the secret and review deliveries.
 
-![List of the organization's webhooks](assets/guide/webhooks-list.webp)
+![List of the organization's webhooks](assets/guia/webhooks-lista.webp)
 
 *Organization webhooks with their events and state.*
 
-![Dialog to create a webhook](assets/guide/webhooks-dialog.webp)
+![Dialog to create a webhook](assets/guia/webhooks-dialogo.webp)
 
 *Creating a webhook: address, events and optional project.*
 
@@ -705,19 +707,19 @@ Answer with a 2xx code in under 10 seconds. Otherwise CoreLog retries up to 6 at
 
 A personal API token lets a script or integration use the API with your permissions, without a password.
 
-![Personal access tokens](assets/guide/profile-tokens.webp)
+![Personal access tokens](assets/guia/perfil-tokens.webp)
 
-*Profile > Access tokens: only each token's prefix is shown.*
+*Mi perfil > Tokens de acceso: only each token's prefix is shown.*
 
-![Token list with revoked ones visible](assets/guide/profile-tokens-revoked.webp)
+![Token list with revoked ones visible](assets/guia/perfil-tokens-revocados.webp)
 
-*With **Show revoked tokens** they appear dimmed with their revocation date.*
+*With **Mostrar tokens revocados** they appear dimmed with their revocation date.*
 
-1. Go to **Profile > Tokens** (`/profile/tokens`) and press **Create token** with a name, the scope and, optionally, an expiry (maximum 366 days). Managing tokens requires a signed-in session (equivalent to `POST /api/v1/me/api-tokens`).
+1. Go to **Mi perfil > Tokens de acceso** (`/profile/tokens`) and press **Crear token** with a name, the scope and, optionally, an expiry (maximum 366 days). Managing tokens requires a signed-in session (equivalent to `POST /api/v1/me/api-tokens`).
 2. Copy the value (`cl_pat_...`): it is shown only once; the system stores only its fingerprint.
 3. Use it as `Authorization: Bearer cl_pat_...`.
 4. Revoke the token from the same list (equivalent to `DELETE /api/v1/me/api-tokens/{id}`). You can have up to 20 active tokens.
-5. Revoked tokens do not appear in the list; enable **Show revoked tokens** if you need to consult them (name, creation and revocation date).
+5. Revoked tokens do not appear in the list; enable **Mostrar tokens revocados** if you need to consult them (name, creation and revocation date).
 
 | Scope | Allows |
 |---|---|
@@ -729,16 +731,16 @@ A token can never do more than its owner and cannot be used to sign in, change p
 
 ## Import and export
 
-- **Import issues from CSV** (**Project > Settings > Import**, step-by-step wizard; through the API: `POST /projects/{project}/import/csv`): upload the file (up to 10 MiB and 20,000 rows), review the suggested mapping of columns to fields (it recognizes the names of Jira exports and the Spanish equivalents) and start the import with `POST .../import/csv/{job}/start`. Importable fields: summary (mandatory), description, type, priority, status, assignee, reporter, labels, components, fix versions, start and due dates, points, parent and custom fields (`custom:<name>`). Check progress at `GET .../import/jobs/{job}`; rows with errors are downloaded from `.../errors.csv`.
-- **Export issues to CSV:** from the issue list, from **Project > Settings > Export** or through the API (see "Issues").
-- **Full copy of a project in JSON** (**Project > Settings > Export**, or `GET /projects/{project}/export/project.json`): includes project, issues, comments, worklogs and links, with size limits (the `truncated` field warns if it was cut). Only the lead and administrators.
-- **Export audit to CSV:** see "Security".
+- **Import issues from CSV** (**Proyecto > Configuración > Importar**, step-by-step wizard; through the API: `POST /projects/{project}/import/csv`): upload the file (up to 10 MiB and 20,000 rows), review the suggested mapping of columns to fields (it recognizes the names of Jira exports and the Spanish equivalents) and start the import with `POST .../import/csv/{job}/start`. Importable fields: summary (mandatory), description, type, priority, status, assignee, reporter, labels, components, fix versions, start and due dates, points, parent and custom fields (`custom:<name>`). Check progress at `GET .../import/jobs/{job}`; rows with errors are downloaded from `.../errors.csv`.
+- **Export issues to CSV:** from the issue list, from **Proyecto > Configuración > Exportar** or through the API (see "Issues").
+- **Full copy of a project in JSON** (**Proyecto > Configuración > Exportar**, or `GET /projects/{project}/export/project.json`): includes project, issues, comments, worklogs and links, with size limits (the `truncated` field warns if it was cut). Only the lead and administrators.
+- **Export audit to CSV:** see "Seguridad".
 
-![Import wizard: column mapping](assets/guide/import-mapping.webp)
+![Import wizard: column mapping](assets/guia/importacion-mapeo.webp)
 
 *CSV import, step 2: mapping columns to fields.*
 
-![Project export page](assets/guide/export.webp)
+![Project export page](assets/guia/exportacion.webp)
 
 *Issue export and full project copy.*
 
@@ -746,7 +748,7 @@ A token can never do more than its owner and cannot be used to sign in, change p
 
 ### Two-step verification (2FA)
 
-1. Go to **Profile > Security** and press **Enable two-step verification**.
+1. Go to **Mi perfil > Seguridad** and press **Activar la verificación en dos pasos**.
 2. Scan the QR code with an authenticator application (or type the key manually) and enter the 6-digit code to confirm.
 3. Save the **10 recovery codes**: they are shown only once and each works once.
 4. At sign-in the 6-digit code (changes every 30 seconds) or a recovery one is requested. After 5 failed attempts or 5 minutes, you must start signing in again.
@@ -756,8 +758,8 @@ A token can never do more than its owner and cannot be used to sign in, change p
 
 The password must have at least 10 characters combining three of: uppercase, lowercase, numbers and symbols (or 14 characters or more), at most 72 bytes, not contain the local part of your email and not be a very common password.
 
-- **Changing the password:** in **Profile > Security** type the current one and the new one twice.
-- **Recovering it:** at sign-in press "Forgot your password?", type the email and open the link that arrives by mail (it expires and works only once). The answer is the same whether or not the account exists. Resetting it closes the other sessions.
+- **Changing the password:** in **Mi perfil > Seguridad** type the current one and the new one twice.
+- **Recovering it:** at sign-in press "¿Olvidaste tu contraseña?", type the email and open the link that arrives by mail (it expires and works only once). The answer is the same whether or not the account exists. Resetting it closes the other sessions.
 
 ### Email verification
 
@@ -769,9 +771,9 @@ After 5 failed sign-in attempts on an account within 15 minutes, the account is 
 
 ### Sessions
 
-In **Profile > Security** you see your open sessions (device and last activity). You can close one or **close all the others**. If you see a session you do not recognize, close it and change the password; sign-ins from new devices also reach you as an alert (see "Notifications"). Deactivating your account (**Profile > Privacy**) closes all sessions.
+In **Mi perfil > Seguridad** you see your open sessions (device and last activity). You can close one or **cerrar las demás sesiones**. If you see a session you do not recognize, close it and change the password; sign-ins from new devices also reach you as an alert (see "Notificaciones"). Deactivating your account (**Mi perfil > Privacidad**) closes all sessions.
 
-![Open sessions in Profile > Security](assets/guide/profile-security-sessions.webp)
+![Open sessions in Mi perfil > Seguridad](assets/guia/perfil-seguridad-sesiones.webp)
 
 *Open sessions: device, start and last activity.*
 
@@ -779,17 +781,17 @@ In **Profile > Security** you see your open sessions (device and last activity).
 
 The audit records who did what and when: role and permission changes, relevant sign-ins, 2FA, tokens, webhooks, deletions and configuration changes. Each entry has a readable description, the person, the address and the request identifier.
 
-![Organization audit log](assets/guide/audit.webp)
+![Organization audit log](assets/guia/auditoria.webp)
 
 *Organization audit with filters and per-entry detail.*
 
-- **Organization > Audit** (owners and administrators): organization events, with filters by date, person, type and entity, and **CSV export**.
-- **Organization > Platform audit** (platform administrators): every event.
+- **Organización > Auditoría** (owners and administrators): organization events, with filters by date, person, type and entity, and **CSV export**.
+- **Organización > Auditoría de la plataforma** (platform administrators): every event.
 - Records are kept `AUDIT_RETENTION_DAYS` days (365 by default).
 
 ## Privacy and personal data
 
-In **Profile > Privacy** (`/profile/privacy`) you manage what CoreLog knows about you.
+In **Mi perfil > Privacidad** (`/profile/privacy`) you manage what CoreLog knows about you.
 
 - **Name:** stored as first and last names, plus a display name you can change.
 - **Consents:** CoreLog publishes legal documents (privacy policy, data processing, terms of use, cookies and communications). The first three are mandatory by default; **communications** is always optional. When registering or accepting an invitation you must accept the mandatory ones. When a new version of a mandatory document is published, you are asked to accept it at sign-in (or use is blocked until you accept it, depending on configuration). You can see what you accepted and when, and withdraw an optional consent.
@@ -801,18 +803,18 @@ In **Profile > Privacy** (`/profile/privacy`) you manage what CoreLog knows abou
 
 Many items are not erased immediately: they are marked as deleted and stop being shown (soft delete), which allows restoring them and keeping the history. This is the case for organizations, projects, issues, comments, notes, dashboards, events, rules, webhooks and others. Two details worth knowing:
 
-- **Revoked API tokens** are hidden from the **Profile > Tokens** list; a toggle shows them.
-- **Statuses** and **memberships** are still deleted permanently, without restore.
+- **Revoked API tokens** are hidden from the **Mi perfil > Tokens de acceso** list; a toggle shows them.
+- **Estados** and **memberships** are still deleted permanently, without restore.
 
 ## Keyboard shortcuts
 
 Shortcuts work outside text fields. Press `?` to see the list.
 
-![Keyboard shortcuts window](assets/guide/keyboard-shortcuts.webp)
+![Keyboard shortcuts window](assets/guia/atajos-de-teclado.webp)
 
 *Shortcuts window (? key).*
 
-![Command palette](assets/guide/command-palette.webp)
+![Command palette](assets/guia/paleta-de-comandos.webp)
 
 *Command palette (Ctrl+K).*
 
@@ -848,7 +850,7 @@ As lead, type the number in the column header field and press Enter or leave the
 
 ### Changing the status workflow
 
-The lead opens **Settings > Workflow** and edits statuses and transitions in the editor (see "Workflows"). Each transition can be limited by role, assignee or other conditions. It is not possible to jump from a status to itself or to repeat a transition.
+The lead opens **Configuración > Flujo de trabajo** and edits statuses and transitions in the editor (see "Workflows"). Each transition can be limited by role, assignee or other conditions. It is not possible to jump from a status to itself or to repeat a transition.
 
 ## Common errors
 
@@ -859,7 +861,7 @@ The lead opens **Settings > Workflow** and edits statuses and transitions in the
 
 ## Regenerating the screenshots
 
-The images of this guide (`docs/assets/guide/`) are generated with Playwright against a local installation with the sample data, so they can be redone when the interface changes:
+The images of this guide (`docs/assets/guia/`) are generated with Playwright against a local installation with the sample data, so they can be redone when the interface changes:
 
 1. Start the API and database with the sample data of the `e2e` scenario (owner account `owner@corelog.test`, platform administrator `admin@corelog.local` and the `acme` organization with the `SCRUM` project).
 2. Serve the web application at `http://localhost:5173` (`sh scripts/dev-host.sh` inside `web/`) or give another address with `E2E_BASE_URL`.
