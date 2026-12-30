@@ -2,8 +2,8 @@ import { addNoteTags, TAG_TOO_LONG, TOO_MANY_TAGS } from './note-tags';
 
 describe('addNoteTags', () => {
   it('normalizes typed tags and ignores repeats', () => {
-    expect(addNoteTags(['work'], ' Work, #Ideas ,, urgent ')).toEqual({
-      tags: ['work', 'ideas', 'urgent'],
+    expect(addNoteTags(['trabajo'], ' Trabajo, #Ideas ,, urgente ')).toEqual({
+      tags: ['trabajo', 'ideas', 'urgente'],
       error: null,
     });
   });
@@ -20,9 +20,9 @@ describe('addNoteTags', () => {
 
   it('stops at 10 tags with a message', () => {
     const current = Array.from({ length: 9 }, (_, i) => `t${i}`);
-    const result = addNoteTags(current, 'one, two');
+    const result = addNoteTags(current, 'uno, dos');
     expect(result.tags).toHaveLength(10);
-    expect(result.tags).toContain('one');
+    expect(result.tags).toContain('uno');
     expect(result.error).toBe(TOO_MANY_TAGS);
   });
 });
