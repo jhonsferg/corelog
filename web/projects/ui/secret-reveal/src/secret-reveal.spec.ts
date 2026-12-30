@@ -29,7 +29,7 @@ describe('SecretReveal', () => {
     const field = el.querySelector<HTMLInputElement>('[data-testid="secret-reveal-value"]');
     expect(field?.value).toBe('cl_pat_abcdef');
     expect(field?.readOnly).toBe(true);
-    expect(el.textContent).toContain('No volverás a ver');
+    expect(el.textContent).toContain('You will not see this value again');
   });
 
   it('cannot be closed before confirming the copy', () => {
