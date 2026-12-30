@@ -11,28 +11,28 @@ import { Button } from 'primeng/button';
 export interface BoardSprintChip {
   readonly id: string;
   readonly name: string;
-  /** "8 days left" and the like. */
+  /** "Quedan 8 días" and the like. */
   readonly remaining: string;
   /** The sprint is past its end date. */
   readonly overdue: boolean;
 }
 
 const SWIMLANE_OPTIONS: readonly SelectFieldOption[] = [
-  { value: 'none', label: 'No swimlanes' },
-  { value: 'assignee', label: 'By assignee' },
-  { value: 'epic', label: 'By epic' },
-  { value: 'story', label: 'By story' },
-  { value: 'query', label: 'By query' },
+  { value: 'none', label: 'Sin carriles' },
+  { value: 'assignee', label: 'Por responsable' },
+  { value: 'epic', label: 'Por épica' },
+  { value: 'story', label: 'Por historia' },
+  { value: 'query', label: 'Por consulta' },
 ];
 
 const ESTIMATIONS: readonly { value: BoardEstimation; label: string }[] = [
-  { value: 'story_points', label: 'Points' },
-  { value: 'issue_count', label: 'Issues' },
-  { value: 'time', label: 'Hours' },
+  { value: 'story_points', label: 'Puntos' },
+  { value: 'issue_count', label: 'Incidencias' },
+  { value: 'time', label: 'Horas' },
 ];
 
 /**
- * Header of the board: board switcher, sprint chip with "Complete sprint", quick filters, swimlane choice,
+ * Header of the board: board switcher, sprint chip with "Completar sprint", quick filters, swimlane choice,
  * estimation toggle and the more menu. It only shows state and emits what the person asks for.
  */
 @Component({
