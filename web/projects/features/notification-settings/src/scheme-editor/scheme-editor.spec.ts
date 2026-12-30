@@ -102,7 +102,7 @@ describe('SchemeEditor', () => {
         () =>
           new HttpErrorResponse({
             status: 422,
-            error: { error: { code: 'notification.scheme_invalid', message: 'Esquema inválido' } },
+            error: { error: { code: 'notification.scheme_invalid', message: 'Invalid scheme' } },
           }),
       ),
     );
@@ -115,7 +115,7 @@ describe('SchemeEditor', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(el(fixture).querySelector('[data-testid="scheme-error"]')?.textContent).toContain(
-      'Esquema inválido',
+      'Invalid scheme',
     );
   });
 
