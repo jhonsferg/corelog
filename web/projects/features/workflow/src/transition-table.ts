@@ -11,7 +11,7 @@ interface TransitionRow {
 }
 
 /**
- * Transitions of the workflow as a table: name, the statuses it leaves from ("Any" when none are
+ * Transitions of the workflow as a table: name, the statuses it leaves from ("Cualquiera" when none are
  * listed), the status it goes to and how many conditions, validators and post-functions it has. It is also
  * the text alternative of the diagram.
  */
