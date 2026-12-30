@@ -2,8 +2,8 @@ import { expect, test } from '../../fixtures/test.ts';
 import { appPath } from '../../lib/paths.ts';
 import { projectWithIssue } from './issue-fixtures.ts';
 
-test.describe('comentarios de la incidencia', () => {
-  test('un miembro comenta mencionando a alguien, reacciona, responde y edita', async ({
+test.describe('issue comments', () => {
+  test('a member comments mentioning someone, reacts, replies and edits', async ({
     as,
     api,
     data,
@@ -12,61 +12,59 @@ test.describe('comentarios de la incidencia', () => {
     const page = await as('member');
     await page.goto(appPath(`/browse/${issue.key}`));
 
-    await page.getByRole('tab', { name: /Comentarios/ }).click();
+    await page.getByRole('tab', { name: /Comments/ }).click();
     await page.getByTestId('comment-open').click();
-    const editor = page.getByRole('textbox', { name: 'Nuevo comentario' });
+    const editor = page.getByRole('textbox', { name: 'New comment' });
     await editor.click();
-    await page.keyboard.type('Revisa esto @lead');
+    await page.keyboard.type('Check this @lead');
     const suggestion = page.getByRole('option').filter({ hasText: /lead/i }).first();
     await expect(suggestion).toBeVisible();
     await suggestion.click();
-    await page.keyboard.type(' por favor');
+    await page.keyboard.type(' please');
     await page.getByTestId('comment-submit').click();
 
-    const comment = page.getByTestId('comment').filter({ hasText: 'Revisa esto' }).first();
+    const comment = page.getByTestId('comment').filter({ hasText: 'Check this' }).first();
     await expect(comment).toBeVisible();
-    await expect(comment).toContainText('por favor');
+    await expect(comment).toContainText('please');
 
     // Reaction toggles on and off.
-    await comment.getByRole('button', { name: 'Añadir reacción' }).click();
-    await page.getByRole('button', { name: 'Me gusta', exact: true }).click();
-    const reaction = comment.getByRole('button', { name: /Me gusta: 1/ });
+    await comment.getByRole('button', { name: 'Add reaction' }).click();
+    await page.getByRole('button', { name: 'Like', exact: true }).click();
+    const reaction = comment.getByRole('button', { name: /Like: 1/ });
     await expect(reaction).toHaveAttribute('aria-pressed', 'true');
     await reaction.click();
-    await expect(comment.getByRole('button', { name: /Me gusta: / })).toHaveCount(0);
+    await expect(comment.getByRole('button', { name: /Like: / })).toHaveCount(0);
 
     // Reply in the thread.
-    await comment.getByRole('button', { name: 'Responder' }).click();
-    await page.getByRole('textbox', { name: 'Responder al comentario' }).click();
-    await page.keyboard.type('Respuesta e2e');
-    await page.getByRole('button', { name: 'Responder', exact: true }).last().click();
-    await expect(page.getByTestId('comment').filter({ hasText: 'Respuesta e2e' })).toBeVisible();
+    await comment.getByRole('button', { name: 'Reply' }).click();
+    await page.getByRole('textbox', { name: 'Reply to the comment' }).click();
+    await page.keyboard.type('E2E reply');
+    await page.getByRole('button', { name: 'Reply', exact: true }).last().click();
+    await expect(page.getByTestId('comment').filter({ hasText: 'E2E reply' })).toBeVisible();
 
     // Edit leaves the marker.
-    await comment.getByRole('button', { name: 'Editar' }).first().click();
-    await page.getByRole('textbox', { name: 'Editar comentario' }).click();
+    await comment.getByRole('button', { name: 'Edit' }).first().click();
+    await page.getByRole('textbox', { name: 'Edit comment' }).click();
     await page.keyboard.type(' (editado)');
-    await page.getByRole('button', { name: 'Guardar' }).click();
-    await expect(
-      comment.getByRole('button', { name: 'Ver el historial de ediciones' }),
-    ).toBeVisible();
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(comment.getByRole('button', { name: 'View the edit history' })).toBeVisible();
   });
 
-  test('el historial agrupa los cambios de una actualización', async ({ as, api, data }) => {
+  test('the history groups the changes of one update', async ({ as, api, data }) => {
     const { owner, issue } = await projectWithIssue(api, data, 'hist');
     const changed = await owner.patch(`issues/${issue.id}`, {
-      data: { story_points: 3, summary: 'Título nuevo' },
+      data: { story_points: 3, summary: 'New title' },
     });
     expect(changed.ok()).toBe(true);
     const page = await as('viewer');
     await page.goto(appPath(`/browse/${issue.key}`));
-    await page.getByRole('tab', { name: 'Historial' }).click();
+    await page.getByRole('tab', { name: 'History' }).click();
     const entry = page.getByTestId('issue-conversation').locator('li[data-kind="history"]').first();
-    await expect(entry).toContainText('Puntos de historia');
-    await expect(entry).toContainText('Resumen');
+    await expect(entry).toContainText('Story points');
+    await expect(entry).toContainText('Summary');
   });
 
-  test('quien observa no ve el compositor de comentarios', async ({ as, api, data }) => {
+  test('a viewer does not see the comment composer', async ({ as, api, data }) => {
     const { issue } = await projectWithIssue(api, data, 'cmtro');
     const page = await as('viewer');
     await page.goto(appPath(`/browse/${issue.key}`));
