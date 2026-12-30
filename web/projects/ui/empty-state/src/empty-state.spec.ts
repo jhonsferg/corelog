@@ -8,13 +8,13 @@ import { EmptyState } from './empty-state';
   template: `
     <app-empty-state [title]="title()" [description]="description()">
       @if (withAction()) {
-        <button action type="button">Create</button>
+        <button action type="button">Crear</button>
       }
     </app-empty-state>
   `,
 })
 class Host {
-  readonly title = signal('Empty');
+  readonly title = signal('Vacío');
   readonly description = signal<string | undefined>(undefined);
   readonly withAction = signal(false);
 }
@@ -31,12 +31,12 @@ describe('EmptyState', () => {
 
   it('renders the title and the optional description', () => {
     const fixture = create();
-    fixture.componentInstance.title.set('No issues yet');
-    fixture.componentInstance.description.set('Create the first one to get started');
+    fixture.componentInstance.title.set('Aún no hay incidencias');
+    fixture.componentInstance.description.set('Crea la primera para empezar');
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.textContent).toContain('No issues yet');
-    expect(el.textContent).toContain('Create the first one to get started');
+    expect(el.textContent).toContain('Aún no hay incidencias');
+    expect(el.textContent).toContain('Crea la primera para empezar');
   });
 
   it('renders the action when provided', () => {
@@ -46,13 +46,13 @@ describe('EmptyState', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(
       el.querySelector('[role="status"] .empty-state__action button')?.textContent?.trim(),
-    ).toBe('Create');
+    ).toBe('Crear');
   });
 
   it('omits the description and action when not provided', () => {
     const fixture = create();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.empty-state__title')?.textContent).toBe('Empty');
+    expect(el.querySelector('.empty-state__title')?.textContent).toBe('Vacío');
     expect(el.querySelector('.empty-state__description')).toBeNull();
     expect(el.querySelector('button')).toBeNull();
   });
@@ -60,7 +60,7 @@ describe('EmptyState', () => {
   it('shows the state photograph instead of the icon tile when an image is given', () => {
     TestBed.configureTestingModule({ imports: [EmptyState] });
     const fixture = TestBed.createComponent(EmptyState);
-    fixture.componentRef.setInput('title', 'No projects yet');
+    fixture.componentRef.setInput('title', 'Aún no hay proyectos');
     fixture.componentRef.setInput('image', 'empty-projects');
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
