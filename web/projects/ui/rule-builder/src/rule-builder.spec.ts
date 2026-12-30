@@ -10,7 +10,7 @@ import { emptyRule } from './rule-logic';
   template: `<app-rule-builder
     [rule]="rule()"
     (ruleChange)="rule.set($event)"
-    [statuses]="['Done']"
+    [statuses]="['Hecho']"
   />`,
 })
 class Host {
@@ -33,14 +33,14 @@ describe('RuleBuilder', () => {
   it('reads the rule back as a sentence while it is edited', () => {
     const { fixture, el, host } = setup();
     expect(el.querySelector('[data-testid="rule-summary"]')?.textContent).toContain(
-      'When an issue is created',
+      'Cuando se cree una incidencia',
     );
     const area = el.querySelector<HTMLTextAreaElement>('[data-testid="rule-action-text"]')!;
-    area.value = 'Hello';
+    area.value = 'Hola';
     area.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(host.rule().actions[0].text).toBe('Hello');
-    expect(el.querySelector('[data-testid="rule-summary"]')?.textContent).toContain('"Hello"');
+    expect(host.rule().actions[0].text).toBe('Hola');
+    expect(el.querySelector('[data-testid="rule-summary"]')?.textContent).toContain('«Hola»');
   });
 
   it('adds, reorders and removes actions', () => {
@@ -57,14 +57,14 @@ describe('RuleBuilder', () => {
   it('inserts a smart value at the caret of the focused text', () => {
     const { fixture, el, host, click } = setup();
     const area = el.querySelector<HTMLTextAreaElement>('[data-testid="rule-action-text"]')!;
-    area.value = 'Hello ';
+    area.value = 'Hola ';
     area.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     area.focus();
-    area.setSelectionRange(6, 6);
+    area.setSelectionRange(5, 5);
     area.dispatchEvent(new Event('focus'));
     click('rule-smart-issue.key');
-    expect(host.rule().actions[0].text).toBe('Hello {{issue.key}}');
+    expect(host.rule().actions[0].text).toBe('Hola {{issue.key}}');
   });
 
   it('shows the parameters of the chosen trigger', () => {
