@@ -36,7 +36,7 @@ import {
 import { trackProjectScope } from '../shared/project-scope';
 
 const LOAD_ERROR_MESSAGE =
-  'The sprints could not be loaded. Check that you have access to the project and try again.';
+  'No se pudieron cargar los sprints. Verifica que tengas acceso al proyecto e intenta de nuevo.';
 
 interface SprintGroup {
   readonly status: SprintStatus;
@@ -93,9 +93,9 @@ export class ProjectSprintsPage {
   protected readonly groups = computed<SprintGroup[]>(() => {
     const sprints = this.store.sprints.value() ?? [];
     const order: [SprintStatus, string][] = [
-      ['active', 'Active sprint'],
-      ['planned', 'Planned'],
-      ['closed', 'Closed'],
+      ['active', 'Sprint activo'],
+      ['planned', 'Planificados'],
+      ['closed', 'Cerrados'],
     ];
     return order
       .map(([status, title]) => ({
@@ -109,10 +109,10 @@ export class ProjectSprintsPage {
 
   protected readonly velocityLabels = computed(() => this.velocity().map((point) => point.name));
   protected readonly velocitySeries = computed<ChartCardSeries[]>(() => [
-    { label: 'Completed points', data: this.velocity().map((point) => point.points) },
+    { label: 'Puntos completados', data: this.velocity().map((point) => point.points) },
   ]);
   protected readonly velocityTable = computed<ChartTable>(() => ({
-    headers: ['Sprint', 'Completed points'],
+    headers: ['Sprint', 'Puntos completados'],
     rows: this.velocity().map((point) => [point.name, point.points]),
   }));
 
@@ -133,10 +133,10 @@ export class ProjectSprintsPage {
 
   protected points(sprint: AgileSprint): string {
     if (sprint.status === 'closed') {
-      return `${formatPoints(sprint.completedPoints ?? 0)} of ${formatPoints(sprint.committedPoints ?? 0)} pts`;
+      return `${formatPoints(sprint.completedPoints ?? 0)} de ${formatPoints(sprint.committedPoints ?? 0)} pts`;
     }
     return sprint.committedPoints !== null
-      ? `${formatPoints(sprint.committedPoints)} pts committed`
+      ? `${formatPoints(sprint.committedPoints)} pts comprometidos`
       : '';
   }
 
