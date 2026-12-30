@@ -13,8 +13,8 @@ describe('scorePassword', () => {
     expect(scorePassword('Abcdefghijk1')).toBe(4);
   });
 
-  it('maps levels to labels', () => {
+  it('maps levels to Spanish labels', () => {
     expect(passwordLevelLabel(0)).toBe('');
-    expect(passwordLevelLabel(4)).toBe('Strong');
+    expect(passwordLevelLabel(4)).toBe('Fuerte');
   });
 });
