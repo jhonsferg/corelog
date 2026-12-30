@@ -243,7 +243,7 @@ test.describe('accessibility: keyboard only', () => {
     const name = page.getByTestId('workflow-transition-name');
     await tabTo(page, name, 40);
     await page.keyboard.press('End');
-    await page.keyboard.type(' revisada');
+    await page.keyboard.type(' reviewed');
     await expect(page.getByTestId('workflow-dirty')).toBeVisible();
     // Space activates the table buttons too.
     await tabTo(page, select, 60, true);
@@ -273,7 +273,7 @@ test.describe('accessibility: keyboard only', () => {
     await expect(page).toHaveURL(/\/issues$/);
   });
 
-  test('atajos y apuntes: foco atrapado y devuelto', async ({ as }) => {
+  test('shortcuts and notes: focus trapped and returned', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath('/issues'));
     await expect(page.getByRole('main')).toBeVisible();
