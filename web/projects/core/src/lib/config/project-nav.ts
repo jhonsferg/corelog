@@ -19,13 +19,13 @@ interface ProjectNavDefinition {
 
 /** Order of the entries. Sections added to the project area are listed here. */
 const PROJECT_NAV: readonly ProjectNavDefinition[] = [
-  { key: 'board', label: 'Board', permission: 'browse_project' },
+  { key: 'board', label: 'Tablero', permission: 'browse_project' },
   { key: 'backlog', label: 'Backlog', permission: 'browse_project', scrumOnly: true },
   { key: 'sprints', label: 'Sprints', permission: 'browse_project', scrumOnly: true },
-  { key: 'calendar', label: 'Calendar', permission: 'browse_project' },
-  { key: 'roadmap', label: 'Roadmap', permission: 'browse_project' },
-  { key: 'reports', label: 'Reports', permission: 'view_reports' },
-  { key: 'settings', label: 'Settings', permission: 'edit_project' },
+  { key: 'calendar', label: 'Calendario', permission: 'browse_project' },
+  { key: 'roadmap', label: 'Hoja de ruta', permission: 'browse_project' },
+  { key: 'reports', label: 'Reportes', permission: 'view_reports' },
+  { key: 'settings', label: 'Configuración', permission: 'edit_project' },
 ];
 
 /** Whether the project has sprints: the scrum template, or the legacy scrum type when no template is set. */
