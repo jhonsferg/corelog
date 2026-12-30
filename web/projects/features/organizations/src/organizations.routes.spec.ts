@@ -16,7 +16,7 @@ async function loaded(route: Route): Promise<unknown> {
 }
 
 describe('ORG_ADMIN_ROUTES', () => {
-  it('mounts settings, members, catalogs and invitations with titles', () => {
+  it('mounts settings, members, catalogs and invitations with Spanish titles', () => {
     expect(ORG_ADMIN_ROUTES.map((route) => route.path)).toEqual([
       'settings',
       'members',
@@ -27,13 +27,13 @@ describe('ORG_ADMIN_ROUTES', () => {
       'legal',
     ]);
     expect(ORG_ADMIN_ROUTES.map((route) => route.title)).toEqual([
-      'Organization settings',
-      'Members',
-      'Types, priorities and resolutions',
-      'Custom fields',
-      'Issue statuses',
-      'Invitations',
-      'Legal documents',
+      'Configuración de la organización',
+      'Miembros',
+      'Tipos, prioridades y resoluciones',
+      'Campos personalizados',
+      'Estados de incidencias',
+      'Invitaciones',
+      'Documentos legales',
     ]);
   });
 
@@ -60,7 +60,7 @@ describe('ONBOARDING_ROUTES', () => {
   it('serves the wizard at the empty path, lazy-loaded', async () => {
     expect(ONBOARDING_ROUTES[0].path).toBe('');
     expect(ONBOARDING_ROUTES[0].pathMatch).toBe('full');
-    expect(ONBOARDING_ROUTES[0].title).toBe('Onboarding wizard');
+    expect(ONBOARDING_ROUTES[0].title).toBe('Asistente de alta');
     expect(await loaded(ONBOARDING_ROUTES[0])).toBe(OnboardingPage);
   });
 });
