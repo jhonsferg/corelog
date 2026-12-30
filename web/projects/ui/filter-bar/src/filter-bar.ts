@@ -35,7 +35,7 @@ interface FilterChip {
 }
 
 /**
- * Filter bar: debounced search, one selector per field, a "Limpiar filtros" action and one removable chip
+ * Filter bar: debounced search, one selector per field, a "Clear filters" action and one removable chip
  * per active filter (so the user sees what is applied without reading every select).
  */
 @Component({
@@ -48,9 +48,9 @@ interface FilterChip {
 export class FilterBar {
   /** Search text (two-way bound). */
   readonly searchValue = model<string>('');
-  readonly searchPlaceholder = input('Buscar');
+  readonly searchPlaceholder = input('Search');
   readonly filters = input<FilterDefinition[]>([]);
-  /** Extra actions on the right, for example "Guardar filtro". */
+  /** Extra actions on the right, for example "Save filter". */
   readonly actions = input<TemplateRef<void> | null>(null);
   /** Clears the search and the filters. The button only appears when something is active. */
   readonly clear = output<void>();
@@ -65,7 +65,7 @@ export class FilterBar {
     const chips: FilterChip[] = [];
     const search = this.searchValue().trim();
     if (search !== '') {
-      chips.push({ key: 'search', text: `Búsqueda: ${search}` });
+      chips.push({ key: 'search', text: `Search: ${search}` });
     }
     for (const filter of this.filters()) {
       if (filter.value === undefined || filter.value === '') {
