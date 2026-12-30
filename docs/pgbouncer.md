@@ -19,7 +19,7 @@ The pool mode determines what can be done with a connection:
 
 What lives in the session and **cannot** go through the transaction pool:
 
-- `LISTEN` / `NOTIFY` (the real-time notification bus, `internal/platform/sse/bus.go`).
+- `LISTEN` / `NOTIFY` (the real-time notification bus, `platform/sse/bus.go`).
 - Session advisory locks (`pg_try_advisory_lock` / `pg_advisory_lock` followed by the unlock on the same
   connection): event dispatchers, scheduler leader, retention tasks and the lock of the automation's
   scheduled rules.
@@ -58,7 +58,7 @@ Validation rules:
   or `DB_SESSION_HOST`/`DB_SESSION_PORT`). Otherwise the application does not start: with the transaction pool,
   session locks do not work.
 - The application's session pool has at most 8 open and 2 idle connections (constants in
-  `internal/platform/database/postgres.go`).
+  `platform/database/postgres.go`).
 - If `DB_MAX_OPEN_CONNS` is set explicitly, it is honored even with `DB_POOLER=pgbouncer`.
 
 The `.env.example` file documents the same variables.

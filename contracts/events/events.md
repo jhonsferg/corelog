@@ -129,7 +129,7 @@ Aggregate is the `EntityType` (`aggregate_type`). Payloads are JSON objects.
   member generically.
 - `auth.token_created` and `auth.token_revoked` carry an `api_token` aggregate even though they use the `auth.` prefix.
 
-The test `internal/platform/events/catalog_consistency_test.go` fails when a consumer subscribes to a type that is not in
+The test `internal/audit/domain/catalog_consistency_test.go` fails when a consumer subscribes to a type that is not in
 its published list. Add a type to the allow-list only with a reason, for types consumed from outside this process.
 
 ## Typed events (protobuf)

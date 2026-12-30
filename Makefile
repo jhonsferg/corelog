@@ -12,14 +12,14 @@ build:
 	go build -o bin/api ./cmd/api
 
 test:
-	go test ./cmd/... ./internal/...
+	go test ./cmd/... ./internal/... ./platform/...
 
 # The race detector needs cgo and a C compiler (gcc); CI runs it on ubuntu-latest.
 test-race:
-	go test -race -p 2 ./cmd/... ./internal/...
+	go test -race -p 2 ./cmd/... ./internal/... ./platform/...
 
 test-coverage:
-	go test -coverprofile=coverage.out ./cmd/... ./internal/...
+	go test -coverprofile=coverage.out ./cmd/... ./internal/... ./platform/...
 	go run ./cmd/coverage-check -min 70
 
 # Authorization route walk and the 20,000 issue performance dataset (both need CORELOG_TEST_DATABASE_URL).
@@ -42,7 +42,7 @@ stack-down:
 	docker compose -f docker-compose.local.yaml -f docker-compose.dev.yaml down
 
 lint:
-	go vet ./cmd/... ./internal/...
+	go vet ./cmd/... ./internal/... ./platform/...
 
 tidy:
 	go mod tidy

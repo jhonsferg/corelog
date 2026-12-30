@@ -70,7 +70,7 @@ official `nginx:1.30-alpine-otel` image.
 
 ### Go API
 
-`internal/platform/middleware/telemetry.go` creates a server span per request, uses the incoming `traceparent`
+`platform/middleware/telemetry.go` creates a server span per request, uses the incoming `traceparent`
 as parent and names the span `METHOD route` (no query string, headers or body). Variables:
 `TELEMETRY_ENABLED=true`, `OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318`,
 `OTEL_TRACES_SAMPLER_ARG` (sampling ratio for roots; `1` in the test).

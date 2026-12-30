@@ -70,7 +70,10 @@ jobs:
         run: go mod verify
 
       - name: Ensure go.mod and go.sum are tidy
-        run: go mod tidy -diff
+        # Each module of the workspace has its own go.mod and go.sum.
+        run: |
+          GOWORK=off go mod tidy -diff
+          (cd platform && GOWORK=off go mod tidy -diff)
 
   pinned-actions:
     name: pinned-actions

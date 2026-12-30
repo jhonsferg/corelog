@@ -47,7 +47,7 @@ jobs:
 
       - name: Check formatting
         run: |
-          unformatted="$(gofmt -l cmd internal migrations)"
+          unformatted="$(gofmt -l cmd internal platform migrations)"
           if [ -n "$unformatted" ]; then
             echo "The following files are not gofmt-formatted:"
             echo "$unformatted"
@@ -55,15 +55,15 @@ jobs:
           fi
 
       - name: Build
-        run: go build ./...
+        run: go build ./... ./platform/...
 
       - name: Analyse
-        run: go vet ./cmd/... ./internal/...
+        run: go vet ./cmd/... ./internal/... ./platform/...
 
       - name: Test (race detector and coverage)
         env:
           CORELOG_TEST_DATABASE_URL: postgres://corelog:corelog@localhost:5432/corelog?sslmode=disable
-        run: go test -race -p 2 -coverprofile=coverage.out ./cmd/... ./internal/...
+        run: go test -race -p 2 -coverprofile=coverage.out ./cmd/... ./internal/... ./platform/...
 
       - name: Verify coverage threshold
         run: go run ./cmd/coverage-check -min 70
