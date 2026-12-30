@@ -160,7 +160,7 @@ func TestLegacyMirrorValues(t *testing.T) {
 }
 
 func TestChangeStatusRecordsAndClearsResolution(t *testing.T) {
-	issue, err := NewIssue("Resumen", "Descripcion", PriorityMedium, uuid.New())
+	issue, err := NewIssue("Summary", "Description", PriorityMedium, uuid.New())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -187,7 +187,7 @@ func TestChangeStatusRecordsAndClearsResolution(t *testing.T) {
 		t.Error("resolved_at moved when the issue went from resolved to closed")
 	}
 
-	reopened, err := NewIssue("Otro", "Descripcion", PriorityMedium, uuid.New())
+	reopened, err := NewIssue("Other", "Description", PriorityMedium, uuid.New())
 	if err != nil {
 		t.Fatal(err)
 	}
