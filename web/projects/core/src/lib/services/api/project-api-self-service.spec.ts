@@ -235,7 +235,7 @@ describe('ProjectApiService (self-service contract)', () => {
     backend
       .expectOne(`${BASE}/projects`)
       .flush(
-        { error: { code: 'project.key_taken', message: 'Key in use' } },
+        { error: { code: 'project.key_taken', message: 'Clave en uso' } },
         { status: 409, statusText: 'Conflict' },
       );
     expect(await taken).toBeInstanceOf(HttpErrorResponse);
