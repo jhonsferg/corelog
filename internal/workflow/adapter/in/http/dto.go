@@ -64,7 +64,7 @@ func (b definitionBody) toDefinition() (port.Definition, []domain.Issue) {
 		if s.ID != "" {
 			id, err := uuid.Parse(s.ID)
 			if err != nil {
-				issues = append(issues, domain.Issue{Path: fmt.Sprintf("statuses[%d].id", i), Code: "workflow.invalid_id", Message: "the status identifier is not a valid UUID"})
+				issues = append(issues, domain.Issue{Path: fmt.Sprintf("statuses[%d].id", i), Code: "workflow.invalid_id", Message: "el identificador del estado no es un UUID válido"})
 			}
 			in.ID = id
 		}
@@ -89,7 +89,7 @@ func parseMapping(raw map[string]string, issues []domain.Issue) (map[uuid.UUID]u
 		from, errFrom := uuid.Parse(key)
 		to, errTo := uuid.Parse(target)
 		if errFrom != nil || errTo != nil {
-			issues = append(issues, domain.Issue{Path: "status_mapping." + key, Code: "workflow.invalid_status_mapping", Message: "the status mapping must use UUID identifiers"})
+			issues = append(issues, domain.Issue{Path: "status_mapping." + key, Code: "workflow.invalid_status_mapping", Message: "el mapeo de estados debe usar identificadores UUID"})
 			continue
 		}
 		out[from] = to
