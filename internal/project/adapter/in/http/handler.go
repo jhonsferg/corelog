@@ -51,7 +51,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 	actorID, _, ok := actorFromRequest(r)
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authorized"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autorizado"))
 		return
 	}
 	template, err := templateFromRequest(req)
@@ -98,7 +98,7 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	}
 	actorID, globalRole, ok := actorFromRequest(r)
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authorized"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autorizado"))
 		return
 	}
 	filter, err := listFilterFromQuery(r.URL.Query())
@@ -230,7 +230,7 @@ func (h *Handler) KeyAvailable(w http.ResponseWriter, r *http.Request) {
 	}
 	actorID, globalRole, ok := actorFromRequest(r)
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authorized"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autorizado"))
 		return
 	}
 	key, err := domain.ValidateKey(r.URL.Query().Get("key"))
@@ -348,7 +348,7 @@ func boolQuery(query url.Values, name string) (bool, error) {
 	}
 	parsed, err := strconv.ParseBool(value)
 	if err != nil {
-		return false, apperror.New(apperror.KindValidation, name+" must be true or false")
+		return false, apperror.New(apperror.KindValidation, name+" debe ser true o false")
 	}
 	return parsed, nil
 }
@@ -360,7 +360,7 @@ func intQuery(query url.Values, name string) (int, error) {
 	}
 	parsed, err := strconv.Atoi(value)
 	if err != nil {
-		return 0, apperror.New(apperror.KindValidation, name+" must be an integer")
+		return 0, apperror.New(apperror.KindValidation, name+" debe ser un numero entero")
 	}
 	return parsed, nil
 }
@@ -380,7 +380,7 @@ func parseUUIDList(values []string) ([]uuid.UUID, error) {
 func (h *Handler) ListLabels(w http.ResponseWriter, r *http.Request) {
 	actorID, globalRole, ok := actorFromRequest(r)
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authorized"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autorizado"))
 		return
 	}
 	projectID, ok := h.projectIDFromPath(w, r, actorID, globalRole)
@@ -407,7 +407,7 @@ func (h *Handler) CreateLabel(w http.ResponseWriter, r *http.Request) {
 	}
 	actorID, globalRole, ok := actorFromRequest(r)
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authorized"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autorizado"))
 		return
 	}
 	projectID, ok := h.projectIDFromPath(w, r, actorID, globalRole)
@@ -430,7 +430,7 @@ func (h *Handler) DeleteLabel(w http.ResponseWriter, r *http.Request) {
 	}
 	actorID, globalRole, ok := actorFromRequest(r)
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authorized"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autorizado"))
 		return
 	}
 	projectID, ok := h.projectIDFromPath(w, r, actorID, globalRole)
@@ -461,7 +461,7 @@ func (h *Handler) UpdateLabel(w http.ResponseWriter, r *http.Request) {
 	}
 	actorID, globalRole, ok := actorFromRequest(r)
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authorized"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autorizado"))
 		return
 	}
 	projectID, ok := h.projectIDFromPath(w, r, actorID, globalRole)
@@ -478,7 +478,7 @@ func (h *Handler) UpdateLabel(w http.ResponseWriter, r *http.Request) {
 
 // organizationRequiredError is returned when organization_id is missing or is not a UUID.
 func organizationRequiredError() error {
-	return apperror.WithCode(apperror.KindValidation, "project.organization_required", "organization_id is required and must be a valid UUID")
+	return apperror.WithCode(apperror.KindValidation, "project.organization_required", "organization_id es obligatorio y debe ser un UUID valido")
 }
 
 func actorFromRequest(r *http.Request) (uuid.UUID, string, bool) {
