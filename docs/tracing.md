@@ -1,6 +1,6 @@
 # Tracing a request (OpenTelemetry)
 
-← [Observability](observabilidad.md) · [Gateway](gateway.md) · [nginx image](vps/06-imagen-nginx-clang.md)
+← [Observability](observability.md) · [Gateway](gateway.md) · [nginx image](vps/06-nginx-clang-image.md)
 
 **Goal:** a request coming from the Internet can be followed end to end in Jaeger, from the first layer (the host's nginx) to the API, with a shared trace identifier (`traceparent`, W3C Trace Context).
 
@@ -121,10 +121,10 @@ Reading: on this machine the difference between variants is **within the noise**
 
 ## 8. Deployment on the server
 
-1. Load the `nginx-clang:1.31.9-r3` image (see [06](vps/06-imagen-nginx-clang.md), section 8) and check `nginx -V`.
+1. Load the `nginx-clang:1.31.9-r3` image (see [06](vps/06-nginx-clang-image.md), section 8) and check `nginx -V`.
 2. In `nginx.conf`, **before** the `http` block: `load_module modules/ngx_otel_module.so;`.
 3. Inside the `http` block: `include /etc/nginx/snippets/otel.conf;`. The vhosts do not change: they inherit tracing.
 4. Start the collector with port `127.0.0.1:4317` published (`deploy/compose/observability.yml`, `OTLP_GRPC_PORT`); the host's nginx exports to that address.
-5. Validate with `nginx -t` and deploy with the procedure in [16](vps/16-mantenimiento-y-versionado-de-la-imagen.md). If the collector goes down, nginx keeps serving: traces are discarded.
+5. Validate with `nginx -t` and deploy with the procedure in [16](vps/16-image-maintenance-and-versioning.md). If the collector goes down, nginx keeps serving: traces are discarded.
 
-The image review and its deployment procedure are in [06](vps/06-imagen-nginx-clang.md) (section 12) and [16](vps/16-mantenimiento-y-versionado-de-la-imagen.md) (section 9).
+The image review and its deployment procedure are in [06](vps/06-nginx-clang-image.md) (section 12) and [16](vps/16-image-maintenance-and-versioning.md) (section 9).
