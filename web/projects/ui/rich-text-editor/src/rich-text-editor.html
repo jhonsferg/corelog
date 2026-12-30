@@ -8,7 +8,7 @@
 >
   <div class="rich-text-editor__header">
     @if (mode() === 'write') {
-      <div class="rich-text-editor__toolbar" role="toolbar" aria-label="Formato del texto">
+      <div class="rich-text-editor__toolbar" role="toolbar" aria-label="Text formatting">
         @for (group of toolGroups(); track group.name) {
           <div class="rich-text-editor__group" role="group" [attr.aria-label]="group.name">
             @for (btn of group.buttons; track btn.action) {
@@ -43,7 +43,7 @@
           type="file"
           class="rich-text-editor__file"
           [accept]="acceptedTypes"
-          aria-label="Seleccionar imagen"
+          aria-label="Select image"
           tabindex="-1"
           (change)="onFileChange($event)"
         />
@@ -57,7 +57,7 @@
         (click)="setMode('write')"
       >
         <i class="pi pi-pencil rich-text-editor__mode-icon" aria-hidden="true"></i>
-        Escribir
+        Write
       </button>
       <button
         type="button"
@@ -66,7 +66,7 @@
         (click)="setMode('preview')"
       >
         <i class="pi pi-eye rich-text-editor__mode-icon" aria-hidden="true"></i>
-        Vista previa
+        Preview
       </button>
     </div>
   </div>
@@ -110,7 +110,7 @@
           [attr.aria-label]="pickerLabel()"
         >
           @if (pickerLoading()) {
-            <li class="rich-text-editor__loading">Buscando…</li>
+            <li class="rich-text-editor__loading">Searching…</li>
           }
           @for (item of currentItems(); track item.id; let i = $index) {
             <li
@@ -147,11 +147,11 @@
       </ng-template>
     </div>
   } @else {
-    <div class="rich-text-editor__preview" role="region" aria-label="Vista previa">
+    <div class="rich-text-editor__preview" role="region" aria-label="Preview">
       @if (value().trim()) {
         <app-rich-text-view [value]="value()" />
       } @else {
-        <span class="rich-text-editor__empty">Nada que previsualizar.</span>
+        <span class="rich-text-editor__empty">Nothing to preview.</span>
       }
     </div>
   }
@@ -160,7 +160,7 @@
     <div class="rich-text-editor__footer">
       <span class="rich-text-editor__feedback">
         @if (uploading()) {
-          <span role="status">Subiendo imagen…</span>
+          <span role="status">Uploading image…</span>
         }
         @if (uploadError(); as error) {
           <span role="alert" class="rich-text-editor__error">
@@ -174,7 +174,7 @@
           <kbd class="rich-text-editor__key">Ctrl</kbd>+<kbd class="rich-text-editor__key"
             >Enter</kbd
           >
-          para enviar
+          to send
         </span>
       }
     </div>
