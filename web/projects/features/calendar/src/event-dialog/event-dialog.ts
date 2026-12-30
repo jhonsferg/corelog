@@ -173,7 +173,7 @@ export class EventDialog {
   protected readonly occurrenceOnly = computed(
     () => this.isRecurring() && this.scope() === 'occurrence',
   );
-  protected readonly heading = computed(() => (this.isEdit() ? 'Editar evento' : 'Nuevo evento'));
+  protected readonly heading = computed(() => (this.isEdit() ? 'Edit event' : 'New event'));
   protected readonly isAllDay = computed(() => this.allDayValue());
   protected readonly startDay = computed(() => this.startDateValue());
   protected readonly needsProject = computed(() => this.visibilityValue() === 'project');
@@ -195,8 +195,8 @@ export class EventDialog {
     return this.form.invalid || (this.needsProject() && !this.form.controls.projectId.value);
   });
   protected readonly messages = {
-    title: { required: 'Escribe un título.', maxlength: `Máximo ${TITLE_MAX} caracteres.` },
-    date: { required: 'Elige una fecha.' },
+    title: { required: 'Write a title.', maxlength: `At most ${TITLE_MAX} characters.` },
+    date: { required: 'Choose a date.' },
   };
 
   constructor() {
