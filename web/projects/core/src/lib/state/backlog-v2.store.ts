@@ -19,17 +19,17 @@ import { resetOnLogout } from './session-scoped';
 /** How a click changes the selection. */
 export type SelectionMode = 'single' | 'toggle' | 'range';
 
-/** Message for a failed backlog change, by the code of the server answer. */
+/** Spanish message for a failed backlog change, by the code of the server answer. */
 export function backlogErrorMessage(error: ApiError): string {
   switch (error.code) {
     case 'sprint.closed':
-      return 'A closed sprint accepts no changes.';
+      return 'Un sprint cerrado no admite cambios.';
     case 'project.archived':
-      return 'The project is archived and read only.';
+      return 'El proyecto está archivado y es de solo lectura.';
     default:
       return error.status === 403
-        ? 'You do not have permission to move these issues.'
-        : 'The change could not be saved. The backlog was restored.';
+        ? 'No tienes permiso para mover estas incidencias.'
+        : 'No se pudo guardar el cambio. Se restauró el backlog.';
   }
 }
 
@@ -56,7 +56,7 @@ export class BacklogViewStore {
   readonly epicFilter = this.epicState.asReadonly();
   readonly search = this.searchState.asReadonly();
   readonly selectedIds = this.selectedState.asReadonly();
-  /** Failure of the last change,. */
+  /** Failure of the last change, in Spanish. */
   readonly changeError = this.errorState.asReadonly();
   readonly announcement = this.announcementState.asReadonly();
 
@@ -167,7 +167,7 @@ export class BacklogViewStore {
       .subscribe({
         next: () => {
           this.announcementState.set(
-            issueIds.length === 1 ? 'Issue moved' : `${issueIds.length} issues moved`,
+            issueIds.length === 1 ? 'Incidencia movida' : `${issueIds.length} incidencias movidas`,
           );
           this.refresh();
         },
