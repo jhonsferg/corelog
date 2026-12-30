@@ -21,8 +21,8 @@ test.describe('project versions', () => {
     const issue = await owner.post('issues', {
       data: {
         project_id: project.id,
-        summary: 'Pending for 1.0',
-        description: 'Pending for 1.0',
+        summary: 'Pendiente de la 1.0',
+        description: 'Pendiente de la 1.0',
         priority: 'medium',
       },
     });
@@ -50,23 +50,19 @@ test.describe('project versions', () => {
       await page.getByTestId('move-new').check();
     }
     await page.getByTestId('release-confirm').click();
-    await expect(item.getByText('Released', { exact: true })).toBeVisible();
+    await expect(item.getByText('Publicada', { exact: true })).toBeVisible();
     if (linked.ok()) {
-      await expect(page.getByTestId('version-item').filter({ hasText: 'Unreleased' })).toHaveCount(
-        1,
-      );
+      await expect(
+        page.getByTestId('version-item').filter({ hasText: 'Sin publicar' }),
+      ).toHaveCount(1);
     }
 
-    await item.getByRole('button', { name: 'Release notes' }).click();
-    await expect(page.getByRole('dialog', { name: /Notes of/ })).toBeVisible();
-    await page
-      .getByRole('dialog', { name: /Notes of/ })
-      .getByRole('button', { name: 'Close' })
-      .first()
-      .click();
+    await item.getByRole('button', { name: 'Notas de la versión' }).click();
+    await expect(page.getByRole('dialog', { name: /Notas de/ })).toBeVisible();
+    await page.getByRole('button', { name: 'Cerrar' }).first().click();
 
     await item.getByTestId('version-archive').click();
-    await expect(item.getByText('Archived', { exact: true })).toBeVisible();
+    await expect(item.getByText('Archivada', { exact: true })).toBeVisible();
   });
 
   test('a contributor sees the versions without management actions', async ({ as, api, data }) => {
@@ -91,12 +87,12 @@ test.describe('project versions', () => {
     const orgId = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', orgId, 'comp');
     const created = await owner.post(`projects/${project.id}/components`, {
-      data: { name: 'Payments', default_assignee_policy: 'project_lead' },
+      data: { name: 'Pagos', default_assignee_policy: 'project_lead' },
     });
     expect(created.ok()).toBe(true);
     const page = await as('owner');
     await page.goto(appPath(`/projects/${project.key}/settings/components`));
-    const item = page.getByTestId('component-item').filter({ hasText: 'Payments' });
-    await expect(item).toContainText('Project lead');
+    const item = page.getByTestId('component-item').filter({ hasText: 'Pagos' });
+    await expect(item).toContainText('Líder del proyecto');
   });
 });
