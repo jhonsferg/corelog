@@ -82,7 +82,7 @@ type createRequest struct {
 func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	userID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "Not authenticated"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "No autenticado"))
 		return
 	}
 	tokens, err := h.service.List(r.Context(), userID, r.URL.Query().Get("include_revoked") == "true")
@@ -101,7 +101,7 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	userID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "Not authenticated"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "No autenticado"))
 		return
 	}
 	var req createRequest
@@ -125,7 +125,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) Revoke(w http.ResponseWriter, r *http.Request) {
 	userID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "Not authenticated"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "No autenticado"))
 		return
 	}
 	id, err := uuid.Parse(chi.URLParam(r, "id"))
@@ -143,12 +143,12 @@ func (h *Handler) Revoke(w http.ResponseWriter, r *http.Request) {
 func decodeStrict(r *http.Request, into any) error {
 	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<16))
 	if err != nil {
-		return apperror.WithCode(apperror.KindValidation, "validation.failed", "The request body could not be read")
+		return apperror.WithCode(apperror.KindValidation, "validation.failed", "No se pudo leer el cuerpo de la peticion")
 	}
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(into); err != nil || dec.More() {
-		return apperror.WithCode(apperror.KindValidation, "validation.failed", "The request body is not valid")
+		return apperror.WithCode(apperror.KindValidation, "validation.failed", "El cuerpo de la peticion no es valido")
 	}
 	return nil
 }
