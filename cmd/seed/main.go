@@ -57,7 +57,7 @@ func run(args []string, out io.Writer) error {
 
 	cfg, err := config.Load()
 	if err != nil {
-		return fmt.Errorf("cargar configuracion: %w", err)
+		return fmt.Errorf("load configuration: %w", err)
 	}
 	db, err := database.NewPostgres(cfg.Database)
 	if err != nil {
