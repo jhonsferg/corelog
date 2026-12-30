@@ -23,7 +23,7 @@ function issue(overrides: Partial<Issue> = {}): Issue {
     summary: 'Error',
     description: '',
     status: 'open',
-    priority: { id: 'prio-high', name: 'High', icon: 'arrow-up', color: 'orange' },
+    priority: { id: 'prio-high', name: 'Alta', icon: 'arrow-up', color: 'orange' },
     projectId: 'project-1',
     issueType: { id: 'type-bug', name: 'Error', icon: 'bug', color: 'red', hierarchyLevel: 0 },
     resolution: null,
@@ -53,7 +53,7 @@ function issueDto(overrides: Record<string, unknown> = {}): Record<string, unkno
     summary: 'Error',
     description: '',
     status: 'open',
-    priority: { id: 'prio-high', name: 'High', icon: 'arrow-up', color: 'orange' },
+    priority: { id: 'prio-high', name: 'Alta', icon: 'arrow-up', color: 'orange' },
     issue_type: { id: 'type-bug', name: 'Error', icon: 'bug', color: 'red', hierarchy_level: 0 },
     resolution: null,
     resolved_at: null,
@@ -147,7 +147,7 @@ describe('IssueStore', () => {
       store.fetchComments('issue-1');
       httpMock.expectOne(`${BASE}/issue-1/comments`).flush({ data: [comment('c-1', 'issue-1')] });
 
-      store.createComment('issue-2', 'Other').subscribe();
+      store.createComment('issue-2', 'Otro').subscribe();
       httpMock.expectOne(`${BASE}/issue-2/comments`).flush({ data: comment('c-2', 'issue-2') });
 
       expect(store.comments.value()?.map((item) => item.id)).toEqual(['c-1']);
@@ -157,7 +157,7 @@ describe('IssueStore', () => {
       store.fetchComments('issue-1');
       httpMock.expectOne(`${BASE}/issue-1/comments`).flush({ data: [comment('c-1', 'issue-1')] });
 
-      store.createComment('issue-1', 'New').subscribe();
+      store.createComment('issue-1', 'Nuevo').subscribe();
       httpMock.expectOne(`${BASE}/issue-1/comments`).flush({ data: comment('c-2', 'issue-1') });
       expect(store.comments.value()?.map((item) => item.id)).toEqual(['c-1', 'c-2']);
 
@@ -190,21 +190,21 @@ describe('IssueStore', () => {
       store.fetchAttachments('issue-1');
       httpMock.expectOne(`${BASE}/issue-1/attachments`).flush({ data: [] });
 
-      const file = new File(['x'], 'note.txt', { type: 'text/plain' });
+      const file = new File(['x'], 'nota.txt', { type: 'text/plain' });
       store.uploadAttachment('issue-1', file).subscribe();
       httpMock.expectOne(`${BASE}/issue-1/attachments`).flush({
         data: {
           id: 'att-1',
           issue_id: 'issue-1',
           uploader_id: 'user-1',
-          file_name: 'note.txt',
+          file_name: 'nota.txt',
           content_type: 'text/plain',
           size_bytes: 1,
           created_at: 'a',
         },
       });
 
-      expect(store.attachments.value()?.map((item) => item.fileName)).toEqual(['note.txt']);
+      expect(store.attachments.value()?.map((item) => item.fileName)).toEqual(['nota.txt']);
     });
 
     it('stores activities and links and updates links for the shown issue', () => {
@@ -268,12 +268,12 @@ describe('IssueStore', () => {
       httpMock
         .expectOne(BASE)
         .flush(
-          { error: { message: 'No access', code: 'issue.forbidden' } },
+          { error: { message: 'Sin acceso', code: 'issue.forbidden' } },
           { status: 403, statusText: 'Forbidden' },
         );
 
       expect(store.list.error()?.code).toBe('issue.forbidden');
-      expect(store.list.error()?.message).toBe('No access');
+      expect(store.list.error()?.message).toBe('Sin acceso');
       expect(store.issues()).toEqual([]);
     });
 
@@ -285,9 +285,9 @@ describe('IssueStore', () => {
 
       let created: Issue | undefined;
       store
-        .createIssue({ summary: 'New', description: '', priorityId: 'prio-low' })
+        .createIssue({ summary: 'Nueva', description: '', priorityId: 'prio-low' })
         .subscribe((item) => (created = item));
-      httpMock.expectOne(BASE).flush({ data: issueDto({ id: 'issue-2', summary: 'New' }) });
+      httpMock.expectOne(BASE).flush({ data: issueDto({ id: 'issue-2', summary: 'Nueva' }) });
 
       expect(created?.id).toBe('issue-2');
       expect(store.issues().map((item) => item.id)).toEqual(['issue-2', 'issue-1']);
@@ -317,14 +317,14 @@ describe('IssueStore', () => {
         data: issueDto({
           issue_type: {
             id: 'type-task',
-            name: 'Task',
+            name: 'Tarea',
             icon: 'task',
             color: 'blue',
             hierarchy_level: 0,
           },
         }),
       });
-      expect(store.issues()[0]?.issueType.name).toBe('Task');
+      expect(store.issues()[0]?.issueType.name).toBe('Tarea');
     });
   });
 
@@ -356,12 +356,9 @@ describe('IssueStore', () => {
         .subscribe({ error: (value: { message: string }) => (error = value) });
       httpMock
         .expectOne(`${BASE}/issue-1/assign`)
-        .flush(
-          { error: { message: 'No connection' } },
-          { status: 500, statusText: 'Server Error' },
-        );
+        .flush({ error: { message: 'Sin conexión' } }, { status: 500, statusText: 'Server Error' });
 
-      expect(error?.message).toBe('No connection');
+      expect(error?.message).toBe('Sin conexión');
       expect(store.selected.value()).toMatchObject({ assigneeId: 'user-2', assigneeName: 'Luis' });
       expect(store.issues()[0]).toMatchObject({ assigneeId: 'user-2' });
     });
@@ -373,7 +370,7 @@ describe('IssueStore', () => {
       expect(store.selected.value()).toMatchObject({ assigneeId: 'user-3', assigneeName: null });
       httpMock
         .expectOne(`${BASE}/issue-1/assign`)
-        .flush({ error: { message: 'Forbidden' } }, { status: 403, statusText: 'Forbidden' });
+        .flush({ error: { message: 'Prohibido' } }, { status: 403, statusText: 'Forbidden' });
 
       expect(failed).toBe(true);
       expect(store.selected.value()).toMatchObject({ assigneeId: 'user-2', assigneeName: 'Luis' });
@@ -414,12 +411,12 @@ describe('IssueStore', () => {
     }
 
     it('resolves ids to member names and falls back for ids that are not members', () => {
-      listMembers = () => of([member('user-1', 'Ana Garcia'), member('user-2', 'Luis Perez')]);
+      listMembers = () => of([member('user-1', 'Ana García'), member('user-2', 'Luis Pérez')]);
 
       store.loadMemberNames('org-1');
 
-      expect(store.memberNameOf('user-1')).toBe('Ana Garcia');
-      expect(store.memberNameOf('user-2')).toBe('Luis Perez');
+      expect(store.memberNameOf('user-1')).toBe('Ana García');
+      expect(store.memberNameOf('user-2')).toBe('Luis Pérez');
       expect(store.memberNameOf('removed-user')).toBe(UNKNOWN_MEMBER_NAME);
       expect(membersCalls).toEqual(['org-1']);
     });
@@ -433,20 +430,20 @@ describe('IssueStore', () => {
       expect(store.memberNameOf('user-1')).toBe(LOADING_MEMBER_NAME);
       expect(store.membersLoading()).toBe(true);
 
-      response.next([member('user-1', 'Ana Garcia')]);
+      response.next([member('user-1', 'Ana García')]);
       response.complete();
 
-      expect(store.memberNameOf('user-1')).toBe('Ana Garcia');
+      expect(store.memberNameOf('user-1')).toBe('Ana García');
       expect(store.membersLoading()).toBe(false);
     });
 
     it('requests the member list once per organization and shares it between callers', () => {
-      listMembers = () => of([member('user-1', 'Ana Garcia')]);
+      listMembers = () => of([member('user-1', 'Ana García')]);
 
       store.loadMemberNames('org-1');
       store.loadMemberNames('org-1');
 
-      expect(store.memberNameOf('user-1')).toBe('Ana Garcia');
+      expect(store.memberNameOf('user-1')).toBe('Ana García');
       expect(membersCalls).toHaveLength(1);
     });
 
@@ -457,10 +454,10 @@ describe('IssueStore', () => {
       expect(store.membersLoading()).toBe(false);
       expect(store.memberNameOf('user-1')).toBe(UNKNOWN_MEMBER_NAME);
 
-      listMembers = () => of([member('user-1', 'Ana Garcia')]);
+      listMembers = () => of([member('user-1', 'Ana García')]);
       store.loadMemberNames('org-1');
 
-      expect(store.memberNameOf('user-1')).toBe('Ana Garcia');
+      expect(store.memberNameOf('user-1')).toBe('Ana García');
       expect(membersCalls).toEqual(['org-1', 'org-1']);
     });
 
@@ -474,14 +471,14 @@ describe('IssueStore', () => {
 
     it('loads the members of the new organization when the active one changes', () => {
       listMembers = (organizationId) =>
-        of([member('user-1', organizationId === 'org-1' ? 'Ana Garcia' : 'Ana G. (other org)')]);
+        of([member('user-1', organizationId === 'org-1' ? 'Ana García' : 'Ana G. (otra org)')]);
 
       store.loadMemberNames('org-1');
-      expect(store.memberNameOf('user-1')).toBe('Ana Garcia');
+      expect(store.memberNameOf('user-1')).toBe('Ana García');
 
       store.loadMemberNames('org-2');
 
-      expect(store.memberNameOf('user-1')).toBe('Ana G. (other org)');
+      expect(store.memberNameOf('user-1')).toBe('Ana G. (otra org)');
       expect(membersCalls).toEqual(['org-1', 'org-2']);
     });
   });
