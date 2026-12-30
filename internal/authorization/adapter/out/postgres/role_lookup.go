@@ -14,7 +14,7 @@ import (
 )
 
 // RoleLookup resolves the authorization context of a user on a project from
-// projects, organization_members, organizations y project_members.
+// projects, organization_members, organizations and project_members.
 type RoleLookup struct {
 	db *sqlx.DB
 }
