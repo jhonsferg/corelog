@@ -18,7 +18,7 @@ import (
 
 // errPhoneVerificationUnavailable answers when no SMS delivery is wired.
 var errPhoneVerificationUnavailable = apperror.WithCode(apperror.KindConflict, "user.phone_verification_unavailable",
-	"la verificacion de telefono no esta disponible")
+	"phone verification is not available")
 
 // orgRoleOwner and orgRoleAdmin are the organization_members.role values that may see member phones.
 const (
