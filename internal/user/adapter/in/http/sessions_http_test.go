@@ -84,7 +84,7 @@ func TestUserHTTP_SessionsAndDeactivation(t *testing.T) {
 	})
 
 	t.Run("deactivation needs the password and then blocks login", func(t *testing.T) {
-		if rec := doJSON(t, router, http.MethodPost, "/users/me/deactivate", `{"password":"other"}`, token); rec.Code != http.StatusUnauthorized {
+		if rec := doJSON(t, router, http.MethodPost, "/users/me/deactivate", `{"password":"otra"}`, token); rec.Code != http.StatusUnauthorized {
 			t.Fatalf("wrong password status %d, want 401", rec.Code)
 		}
 		if rec := doJSON(t, router, http.MethodPost, "/users/me/deactivate", `{"password":"`+password+`"}`, token); rec.Code != http.StatusNoContent {
