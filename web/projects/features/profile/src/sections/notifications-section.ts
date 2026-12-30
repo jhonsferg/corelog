@@ -13,9 +13,9 @@ import { ToggleSwitch } from 'primeng/toggleswitch';
 import { messageOr } from '../shared/feature-error';
 
 const EMAIL_MODES: readonly SelectFieldOption[] = [
-  { value: 'immediate', label: 'Inmediato' },
-  { value: 'daily', label: 'Resumen diario' },
-  { value: 'off', label: 'Apagado' },
+  { value: 'immediate', label: 'Immediate' },
+  { value: 'daily', label: 'Daily digest' },
+  { value: 'off', label: 'Off' },
 ];
 
 /** In-app and email notification preferences. */
@@ -65,15 +65,11 @@ export class ProfileNotificationsSection {
       .subscribe({
         next: (saved) => {
           this.inAppEnabled.set(saved.inApp);
-          this.status.set(
-            saved.inApp
-              ? 'Avisos en la aplicación activados'
-              : 'Avisos en la aplicación desactivados',
-          );
+          this.status.set(saved.inApp ? 'In-app notices turned on' : 'In-app notices turned off');
         },
         error: (failure: unknown) => {
           this.inAppEnabled.set(previous);
-          this.error.set(messageOr(failure, 'No se pudo guardar la preferencia'));
+          this.error.set(messageOr(failure, 'The preference could not be saved'));
         },
       });
   }
@@ -82,7 +78,7 @@ export class ProfileNotificationsSection {
     if (mode !== 'immediate' && mode !== 'daily' && mode !== 'off') return;
     const previous = this.emailMode();
     this.emailMode.set(mode);
-    this.save({ email: mode }, 'Correo actualizado', () => this.emailMode.set(previous));
+    this.save({ email: mode }, 'Email updated', () => this.emailMode.set(previous));
   }
 
   protected toggleOwnActions(checked: boolean): void {
@@ -91,8 +87,8 @@ export class ProfileNotificationsSection {
     this.save(
       { notifyOwnActions: checked },
       checked
-        ? 'Recibirás avisos de tus propias acciones'
-        : 'No recibirás avisos de tus propias acciones',
+        ? 'You will receive notices of your own actions'
+        : 'You will not receive notices of your own actions',
       () => this.notifyOwnActions.set(previous),
     );
   }
@@ -107,7 +103,7 @@ export class ProfileNotificationsSection {
         next: () => this.status.set(message),
         error: (failure: unknown) => {
           restore();
-          this.error.set(messageOr(failure, 'No se pudo guardar la preferencia'));
+          this.error.set(messageOr(failure, 'The preference could not be saved'));
         },
       });
   }
