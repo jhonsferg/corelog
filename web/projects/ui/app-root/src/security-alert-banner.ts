@@ -10,8 +10,8 @@ import { NotificationStream, SecurityAlertActions, type NotificationAction } fro
 
 /**
  * Prominent alert for a login from a new device. It stays until the user acts (or the stream
- * drops it after a minute). "It wasn't me" closes the new session and offers changing the password;
- * "View my sessions" opens the sessions page.
+ * drops it after a minute). "No fui yo" closes the new session and offers changing the password;
+ * "Ver mis sesiones" opens the sessions page.
  */
 @Component({
   selector: 'app-security-alert-banner',
