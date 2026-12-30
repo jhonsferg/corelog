@@ -203,11 +203,11 @@ func TestListCommentsStatusMapping(t *testing.T) {
 
 func TestCreateCommentStatusesAndStrictBody(t *testing.T) {
 	stub := newStubComments()
-	stub.result = &issueport.CommentResult{Comment: &issueport.CommentView{Comment: sampleComment("Hello"), AuthorName: "Ana"}}
+	stub.result = &issueport.CommentResult{Comment: &issueport.CommentView{Comment: sampleComment("Hola"), AuthorName: "Ana"}}
 	r, secret := commentRouter(stub)
 	issue := "/issues/" + uuid.New().String() + "/comments"
 
-	rec := commentRequest(t, r, secret, http.MethodPost, issue, `{"body":"Hello","visibility":"internal","internal_role":"lead"}`)
+	rec := commentRequest(t, r, secret, http.MethodPost, issue, `{"body":"Hola","visibility":"internal","internal_role":"lead"}`)
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("create status = %d, body %s", rec.Code, rec.Body.String())
 	}
@@ -220,7 +220,7 @@ func TestCreateCommentStatusesAndStrictBody(t *testing.T) {
 			Body     string `json:"body"`
 		} `json:"data"`
 	}
-	if err := json.Unmarshal(rec.Body.Bytes(), &created); err != nil || created.Data.Body != "Hello" || created.Data.Warnings == nil {
+	if err := json.Unmarshal(rec.Body.Bytes(), &created); err != nil || created.Data.Body != "Hola" || created.Data.Warnings == nil {
 		t.Errorf("create body = %s (%v)", rec.Body.String(), err)
 	}
 
@@ -273,7 +273,7 @@ func TestCommentRevisionsAndReactionsHTTP(t *testing.T) {
 	stub := newStubComments()
 	r, secret := commentRouter(stub)
 	id := uuid.New()
-	stub.revisions = []domain.CommentRevision{{ID: uuid.New(), CommentID: id, Body: "before", EditedBy: uuid.New(), EditedAt: time.Now()}}
+	stub.revisions = []domain.CommentRevision{{ID: uuid.New(), CommentID: id, Body: "antes", EditedBy: uuid.New(), EditedAt: time.Now()}}
 	rec := commentRequest(t, r, secret, http.MethodGet, "/comments/"+id.String()+"/revisions", "")
 	if rec.Code != http.StatusOK {
 		t.Fatalf("revisions: %d %s", rec.Code, rec.Body.String())
@@ -283,7 +283,7 @@ func TestCommentRevisionsAndReactionsHTTP(t *testing.T) {
 			Body string `json:"body"`
 		} `json:"data"`
 	}
-	if err := json.Unmarshal(rec.Body.Bytes(), &revisions); err != nil || len(revisions.Data) != 1 || revisions.Data[0].Body != "before" {
+	if err := json.Unmarshal(rec.Body.Bytes(), &revisions); err != nil || len(revisions.Data) != 1 || revisions.Data[0].Body != "antes" {
 		t.Errorf("revisions body = %s", rec.Body.String())
 	}
 
