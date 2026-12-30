@@ -7,7 +7,7 @@ import { Routes } from '@angular/router';
 export const ORG_AUDIT_ROUTES: Routes = [
   {
     path: '',
-    title: 'Auditoría',
+    title: 'Audit',
     data: { scope: 'organization' },
     loadComponent: () => import('./audit-page/audit-page').then((m) => m.AuditPage),
   },
@@ -16,7 +16,7 @@ export const ORG_AUDIT_ROUTES: Routes = [
 export const PLATFORM_AUDIT_ROUTES: Routes = [
   {
     path: '',
-    title: 'Auditoría de la plataforma',
+    title: 'Platform audit',
     data: { scope: 'platform' },
     loadComponent: () => import('./audit-page/audit-page').then((m) => m.AuditPage),
   },
