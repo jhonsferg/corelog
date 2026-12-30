@@ -51,6 +51,6 @@ export class IssueKey {
     } catch {
       return;
     }
-    this.notifications.success('Clave copiada');
+    this.notifications.success('Key copied');
   }
 }
