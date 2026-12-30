@@ -118,7 +118,7 @@ type updateRequest struct {
 func scope(w http.ResponseWriter, r *http.Request) (actor, org uuid.UUID, ok bool) {
 	actor, has := appmw.UserIDFromContext(r.Context())
 	if !has {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "No autenticado"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "Not authenticated"))
 		return uuid.Nil, uuid.Nil, false
 	}
 	org, err := uuid.Parse(chi.URLParam(r, "org"))
