@@ -1,10 +1,15 @@
 <app-page-container variant="wide" pageName="issues" [ready]="!loading()" [fill]="true">
   <app-page-header
     banner="issues"
-    title="Issues"
-    subtitle="Search issues with simple filters or with an advanced query."
+    title="Incidencias"
+    subtitle="Busca incidencias con filtros sencillos o con una consulta avanzada."
   >
-    <p-button appPageHeaderActions label="New issue" icon="pi pi-plus" (onClick)="openNew()" />
+    <p-button
+      appPageHeaderActions
+      label="Nueva incidencia"
+      icon="pi pi-plus"
+      (onClick)="openNew()"
+    />
   </app-page-header>
 
   <div class="issues-list-page__layout">
@@ -26,7 +31,7 @@
       <div class="issues-list-page__bar">
         <p-button
           class="issues-list-page__saved-toggle"
-          label="Saved filters"
+          label="Filtros guardados"
           icon="pi pi-bookmark"
           severity="secondary"
           [outlined]="true"
@@ -44,15 +49,15 @@
           (ngModelChange)="setMode($event)"
           data-testid="navigator-mode"
         />
-        <span id="issues-mode-label" class="issues-list-page__mode-label">Search mode</span>
+        <span id="issues-mode-label" class="issues-list-page__mode-label">Modo de búsqueda</span>
         <span class="issues-list-page__spacer"></span>
         @if (currentFilter(); as filter) {
           <span class="issues-list-page__current" data-testid="current-filter"
-            >Filter: {{ filter.name }}</span
+            >Filtro: {{ filter.name }}</span
           >
         }
         <p-button
-          label="Save filter"
+          label="Guardar filtro"
           icon="pi pi-save"
           severity="secondary"
           [outlined]="true"
@@ -61,7 +66,7 @@
           (onClick)="openSave()"
         />
         <p-button
-          label="Export CSV"
+          label="Exportar CSV"
           icon="pi pi-download"
           severity="secondary"
           [outlined]="true"
@@ -89,13 +94,13 @@
           />
           <div class="issues-list-page__advanced-actions">
             <p-button
-              label="Search"
+              label="Buscar"
               icon="pi pi-search"
               data-testid="run-query"
               (onClick)="runAdvanced()"
             />
             <span class="issues-list-page__hint"
-              >Ctrl + Enter to search. Ctrl + Space to see suggestions.</span
+              >Ctrl + Enter para buscar. Ctrl + Espacio para ver sugerencias.</span
             >
           </div>
         </div>
@@ -111,18 +116,18 @@
       <div class="issues-list-page__tools">
         <span class="issues-list-page__count" aria-live="polite" data-testid="result-count">
           @if (loading()) {
-            Searching...
+            Buscando...
           } @else {
-            {{ total() === 1 ? '1 issue' : total() + ' issues' }}
+            {{ total() === 1 ? '1 incidencia' : total() + ' incidencias' }}
           }
         </span>
         <span class="issues-list-page__spacer"></span>
         <p-select
           class="issues-list-page__sort"
-          ariaLabel="Sort by"
+          ariaLabel="Ordenar por"
           optionLabel="label"
           optionValue="value"
-          placeholder="Sort by"
+          placeholder="Ordenar por"
           appendTo="body"
           [options]="sortFields"
           [ngModel]="sort()?.field ?? null"
@@ -136,26 +141,26 @@
           "
           severity="secondary"
           [outlined]="true"
-          [ariaLabel]="sort()?.direction === 'ASC' ? 'Ascending order' : 'Descending order'"
+          [ariaLabel]="sort()?.direction === 'ASC' ? 'Orden ascendente' : 'Orden descendente'"
           (onClick)="toggleSortDirection()"
         />
         <p-multiselect
           class="issues-list-page__columns"
-          ariaLabel="Columns"
-          placeholder="Columns"
+          ariaLabel="Columnas"
+          placeholder="Columnas"
           optionLabel="title"
           optionValue="key"
           display="comma"
           appendTo="body"
           [options]="columnOptions"
           [maxSelectedLabels]="0"
-          selectedItemsLabel="Columns ({0})"
+          selectedItemsLabel="Columnas ({0})"
           [ngModel]="selectedColumns()"
           (ngModelChange)="setColumns($event)"
         />
       </div>
 
-      <app-section flush [fill]="true" ariaLabel="Issue list">
+      <app-section flush [fill]="true" ariaLabel="Lista de incidencias">
         <app-issue-list
           [fill]="true"
           [issues]="issues()"
@@ -207,21 +212,21 @@
 
   <app-dialog
     size="sm"
-    heading="Back to basic filters"
-    subtitle="The advanced query may have conditions that the basic filters cannot show."
+    heading="Volver a los filtros básicos"
+    subtitle="La consulta avanzada puede tener condiciones que los filtros básicos no pueden mostrar."
     [open]="switchWarningOpen()"
     (closeRequested)="switchWarningOpen.set(false)"
   >
-    <p>If you continue, the written query is discarded and you start over with empty filters.</p>
+    <p>Si continúas, la consulta escrita se descarta y empiezas de nuevo con filtros vacíos.</p>
     <p-button
       dialogFooter
-      label="Stay in advanced"
+      label="Seguir en avanzado"
       severity="secondary"
       (onClick)="switchWarningOpen.set(false)"
     />
     <p-button
       dialogFooter
-      label="Discard the query"
+      label="Descartar la consulta"
       data-testid="confirm-basic"
       (onClick)="confirmBasicMode()"
     />
@@ -232,26 +237,26 @@
   @if (queryError()) {
     <app-empty-state
       image="empty-search"
-      title="The query has a problem"
-      description="Fix it and search again."
+      title="La consulta tiene un problema"
+      description="Corrígela y vuelve a buscar."
     />
   } @else if (hasQuery()) {
     <app-empty-state
       image="empty-search"
-      title="No issue matches the search"
-      description="Change or clear the filters to see more results."
+      title="Ninguna incidencia coincide con la búsqueda"
+      description="Cambia o limpia los filtros para ver más resultados."
     >
       @if (mode() === 'basic') {
-        <p-button action label="Clear filters" severity="secondary" (onClick)="clearFilters()" />
+        <p-button action label="Limpiar filtros" severity="secondary" (onClick)="clearFilters()" />
       }
     </app-empty-state>
   } @else {
     <app-empty-state
       image="empty-issues"
-      title="No issues yet"
-      description="Create the first one to get started."
+      title="Aún no hay incidencias"
+      description="Crea la primera para empezar."
     >
-      <p-button action label="New issue" icon="pi pi-plus" (onClick)="openNew()" />
+      <p-button action label="Nueva incidencia" icon="pi pi-plus" (onClick)="openNew()" />
     </app-empty-state>
   }
 </ng-template>
