@@ -58,9 +58,9 @@ describe('SearchStore', () => {
     store.search('exportar');
     httpMock
       .expectOne((request) => request.url === '/api/v1/search')
-      .flush({ error: { message: 'Fallo' } }, { status: 500, statusText: 'Server Error' });
+      .flush({ error: { message: 'Failure' } }, { status: 500, statusText: 'Server Error' });
 
-    expect(store.results.error()?.message).toBe('Fallo');
+    expect(store.results.error()?.message).toBe('Failure');
     expect(store.hits()).toEqual([]);
   });
 
