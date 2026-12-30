@@ -25,7 +25,7 @@ describe('PasswordStrength', () => {
     expect(el.querySelectorAll('.password-strength__segment--on').length).toBe(0);
   });
 
-  it('announces the level in Spanish and lights the matching segments', () => {
+  it('announces the level and lights the matching segments', () => {
     const { el, host } = setup();
     host.password.set('Secreta123!456');
     TestBed.tick();
