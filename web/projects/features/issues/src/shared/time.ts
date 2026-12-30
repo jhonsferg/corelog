@@ -1,9 +1,9 @@
 import { relativeTime } from '../issue-list/relative-time';
 
-const EXACT = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeStyle: 'short' });
-const SHORT = new Intl.DateTimeFormat('en-US', { dateStyle: 'short', timeStyle: 'short' });
+const EXACT = new Intl.DateTimeFormat('es', { dateStyle: 'long', timeStyle: 'short' });
+const SHORT = new Intl.DateTimeFormat('es', { dateStyle: 'short', timeStyle: 'short' });
 
-/** Relative text ("3 hours ago") for recent dates, the short date for older ones. */
+/** Relative text ("hace 3 horas") for recent dates, the short date for older ones. */
 export function timeAgo(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
