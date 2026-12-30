@@ -72,7 +72,7 @@ func (s *stub) Default(context.Context, port.Viewer) (*port.DashboardDetail, err
 }
 func (s *stub) GadgetData(_ context.Context, _ port.Viewer, _, gid uuid.UUID) (port.GadgetData, error) {
 	s.lastGid = gid
-	return port.GadgetData{GadgetID: gid, Type: "text", GeneratedAt: time.Date(2026, 11, 27, 0, 0, 0, 0, time.UTC), Data: port.TextData{Markdown: "hello"}}, s.dataErr
+	return port.GadgetData{GadgetID: gid, Type: "text", GeneratedAt: time.Date(2026, 11, 27, 0, 0, 0, 0, time.UTC), Data: port.TextData{Markdown: "hola"}}, s.dataErr
 }
 
 func sampleDetail(owner bool) *port.DashboardDetail {
@@ -84,10 +84,10 @@ func sampleDetail(owner bool) *port.DashboardDetail {
 	return &port.DashboardDetail{
 		DashboardView: port.DashboardView{
 			Dashboard: domain.Dashboard{ID: uuid.New(), OwnerID: uuid.New(), OrganizationID: uuid.New(), Name: "Panel", Layout: domain.Layout21, IsDefault: true,
-				Gadgets: []domain.Gadget{{ID: gid, Type: domain.GadgetText, Title: "Note", Config: json.RawMessage(`{"markdown":"x"}`), Position: 0, ColumnIndex: 1}, {ID: uuid.New(), Type: domain.GadgetFavorites, Title: "F"}}},
+				Gadgets: []domain.Gadget{{ID: gid, Type: domain.GadgetText, Title: "Nota", Config: json.RawMessage(`{"markdown":"x"}`), Position: 0, ColumnIndex: 1}, {ID: uuid.New(), Type: domain.GadgetFavorites, Title: "F"}}},
 			OwnerName: "Ana", Access: access, IsFavorite: true, Shared: true,
 		},
-		Shares: []port.ShareView{{Share: domain.Share{Type: domain.ShareTeam, TargetID: uuid.New(), Permission: domain.PermissionEdit}, TargetName: "Team"}},
+		Shares: []port.ShareView{{Share: domain.Share{Type: domain.ShareTeam, TargetID: uuid.New(), Permission: domain.PermissionEdit}, TargetName: "Equipo"}},
 	}
 }
 
@@ -154,7 +154,7 @@ func TestDashboardResponsesAndShareVisibility(t *testing.T) {
 	if gadgets[1].(map[string]any)["config"] == nil {
 		t.Fatal("a gadget without config must serialize an empty object")
 	}
-	if sh := d["shares"].([]any); sh[0].(map[string]any)["target_name"] != "Team" || sh[0].(map[string]any)["permission"] != "edit" {
+	if sh := d["shares"].([]any); sh[0].(map[string]any)["target_name"] != "Equipo" || sh[0].(map[string]any)["permission"] != "edit" {
 		t.Fatalf("shares: %v", d["shares"])
 	}
 	if d["owner"].(map[string]any)["name"] != "Ana" {
@@ -182,7 +182,7 @@ func TestDashboardCreateUpdateDelete(t *testing.T) {
 		}
 	}
 	id := uuid.NewString()
-	if rec := do(r, "PATCH", "/api/v1/dashboards/"+id, token, `{"name":"New","is_default":true}`); rec.Code != 200 || *s.updated.Name != "New" || !*s.updated.IsDefault || s.updated.Layout != nil {
+	if rec := do(r, "PATCH", "/api/v1/dashboards/"+id, token, `{"name":"Nuevo","is_default":true}`); rec.Code != 200 || *s.updated.Name != "Nuevo" || !*s.updated.IsDefault || s.updated.Layout != nil {
 		t.Fatalf("patch: %d %+v", rec.Code, s.updated)
 	}
 	if rec := do(r, "PATCH", "/api/v1/dashboards/"+id, token, `{"colour":"red"}`); rec.Code != http.StatusUnprocessableEntity {
@@ -270,7 +270,7 @@ func TestDuplicateDefaultAndGadgetData(t *testing.T) {
 	if rec := do(r, "POST", "/api/v1/dashboards/"+id+"/duplicate", token, `{"name":"Copia"}`); rec.Code != http.StatusCreated || s.dupName != "Copia" {
 		t.Fatalf("duplicate: %d", rec.Code)
 	}
-	if rec := do(r, "POST", "/api/v1/dashboards/"+id+"/duplicate", token, `{"unknown":"x"}`); rec.Code != http.StatusUnprocessableEntity {
+	if rec := do(r, "POST", "/api/v1/dashboards/"+id+"/duplicate", token, `{"nombre":"x"}`); rec.Code != http.StatusUnprocessableEntity {
 		t.Fatalf("duplicate unknown field: %d", rec.Code)
 	}
 	if rec := do(r, "GET", "/api/v1/me/dashboard", token, ""); rec.Code != 200 || data(t, rec)["name"] != "Panel" {
@@ -280,7 +280,7 @@ func TestDuplicateDefaultAndGadgetData(t *testing.T) {
 	gid := uuid.New()
 	rec := do(r, "GET", "/api/v1/dashboards/"+id+"/gadgets/"+gid.String()+"/data", token, "")
 	d := data(t, rec)
-	if rec.Code != 200 || s.lastGid != gid || d["type"] != "text" || d["gadget_id"] != gid.String() || d["data"].(map[string]any)["markdown"] != "hello" {
+	if rec.Code != 200 || s.lastGid != gid || d["type"] != "text" || d["gadget_id"] != gid.String() || d["data"].(map[string]any)["markdown"] != "hola" {
 		t.Fatalf("data: %d %v", rec.Code, d)
 	}
 	if rec.Header().Get("Cache-Control") != "private, max-age=15" {
