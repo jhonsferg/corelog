@@ -9,20 +9,20 @@ export interface MappingField {
 
 /** Fields of an issue the CSV import understands, in the order they are offered. */
 export const IMPORT_FIELDS: readonly MappingField[] = [
-  { key: 'summary', label: 'Resumen', required: true, hint: 'El título de la incidencia' },
-  { key: 'description', label: 'Descripción' },
-  { key: 'type', label: 'Tipo de incidencia' },
-  { key: 'priority', label: 'Prioridad' },
-  { key: 'status', label: 'Estado' },
-  { key: 'assignee', label: 'Responsable', hint: 'Correo de una persona de la organización' },
-  { key: 'reporter', label: 'Informador', hint: 'Correo de una persona de la organización' },
-  { key: 'labels', label: 'Etiquetas', hint: 'Separadas por coma' },
-  { key: 'components', label: 'Componentes' },
-  { key: 'fix_versions', label: 'Versiones' },
-  { key: 'due_date', label: 'Fecha de vencimiento' },
-  { key: 'start_date', label: 'Fecha de inicio' },
-  { key: 'story_points', label: 'Puntos de historia' },
-  { key: 'parent', label: 'Incidencia padre' },
+  { key: 'summary', label: 'Summary', required: true, hint: 'The title of the issue' },
+  { key: 'description', label: 'Description' },
+  { key: 'type', label: 'Issue type' },
+  { key: 'priority', label: 'Priority' },
+  { key: 'status', label: 'Status' },
+  { key: 'assignee', label: 'Assignee', hint: 'Email of a person in the organization' },
+  { key: 'reporter', label: 'Reporter', hint: 'Email of a person in the organization' },
+  { key: 'labels', label: 'Labels', hint: 'Comma separated' },
+  { key: 'components', label: 'Components' },
+  { key: 'fix_versions', label: 'Versions' },
+  { key: 'due_date', label: 'Due date' },
+  { key: 'start_date', label: 'Start date' },
+  { key: 'story_points', label: 'Story points' },
+  { key: 'parent', label: 'Parent issue' },
 ];
 
 /** CoreLog field -> CSV column, as the API stores it. */
