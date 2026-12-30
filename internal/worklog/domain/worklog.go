@@ -63,7 +63,7 @@ func ApplyRemaining(current *int64, spent int64, change RemainingChange) (next *
 		}
 		return reduce(current, change.Value)
 	}
-	return nil, 0, apperror.WithCode(apperror.KindValidation, "worklog.remaining_mode_invalid", "The adjustment mode of the remaining estimate is not valid")
+	return nil, 0, apperror.WithCode(apperror.KindValidation, "worklog.remaining_mode_invalid", "El modo de ajuste de la estimacion restante no es valido")
 }
 
 func reduce(current *int64, by int64) (*int64, int64, error) {
