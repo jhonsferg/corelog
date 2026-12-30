@@ -1,27 +1,27 @@
 <app-page-container variant="wide" [ready]="!loading()" pageName="teams" [fill]="true">
   <app-page-header
     banner="teams"
-    title="Equipos"
-    subtitle="Agrupa a las personas de la organización y administra sus equipos."
+    title="Teams"
+    subtitle="Groups the people of the organization and manages their teams."
   />
 
   <app-toolbar>
     <div appToolbarLeft>
       <app-search-input
         [(value)]="query"
-        [placeholder]="'Buscar equipos'"
-        [ariaLabel]="'Buscar equipos'"
+        [placeholder]="'Search teams'"
+        [ariaLabel]="'Search teams'"
       />
     </div>
     @if (teams().length > 0 && canCreate()) {
       <div appToolbarRight>
-        <p-button label="Crear equipo" icon="pi pi-plus" (onClick)="openCreate()" />
+        <p-button label="Create team" icon="pi pi-plus" (onClick)="openCreate()" />
       </div>
     }
   </app-toolbar>
 
   @if (loading()) {
-    <div role="status" aria-busy="true" aria-label="Cargando equipos">
+    <div role="status" aria-busy="true" aria-label="Loading teams">
       <app-card-grid>
         @for (index of skeletonCards; track index) {
           <div class="teams-page__skeleton" aria-hidden="true">
@@ -31,37 +31,37 @@
       </app-card-grid>
     </div>
   } @else if (failed()) {
-    <app-section [fill]="true" ariaLabel="Equipos">
+    <app-section [fill]="true" ariaLabel="Teams">
       <app-error-state [message]="errorMessage()" [canRetry]="true" (retry)="load()" />
     </app-section>
   } @else if (teams().length === 0) {
-    <app-section [fill]="true" ariaLabel="Equipos">
+    <app-section [fill]="true" ariaLabel="Teams">
       @if (canCreate()) {
         <app-empty-state
           image="empty-teams"
-          title="Aún no hay equipos"
+          title="No teams yet"
           [description]="emptyDescription()"
         >
-          <p-button action label="Crear equipo" icon="pi pi-plus" (onClick)="openCreate()" />
+          <p-button action label="Create team" icon="pi pi-plus" (onClick)="openCreate()" />
         </app-empty-state>
       } @else {
         <app-empty-state
           image="empty-teams"
-          title="Aún no hay equipos"
+          title="No teams yet"
           [description]="emptyDescription()"
         />
       }
     </app-section>
   } @else if (visible().length === 0) {
-    <app-section [fill]="true" ariaLabel="Equipos">
+    <app-section [fill]="true" ariaLabel="Teams">
       <app-empty-state
         image="empty-search"
-        title="Ningún equipo coincide con la búsqueda"
-        description="Prueba con otro nombre o descripción."
+        title="No team matches the search"
+        description="Try another name or description."
       />
     </app-section>
   } @else {
-    <app-card-grid ariaLabel="Equipos" [fill]="true">
+    <app-card-grid ariaLabel="Teams" [fill]="true">
       @for (team of visible(); track team.id) {
         <app-team-card [team]="team" />
       }
@@ -70,7 +70,7 @@
 
   <app-team-form-modal
     [open]="createOpen()"
-    title="Nuevo equipo"
+    title="New team"
     [initial]="emptyTeam"
     [onSubmit]="handleCreate"
     (cancelled)="closeCreate()"
