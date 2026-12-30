@@ -10,7 +10,7 @@ function item(id: string, kind: RecentItem['kind'] = 'issue'): RecentItem {
   return {
     kind,
     id,
-    title: `Title ${id}`,
+    title: `Titulo ${id}`,
     subtitle: 'CORE',
     link: `/${kind === 'issue' ? 'browse' : 'projects'}/${id}`,
   };
