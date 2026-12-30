@@ -31,14 +31,14 @@ import { ProjectSettingsContext } from '../project-settings-context';
 
 /** System fields a layout may list, with their Spanish names. The summary is always required. */
 export const SYSTEM_FIELDS: readonly { key: string; label: string }[] = [
-  { key: 'summary', label: 'Resumen' },
-  { key: 'description', label: 'Descripción' },
-  { key: 'priority', label: 'Prioridad' },
-  { key: 'assignee', label: 'Responsable' },
-  { key: 'parent', label: 'Incidencia padre' },
-  { key: 'due_date', label: 'Fecha límite' },
-  { key: 'story_points', label: 'Puntos de historia' },
-  { key: 'labels', label: 'Etiquetas' },
+  { key: 'summary', label: 'Summary' },
+  { key: 'description', label: 'Description' },
+  { key: 'priority', label: 'Priority' },
+  { key: 'assignee', label: 'Assignee' },
+  { key: 'parent', label: 'Parent issue' },
+  { key: 'due_date', label: 'Due date' },
+  { key: 'story_points', label: 'Story points' },
+  { key: 'labels', label: 'Labels' },
 ];
 
 interface LayoutRow {
@@ -105,7 +105,7 @@ export class ProjectFieldsPage {
         .filter((field) => !used.has(`custom:${field.id}`))
         .map((field) => ({
           value: `custom:${field.id}`,
-          label: `${field.name} (campo personalizado)`,
+          label: `${field.name} (custom field)`,
         })),
     ];
   });
@@ -187,7 +187,7 @@ export class ProjectFieldsPage {
       );
       await firstValueFrom(this.api.saveLayout(projectId, typeId, items));
       this.dirty.set(false);
-      this.notify.success('Campos guardados');
+      this.notify.success('Fields saved');
     } catch (error) {
       this.error.set(asApiError(error).message);
     } finally {
