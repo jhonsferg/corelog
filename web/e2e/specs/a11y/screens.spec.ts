@@ -53,12 +53,12 @@ test.describe('accessibility: screens', () => {
     const page = await context.newPage();
     const failures = await scanAll(page, [
       { name: 'login', path: '/login' },
-      { name: 'register', path: '/register' },
-      { name: 'recover password', path: '/forgot-password' },
-      { name: 'reset password', path: '/reset-password?token=e2e-invalid-token' },
-      { name: 'verify email', path: '/verify-email?token=e2e-invalid-token' },
-      { name: 'invitation', path: '/invite/e2e-invalid-token' },
-      { name: 'not found', path: '/e2e-missing-page' },
+      { name: 'registro', path: '/register' },
+      { name: 'recuperar contrasena', path: '/forgot-password' },
+      { name: 'restablecer contrasena', path: '/reset-password?token=e2e-invalid-token' },
+      { name: 'verificar correo', path: '/verify-email?token=e2e-invalid-token' },
+      { name: 'invitacion', path: '/invite/e2e-invalid-token' },
+      { name: 'no encontrada', path: '/e2e-missing-page' },
     ]);
     await context.close();
     expect(failures, failures).toBe('');
@@ -75,7 +75,7 @@ test.describe('accessibility: screens', () => {
     const admin = await api('admin');
     const org = await orgIdBySlug(admin, 'corelog');
     const project = await data.createProject('admin', org, 'axe');
-    const issue = await createIssueViaApi(admin, project.id, 'Accessibility issue');
+    const issue = await createIssueViaApi(admin, project.id, 'Incidencia de accesibilidad');
     const me = (await (await admin.get('users/me')).json()) as { data: { id: string } };
     const team = await data.createTeam('admin', org, 'axe');
     const page = await as('admin');
@@ -99,29 +99,29 @@ test.describe('accessibility: screens', () => {
     const profile = ['general', 'security', 'notifications', 'appearance', 'privacy', 'tokens'];
     const screens: Screen[] = [
       { name: 'panel', path: '/dashboard' },
-      { name: 'dashboards', path: '/dashboards' },
-      { name: 'issues', path: '/issues' },
-      { name: 'new issue', path: '/issues/new' },
-      { name: 'issue', path: `/browse/${issue.key}` },
-      { name: 'filters', path: '/filters' },
-      { name: 'projects', path: '/projects' },
-      { name: 'new project', path: '/projects/new' },
-      { name: 'board', path: `/projects/${key}/board` },
+      { name: 'paneles', path: '/dashboards' },
+      { name: 'incidencias', path: '/issues' },
+      { name: 'incidencia nueva', path: '/issues/new' },
+      { name: 'incidencia', path: `/browse/${issue.key}` },
+      { name: 'filtros', path: '/filters' },
+      { name: 'proyectos', path: '/projects' },
+      { name: 'proyecto nuevo', path: '/projects/new' },
+      { name: 'tablero', path: `/projects/${key}/board` },
       { name: 'backlog', path: `/projects/${key}/backlog` },
       { name: 'sprints', path: `/projects/${key}/sprints` },
-      { name: 'project calendar', path: `/projects/${key}/calendar` },
-      { name: 'project reports', path: `/projects/${key}/reports` },
-      { name: 'burndown report', path: `/projects/${key}/reports/burndown` },
-      { name: 'roadmap', path: `/projects/${key}/roadmap` },
-      ...settings.map((s) => ({ name: `settings ${s}`, path: `/projects/${key}/settings/${s}` })),
-      { name: 'teams', path: '/teams' },
-      { name: 'team', path: `/teams/${team.id}` },
-      { name: 'notes', path: '/notes' },
-      { name: 'calendar', path: '/calendar' },
-      { name: 'timesheet', path: '/timesheet' },
-      { name: 'people', path: '/people' },
-      { name: 'person', path: `/people/${me.data.id}` },
-      ...profile.map((s) => ({ name: `profile ${s}`, path: `/profile/${s}` })),
+      { name: 'calendario de proyecto', path: `/projects/${key}/calendar` },
+      { name: 'informes de proyecto', path: `/projects/${key}/reports` },
+      { name: 'informe burndown', path: `/projects/${key}/reports/burndown` },
+      { name: 'hoja de ruta', path: `/projects/${key}/roadmap` },
+      ...settings.map((s) => ({ name: `ajustes ${s}`, path: `/projects/${key}/settings/${s}` })),
+      { name: 'equipos', path: '/teams' },
+      { name: 'equipo', path: `/teams/${team.id}` },
+      { name: 'notas', path: '/notes' },
+      { name: 'calendario', path: '/calendar' },
+      { name: 'horas', path: '/timesheet' },
+      { name: 'personas', path: '/people' },
+      { name: 'persona', path: `/people/${me.data.id}` },
+      ...profile.map((s) => ({ name: `perfil ${s}`, path: `/profile/${s}` })),
     ];
     const failures = await scanAll(page, screens);
     expect(failures, failures).toBe('');
