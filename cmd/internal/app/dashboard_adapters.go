@@ -30,7 +30,7 @@ func searchViewer(v dashboardport.Viewer) searchport.Viewer {
 
 func (a dashboardIssueRunner) RunQuery(ctx context.Context, viewer dashboardport.Viewer, query string, limit int) (dashboardport.IssueList, error) {
 	if a.search.Issues == nil {
-		return dashboardport.IssueList{}, apperror.WithCode(apperror.KindInternal, dashboarddomain.CodeSourceFailed, "issue search is not available")
+		return dashboardport.IssueList{}, apperror.WithCode(apperror.KindInternal, dashboarddomain.CodeSourceFailed, "la búsqueda de incidencias no está disponible")
 	}
 	out, err := a.search.Issues.Search(ctx, searchport.SearchInput{Viewer: searchViewer(viewer), Query: query, Page: 1, PageSize: limit, WithTotal: true})
 	if err != nil {
@@ -41,7 +41,7 @@ func (a dashboardIssueRunner) RunQuery(ctx context.Context, viewer dashboardport
 
 func (a dashboardIssueRunner) RunFilter(ctx context.Context, viewer dashboardport.Viewer, id uuid.UUID, limit int) (dashboardport.IssueList, error) {
 	if a.search.Filters == nil {
-		return dashboardport.IssueList{}, apperror.WithCode(apperror.KindInternal, dashboarddomain.CodeSourceFailed, "saved filters are not available")
+		return dashboardport.IssueList{}, apperror.WithCode(apperror.KindInternal, dashboarddomain.CodeSourceFailed, "los filtros guardados no están disponibles")
 	}
 	out, err := a.search.Filters.Run(ctx, searchViewer(viewer), id, 1, limit, true)
 	if err != nil {
@@ -55,7 +55,7 @@ func (a dashboardIssueRunner) RunFilter(ctx context.Context, viewer dashboardpor
 func gadgetQueryError(err error) error {
 	var qe *searchdomain.QueryError
 	if errors.As(err, &qe) {
-		return apperror.WithCode(apperror.KindValidation, "dashboard.invalid_query", "the gadget query is not valid: "+qe.Error())
+		return apperror.WithCode(apperror.KindValidation, "dashboard.invalid_query", "la consulta del gadget no es válida: "+qe.Error())
 	}
 	return err
 }
