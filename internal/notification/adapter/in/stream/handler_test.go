@@ -306,8 +306,8 @@ func TestStreamLoginAlertGoesToOtherSessionsOnly(t *testing.T) {
 	older := e.open(user, oldSession, "")
 	fresh := e.open(user, newSession, "")
 
-	alert := note(user, domain.KindNewLogin, "Se inició sesión desde Chrome en Windows")
-	alert.Data = map[string]any{"session_id": newSession.String(), "title": "Nuevo inicio de sesión"}
+	alert := note(user, domain.KindNewLogin, "Signed in from Chrome on Windows")
+	alert.Data = map[string]any{"session_id": newSession.String(), "title": "New sign-in"}
 	e.reader.add(alert)
 	e.hub.Publish(sse.Signal{UserID: user, Kind: sse.KindNotification, ID: alert.ID.String()})
 
