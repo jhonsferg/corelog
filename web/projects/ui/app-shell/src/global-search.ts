@@ -137,14 +137,14 @@ export class GlobalSearch {
       this.commands.register({
         id: 'nav-dashboard',
         title: 'Go to My summary',
-        keywords: ['dashboard', 'inicio'],
+        keywords: ['dashboard', 'home'],
         group: 'Navigation',
         run: () => this.go('/dashboard'),
       }),
       this.commands.register({
         id: 'nav-issues',
         title: 'Go to Issues',
-        keywords: ['issues', 'incidencias'],
+        keywords: ['issues', 'issues'],
         group: 'Navigation',
         run: () => this.go('/issues'),
       }),
@@ -172,7 +172,7 @@ export class GlobalSearch {
       this.commands.register({
         id: 'act-create-issue',
         title: 'Create issue',
-        keywords: ['nueva', 'create', 'issue'],
+        keywords: ['new', 'create', 'issue'],
         group: 'Actions',
         run: () => this.go('/issues/new'),
       }),
