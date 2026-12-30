@@ -20,7 +20,11 @@ function item(id: string, summary: string) {
   };
 }
 
-const BACKLOG = [item('issue-1', 'First'), item('issue-2', 'Segunda'), item('issue-3', 'Tercera')];
+const BACKLOG = [
+  item('issue-1', 'Primera'),
+  item('issue-2', 'Segunda'),
+  item('issue-3', 'Tercera'),
+];
 
 function setup(): { store: BacklogStore; backend: HttpTestingController; session: SessionService } {
   TestBed.configureTestingModule({
@@ -93,7 +97,7 @@ describe('BacklogStore', () => {
     expect(request.request.method).toBe('PUT');
     expect(request.request.body).toEqual({ position: 1 });
     request.flush({
-      data: [item('issue-1', 'First'), item('issue-3', 'Tercera'), item('issue-2', 'Segunda')],
+      data: [item('issue-1', 'Primera'), item('issue-3', 'Tercera'), item('issue-2', 'Segunda')],
     });
 
     expect(store.ordered().map((entry) => entry.id)).toEqual(['issue-1', 'issue-3', 'issue-2']);
@@ -113,7 +117,7 @@ describe('BacklogStore', () => {
     const request = backend.expectOne('/api/v1/backlog/issue-3?project_id=project-1');
     expect(request.request.body).toEqual({ position: 0 });
     request.flush({
-      data: [item('issue-3', 'Tercera'), item('issue-1', 'First'), item('issue-2', 'Segunda')],
+      data: [item('issue-3', 'Tercera'), item('issue-1', 'Primera'), item('issue-2', 'Segunda')],
     });
     expect(store.unplanned().map((entry) => entry.id)).toEqual(['issue-3', 'issue-1']);
     backend.verify();
@@ -138,21 +142,19 @@ describe('BacklogStore', () => {
     backend
       .expectOne('/api/v1/backlog/issue-2?project_id=project-1')
       .flush({}, { status: 403, statusText: 'Forbidden' });
-    expect(store.moveError()).toBe(
-      'You do not have permission to reorder the backlog of this project.',
-    );
+    expect(store.moveError()).toBe('No tienes permiso para ordenar el backlog de este proyecto.');
 
     store.move(1, 0);
     backend
       .expectOne('/api/v1/backlog/issue-2?project_id=project-1')
       .flush({}, { status: 422, statusText: 'Unprocessable' });
-    expect(store.moveError()).toBe('The position of the issue is not valid.');
+    expect(store.moveError()).toBe('La posición de la incidencia no es válida.');
 
     store.move(1, 0);
     backend
       .expectOne('/api/v1/backlog/issue-2?project_id=project-1')
       .flush({}, { status: 500, statusText: 'Server Error' });
-    expect(store.moveError()).toBe('The backlog could not be reordered. Try again.');
+    expect(store.moveError()).toBe('No se pudo reordenar el backlog. Intenta de nuevo.');
     expect(store.ordered()).toHaveLength(3);
     backend.verify();
   });
