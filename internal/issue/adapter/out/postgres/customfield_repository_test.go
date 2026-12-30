@@ -85,7 +85,7 @@ func TestCustomFieldContextsAndScope(t *testing.T) {
 	org, project, _ := catalogTestOrg(t, catalogs)
 	taskType := catalogByName(t, catalogs, org, domain.CatalogIssueType, "Tarea")
 
-	field := newTestField(org, "Due date", domain.FieldDate)
+	field := newTestField(org, "Fecha limite", domain.FieldDate)
 	field.Options = nil
 	if err := repo.InsertField(ctx, field); err != nil {
 		t.Fatal(err)
@@ -179,7 +179,7 @@ func TestCustomFieldValuesOnIssuesAreStoredAndCounted(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	issue, err := domain.NewIssue("Summary", "Description", domain.PriorityMedium, lead)
+	issue, err := domain.NewIssue("Resumen", "Descripcion", domain.PriorityMedium, lead)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -213,7 +213,7 @@ func TestCustomFieldValuesOnIssuesAreStoredAndCounted(t *testing.T) {
 	}
 
 	// Values of issues in another organization are not touched by a removal here.
-	other, _ := domain.NewIssue("Other", "Description", domain.PriorityMedium, lead)
+	other, _ := domain.NewIssue("Otro", "Descripcion", domain.PriorityMedium, lead)
 	other.ProjectID = otherProject
 	other.Custom = map[string]any{field.ID.String(): "alta"}
 	if err := issues.Save(ctx, other); err != nil {
