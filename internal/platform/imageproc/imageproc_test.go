@@ -67,7 +67,7 @@ func TestProcessMatrix(t *testing.T) {
 		{"jpeg", encodeJPEG(t, 400, 300), nil, true},
 		{"webp 1x1", webp, nil, true},
 		{"empty", nil, ErrInvalid, false},
-		{"plain text", []byte("hello, this is not an image"), ErrUnsupportedType, false},
+		{"plain text", []byte("hola, esto no es una imagen"), ErrUnsupportedType, false},
 		{"html disguised as image", []byte("<html><script>alert(1)</script></html>"), ErrUnsupportedType, false},
 		{"gif is not allowed", append([]byte("GIF89a"), make([]byte, 64)...), ErrUnsupportedType, false},
 		{"svg is not allowed", []byte("<svg xmlns='http://www.w3.org/2000/svg'></svg>"), ErrUnsupportedType, false},
