@@ -10,7 +10,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/platform/apperror"
 )
 
-// TestSprintHTTPRejectsMalformedDates comprueba que una fecha fuera de formato responde 422.
+// TestSprintHTTPRejectsMalformedDates checks that a badly formatted date answers 422.
 func TestSprintHTTPRejectsMalformedDates(t *testing.T) {
 	bad := "2026/11/02"
 	if _, err := parseDate(&bad); apperror.KindOf(err) != apperror.KindValidation {
@@ -23,7 +23,7 @@ func TestSprintHTTPRejectsMalformedDates(t *testing.T) {
 	}
 }
 
-// TestSprintHTTPRequiresAuthentication comprueba que sin identidad en el contexto la respuesta es 401.
+// TestSprintHTTPRequiresAuthentication checks that without identity in the context the answer is 401.
 func TestSprintHTTPRequiresAuthentication(t *testing.T) {
 	h := NewHandler(nil, "secret")
 	router := chi.NewRouter()
