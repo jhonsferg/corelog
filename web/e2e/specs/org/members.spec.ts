@@ -6,8 +6,8 @@ import { expect, test } from '../../fixtures/test.ts';
 
 const MEMBERS_PATH = '/organization/members';
 
-test.describe('miembros de la organizacion', () => {
-  test('owner cambia el rol de un miembro tras confirmarlo', async ({ as, api, data }) => {
+test.describe('organization members', () => {
+  test('owner changes the role of a member after confirming', async ({ as, api, data }) => {
     const owner = await api('owner');
     const acme = await orgIdBySlug(owner, 'acme');
     const invitee = await data.registerUser('role');
@@ -17,14 +17,14 @@ test.describe('miembros de la organizacion', () => {
     try {
       const page = await as('owner');
       await page.goto(appPath(MEMBERS_PATH));
-      await pickSelectOption(page, `Rol de ${invitee.name}`, 'Invitado');
+      await pickSelectOption(page, `Role of ${invitee.name}`, 'Invitado');
 
       const dialog = page.getByRole('dialog');
       await expect(dialog).toContainText(
-        `¿Cambiar el rol de ${invitee.name} de Miembro a Invitado?`,
+        `Change the role of ${invitee.name} from Member to Guest?`,
       );
-      await dialog.getByRole('button', { name: 'Cambiar rol' }).click();
-      await expect(page.getByText(`Rol de ${invitee.name} actualizado`)).toBeVisible();
+      await dialog.getByRole('button', { name: 'Change role' }).click();
+      await expect(page.getByText(`Role of ${invitee.name} updated`)).toBeVisible();
 
       const listed = (await (await owner.get(`organizations/${acme}/members`)).json()) as {
         data: Array<{ user_id?: string; id?: string; role: string }>;
@@ -36,7 +36,7 @@ test.describe('miembros de la organizacion', () => {
     }
   });
 
-  test('el API rechaza dejar la organizacion sin propietario', async ({ data }) => {
+  test('the API refuses to leave the organization without an owner', async ({ data }) => {
     const { apiURL } = readE2eEnv();
     const founder = await data.registerUser('lastowner');
     const headers = {
@@ -63,7 +63,7 @@ test.describe('miembros de la organizacion', () => {
     }
   });
 
-  test('orgadmin no puede cambiar el rol de un propietario', async ({ as, api }, testInfo) => {
+  test('orgadmin cannot change the role of an owner', async ({ as, api }, testInfo) => {
     const acme = await orgIdBySlug(await api('owner'), 'acme');
     const ownerMe = (await (await (await api('owner')).get('users/me')).json()) as {
       data: { id: string; name: string };
@@ -76,21 +76,21 @@ test.describe('miembros de la organizacion', () => {
 
     const page = await as('orgadmin');
     await page.goto(appPath(MEMBERS_PATH));
-    await expect(page.getByRole('heading', { name: 'Miembros' }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Members' }).first()).toBeVisible();
     // The table is replaced by cards on narrow viewports.
     test.skip((testInfo.project.use.viewport?.width ?? 0) < 1024, 'desktop table only');
     // An admin gets no role control on an owner's row: the role is shown as text only.
-    await expect(page.getByRole('combobox', { name: `Rol de ${ownerMe.data.name}` })).toHaveCount(
+    await expect(page.getByRole('combobox', { name: `Role of ${ownerMe.data.name}` })).toHaveCount(
       0,
     );
   });
 
   for (const role of ['member', 'guest'] as const) {
-    test(`${role} recibe la pagina 403 en miembros`, async ({ as }) => {
+    test(`${role} gets the 403 page in members`, async ({ as }) => {
       const page = await as(role);
       await page.goto(appPath(MEMBERS_PATH));
       await expect(
-        page.getByRole('heading', { name: 'No tienes acceso a esta página' }),
+        page.getByRole('heading', { name: 'You do not have access to this page' }),
       ).toBeVisible();
     });
   }
