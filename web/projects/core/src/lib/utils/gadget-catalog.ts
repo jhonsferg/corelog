@@ -57,8 +57,8 @@ export const ISSUE_COLUMN_OPTIONS: readonly GadgetFieldOption[] = [
   { value: 'priority', label: 'Priority' },
   { value: 'type', label: 'Type' },
   { value: 'assignee', label: 'Assignee' },
-  { value: 'due', label: 'Vencimiento' },
-  { value: 'updated', label: 'Actualizada' },
+  { value: 'due', label: 'Due date' },
+  { value: 'updated', label: 'Updated' },
 ];
 
 export const FAVORITE_TYPE_OPTIONS: readonly GadgetFieldOption[] = [
@@ -244,7 +244,7 @@ export const GADGET_CATALOG: readonly GadgetDefinition[] = [
   },
   {
     type: 'favorites',
-    label: 'Favoritos',
+    label: 'Favorites',
     description: 'Projects, filters, boards and dashboards you have starred.',
     category: 'other',
     icon: 'pi-star',
@@ -262,7 +262,7 @@ export const GADGET_CATALOG: readonly GadgetDefinition[] = [
   },
   {
     type: 'text',
-    label: 'Texto',
+    label: 'Text',
     description: 'A Markdown note: instructions, links or notices for the team.',
     category: 'other',
     icon: 'pi-align-left',
