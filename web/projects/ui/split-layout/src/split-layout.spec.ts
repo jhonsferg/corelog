@@ -27,14 +27,14 @@ function mockViewport(narrow: boolean): () => void {
   imports: [SplitLayout],
   template: `
     <app-split-layout [sideWidth]="width()" [sideLabel]="label()">
-      <p appSplitMain>Incidencia ABC-1</p>
-      <p appSplitSide>Detalles de la incidencia</p>
+      <p appSplitMain>Issue ABC-1</p>
+      <p appSplitSide>Issue details</p>
     </app-split-layout>
   `,
 })
 class Host {
   readonly width = signal<SplitSideWidth>(320);
-  readonly label = signal('Panel lateral');
+  readonly label = signal('Side panel');
 }
 
 describe('SplitLayout', () => {
@@ -53,18 +53,18 @@ describe('SplitLayout', () => {
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.textContent).toContain('Incidencia ABC-1');
+    expect(el.textContent).toContain('Issue ABC-1');
     const aside = el.querySelector('aside');
-    expect(aside?.getAttribute('aria-label')).toBe('Panel lateral');
-    expect(aside?.textContent).toContain('Detalles de la incidencia');
+    expect(aside?.getAttribute('aria-label')).toBe('Side panel');
+    expect(aside?.textContent).toContain('Issue details');
   });
 
   it('uses sideLabel as the landmark name', () => {
     const fixture = TestBed.createComponent(Host);
-    fixture.componentInstance.label.set('Detalles');
+    fixture.componentInstance.label.set('Details');
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('aside')?.getAttribute('aria-label')).toBe(
-      'Detalles',
+      'Details',
     );
   });
 
