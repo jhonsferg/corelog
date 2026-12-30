@@ -17,9 +17,9 @@ describe('validateInviteRows', () => {
   });
 
   it('reports invalid emails on their row', () => {
-    const result = validateInviteRows([{ id: 7, email: 'sin-arroba', role: 'member' }]);
+    const result = validateInviteRows([{ id: 7, email: 'no-at-sign', role: 'member' }]);
     expect(result.items).toEqual([]);
-    expect(result.errors).toEqual({ 7: 'Introduce un correo electrónico válido' });
+    expect(result.errors).toEqual({ 7: 'Enter a valid email' });
   });
 
   it('reports a repeated email on the second row, ignoring case', () => {
@@ -28,7 +28,7 @@ describe('validateInviteRows', () => {
       { id: 2, email: 'ANA@example.com', role: 'guest' },
     ]);
     expect(result.items).toEqual([{ email: 'ana@example.com', role: 'member' }]);
-    expect(result.errors).toEqual({ 2: 'Este correo ya está en la lista' });
+    expect(result.errors).toEqual({ 2: 'This email is already in the list' });
   });
 
   it('returns no items for an all-empty list', () => {
