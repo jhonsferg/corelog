@@ -10,7 +10,7 @@ export interface ShortcutEntry {
   readonly description: string;
   /** Heading of the dialog section. Groups keep the order of first appearance. */
   readonly group: string;
-  /** Listed as "Próximamente" instead of its keys. */
+  /** Listed as "Coming soon" instead of its keys. */
   readonly comingSoon?: boolean;
 }
 
