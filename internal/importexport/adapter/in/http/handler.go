@@ -55,7 +55,7 @@ var errProject = apperror.WithCode(apperror.KindNotFound, "project.not_found", "
 func caller(w http.ResponseWriter, r *http.Request) (uuid.UUID, string, uuid.UUID, bool) {
 	actor, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "No autenticado"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "Not authenticated"))
 		return uuid.Nil, "", uuid.Nil, false
 	}
 	role, _ := appmw.RoleFromContext(r.Context())
