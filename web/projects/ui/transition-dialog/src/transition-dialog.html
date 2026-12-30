@@ -69,12 +69,12 @@
     @if (resolutionRequired()) {
       <app-field-row
         #resolutionRow
-        label="Resolution"
+        label="Resolución"
         [required]="true"
         [error]="resolutionError()"
       >
         <app-select-field
-          placeholder="Choose a resolution"
+          placeholder="Elige una resolución"
           [inputId]="resolutionRow.controlId"
           [ariaLabelledBy]="resolutionRow.labelId"
           [options]="resolutionOptions()"
@@ -86,10 +86,10 @@
     }
 
     @if (assigneeRequired()) {
-      <app-field-row label="Assignee" [required]="true" [error]="assigneeError()">
+      <app-field-row label="Responsable" [required]="true" [error]="assigneeError()">
         <app-user-picker
-          ariaLabel="Assignee"
-          placeholder="Choose a person"
+          ariaLabel="Responsable"
+          placeholder="Elige una persona"
           [users]="users()"
           [allowClear]="false"
           [value]="assigneeId()"
@@ -99,7 +99,7 @@
     }
 
     <app-field-row
-      label="Comment"
+      label="Comentario"
       [required]="commentRequired()"
       [optional]="!commentRequired()"
       [error]="commentError()"
@@ -119,7 +119,7 @@
   <p-button
     dialogFooter
     type="button"
-    label="Cancel"
+    label="Cancelar"
     severity="secondary"
     [disabled]="busy()"
     (onClick)="closeRequested.emit()"
