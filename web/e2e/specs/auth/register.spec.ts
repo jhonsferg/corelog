@@ -10,7 +10,7 @@ import {
   type RegisterData,
 } from '../../lib/register.ts';
 
-const REQUIRED = [/Privacy policy/, /processing of my data/, /Terms of use/];
+const REQUIRED = [/Privacy policy/, /processing of my personal data/, /Terms of use/];
 
 function uniqueEmail(): string {
   return `reg-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}@corelog.test`;
@@ -67,7 +67,7 @@ test.describe('account registration (/register)', () => {
     await expect(submit).toBeDisabled();
     await page.getByRole('checkbox', { name: REQUIRED[2] }).check();
     await expect(submit).toBeEnabled();
-    await expect(page.getByRole('checkbox', { name: /comunicaciones/ })).not.toBeChecked();
+    await expect(page.getByRole('checkbox', { name: /communications/ })).not.toBeChecked();
   });
 
   test('names and phone show their rules', async ({ page }) => {
@@ -159,7 +159,7 @@ test.describe('account registration (/register)', () => {
       await page.goto(appPath('/register'));
       await fillRegisterSteps(page, account(email, password ?? ''));
       for (const name of REQUIRED) await page.getByRole('checkbox', { name }).check();
-      await page.getByRole('checkbox', { name: /comunicaciones/ }).check();
+      await page.getByRole('checkbox', { name: /communications/ }).check();
       await page.getByRole('button', { name: 'Create account' }).click();
       await expect(page).toHaveURL(/\/onboarding/);
 
@@ -224,7 +224,7 @@ test.describe('account registration (/register)', () => {
     await fillRegisterStep1(page, account(uniqueEmail(), 'Secretive-12345'));
     await page.getByTestId('register-next').click();
     await page.getByLabel(/^Password/).fill('Secretive-12345');
-    await page.getByLabel(/^Confirm password/).fill('otra');
+    await page.getByLabel(/^Confirm password/).fill('other');
     await expect(page.getByText('The passwords do not match')).toBeVisible();
     await audit(page, { template: 'split', name: 'register-errors' });
   });
