@@ -9,7 +9,7 @@
 # and imports the access key from the environment. Re-running it changes nothing that exists.
 # Clients on the compose network use http://garage:3900 with path-style addressing.
 # Only the S3 port is published, on 127.0.0.1. Rolling back: drop this file from the command.
-# Reference: docs/almacenamiento-de-objetos.md. Variables written as ${VAR:?message} are mandatory.
+# Reference: docs/object-storage.md. Variables written as ${VAR:?message} are mandatory.
 services:
   garage:
     # Garage 2.6.0, single node, one copy of every object (deploy/objectstore/garage.toml).
