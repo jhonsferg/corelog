@@ -35,10 +35,10 @@ func TestFailedMapsCodeAndJSONFieldNames(t *testing.T) {
 	for _, d := range appErr.Details {
 		got[d.Field] = d.Message
 	}
-	if got["full_name"] != "es obligatorio" {
+	if got["full_name"] != "is required" {
 		t.Errorf("full_name detail = %q", got["full_name"])
 	}
-	if got["address.city_name"] != "es obligatorio" {
+	if got["address.city_name"] != "is required" {
 		t.Errorf("address.city_name detail = %q; all %+v", got["address.city_name"], appErr.Details)
 	}
 	if appErr.Message != "invalid request body" {
