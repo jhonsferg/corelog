@@ -28,12 +28,12 @@ func parseMoveBody(fields map[string]json.RawMessage) (port.MoveInput, error) {
 		return in, domain.ErrBulkParams
 	}
 	if err := json.Unmarshal(raw, &in.ProjectID); err != nil || in.ProjectID == uuid.Nil {
-		return in, apperror.WithCode(apperror.KindValidation, "issue.project_invalid", "project_id must be a valid UUID")
+		return in, apperror.WithCode(apperror.KindValidation, "issue.project_invalid", "project_id debe ser un UUID valido")
 	}
 	if raw, ok := fields["issue_type_id"]; ok && string(raw) != "null" {
 		var id uuid.UUID
 		if err := json.Unmarshal(raw, &id); err != nil || id == uuid.Nil {
-			return in, apperror.WithCode(apperror.KindValidation, "issue.type_invalid", "issue_type_id must be a valid UUID")
+			return in, apperror.WithCode(apperror.KindValidation, "issue.type_invalid", "issue_type_id debe ser un UUID valido")
 		}
 		in.IssueTypeID = &id
 	}
