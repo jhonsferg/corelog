@@ -20,7 +20,7 @@ test.describe('organization webhooks', () => {
 
     // Live validation of the address: private hosts are refused, public ones accepted.
     await page.getByTestId('webhook-url').fill('http://localhost:9000/x');
-    await expect(page.getByTestId('webhook-url-error')).toContainText('Private');
+    await expect(page.getByTestId('webhook-url-error')).toContainText('privadas');
     await expect(page.getByTestId('webhook-save').getByRole('button')).toBeDisabled();
     await page.getByTestId('webhook-url').fill('https://example.com/hook');
     await expect(page.getByTestId('webhook-url-error')).toHaveCount(0);
@@ -43,7 +43,7 @@ test.describe('organization webhooks', () => {
     const item = page.getByTestId('webhook-item').filter({ hasText: name });
     await expect(item).toBeVisible();
     await expect(item).toContainText('example.com');
-    await expect(item).toContainText('An issue is created');
+    await expect(item).toContainText('Se crea una incidencia');
     expect(await page.content()).not.toContain(secret);
 
     // Test ping: no receiver is reachable from the stack, so only the result states are asserted.
@@ -52,18 +52,18 @@ test.describe('organization webhooks', () => {
 
     // Deliveries drawer lists the ping and filters by status.
     await item.getByTestId('webhook-deliveries').getByRole('button').click();
-    const drawer = page.getByRole('dialog', { name: new RegExp(`Deliveries of ${name}`) });
+    const drawer = page.getByRole('dialog', { name: new RegExp(`Entregas de ${name}`) });
     await expect(drawer).toBeVisible();
     await expect(drawer.getByTestId('delivery-item').first()).toBeVisible();
     await drawer.getByTestId('delivery-payload-toggle').first().click();
-    await expect(drawer.getByLabel('Sent content').first()).toContainText('"event"');
+    await expect(drawer.getByLabel('Contenido enviado').first()).toContainText('"event"');
     await drawer.getByTestId('delivery-filter-dead').click();
-    await drawer.getByRole('button', { name: 'Close', exact: true }).last().click();
+    await drawer.getByRole('button', { name: 'Cerrar', exact: true }).last().click();
     await expect(drawer).toBeHidden();
 
     // Switch off and edit.
     await item.getByTestId('webhook-enabled').getByRole('switch').click();
-    await expect(item).toContainText('Disabled');
+    await expect(item).toContainText('Desactivado');
     const listed = await owner.get(`organizations/${orgId}/webhooks`);
     const hooks = ((await listed.json()) as { data: Array<{ name: string; enabled: boolean }> })
       .data;
@@ -71,8 +71,8 @@ test.describe('organization webhooks', () => {
 
     // Delete with the typed confirmation.
     await item.getByTestId('webhook-delete').getByRole('button').click();
-    const confirm = page.getByRole('dialog', { name: 'Delete webhook' });
-    const button = confirm.getByRole('button', { name: 'Delete webhook' });
+    const confirm = page.getByRole('dialog', { name: 'Eliminar webhook' });
+    const button = confirm.getByRole('button', { name: 'Eliminar webhook' });
     await expect(button).toBeDisabled();
     await confirm.getByRole('textbox').fill(name);
     await button.click();
