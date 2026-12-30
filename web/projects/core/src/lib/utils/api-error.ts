@@ -4,20 +4,21 @@ import { TimeoutError } from 'rxjs';
 import { ApiError, ApiErrorDetail, ApiMappingRequirement, ErrorResponse } from '../models';
 
 const MESSAGES_BY_STATUS: Readonly<Record<number, string>> = {
-  400: 'The request contains invalid data.',
-  401: 'Your session has expired or is not valid.',
-  403: 'You do not have permission to perform this operation.',
-  404: 'The requested resource does not exist.',
-  409: 'The operation conflicts with the current state of the data.',
-  500: 'An internal server error occurred.',
-  502: 'The server is not available right now.',
-  503: 'The server is not available right now.',
-  504: 'The server took too long to answer.',
+  400: 'La solicitud contiene datos inválidos.',
+  401: 'Tu sesión ha expirado o no es válida.',
+  403: 'No tienes permisos para realizar esta operación.',
+  404: 'El recurso solicitado no existe.',
+  409: 'La operación entra en conflicto con el estado actual de los datos.',
+  500: 'Ocurrió un error interno en el servidor.',
+  502: 'El servidor no está disponible en este momento.',
+  503: 'El servidor no está disponible en este momento.',
+  504: 'El servidor tardó demasiado en responder.',
 };
 
-const MESSAGE_NETWORK = 'Could not connect to the server. Check your connection and try again.';
-const MESSAGE_TIMEOUT = 'The server took too long to answer. Try again.';
-const MESSAGE_GENERIC = 'An unexpected error occurred.';
+const MESSAGE_NETWORK =
+  'No se pudo conectar con el servidor. Verifica tu conexión e inténtalo nuevamente.';
+const MESSAGE_TIMEOUT = 'El servidor tardó demasiado en responder. Inténtalo nuevamente.';
+const MESSAGE_GENERIC = 'Ocurrió un error inesperado.';
 
 export function defaultMessageForStatus(status: number): string {
   return MESSAGES_BY_STATUS[status] ?? MESSAGE_GENERIC;
