@@ -50,26 +50,26 @@ export class VerifyEmailBanner {
       await firstValueFrom(this.api.requestVerification());
       this.feedback.set({
         kind: 'success',
-        text: 'We sent you an email with the link. Check your inbox.',
+        text: 'Te enviamos un correo con el enlace. Revisa tu bandeja de entrada.',
       });
     } catch (failure) {
       const error = asApiError(failure);
       if (error.status === 429) {
         this.feedback.set({
           kind: 'error',
-          text: 'You asked for too many emails in a row. Wait a moment before trying again.',
+          text: 'Pediste demasiados correos seguidos. Espera un momento antes de volver a intentarlo.',
         });
       } else if (error.code === 'auth.email_already_verified') {
         this.verifiedNow.set(true);
       } else if (error.code === 'auth.verification_unavailable') {
         this.feedback.set({
           kind: 'error',
-          text: 'Email sending is not available right now. Try again later.',
+          text: 'El envío de correos no está disponible por ahora. Inténtalo más tarde.',
         });
       } else {
         this.feedback.set({
           kind: 'error',
-          text: 'We could not send the email. Try again.',
+          text: 'No pudimos enviar el correo. Inténtalo de nuevo.',
         });
       }
     } finally {
