@@ -6,7 +6,7 @@ import { Observable, map } from 'rxjs';
 
 import { apiOrigin, authorizeUrl } from './oidc-request';
 
-/** Spanish message for a failed POST /oidc/session. 401 is handled by the page (the session is ended there). */
+/** Message for a failed POST /oidc/session. 401 is handled by the page (the session is ended there). */
 export function oidcSessionFailureMessage(status: number): string {
   if (status === 403) {
     return 'Could not sign in to the application that asked for it. Try again or contact your administrator.';
