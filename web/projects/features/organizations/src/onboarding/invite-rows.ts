@@ -25,12 +25,12 @@ export function validateInviteRows(rows: readonly InviteRow[]): {
     const email = row.email.trim();
     if (email === '') continue;
     if (!EMAIL_PATTERN.test(email) || email.length > 255) {
-      errors[row.id] = 'Enter a valid email';
+      errors[row.id] = 'Introduce un correo electrónico válido';
       continue;
     }
     const key = email.toLowerCase();
     if (seen.has(key)) {
-      errors[row.id] = 'This email is already in the list';
+      errors[row.id] = 'Este correo ya está en la lista';
       continue;
     }
     seen.add(key);
