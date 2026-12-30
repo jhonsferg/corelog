@@ -230,10 +230,10 @@ export class WorkflowEditorPage implements UnsavedChangesAware {
     this.catalogStatuses.update(status.id, { name: change.name }).subscribe({
       next: () => {
         this.store.applyRename(change.ref, change.name);
-        this.announcement.set(`Estado renombrado a ${change.name}`);
+        this.announcement.set(`Status renamed to ${change.name}`);
       },
       error: (error: unknown) =>
-        this.message.set(workflowErrorMessage(error, 'No se pudo renombrar el estado.')),
+        this.message.set(workflowErrorMessage(error, 'The status could not be renamed.')),
     });
   }
 
@@ -281,7 +281,7 @@ export class WorkflowEditorPage implements UnsavedChangesAware {
     let createdId = '';
     this.edit((draft) => {
       const result = addTransition(draft, {
-        name: 'Nueva transición',
+        name: 'New transition',
         from: [initial],
         to: to.ref,
       });
@@ -384,7 +384,7 @@ export class WorkflowEditorPage implements UnsavedChangesAware {
         this.templatesOpen.set(false);
         this.resetEditorState(false);
         this.mapping.set({});
-        this.notify.success('Se aplicó la plantilla al flujo de trabajo');
+        this.notify.success('The template was applied to the workflow');
       },
       error: (error: unknown) => {
         if (isApiError(error) && error.code === 'workflow.status_mapping_required') {
@@ -401,7 +401,7 @@ export class WorkflowEditorPage implements UnsavedChangesAware {
           this.conflict.set(true);
           return;
         }
-        this.templateError.set(workflowErrorMessage(error, 'No se pudo aplicar la plantilla.'));
+        this.templateError.set(workflowErrorMessage(error, 'The template could not be applied.'));
       },
     });
   }
@@ -409,8 +409,8 @@ export class WorkflowEditorPage implements UnsavedChangesAware {
   protected issuesTitle(): string {
     const issues = this.shownIssues();
     return issues.some((issue) => issue.severity === 'error')
-      ? 'El flujo tiene errores'
-      : 'Avisos del flujo';
+      ? 'The workflow has errors'
+      : 'Workflow warnings';
   }
 
   // Internals.
@@ -455,7 +455,9 @@ export class WorkflowEditorPage implements UnsavedChangesAware {
         this.showIssues(result.errors, result.warnings);
         this.validated.set(result.valid ? 'valid' : 'invalid');
         this.announcement.set(
-          result.valid ? 'El flujo es válido' : `El flujo tiene ${result.errors.length} errores`,
+          result.valid
+            ? 'The workflow is valid'
+            : `The workflow has ${result.errors.length} errors`,
         );
         if (result.mappingRequired.length > 0) {
           this.pendingMapping.set({
@@ -466,7 +468,7 @@ export class WorkflowEditorPage implements UnsavedChangesAware {
         }
       },
       error: (error: unknown) =>
-        this.message.set(workflowErrorMessage(error, 'No se pudo validar el flujo.')),
+        this.message.set(workflowErrorMessage(error, 'The workflow could not be validated.')),
     });
   }
 
@@ -477,8 +479,8 @@ export class WorkflowEditorPage implements UnsavedChangesAware {
         this.showIssues([], result.warnings);
         this.validated.set(null);
         this.mapping.set({});
-        this.notify.success('Flujo de trabajo guardado');
-        this.announcement.set('Flujo de trabajo guardado');
+        this.notify.success('Workflow saved');
+        this.announcement.set('Workflow saved');
         const id = this.selectedId();
         if (id && !result.workflow.transitions.some((item) => item.id === id)) {
           this.selectedId.set(null);
@@ -513,7 +515,7 @@ export class WorkflowEditorPage implements UnsavedChangesAware {
       this.validated.set('invalid');
       return;
     }
-    this.message.set(workflowErrorMessage(error, 'No se pudo guardar el flujo.'));
+    this.message.set(workflowErrorMessage(error, 'The workflow could not be saved.'));
   }
 
   private showIssues(errors: readonly WorkflowIssue[], warnings: readonly WorkflowIssue[]): void {
@@ -522,12 +524,12 @@ export class WorkflowEditorPage implements UnsavedChangesAware {
       const transition = /^transitions\[(\d+)\]/.exec(issue.path);
       if (transition && draft) {
         const name = draft.transitions[Number(transition[1])]?.name;
-        if (name) return `Transición «${name}»: ${issue.message}`;
+        if (name) return `Transition "${name}": ${issue.message}`;
       }
       const status = /^statuses\[(\d+)\]/.exec(issue.path);
       if (status && draft) {
         const name = draft.statuses[Number(status[1])]?.name;
-        if (name) return `Estado «${name}»: ${issue.message}`;
+        if (name) return `Status "${name}": ${issue.message}`;
       }
       return issue.message;
     };
