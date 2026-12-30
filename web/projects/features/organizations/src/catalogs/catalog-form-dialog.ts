@@ -98,8 +98,8 @@ export class CatalogFormDialog {
   protected readonly submitted = signal(false);
 
   protected readonly nameMessages = {
-    required: 'Escribe un nombre.',
-    maxlength: 'El nombre es demasiado largo.',
+    required: 'Write a name.',
+    maxlength: 'The name is too long.',
   };
 
   constructor() {
