@@ -10,7 +10,7 @@ test.describe('project list', () => {
     const member = await api('member');
     const acme = await orgIdBySlug(member, 'acme');
     const token = data.uniqueName('lst');
-    const starred = await createProjectViaApi(member, acme, `${token} alpha`);
+    const starred = await createProjectViaApi(member, acme, `${token} alfa`);
     data.trackProject('member', starred);
     const other = await createProjectViaApi(member, acme, `${token} beta`);
     data.trackProject('member', other);
@@ -18,13 +18,13 @@ test.describe('project list', () => {
     const page = await as('member');
     await page.goto(appPath(PROJECTS_PATH));
 
-    await page.getByRole('textbox', { name: 'Search projects' }).fill(token);
+    await page.getByRole('textbox', { name: 'Buscar proyectos' }).fill(token);
     await expect(page.getByTestId(`project-row-${starred.key}`)).toBeVisible();
     await expect(page.getByTestId(`project-row-${other.key}`)).toBeVisible();
 
-    await page.getByRole('button', { name: `Add to favorites ${starred.name}` }).click();
+    await page.getByRole('button', { name: `Marcar como favorito ${starred.name}` }).click();
     await expect(
-      page.getByRole('button', { name: `Remove from favorites ${starred.name}` }),
+      page.getByRole('button', { name: `Quitar de favoritos ${starred.name}` }),
     ).toHaveAttribute('aria-pressed', 'true');
 
     await page.getByTestId('projects-starred-filter').click();
@@ -32,14 +32,14 @@ test.describe('project list', () => {
     await expect(page.getByTestId(`project-row-${other.key}`)).toHaveCount(0);
 
     await page.getByTestId('projects-starred-filter').click();
-    await page.getByRole('textbox', { name: 'Search projects' }).fill(`${token} beta`);
+    await page.getByRole('textbox', { name: 'Buscar proyectos' }).fill(`${token} beta`);
     await expect(page.getByTestId(`project-row-${other.key}`)).toBeVisible();
     await expect(page.getByTestId(`project-row-${starred.key}`)).toHaveCount(0);
 
-    await page.getByRole('textbox', { name: 'Search projects' }).fill(`${token} no results`);
-    await expect(page.getByText('No project matches')).toBeVisible();
+    await page.getByRole('textbox', { name: 'Buscar proyectos' }).fill(`${token} sin resultados`);
+    await expect(page.getByText('Ningún proyecto coincide')).toBeVisible();
     await page.getByTestId('projects-clear-filters').click();
-    await expect(page.getByRole('textbox', { name: 'Search projects' })).toHaveValue('');
+    await expect(page.getByRole('textbox', { name: 'Buscar proyectos' })).toHaveValue('');
   });
 
   test('opening a project from the list leads to its space', async ({ as, api, data }) => {
@@ -50,7 +50,7 @@ test.describe('project list', () => {
 
     const page = await as('member');
     await page.goto(appPath(PROJECTS_PATH));
-    await page.getByRole('textbox', { name: 'Search projects' }).fill(project.name);
+    await page.getByRole('textbox', { name: 'Buscar proyectos' }).fill(project.name);
     await page.getByRole('link', { name: project.name }).click();
     await expect(page).toHaveURL(new RegExp(`/projects/${project.key}(/|$)`));
   });
@@ -65,7 +65,7 @@ test.describe('project list', () => {
   test('guest sees the list without a create button', async ({ as }) => {
     const page = await as('guest');
     await page.goto(appPath(PROJECTS_PATH));
-    await expect(page.getByRole('heading', { name: 'Projects' }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Proyectos' }).first()).toBeVisible();
     await expect(page.getByTestId('projects-create')).toHaveCount(0);
     await expect(page.getByTestId('projects-empty-create')).toHaveCount(0);
   });
