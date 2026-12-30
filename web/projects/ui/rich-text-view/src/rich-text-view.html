@@ -7,17 +7,17 @@
       role="dialog"
       aria-modal="true"
       data-testid="rich-text-lightbox"
-      [attr.aria-label]="image.alt || 'Imagen'"
+      [attr.aria-label]="image.alt || 'Image'"
       (keydown.escape)="closeLightbox()"
     >
       <div class="rich-text-view__lightbox-header">
-        <span class="rich-text-view__lightbox-title">{{ image.alt || 'Imagen' }}</span>
+        <span class="rich-text-view__lightbox-title">{{ image.alt || 'Image' }}</span>
         <button
           #closeButton
           type="button"
           class="rich-text-view__lightbox-close"
-          aria-label="Cerrar"
-          title="Cerrar"
+          aria-label="Close"
+          title="Close"
           (click)="closeLightbox()"
         >
           <i class="pi pi-times" aria-hidden="true"></i>
