@@ -13,7 +13,7 @@
       <button
         type="button"
         class="invite-emails-input__remove"
-        [attr.aria-label]="'Quitar ' + chip.email"
+        [attr.aria-label]="'Remove ' + chip.email"
         [disabled]="disabled()"
         (click)="remove($index); $event.stopPropagation()"
       >
