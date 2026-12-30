@@ -9,16 +9,16 @@ function setup(mode: 'week' | 'day') {
   TestBed.configureTestingModule({ imports: [CalendarTimeGrid] });
   const fixture = TestBed.createComponent(CalendarTimeGrid);
   const items = [
-    item({ title: 'Con hora' }),
+    item({ title: 'With time' }),
     item({
-      title: 'Todo el día',
+      title: 'All day',
       sourceId: 'ad',
       allDay: true,
       startsAt: '2026-11-25T00:00:00Z',
       endsAt: '2026-11-26T00:00:00Z',
     }),
     item({
-      title: 'Solapado',
+      title: 'Overlapping',
       sourceId: 'ov',
       startsAt: '2026-11-25T10:30:00',
       endsAt: '2026-11-25T11:30:00',
@@ -46,9 +46,7 @@ describe('CalendarTimeGrid', () => {
 
   it('puts all-day items in their own row and timed items in the column', () => {
     const { el } = setup('week');
-    expect(el.querySelector('[data-testid="calendar-allday"]')?.textContent).toContain(
-      'Todo el día',
-    );
+    expect(el.querySelector('[data-testid="calendar-allday"]')?.textContent).toContain('All day');
     const events = el.querySelectorAll('.calendar-time-grid__event');
     expect(events.length).toBe(2);
     const lefts = Array.from(events).map((event) =>
