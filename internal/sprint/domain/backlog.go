@@ -8,10 +8,10 @@ import (
 )
 
 var (
-	ErrInvalidAnchor = apperror.WithCode(apperror.KindValidation, "backlog.invalid_anchor", "The anchor issue must be in the target section and cannot be one of the moved ones")
-	ErrNoIssues      = apperror.WithCode(apperror.KindValidation, "backlog.no_issues", "Give at least one issue")
-	ErrTooManyIssues = apperror.WithCode(apperror.KindValidation, "backlog.too_many_issues", "Too many issues in one move (200 at most)")
-	ErrBothAnchors   = apperror.WithCode(apperror.KindValidation, "backlog.invalid_anchor", "Use before_issue_id or after_issue_id, not both")
+	ErrInvalidAnchor = apperror.WithCode(apperror.KindValidation, "backlog.invalid_anchor", "La incidencia ancla debe estar en la seccion de destino y no puede ser una de las movidas")
+	ErrNoIssues      = apperror.WithCode(apperror.KindValidation, "backlog.no_issues", "Indica al menos una incidencia")
+	ErrTooManyIssues = apperror.WithCode(apperror.KindValidation, "backlog.too_many_issues", "Demasiadas incidencias en un solo movimiento (200 como maximo)")
+	ErrBothAnchors   = apperror.WithCode(apperror.KindValidation, "backlog.invalid_anchor", "Usa before_issue_id o after_issue_id, no los dos")
 )
 
 // MaxMoveIssues limits how many issues a single reorder request moves.
