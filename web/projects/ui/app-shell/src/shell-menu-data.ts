@@ -49,7 +49,7 @@ export class ShellMenuData {
       hint:
         team.memberCount === undefined
           ? ''
-          : `${team.memberCount} ${team.memberCount === 1 ? 'persona' : 'personas'}`,
+          : `${team.memberCount} ${team.memberCount === 1 ? 'person' : 'people'}`,
     })),
     canCreateProject: this.orgs.canCreateProject(),
     canCreateTeam: this.auth.isAuthenticated(),
