@@ -158,7 +158,7 @@ function slug(text: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '');
-  return base || 'transicion';
+  return base || 'transition';
 }
 
 export function uniqueTransitionId(draft: WorkflowDraft, name: string): string {
@@ -197,7 +197,7 @@ export function duplicateTransition(
 ): { draft: WorkflowDraft; id: string } | null {
   const source = draft.transitions.find((transition) => transition.id === id);
   if (!source) return null;
-  const name = `${source.name} (copia)`;
+  const name = `${source.name} (copy)`;
   const copyId = uniqueTransitionId(draft, name);
   return {
     draft: { ...draft, transitions: [...draft.transitions, { ...source, id: copyId, name }] },
