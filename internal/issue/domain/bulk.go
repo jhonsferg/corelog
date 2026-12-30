@@ -25,11 +25,11 @@ const (
 )
 
 var (
-	ErrBulkEmpty         = apperror.WithCode(apperror.KindValidation, "issue.bulk_empty", "la peticion debe indicar al menos una incidencia")
-	ErrBulkTooMany       = apperror.WithCode(apperror.KindValidation, "issue.bulk_too_many", "una peticion masiva admite como maximo 200 incidencias")
-	ErrBulkActionUnknown = apperror.WithCode(apperror.KindValidation, "issue.bulk_action_unknown", "la accion masiva no existe")
-	ErrBulkParams        = apperror.WithCode(apperror.KindValidation, "issue.bulk_params_invalid", "los parametros de la accion masiva no son validos")
-	ErrLabelNotInProject = apperror.WithCode(apperror.KindValidation, "issue.label_not_in_project", "la etiqueta no pertenece al proyecto de la incidencia")
+	ErrBulkEmpty         = apperror.WithCode(apperror.KindValidation, "issue.bulk_empty", "the request must give at least one issue")
+	ErrBulkTooMany       = apperror.WithCode(apperror.KindValidation, "issue.bulk_too_many", "a bulk request allows at most 200 issues")
+	ErrBulkActionUnknown = apperror.WithCode(apperror.KindValidation, "issue.bulk_action_unknown", "the bulk action does not exist")
+	ErrBulkParams        = apperror.WithCode(apperror.KindValidation, "issue.bulk_params_invalid", "the bulk action parameters are not valid")
+	ErrLabelNotInProject = apperror.WithCode(apperror.KindValidation, "issue.label_not_in_project", "the label does not belong to the issue project")
 )
 
 // ParseBulkAction checks that the action is one of the supported bulk actions.
