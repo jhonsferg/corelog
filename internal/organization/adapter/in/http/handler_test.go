@@ -373,11 +373,11 @@ func TestSettingsPatchIsMergedOverCurrentValues(t *testing.T) {
 	token := tokenFor(t, uuid.New())
 	path := "/api/v1/organizations/" + uuid.NewString()
 
-	rec := doRequest(t, router, http.MethodPatch, path, token, `{"name":"New","settings":{"require_2fa":true}}`)
+	rec := doRequest(t, router, http.MethodPatch, path, token, `{"name":"Nuevo","settings":{"require_2fa":true}}`)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status %d: %s", rec.Code, rec.Body.String())
 	}
-	if svc.lastUpdate.Name == nil || *svc.lastUpdate.Name != "New" {
+	if svc.lastUpdate.Name == nil || *svc.lastUpdate.Name != "Nuevo" {
 		t.Fatalf("name not forwarded: %+v", svc.lastUpdate)
 	}
 	if svc.lastUpdate.Settings == nil || svc.lastUpdate.Settings.Require2FA == nil || !*svc.lastUpdate.Settings.Require2FA {
