@@ -22,7 +22,7 @@ function setup(patch: Record<string, unknown> = {}) {
 describe('EventPanel', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  it('lists when and the repetition in Spanish', () => {
+  it('lists when and the repetition', () => {
     const { el } = setup({
       detail: detail({ recurrenceRule: 'FREQ=WEEKLY;BYDAY=MO,WE;COUNT=10' }),
     });
