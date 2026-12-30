@@ -31,7 +31,7 @@ func (h *Handler) WithPermissions(service *authusecase.PermissionService) *Handl
 func (h *Handler) GetPermissions(w http.ResponseWriter, r *http.Request) {
 	actorID, globalRole, ok := actorFromRequest(r)
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authorized"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autorizado"))
 		return
 	}
 	projectID, ok := h.projectIDFromPath(w, r, actorID, globalRole)
@@ -50,7 +50,7 @@ func (h *Handler) GetPermissions(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) ReplacePermissions(w http.ResponseWriter, r *http.Request) {
 	actorID, globalRole, ok := actorFromRequest(r)
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authorized"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autorizado"))
 		return
 	}
 	projectID, ok := h.projectIDFromPath(w, r, actorID, globalRole)
@@ -84,7 +84,7 @@ func (h *Handler) ReplacePermissions(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) ResetPermissions(w http.ResponseWriter, r *http.Request) {
 	actorID, globalRole, ok := actorFromRequest(r)
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authorized"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autorizado"))
 		return
 	}
 	projectID, ok := h.projectIDFromPath(w, r, actorID, globalRole)
@@ -103,7 +103,7 @@ func (h *Handler) ResetPermissions(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) MyPermissions(w http.ResponseWriter, r *http.Request) {
 	actorID, globalRole, ok := actorFromRequest(r)
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authorized"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autorizado"))
 		return
 	}
 	projectID, ok := h.projectIDFromPath(w, r, actorID, globalRole)
