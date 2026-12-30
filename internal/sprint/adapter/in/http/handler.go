@@ -503,7 +503,7 @@ func (h *Handler) Velocity(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) requestContext(w http.ResponseWriter, r *http.Request) (uuid.UUID, string, uuid.UUID, bool) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "No autenticado"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "Not authenticated"))
 		return uuid.Nil, "", uuid.Nil, false
 	}
 	globalRole, _ := appmw.RoleFromContext(r.Context())
@@ -520,7 +520,7 @@ func (h *Handler) requestContext(w http.ResponseWriter, r *http.Request) (uuid.U
 func (h *Handler) sprintContext(w http.ResponseWriter, r *http.Request) (uuid.UUID, string, uuid.UUID, uuid.UUID, bool) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "No autenticado"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "Not authenticated"))
 		return uuid.Nil, "", uuid.Nil, uuid.Nil, false
 	}
 	globalRole, _ := appmw.RoleFromContext(r.Context())
