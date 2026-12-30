@@ -183,7 +183,7 @@ type twoFactorFixture struct {
 func newTwoFactorFixture(t *testing.T) *twoFactorFixture {
 	t.Helper()
 	users := newFakeUserRepo()
-	password := "safe-password-1"
+	password := "contrasena-segura-1"
 	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.MinCost)
 	if err != nil {
 		t.Fatal(err)
@@ -486,7 +486,7 @@ func TestDisableRequiresPasswordAndSecondFactor(t *testing.T) {
 	ctx := context.Background()
 	f.clk.Advance(domain.TOTPPeriod)
 
-	err := f.svc.Disable(ctx, f.userID, "wrong-password", port.CompleteLoginInput{Code: f.code()})
+	err := f.svc.Disable(ctx, f.userID, "contrasena-incorrecta", port.CompleteLoginInput{Code: f.code()})
 	if !errors.Is(err, domain.ErrIncorrectPassword) {
 		t.Fatalf("wrong password: got %v", err)
 	}
