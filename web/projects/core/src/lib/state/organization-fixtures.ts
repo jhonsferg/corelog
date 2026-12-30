@@ -15,7 +15,7 @@ export const ORG: Organization = {
   id: 'org-1',
   slug: 'acme',
   name: 'Acme',
-  description: 'Equipo de pruebas',
+  description: 'Test team',
   settings: {
     whoCanCreateProjects: 'members',
     whoCanCreateTeams: 'admins',
