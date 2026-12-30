@@ -66,7 +66,7 @@ describe('TwoFactorStore', () => {
     http
       .expectOne('/api/v1/auth/2fa/confirm')
       .flush(
-        { error: { code: 'auth.two_factor_invalid', message: 'El codigo no es valido' } },
+        { error: { code: 'auth.two_factor_invalid', message: 'The code is not valid' } },
         { status: 422, statusText: 'Unprocessable' },
       );
     await expect(confirm).rejects.toMatchObject({ code: 'auth.two_factor_invalid' });
@@ -91,7 +91,7 @@ describe('TwoFactorStore', () => {
     http
       .expectOne('/api/v1/auth/2fa/recovery-codes')
       .flush(
-        { error: { code: 'auth.incorrect_password', message: 'La contraseña no es correcta' } },
+        { error: { code: 'auth.incorrect_password', message: 'The password is not correct' } },
         { status: 401, statusText: 'Unauthorized' },
       );
     await expect(regenerate).rejects.toMatchObject({ code: 'auth.incorrect_password' });
