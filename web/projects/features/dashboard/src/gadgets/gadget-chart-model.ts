@@ -37,7 +37,7 @@ export function toChartModel(content: GadgetData): ChartModel | null {
     case 'pie': {
       const data = content.data;
       const groups = [...data.groups];
-      if (data.other > 0) groups.push({ key: '__other', label: 'Otros', count: data.other });
+      if (data.other > 0) groups.push({ key: '__other', label: 'Others', count: data.other });
       const labels = groups.map((group) => groupLabel(group.label));
       const colors =
         data.groupBy === 'status' ? groups.map((g) => STATUS_COLORS[g.key]) : undefined;
@@ -47,18 +47,18 @@ export function toChartModel(content: GadgetData): ChartModel | null {
         labels,
         series: [
           {
-            label: 'Incidencias',
+            label: 'Issues',
             data: groups.map((group) => group.count),
             colors: useColors ? (colors as string[]) : undefined,
           },
         ],
         table: {
-          headers: ['Grupo', 'Incidencias'],
+          headers: ['Group', 'Issues'],
           rows: groups.map((group, index) => [labels[index], group.count]),
         },
         isEmpty: data.total === 0,
-        emptyText: 'Sin incidencias para mostrar.',
-        emptyDescription: 'Cuando haya incidencias que coincidan, verás aquí el reparto.',
+        emptyText: 'No issues to show.',
+        emptyDescription: 'When there are matching issues, you will see the distribution here.',
       };
     }
     case 'created_vs_resolved': {
@@ -68,16 +68,16 @@ export function toChartModel(content: GadgetData): ChartModel | null {
         chartType: 'line',
         labels,
         series: [
-          { label: 'Creadas', data: series.map((point) => point.created) },
-          { label: 'Resueltas', data: series.map((point) => point.resolved) },
+          { label: 'Created', data: series.map((point) => point.created) },
+          { label: 'Resolved', data: series.map((point) => point.resolved) },
         ],
         table: {
-          headers: ['Día', 'Creadas', 'Resueltas'],
+          headers: ['Day', 'Created', 'Resolved'],
           rows: series.map((point, index) => [labels[index], point.created, point.resolved]),
         },
         isEmpty: content.data.totalCreated === 0 && content.data.totalResolved === 0,
-        emptyText: 'Sin actividad en este periodo.',
-        emptyDescription: 'No se crearon ni resolvieron incidencias en los días elegidos.',
+        emptyText: 'No activity in this period.',
+        emptyDescription: 'No issues were created or resolved on the chosen days.',
       };
     }
     case 'sprint_burndown': {
@@ -88,13 +88,13 @@ export function toChartModel(content: GadgetData): ChartModel | null {
         labels,
         series: [
           {
-            label: 'Pendiente',
+            label: 'Pending',
             data: points.map((point) => point.remaining ?? Number.NaN),
           },
           { label: 'Ideal', data: points.map((point) => point.ideal), dashed: true },
         ],
         table: {
-          headers: ['Día', 'Pendiente', 'Ideal'],
+          headers: ['Day', 'Pending', 'Ideal'],
           rows: points.map((point, index) => [
             labels[index],
             point.remaining ?? '-',
@@ -102,8 +102,9 @@ export function toChartModel(content: GadgetData): ChartModel | null {
           ]),
         },
         isEmpty: content.data.sprint === null || points.length === 0,
-        emptyText: 'No hay un sprint activo.',
-        emptyDescription: 'Cuando un sprint de tus proyectos esté activo, verás su burndown aquí.',
+        emptyText: 'There is no active sprint.',
+        emptyDescription:
+          'When a sprint of your projects is active, you will see its burndown here.',
       };
     }
     default:
