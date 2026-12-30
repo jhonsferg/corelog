@@ -257,7 +257,7 @@ func (t Trigger) Validate() error {
 			return invalid("trigger.query", "the CoreQL query is required in a scheduled rule")
 		}
 	default:
-		return invalid("trigger.type", "disparador desconocido")
+		return invalid("trigger.type", "unknown trigger")
 	}
 	for _, v := range []string{t.Field, t.From, t.To, t.Query} {
 		if utf8.RuneCountInString(v) > MaxTextLen {
@@ -293,7 +293,7 @@ func (c Condition) Validate(field string) error {
 			return invalid(field+".values", "give between 1 and 10 issue types")
 		}
 	default:
-		return invalid(field+".type", "condicion desconocida")
+		return invalid(field+".type", "unknown condition")
 	}
 	return nil
 }
@@ -324,7 +324,7 @@ func (a Action) Validate(field string) error {
 				return invalid(field+".team_id", "give the team of the rotation")
 			}
 		default:
-			return invalid(field+".who", "asignacion desconocida")
+			return invalid(field+".who", "unknown assignment")
 		}
 	case ActionSetField:
 		if !settableFields[a.Field] && !strings.HasPrefix(a.Field, "custom:") {
@@ -356,11 +356,11 @@ func (a Action) Validate(field string) error {
 				return invalid(field+".user_id", "give a valid user")
 			}
 		default:
-			return invalid(field+".who", "destinatario desconocido")
+			return invalid(field+".who", "unknown recipient")
 		}
 		return checkTemplate(field+".text", a.Text, true)
 	default:
-		return invalid(field+".type", "accion desconocida")
+		return invalid(field+".type", "unknown action")
 	}
 	return nil
 }
