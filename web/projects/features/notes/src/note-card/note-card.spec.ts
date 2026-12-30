@@ -6,11 +6,11 @@ import { NoteCard } from './note-card';
 
 const NOTE: Note = {
   id: 'n1',
-  title: 'Meeting',
-  body: 'Topics **important**',
+  title: 'Reunión',
+  body: 'Temas **importantes**',
   color: 'blue',
   pinned: false,
-  tags: ['work'],
+  tags: ['trabajo'],
   issueId: null,
   projectId: null,
   createdAt: '2026-11-01T10:00:00Z',
@@ -28,9 +28,9 @@ function setup(note: Note = NOTE) {
 describe('NoteCard', () => {
   it('shows title, rendered text, tags and the color of the note', () => {
     const { el } = setup();
-    expect(el.querySelector('.note-card__title')?.textContent).toContain('Meeting');
-    expect(el.querySelector('.note-card__body strong')?.textContent).toBe('important');
-    expect(el.querySelector('.note-card__chip')?.textContent).toContain('work');
+    expect(el.querySelector('.note-card__title')?.textContent).toContain('Reunión');
+    expect(el.querySelector('.note-card__body strong')?.textContent).toBe('importantes');
+    expect(el.querySelector('.note-card__chip')?.textContent).toContain('trabajo');
     expect(el.querySelector('.note-card')?.getAttribute('data-color')).toBe('blue');
   });
 
@@ -39,7 +39,7 @@ describe('NoteCard', () => {
     const labels = Array.from(el.querySelectorAll('.note-card__action')).map((button) =>
       button.getAttribute('aria-label'),
     );
-    expect(labels).toEqual(['Pin the note', 'Change the note color', 'Delete the note']);
+    expect(labels).toEqual(['Fijar la nota', 'Cambiar el color de la nota', 'Eliminar la nota']);
   });
 
   it('emits open, pin and delete', () => {
@@ -66,11 +66,11 @@ describe('NoteCard', () => {
     const { el } = setup({ ...NOTE, pinned: true });
     const pin = el.querySelector('.note-card__action') as HTMLElement;
     expect(pin.getAttribute('aria-pressed')).toBe('true');
-    expect(pin.getAttribute('aria-label')).toBe('Unpin the note');
+    expect(pin.getAttribute('aria-label')).toBe('Quitar la fijación de la nota');
   });
 
   it('labels a note without title or text', () => {
     const { el } = setup({ ...NOTE, title: '', body: '' });
-    expect(el.textContent).toContain('Note without content');
+    expect(el.textContent).toContain('Nota sin contenido');
   });
 });
