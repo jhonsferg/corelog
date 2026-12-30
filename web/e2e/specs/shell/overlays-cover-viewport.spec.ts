@@ -246,13 +246,13 @@ test.describe('dialogs and panels cover the screen and are not clipped', () => {
     const page = await as('owner');
     await openShell(page);
 
-    await page.getByRole('button', { name: /^Notificaciones/ }).click();
+    await page.getByRole('button', { name: /^Notifications/ }).click();
     const bell = page.locator('.p-popover').last();
     await expectCoversViewport(bell, 'notifications panel');
     await page.keyboard.press('Escape');
     await expect(bell).toBeHidden();
 
-    const user = page.getByRole('button', { name: /^Menu of / });
+    const user = page.locator('.user-menu__trigger');
     await user.click();
     const userMenu = page.getByRole('menu', { name: /^Account of / });
     await expectCoversViewport(userMenu, 'user menu');
@@ -308,7 +308,7 @@ test.describe('dialogs and panels cover the screen and are not clipped', () => {
     const target = workflow.statuses.find((status) => status.id !== workflow.initial_status_id);
     expect(target, 'a second status to move to').toBeDefined();
     await addTransitionViaApi(owner, project.id, {
-      id: 'completar',
+      id: 'complete-data',
       name: 'Complete with data',
       from: [workflow.initial_status_id],
       to: (target as { id: string }).id,
@@ -326,7 +326,7 @@ test.describe('dialogs and panels cover the screen and are not clipped', () => {
     const menu = page.getByRole('menu', { name: 'Change status' });
     await expectCoversViewport(menu, 'transition menu');
     expect(await menu.evaluate((el) => !!el.closest('.cdk-overlay-container'))).toBe(true);
-    await page.getByTestId('transition-option-completar').click();
+    await page.getByTestId('transition-option-complete-data').click();
 
     const dialog = page.getByRole('dialog').last();
     await expectCoversViewport(dialog, 'transition dialog', { modal: true, tall: true });
