@@ -4,7 +4,7 @@
 
 **Objetivo:** que la imagen `nginx-clang` y esta documentación no se queden atrás: cómo se versiona cada revisión, cómo se detectan versiones nuevas de las dependencias, cómo se actualiza y se despliega sin sorpresas, cómo se compila más rápido y qué limitaciones del compilador conviene conocer.
 
-Archivos: [`recursos/nginx-image/`](recursos/nginx-image/): `Dockerfile` (vigente), `releases/` (todas las revisiones), `CHANGELOG.md`, `build.sh`, `smoke-test.sh`, `check-updates.sh`, `check-docs.sh`, `repro-clang.sh`.
+Archivos: [`recursos/nginx-image/`](recursos/nginx-image/): `Dockerfile` (vigente), `CHANGELOG.md`, `build.sh`, `smoke-test.sh`, `check-updates.sh`, `check-docs.sh`, `repro-clang.sh`.
 
 ## 1. Esquema de versionado
 
@@ -19,8 +19,8 @@ Ejemplos reales: `1.31.6-r1` (original) → `1.31.9-r1` → `1.31.9-r2` → `1.3
 
 Reglas:
 
-- **Una revisión publicada no se modifica.** Si hay que cambiar algo, se sube `IMAGE_REVISION`. `check-docs.sh` falla si `releases/Dockerfile.<tag>` difiere del vigente.
-- **Cada revisión queda archivada** sin cambios en [`releases/Dockerfile.<tag>`](recursos/nginx-image/releases/): `build.sh` la copia al construir. Así cualquier etiqueta publicada se puede reconstruir.
+- **Una revisión publicada no se modifica.** Si hay que cambiar algo, se sube `IMAGE_REVISION`.
+- **Cada revisión se recupera del historial de git**, así cualquier etiqueta publicada se puede reconstruir.
 - El `Dockerfile` de la raíz es siempre el de la última revisión.
 - Las revisiones de prueba usan sufijo (`r2-test`, `r2-ossl3.6.5`) y no se archivan ni se despliegan.
 - La imagen lleva etiquetas OCI y `nginx-clang.revision`, `.nginx`, `.openssl`, `.zlib`, `.pcre2`, `.modsecurity`, `.llvm`: se puede consultar la versión de cada componente de un contenedor en marcha con `docker image inspect`.
@@ -35,9 +35,9 @@ Las versiones están en un único bloque `ARG` al inicio del Dockerfile (incluid
 | Herramienta | Qué hace | Cuándo |
 |---|---|---|
 | [`check-updates.sh`](recursos/nginx-image/check-updates.sh) | Compara cada versión fijada con la última publicada (nginx, LLVM, CMake, Ninja, OpenSSL, PCRE2, zlib, libmaxminddb, Brotli, yajl, libxml2, ModSecurity, módulos, pkgconf, ngx_brotli) y clasifica `ok` / `PATCH` / `MINOR` / `MAJOR` | Al menos una vez al mes, y siempre que haya un aviso de seguridad |
-| [`build.sh`](recursos/nginx-image/build.sh) | Construye, etiqueta según el Dockerfile, verifica, ejecuta la prueba funcional y archiva en `releases/` | En cada cambio |
+| [`build.sh`](recursos/nginx-image/build.sh) | Construye, etiqueta según el Dockerfile, verifica y ejecuta la prueba funcional | En cada cambio |
 | [`smoke-test.sh`](recursos/nginx-image/smoke-test.sh) | 15 comprobaciones funcionales sobre un nginx de prueba en puertos altos | Lo ejecuta `build.sh`; también a mano antes de desplegar |
-| [`check-docs.sh`](recursos/nginx-image/check-docs.sh) | **Falla** si la tabla de versiones del documento 06 no coincide con el Dockerfile, si falta la entrada del `CHANGELOG`, si `nginx-container` no apunta a la etiqueta vigente o si el archivo de `releases/` difiere | Antes de abrir el PR; ideal en CI |
+| [`check-docs.sh`](recursos/nginx-image/check-docs.sh) | **Falla** si la tabla de versiones del documento 06 no coincide con el Dockerfile, si falta la entrada del `CHANGELOG` o si `nginx-container` no apunta a la etiqueta vigente | Antes de abrir el PR; ideal en CI |
 
 ```bash
 cd docs/vps/recursos/nginx-image
@@ -97,7 +97,7 @@ Seguir en este orden. **Cada paso que toca la imagen toca también la documentac
    - Cambiar el `ARG` de cada componente.
    - Si el componente no publica firma/suma verificable, **recalcular y actualizar su `*_SHA256`** (`curl -fsSL URL | sha256sum`).
    - Subir `IMAGE_REVISION` (`r2` → `r3`), o ponerlo en `r1` si cambia la versión de nginx.
-4. **Construir y probar.** `./build.sh`: construye, verifica, ejecuta `smoke-test.sh` (debe dar 15/15) y archiva `releases/Dockerfile.<tag>`.
+4. **Construir y probar.** `./build.sh`: construye, verifica, ejecuta `smoke-test.sh` (debe dar 15/15).
 5. **Actualizar la documentación.**
    - [`CHANGELOG.md`](recursos/nginx-image/CHANGELOG.md): nueva entrada **encima** con fecha, etiqueta y qué cambió respecto de la anterior (separar seguridad, versiones, compilación, operación).
    - La tabla de versiones y la etiqueta del documento [06](06-imagen-nginx-clang.md).
@@ -274,11 +274,10 @@ Para una migración desde el modo Compose o una puesta en marcha, el script [`mi
 |---|---|
 | `./check-updates.sh` | Todo `ok` (o `MAJOR` conocidos y justificados) |
 | `./check-docs.sh` | Sin `OUT OF DATE` |
-| `./build.sh` | `15 passed, 0 failed`, y `releases/Dockerfile.<tag>` creado |
+| `./build.sh` | `15 passed, 0 failed` |
 | `docker image inspect nginx-clang:<tag> --format '{{json .Config.Labels}}'` | Revisión y versiones coherentes con la tabla del documento 06 |
 | `nginx -V` en el servidor | La versión de nginx y de OpenSSL esperadas, `built by clang` |
 | Línea base de sitios antes y después de desplegar | Idéntica |
-| `ls releases/` | Un archivo por revisión publicada |
 
 ## 9. Compilar `ngx_otel_module`: incidencias y medidas
 
