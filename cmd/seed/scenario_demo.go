@@ -31,7 +31,7 @@ type demoEntry struct {
 	team                 int // 1-based index into demoTeams, 0 for none
 }
 
-var demoTeams = []string{"Core Development", "Soporte Nivel 1", "Soporte Nivel 2", "Seguridad", "Infraestructura"}
+var demoTeams = []string{"Core Development", "Support Level 1", "Support Level 2", "Security", "Infrastructure"}
 
 // demoRoster lists the people of the demo organization "corelog". Former agents
 // are organization members and former requesters are guests.
@@ -118,24 +118,24 @@ func projectMembersFor(entries []demoEntry, lead int) []member {
 func demoProjects() []projectSpec {
 	return []projectSpec{
 		{
-			key: "CORE", name: "Plataforma CoreLog", description: "Main platform project",
+			key: "CORE", name: "CoreLog Platform", description: "Main platform project",
 			kind: "kanban", visibility: "open", lead: 0, labels: commonLabels,
-			components: []componentSpec{{"API", "Backend REST endpoints"}, {"Frontend", "React interface of the dashboard"}, {"Database", "Esquema, migraciones y consultas"}},
+			components: []componentSpec{{"API", "Backend REST endpoints"}, {"Frontend", "React interface of the dashboard"}, {"Database", "Schema, migrations and queries"}},
 		},
 		{
-			key: "OPS", name: "Operaciones e infraestructura", description: "Operacion, despliegues y monitoreo",
+			key: "OPS", name: "Operations and infrastructure", description: "Operations, deployments and monitoring",
 			kind: "kanban", visibility: "open", lead: 1, labels: commonLabels,
-			components: []componentSpec{{"Red", "Conectividad y balanceo"}, {"Servidores", "Hosts, VPS y contenedores"}, {"Monitoreo", "Alertas, metricas y logs"}},
+			components: []componentSpec{{"Red", "Connectivity and balancing"}, {"Servidores", "Hosts, VPS and containers"}, {"Monitoreo", "Alerts, metrics and logs"}},
 		},
 		{
-			key: "SEC", name: "Seguridad", description: "Security and compliance findings",
+			key: "SEC", name: "Security", description: "Security and compliance findings",
 			kind: "scrum", template: "scrum", color: "palette-9", visibility: "private", lead: 2, labels: commonLabels,
-			components: []componentSpec{{"Autenticacion", "Login, sesiones y JWT"}, {"Auditoria", "Change traceability"}, {"Politicas", "Access and password policies"}},
+			components: []componentSpec{{"Authentication", "Login, sessions and JWT"}, {"Audit", "Change traceability"}, {"Policies", "Access and password policies"}},
 		},
 		{
 			key: "WEB", name: "Portal web", description: "Public site and user experience",
 			kind: "scrum", visibility: "open", lead: 0, labels: commonLabels,
-			components: []componentSpec{{"UI", "Componentes visuales"}, {"Accesibilidad", "Contrast, keyboard and screen readers"}, {"Rendimiento", "Load times and bundle"}},
+			components: []componentSpec{{"UI", "Visual components"}, {"Accessibility", "Contrast, keyboard and screen readers"}, {"Performance", "Load times and bundle"}},
 		},
 	}
 }
@@ -220,10 +220,10 @@ func addDemoFilters(ds *dataset) {
 		owner         uuid.UUID
 		name, payload string
 	}{
-		{admin, "Criticos abiertos", `{"status":"open","priority":"critical"}`},
-		{admin, "En progreso", `{"status":"in_progress"}`},
+		{admin, "Open critical", `{"status":"open","priority":"critical"}`},
+		{admin, "In progress", `{"status":"in_progress"}`},
 		{admin, "Bugs", `{"issue_type":"bug"}`},
-		{agent, "Mis pendientes", `{"status":"in_progress"}`},
+		{agent, "My to-dos", `{"status":"in_progress"}`},
 		{agent, "High priority", `{"priority":"high"}`},
 	} {
 		filters.add(idFor("saved_filter", f.owner.String(), f.name), f.owner, f.name, f.payload, at, at)
@@ -238,7 +238,7 @@ func addDemoNotifications(ds *dataset, recs []issueRec) {
 		uid := userID(email)
 		for j := 0; j < 5; j++ {
 			rec := recs[(ri*17+j*11)%len(recs)]
-			kind, message := "issue_assigned", "Te asignaron "+rec.summary
+			kind, message := "issue_assigned", "You were assigned "+rec.summary
 			if j%2 == 1 {
 				kind, message = "comment_added", "New comment on "+rec.summary
 			}
