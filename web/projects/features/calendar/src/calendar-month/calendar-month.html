@@ -1,4 +1,9 @@
-<div class="calendar-month" role="grid" aria-label="Month calendar" data-testid="calendar-month">
+<div
+  class="calendar-month"
+  role="grid"
+  aria-label="Calendario del mes"
+  data-testid="calendar-month"
+>
   <div class="calendar-month__head" role="row">
     @for (header of headers; track header) {
       <div class="calendar-month__weekday" role="columnheader">{{ header }}</div>
@@ -27,13 +32,13 @@
                 type="button"
                 class="calendar-month__number"
                 tabindex="-1"
-                [attr.aria-label]="'View the day ' + dayLabel(day.date, 0)"
+                [attr.aria-label]="'Ver el día ' + dayLabel(day.date, 0)"
                 (click)="dayOpened.emit(day.date)"
               >
                 {{ day.date.getDate() }}
               </button>
               @if (day.iso === today) {
-                <span class="calendar-month__today">today</span>
+                <span class="calendar-month__today">hoy</span>
               }
             </div>
             <ul class="calendar-month__items">
@@ -64,10 +69,10 @@
                   <button
                     type="button"
                     class="calendar-month__more"
-                    [attr.aria-label]="'View the ' + items.length + ' items of the day'"
+                    [attr.aria-label]="'Ver los ' + items.length + ' elementos del día'"
                     (click)="dayOpened.emit(day.date)"
                   >
-                    +{{ items.length - maxChips }} more
+                    +{{ items.length - maxChips }} más
                   </button>
                 </li>
               }
