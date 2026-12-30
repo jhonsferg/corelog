@@ -104,7 +104,7 @@ func (s *Service) List(ctx context.Context, actorID uuid.UUID, query port.ListQu
 		query.Limit = DefaultListLimit
 	}
 	if query.Limit < 1 || query.Limit > MaxListLimit {
-		return port.ListPage{}, apperror.WithCode(apperror.KindValidation, "note.invalid", "el limite debe estar entre 1 y 100")
+		return port.ListPage{}, apperror.WithCode(apperror.KindValidation, "note.invalid", "the limit must be between 1 and 100")
 	}
 	query.Query = strings.TrimSpace(query.Query)
 	if tag := strings.TrimSpace(query.Tag); tag != "" {
