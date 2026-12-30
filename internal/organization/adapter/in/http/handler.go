@@ -59,7 +59,7 @@ func NewHandler(service port.Service, emails UserEmailLookup, clk clock.Clock, j
 func actorFrom(r *http.Request) (uuid.UUID, error) {
 	id, ok := middleware.UserIDFromContext(r.Context())
 	if !ok {
-		return uuid.Nil, apperror.WithCode(apperror.KindUnauthorized, "auth.unauthorized", "authentication required")
+		return uuid.Nil, apperror.WithCode(apperror.KindUnauthorized, "auth.unauthorized", "autenticación requerida")
 	}
 	return id, nil
 }
@@ -67,7 +67,7 @@ func actorFrom(r *http.Request) (uuid.UUID, error) {
 func pathUUID(r *http.Request, name string) (uuid.UUID, error) {
 	id, err := uuid.Parse(chi.URLParam(r, name))
 	if err != nil {
-		return uuid.Nil, apperror.WithCode(apperror.KindValidation, CodeIDInvalid, "identifier not valid")
+		return uuid.Nil, apperror.WithCode(apperror.KindValidation, CodeIDInvalid, "identificador no válido")
 	}
 	return id, nil
 }
@@ -77,7 +77,7 @@ func decodeStrict(r *http.Request, dst any) error {
 	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(dst); err != nil {
-		return apperror.WithCode(apperror.KindValidation, CodeBodyInvalid, "request body not valid")
+		return apperror.WithCode(apperror.KindValidation, CodeBodyInvalid, "cuerpo de la petición no válido")
 	}
 	if err := validation.Struct(dst); err != nil {
 		return validation.Failed(dst, err)
