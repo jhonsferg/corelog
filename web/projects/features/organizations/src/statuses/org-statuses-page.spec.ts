@@ -24,9 +24,9 @@ if (!window.matchMedia) {
 }
 
 const STATUSES: OrganizationStatus[] = [
-  { id: 's1', name: 'Por hacer', category: 'todo', position: 0 },
-  { id: 's2', name: 'En curso', category: 'in_progress', position: 1 },
-  { id: 's3', name: 'Hecho', category: 'done', position: 2 },
+  { id: 's1', name: 'To Do', category: 'todo', position: 0 },
+  { id: 's2', name: 'In Progress', category: 'in_progress', position: 1 },
+  { id: 's3', name: 'Done', category: 'done', position: 2 },
 ];
 
 type Api = Record<
@@ -74,34 +74,34 @@ describe('OrgStatusesPage', () => {
 
   it('lists the statuses with their category', () => {
     mount('owner');
-    expect(rowNames()).toEqual(['Por hacer', 'En curso', 'Hecho']);
-    expect(document.body.textContent).toContain('Por hacer');
-    expect(document.body.textContent).toContain('Hecho');
+    expect(rowNames()).toEqual(['To Do', 'In Progress', 'Done']);
+    expect(document.body.textContent).toContain('To Do');
+    expect(document.body.textContent).toContain('Done');
   });
 
   it('is read-only for members that do not administer the organization', () => {
     mount('member');
     expect(rowNames()).toHaveLength(3);
-    expect(document.body.textContent).toContain('Solo lectura');
+    expect(document.body.textContent).toContain('Read only');
     expect(document.querySelector('[data-testid="status-create"]')).toBeNull();
-    expect(document.querySelector('button[aria-label="Eliminar Hecho"]')).toBeNull();
+    expect(document.querySelector('button[aria-label="Delete Done"]')).toBeNull();
   });
 
   it('reorders with the buttons and sends the whole order', () => {
     const { api, fixture } = mount('owner');
-    click('Bajar Por hacer');
+    click('Move down To Do');
     fixture.detectChanges();
     expect(api.reorderStatuses).toHaveBeenCalledWith('org-1', ['s2', 's1', 's3']);
   });
 
   it('creates a status from the dialog', () => {
     const { api, fixture } = mount('owner');
-    click('Nuevo estado');
+    click('New status');
     fixture.detectChanges();
     const input = document.querySelector('app-dialog input[type="text"]') as HTMLInputElement;
     input.value = 'Bloqueado';
     input.dispatchEvent(new Event('input', { bubbles: true }));
-    click('Guardar');
+    click('Save');
     fixture.detectChanges();
     expect(api.createStatus).toHaveBeenCalledWith('org-1', { name: 'Bloqueado', category: 'todo' });
   });
@@ -115,17 +115,17 @@ describe('OrgStatusesPage', () => {
           ? throwError(() => ({
               status: 409,
               code: 'workflow.status_in_use',
-              message: 'en uso',
+              message: 'in use',
               details: [],
             }))
           : of(2);
       },
     });
-    click('Eliminar Hecho');
+    click('Delete Done');
     fixture.detectChanges();
-    click('Eliminar');
+    click('Delete');
     fixture.detectChanges();
-    expect(document.body.textContent).toContain('Elige a qué estado pasarlos');
+    expect(document.body.textContent).toContain('Choose which status to move them to');
     expect(
       (document.querySelector('[data-testid="status-delete-confirm"] button') as HTMLButtonElement)
         .disabled,
