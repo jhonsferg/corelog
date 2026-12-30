@@ -5,15 +5,15 @@ import { FilterBar, FilterDefinition } from './filter-bar';
 
 const statusFilter: FilterDefinition = {
   key: 'status',
-  label: 'Status',
-  options: [{ value: 'open', label: 'Open' }],
+  label: 'Estado',
+  options: [{ value: 'open', label: 'Abierto' }],
   onChange: () => {},
 };
 
 @Component({
   imports: [FilterBar],
   template: `
-    <ng-template #actions><button type="button">Save filter</button></ng-template>
+    <ng-template #actions><button type="button">Guardar filtro</button></ng-template>
     <app-filter-bar
       [(searchValue)]="search"
       [filters]="filters()"
@@ -47,20 +47,20 @@ describe('FilterBar', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
 
-    expect(el.querySelector('input[aria-label="Search"]')).not.toBeNull();
+    expect(el.querySelector('input[aria-label="Buscar"]')).not.toBeNull();
     expect(
-      el.querySelector('[role="combobox"][aria-label="Status"], p-select[ariaLabel="Status"]'),
+      el.querySelector('[role="combobox"][aria-label="Estado"], p-select[ariaLabel="Estado"]'),
     ).not.toBeNull();
   });
 
   it('shows the clear action only when a filter is active', () => {
     const fixture = create();
     const el = fixture.nativeElement as HTMLElement;
-    expect(buttonByText(el, 'Clear filters')).toBeUndefined();
+    expect(buttonByText(el, 'Limpiar filtros')).toBeUndefined();
 
     fixture.componentInstance.search.set('login');
     fixture.detectChanges();
-    buttonByText(el, 'Clear filters')?.click();
+    buttonByText(el, 'Limpiar filtros')?.click();
     expect(fixture.componentInstance.onClear).toHaveBeenCalledTimes(1);
   });
 
@@ -68,7 +68,7 @@ describe('FilterBar', () => {
     const fixture = create();
     fixture.componentInstance.withActions.set(true);
     fixture.detectChanges();
-    expect(buttonByText(fixture.nativeElement as HTMLElement, 'Save filter')).toBeDefined();
+    expect(buttonByText(fixture.nativeElement as HTMLElement, 'Guardar filtro')).toBeDefined();
   });
 
   it('shows one removable chip per active filter and for the search text', () => {
@@ -82,15 +82,15 @@ describe('FilterBar', () => {
     const chips = Array.from(el.querySelectorAll('.filter-bar__chip-text')).map(
       (c) => c.textContent,
     );
-    expect(chips).toEqual(['Search: login', 'Status: Open']);
+    expect(chips).toEqual(['Búsqueda: login', 'Estado: Abierto']);
 
     (
-      el.querySelector('button[aria-label="Remove filter Status: Open"]') as HTMLButtonElement
+      el.querySelector('button[aria-label="Quitar filtro Estado: Abierto"]') as HTMLButtonElement
     ).click();
     expect(onChange).toHaveBeenCalledWith(undefined);
 
     (
-      el.querySelector('button[aria-label="Remove filter Search: login"]') as HTMLButtonElement
+      el.querySelector('button[aria-label="Quitar filtro Búsqueda: login"]') as HTMLButtonElement
     ).click();
     fixture.detectChanges();
     expect(fixture.componentInstance.search()).toBe('');
