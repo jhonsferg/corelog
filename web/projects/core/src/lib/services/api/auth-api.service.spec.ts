@@ -158,13 +158,13 @@ describe('AuthApiService', () => {
   it('sends the password change with snake_case fields', () => {
     const { service, http } = setup();
 
-    service.changePassword({ currentPassword: 'actual', newPassword: 'nueva' }).subscribe();
+    service.changePassword({ currentPassword: 'actual', newPassword: 'new' }).subscribe();
 
     const request = http.expectOne({ method: 'POST', url: '/api/v1/users/me/password' });
     expect(request.request.body).toEqual({
       current_password: 'actual',
-      new_password: 'nueva',
-      new_password_confirmation: 'nueva',
+      new_password: 'new',
+      new_password_confirmation: 'new',
     });
     request.flush(null);
     http.verify();
