@@ -38,7 +38,7 @@ const cardOf = (page: Page, title: string) =>
 
 test.describe('my notes', () => {
   test('creates a note from the composer with a label and color', async ({ as, api, data }) => {
-    const marker = data.uniqueName('nota');
+    const marker = data.uniqueName('note');
     const member = await api('member');
     try {
       const page = await as('member');
@@ -50,7 +50,7 @@ test.describe('my notes', () => {
       await page.getByLabel('Note text').fill('Review **the plan** of the sprint');
       await page.getByLabel('Labels', { exact: true }).fill('E2E-Plan');
       await page.getByLabel('Labels', { exact: true }).press('Enter');
-      await page.getByRole('radio', { name: 'Verde' }).click();
+      await page.getByRole('radio', { name: 'Green' }).click();
       await page.getByRole('button', { name: 'Save note' }).click();
 
       const card = cardOf(page, marker);
@@ -74,7 +74,7 @@ test.describe('my notes', () => {
   });
 
   test('pins a note and it moves to the Pinned section', async ({ as, api, data }) => {
-    const title = data.uniqueName('fijar');
+    const title = data.uniqueName('pin');
     const note = await createNote(data, { title, body: 'x' });
     const page = await as('member');
     await page.goto(appPath('/notes'));
@@ -113,8 +113,8 @@ test.describe('my notes', () => {
   });
 
   test('searches the notes by text', async ({ as, data }) => {
-    const hit = data.uniqueName('busqueda');
-    const miss = data.uniqueName('ajena');
+    const hit = data.uniqueName('search');
+    const miss = data.uniqueName('other');
     await createNote(data, { title: hit });
     await createNote(data, { title: miss });
     const page = await as('member');
@@ -125,7 +125,7 @@ test.describe('my notes', () => {
   });
 
   test('deletes a note and recovers it with Undo', async ({ as, api, data }) => {
-    const title = data.uniqueName('borrar');
+    const title = data.uniqueName('delete');
     const note = await createNote(data, { title });
     const page = await as('member');
     await page.goto(appPath('/notes'));
@@ -145,14 +145,14 @@ test.describe('my notes', () => {
     data,
   }) => {
     const member = await api('member');
-    const project = await data.createProject('member', await orgIdBySlug(member, 'acme'), 'notas');
-    const summary = data.uniqueName('incidencia');
+    const project = await data.createProject('member', await orgIdBySlug(member, 'acme'), 'notes');
+    const summary = data.uniqueName('issue');
     const issue = await data.create<{ id: string; key: string }>('member', 'issues', {
       summary,
       description: 'Test issue for notes.',
       project_id: project.id,
     });
-    const title = data.uniqueName('vinculada');
+    const title = data.uniqueName('linked');
     const note = await createNote(data, { title });
 
     const page = await as('member');
@@ -181,13 +181,13 @@ test.describe('my notes', () => {
 
   test('"Add to my notes" creates a note linked to the issue', async ({ as, api, data }) => {
     const member = await api('member');
-    const project = await data.createProject('member', await orgIdBySlug(member, 'acme'), 'notas');
+    const project = await data.createProject('member', await orgIdBySlug(member, 'acme'), 'notes');
     const issue = await data.create<{ id: string; key: string }>('member', 'issues', {
-      summary: data.uniqueName('incidencia'),
+      summary: data.uniqueName('issue'),
       description: 'Test issue for notes.',
       project_id: project.id,
     });
-    const marker = data.uniqueName('apunte');
+    const marker = data.uniqueName('jotting');
     try {
       const page = await as('member');
       await page.goto(appPath(`/browse/${issue.key}`));
@@ -207,8 +207,8 @@ test.describe('my notes', () => {
     api,
     data,
   }) => {
-    const title = data.uniqueName('privada');
-    const note = await createNote(data, { title, body: 'secreto' });
+    const title = data.uniqueName('private');
+    const note = await createNote(data, { title, body: 'secret' });
 
     const viewer = await api('viewer');
     expect((await viewer.get(`notes/${note.id}`)).status()).toBe(404);
@@ -228,7 +228,7 @@ test.describe('my notes', () => {
   });
 
   test('the quick draft opens with n, saves and closes with Escape', async ({ as, api, data }) => {
-    const marker = data.uniqueName('rapida');
+    const marker = data.uniqueName('quick');
     const member = await api('member');
     try {
       const page = await as('member');
@@ -271,13 +271,13 @@ test.describe('my notes', () => {
   test('layout of the notes page and the quick draft', async ({ as, data, audit }) => {
     for (let index = 0; index < 4; index++) {
       await createNote(data, {
-        title: data.uniqueName(`diseno${index}`),
+        title: data.uniqueName(`layout${index}`),
         body:
           index % 2 === 0
             ? 'Short text'
             : 'Text\n\n- one\n- two\n- three\n\nMore text of the note.',
         color: ['yellow', 'blue', 'green', 'pink'][index],
-        tags: ['e2e-diseno'],
+        tags: ['e2e-layout'],
       });
     }
     const page = await as('member');
