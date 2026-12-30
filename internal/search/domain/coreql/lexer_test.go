@@ -135,7 +135,7 @@ func TestTokenizeIllegalCharactersCarryMessages(t *testing.T) {
 	if toks[1].Kind != TokIllegal || toks[1].Pos != 2 || toks[1].Len != 1 {
 		t.Fatalf("illegal token = %+v", toks[1])
 	}
-	if !strings.Contains(toks[1].Message, "invalid character") {
+	if !strings.Contains(toks[1].Message, "carácter no válido") {
 		t.Fatalf("message = %q", toks[1].Message)
 	}
 }
