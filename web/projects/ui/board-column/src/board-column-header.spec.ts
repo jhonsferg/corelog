@@ -16,7 +16,7 @@ interface Inputs {
 
 function create(inputs: Inputs): HTMLElement {
   const fixture = TestBed.createComponent(BoardColumnHeader);
-  fixture.componentRef.setInput('name', 'In Progress');
+  fixture.componentRef.setInput('name', 'En curso');
   for (const [key, value] of Object.entries(inputs)) {
     fixture.componentRef.setInput(key, value);
   }
@@ -27,7 +27,7 @@ function create(inputs: Inputs): HTMLElement {
 describe('BoardColumnHeader', () => {
   it('shows the name, the count and the estimate', () => {
     const el = create({ count: 3, estimate: '8 pts' });
-    expect(el.querySelector('.board-column-header__name')?.textContent).toContain('In Progress');
+    expect(el.querySelector('.board-column-header__name')?.textContent).toContain('En curso');
     expect(el.querySelector('.board-column-header__count')?.textContent?.trim()).toBe('3');
     expect(el.querySelector('.board-column-header__estimate')?.textContent).toContain('8 pts');
   });
@@ -49,7 +49,7 @@ describe('BoardColumnHeader', () => {
     const count = el.querySelector('.board-column-header__count--over');
     expect(count).not.toBeNull();
     expect(count?.querySelector('.pi-exclamation-triangle')).not.toBeNull();
-    expect(count?.getAttribute('aria-label')).toContain('Over the limit');
+    expect(count?.getAttribute('aria-label')).toContain('Límite superado');
     expect(el.querySelector('header')?.getAttribute('data-wip-state')).toBe('over_max');
   });
 
