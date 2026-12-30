@@ -163,7 +163,7 @@ var (
 	// ErrNotFound hides dashboards the viewer cannot see.
 	ErrNotFound = apperror.WithCode(apperror.KindNotFound, CodeNotFound, "dashboard not found")
 	// ErrGadgetNotFound is returned when a gadget id does not belong to the dashboard.
-	ErrGadgetNotFound = apperror.WithCode(apperror.KindNotFound, CodeGadgetNotFound, "gadget no encontrado")
+	ErrGadgetNotFound = apperror.WithCode(apperror.KindNotFound, CodeGadgetNotFound, "gadget not found")
 	// ErrForbidden is returned when the viewer sees the dashboard but cannot do the action.
 	ErrForbidden = apperror.WithCode(apperror.KindForbidden, CodeForbidden, "you do not have permission for this action on the dashboard")
 	// ErrNameTaken is returned when the owner already has a dashboard with that name.
