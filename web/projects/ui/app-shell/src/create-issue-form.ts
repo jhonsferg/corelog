@@ -115,15 +115,15 @@ export class CreateIssueForm {
   protected readonly typeOptions = this.catalog.typeOptions;
   protected readonly priorityOptions = this.catalog.priorityOptions;
   protected readonly summaryMessages = {
-    required: 'Write a summary.',
-    minlength: `The summary must have at least ${ISSUE_SUMMARY_MIN_LENGTH} characters.`,
-    maxlength: `The summary cannot be longer than ${ISSUE_SUMMARY_MAX_LENGTH} characters.`,
+    required: 'Escribe un resumen.',
+    minlength: `El resumen debe tener al menos ${ISSUE_SUMMARY_MIN_LENGTH} caracteres.`,
+    maxlength: `El resumen no puede superar ${ISSUE_SUMMARY_MAX_LENGTH} caracteres.`,
   };
   protected readonly descriptionMessages = {
-    required: 'Describe the issue.',
-    minlength: `The description must have at least ${ISSUE_DESCRIPTION_MIN_LENGTH} characters.`,
+    required: 'Describe la incidencia.',
+    minlength: `La descripción debe tener al menos ${ISSUE_DESCRIPTION_MIN_LENGTH} caracteres.`,
   };
-  protected readonly projectMessages = { required: 'Choose a project.' };
+  protected readonly projectMessages = { required: 'Elige un proyecto.' };
   protected readonly summaryMaxLength = ISSUE_SUMMARY_MAX_LENGTH;
 
   protected readonly unsavedTitle = UNSAVED_TITLE;
@@ -188,7 +188,9 @@ export class CreateIssueForm {
     () => this.view() !== 'done' && (this.view() !== 'empty' || this.canCreateProject()),
   );
 
-  protected readonly heading = computed(() => (this.created() ? 'Issue created' : 'Create issue'));
+  protected readonly heading = computed(() =>
+    this.created() ? 'Incidencia creada' : 'Crear incidencia',
+  );
   protected readonly createdKey = computed(() => {
     const issue = this.created();
     return issue ? issueKeyOf(issue) : '';
@@ -275,7 +277,7 @@ export class CreateIssueForm {
       (field) => field.required && this.isEmpty(this.customValues()[field.fieldId ?? '']),
     );
     if (missing) {
-      this.serverError.set(`Fill in the field "${missing.name}".`);
+      this.serverError.set(`Completa el campo «${missing.name}».`);
       return;
     }
 
@@ -300,12 +302,12 @@ export class CreateIssueForm {
         next: (issue) => {
           this.submitting.set(false);
           this.storage.setItem(LAST_CREATE_PROJECT_KEY, values.projectId);
-          this.notify.success(`Issue ${issueKeyOf(issue)} created`);
+          this.notify.success(`Incidencia ${issueKeyOf(issue)} creada`);
           this.created.set(issue);
         },
         error: (error: unknown) => {
           this.submitting.set(false);
-          this.serverError.set(toastCopyOf(error, 'The issue could not be created.').detail);
+          this.serverError.set(toastCopyOf(error, 'No se pudo crear la incidencia.').detail);
         },
       });
   }
@@ -345,7 +347,7 @@ export class CreateIssueForm {
   private assign(issue: Issue, assigneeId: string): Observable<Issue> {
     return this.issues.assign(issue.id, assigneeId).pipe(
       catchError(() => {
-        this.notify.info('The issue was created, but it could not be assigned.');
+        this.notify.info('La incidencia se creó, pero no se pudo asignar.');
         return of(issue);
       }),
     );
