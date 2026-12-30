@@ -166,7 +166,7 @@ type CatalogRepository interface {
 	MoveComponentIssues(ctx context.Context, from, to uuid.UUID) error
 }
 
-// Acciones de proyecto que el modulo delega al autorizador. Usan los nombres de la matriz de permisos.
+// Project actions that the module delegates to the authorizer. They use the names of the permission matrix.
 const (
 	ActionViewProject      = "view_project"
 	ActionEditProject      = "edit_project"
@@ -184,7 +184,7 @@ type RecentRecorder interface {
 	RecordView(ctx context.Context, userID uuid.UUID, entityType string, entityID uuid.UUID) error
 }
 
-// ProjectAuthorizer decide si un actor puede ejecutar una accion sobre un proyecto.
+// ProjectAuthorizer decides whether an actor can run an action on a project.
 type ProjectAuthorizer interface {
 	Authorize(ctx context.Context, action string, actorID uuid.UUID, globalRole string, projectID uuid.UUID) error
 }
