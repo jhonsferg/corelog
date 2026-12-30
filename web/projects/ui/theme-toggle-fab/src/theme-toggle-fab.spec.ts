@@ -21,8 +21,8 @@ describe('ThemeToggleFab', () => {
   it('names the action and carries the test id', () => {
     const { button } = setup('light');
     expect(button.getAttribute('data-testid')).toBe('theme-toggle');
-    expect(button.getAttribute('aria-label')).toBe('Switch to dark theme');
-    expect(button.getAttribute('title')).toBe('Switch to dark theme');
+    expect(button.getAttribute('aria-label')).toBe('Cambiar a tema oscuro');
+    expect(button.getAttribute('title')).toBe('Cambiar a tema oscuro');
     expect(button.querySelector('.pi-moon')).not.toBeNull();
   });
 
@@ -33,12 +33,12 @@ describe('ThemeToggleFab', () => {
     expect(theme.resolved()).toBe('dark');
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
     expect(document.documentElement.dataset['theme']).toBe('dark');
-    expect(button.getAttribute('aria-label')).toBe('Switch to light theme');
+    expect(button.getAttribute('aria-label')).toBe('Cambiar a tema claro');
     expect(button.querySelector('.pi-sun')).not.toBeNull();
     button.click();
     fixture.detectChanges();
     expect(theme.resolved()).toBe('light');
-    expect(button.getAttribute('aria-label')).toBe('Switch to dark theme');
+    expect(button.getAttribute('aria-label')).toBe('Cambiar a tema oscuro');
   });
 
   it('leaves the system mode when toggled', () => {
