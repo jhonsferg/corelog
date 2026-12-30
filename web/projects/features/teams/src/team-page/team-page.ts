@@ -31,7 +31,7 @@ import { TeamMembersSection } from '../team-members-section/team-members-section
 import { TeamTile } from '../team-tile/team-tile';
 
 const DELETE_DESCRIPTION =
-  'Los miembros dejarán de pertenecer a este equipo. Esta acción no se puede deshacer.';
+  'The members will stop belonging to this team. This action cannot be undone.';
 
 /** Team detail: header card with its data and actions for owners, admins and maintainers, then the members. */
 @Component({
@@ -90,20 +90,20 @@ export class TeamPage {
   );
   protected readonly notFoundMessage = computed(() =>
     this.error()?.code === 'team.not_found'
-      ? 'Este equipo no existe o no tienes acceso.'
-      : (this.error()?.message ?? 'No se pudo cargar el equipo.'),
+      ? 'This team does not exist or you do not have access.'
+      : (this.error()?.message ?? 'The team could not be loaded.'),
   );
   protected readonly creatorName = computed(() => {
     const createdBy = this.team()?.createdBy;
-    if (!createdBy) return 'No disponible';
+    if (!createdBy) return 'Not available';
     return (
       this.members().find((member) => member.userId === createdBy)?.name ??
-      'Persona de la organización'
+      'Person of the organization'
     );
   });
   protected readonly membersSummary = computed(() =>
     this.membersStatus() === 'error'
-      ? 'Miembros no disponibles'
+      ? 'Members unavailable'
       : memberCountText(this.members().length),
   );
 
@@ -144,7 +144,7 @@ export class TeamPage {
     const current = this.team();
     if (!current) return;
     await firstValueFrom(this.store.updateTeam(current.id, values));
-    this.notify.success('Equipo actualizado');
+    this.notify.success('Team updated');
     this.editOpen.set(false);
   };
 
@@ -154,10 +154,10 @@ export class TeamPage {
     this.deleting.set(true);
     try {
       await firstValueFrom(this.store.removeTeam(current.id));
-      this.notify.success('Equipo eliminado');
+      this.notify.success('Team deleted');
       await this.router.navigate(['..'], { relativeTo: this.route, replaceUrl: true });
     } catch (error) {
-      this.notify.error(messageOf(error, 'No se pudo eliminar el equipo'));
+      this.notify.error(messageOf(error, 'The team could not be deleted'));
     } finally {
       this.deleting.set(false);
       this.deleteOpen.set(false);
