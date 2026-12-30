@@ -45,7 +45,7 @@ describe('SearchQueryApiService', () => {
           summary: 's',
           description: '',
           status: 'open',
-          priority: { id: 'p', name: 'High', icon: '', color: '' },
+          priority: { id: 'p', name: 'Alta', icon: '', color: '' },
           issue_type: { id: 't', name: 'Error', icon: '', color: '', hierarchy_level: 0 },
           parent_id: null,
           due_date: null,
@@ -97,7 +97,7 @@ describe('SearchQueryApiService', () => {
       .subscribe((result) => expect(result.values[0].value).toBe('todo'));
     const suggest = http.expectOne((r) => r.url === '/api/v1/search/suggest');
     expect(suggest.request.params.get('field')).toBe('status');
-    suggest.flush({ data: { values: [{ value: 'todo', label: 'To Do', detail: '' }] } });
+    suggest.flush({ data: { values: [{ value: 'todo', label: 'Por hacer', detail: '' }] } });
   });
 });
 
