@@ -132,11 +132,11 @@ func TestStatusCatalogRepository(t *testing.T) {
 	ctx := context.Background()
 	org := uuid.MustParse(defaultOrg)
 
-	created, err := repo.CreateStatus(ctx, port.OrgStatus{OrganizationID: org, Name: "En pruebas", Category: domain.CategoryInProgress})
+	created, err := repo.CreateStatus(ctx, port.OrgStatus{OrganizationID: org, Name: "In testing", Category: domain.CategoryInProgress})
 	if err != nil || created.ID == uuid.Nil {
 		t.Fatalf("create = %+v, %v", created, err)
 	}
-	if _, err := repo.CreateStatus(ctx, port.OrgStatus{OrganizationID: org, Name: "EN PRUEBAS", Category: domain.CategoryTodo}); apperror.CodeOf(err) != "workflow.status_name_taken" {
+	if _, err := repo.CreateStatus(ctx, port.OrgStatus{OrganizationID: org, Name: "IN TESTING", Category: domain.CategoryTodo}); apperror.CodeOf(err) != "workflow.status_name_taken" {
 		t.Fatalf("duplicate: %v", err)
 	}
 	other, err := repo.CreateStatus(ctx, port.OrgStatus{OrganizationID: org, Name: "Bloqueado", Category: domain.CategoryTodo})
@@ -144,7 +144,7 @@ func TestStatusCatalogRepository(t *testing.T) {
 		t.Fatalf("second status = %+v, %v; want a later position", other, err)
 	}
 
-	other.Name = "EN PRUEBAS"
+	other.Name = "IN TESTING"
 	if err := repo.UpdateStatus(ctx, other); apperror.CodeOf(err) != "workflow.status_name_taken" {
 		t.Fatalf("rename onto an existing name: %v", err)
 	}
@@ -194,7 +194,7 @@ func TestDeleteStatusInUseByAWorkflowOrAnIssue(t *testing.T) {
 	}
 
 	// A status that no workflow lists but an issue still holds cannot go either.
-	orphan, err := repo.CreateStatus(ctx, port.OrgStatus{OrganizationID: org, Name: "Huérfano", Category: domain.CategoryTodo})
+	orphan, err := repo.CreateStatus(ctx, port.OrgStatus{OrganizationID: org, Name: "Orphan", Category: domain.CategoryTodo})
 	if err != nil {
 		t.Fatal(err)
 	}
