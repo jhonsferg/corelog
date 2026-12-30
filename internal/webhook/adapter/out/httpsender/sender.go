@@ -96,10 +96,10 @@ func (s *Sender) pick(ctx context.Context, host string) (net.IP, error) {
 	}
 	ips, err := s.resolver.LookupIP(ctx, "ip", host)
 	if err != nil {
-		return nil, fmt.Errorf("no se pudo resolver el destino: %w", err)
+		return nil, fmt.Errorf("could not resolve the target: %w", err)
 	}
 	if len(ips) == 0 {
-		return nil, errors.New("el destino no tiene direcciones")
+		return nil, errors.New("the target has no addresses")
 	}
 	if !s.allowPrivate {
 		for _, ip := range ips {
@@ -116,7 +116,7 @@ func (s *Sender) Send(ctx context.Context, req port.SendRequest) port.SendResult
 	start := time.Now()
 	r, err := http.NewRequestWithContext(ctx, http.MethodPost, req.URL, bytes.NewReader(req.Body))
 	if err != nil {
-		return port.SendResult{Err: errors.New("URL no valida"), Duration: time.Since(start)}
+		return port.SendResult{Err: errors.New("URL not valid"), Duration: time.Since(start)}
 	}
 	for k, v := range req.Headers {
 		r.Header.Set(k, v)
