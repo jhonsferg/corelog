@@ -15,32 +15,32 @@ import { Mock, vi } from 'vitest';
 export const CATALOG: ReportDescriptor[] = [
   {
     kind: 'burndown',
-    title: 'Burndown del sprint',
-    description: 'Trabajo restante frente a la línea ideal.',
+    title: 'Sprint burndown',
+    description: 'Remaining work against the ideal line.',
     params: ['sprint', 'group_by', 'filter'],
   },
   {
     kind: 'velocity',
-    title: 'Velocidad',
-    description: 'Puntos por sprint.',
+    title: 'Velocity',
+    description: 'Points per sprint.',
     params: ['limit'],
   },
   {
     kind: 'created-vs-resolved',
-    title: 'Creadas frente a resueltas',
-    description: 'Creadas y resueltas.',
+    title: 'Created versus resolved',
+    description: 'Created and resolved.',
     params: ['from', 'to', 'interval', 'filter'],
   },
   {
     kind: 'version',
-    title: 'Versión',
-    description: 'Progreso de una versión.',
+    title: 'Version',
+    description: 'Progress of a version.',
     params: ['version', 'filter'],
   },
   {
     kind: 'workload',
-    title: 'Carga de trabajo',
-    description: 'Abiertas por persona.',
+    title: 'Workload',
+    description: 'Open per person.',
     params: ['filter'],
   },
 ];
@@ -53,7 +53,7 @@ export function reportOf(kind: string, overrides: Partial<Report> = {}): Report 
     params: {},
     series: [
       {
-        name: 'Incidencias abiertas',
+        name: 'Open issues',
         points: [
           { x: 'Ana', y: 4 },
           { x: 'Bea', y: 2 },
@@ -62,8 +62,8 @@ export function reportOf(kind: string, overrides: Partial<Report> = {}): Report 
     ],
     table: {
       columns: [
-        { key: 'assignee', label: 'Persona', type: 'text' },
-        { key: 'open', label: 'Abiertas', type: 'number' },
+        { key: 'assignee', label: 'Person', type: 'text' },
+        { key: 'open', label: 'Open', type: 'number' },
       ],
       rows: [
         ['Ana', 4],
