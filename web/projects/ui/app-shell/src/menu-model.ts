@@ -32,9 +32,9 @@ export type MenuStatus = 'ready' | 'loading' | 'error';
 export interface MenuModel {
   readonly status: MenuStatus;
   readonly sections: readonly MenuSection[];
-  /** Links under the sections: "Ver todos ..." and the extras of the menu. */
+  /** Links under the sections: "View all ..." and the extras of the menu. */
   readonly footer: readonly MenuEntry[];
-  /** Primary action ("Crear ..."), present only when the user may do it. */
+  /** Primary action ("Create ..."), present only when the user may do it. */
   readonly create: MenuEntry | null;
 }
 
@@ -69,10 +69,10 @@ export interface MenuContext {
 export const MENU_SECTION_LIMIT = 5;
 
 const VIEW_ALL_TARGETS: Readonly<Record<string, string>> = {
-  projects: 'los proyectos',
-  filters: 'las incidencias',
-  dashboards: 'los paneles',
-  teams: 'los equipos',
+  projects: 'projects',
+  filters: 'issues',
+  dashboards: 'dashboards',
+  teams: 'teams',
 };
 
 function hrefOf(menu: NavMenu, path: string): string {
@@ -108,22 +108,22 @@ function projectSections(menu: NavMenu, context: MenuContext): MenuSection[] {
   const sections: MenuSection[] = [
     {
       key: 'favorites',
-      title: 'Destacados',
+      title: 'Starred',
       entries: context.favoriteProjects
         .slice(0, MENU_SECTION_LIMIT)
         .map((project) => projectEntry(menu, project, 'favorite')),
-      emptyText: 'Marca un proyecto con la estrella para tenerlo aquí.',
+      emptyText: 'Star a project to have it here.',
     },
   ];
   // Recent projects that are all starred already are listed above: no empty group then.
   if (recent.length > 0 || context.recentProjects.length === 0) {
     sections.push({
       key: 'recent',
-      title: 'Recientes',
+      title: 'Recent',
       entries: recent
         .slice(0, MENU_SECTION_LIMIT)
         .map((project) => projectEntry(menu, project, 'recent')),
-      emptyText: 'Aún no has visitado proyectos',
+      emptyText: 'You have not visited any projects yet',
     });
   }
   return sections;
@@ -137,24 +137,24 @@ function sectionsOf(menu: NavMenu, context: MenuContext): MenuSection[] {
       return [
         {
           key: 'recent',
-          title: 'Recientes',
+          title: 'Recent',
           entries: recentEntries(
             menu,
             context.recent.filter((item) => item.kind === 'issue'),
             'issue',
           ),
-          emptyText: 'Aún no has visitado incidencias.',
+          emptyText: 'You have not visited any issues yet.',
         },
       ];
     case 'dashboards':
       return [
         {
           key: 'dashboards',
-          title: 'Tus paneles',
+          title: 'Your dashboards',
           entries: [
             {
               key: 'summary',
-              label: 'Mi resumen',
+              label: 'My summary',
               path: menu.path,
               icon: 'dashboard',
               external: menu.external,
@@ -167,7 +167,7 @@ function sectionsOf(menu: NavMenu, context: MenuContext): MenuSection[] {
       return [
         {
           key: 'teams',
-          title: 'Tus equipos',
+          title: 'Your teams',
           entries: context.teams.slice(0, MENU_SECTION_LIMIT).map<MenuEntry>((team) => ({
             key: `team-${team.id}`,
             label: team.name,
@@ -176,7 +176,7 @@ function sectionsOf(menu: NavMenu, context: MenuContext): MenuSection[] {
             hint: team.hint,
             external: menu.external,
           })),
-          emptyText: 'Aún no perteneces a equipos.',
+          emptyText: 'You do not belong to any teams yet.',
         },
       ];
     default:
@@ -188,7 +188,7 @@ function createOf(menu: NavMenu, context: MenuContext): MenuEntry | null {
   if (menu.key === 'projects' && context.canCreateProject) {
     return {
       key: 'create-project',
-      label: 'Crear proyecto',
+      label: 'Create project',
       path: hrefOf(menu, '/projects/new'),
       icon: 'plus',
       external: menu.external,
@@ -197,7 +197,7 @@ function createOf(menu: NavMenu, context: MenuContext): MenuEntry | null {
   if (menu.key === 'teams' && context.canCreateTeam) {
     return {
       key: 'create-team',
-      label: 'Crear equipo',
+      label: 'Create team',
       path: menu.path,
       icon: 'plus',
       external: menu.external,
