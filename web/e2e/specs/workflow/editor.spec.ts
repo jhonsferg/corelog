@@ -8,8 +8,8 @@ function workflowPath(projectKey: string): string {
   return appPath(`/projects/${projectKey}/settings/workflow`);
 }
 
-test.describe('editor del flujo de trabajo', () => {
-  test('el líder añade un estado y una transición con comentario obligatorio, valida y guarda; luego ejecuta la transición', async ({
+test.describe('workflow editor', () => {
+  test('the lead adds a status and a transition with a required comment, validates and saves; then runs the transition', async ({
     as,
     api,
     data,
@@ -18,11 +18,11 @@ test.describe('editor del flujo de trabajo', () => {
     const acme = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', acme, 'wf');
     const statusName = data.uniqueName('bloq').slice(0, 24);
-    const issue = await createIssueViaApi(owner, project.id, 'Incidencia del flujo');
+    const issue = await createIssueViaApi(owner, project.id, 'Workflow issue');
 
     const page = await as('owner');
     await page.goto(workflowPath(project.key));
-    await expect(page.getByRole('heading', { name: 'Flujo de trabajo', level: 2 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Workflow', level: 2 })).toBeVisible();
     await expect(page.getByTestId('workflow-status').first()).toBeVisible();
     await expect(page.getByTestId('workflow-dirty')).toHaveCount(0);
 
@@ -40,15 +40,15 @@ test.describe('editor del flujo de trabajo', () => {
     const panel = page.getByTestId('workflow-transition-panel');
     await expect(panel).toBeVisible();
     await page.getByTestId('workflow-transition-name').fill('Bloquear');
-    await pickSelectOption(page, 'Hasta', statusName);
-    await pickSelectOption(page, 'Añadir validaciones', 'Exigir un comentario');
+    await pickSelectOption(page, 'To', statusName);
+    await pickSelectOption(page, 'Add validations', 'Require a comment');
     await expect(panel.getByTestId('workflow-rule')).toHaveCount(1);
 
     // Validate, then save.
     await page.getByTestId('workflow-validate').click();
     await expect(page.getByTestId('workflow-valid')).toBeVisible();
     await page.getByTestId('workflow-save').click();
-    await expect(page.getByText('Flujo de trabajo guardado').first()).toBeVisible();
+    await expect(page.getByText('Workflow saved').first()).toBeVisible();
     await expect(page.getByTestId('workflow-dirty')).toHaveCount(0);
 
     const saved = await readWorkflow(owner, project.id);
@@ -62,14 +62,14 @@ test.describe('editor del flujo de trabajo', () => {
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     await dialog.getByTestId('transition-confirm').click();
-    await expect(dialog).toContainText('Escribe un comentario.');
-    await dialog.getByTestId('transition-comment').fill('Esperando a otro equipo');
+    await expect(dialog).toContainText('Write a comment.');
+    await dialog.getByTestId('transition-comment').fill('Waiting for another team');
     await dialog.getByTestId('transition-confirm').click();
-    await expect(page.getByText(`Estado cambiado a «${statusName}»`).first()).toBeVisible();
+    await expect(page.getByText(`Status changed to "${statusName}"`).first()).toBeVisible();
     await expect(page.getByTestId('transition-button')).toContainText(statusName);
   });
 
-  test('el diagrama dibuja los estados y las transiciones y la tabla es su alternativa textual', async ({
+  test('the diagram draws the statuses and transitions and the table is its text alternative', async ({
     as,
     api,
     data,
@@ -92,9 +92,9 @@ test.describe('editor del flujo de trabajo', () => {
       page.locator('.workflow-diagram__node:not(.workflow-diagram__node--any)'),
     ).toHaveCount(workflow.statuses.length);
     await expect(page.locator('.workflow-diagram__edge').first()).toBeVisible();
-    await page.getByRole('button', { name: 'Acercar' }).click();
+    await page.getByRole('button', { name: 'Zoom in' }).click();
     await expect(diagram).toContainText('120 %');
-    await page.getByRole('button', { name: 'Ajustar a la vista' }).click();
+    await page.getByRole('button', { name: 'Fit to view' }).click();
     await expect(diagram).toContainText('100 %');
     await audit(page, { template: 'wide', name: 'workflow-editor-diagram' });
 
@@ -103,7 +103,7 @@ test.describe('editor del flujo de trabajo', () => {
     await expect(page.getByTestId('workflow-transition-panel')).toBeVisible();
   });
 
-  test('quien no gestiona el flujo lo ve en solo lectura y un observador no ve el botón de transición', async ({
+  test('someone who does not manage the workflow sees it read only and a viewer does not see the transition button', async ({
     as,
     api,
     data,
@@ -111,7 +111,7 @@ test.describe('editor del flujo de trabajo', () => {
     const owner = await api('owner');
     const acme = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', acme, 'wfr');
-    const issue = await createIssueViaApi(owner, project.id, 'Incidencia de solo lectura');
+    const issue = await createIssueViaApi(owner, project.id, 'Read only issue');
     for (const [role, projectRole] of [
       ['member', 'contributor'],
       ['viewer', 'viewer'],
@@ -135,9 +135,7 @@ test.describe('editor del flujo de trabajo', () => {
 
     const viewer = await as('viewer');
     await viewer.goto(appPath(`/browse/${issue.key}`));
-    await expect(viewer.getByRole('heading', { level: 1 })).toContainText(
-      'Incidencia de solo lectura',
-    );
+    await expect(viewer.getByRole('heading', { level: 1 })).toContainText('Read only issue');
     await expect(viewer.getByTestId('transition-button')).toHaveCount(0);
   });
 });
