@@ -83,7 +83,7 @@ test.describe('roadmap', () => {
     await audit(page, { template: 'wide', name: 'roadmap' });
   });
 
-  test.describe('flujos', () => {
+  test.describe('flows', () => {
     test.beforeEach(({}, testInfo) => {
       test.skip(testInfo.project.name !== 'desktop', 'The flows run in the desktop project');
     });
@@ -133,7 +133,7 @@ test.describe('roadmap', () => {
       await expect(page.getByTestId(`timeline-row-${a.id}`)).toBeVisible();
 
       const titles = () => page.locator('.timeline__title').allTextContents();
-      expect((await titles())[0]).toContain('Autenticacion');
+      expect((await titles())[0]).toContain('Authentication');
       await page.getByRole('button', { name: 'Move down Authentication Epic' }).click();
       await expect.poll(async () => (await titles())[0]).toContain('Billing');
 
@@ -186,7 +186,7 @@ test.describe('roadmap', () => {
     test('a project without epics shows the module illustration', async ({ as, api, data }) => {
       const owner = await api('owner');
       const acme = await orgIdBySlug(owner, 'acme');
-      const project = await data.createProject('owner', acme, 'vacia');
+      const project = await data.createProject('owner', acme, 'empty');
       const page = await as('owner');
       await page.goto(roadmapPath(project.key));
       await expect(page.getByText('No epics yet')).toBeVisible();
