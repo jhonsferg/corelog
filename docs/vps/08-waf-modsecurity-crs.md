@@ -1,32 +1,32 @@
 # 08 · WAF: ModSecurity + OWASP CRS
 
-← [07 Configuración de Nginx](07-nginx-configuracion.md) · [Índice](README.md) · Siguiente: [09 Anubis](09-anubis.md)
+← [07 Nginx configuration](07-nginx-configuracion.md) · [Index](README.md) · Next: [09 Anubis](09-anubis.md)
 
-**Objetivo:** un *Web Application Firewall* activo que inspeccione cada petición con las reglas del OWASP Core Rule Set, bloquee ataques (inyección SQL, XSS, traversal…) y deje un registro auditable.
+**Goal:** an active *Web Application Firewall* that inspects every request with the OWASP Core Rule Set rules, blocks attacks (SQL injection, XSS, traversal…) and leaves an auditable record.
 
-## 1. Piezas
+## 1. Components
 
-| Pieza | Dónde vive | Quién la aporta |
+| Component | Where it lives | Who provides it |
 |---|---|---|
-| `libmodsecurity` 3.0.17 y el conector `ngx_http_modsecurity_module.so` | **Dentro de la imagen** | Compilados en [06](06-imagen-nginx-clang.md) |
-| `modsecurity.conf` | `/etc/modsecurity/` en el host | [`recursos/modsecurity/modsecurity.conf`](recursos/modsecurity/modsecurity.conf) |
-| Reglas OWASP CRS | `/usr/share/modsecurity-crs/` en el host | Descarga del proyecto CRS (sección 2) |
-| Registros | `/var/log/modsec_audit.log`, `/var/log/modsecurity/` | Escritos por Nginx |
+| `libmodsecurity` 3.0.17 and the `ngx_http_modsecurity_module.so` connector | **Inside the image** | Compiled in [06](06-imagen-nginx-clang.md) |
+| `modsecurity.conf` | `/etc/modsecurity/` on the host | [`recursos/modsecurity/modsecurity.conf`](recursos/modsecurity/modsecurity.conf) |
+| OWASP CRS rules | `/usr/share/modsecurity-crs/` on the host | Downloaded from the CRS project (section 2) |
+| Logs | `/var/log/modsec_audit.log`, `/var/log/modsecurity/` | Written by Nginx |
 
-La imagen trae el motor, **no** las reglas: se montan desde el host y se actualizan sin reconstruir la imagen.
+The image ships the engine, **not** the rules: they are mounted from the host and updated without rebuilding the image.
 
-## 2. Instalar las reglas CRS
+## 2. Install the CRS rules
 
-Usar siempre una **versión publicada** (no una rama de desarrollo):
+Always use a **published release** (not a development branch):
 
 ```bash
-CRS=v4.30.0     # ver la última en https://github.com/coreruleset/coreruleset/releases
+CRS=v4.30.0     # see the latest at https://github.com/coreruleset/coreruleset/releases
 cd /tmp && curl -fsSL "https://github.com/coreruleset/coreruleset/archive/refs/tags/$CRS.tar.gz" -o crs.tgz
 tar xzf crs.tgz
 mkdir -p /usr/share/modsecurity-crs
 cp -a coreruleset-${CRS#v}/rules /usr/share/modsecurity-crs/rules
 cp coreruleset-${CRS#v}/crs-setup.conf.example /usr/share/modsecurity-crs/crs-setup.conf
-ls /usr/share/modsecurity-crs/rules | wc -l       # ~49 archivos .conf/.data
+ls /usr/share/modsecurity-crs/rules | wc -l       # ~49 .conf/.data files
 ```
 
 ## 3. `modsecurity.conf`
@@ -56,118 +56,118 @@ Include /usr/share/modsecurity-crs/crs-setup.conf
 Include /usr/share/modsecurity-crs/rules/*.conf
 ```
 
-| Directiva | Por qué |
+| Directive | Why |
 |---|---|
-| `SecRuleEngine On` | **Bloquea**. `DetectionOnly` solo registra (útil al desplegar un sitio nuevo) |
-| `SecAuditEngine RelevantOnly` + `SecAuditLogRelevantStatus` | Audita solo respuestas 5xx y 4xx (excepto 404): el log no se llena de tráfico normal |
-| `SecAuditLogParts ABCEFHZ` | Cabeceras, cuerpo de la petición, reglas disparadas… sin el cuerpo de la respuesta |
-| `SecAuditLogType Concurrent` | Un archivo por evento en `/var/log/modsecurity/AAAAMMDD/` + índice en `modsec_audit.log` |
-| `SecRequestBodyLimit` 12.5 MB, `…NoFilesLimit` 128 KB | Tope del cuerpo inspeccionado; debe ser ≥ `client_max_body_size` de Nginx para subidas |
-| `SecResponseBodyAccess Off` | No inspecciona respuestas: menos CPU y memoria |
-| `SecPcreMatchLimit*` | Evita que una expresión regular patológica consuma la CPU (ReDoS) |
+| `SecRuleEngine On` | **Blocks**. `DetectionOnly` only logs (useful when deploying a new site) |
+| `SecAuditEngine RelevantOnly` + `SecAuditLogRelevantStatus` | Audits only 5xx and 4xx responses (except 404): the log does not fill with normal traffic |
+| `SecAuditLogParts ABCEFHZ` | Headers, request body, triggered rules… without the response body |
+| `SecAuditLogType Concurrent` | One file per event in `/var/log/modsecurity/YYYYMMDD/` plus an index in `modsec_audit.log` |
+| `SecRequestBodyLimit` 12.5 MB, `…NoFilesLimit` 128 KB | Cap on the inspected body; for uploads it must be ≥ Nginx's `client_max_body_size` |
+| `SecResponseBodyAccess Off` | Responses are not inspected: less CPU and memory |
+| `SecPcreMatchLimit*` | Keeps a pathological regular expression from consuming the CPU (ReDoS) |
 
-> **Permisos.** Los *workers* de Nginx corren como `www-data` (`user www-data;` en `nginx.conf`): `modsec_audit.log` y `/var/log/modsecurity/` deben ser de `www-data` (`640` y `750`). Si pertenecen a `root`, el audit log queda vacío en silencio. Sin la directiva `user`, los workers son `nobody` y el dueño debe ser `nobody:nogroup`. Ver [07](07-nginx-configuracion.md).
+> **Permissions.** Nginx *workers* run as `www-data` (`user www-data;` in `nginx.conf`): `modsec_audit.log` and `/var/log/modsecurity/` must belong to `www-data` (`640` and `750`). If they belong to `root`, the audit log stays silently empty. Without the `user` directive, workers are `nobody` and the owner must be `nobody:nogroup`. See [07](07-nginx-configuracion.md).
 
-## 4. Cómo decide el CRS (puntuación de anomalía)
+## 4. How the CRS decides (anomaly scoring)
 
-Cada regla que coincide **suma puntos** a la petición (crítica 5, error 4, aviso 3, nota 2). Al final de la fase de petición, si el total supera el umbral (`inbound_anomaly_score_threshold`, por defecto 5), se bloquea con 403:
+Each matching rule **adds points** to the request (critical 5, error 4, warning 3, notice 2). At the end of the request phase, if the total exceeds the threshold (`inbound_anomaly_score_threshold`, 5 by default), it is blocked with 403:
 
 ```
 ModSecurity: Access denied with code 403 (phase 2). Matched "Operator `Ge' with parameter `5'
 against variable `TX:BLOCKING_INBOUND_ANOMALY_SCORE' (Value: `20')
 ```
 
-Una sola regla crítica (por ejemplo, inyección SQL) basta; varias coincidencias menores también pueden llegar al umbral.
+A single critical rule (for example, SQL injection) is enough; several minor matches can also reach the threshold.
 
-### Nivel de paranoia
+### Paranoia level
 
-En `crs-setup.conf`, `tx.blocking_paranoia_level` (1–4). Se usa **1** (el valor por defecto): pocos falsos positivos. Subir a 2 amplía la detección a costa de más falsos positivos; solo con pruebas y un periodo en `DetectionOnly`. El servidor de referencia usa nivel 2 en su imagen alternativa.
+In `crs-setup.conf`, `tx.blocking_paranoia_level` (1–4). **1** is used (the default): few false positives. Raising it to 2 widens detection at the cost of more false positives; only with testing and a period in `DetectionOnly`. The reference server uses level 2 in its alternative image.
 
-## 5. Probar que bloquea
+## 5. Test that it blocks
 
-Desde un equipo del país permitido (la imagen del servidor responde 403 antes de llegar a la aplicación):
+From a machine in the allowed country (the server answers 403 before reaching the application):
 
 ```bash
 UA="Mozilla/5.0 Chrome/120"
 curl -s -o /dev/null -A "$UA" -w "%{http_code}\n" "https://api.example.com/?id=1%27%20OR%201=1--"      # 403 (SQLi)
 curl -s -o /dev/null -A "$UA" -w "%{http_code}\n" "https://api.example.com/?q=%3Cscript%3Ealert(1)%3C/script%3E"  # 403 (XSS)
-curl -s -o /dev/null -A "$UA" -w "%{http_code}\n" "https://api.example.com/api/v1/health"               # pasa el WAF
+curl -s -o /dev/null -A "$UA" -w "%{http_code}\n" "https://api.example.com/api/v1/health"               # passes the WAF
 ```
 
-Ver el evento:
+See the event:
 
 ```bash
-grep "ModSecurity" /var/log/nginx/error.log | tail -2          # también en `docker logs nginx`
-tail -1 /var/log/modsec_audit.log                              # índice del evento
-ls /var/log/modsecurity/$(date +%Y%m%d)/                       # detalle completo
+grep "ModSecurity" /var/log/nginx/error.log | tail -2          # also in `docker logs nginx`
+tail -1 /var/log/modsec_audit.log                              # event index
+ls /var/log/modsecurity/$(date +%Y%m%d)/                       # full detail
 ```
 
-Verificado en el servidor: 845 reglas cargadas (`rules loaded inline/local/remote: 0/845/0` al arrancar) y bloqueo de SQLi y XSS con 403.
+Verified on the server: 845 rules loaded (`rules loaded inline/local/remote: 0/845/0` at startup) and SQLi and XSS blocked with 403.
 
-## 6. Falsos positivos: cómo afinar
+## 6. False positives: how to tune
 
-Tras desplegar una aplicación real habrá peticiones legítimas bloqueadas (formularios con texto, JSON con caracteres especiales, subidas…). Procedimiento:
+After deploying a real application there will be legitimate requests that get blocked (forms with text, JSON with special characters, uploads…). Procedure:
 
-1. **Reproducir** y localizar el evento en el audit log: la parte `H` lista las reglas (`[id "942100"]`).
-2. **Decidir el alcance mínimo**: una ruta concreta, un parámetro concreto; nunca desactivar el WAF entero.
-3. **Escribir la exclusión** en un archivo propio, con identificadores `1000000+` (reservados al usuario), e incluirlo **después** de las reglas CRS:
+1. **Reproduce** and find the event in the audit log: part `H` lists the rules (`[id "942100"]`).
+2. **Choose the narrowest scope**: a specific path, a specific parameter; never disable the whole WAF.
+3. **Write the exclusion** in your own file, with identifiers `1000000+` (reserved for users), and include it **after** the CRS rules:
 
 ```
 # /etc/modsecurity/custom_exclusions.conf
-# Quitar la regla 942100 solo para el parámetro "q" de la búsqueda de usuarios
+# Remove rule 942100 only for the "q" parameter of the user search
 SecRule REQUEST_URI "@beginsWith /api/v1/users/search" \
     "id:1000001,phase:1,pass,nolog,\
     ctl:ruleRemoveTargetById=942100;ARGS:q"
 
-# Apagar el motor para un endpoint concreto y de confianza (último recurso)
+# Turn the engine off for one specific, trusted endpoint (last resort)
 SecRule REQUEST_URI "@streq /api/v1/set-policy" \
     "id:1000002,phase:1,pass,nolog,ctl:ruleEngine=Off"
 ```
 
 ```
-# al final de modsecurity.conf
+# at the end of modsecurity.conf
 Include /etc/modsecurity/custom_exclusions.conf
 ```
 
-> Estos ejemplos son **plantillas**: en el servidor documentado aún no hizo falta ninguna exclusión (no hay tráfico real que las exija). Validar siempre con `nginx -t` y repetir la prueba de ataque de la sección 5.
+> These examples are **templates**: the documented server has not needed any exclusion yet (there is no real traffic requiring one). Always validate with `nginx -t` and repeat the attack test in section 5.
 
-4. Validar y recargar: `nginx -t && systemctl reload nginx` (la unidad ya valida antes de recargar).
-5. Repetir la petición y confirmar que pasa **y que el ataque de la sección 5 sigue bloqueado**.
-6. Dejar un comentario con el motivo y la fecha de cada exclusión.
+4. Validate and reload: `nginx -t && systemctl reload nginx` (the unit already validates before reloading).
+5. Repeat the request and confirm it passes **and that the attack in section 5 is still blocked**.
+6. Leave a comment with the reason and date of each exclusion.
 
-> `/etc/modsecurity` está montado `:ro` y se lee al arrancar/recargar. Una exclusión nueva requiere `reload`.
+> `/etc/modsecurity` is mounted `:ro` and read at startup/reload. A new exclusion requires a `reload`.
 
-## 7. Despliegue gradual de un sitio nuevo
+## 7. Gradual rollout of a new site
 
-1. `SecRuleEngine DetectionOnly` y `reload`.
-2. Usar la aplicación con normalidad una o dos semanas y revisar las reglas que se disparan.
-3. Excluir lo legítimo (sección 6).
-4. Pasar a `SecRuleEngine On`.
+1. `SecRuleEngine DetectionOnly` and `reload`.
+2. Use the application normally for one or two weeks and review the rules that fire.
+3. Exclude what is legitimate (section 6).
+4. Switch to `SecRuleEngine On`.
 
-## 8. Actualizar el CRS
+## 8. Updating the CRS
 
 ```bash
-# nueva versión a un directorio aparte, comparar y reemplazar
+# new version into a separate directory, compare and replace
 mv /usr/share/modsecurity-crs /usr/share/modsecurity-crs.old
-# …repetir la sección 2 con la versión nueva…
+# …repeat section 2 with the new version…
 nginx -t && systemctl reload nginx
-# probar los ataques de la sección 5; si algo falla: volver a .old y recargar
+# run the attacks in section 5; if anything fails: go back to .old and reload
 ```
 
-Revisar las notas de la versión: los identificadores de regla cambian y pueden invalidar exclusiones propias.
+Read the release notes: rule identifiers change and may invalidate your exclusions.
 
-## 9. Integración con fail2ban
+## 9. Integration with fail2ban
 
-Cada bloqueo del WAF deja una línea `ModSecurity: Access denied` en `error.log`. El jail `nginx-modsec` banea una hora a quien acumula 5 en 10 minutos, y `recidive` lo hace permanente si reincide ([11](11-fail2ban.md)).
+Every WAF block leaves a `ModSecurity: Access denied` line in `error.log`. The `nginx-modsec` jail bans for one hour anyone who accumulates 5 in 10 minutes, and `recidive` makes it permanent for repeat offenders ([11](11-fail2ban.md)).
 
-## 10. Verificación
+## 10. Verification
 
-| Comprobación | Resultado esperado |
+| Check | Expected result |
 |---|---|
-| `docker logs nginx 2>&1 \| grep "rules loaded"` | `…0/845/0` (o el número de reglas de la versión) |
-| SQLi y XSS de prueba | `403` |
-| Petición normal | Pasa (200/401/404 de la aplicación, no 403) |
-| `wc -l /var/log/modsec_audit.log` tras un bloqueo | Crece |
-| `ls -l /var/log/modsec_audit.log` | Dueño `www-data` |
+| `docker logs nginx 2>&1 \| grep "rules loaded"` | `…0/845/0` (or the rule count of the version) |
+| Test SQLi and XSS | `403` |
+| Normal request | Passes (200/401/404 from the application, not 403) |
+| `wc -l /var/log/modsec_audit.log` after a block | Grows |
+| `ls -l /var/log/modsec_audit.log` | Owner `www-data` |
 
-Continuar con [09 · Anubis](09-anubis.md).
+Continue with [09 · Anubis](09-anubis.md).
