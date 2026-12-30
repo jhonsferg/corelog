@@ -1,21 +1,21 @@
 <div id="org-danger" class="org-danger-zone">
   <app-section
-    title="Zona de peligro"
-    description="Estas acciones afectan a toda la organización."
-    ariaLabel="Zona de peligro"
+    title="Danger zone"
+    description="These actions affect the whole organization."
+    ariaLabel="Danger zone"
     [flush]="true"
   >
     <ul class="org-danger-zone__list">
       <li class="org-danger-zone__row">
         <div class="org-danger-zone__copy">
-          <strong class="org-danger-zone__title">Salir de la organización</strong>
+          <strong class="org-danger-zone__title">Leave the organization</strong>
           <p class="org-danger-zone__hint">
-            Perderás el acceso a sus proyectos y equipos. No puedes salir si eres el último
-            propietario.
+            You will lose access to its projects and teams. You cannot leave if you are the last
+            owner.
           </p>
         </div>
         <p-button
-          label="Salir de la organización"
+          label="Leave the organization"
           severity="danger"
           [outlined]="true"
           type="button"
@@ -26,22 +26,22 @@
       @if (isOwner()) {
         <li class="org-danger-zone__row">
           <div class="org-danger-zone__copy">
-            <strong class="org-danger-zone__title">Transferir la propiedad</strong>
+            <strong class="org-danger-zone__title">Transfer ownership</strong>
             <p class="org-danger-zone__hint">
-              El miembro elegido pasa a ser propietario y tú pasas a ser administrador.
+              The chosen member becomes the owner and you become an administrator.
             </p>
             <app-select-field
               class="org-danger-zone__select"
-              ariaLabel="Nuevo propietario"
-              placeholder="Elige un miembro"
-              emptyMessage="No hay otros miembros"
+              ariaLabel="New owner"
+              placeholder="Choose a member"
+              emptyMessage="There are no other members"
               [options]="transferOptions()"
               [ngModel]="transferTarget()"
               (ngModelChange)="transferTarget.set($event)"
             />
           </div>
           <p-button
-            label="Transferir propiedad"
+            label="Transfer ownership"
             severity="danger"
             [outlined]="true"
             type="button"
@@ -51,14 +51,13 @@
         </li>
         <li class="org-danger-zone__row">
           <div class="org-danger-zone__copy">
-            <strong class="org-danger-zone__title">Eliminar la organización</strong>
+            <strong class="org-danger-zone__title">Delete the organization</strong>
             <p class="org-danger-zone__hint">
-              Los proyectos, equipos e incidencias dejan de estar disponibles. El identificador
-              queda reservado.
+              Projects, teams and issues stop being available. The identifier remains reserved.
             </p>
           </div>
           <p-button
-            label="Eliminar organización"
+            label="Delete organization"
             severity="danger"
             type="button"
             (onClick)="deleteOpen.set(true)"
@@ -67,7 +66,7 @@
       } @else {
         <li class="org-danger-zone__row">
           <p class="org-danger-zone__hint">
-            Solo el propietario puede transferir la propiedad o eliminar la organización.
+            Only the owner can transfer ownership or delete the organization.
           </p>
         </li>
       }
@@ -76,9 +75,9 @@
 
   <app-confirm-modal
     [open]="leaveOpen()"
-    title="¿Salir de la organización?"
-    [description]="'Perderás el acceso a ' + org().name + '.'"
-    confirmText="Salir"
+    title="Leave the organization?"
+    [description]="'You will lose access to ' + org().name + '.'"
+    confirmText="Leave"
     [danger]="true"
     [loading]="busy()"
     (confirmed)="leave()"
@@ -87,14 +86,14 @@
 
   <app-confirm-danger-modal
     [open]="transferOpen()"
-    title="Transferir la propiedad"
+    title="Transfer ownership"
     [description]="
       selectedTarget()
-        ? selectedTarget()!.name + ' será el nuevo propietario y tú pasarás a ser administrador.'
+        ? selectedTarget()!.name + ' will be the new owner and you will become an administrator.'
         : undefined
     "
     [confirmation]="selectedTarget()?.email ?? ''"
-    confirmText="Transferir"
+    confirmText="Transfer"
     [loading]="busy()"
     (confirmed)="transfer()"
     (cancelled)="transferOpen.set(false)"
@@ -102,8 +101,8 @@
 
   <app-confirm-danger-modal
     [open]="deleteOpen()"
-    title="Eliminar la organización"
-    description="Esta acción no se puede deshacer. Escribe el identificador de la organización para confirmar."
+    title="Delete the organization"
+    description="This action cannot be undone. Type the organization identifier to confirm."
     [confirmation]="org().slug"
     [loading]="busy()"
     (confirmed)="remove()"
