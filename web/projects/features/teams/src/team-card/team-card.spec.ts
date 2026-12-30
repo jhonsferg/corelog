@@ -32,18 +32,18 @@ describe('TeamCard', () => {
   });
 
   it('shows the member count with the plural form', () => {
-    expect(render({ ...base, memberCount: 4 }).textContent).toContain('4 members');
+    expect(render({ ...base, memberCount: 4 }).textContent).toContain('4 miembros');
     consoleGuard.expectNoConsoleOutput();
   });
 
   it('uses the singular for one member and zero when the count is unknown', () => {
-    expect(render({ ...base, memberCount: 1 }).textContent).toContain('1 member');
-    expect(render(base).textContent).toContain('0 members');
+    expect(render({ ...base, memberCount: 1 }).textContent).toContain('1 miembro');
+    expect(render(base).textContent).toContain('0 miembros');
   });
 
-  it('presents no lead: the caller role is not shown as Owner on the card', () => {
-    expect(render({ ...base, myRole: 'maintainer' }).textContent).not.toContain('Assignee');
-    expect(render({ ...base, myRole: 'member' }).textContent).not.toContain('Assignee');
+  it('presents no lead: the caller role is not shown as Responsable on the card', () => {
+    expect(render({ ...base, myRole: 'maintainer' }).textContent).not.toContain('Responsable');
+    expect(render({ ...base, myRole: 'member' }).textContent).not.toContain('Responsable');
   });
 
   it('links the whole card to the team page', () => {
