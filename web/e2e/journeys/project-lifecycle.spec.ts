@@ -58,8 +58,8 @@ async function addMember(
 function createIssue(client: APIRequestContext, project: ApiProject): Promise<APIResponse> {
   return client.post('issues', {
     data: {
-      summary: 'Incidencia del ciclo de vida',
-      description: 'Creada por el recorrido del proyecto.',
+      summary: 'Lifecycle issue',
+      description: 'Created by the project journey.',
       priority: 'medium',
       project_id: project.id,
     },
@@ -88,15 +88,12 @@ function settingsPath(project: ApiProject, section: string): string {
   return appPath(`/projects/${project.key}/settings/${section}`);
 }
 
-test.describe('ciclo de vida de un proyecto', () => {
+test.describe('life cycle of a project', () => {
   test.beforeEach(({}, testInfo) => {
-    test.skip(
-      testInfo.project.name !== 'desktop',
-      'El recorrido se ejecuta en el proyecto desktop',
-    );
+    test.skip(testInfo.project.name !== 'desktop', 'The journey runs in the desktop project');
   });
 
-  test('un member crea un proyecto Kanban con el asistente y aterriza en él', async ({
+  test('a member creates a Kanban project with the wizard and lands on it', async ({
     as,
     api,
     data,
@@ -112,9 +109,9 @@ test.describe('ciclo de vida de un proyecto', () => {
       await page.getByTestId('template-kanban').click();
       await expect(page.getByTestId('template-kanban').locator('input')).toBeChecked();
       await page.getByTestId('wizard-next').click();
-      await page.getByLabel('Nombre').fill(name);
-      await page.getByLabel('Clave').fill(key);
-      await expect(page.getByText('Clave disponible.')).toBeVisible();
+      await page.getByLabel('Name').fill(name);
+      await page.getByLabel('Key').fill(key);
+      await expect(page.getByText('Key available.')).toBeVisible();
       await page.getByTestId('wizard-next').click();
       await page.getByTestId('wizard-next').click();
       await expect(page.getByTestId('wizard-summary')).toContainText('Kanban');
@@ -129,7 +126,7 @@ test.describe('ciclo de vida de un proyecto', () => {
     }
   });
 
-  test('el líder abre un permiso al observador, se lo quita al colaborador y restaura el estándar', async ({
+  test('the lead opens a permission to the viewer, takes it from the contributor and restores the standard', async ({
     as,
     api,
     data,
@@ -145,12 +142,14 @@ test.describe('ciclo de vida de un proyecto', () => {
 
     const lead = await as('owner');
     await lead.goto(settingsPath(project, 'permissions'));
-    await expect(lead.getByTestId('permissions-default-state')).toContainText('Permisos estándar');
+    await expect(lead.getByTestId('permissions-default-state')).toContainText(
+      'Standard permissions',
+    );
 
     await lead.getByTestId('perm-create_issue-viewer').check();
     await lead.getByTestId('permissions-save').click();
     await lead.getByTestId('permissions-confirm').click();
-    await expect(lead.getByTestId('permissions-default-state')).toContainText('Personalizados');
+    await expect(lead.getByTestId('permissions-default-state')).toContainText('Custom');
     expect((await createIssue(viewer, project)).status()).toBe(201);
 
     await lead.getByTestId('perm-create_issue-contributor').uncheck();
@@ -161,12 +160,18 @@ test.describe('ciclo de vida de un proyecto', () => {
 
     await lead.getByTestId('permissions-reset').click();
     await lead.getByTestId('permissions-confirm').click();
-    await expect(lead.getByTestId('permissions-default-state')).toContainText('Permisos estándar');
+    await expect(lead.getByTestId('permissions-default-state')).toContainText(
+      'Standard permissions',
+    );
     expect((await createIssue(contributor, project)).status()).toBe(201);
     expect((await createIssue(viewer, project)).status()).toBe(403);
   });
 
-  test('un proyecto privado no existe para quien no es miembro', async ({ as, api, data }) => {
+  test('a private project does not exist for someone who is not a member', async ({
+    as,
+    api,
+    data,
+  }) => {
     const project = await ownerProject(api, data, 'private');
     const outsider = await api('member');
     const acme = await orgIdBySlug(outsider, 'acme');
@@ -178,22 +183,22 @@ test.describe('ciclo de vida de un proyecto', () => {
 
     const page = await as('member');
     await page.goto(appPath(`/projects/${project.key}/board`));
-    await expect(page.getByText('No encontramos esta página')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Tablero' })).toHaveCount(0);
+    await expect(page.getByText('We could not find this page')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Board' })).toHaveCount(0);
 
     await page.goto(appPath('/projects'));
-    await page.getByRole('textbox', { name: 'Buscar proyectos' }).fill(project.name);
-    await expect(page.getByText('Ningún proyecto coincide')).toBeVisible();
+    await page.getByRole('textbox', { name: 'Search projects' }).fill(project.name);
+    await expect(page.getByText('No project matches')).toBeVisible();
     await expect(page.getByTestId(`project-row-${project.key}`)).toHaveCount(0);
 
     // The lead still sees it.
     const lead = await as('owner');
     await lead.goto(appPath('/projects'));
-    await lead.getByRole('textbox', { name: 'Buscar proyectos' }).fill(project.name);
+    await lead.getByRole('textbox', { name: 'Search projects' }).fill(project.name);
     await expect(lead.getByTestId(`project-row-${project.key}`)).toBeVisible();
   });
 
-  test('archivar deja el proyecto en solo lectura y restaurar devuelve la escritura', async ({
+  test('archiving leaves the project read only and restoring gives writing back', async ({
     as,
     api,
     data,
@@ -209,8 +214,8 @@ test.describe('ciclo de vida de un proyecto', () => {
     const page = await as('owner');
     await page.goto(settingsPath(project, 'danger'));
     await page.getByTestId('danger-archive').getByRole('button').click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Archivar' }).click();
-    await expect(page.getByTestId('settings-archived')).toContainText('Proyecto archivado');
+    await page.getByRole('dialog').getByRole('button', { name: 'Archive' }).click();
+    await expect(page.getByTestId('settings-archived')).toContainText('Project archived');
     await expect(page.getByTestId('sidebar-project-archived')).toBeVisible();
 
     // The server refuses the writes of an archived project with a conflict.
@@ -218,17 +223,17 @@ test.describe('ciclo de vida de un proyecto', () => {
     expect(refused.status()).toBe(409);
     expect(await errorCodeOf(refused)).toBe('project.archived');
 
-    // The board and the issue explain it in Spanish and offer no write controls.
+    // The board and the issue explain it and offer no write controls.
     await page.goto(appPath(`/projects/${project.key}/board`));
     await expect(page.getByTestId('archived-notice')).toContainText(
-      'Este proyecto está archivado y es de solo lectura',
+      'This project is archived and read only',
     );
     await expect(page.getByText('project.archived')).toHaveCount(0);
     await expect(page.getByRole('button', { name: /^Mover .* a otra columna$/ })).toHaveCount(0);
 
     await page.goto(appPath(`/browse/${issueId}`));
     await expect(page.getByTestId('archived-notice')).toBeVisible();
-    await expect(page.getByRole('button', { name: /^Editar Resumen/ })).toBeDisabled();
+    await expect(page.getByRole('button', { name: /^Edit Summary/ })).toBeDisabled();
     await expect(page.getByText('project.archived')).toHaveCount(0);
 
     // A manager restores it from the notice and writes work again.
@@ -237,7 +242,7 @@ test.describe('ciclo de vida de un proyecto', () => {
     expect((await editProject(owner, project)).status()).toBe(200);
   });
 
-  test('eliminar con el nombre escrito vuelve a la lista y el proyecto desaparece', async ({
+  test('deleting with the typed name goes back to the list and the project disappears', async ({
     as,
     api,
     data,
@@ -251,7 +256,7 @@ test.describe('ciclo de vida de un proyecto', () => {
     await page.getByTestId('danger-delete').getByRole('button').click();
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('textbox').fill(project.name);
-    await dialog.getByRole('button', { name: 'Eliminar proyecto' }).click();
+    await dialog.getByRole('button', { name: 'Delete project' }).click();
 
     await expect(page).toHaveURL(/\/projects$/);
     expect(await findProjectByKey(owner, acme, project.key)).toBeNull();
