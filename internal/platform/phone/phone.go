@@ -12,12 +12,12 @@ import (
 
 // Errors returned by Parse. Messages are Spanish because they reach the user.
 var (
-	ErrUnknownCountry = errors.New("el pais del telefono no es valido")
-	ErrEmpty          = errors.New("el numero de telefono es obligatorio")
-	ErrInvalidChars   = errors.New("el numero de telefono solo admite digitos, espacios, guiones, puntos y parentesis")
-	ErrPrefixMismatch = errors.New("el prefijo internacional del numero no corresponde al pais elegido")
-	ErrLength         = errors.New("la longitud del numero de telefono no es valida para el pais elegido")
-	ErrAreaCode       = errors.New("el codigo de area del numero no es valido para el pais elegido")
+	ErrUnknownCountry = errors.New("the phone country is not valid")
+	ErrEmpty          = errors.New("the phone number is required")
+	ErrInvalidChars   = errors.New("the phone number only allows digits, spaces, hyphens, dots and parentheses")
+	ErrPrefixMismatch = errors.New("the international prefix of the number does not match the chosen country")
+	ErrLength         = errors.New("the phone number length is not valid for the chosen country")
+	ErrAreaCode       = errors.New("the area code of the number is not valid for the chosen country")
 )
 
 const (
