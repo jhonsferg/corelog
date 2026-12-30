@@ -51,14 +51,14 @@ export const inviteEmailsValidator: ValidatorFn = (
 ): ValidationErrors | null => {
   const parsed = parseInviteEmails(String(control.value ?? ''));
   if (parsed.emails.length === 0) {
-    return { message: 'Introduce al menos un correo electrónico' };
+    return { message: 'Enter at least one email' };
   }
   if (parsed.invalid.length > 0) {
-    return { message: 'Revisa los correos: alguno no tiene un formato válido' };
+    return { message: 'Check the emails: some do not have a valid format' };
   }
   if (parsed.emails.length > MAX_INVITATIONS_PER_REQUEST) {
     return {
-      message: `Puedes invitar a ${MAX_INVITATIONS_PER_REQUEST} personas como máximo por envío`,
+      message: `You can invite at most ${MAX_INVITATIONS_PER_REQUEST} people per request`,
     };
   }
   return null;
