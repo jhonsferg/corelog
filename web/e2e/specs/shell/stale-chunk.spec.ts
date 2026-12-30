@@ -19,7 +19,7 @@ async function failNextChunk(page: Page): Promise<void> {
   });
 }
 
-test.describe('version nueva de la aplicacion', () => {
+test.describe('new version of the application', () => {
   test.beforeEach(({}, testInfo) => {
     test.skip(
       (testInfo.project.use.viewport?.width ?? 0) < 1024,
@@ -27,7 +27,7 @@ test.describe('version nueva de la aplicacion', () => {
     );
   });
 
-  test('un chunk perdido recarga la pagina una vez y abre Reportes', async ({ as, api, data }) => {
+  test('a lost chunk reloads the page once and opens Reports', async ({ as, api, data }) => {
     const owner = await api('owner');
     const project = await data.createProject('owner', await orgIdBySlug(owner, 'acme'));
     const page = await as('owner');
@@ -38,15 +38,19 @@ test.describe('version nueva de la aplicacion', () => {
 
     await failNextChunk(page);
     const reloaded = page.waitForEvent('load');
-    await sidebar.getByRole('link', { name: 'Reportes' }).click();
+    await sidebar.getByRole('link', { name: 'Reports' }).click();
     await reloaded;
 
     await expect(page).toHaveURL(new RegExp(`/projects/${project.key}/reports`));
     await expect(page.getByTestId('stale-version-notice')).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: 'Reportes' }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Reports' }).first()).toBeVisible();
   });
 
-  test('si falla otra vez muestra el aviso con el boton Recargar', async ({ as, api, data }) => {
+  test('if it fails again it shows the notice with the Reload button', async ({
+    as,
+    api,
+    data,
+  }) => {
     const owner = await api('owner');
     const project = await data.createProject('owner', await orgIdBySlug(owner, 'acme'));
     const page = await as('owner');
@@ -56,13 +60,13 @@ test.describe('version nueva de la aplicacion', () => {
     await page.evaluate((key) => sessionStorage.setItem(key, String(Date.now())), RELOAD_KEY);
 
     await failNextChunk(page);
-    await sidebar.getByRole('link', { name: 'Reportes' }).click();
+    await sidebar.getByRole('link', { name: 'Reports' }).click();
 
     const notice = page.getByTestId('stale-version-notice');
     await expect(notice).toBeVisible();
     await expect(notice).toContainText(
-      'Hay una versión nueva de la aplicación. Recarga la página.',
+      'A new version of the application is available. Reload the page.',
     );
-    await expect(page.getByTestId('stale-version-reload')).toHaveText('Recargar');
+    await expect(page.getByTestId('stale-version-reload')).toHaveText('Reload');
   });
 });
