@@ -2,7 +2,7 @@ package phone
 
 // countryTable is the source of the country list. One country per line:
 //
-//	ISO|name (es)|dial code|NANP area codes (comma)|trunk prefixes (comma)|national length (min-max)|example
+//	ISO|name|dial code|NANP area codes (comma)|trunk prefixes (comma)|national length (min-max)|example
 //
 // Trunk prefixes are the domestic dialing prefixes that are never part of the international number
 // (for example "0" in the United Kingdom). Countries where a leading zero belongs to the number (Italy)
