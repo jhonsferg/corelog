@@ -8,7 +8,7 @@ import { waitForImages } from '../../lib/wait.ts';
 import { expect, test, type OpenAsRole } from '../../fixtures/test.ts';
 
 /** Sidebar of a context with its own sections (the profile pages): the only one with an expandable side menu. */
-const sideMenu = (page: Page) => page.getByRole('navigation', { name: /^Navigation:/ });
+const sideMenu = (page: Page) => page.getByRole('navigation', { name: /^Navegación:/ });
 
 /** Opens the security section of the profile as the role and returns the page. */
 async function openProfileSection(as: OpenAsRole, role: 'admin' | 'owner'): Promise<Page> {
@@ -23,14 +23,14 @@ test.describe('top navigation and account', () => {
     const page = await as('owner');
     await page.goto(appPath('/issues'));
     test.skip(
-      await page.getByRole('navigation', { name: 'Main' }).isHidden(),
+      await page.getByRole('navigation', { name: 'Principal' }).isHidden(),
       'top menu is in the drawer on narrow viewports',
     );
-    const top = page.getByRole('navigation', { name: 'Main' });
-    for (const label of ['Projects', 'Filters', 'Dashboards', 'Teams']) {
+    const top = page.getByRole('navigation', { name: 'Principal' });
+    for (const label of ['Proyectos', 'Filtros', 'Paneles', 'Equipos']) {
       await expect(top.getByRole('button', { name: label })).toBeVisible();
     }
-    await expect(page.getByRole('button', { name: 'Create' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Crear' })).toBeVisible();
   });
 
   test('the organization selector shows the active organization', async ({ as }, testInfo) => {
@@ -40,7 +40,7 @@ test.describe('top navigation and account', () => {
     );
     const page = await as('owner');
     await page.goto(appPath('/issues'));
-    await expect(page.getByRole('button', { name: /^Current organization/ })).toHaveAccessibleName(
+    await expect(page.getByRole('button', { name: /^Organización actual/ })).toHaveAccessibleName(
       /Acme/,
     );
   });
@@ -52,16 +52,16 @@ test.describe('top navigation and account', () => {
     );
     const page = await as('admin');
     await page.goto(appPath('/issues'));
-    await expect(page.getByRole('button', { name: /^Current organization/ })).toHaveAccessibleName(
+    await expect(page.getByRole('button', { name: /^Organización actual/ })).toHaveAccessibleName(
       /CoreLog/,
     );
-    await page.getByRole('button', { name: /^Current organization/ }).click();
+    await page.getByRole('button', { name: /^Organización actual/ }).click();
     await page.getByRole('menuitemradio', { name: /Acme/ }).click();
-    await expect(page.getByRole('button', { name: /^Current organization/ })).toHaveAccessibleName(
+    await expect(page.getByRole('button', { name: /^Organización actual/ })).toHaveAccessibleName(
       /Acme/,
     );
     await page.reload();
-    await expect(page.getByRole('button', { name: /^Current organization/ })).toHaveAccessibleName(
+    await expect(page.getByRole('button', { name: /^Organización actual/ })).toHaveAccessibleName(
       /Acme/,
     );
   });
@@ -79,11 +79,11 @@ test.describe('top navigation and account', () => {
     const page = await context.newPage();
     await loginViaUi(page, user.email, user.password);
     await page.goto(appPath('/issues'));
-    const menu = page.locator('.user-menu__trigger');
+    const menu = page.getByRole('button', { name: /^Menú de / });
     const darkSelected = async () => {
       await menu.click();
       const checked = await page
-        .getByRole('menuitemradio', { name: 'Dark' })
+        .getByRole('menuitemradio', { name: 'Oscuro' })
         .getAttribute('aria-checked');
       await page.keyboard.press('Escape');
       return checked;
@@ -91,7 +91,7 @@ test.describe('top navigation and account', () => {
     const compactSelected = async () => {
       await menu.click();
       const checked = await page
-        .getByRole('menuitemcheckbox', { name: /Compact density/ })
+        .getByRole('menuitemcheckbox', { name: /Densidad compacta/ })
         .getAttribute('aria-checked');
       await page.keyboard.press('Escape');
       return checked;
@@ -101,8 +101,8 @@ test.describe('top navigation and account', () => {
     expect(await compactSelected()).toBe('false');
     try {
       await menu.click();
-      await page.getByRole('menuitemradio', { name: 'Dark' }).click();
-      await page.getByRole('menuitemcheckbox', { name: /Compact density/ }).click();
+      await page.getByRole('menuitemradio', { name: 'Oscuro' }).click();
+      await page.getByRole('menuitemcheckbox', { name: /Densidad compacta/ }).click();
       await page.keyboard.press('Escape');
 
       await page.reload();
@@ -121,10 +121,10 @@ test.describe('top navigation and account', () => {
     const page = await as('member');
     await page.goto(appPath('/issues'));
     // The skip link is the first focusable element of the shell; wait until the session check has finished.
-    await page.getByText('Skip to content', { exact: true }).waitFor({ state: 'attached' });
+    await page.getByText('Saltar al contenido', { exact: true }).waitFor({ state: 'attached' });
     await page.keyboard.press('Tab');
     const focused = await page.evaluate(() => document.activeElement?.textContent?.trim() ?? '');
-    expect(focused).toBe('Skip to content');
+    expect(focused).toBe('Saltar al contenido');
     await page.keyboard.press('Enter');
     await expect(page.locator('#main-content')).toBeVisible();
     await expect(page.getByRole('main')).toBeVisible();
@@ -141,13 +141,13 @@ test.describe('context sidebar', () => {
     const page = await openProfileSection(as, 'owner');
     const menu = sideMenu(page);
     await expect(menu).toBeVisible();
-    await page.getByRole('button', { name: 'Collapse menu' }).click();
-    await expect(page.getByRole('button', { name: 'Expand menu' })).toBeVisible();
+    await page.getByRole('button', { name: 'Contraer menú lateral' }).click();
+    await expect(page.getByRole('button', { name: 'Expandir menú lateral' })).toBeVisible();
 
     await page.reload();
-    await expect(page.getByRole('button', { name: 'Expand menu' })).toBeVisible();
-    await page.getByRole('button', { name: 'Expand menu' }).click();
-    await expect(page.getByRole('button', { name: 'Collapse menu' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Expandir menú lateral' })).toBeVisible();
+    await page.getByRole('button', { name: 'Expandir menú lateral' }).click();
+    await expect(page.getByRole('button', { name: 'Contraer menú lateral' })).toBeVisible();
   });
 
   test.describe('@visual brand header', () => {
@@ -156,7 +156,7 @@ test.describe('context sidebar', () => {
     // The brand lives in the top bar: a link named after the product whose image has no text of its own.
     test('expanded: brand banner', async ({ as }) => {
       const page = await openProfileSection(as, 'owner');
-      await expect(page.getByRole('link', { name: 'CoreLog, go to issues' })).toHaveScreenshot(
+      await expect(page.getByRole('link', { name: 'CoreLog, ir a incidencias' })).toHaveScreenshot(
         'brand-banner.png',
         { maxDiffPixels: 100 },
       );
@@ -173,13 +173,13 @@ test.describe('mobile navigation', () => {
   test('the menu button opens the navigation drawer and it closes', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath('/issues'));
-    await page.getByRole('button', { name: 'Open navigation menu' }).click();
-    const drawer = page.getByRole('navigation', { name: 'Mobile navigation' });
+    await page.getByRole('button', { name: 'Abrir menú de navegación' }).click();
+    const drawer = page.getByRole('navigation', { name: 'Navegación móvil' });
     await expect(drawer).toBeVisible();
     await expect(
       drawer
-        .getByRole('link', { name: 'Projects' })
-        .or(drawer.getByRole('button', { name: 'Projects' })),
+        .getByRole('link', { name: 'Proyectos' })
+        .or(drawer.getByRole('button', { name: 'Proyectos' })),
     ).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(drawer).toBeHidden();
@@ -191,7 +191,7 @@ test.describe('search and keyboard shortcuts', () => {
     const page = await as('member');
     await page.goto(appPath('/dashboard'));
     await expect(page.getByRole('main')).toBeVisible();
-    const palette = page.getByRole('dialog', { name: 'Command palette' });
+    const palette = page.getByRole('dialog', { name: 'Paleta de comandos' });
     // The shell registers its shortcuts after the first render: press until it answers.
     await expect(async () => {
       await page.locator('body').click({ position: { x: 5, y: 5 } });
@@ -199,7 +199,7 @@ test.describe('search and keyboard shortcuts', () => {
       await expect(palette).toBeVisible({ timeout: 1000 });
     }).toPass();
 
-    await palette.getByLabel('Search or type a command').fill('Go to Issues');
+    await palette.getByLabel('Buscar o escribir un comando').fill('Ir a Incidencias');
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/issues$/);
 
@@ -213,7 +213,7 @@ test.describe('search and keyboard shortcuts', () => {
     const page = await as('member');
     await page.goto(appPath('/issues'));
     await expect(page.getByRole('main')).toBeVisible();
-    const dialog = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+    const dialog = page.getByRole('dialog', { name: 'Atajos de teclado' });
     await expect(async () => {
       await page.locator('body').click({ position: { x: 5, y: 5 } });
       await page.keyboard.type('?');
