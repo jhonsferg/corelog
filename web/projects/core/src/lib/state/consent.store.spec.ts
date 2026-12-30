@@ -48,9 +48,9 @@ describe('ConsentStore', () => {
     const store = TestBed.inject(ConsentStore);
     expect(store.hasPending()).toBe(false);
 
-    await signIn(http, [{ slug: 'privacy_policy', title: 'Privacy policy', version: 2 }]);
+    await signIn(http, [{ slug: 'privacy_policy', title: 'Política de privacidad', version: 2 }]);
     expect(store.pending()).toEqual([
-      { slug: 'privacy_policy', title: 'Privacy policy', version: 2 },
+      { slug: 'privacy_policy', title: 'Política de privacidad', version: 2 },
     ]);
     expect(store.hasPending()).toBe(true);
   });
@@ -58,7 +58,7 @@ describe('ConsentStore', () => {
   it('records the acceptance and refreshes the user so the pending list empties', async () => {
     const http = setup();
     const store = TestBed.inject(ConsentStore);
-    await signIn(http, [{ slug: 'terms_of_use', title: 'Terms', version: 3 }]);
+    await signIn(http, [{ slug: 'terms_of_use', title: 'Términos', version: 3 }]);
 
     const accepting = store.accept([{ slug: 'terms_of_use', version: 3 }], 'login_reprompt');
     const post = http.expectOne('/api/v1/me/consents');
@@ -84,18 +84,18 @@ describe('ConsentStore', () => {
   it('keeps the pending list and exposes the error when the acceptance fails', async () => {
     const http = setup();
     const store = TestBed.inject(ConsentStore);
-    await signIn(http, [{ slug: 'terms_of_use', title: 'Terms', version: 3 }]);
+    await signIn(http, [{ slug: 'terms_of_use', title: 'Términos', version: 3 }]);
 
     const accepting = store.accept([{ slug: 'terms_of_use', version: 2 }], 'login_reprompt');
     http
       .expectOne('/api/v1/me/consents')
       .flush(
-        { error: { message: 'version not current', code: 'legal.version_invalid' } },
+        { error: { message: 'versión no vigente', code: 'legal.version_invalid' } },
         { status: 422, statusText: 'Unprocessable' },
       );
     await expect(accepting).rejects.toMatchObject({ code: 'legal.version_invalid' });
     expect(store.hasPending()).toBe(true);
-    expect(store.error()).toBe('version not current');
+    expect(store.error()).toBe('versión no vigente');
   });
 
   it('revokes an optional consent and reloads the status', async () => {
@@ -123,7 +123,7 @@ describe('CountryStore', () => {
     const second = store.load();
     http.expectOne('/api/v1/meta/countries').flush({
       data: [
-        { code: 'PE', name: 'Peru', dial_code: '+51', example: '912345678' },
+        { code: 'PE', name: 'Perú', dial_code: '+51', example: '912345678' },
         { code: 'CO', name: 'Colombia', dial_code: '+57', example: '3211234567' },
       ],
     });
@@ -143,7 +143,7 @@ describe('CountryStore', () => {
     http.expectOne('/api/v1/meta/countries').flush({
       data: [
         { code: 'CO', name: 'Colombia', dial_code: '+57' },
-        { code: 'PE', name: 'Peru', dial_code: '+51' },
+        { code: 'PE', name: 'Perú', dial_code: '+51' },
       ],
     });
     await loading;
@@ -168,8 +168,8 @@ describe('LegalStore', () => {
     const loading = store.load();
     http.expectOne('/api/v1/legal/documents').flush({
       data: [
-        { slug: 'privacy_policy', title: 'Privacy', version: 1, required: true },
-        { slug: 'communications', title: 'Communications', version: 1, required: false },
+        { slug: 'privacy_policy', title: 'Privacidad', version: 1, required: true },
+        { slug: 'communications', title: 'Comunicaciones', version: 1, required: false },
       ],
     });
     await loading;
@@ -178,10 +178,10 @@ describe('LegalStore', () => {
 
     const first = store.read('privacy_policy');
     http.expectOne('/api/v1/legal/documents/privacy_policy').flush({
-      data: { slug: 'privacy_policy', title: 'Privacy', version: 1, body_markdown: '# Hola' },
+      data: { slug: 'privacy_policy', title: 'Privacidad', version: 1, body_markdown: '# Hola' },
     });
     expect((await first).bodyMarkdown).toBe('# Hola');
-    expect((await store.read('privacy_policy')).title).toBe('Privacy');
+    expect((await store.read('privacy_policy')).title).toBe('Privacidad');
     http.verify();
   });
 
@@ -192,7 +192,7 @@ describe('LegalStore', () => {
     const request = http.expectOne((r) => r.url === '/api/v1/legal/documents/terms_of_use');
     expect(request.request.params.get('version')).toBe('2');
     request.flush({
-      data: { slug: 'terms_of_use', title: 'Terms', version: 2, body_markdown: 'x' },
+      data: { slug: 'terms_of_use', title: 'Términos', version: 2, body_markdown: 'x' },
     });
     expect((await reading).version).toBe(2);
   });
