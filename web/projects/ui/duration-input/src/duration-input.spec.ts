@@ -53,17 +53,17 @@ describe('DurationInput', () => {
     type('mucho');
     const input = el.querySelector('input') as HTMLInputElement;
     expect(input.getAttribute('aria-invalid')).toBe('true');
-    expect(el.querySelector('[role="alert"]')?.textContent).toContain('weeks, days, hours');
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('semanas, días, horas');
   });
 
   it('rejects zero unless the field allows it and durations over the limit', () => {
     const { el, type } = mount();
     type('0m');
-    expect(el.querySelector('[role="alert"]')?.textContent).toContain('greater than zero');
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('mayor que cero');
     type('4d');
     expect(el.querySelector('[role="alert"]')).toBeNull();
     type('30d');
-    expect(el.querySelector('[role="alert"]')?.textContent).toContain('too long');
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('demasiado larga');
   });
 
   it('shows the value written by the form', () => {
