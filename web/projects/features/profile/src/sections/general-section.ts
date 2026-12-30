@@ -29,11 +29,11 @@ import { ProfileAvatarUploader } from './avatar-uploader';
 import { ProfileForm } from './profile-form';
 
 const ROLE_LABELS: Readonly<Record<AppRole, string>> = {
-  admin: 'Administrador',
-  user: 'Usuario',
+  admin: 'Administrator',
+  user: 'User',
 };
 
-const MEMBER_SINCE_PATTERN = 'dd/MM/yyyy';
+const MEMBER_SINCE_PATTERN = 'MM/dd/yyyy';
 
 /** General section: photo, account summary, personal data and time zone. */
 @Component({
@@ -71,13 +71,13 @@ export class ProfileGeneralSection {
     try {
       const saved = await firstValueFrom(this.people.updateMe(payload));
       this.userChange.emit(saved);
-      this.notifications.success('Perfil actualizado');
+      this.notifications.success('Profile updated');
     } catch (error) {
       if (
         Object.keys(profileFieldErrors(error)).length === 0 &&
         Object.keys(identityFieldErrors(error)).length === 0
       ) {
-        this.notifications.error(messageOr(error, 'No se pudo actualizar el perfil'));
+        this.notifications.error(messageOr(error, 'The profile could not be updated'));
       }
       throw error;
     } finally {
