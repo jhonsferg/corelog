@@ -7,19 +7,19 @@ import { Routes } from '@angular/router';
 export const AUTOMATION_ROUTES: Routes = [
   {
     path: '',
-    title: 'Automation',
+    title: 'Automatización',
     loadComponent: () =>
       import('./automation-rules-page/automation-rules-page').then((m) => m.AutomationRulesPage),
   },
   {
     path: 'new',
-    title: 'New rule',
+    title: 'Nueva regla',
     loadComponent: () =>
       import('./rule-editor-page/rule-editor-page').then((m) => m.RuleEditorPage),
   },
   {
     path: ':ruleId',
-    title: 'Edit rule',
+    title: 'Editar regla',
     loadComponent: () =>
       import('./rule-editor-page/rule-editor-page').then((m) => m.RuleEditorPage),
   },
