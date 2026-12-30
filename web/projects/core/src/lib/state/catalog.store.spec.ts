@@ -61,20 +61,20 @@ describe('CatalogStore', () => {
   function load(): void {
     store.ensureLoaded();
     backend.expectOne(`${BASE}/issue-types`).flush({
-      data: [dto('t-1', 'Tarea', { is_default: true }), dto('t-2', 'Error', { icon: 'bug' })],
+      data: [dto('t-1', 'Task', { is_default: true }), dto('t-2', 'Error', { icon: 'bug' })],
     });
     backend.expectOne(`${BASE}/priorities`).flush({
-      data: [dto('p-1', 'Alta'), dto('p-2', 'Media', { is_default: true })],
+      data: [dto('p-1', 'High'), dto('p-2', 'Medium', { is_default: true })],
     });
-    backend.expectOne(`${BASE}/resolutions`).flush({ data: [dto('r-1', 'Hecho')] });
+    backend.expectOne(`${BASE}/resolutions`).flush({ data: [dto('r-1', 'Done')] });
   }
 
   it('loads the three catalogs of the active organization once', () => {
     load();
     expect(store.loaded()).toBe(true);
-    expect(store.issueTypes().map((item) => item.name)).toEqual(['Tarea', 'Error']);
+    expect(store.issueTypes().map((item) => item.name)).toEqual(['Task', 'Error']);
     expect(store.priorities()).toHaveLength(2);
-    expect(store.resolutions()[0].name).toBe('Hecho');
+    expect(store.resolutions()[0].name).toBe('Done');
 
     store.ensureLoaded();
     backend.expectNone(`${BASE}/issue-types`);
@@ -92,27 +92,25 @@ describe('CatalogStore', () => {
     store.ensureLoaded();
     backend
       .expectOne(`${BASE}/issue-types`)
-      .flush({ error: { code: 'x', message: 'fallo' } }, { status: 500, statusText: 'Error' });
+      .flush({ error: { code: 'x', message: 'failure' } }, { status: 500, statusText: 'Error' });
     backend.expectOne(`${BASE}/priorities`).flush({ data: [] });
     backend.expectOne(`${BASE}/resolutions`).flush({ data: [] });
     expect(store.loaded()).toBe(false);
-    expect(store.error()?.message).toBe('fallo');
+    expect(store.error()?.message).toBe('failure');
   });
 
   it('refreshes the catalog it changed after a create', async () => {
     load();
-    const created = firstValueFrom(
-      store.create('priorities', { name: 'Bloqueante', color: 'pink' }),
-    );
+    const created = firstValueFrom(store.create('priorities', { name: 'Blocker', color: 'pink' }));
     const post = backend.expectOne(`${BASE}/priorities`);
     expect(post.request.method).toBe('POST');
-    expect(post.request.body).toMatchObject({ name: 'Bloqueante', color: 'pink' });
-    post.flush({ data: dto('p-3', 'Bloqueante') });
+    expect(post.request.body).toMatchObject({ name: 'Blocker', color: 'pink' });
+    post.flush({ data: dto('p-3', 'Blocker') });
     backend
       .expectOne(`${BASE}/priorities`)
-      .flush({ data: [dto('p-1', 'Alta'), dto('p-3', 'Bloqueante')] });
+      .flush({ data: [dto('p-1', 'High'), dto('p-3', 'Blocker')] });
     expect((await created).id).toBe('p-3');
-    expect(store.priorities().map((item) => item.name)).toEqual(['Alta', 'Bloqueante']);
+    expect(store.priorities().map((item) => item.name)).toEqual(['High', 'Blocker']);
   });
 
   it('sends reassign_to when deleting and surfaces the API error', async () => {
@@ -123,7 +121,7 @@ describe('CatalogStore', () => {
     backend
       .expectOne(`${BASE}/issue-types/t-2`)
       .flush(
-        { error: { code: 'catalog.in_use', message: 'en uso' } },
+        { error: { code: 'catalog.in_use', message: 'in use' } },
         { status: 409, statusText: 'Conflict' },
       );
     expect(await failed).toMatchObject({ status: 409 });
@@ -132,7 +130,7 @@ describe('CatalogStore', () => {
     const request = backend.expectOne(`${BASE}/issue-types/t-2?reassign_to=t-1`);
     expect(request.request.method).toBe('DELETE');
     request.flush(null, { status: 204, statusText: 'No Content' });
-    backend.expectOne(`${BASE}/issue-types`).flush({ data: [dto('t-1', 'Tarea')] });
+    backend.expectOne(`${BASE}/issue-types`).flush({ data: [dto('t-1', 'Task')] });
     await done;
     expect(store.issueTypes()).toHaveLength(1);
   });
@@ -159,7 +157,7 @@ describe('CatalogStore', () => {
     const request = backend.expectOne(`${BASE}/resolutions/reorder`);
     expect(request.request.method).toBe('PUT');
     expect(request.request.body).toEqual({ ids: ['r-1'] });
-    request.flush({ data: [dto('r-1', 'Hecho')] });
+    request.flush({ data: [dto('r-1', 'Done')] });
     expect(await done).toHaveLength(1);
   });
 
@@ -167,13 +165,13 @@ describe('CatalogStore', () => {
     const read = firstValueFrom(store.projectIssueTypes('proj-1'));
     backend
       .expectOne('/api/v1/projects/proj-1/issue-types')
-      .flush({ data: { items: [dto('t-1', 'Tarea')], configured: false } });
+      .flush({ data: { items: [dto('t-1', 'Task')], configured: false } });
     expect(await read).toMatchObject({ configured: false });
 
     const saved = firstValueFrom(store.saveProjectIssueTypes('proj-1', ['t-1', 't-2']));
     const put = backend.expectOne('/api/v1/projects/proj-1/issue-types');
     expect(put.request.body).toEqual({ issue_type_ids: ['t-1', 't-2'] });
-    put.flush({ data: { items: [dto('t-1', 'Tarea'), dto('t-2', 'Error')], configured: true } });
+    put.flush({ data: { items: [dto('t-1', 'Task'), dto('t-2', 'Error')], configured: true } });
     expect((await saved).items).toHaveLength(2);
   });
 
