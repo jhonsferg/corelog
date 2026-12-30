@@ -10,10 +10,10 @@ import { type Mock, afterEach, beforeEach, describe, expect, it, vi } from 'vite
 import { projectOf, setupIssues, issueOf } from '../testing/issue-test-kit';
 import { NewIssuePage } from './new-issue-page';
 
-@Component({ selector: 'app-list-stub', template: '<p>Issue list</p>' })
+@Component({ selector: 'app-list-stub', template: '<p>Listado de incidencias</p>' })
 class ListStub {}
 
-@Component({ selector: 'app-detail-stub', template: '<p>Issue detail</p>' })
+@Component({ selector: 'app-detail-stub', template: '<p>Detalle de la incidencia</p>' })
 class DetailStub {}
 
 const ROUTES: Routes = [
@@ -35,7 +35,7 @@ function fillSummary(value: string): void {
 }
 
 function fillDescription(value: string): void {
-  setField('textarea[aria-label="Description"]', value);
+  setField('textarea[aria-label="Descripción"]', value);
 }
 
 function buttonByText(text: string): HTMLButtonElement | undefined {
@@ -94,14 +94,14 @@ describe('NewIssuePage', () => {
     setup();
     await renderPage();
 
-    expect(headingNamed('New issue')).toBeDefined();
-    expect(headingNamed('Main details')).toBeDefined();
-    expect(headingNamed('Classification')).toBeDefined();
-    expect(document.querySelector('textarea[aria-label="Description"]')).not.toBeNull();
+    expect(headingNamed('Nueva incidencia')).toBeDefined();
+    expect(headingNamed('Datos principales')).toBeDefined();
+    expect(headingNamed('Clasificación')).toBeDefined();
+    expect(document.querySelector('textarea[aria-label="Descripción"]')).not.toBeNull();
     expect(document.querySelector('input[formcontrolname="summary"]')).not.toBeNull();
-    expect(buttonByText('Create issue')).toBeDefined();
+    expect(buttonByText('Crear incidencia')).toBeDefined();
     // Two columns on desktop: the main fields and the classification side column.
-    expect(document.querySelector('aside[aria-label="Classification"]')).not.toBeNull();
+    expect(document.querySelector('aside[aria-label="Clasificación"]')).not.toBeNull();
     guard.expectNoConsoleOutput();
   });
 
@@ -109,11 +109,11 @@ describe('NewIssuePage', () => {
     const setupResult = setup();
     const harness = await renderPage();
 
-    clickButton('Create issue');
+    clickButton('Crear incidencia');
     harness.fixture.detectChanges();
 
-    expect(document.body.textContent).toContain('Write a summary.');
-    expect(document.body.textContent).toContain('Describe the issue.');
+    expect(document.body.textContent).toContain('Escribe un resumen.');
+    expect(document.body.textContent).toContain('Describe la incidencia.');
     expect(setupResult.issueApi.create).not.toHaveBeenCalled();
   });
 
@@ -128,11 +128,11 @@ describe('NewIssuePage', () => {
   it('creates the issue in the preselected project and remembers it', async () => {
     const setupResult = setup();
     const harness = await renderPage();
-    fillSummary('Blank screen');
-    fillDescription('When opening the panel');
+    fillSummary('Pantalla en blanco');
+    fillDescription('Al abrir el panel');
     harness.fixture.detectChanges();
 
-    clickButton('Create issue');
+    clickButton('Crear incidencia');
     await harness.fixture.whenStable();
 
     expect(setupResult.issueApi.create).toHaveBeenCalledWith(
@@ -145,18 +145,18 @@ describe('NewIssuePage', () => {
     window.localStorage.setItem('corelog.create-issue.project', 'project-2');
     const setupResult = setup();
     setupResult.projectApi['list'].mockReturnValue(
-      of([projectOf(), projectOf({ id: 'project-2', name: 'Other', key: 'OTR' })]),
+      of([projectOf(), projectOf({ id: 'project-2', name: 'Otro', key: 'OTR' })]),
     );
     await renderPage();
 
-    expect(document.body.textContent).toContain('Other (OTR)');
+    expect(document.body.textContent).toContain('Otro (OTR)');
   });
 
   it('leaves the page without a prompt when nothing was typed', async () => {
     setup();
     const harness = await renderPage();
 
-    clickButton('Cancel');
+    clickButton('Cancelar');
     await harness.fixture.whenStable();
 
     expect(TestBed.inject(Router).url).toBe('/issues');
@@ -166,29 +166,29 @@ describe('NewIssuePage', () => {
   it('asks before leaving with typed values and stays when the user keeps editing', async () => {
     setup();
     const harness = await renderPage();
-    fillSummary('Blank screen');
+    fillSummary('Pantalla en blanco');
     harness.fixture.detectChanges();
 
-    clickButton('Cancel');
+    clickButton('Cancelar');
     await harness.fixture.whenStable();
 
     expect(prompt).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'You have unsaved changes' }),
+      expect.objectContaining({ title: 'Tienes cambios sin guardar' }),
     );
     expect(TestBed.inject(Router).url).toBe('/issues/new');
     expect(
       document.querySelector<HTMLInputElement>('input[formcontrolname="summary"]')?.value,
-    ).toBe('Blank screen');
+    ).toBe('Pantalla en blanco');
   });
 
   it('leaves after confirming the discard dialog', async () => {
     setup();
     prompt.mockResolvedValue(true);
     const harness = await renderPage();
-    fillSummary('Blank screen');
+    fillSummary('Pantalla en blanco');
     harness.fixture.detectChanges();
 
-    clickButton('Cancel');
+    clickButton('Cancelar');
     await harness.fixture.whenStable();
 
     expect(TestBed.inject(Router).url).toBe('/issues');
@@ -197,36 +197,36 @@ describe('NewIssuePage', () => {
   it('redirects to the new issue after a successful create without showing the prompt', async () => {
     const setupResult = setup();
     const harness = await renderPage();
-    fillSummary('Blank screen');
-    fillDescription('When opening the panel');
+    fillSummary('Pantalla en blanco');
+    fillDescription('Al abrir el panel');
     harness.fixture.detectChanges();
 
-    clickButton('Create issue');
+    clickButton('Crear incidencia');
     await harness.fixture.whenStable();
 
     expect(TestBed.inject(Router).url).toBe('/browse/CORE-9');
     expect(prompt).not.toHaveBeenCalled();
     expect(setupResult.issueApi.create).toHaveBeenCalledWith(
-      expect.objectContaining({ summary: 'Blank screen' }),
+      expect.objectContaining({ summary: 'Pantalla en blanco' }),
     );
   });
 
   it('stays on the form with the typed values when the server refuses the issue', async () => {
-    setup(() => throwError(() => new Error('The project is archived')));
+    setup(() => throwError(() => new Error('El proyecto está archivado')));
     const notify = vi.spyOn(TestBed.inject(NotificationService), 'error');
     const harness = await renderPage();
-    fillSummary('Blank screen');
-    fillDescription('When opening the panel');
+    fillSummary('Pantalla en blanco');
+    fillDescription('Al abrir el panel');
     harness.fixture.detectChanges();
 
-    clickButton('Create issue');
+    clickButton('Crear incidencia');
     await harness.fixture.whenStable();
 
-    expect(notify).toHaveBeenCalledWith('The project is archived');
+    expect(notify).toHaveBeenCalledWith('El proyecto está archivado');
     expect(TestBed.inject(Router).url).toBe('/issues/new');
     expect(
       document.querySelector<HTMLInputElement>('input[formcontrolname="summary"]')?.value,
-    ).toBe('Blank screen');
+    ).toBe('Pantalla en blanco');
   });
 
   it('renders without console warnings or errors', async () => {
