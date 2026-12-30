@@ -41,7 +41,7 @@ test.describe('password recovery and email verification', () => {
       await route.fulfill({ status: 202, json: { message: 'ok' } });
     });
     await page.goto(appPath('/forgot-password'));
-    await page.getByLabel('Email').fill('no-es-un-correo');
+    await page.getByLabel('Email').fill('not-an-email');
     await page.getByTestId('forgot-submit').getByRole('button').click();
     await expect(page.getByText('Enter a valid email')).toBeVisible();
     expect(calls).toBe(0);
@@ -60,11 +60,11 @@ test.describe('password recovery and email verification', () => {
         await route.fulfill({ status: 204 });
       }
     });
-    await page.goto(appPath('/reset-password?token=token-de-prueba'));
+    await page.goto(appPath('/reset-password?token=test-token'));
     await waitForImages(page);
     const fields = page.locator('input[type="password"]');
     await fields.nth(0).fill('Secure-Password-2026!');
-    await fields.nth(1).fill('otra-clave');
+    await fields.nth(1).fill('other-password');
     await page.getByTestId('reset-submit').getByRole('button').click();
     await expect(page.getByText('The passwords do not match').first()).toBeVisible();
 
@@ -84,7 +84,7 @@ test.describe('password recovery and email verification', () => {
         json: { error: { code: 'auth.reset_token_invalid', message: 'invalid' } },
       }),
     );
-    await page.goto(appPath('/reset-password?token=viejo'));
+    await page.goto(appPath('/reset-password?token=old'));
     const fields = page.locator('input[type="password"]');
     await fields.nth(0).fill('Secure-Password-2026!');
     await fields.nth(1).fill('Secure-Password-2026!');
@@ -102,16 +102,16 @@ test.describe('password recovery and email verification', () => {
   test('verify the email: success and error', async ({ page }) => {
     await page.route('**/auth/email/verify', async (route) => {
       const body = route.request().postDataJSON() as { token: string };
-      if (body.token === 'bueno') await route.fulfill({ status: 204 });
+      if (body.token === 'good') await route.fulfill({ status: 204 });
       else
         await route.fulfill({
           status: 400,
           json: { error: { code: 'auth.verification_token_invalid', message: 'invalid' } },
         });
     });
-    await page.goto(appPath('/verify-email?token=bueno'));
+    await page.goto(appPath('/verify-email?token=good'));
     await expect(page.getByTestId('verify-success')).toBeVisible();
-    await page.goto(appPath('/verify-email?token=malo'));
+    await page.goto(appPath('/verify-email?token=bad'));
     await expect(page.getByTestId('verify-error')).toBeVisible();
   });
 
