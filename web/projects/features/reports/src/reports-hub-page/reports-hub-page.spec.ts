@@ -29,13 +29,13 @@ describe('ReportsHubPage', () => {
     const titles = Array.from(el(fixture).querySelectorAll('.reports-hub__group-title')).map(
       (node) => node.textContent?.trim(),
     );
-    expect(titles).toEqual(['Ágil', 'Tiempo y flujo', 'Versiones']);
+    expect(titles).toEqual(['Agile', 'Time and flow', 'Versions']);
     const card = el(fixture).querySelector<HTMLAnchorElement>(
       '[data-testid="report-card-burndown"]',
     );
     expect(card?.getAttribute('href')).toBe('/projects/SCRUM/reports/burndown');
-    expect(card?.textContent).toContain('Trabajo restante frente a la línea ideal.');
-    expect(card?.textContent).toContain('Abrir');
+    expect(card?.textContent).toContain('Remaining work against the ideal line.');
+    expect(card?.textContent).toContain('Open');
     // Reports the catalog does not list are not shown.
     expect(el(fixture).querySelector('[data-testid="report-card-burnup"]')).toBeNull();
   });
