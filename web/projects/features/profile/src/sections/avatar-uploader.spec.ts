@@ -142,7 +142,7 @@ describe('AvatarUploader', () => {
     );
   });
 
-  it('maps the server code user.avatar_too_large to a Spanish message', async () => {
+  it('maps the server code user.avatar_too_large to a message', async () => {
     const mocks = setup();
     mocks.uploadMyAvatar.mockReturnValueOnce(
       throwError(() => ({
@@ -161,7 +161,7 @@ describe('AvatarUploader', () => {
     await expectText(fixture, 'The image is larger than 2 MB. Choose a lighter one.');
   });
 
-  it('maps the server code user.avatar_invalid to a Spanish message', async () => {
+  it('maps the server code user.avatar_invalid to a message', async () => {
     const mocks = setup();
     mocks.uploadMyAvatar.mockReturnValueOnce(
       throwError(() => ({ status: 422, code: 'user.avatar_invalid', message: 'bad', details: [] })),
