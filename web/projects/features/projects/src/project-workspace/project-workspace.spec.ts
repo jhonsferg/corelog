@@ -16,7 +16,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ORG_ID, projectOf, projectTestEnvironment } from '../testing/projects-test-kit';
 import { ProjectWorkspace } from './project-workspace';
 
-@Component({ template: '<p>Tablero</p>' })
+@Component({ template: '<p>Board</p>' })
 class BoardStub {}
 
 const ROUTES = [
@@ -37,7 +37,7 @@ function demoProject(overrides: Partial<Project> = {}): Project {
   return projectOf({
     id: 'p1',
     key: 'DEM',
-    name: 'Proyecto demo',
+    name: 'Demo project',
     description: '',
     type: 'scrum',
     visibility: 'private',
@@ -85,9 +85,9 @@ describe('ProjectWorkspace', () => {
   it('shows the project identity, and no duplicated section tabs or breadcrumb', async () => {
     const { fixture } = await open({ projectApi: { get: () => of(demoProject()) } });
 
-    expect(root(fixture).querySelector('h2')?.textContent).toContain('Proyecto demo');
-    expect(root(fixture).querySelector('nav[aria-label="Secciones del proyecto"]')).toBeNull();
-    expect(root(fixture).querySelector('nav[aria-label="Ruta de navegación"]')).toBeNull();
+    expect(root(fixture).querySelector('h2')?.textContent).toContain('Demo project');
+    expect(root(fixture).querySelector('nav[aria-label="Project sections"]')).toBeNull();
+    expect(root(fixture).querySelector('nav[aria-label="Breadcrumb"]')).toBeNull();
     consoleGuard.expectNoConsoleOutput();
   });
 
@@ -107,7 +107,7 @@ describe('ProjectWorkspace', () => {
     const description = root(fixture).querySelector('.project-workspace__description');
     expect(description?.classList.contains('project-workspace__description--open')).toBe(false);
     const toggle = root(fixture).querySelector<HTMLButtonElement>('.project-workspace__toggle');
-    expect(toggle?.textContent).toContain('Ver más');
+    expect(toggle?.textContent).toContain('View more');
     toggle?.click();
     fixture.detectChanges();
     expect(description?.classList.contains('project-workspace__description--open')).toBe(true);
@@ -119,8 +119,8 @@ describe('ProjectWorkspace', () => {
       projectApi: { get: () => throwError(() => apiError(403, 'forbidden')) },
     });
 
-    expect(root(fixture).textContent).toContain('No tienes acceso a esta página');
-    expect(root(fixture).querySelector('nav[aria-label="Secciones del proyecto"]')).toBeNull();
+    expect(root(fixture).textContent).toContain('You do not have access to this page');
+    expect(root(fixture).querySelector('nav[aria-label="Project sections"]')).toBeNull();
     consoleGuard.expectNoConsoleOutput();
   });
 
@@ -130,23 +130,23 @@ describe('ProjectWorkspace', () => {
     });
 
     expect(root(fixture).querySelector('[role="alert"]')?.textContent).toContain(
-      'No se pudo abrir el proyecto',
+      'The project could not be opened',
     );
     env.projectApi['get']?.mockReturnValue(of(demoProject()));
     const retry = Array.from(root(fixture).querySelectorAll('button')).find(
-      (button) => button.textContent?.trim() === 'Reintentar',
+      (button) => button.textContent?.trim() === 'Retry',
     );
     retry?.click();
     await settle(fixture);
 
-    expect(root(fixture).querySelector('h2')?.textContent).toContain('Proyecto demo');
+    expect(root(fixture).querySelector('h2')?.textContent).toContain('Demo project');
     expect(env.projectApi['get']).toHaveBeenCalledTimes(2);
   });
 
   it('records the project in the recent items once its header is loaded', async () => {
     const { fixture } = await open({ projectApi: { get: () => of(demoProject()) } });
 
-    expect(root(fixture).querySelector('h2')?.textContent).toContain('Proyecto demo');
+    expect(root(fixture).querySelector('h2')?.textContent).toContain('Demo project');
     const recent = JSON.parse(window.localStorage.getItem('corelog.recent') ?? '[]') as {
       kind: string;
       id: string;
@@ -158,24 +158,24 @@ describe('ProjectWorkspace', () => {
   it('shows the lead name resolved through the organization members', async () => {
     const { fixture, env } = await open({
       projectApi: { get: () => of(demoProject({ organizationId: ORG_ID, leadId: 'u1' })) },
-      orgApi: { listMembers: () => of([orgMember('u1', 'Ana Pérez')]) },
+      orgApi: { listMembers: () => of([orgMember('u1', 'Ana Perez')]) },
     });
 
     expect(root(fixture).querySelector('[data-testid="workspace-lead"]')?.textContent).toContain(
-      'Ana Pérez',
+      'Ana Perez',
     );
     expect(env.orgApi['listMembers']).toHaveBeenCalledWith(ORG_ID);
     consoleGuard.expectNoConsoleOutput();
   });
 
-  it('shows "Sin responsable" when the project has no lead', async () => {
+  it('shows "Unassigned" when the project has no lead', async () => {
     const { fixture } = await open({
       projectApi: { get: () => of(demoProject({ organizationId: ORG_ID, leadId: '' })) },
       orgApi: { listMembers: () => of([]) },
     });
 
     expect(root(fixture).querySelector('[data-testid="workspace-lead"]')?.textContent).toContain(
-      'Sin responsable',
+      'Unassigned',
     );
     consoleGuard.expectNoConsoleOutput();
   });
@@ -184,7 +184,7 @@ describe('ProjectWorkspace', () => {
     const { fixture } = await open({ projectApi: { get: () => NEVER as Observable<Project> } });
 
     expect(root(fixture).querySelector('[aria-busy="true"]')).not.toBeNull();
-    expect(root(fixture).querySelector('nav[aria-label="Secciones del proyecto"]')).toBeNull();
+    expect(root(fixture).querySelector('nav[aria-label="Project sections"]')).toBeNull();
   });
 
   it('records the recent project with its key path', async () => {
