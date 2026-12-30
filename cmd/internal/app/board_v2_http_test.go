@@ -79,7 +79,7 @@ func TestBoardV2EndpointsThroughTheRealRouter(t *testing.T) {
 	}
 
 	// Settings need manage_board.
-	patch := map[string]any{"name": "Team board", "swimlane_mode": "assignee", "estimation": "issue_count"}
+	patch := map[string]any{"name": "Tablero del equipo", "swimlane_mode": "assignee", "estimation": "issue_count"}
 	for name, token := range map[string]string{"viewer": env.viewer, "contributor": env.contrib} {
 		if status, body := c.do(http.MethodPatch, boardPath, token, patch); status != http.StatusForbidden {
 			t.Fatalf("patch as %s: %d %v, want 403", name, status, body)
