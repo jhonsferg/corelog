@@ -27,12 +27,12 @@ describe('chart model', () => {
   it('maps statistics to progress rows with an "others" row and a table', () => {
     const model = toChartModel(STATS);
     expect(model?.chartType).toBe('progress');
-    expect(model?.labels).toEqual(['Ana', 'No value', 'Others']);
+    expect(model?.labels).toEqual(['Ana', 'Sin valor', 'Otros']);
     expect(model?.series[0].data).toEqual([4, 2, 1]);
     expect(model?.table.rows).toEqual([
       ['Ana', 4],
-      ['No value', 2],
-      ['Others', 1],
+      ['Sin valor', 2],
+      ['Otros', 1],
     ]);
     expect(model?.isEmpty).toBe(false);
   });
@@ -44,8 +44,8 @@ describe('chart model', () => {
         groupBy: 'status',
         total: 2,
         groups: [
-          { key: 'todo', label: 'To Do', count: 1 },
-          { key: 'done', label: 'Done', count: 1 },
+          { key: 'todo', label: 'Por hacer', count: 1 },
+          { key: 'done', label: 'Hecho', count: 1 },
         ],
         other: 0,
       },
@@ -54,7 +54,7 @@ describe('chart model', () => {
     expect(model?.series[0].colors).toEqual(['var(--cl-cat-todo)', 'var(--cl-cat-done)']);
   });
 
-  it('is empty without issues', () => {
+  it('is empty without incidencias', () => {
     const model = toChartModel({
       type: 'pie',
       data: { groupBy: 'status', total: 0, groups: [], other: 0 },
@@ -77,8 +77,8 @@ describe('chart model', () => {
       },
     });
     expect(model?.chartType).toBe('line');
-    expect(model?.labels).toEqual(['Nov 26', 'Nov 27']);
-    expect(model?.series.map((s) => s.label)).toEqual(['Created', 'Resolved']);
+    expect(model?.labels).toEqual(['26 nov', '27 nov']);
+    expect(model?.series.map((s) => s.label)).toEqual(['Creadas', 'Resueltas']);
   });
 
   it('maps the burndown with a dashed ideal line and gaps after today', () => {
@@ -95,7 +95,7 @@ describe('chart model', () => {
     });
     expect(model?.series[1].dashed).toBe(true);
     expect(Number.isNaN(model?.series[0].data[1])).toBe(true);
-    expect(model?.table.rows[1]).toEqual(['Nov 27', '-', 5]);
+    expect(model?.table.rows[1]).toEqual(['27 nov', '-', 5]);
     expect(model?.isEmpty).toBe(false);
   });
 
@@ -111,7 +111,7 @@ describe('chart model', () => {
 
 describe('gadget format helpers', () => {
   it('formats days and detects past days', () => {
-    expect(formatShortDay('2026-12-03')).toBe('Dec 3');
+    expect(formatShortDay('2026-12-03')).toBe('3 dic');
     expect(formatShortDay(null)).toBe('');
     expect(isPastDay('2026-11-26', new Date(2026, 10, 27))).toBe(true);
     expect(isPastDay('2026-11-27', new Date(2026, 10, 27))).toBe(false);
@@ -121,10 +121,10 @@ describe('gadget format helpers', () => {
     expect(categoryTone('done')).toBe('green');
     expect(categoryTone('in_progress')).toBe('blue');
     expect(categoryTone('todo')).toBe('neutral');
-    expect(groupLabel(' ')).toBe('No value');
+    expect(groupLabel(' ')).toBe('Sin valor');
   });
 
-  it('describes activity', () => {
+  it('describes activity in Spanish', () => {
     const base = {
       id: '1',
       issueId: 'i',
@@ -136,10 +136,10 @@ describe('gadget format helpers', () => {
       newValue: '',
       occurredAt: '',
     };
-    expect(activityVerb({ ...base, action: 'created' })).toBe('created');
-    expect(activityVerb({ ...base, action: 'status_changed', newValue: 'Done' })).toBe(
-      'moved to "Done"',
+    expect(activityVerb({ ...base, action: 'created' })).toBe('creó');
+    expect(activityVerb({ ...base, action: 'status_changed', newValue: 'Hecho' })).toBe(
+      'movió a "Hecho"',
     );
-    expect(activityVerb({ ...base, action: 'other' })).toBe('updated');
+    expect(activityVerb({ ...base, action: 'other' })).toBe('actualizó');
   });
 });
