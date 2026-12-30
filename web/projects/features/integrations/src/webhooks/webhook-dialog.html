@@ -1,10 +1,10 @@
 <app-dialog
   size="lg"
-  [heading]="secret() ? 'Webhook creado' : editing() ? 'Editar webhook' : 'Nuevo webhook'"
+  [heading]="secret() ? 'Webhook created' : editing() ? 'Edit webhook' : 'New webhook'"
   [subtitle]="
     secret()
       ? undefined
-      : 'CoreLog enviará un aviso firmado a esta dirección cuando ocurran los eventos elegidos.'
+      : 'CoreLog will send a signed notice to this address when the chosen events happen.'
   "
   [open]="open()"
   [dismissable]="!secret()"
@@ -13,32 +13,32 @@
 >
   @if (secret()) {
     <app-secret-reveal
-      label="El secreto de firma"
-      warning="No volverás a ver este secreto. Úsalo para verificar la firma X-CoreLog-Signature de cada aviso."
+      label="The signing secret"
+      warning="You will not see this secret again. Use it to verify the X-CoreLog-Signature of each notice."
       [secret]="secret()"
       (dismissed)="onRevealDismissed()"
     />
   } @else {
     <form class="webhook-dialog__form" [formGroup]="form" (ngSubmit)="save()">
       <label class="webhook-dialog__field">
-        <span class="webhook-dialog__label">Nombre</span>
+        <span class="webhook-dialog__label">Name</span>
         <input
           pInputText
           formControlName="name"
           maxlength="120"
-          placeholder="Por ejemplo: Avisos al chat del equipo"
+          placeholder="For example: Notices to the team chat"
           data-autofocus
           data-testid="webhook-name"
         />
       </label>
 
       <label class="webhook-dialog__field">
-        <span class="webhook-dialog__label">Dirección de destino</span>
+        <span class="webhook-dialog__label">Target address</span>
         <input
           pInputText
           type="url"
           formControlName="url"
-          placeholder="https://ejemplo.com/hook"
+          placeholder="https://example.com/hook"
           autocomplete="off"
           spellcheck="false"
           data-testid="webhook-url"
@@ -53,17 +53,17 @@
             }}</span>
           } @else if (urlCheck().valid) {
             <span class="webhook-dialog__ok"
-              ><i class="pi pi-check" aria-hidden="true"></i> Dirección válida.</span
+              ><i class="pi pi-check" aria-hidden="true"></i> Valid address.</span
             >
           } @else {
-            Debe ser http o https. Las direcciones privadas o locales (localhost, 192.168.x.x,
-            10.x.x.x) están bloqueadas.
+            It must be http or https. Private or local addresses (localhost, 192.168.x.x, 10.x.x.x)
+            are blocked.
           }
         </span>
       </label>
 
       <fieldset class="webhook-dialog__events" data-testid="webhook-events">
-        <legend class="webhook-dialog__label">Eventos que se envían</legend>
+        <legend class="webhook-dialog__label">Events that are sent</legend>
         <label class="webhook-dialog__check webhook-dialog__check--all">
           <input
             type="checkbox"
@@ -71,7 +71,7 @@
             data-testid="webhook-event-all"
             (change)="toggleEverything()"
           />
-          <span><strong>Todos los eventos</strong> (incluidos los que se añadan más adelante)</span>
+          <span><strong>All events</strong> (including those added later)</span>
         </label>
         <div class="webhook-dialog__groups">
           @for (group of groups; track group.key; let g = $index) {
@@ -97,44 +97,44 @@
           }
         </div>
         @if (events().length === 0) {
-          <p class="webhook-dialog__problem" role="alert">Elige al menos un evento.</p>
+          <p class="webhook-dialog__problem" role="alert">Choose at least one event.</p>
         }
       </fieldset>
 
       @if (!editing() && projects().length > 0) {
         <label class="webhook-dialog__field">
-          <span class="webhook-dialog__label">Proyecto <em>(opcional)</em></span>
+          <span class="webhook-dialog__label">Project <em>(optional)</em></span>
           <select
             class="webhook-dialog__select"
             formControlName="projectId"
             data-testid="webhook-project"
           >
-            <option value="">Todos los proyectos de la organización</option>
+            <option value="">All projects of the organization</option>
             @for (project of projects(); track project.id) {
               <option [value]="project.id">{{ project.name }}</option>
             }
           </select>
           <span class="webhook-dialog__hint"
-            >Con un proyecto, solo se envían los eventos de ese proyecto.</span
+            >With a project, only the events of that project are sent.</span
           >
         </label>
       }
 
       <div class="webhook-dialog__field">
-        <span class="webhook-dialog__label">Filtro CoreQL <em>(opcional)</em></span>
+        <span class="webhook-dialog__label">CoreQL filter <em>(optional)</em></span>
         <app-coreql-field
-          ariaLabel="Filtro CoreQL del webhook"
-          placeholder="Por ejemplo: priority = High"
+          ariaLabel="CoreQL filter of the webhook"
+          placeholder="For example: priority = High"
           [(value)]="filter"
         />
         <span class="webhook-dialog__hint"
-          >Solo se envían los eventos de incidencias que cumplan la consulta.</span
+          >Only the events of issues matching the query are sent.</span
         >
       </div>
 
       <label class="webhook-dialog__switch">
         <p-toggleswitch formControlName="enabled" inputId="webhook-enabled" />
-        <span>Activo (si lo apagas, CoreLog no envía avisos)</span>
+        <span>Active (if you turn it off, CoreLog does not send notices)</span>
       </label>
 
       @if (error(); as message) {
@@ -146,12 +146,12 @@
   }
 
   @if (!secret()) {
-    <p-button dialogFooter label="Cancelar" severity="secondary" (onClick)="requestClose()" />
+    <p-button dialogFooter label="Cancel" severity="secondary" (onClick)="requestClose()" />
   }
   @if (!secret()) {
     <p-button
       dialogFooter
-      [label]="editing() ? 'Guardar cambios' : 'Crear webhook'"
+      [label]="editing() ? 'Save changes' : 'Create webhook'"
       data-testid="webhook-save"
       [disabled]="!canSave()"
       [loading]="saving()"
