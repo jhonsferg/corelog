@@ -426,13 +426,13 @@ func (s *IssueService) applyPlannedFields(ctx context.Context, issue *domain.Iss
 			if value != "" {
 				parsed, err := strconv.ParseFloat(value, 64)
 				if err != nil {
-					problems = append(problems, apperror.FieldError{Field: "fields.story_points", Message: "must be a number"})
+					problems = append(problems, apperror.FieldError{Field: "fields.story_points", Message: "debe ser un número"})
 					continue
 				}
 				points = &parsed
 			}
 			if err := domain.ValidateStoryPoints(points); err != nil {
-				problems = append(problems, apperror.FieldError{Field: "fields.story_points", Message: "the story points are not valid"})
+				problems = append(problems, apperror.FieldError{Field: "fields.story_points", Message: "los puntos de historia no son válidos"})
 				continue
 			}
 			before := ""
@@ -446,7 +446,7 @@ func (s *IssueService) applyPlannedFields(ctx context.Context, issue *domain.Iss
 			if value != "" {
 				parsed, err := time.Parse("2006-01-02", value)
 				if err != nil {
-					problems = append(problems, apperror.FieldError{Field: "fields." + planned.Field, Message: "must be a date YYYY-MM-DD"})
+					problems = append(problems, apperror.FieldError{Field: "fields." + planned.Field, Message: "debe ser una fecha AAAA-MM-DD"})
 					continue
 				}
 				date = &parsed
@@ -468,11 +468,11 @@ func (s *IssueService) applyPlannedFields(ctx context.Context, issue *domain.Iss
 				custom[planned.Field] = planned.Value
 				continue
 			}
-			problems = append(problems, apperror.FieldError{Field: "fields." + planned.Field, Message: "the field cannot be written in a transition"})
+			problems = append(problems, apperror.FieldError{Field: "fields." + planned.Field, Message: "el campo no se puede escribir en una transición"})
 		}
 	}
 	if len(problems) > 0 {
-		return nil, apperror.WithCode(apperror.KindValidation, "workflow.validation_failed", "the transition does not meet the requirements").WithDetails(problems...)
+		return nil, apperror.WithCode(apperror.KindValidation, "workflow.validation_failed", "la transición no cumple los requisitos").WithDetails(problems...)
 	}
 	if err := domain.ValidateDates(issue.StartDate, issue.DueDate); err != nil {
 		return nil, err
@@ -498,8 +498,8 @@ func dateText(t *time.Time) string {
 // field decides how they are read.
 func (s *IssueService) applyCustomPlanned(ctx context.Context, issue *domain.Issue, values map[string]string) ([]domain.Change, error) {
 	if s.customScope == nil {
-		return nil, apperror.WithCode(apperror.KindValidation, "workflow.validation_failed", "the transition does not meet the requirements").
-			WithDetails(apperror.FieldError{Field: "fields", Message: "custom fields are not available"})
+		return nil, apperror.WithCode(apperror.KindValidation, "workflow.validation_failed", "la transición no cumple los requisitos").
+			WithDetails(apperror.FieldError{Field: "fields", Message: "los campos personalizados no están disponibles"})
 	}
 	scope, err := s.customScope.ScopeFor(ctx, issue.ProjectID, issue.IssueTypeID)
 	if err != nil {
@@ -518,13 +518,13 @@ func (s *IssueService) applyCustomPlanned(ctx context.Context, issue *domain.Iss
 	for _, key := range keys {
 		fieldType, ok := byKey[key]
 		if !ok {
-			return nil, apperror.WithCode(apperror.KindValidation, "workflow.validation_failed", "the transition does not meet the requirements").
-				WithDetails(apperror.FieldError{Field: "fields." + key, Message: "the field does not exist in this project"})
+			return nil, apperror.WithCode(apperror.KindValidation, "workflow.validation_failed", "la transición no cumple los requisitos").
+				WithDetails(apperror.FieldError{Field: "fields." + key, Message: "el campo no existe en este proyecto"})
 		}
 		raw, err := customRaw(fieldType, strings.TrimSpace(values[key]))
 		if err != nil {
-			return nil, apperror.WithCode(apperror.KindValidation, "workflow.validation_failed", "the transition does not meet the requirements").
-				WithDetails(apperror.FieldError{Field: "fields." + key, Message: "the value is not valid"})
+			return nil, apperror.WithCode(apperror.KindValidation, "workflow.validation_failed", "la transición no cumple los requisitos").
+				WithDetails(apperror.FieldError{Field: "fields." + key, Message: "el valor no es válido"})
 		}
 		id, err := uuid.Parse(formatKeyUUID(key))
 		if err != nil {
