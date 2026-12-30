@@ -100,7 +100,7 @@ func (b *builder) field(f coreql.Field) (resolved, bool) {
 	if def, ok := b.q.Custom[port.CustomRef(f.Name)]; ok {
 		return resolved{class: cCustom, name: def.Name, custom: &def}, true
 	}
-	b.fail(f.Span, domain.CodeUnknownField, "campo desconocido '%s'", f.Name)
+	b.fail(f.Span, domain.CodeUnknownField, "unknown field '%s'", f.Name)
 	return resolved{}, false
 }
 
@@ -125,14 +125,14 @@ func funcName(v coreql.Value) (string, *coreql.Func, bool) {
 }
 
 func (b *builder) badValue(v coreql.Value, f resolved) string {
-	b.fail(v.Location(), domain.CodeInvalidQuery, "valor no admitido para el campo %s", f.name)
+	b.fail(v.Location(), domain.CodeInvalidQuery, "value not allowed for field %s", f.name)
 	return "FALSE"
 }
 
 // match builds the positive predicate of op over the values (OR across values). Negations wrap it.
 func (b *builder) match(f resolved, op coreql.Op, vals []coreql.Value, span coreql.Span) string {
 	if f.class == cUnavailable {
-		b.fail(span, domain.CodeFieldUnavailable, "el campo %s todavía no está disponible en las búsquedas", f.name)
+		b.fail(span, domain.CodeFieldUnavailable, "field %s is not available in searches yet", f.name)
 		return "FALSE"
 	}
 	parts := make([]string, 0, len(vals))
@@ -211,7 +211,7 @@ func (b *builder) matchOne(f resolved, op coreql.Op, v coreql.Value, span coreql
 	case cCustom:
 		return b.customMatch(f, op, v)
 	}
-	b.fail(span, domain.CodeUnknownField, "campo desconocido '%s'", f.name)
+	b.fail(span, domain.CodeUnknownField, "unknown field '%s'", f.name)
 	return "FALSE"
 }
 
@@ -229,7 +229,7 @@ func (b *builder) projectMatch(f resolved, v coreql.Value) string {
 			return b.badValue(v, f)
 		}
 		if b.q.ProjectID == nil {
-			b.fail(v.Location(), domain.CodeScopeRequired, "currentProject() solo se puede usar dentro de un proyecto")
+			b.fail(v.Location(), domain.CodeScopeRequired, "currentProject() can only be used inside a project")
 			return "FALSE"
 		}
 		return "p.id = " + b.bind(*b.q.ProjectID, "uuid")
@@ -305,7 +305,7 @@ func (b *builder) categoryMatch(f resolved, v coreql.Value) string {
 	}
 	cat, ok := normalizeCategory(t)
 	if !ok {
-		b.fail(v.Location(), domain.CodeInvalidQuery, "categoría de estado no válida '%s'; usa todo, in_progress o done", t)
+		b.fail(v.Location(), domain.CodeInvalidQuery, "status category not valid '%s'; use todo, in_progress or done", t)
 		return "FALSE"
 	}
 	return "corelog_issue_category(i.status_id, i.status) = " + b.bindText(cat)
@@ -347,7 +347,7 @@ func (b *builder) userMatch(col string, textCol bool, v coreql.Value, f resolved
 
 func (b *builder) versionMatch(f resolved, kind port.VersionKind, v coreql.Value) string {
 	if b.versions == nil {
-		b.fail(v.Location(), domain.CodeFieldUnavailable, "el campo %s todavía no está disponible en las búsquedas", f.name)
+		b.fail(v.Location(), domain.CodeFieldUnavailable, "field %s is not available in searches yet", f.name)
 		return "FALSE"
 	}
 	spec := port.VersionSpec{}
@@ -361,7 +361,7 @@ func (b *builder) versionMatch(f resolved, kind port.VersionKind, v coreql.Value
 	frag, err := b.versions.Condition(kind, spec)
 	if err != nil {
 		if errors.Is(err, ErrVersionsUnavailable) {
-			b.fail(v.Location(), domain.CodeFieldUnavailable, "el campo %s todavía no está disponible en las búsquedas", f.name)
+			b.fail(v.Location(), domain.CodeFieldUnavailable, "field %s is not available in searches yet", f.name)
 		} else {
 			b.fail(v.Location(), domain.CodeInvalidQuery, "%s", err.Error())
 		}
@@ -373,7 +373,7 @@ func (b *builder) versionMatch(f resolved, kind port.VersionKind, v coreql.Value
 // fragment binds the '?' placeholders of a fragment supplied by an optional port.
 func (b *builder) fragment(frag SQLFragment, span coreql.Span) string {
 	if strings.Count(frag.SQL, "?") != len(frag.Args) {
-		b.fail(span, domain.CodeInvalidQuery, "fragmento de consulta inválido")
+		b.fail(span, domain.CodeInvalidQuery, "invalid query fragment")
 		return "FALSE"
 	}
 	var sb strings.Builder
@@ -503,7 +503,7 @@ func sqlCompareOp(op coreql.Op) string {
 func (b *builder) emptySQL(f resolved, span coreql.Span) string {
 	switch f.class {
 	case cUnavailable:
-		b.fail(span, domain.CodeFieldUnavailable, "el campo %s todavía no está disponible en las búsquedas", f.name)
+		b.fail(span, domain.CodeFieldUnavailable, "field %s is not available in searches yet", f.name)
 		return "FALSE"
 	case cProject, cKey:
 		return "FALSE"
@@ -539,12 +539,12 @@ func (b *builder) emptySQL(f resolved, span coreql.Span) string {
 			kind = port.VersionAffects
 		}
 		if b.versions == nil {
-			b.fail(span, domain.CodeFieldUnavailable, "el campo %s todavía no está disponible en las búsquedas", f.name)
+			b.fail(span, domain.CodeFieldUnavailable, "field %s is not available in searches yet", f.name)
 			return "FALSE"
 		}
 		frag, err := b.versions.Condition(kind, port.VersionSpec{Empty: true})
 		if err != nil {
-			b.fail(span, domain.CodeFieldUnavailable, "el campo %s todavía no está disponible en las búsquedas", f.name)
+			b.fail(span, domain.CodeFieldUnavailable, "field %s is not available in searches yet", f.name)
 			return "FALSE"
 		}
 		return b.fragment(frag, span)
