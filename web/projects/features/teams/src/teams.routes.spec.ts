@@ -32,7 +32,7 @@ describe('TEAMS_ROUTES', () => {
 
   it('declares the list and the detail with Spanish titles and lazy components', () => {
     expect(TEAMS_ROUTES.map((route) => route.path)).toEqual(['', ':id']);
-    expect(TEAMS_ROUTES.map((route) => route.title)).toEqual(['Equipos', 'Equipo']);
+    expect(TEAMS_ROUTES.map((route) => route.title)).toEqual(['Teams', 'Team']);
     TEAMS_ROUTES.forEach((route) => expect(route.loadComponent).toBeTypeOf('function'));
   });
 
@@ -61,8 +61,8 @@ describe('TEAMS_ROUTES', () => {
 
   it('mounts the detail at the id segment and loads that team', async () => {
     const store = fakeTeamStore();
-    store.currentTeam.set(teamOf('team-1', 'Soporte Nivel 1'));
-    store.members.set([memberOf('me', 'Ana Pérez', 'member')]);
+    store.currentTeam.set(teamOf('team-1', 'Support Nivel 1'));
+    store.members.set([memberOf('me', 'Ana Perez', 'member')]);
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: 'workspace/teams', children: TEAMS_ROUTES }]),
@@ -81,7 +81,7 @@ describe('TEAMS_ROUTES', () => {
 
     expect(store.fetchTeam).toHaveBeenCalledWith('team-1');
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent?.trim()).toBe(
-      'Soporte Nivel 1',
+      'Support Nivel 1',
     );
   });
 });
