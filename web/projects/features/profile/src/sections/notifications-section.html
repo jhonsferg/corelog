@@ -1,26 +1,26 @@
 <app-section
   [fill]="true"
-  title="Avisos"
-  description="Elige cómo quieres enterarte: en la campana de la barra superior, por correo o ambos."
+  title="Notices"
+  description="Choose how you want to find out: in the bell of the top bar, by email or both."
 >
   <div class="notifications-section__row">
     <div class="notifications-section__text">
       <span class="notifications-section__title" id="notifications-in-app-label">
-        Avisos en la aplicación
+        In-app notices
       </span>
       <p class="notifications-section__hint">
-        Recibe un aviso cuando te asignen una incidencia o te mencionen.
+        Get a notice when an issue is assigned to you or you are mentioned.
       </p>
     </div>
     <div class="notifications-section__control">
       @if (loading()) {
         <span class="notifications-section__loading" role="status">
           <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
-          Cargando preferencias...
+          Loading preferences...
         </span>
       }
       <p-toggleswitch
-        ariaLabel="Avisos en la aplicación"
+        ariaLabel="In-app notices"
         [ngModel]="inAppEnabled() ?? false"
         [disabled]="loading() || inAppEnabled() === null"
         (onChange)="toggleInApp($event.checked)"
@@ -30,13 +30,13 @@
 
   <div class="notifications-section__row">
     <div class="notifications-section__text">
-      <span class="notifications-section__title" id="notifications-email-label">Correo</span>
+      <span class="notifications-section__title" id="notifications-email-label">Email</span>
       <p class="notifications-section__hint">
-        Inmediato envía un correo por cada aviso. El resumen diario reúne los avisos del día en un
-        solo correo.
+        Immediate sends an email for each notice. The daily digest gathers the notices of the day in
+        a single email.
       </p>
       <p class="notifications-section__hint" data-testid="notifications-digest-note">
-        El resumen diario se envía a las 08:00 UTC (hora universal) y no se puede cambiar.
+        The daily digest is sent at 08:00 UTC (universal time) and cannot be changed.
       </p>
     </div>
     <div class="notifications-section__control">
@@ -54,15 +54,16 @@
   <div class="notifications-section__row">
     <div class="notifications-section__text">
       <span class="notifications-section__title" id="notifications-own-label">
-        Notificarme de mis propias acciones
+        Notify me of my own actions
       </span>
       <p class="notifications-section__hint">
-        Por defecto no recibes avisos de lo que haces tú mismo. Actívalo si quieres verlos también.
+        By default you do not receive notices of what you do yourself. Turn it on if you want to see
+        them too.
       </p>
     </div>
     <div class="notifications-section__control">
       <p-toggleswitch
-        ariaLabel="Notificarme de mis propias acciones"
+        ariaLabel="Notify me of my own actions"
         [ngModel]="notifyOwnActions()"
         [disabled]="loading() || inAppEnabled() === null"
         (onChange)="toggleOwnActions($event.checked)"
