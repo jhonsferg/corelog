@@ -56,7 +56,7 @@ func (j jobRow) job() (port.Job, error) {
 		ProcessedRows: j.Processed, CreatedRows: j.Created, ErrorRows: j.Errors, DryRun: j.DryRun, FileName: j.FileName,
 		FileRef: j.FileRef, CreatedAt: j.CreatedAt, FinishedAt: j.FinishedAt}
 	if err := json.Unmarshal(j.Mapping, &out.Mapping); err != nil {
-		return out, internal("importacion corrupta: mapeo", err)
+		return out, internal("corrupt import: mapping", err)
 	}
 	if err := json.Unmarshal(j.Report, &out.Errors); err != nil {
 		return out, internal("corrupt import: report", err)
