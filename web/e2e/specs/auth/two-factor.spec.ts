@@ -23,14 +23,14 @@ async function removeOrganization(token: string, id: string): Promise<void> {
   });
 }
 
-test('el código TOTP sigue el vector de prueba del estándar', () => {
+test('the TOTP code follows the standard test vector', () => {
   // RFC 6238, SHA-1, secret "12345678901234567890", T = 59 s: 94287082 (the last six digits are 287082).
   expect(totp('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 59_000)).toBe('287082');
 });
 
 // Two-step verification is enabled only on a throwaway account, never on the shared seeded ones.
-test.describe('verificación en dos pasos', () => {
-  test('activa con QR, guarda los códigos y exige el código al iniciar sesión', async ({
+test.describe('two-step verification', () => {
+  test('turns on with QR, saves the codes and requires the code when signing in', async ({
     browser,
     data,
     shots,
@@ -53,7 +53,7 @@ test.describe('verificación en dos pasos', () => {
       await page.getByTestId('two-factor-confirm-code').fill('000000');
       await page.getByTestId('two-factor-confirm').click();
       await expect(
-        page.getByRole('alert').filter({ hasText: 'El código no es válido' }),
+        page.getByRole('alert').filter({ hasText: 'The code is not valid' }),
       ).toBeVisible();
 
       await page.getByTestId('two-factor-confirm-code').fill(totp(secret));
@@ -62,9 +62,9 @@ test.describe('verificación en dos pasos', () => {
       await expect(codes).toHaveCount(10);
       const recovery = (await codes.first().innerText()).trim();
       await expect(page.getByTestId('recovery-done').getByRole('button')).toBeDisabled();
-      await page.getByLabel('Ya guardé mis códigos en un lugar seguro').check();
+      await page.getByLabel('I have saved my codes in a safe place').check();
       await page.getByTestId('recovery-done').click();
-      await expect(page.getByTestId('two-factor-status')).toContainText('Activada');
+      await expect(page.getByTestId('two-factor-status')).toContainText('On');
       await shots(page, 'two-factor-enabled');
       await context.close();
 
@@ -74,19 +74,19 @@ test.describe('verificación en dos pasos', () => {
       await loginPage.goto(appPath('/login'));
       await loginPage.locator('input[type="email"]').fill(user.email);
       await loginPage.locator('input[type="password"]').fill(user.password);
-      await loginPage.getByRole('button', { name: 'Iniciar sesión' }).click();
+      await loginPage.getByRole('button', { name: 'Sign in' }).click();
       await expect(loginPage.getByTestId('two-factor-step')).toBeVisible();
       await shots(loginPage, 'two-factor-challenge');
       await loginPage.getByTestId('two-factor-code').fill('000000');
-      await loginPage.getByRole('button', { name: 'Verificar' }).click();
+      await loginPage.getByRole('button', { name: 'Verify' }).click();
       await expect(
-        loginPage.getByRole('alert').filter({ hasText: 'El código no es válido' }),
+        loginPage.getByRole('alert').filter({ hasText: 'The code is not valid' }),
       ).toBeVisible();
 
       // A recovery code also works, once.
       await loginPage.getByTestId('two-factor-toggle').click();
       await loginPage.getByTestId('two-factor-code').fill(recovery);
-      await loginPage.getByRole('button', { name: 'Verificar' }).click();
+      await loginPage.getByRole('button', { name: 'Verify' }).click();
       await expect(loginPage).not.toHaveURL(/\/login/);
       await login.close();
     } finally {
@@ -95,7 +95,10 @@ test.describe('verificación en dos pasos', () => {
     }
   });
 
-  test('un reto caducado o abandonado vuelve a las credenciales', async ({ browser, data }) => {
+  test('an expired or abandoned challenge goes back to the credentials', async ({
+    browser,
+    data,
+  }) => {
     const user = await data.registerUser('twofa-back');
     const orgId = await giveOrganization(user.token, data.uniqueName('twofa'));
     // Enable the second step through the API (TOTP computed from the secret).
@@ -119,9 +122,9 @@ test.describe('verificación en dos pasos', () => {
       await page.goto(appPath('/login'));
       await page.locator('input[type="email"]').fill(user.email);
       await page.locator('input[type="password"]').fill(user.password);
-      await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+      await page.getByRole('button', { name: 'Sign in' }).click();
       await expect(page.getByTestId('two-factor-step')).toBeVisible();
-      await page.getByRole('button', { name: 'Volver al inicio de sesión' }).click();
+      await page.getByRole('button', { name: 'Back to sign in' }).click();
       await expect(page.locator('input[type="password"]')).toBeVisible();
       await expect(page.getByTestId('two-factor-step')).toHaveCount(0);
     } finally {
