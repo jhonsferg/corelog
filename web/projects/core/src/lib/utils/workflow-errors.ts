@@ -20,7 +20,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   'issue.resolution_not_found': 'The chosen resolution no longer exists. Choose another one.',
 };
 
-/** Spanish message for a workflow failure, keyed by the API code. Falls back to the server text. */
+/** Message for a workflow failure, keyed by the API code. Falls back to the server text. */
 export function workflowErrorMessage(error: unknown, fallback: string): string {
   if (!isApiError(error)) return fallback;
   return MESSAGES[error.code] ?? (error.message || fallback);
