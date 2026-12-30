@@ -5,10 +5,10 @@ bots:
   - name: ai-scrapers
     user_agent_regex: (?i)(GPTBot|ChatGPT|OAI-SearchBot|ClaudeBot|Claude-Web|anthropic|CCBot|Bytespider|PerplexityBot|Amazonbot|Google-Extended|Applebot|meta-external|FacebookBot|cohere|Diffbot|ImagesiftBot|omgili|Timpibot|YouBot)
     action: DENY
-  - name: escaneres-y-herramientas
+  - name: scanners-and-tools
     user_agent_regex: (?i)(sqlmap|nikto|nmap|masscan|dirbuster|gobuster|wpscan|nessus|openvas|zgrab|headlesschrome|phantomjs|selenium|puppeteer|playwright|scrapy|python-requests|python-urllib|aiohttp|libwww)
     action: DENY
-  - name: cualquier-otro-cliente
+  - name: any-other-client
     path_regex: .*
     action: CHALLENGE
     challenge:
