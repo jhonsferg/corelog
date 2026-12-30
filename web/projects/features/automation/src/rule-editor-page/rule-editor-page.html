@@ -1,34 +1,34 @@
 <div class="rule-editor">
   <a class="rule-editor__back" [routerLink]="backLink()" data-testid="rule-back">
-    <i class="pi pi-arrow-left" aria-hidden="true"></i> Volver a las reglas
+    <i class="pi pi-arrow-left" aria-hidden="true"></i> Back to the rules
   </a>
 
   @if (status() === 'loading') {
     <app-loading-skeleton variant="detail" [rows]="5" />
   } @else if (status() === 'error') {
     <app-error-state
-      message="No se pudo cargar la regla."
+      message="The rule could not be loaded."
       [canRetry]="true"
       (retry)="retryLoad()"
     />
   } @else if (status() === 'forbidden') {
     <app-error-state
-      title="No puedes gestionar automatizaciones"
-      message="Esta sección es para quienes lideran el proyecto."
+      title="You cannot manage automations"
+      message="This section is for project leads."
       [status]="403"
     />
   } @else {
     <app-section
-      [title]="isNew() ? 'Nueva regla' : 'Editar regla'"
-      description="Define cuándo se activa, qué condiciones debe cumplir y qué hace."
-      ariaLabel="Editor de la regla"
+      [title]="isNew() ? 'New rule' : 'Edit rule'"
+      description="Define when it triggers, which conditions it must meet and what it does."
+      ariaLabel="Rule editor"
     >
       @if (!canEdit()) {
         <p class="rule-editor__notice" role="status">
           @if (archived()) {
-            El proyecto está archivado: la regla está en solo lectura.
+            The project is archived: the rule is read only.
           } @else {
-            No tienes permiso para cambiar reglas: la ves en solo lectura.
+            You do not have permission to change rules: you see it read only.
           }
         </p>
       }
@@ -36,11 +36,11 @@
       @if (conflict()) {
         <div class="rule-editor__conflict" role="alert" data-testid="rule-conflict">
           <p>
-            <strong>La regla cambió mientras la editabas.</strong> Otra persona guardó una versión
-            más reciente. Recárgala para ver sus cambios; tus ediciones sin guardar se perderán.
+            <strong>The rule changed while you were editing it.</strong> Someone else saved a more
+            recent version. Reload it to see their changes; your unsaved edits will be lost.
           </p>
           <p-button
-            label="Recargar la regla"
+            label="Reload the rule"
             icon="pi pi-refresh"
             data-testid="rule-reload"
             (onClick)="reloadFromServer()"
@@ -50,11 +50,11 @@
 
       <div class="rule-editor__top">
         <label class="rule-editor__field">
-          <span class="rule-editor__label">Nombre de la regla</span>
+          <span class="rule-editor__label">Rule name</span>
           <input
             pInputText
             maxlength="120"
-            placeholder="Por ejemplo: Comentar al crear una incidencia"
+            placeholder="For example: Comment when an issue is created"
             data-testid="rule-name"
             [attr.aria-invalid]="nameProblem() ? 'true' : null"
             [disabled]="!canEdit()"
@@ -69,11 +69,11 @@
           <p-toggleswitch
             [ngModel]="rule().enabled"
             [disabled]="!canEdit()"
-            ariaLabel="Regla activa"
+            ariaLabel="Active rule"
             data-testid="rule-enabled-toggle"
             (onChange)="setEnabled($event.checked)"
           />
-          <span>{{ rule().enabled ? 'Activa' : 'Desactivada' }}</span>
+          <span>{{ rule().enabled ? 'Active' : 'Disabled' }}</span>
         </label>
       </div>
 
@@ -99,7 +99,7 @@
               [class]="check.valid ? 'pi pi-check-circle' : 'pi pi-times-circle'"
               aria-hidden="true"
             ></i>
-            {{ check.valid ? 'La regla es válida' : 'La regla tiene errores' }}
+            {{ check.valid ? 'The rule is valid' : 'The rule has errors' }}
           </h3>
           @if (check.errors.length > 0) {
             <ul>
@@ -109,7 +109,7 @@
             </ul>
           }
           @if (check.plannedActions.length > 0) {
-            <p class="rule-editor__check-sub">Acciones que se ejecutarían:</p>
+            <p class="rule-editor__check-sub">Actions that would run:</p>
             <ol>
               @for (planned of check.plannedActions; track $index) {
                 <li>{{ planned }}</li>
@@ -124,10 +124,10 @@
       }
 
       <div class="rule-editor__footer">
-        <a class="rule-editor__cancel" [routerLink]="backLink()">Cancelar</a>
+        <a class="rule-editor__cancel" [routerLink]="backLink()">Cancel</a>
         @if (canEdit()) {
           <p-button
-            label="Validar"
+            label="Validate"
             icon="pi pi-check-square"
             severity="secondary"
             [outlined]="true"
@@ -136,7 +136,7 @@
             (onClick)="validate()"
           />
           <p-button
-            label="Guardar regla"
+            label="Save rule"
             icon="pi pi-save"
             data-testid="rule-save"
             [loading]="saving()"
