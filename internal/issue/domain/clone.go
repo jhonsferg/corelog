@@ -20,7 +20,7 @@ const (
 // LinkKindClones is the link kind that every clone keeps back to its original.
 const LinkKindClones IssueLinkKind = "clones"
 
-var ErrCloneOptionInvalid = apperror.WithCode(apperror.KindValidation, "issue.clone_option_invalid", "la opcion de clonado no es valida")
+var ErrCloneOptionInvalid = apperror.WithCode(apperror.KindValidation, "issue.clone_option_invalid", "the clone option is not valid")
 
 // ParseCloneIncludes checks the requested clone options and drops repeated ones.
 func ParseCloneIncludes(raw []string) (map[string]bool, error) {
@@ -37,11 +37,11 @@ func ParseCloneIncludes(raw []string) (map[string]bool, error) {
 }
 
 // ErrConvertParentRequired is returned when a conversion needs the caller to choose the parent.
-var ErrConvertParentRequired = apperror.WithCode(apperror.KindValidation, "issue.convert_parent_required", "la conversion requiere indicar la incidencia padre o quitarla")
+var ErrConvertParentRequired = apperror.WithCode(apperror.KindValidation, "issue.convert_parent_required", "the conversion requires giving the parent issue or removing it")
 
 // DefaultCloneSummary is the summary of a clone that does not name one.
 func DefaultCloneSummary(original string) string {
-	summary := "Copia de " + original
+	summary := "Copy of " + original
 	if utf8.RuneCountInString(summary) <= MaxSummaryLength {
 		return summary
 	}
