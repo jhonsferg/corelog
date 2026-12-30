@@ -276,7 +276,7 @@ type fakeOutbox struct {
 
 func (f *fakeOutbox) List(_ context.Context, status string, limit, offset int) ([]port.OutboxEntry, int, error) {
 	if status == "bogus" {
-		return nil, 0, apperror.WithCode(apperror.KindValidation, usecase.CodeOutboxStatusInvalid, "estado")
+		return nil, 0, apperror.WithCode(apperror.KindValidation, usecase.CodeOutboxStatusInvalid, "status")
 	}
 	return f.entries, len(f.entries), nil
 }
@@ -290,7 +290,7 @@ func (f *fakeOutbox) Retry(_ context.Context, id uuid.UUID) error {
 
 func TestAdminEmailOutboxEndpoints(t *testing.T) {
 	user := uuid.New()
-	entry := port.OutboxEntry{ID: uuid.New(), UserID: &user, To: "ana.lopez@example.test", Kind: "issue_created", Subject: "Asunto", Status: "dead", Attempts: 6, LastError: "smtp down", CreatedAt: time.Now()}
+	entry := port.OutboxEntry{ID: uuid.New(), UserID: &user, To: "ana.lopez@example.test", Kind: "issue_created", Subject: "Subject", Status: "dead", Attempts: 6, LastError: "smtp down", CreatedAt: time.Now()}
 	outbox := &fakeOutbox{entries: []port.OutboxEntry{entry}}
 	r := chi.NewRouter()
 	NewHandler(&fakeService{}, testSecret).WithOutboxAdmin(outbox).RegisterRoutes(r)
