@@ -64,7 +64,7 @@ var (
 	ErrEmptyFile    = apperror.WithCode(apperror.KindValidation, "import.empty_file", "The file has no data rows")
 	ErrTooManyRows  = apperror.WithCode(apperror.KindValidation, "import.too_many_rows", "The file exceeds the maximum of 20000 rows")
 	ErrBadCSV       = apperror.WithCode(apperror.KindValidation, "import.invalid_csv", "The file is not a valid CSV")
-	ErrJobNotFound  = apperror.WithCode(apperror.KindNotFound, "import.job_not_found", "Importacion no encontrada")
+	ErrJobNotFound  = apperror.WithCode(apperror.KindNotFound, "import.job_not_found", "Import not found")
 	ErrAlreadyStart = apperror.WithCode(apperror.KindConflict, "import.already_started", "The import has already started")
 	ErrNoReport     = apperror.WithCode(apperror.KindNotFound, "import.no_report", "The import has no error report")
 )
