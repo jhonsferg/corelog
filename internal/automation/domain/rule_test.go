@@ -56,7 +56,7 @@ func TestRuleValidation(t *testing.T) {
 		"set bad custom id":     mutate(func(r *Rule) { r.Actions = []Action{{Type: ActionSetField, Field: "custom:abc"}} }),
 		"comment no text":       mutate(func(r *Rule) { r.Actions = []Action{{Type: ActionAddComment}} }),
 		"comment unknown value": mutate(func(r *Rule) { r.Actions = []Action{{Type: ActionAddComment, Text: "{{user.password}}"}} }),
-		"comment loose braces":  mutate(func(r *Rule) { r.Actions = []Action{{Type: ActionAddComment, Text: "hello {{ issue.key"}} }),
+		"comment loose braces":  mutate(func(r *Rule) { r.Actions = []Action{{Type: ActionAddComment, Text: "hola {{ issue.key"}} }),
 		"comment too long":      mutate(func(r *Rule) { r.Actions = []Action{{Type: ActionAddComment, Text: strings.Repeat("x", 2001)}} }),
 		"label empty":           mutate(func(r *Rule) { r.Actions = []Action{{Type: ActionAddLabel, Label: " "}} }),
 		"label long":            mutate(func(r *Rule) { r.Actions = []Action{{Type: ActionRemoveLabel, Label: strings.Repeat("x", 51)}} }),
@@ -91,8 +91,8 @@ func TestRuleValidation(t *testing.T) {
 			r.Actions = []Action{
 				{Type: ActionSetField, Field: "summary", Value: "{{issue.summary}} (revisada)"},
 				{Type: ActionSetField, Field: "custom:" + userID, Value: "7"},
-				{Type: ActionAddComment, Text: "{{ issue.key }} moved by {{actor.name}} from {{trigger.from}} to {{trigger.to}}"},
-				{Type: ActionRemoveLabel, Label: "old"}, {Type: ActionCreateSubtask, Text: "Review {{issue.key}}"},
+				{Type: ActionAddComment, Text: "{{ issue.key }} movida por {{actor.name}} de {{trigger.from}} a {{trigger.to}}"},
+				{Type: ActionRemoveLabel, Label: "old"}, {Type: ActionCreateSubtask, Text: "Revisar {{issue.key}}"},
 				{Type: ActionSendWebhook, URL: "https://example.com/hook"},
 				{Type: ActionSendNotification, Who: WhoAssignee, Text: "{{rule.name}}"}, {Type: ActionSendNotification, Who: WhoUser, UserID: userID, Text: "x"},
 			}
@@ -115,9 +115,9 @@ func TestRenderIsSafe(t *testing.T) {
 	}
 	cases := []struct{ in, want string }{
 		{"{{issue.key}}: {{ issue.summary }}", `CORE-1: &lt;script&gt;alert(&#34;x&#34;)&lt;/script&gt; &amp; {{actor.name}}`},
-		{"Hello {{actor.name}}", "Hello Ana &lt;b&gt;"},
+		{"Hola {{actor.name}}", "Hola Ana &lt;b&gt;"},
 		{"{{unknown.value}} {{secret}} {{issue.priority}}", "  "},
-		{"without values", "without values"},
+		{"sin valores", "sin valores"},
 		{"{{issue.__proto__}} {{issue.key}", " {{issue.key}"},
 	}
 	for _, c := range cases {
@@ -215,13 +215,13 @@ func TestLoopPrevention(t *testing.T) {
 }
 
 func TestSmartFacts(t *testing.T) {
-	f := SmartFacts(Snapshot{Key: "A-1", Summary: "s", ProjectKey: "A", ProjectName: "Proj"}, "Ana", "Rule", Facts{From: "x", To: "y"})
+	f := SmartFacts(Snapshot{Key: "A-1", Summary: "s", ProjectKey: "A", ProjectName: "Proj"}, "Ana", "Regla", Facts{From: "x", To: "y"})
 	for k := range smartValues {
 		if _, ok := f[k]; !ok {
 			t.Errorf("smart value %s has no fact", k)
 		}
 	}
-	if f["actor.name"] != "Ana" || f["trigger.to"] != "y" || f["rule.name"] != "Rule" {
+	if f["actor.name"] != "Ana" || f["trigger.to"] != "y" || f["rule.name"] != "Regla" {
 		t.Errorf("facts %v", f)
 	}
 	if kind, ok := TriggerFor("issue.created"); !ok || kind != TriggerIssueCreated {
