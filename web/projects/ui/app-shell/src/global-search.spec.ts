@@ -53,7 +53,7 @@ describe('GlobalSearch', () => {
   }
 
   const paletteDialog = (): HTMLElement | null =>
-    document.querySelector<HTMLElement>('[role="dialog"][aria-label="Command palette"]');
+    document.querySelector<HTMLElement>('[role="dialog"][aria-label="Paleta de comandos"]');
 
   beforeEach(() => {
     vi.useFakeTimers();
@@ -86,7 +86,7 @@ describe('GlobalSearch', () => {
     type('zz');
     vi.advanceTimersByTime(HEADER_SEARCH_DEBOUNCE_MS);
     fixture.detectChanges();
-    expect(document.querySelector('[role="status"]')?.textContent).toContain('No results');
+    expect(document.querySelector('[role="status"]')?.textContent).toContain('Sin resultados');
   });
 
   it('opens the command palette with Ctrl+K and closes it with Escape', () => {
@@ -111,7 +111,7 @@ describe('GlobalSearch', () => {
     setup();
     pressWindowKey({ key: 'k', ctrlKey: true });
     const option = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]')).find(
-      (item) => /Go to Issues/.test(item.textContent ?? ''),
+      (item) => /Ir a Incidencias/.test(item.textContent ?? ''),
     );
     option?.click();
     fixture.detectChanges();
@@ -144,7 +144,7 @@ describe('GlobalSearch', () => {
   it('shows only the icon button on narrow layouts and opens the palette from it', () => {
     setup([], true);
     expect(el.querySelector('input[type="search"]')).toBeNull();
-    el.querySelector<HTMLButtonElement>('button[aria-label="Search"]')?.click();
+    el.querySelector<HTMLButtonElement>('button[aria-label="Buscar"]')?.click();
     fixture.detectChanges();
     expect(paletteDialog()).not.toBeNull();
   });
