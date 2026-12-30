@@ -18,7 +18,7 @@ import (
 )
 
 // ErrBlockedAddress is returned when a destination resolves to a forbidden address.
-var ErrBlockedAddress = errors.New("destino bloqueado: direccion no permitida")
+var ErrBlockedAddress = errors.New("target blocked: address not allowed")
 
 // Resolver looks up the addresses of a host. net.DefaultResolver satisfies it through LookupIP.
 type Resolver interface {
