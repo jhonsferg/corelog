@@ -120,14 +120,14 @@ func (d *dataset) ignoreDuplicates(name string, cols ...string) *table {
 func persist(ctx context.Context, db *sqlx.DB, ds *dataset) error {
 	tx, err := db.BeginTxx(ctx, nil)
 	if err != nil {
-		return fmt.Errorf("iniciar transaccion: %w", err)
+		return fmt.Errorf("begin transaction: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
 	cache := map[catalogRef]uuid.UUID{}
 	for _, t := range ds.tables {
 		for _, statement := range ds.before[t.name] {
 			if _, err := tx.ExecContext(ctx, statement); err != nil {
-				return fmt.Errorf("preparar %s: %w", t.name, err)
+				return fmt.Errorf("prepare %s: %w", t.name, err)
 			}
 		}
 		if err := insertRows(ctx, tx, t, cache); err != nil {
