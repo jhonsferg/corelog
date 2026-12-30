@@ -57,24 +57,24 @@ test.describe('organization catalogs', () => {
   }) => {
     const owner = await api('owner');
     const acme = await orgIdBySlug(owner, 'acme');
-    const name = data.uniqueName('type');
+    const name = data.uniqueName('tipo');
     const page = await as('owner');
     try {
       await page.goto(appPath(CATALOGS_PATH));
       await expect(
-        page.getByRole('heading', { name: 'Types, priorities and resolutions' }),
+        page.getByRole('heading', { name: 'Tipos, prioridades y resoluciones' }),
       ).toBeVisible();
 
-      await page.getByRole('button', { name: 'New type' }).click();
+      await page.getByRole('button', { name: 'Nuevo tipo' }).click();
       const dialog = page.getByRole('dialog');
-      await dialog.getByLabel('Name').fill(name);
-      await dialog.getByRole('radio', { name: 'Pink' }).click();
-      await dialog.getByRole('radio', { name: 'Rocket' }).click();
-      await dialog.getByRole('button', { name: 'Save' }).click();
+      await dialog.getByLabel('Nombre').fill(name);
+      await dialog.getByRole('radio', { name: 'Rosa' }).click();
+      await dialog.getByRole('radio', { name: 'Cohete' }).click();
+      await dialog.getByRole('button', { name: 'Guardar' }).click();
 
       const row = page.locator(`[data-testid="catalog-row"][data-name="${name}"]`);
       await expect(row).toBeVisible();
-      await expect(row).toContainText('No issues');
+      await expect(row).toContainText('Sin incidencias');
 
       const created = (await listCatalog(owner, acme, 'issue-types')).find(
         (item) => item.name === name,
@@ -95,14 +95,12 @@ test.describe('organization catalogs', () => {
     try {
       const page = await as('owner');
       await page.goto(appPath(CATALOGS_PATH));
-      await page.getByRole('tab', { name: 'Priorities' }).click();
-      await page.getByRole('button', { name: 'New priority' }).click();
+      await page.getByRole('tab', { name: 'Prioridades' }).click();
+      await page.getByRole('button', { name: 'Nueva prioridad' }).click();
       const dialog = page.getByRole('dialog');
-      await dialog.getByLabel('Name').fill(name);
-      await dialog.getByRole('button', { name: 'Save' }).click();
-      await expect(dialog.getByRole('alert')).toContainText(
-        'An item with that name already exists',
-      );
+      await dialog.getByLabel('Nombre').fill(name);
+      await dialog.getByRole('button', { name: 'Guardar' }).click();
+      await expect(dialog.getByRole('alert')).toContainText('Ya existe un elemento con ese nombre');
     } finally {
       await removeItem(owner, acme, 'priorities', first.id);
     }
@@ -124,9 +122,9 @@ test.describe('organization catalogs', () => {
     try {
       const page = await as('owner');
       await page.goto(appPath(CATALOGS_PATH));
-      await page.getByRole('tab', { name: 'Priorities' }).click();
-      await page.getByRole('button', { name: `Move up ${second.name}` }).click();
-      await expect(page.locator('.org-catalogs-page__sr')).toHaveText('Order updated');
+      await page.getByRole('tab', { name: 'Prioridades' }).click();
+      await page.getByRole('button', { name: `Subir ${second.name}` }).click();
+      await expect(page.locator('.org-catalogs-page__sr')).toHaveText('Orden actualizado');
 
       const names = (await listCatalog(owner, acme, 'priorities')).map((item) => item.name);
       expect(names.indexOf(second.name)).toBeLessThan(names.indexOf(first.name));
@@ -150,7 +148,7 @@ test.describe('organization catalogs', () => {
     const owner = await api('owner');
     const acme = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', acme, 'cat');
-    const type = await createItem(owner, acme, 'issue-types', data.uniqueName('used'));
+    const type = await createItem(owner, acme, 'issue-types', data.uniqueName('uso'));
     const standard = (await listCatalog(owner, acme, 'issue-types')).find(
       (item) => item.name === 'Tarea',
     );
@@ -159,8 +157,8 @@ test.describe('organization catalogs', () => {
       const created = await owner.post('issues', {
         data: {
           project_id: project.id,
-          summary: 'Issue with own type',
-          description: 'Reassignment test',
+          summary: 'Incidencia con tipo propio',
+          description: 'Prueba de reasignacion',
           issue_type_id: type.id,
         },
       });
@@ -170,14 +168,14 @@ test.describe('organization catalogs', () => {
       const page = await as('owner');
       await page.goto(appPath(CATALOGS_PATH));
       const row = page.locator(`[data-testid="catalog-row"][data-name="${type.name}"]`);
-      await expect(row).toContainText('1 issue');
-      await page.getByRole('button', { name: `Delete ${type.name}` }).click();
+      await expect(row).toContainText('1 incidencia');
+      await page.getByRole('button', { name: `Eliminar ${type.name}` }).click();
 
       const dialog = page.getByRole('dialog');
-      await expect(dialog.getByTestId('catalog-delete-in-use')).toContainText('1 issue');
-      await expect(dialog.getByRole('button', { name: 'Delete' })).toBeDisabled();
-      await pickSelectOption(page, 'Move the issues to', 'Tarea');
-      await dialog.getByRole('button', { name: 'Delete' }).click();
+      await expect(dialog.getByTestId('catalog-delete-in-use')).toContainText('1 incidencia');
+      await expect(dialog.getByRole('button', { name: 'Eliminar' })).toBeDisabled();
+      await pickSelectOption(page, 'Mover las incidencias a', 'Tarea');
+      await dialog.getByRole('button', { name: 'Eliminar' }).click();
 
       await expect(row).toHaveCount(0);
       const moved = await owner.get(`issues/${issueId}`);
@@ -191,8 +189,8 @@ test.describe('organization catalogs', () => {
   test('the epic and the subtask cannot be deleted', async ({ as }) => {
     const page = await as('owner');
     await page.goto(appPath(CATALOGS_PATH));
-    await expect(page.getByRole('button', { name: 'Delete Épica' })).toBeDisabled();
-    await expect(page.getByRole('button', { name: 'Delete Subtarea' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Eliminar Épica' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Eliminar Subtarea' })).toBeDisabled();
   });
 
   for (const role of ['member', 'guest'] as const) {
@@ -200,7 +198,7 @@ test.describe('organization catalogs', () => {
       const page = await as(role);
       await page.goto(appPath(CATALOGS_PATH));
       await expect(
-        page.getByRole('heading', { name: 'You do not have access to this page' }),
+        page.getByRole('heading', { name: 'No tienes acceso a esta página' }),
       ).toBeVisible();
     });
   }
@@ -212,7 +210,7 @@ test.describe('organization catalogs', () => {
     const read = await member.get(`organizations/${acme}/issue-types`);
     expect(read.status()).toBe(200);
     const write = await member.post(`organizations/${acme}/issue-types`, {
-      data: { name: 'Not allowed' },
+      data: { name: 'No permitido' },
     });
     expect(write.status()).toBe(403);
   });
@@ -233,7 +231,7 @@ test.describe('organization catalogs', () => {
       await expect(bug).toBeChecked();
       await bug.uncheck();
       await page.getByTestId('project-issue-types-save').getByRole('button').click();
-      await expect(page.getByText('Project issue types saved')).toBeVisible({
+      await expect(page.getByText('Tipos de incidencia del proyecto guardados')).toBeVisible({
         timeout: 5_000,
       });
     }).toPass({ timeout: 30_000 });
