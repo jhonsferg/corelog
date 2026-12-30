@@ -6,8 +6,8 @@
   <app-page-container variant="wide" pageName="project-settings" [ready]="true" [fill]="true">
     <app-error-page
       [variant]="403"
-      title="No tienes acceso a la configuración"
-      description="La configuración del proyecto es para quienes trabajan en él. Pide a un líder del proyecto que te cambie el rol si la necesitas."
+      title="You do not have access to the settings"
+      description="The project settings are for those who work on it. Ask a project lead to change your role if you need them."
       [framed]="true"
     />
   </app-page-container>
@@ -15,35 +15,29 @@
   <app-page-container variant="wide" pageName="project-settings" [ready]="true">
     <div class="project-settings">
       <app-page-header
-        title="Configuración"
-        subtitle="Detalles, personas, roles y permisos de este proyecto."
+        title="Settings"
+        subtitle="Details, people, roles and permissions of this project."
       />
 
       @if (readOnly()) {
         <p-message severity="info" [closable]="false" data-testid="settings-readonly">
           <span class="project-settings__notice">
-            <strong>Solo lectura</strong>
-            <span
-              >Puedes ver la configuración, pero solo los líderes del proyecto pueden
-              cambiarla.</span
-            >
+            <strong>Read only</strong>
+            <span>You can view the settings, but only project leads can change it.</span>
           </span>
         </p-message>
       }
       @if (context.archived()) {
         <p-message severity="warn" [closable]="false" data-testid="settings-archived">
           <span class="project-settings__notice">
-            <strong>Proyecto archivado</strong>
-            <span
-              >Está en solo lectura. Restáuralo desde «Zona de peligro» para volver a
-              editarlo.</span
-            >
+            <strong>Project archived</strong>
+            <span>It is read only. Restore it from "Danger zone" to edit it.</span>
           </span>
         </p-message>
       }
 
       <div class="project-settings__layout">
-        <nav class="project-settings__menu" aria-label="Secciones de la configuración">
+        <nav class="project-settings__menu" aria-label="Settings sections">
           <ul class="project-settings__menu-list">
             @for (section of sections; track section.path) {
               <li class="project-settings__menu-item">
