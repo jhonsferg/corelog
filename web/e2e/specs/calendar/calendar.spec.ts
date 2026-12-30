@@ -50,13 +50,13 @@ async function openAgenda(page: Page): Promise<void> {
   await expect(page.getByTestId('calendar-agenda')).toBeVisible();
 }
 
-test.describe('calendario', () => {
+test.describe('calendar', () => {
   test('create a weekly event from the interface, see its occurrences and cancel one', async ({
     as,
     api,
     data,
   }) => {
-    const title = data.uniqueName('semanal');
+    const title = data.uniqueName('weekly');
     const owner = await api('owner');
     const page = await as('owner');
     await openAgenda(page);
@@ -100,7 +100,7 @@ test.describe('calendario', () => {
     api,
     data,
   }) => {
-    const title = data.uniqueName('invitacion');
+    const title = data.uniqueName('invitation');
     const owner = await api('owner');
     const member = await api('member');
     const me = (await (await member.get('users/me')).json()) as { data: { id: string } };
@@ -169,7 +169,7 @@ test.describe('calendario', () => {
     api,
     data,
   }) => {
-    const title = data.uniqueName('editar');
+    const title = data.uniqueName('edit');
     const owner = await api('owner');
     const day = isoDay(1);
     const id = await createEvent(owner, {
