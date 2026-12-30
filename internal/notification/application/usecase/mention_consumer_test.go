@@ -128,7 +128,7 @@ func TestMentionConsumerNotifiesMentionedUsersOnceAndSkipsTheActor(t *testing.T)
 	if first.userID != f.bob || first.kind != "comment_mention" || first.link != "/issues/"+f.issue.String()+"#comment-"+f.comment.String() {
 		t.Errorf("first notice = %+v", first)
 	}
-	if first.message != "Te mencionaron en un comentario de CORE-7" {
+	if first.message != "You were mentioned in a comment on CORE-7" {
 		t.Errorf("message = %q", first.message)
 	}
 
@@ -162,7 +162,7 @@ func TestMentionConsumerRepliesNotifyTheParentAuthorUnlessMentioned(t *testing.T
 	if len(f.notifier.sent) != 1 || f.notifier.sent[0].kind != "comment_reply" || f.notifier.sent[0].userID != f.bob {
 		t.Fatalf("reply notice = %+v", f.notifier.sent)
 	}
-	if f.notifier.sent[0].message != "Respondieron a tu comentario en CORE-7" {
+	if f.notifier.sent[0].message != "Someone replied to your comment on CORE-7" {
 		t.Errorf("reply message = %q", f.notifier.sent[0].message)
 	}
 
