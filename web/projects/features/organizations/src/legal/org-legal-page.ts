@@ -28,37 +28,37 @@ import { firstValueFrom } from 'rxjs';
 import { formatOrgDate } from '../shared/org-format';
 
 const SLUGS: readonly SelectFieldOption[] = [
-  { value: 'privacy_policy', label: 'Política de privacidad' },
-  { value: 'data_processing', label: 'Tratamiento de datos personales' },
-  { value: 'terms_of_use', label: 'Términos de uso' },
-  { value: 'cookies', label: 'Política de cookies' },
-  { value: 'communications', label: 'Comunicaciones del producto' },
+  { value: 'privacy_policy', label: 'Privacy policy' },
+  { value: 'data_processing', label: 'Personal data processing' },
+  { value: 'terms_of_use', label: 'Terms of use' },
+  { value: 'cookies', label: 'Cookie policy' },
+  { value: 'communications', label: 'Product communications' },
 ];
 const SLUG_LABELS = new Map(SLUGS.map((o) => [o.value as string, o.label]));
 const REQUIRED_BY_DEFAULT = new Set(['privacy_policy', 'data_processing', 'terms_of_use']);
 
 const SOURCE_LABELS: Readonly<Record<string, string>> = {
-  register: 'Registro',
-  invite: 'Invitación',
-  login_reprompt: 'Nueva versión',
-  profile: 'Perfil',
+  register: 'Registration',
+  invite: 'Invitation',
+  login_reprompt: 'New version',
+  profile: 'Profile',
 };
 
 const DOCUMENT_COLUMNS: DataTableColumn[] = [
-  { key: 'title', title: 'Documento', field: 'title', mobilePrimary: true },
-  { key: 'version', title: 'Versión vigente', field: 'version', mobilePrimary: true },
-  { key: 'effective', title: 'Vigente desde', field: 'effective' },
-  { key: 'required', title: 'Obligatorio', field: 'required' },
-  { key: 'versions', title: 'Versiones publicadas', field: 'versions' },
+  { key: 'title', title: 'Document', field: 'title', mobilePrimary: true },
+  { key: 'version', title: 'Current version', field: 'version', mobilePrimary: true },
+  { key: 'effective', title: 'In force since', field: 'effective' },
+  { key: 'required', title: 'Required', field: 'required' },
+  { key: 'versions', title: 'Published versions', field: 'versions' },
 ];
 
 const CONSENT_COLUMNS: DataTableColumn[] = [
-  { key: 'user', title: 'Usuario', field: 'user', ellipsis: true, mobilePrimary: true },
-  { key: 'document', title: 'Documento', field: 'document', mobilePrimary: true },
-  { key: 'version', title: 'Versión', field: 'version' },
-  { key: 'date', title: 'Fecha', field: 'date' },
-  { key: 'source', title: 'Origen', field: 'source' },
-  { key: 'state', title: 'Estado', field: 'state' },
+  { key: 'user', title: 'User', field: 'user', ellipsis: true, mobilePrimary: true },
+  { key: 'document', title: 'Document', field: 'document', mobilePrimary: true },
+  { key: 'version', title: 'Version', field: 'version' },
+  { key: 'date', title: 'Date', field: 'date' },
+  { key: 'source', title: 'Source', field: 'source' },
+  { key: 'state', title: 'Status', field: 'state' },
 ];
 
 interface DocumentRow {
@@ -81,8 +81,8 @@ interface ConsentRow {
 }
 
 const VIEW_OPTIONS = [
-  { label: 'Editar', value: 'edit' },
-  { label: 'Vista previa', value: 'preview' },
+  { label: 'Edit', value: 'edit' },
+  { label: 'Preview', value: 'preview' },
 ] as const;
 
 /**
@@ -157,7 +157,7 @@ export class OrgLegalPage {
         title: current.title,
         version: current.version,
         effective: formatOrgDate(current.effectiveFrom),
-        required: current.required ? 'Sí' : 'No',
+        required: current.required ? 'Yes' : 'No',
         versions: docs.length,
       };
     });
@@ -171,7 +171,7 @@ export class OrgLegalPage {
       version: r.version,
       date: formatOrgDate(r.acceptedAt),
       source: SOURCE_LABELS[r.source] ?? r.source,
-      state: r.revokedAt ? 'Revocado' : 'Vigente',
+      state: r.revokedAt ? 'Revoked' : 'In force',
     })),
   );
 
@@ -186,15 +186,15 @@ export class OrgLegalPage {
   protected readonly confirmText = computed(() => {
     const label = SLUG_LABELS.get(this.slug()) ?? this.slug();
     const effect = this.required()
-      ? 'Todas las personas tendrán que aceptarla de nuevo la próxima vez que entren.'
-      : 'Es un documento opcional: nadie tendrá que aceptarlo de nuevo.';
-    return `Vas a publicar la versión ${this.nextVersion()} de «${label}». Entra en vigor de inmediato. ${effect}`;
+      ? 'Everyone will have to accept it again the next time they sign in.'
+      : 'It is an optional document: nobody will have to accept it again.';
+    return `You are about to publish version ${this.nextVersion()} of "${label}". It takes effect immediately. ${effect}`;
   });
 
   protected readonly rowActionsFor = (row: DocumentRow): RowMenuItem[] => [
     {
       key: 'publish',
-      label: 'Publicar nueva versión',
+      label: 'Publish new version',
       icon: 'pi pi-upload',
       primary: true,
       onClick: () => void this.openPublisher(row.slug),
@@ -258,7 +258,7 @@ export class OrgLegalPage {
       this.required.set(current.required);
     } catch {
       this.formError.set(
-        'No se pudo cargar el texto vigente. Puedes escribir el nuevo desde cero.',
+        'The current text could not be loaded. You can write the new one from scratch.',
       );
     } finally {
       this.preparing.set(false);
@@ -289,12 +289,12 @@ export class OrgLegalPage {
       const published = await firstValueFrom(this.api.adminPublish(payload));
       this.confirming.set(false);
       this.publishing.set(false);
-      this.notifications.success(`Versión ${published.version} publicada`);
+      this.notifications.success(`Version ${published.version} published`);
       await this.legal.load(true);
       await this.load();
     } catch (error) {
       this.confirming.set(false);
-      this.formError.set(asApiError(error).message || 'No se pudo publicar el documento.');
+      this.formError.set(asApiError(error).message || 'The document could not be published.');
     } finally {
       this.busy.set(false);
     }
