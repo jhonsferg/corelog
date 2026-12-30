@@ -15,7 +15,7 @@ const ACCOUNT = {
   lastName: 'Torres',
   phone: '+51 912 345 678',
   email: 'ana.overlays@corelog.test',
-  password: 'Secreta-12345',
+  password: 'Secretive-12345',
 };
 
 /** Pixels of slack for sub-pixel layout and the rounded corners of the panels. */
@@ -145,11 +145,11 @@ async function openShell(page: Page): Promise<void> {
   await expect(page.locator('header.top-bar')).toBeVisible();
 }
 
-test.describe('los dialogos y paneles cubren la pantalla y no se recortan', () => {
-  test('crear incidencia: ventana y selectores dentro de ella', async ({ as }) => {
+test.describe('dialogs and panels cover the screen and are not clipped', () => {
+  test('create issue: window and selectors inside it', async ({ as }) => {
     const page = await as('owner');
     await openShell(page);
-    await page.getByRole('button', { name: 'Crear', exact: true }).click();
+    await page.getByRole('button', { name: 'Create', exact: true }).click();
     const dialog = page.getByRole('dialog').first();
     await expectCoversViewport(dialog, 'create-issue dialog', { modal: true, tall: true });
 
@@ -163,24 +163,24 @@ test.describe('los dialogos y paneles cubren la pantalla y no se recortan', () =
     await expect(dialog).toBeVisible();
   });
 
-  test('menu de acciones y confirmacion de eliminar incidencia', async ({ as, api, data }) => {
+  test('actions menu and delete issue confirmation', async ({ as, api, data }) => {
     const { issue } = await projectWithIssue(api, data, 'ovl');
     const page = await as('owner');
     await openIssueView(page, issue.key);
-    await page.getByRole('button', { name: 'Más acciones' }).click();
+    await page.getByRole('button', { name: 'More actions' }).click();
     const menu = page.locator('.p-menu-overlay').last();
     await expectCoversViewport(menu, 'actions menu');
-    await page.getByRole('menuitem', { name: 'Eliminar' }).click();
+    await page.getByRole('menuitem', { name: 'Delete' }).click();
     const confirm = page.getByRole('alertdialog').or(page.getByRole('dialog')).last();
     await expectCoversViewport(confirm, 'confirm modal', { modal: true });
-    await confirm.getByRole('button', { name: 'Cancelar' }).click();
+    await confirm.getByRole('button', { name: 'Cancel' }).click();
     await expect(confirm).toBeHidden();
   });
 
-  test('documentos legales y selector de pais en el registro', async ({ page }) => {
+  test('legal documents and country selector in registration', async ({ page }) => {
     await page.goto(appPath('/register'));
     await expect(page.getByTestId('register-step-1')).toBeVisible();
-    await page.getByRole('button', { name: /^País:/ }).click();
+    await page.getByRole('button', { name: /^Country:/ }).click();
     const panel = page.locator('.phone-input__panel');
     await expectCoversViewport(panel, 'phone country panel');
     expect(await panel.evaluate((el) => !!el.closest('.cdk-overlay-container'))).toBe(true);
@@ -190,59 +190,59 @@ test.describe('los dialogos y paneles cubren la pantalla y no se recortan', () =
     await fillRegisterStep1(page, ACCOUNT);
     await page.getByTestId('register-next').click();
     await page.getByTestId('register-step-2').waitFor({ state: 'visible' });
-    await page.getByLabel('Correo electrónico').fill(ACCOUNT.email);
-    await page.getByLabel(/^Contraseña/).fill(ACCOUNT.password);
-    await page.getByLabel(/^Confirmar contraseña/).fill(ACCOUNT.password);
+    await page.getByLabel('Email').fill(ACCOUNT.email);
+    await page.getByLabel(/^Password/).fill(ACCOUNT.password);
+    await page.getByLabel(/^Confirm password/).fill(ACCOUNT.password);
     await page.getByTestId('register-next').click();
     await page.getByTestId('register-step-3').waitFor({ state: 'visible' });
     // The step animation leaves no transform behind (it would trap the fixed mask).
     await page.waitForTimeout(400);
-    await page.getByRole('button', { name: 'Política de privacidad', exact: true }).first().click();
+    await page.getByRole('button', { name: 'Privacy policy', exact: true }).first().click();
     const dialog = page.getByRole('dialog', { name: 'Política de privacidad' });
     await expectCoversViewport(dialog, 'legal document dialog', { modal: true });
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
   });
 
-  test('atajos de teclado y paleta de comandos', async ({ as }) => {
+  test('keyboard shortcuts and command palette', async ({ as }) => {
     const page = await as('owner');
     await openShell(page);
     await page.locator('body').click({ position: { x: 2, y: 2 } });
 
     await expect(async () => {
       await page.keyboard.press('?');
-      await expect(page.getByRole('dialog', { name: 'Atajos de teclado' })).toBeVisible({
+      await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeVisible({
         timeout: 1_500,
       });
     }).toPass();
     await expectCoversViewport(
-      page.getByRole('dialog', { name: 'Atajos de teclado' }),
+      page.getByRole('dialog', { name: 'Keyboard shortcuts' }),
       'shortcuts dialog',
       {
         modal: true,
       },
     );
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog', { name: 'Atajos de teclado' })).toBeHidden();
+    await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeHidden();
 
     await expect(async () => {
       await page.keyboard.press('Control+k');
-      await expect(page.getByRole('dialog', { name: 'Paleta de comandos' })).toBeVisible({
+      await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeVisible({
         timeout: 1_500,
       });
     }).toPass();
     await expectCoversViewport(
-      page.getByRole('dialog', { name: 'Paleta de comandos' }),
+      page.getByRole('dialog', { name: 'Command palette' }),
       'command palette',
       {
         modal: true,
       },
     );
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog', { name: 'Paleta de comandos' })).toBeHidden();
+    await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeHidden();
   });
 
-  test('panel de notificaciones, menu de usuario y ayuda', async ({ as }) => {
+  test('notifications panel, user menu and help', async ({ as }) => {
     const page = await as('owner');
     await openShell(page);
 
@@ -252,29 +252,29 @@ test.describe('los dialogos y paneles cubren la pantalla y no se recortan', () =
     await page.keyboard.press('Escape');
     await expect(bell).toBeHidden();
 
-    const user = page.getByRole('button', { name: /^Menú de / });
+    const user = page.getByRole('button', { name: /^Menu of / });
     await user.click();
-    const userMenu = page.getByRole('menu', { name: /^Cuenta de / });
+    const userMenu = page.getByRole('menu', { name: /^Account of / });
     await expectCoversViewport(userMenu, 'user menu');
     expect(await userMenu.evaluate((el) => !!el.closest('.cdk-overlay-container'))).toBe(true);
     await page.keyboard.press('Escape');
     await expect(userMenu).toBeHidden();
     await expect(user).toBeFocused();
 
-    const help = page.getByRole('button', { name: 'Ayuda', exact: true });
+    const help = page.getByRole('button', { name: 'Help', exact: true });
     test.skip(await help.isHidden(), 'the help menu is not in the top bar on this viewport');
     await help.click();
-    const helpMenu = page.getByRole('menu', { name: 'Ayuda' });
+    const helpMenu = page.getByRole('menu', { name: 'Help' });
     await expectCoversViewport(helpMenu, 'help menu');
     await page.keyboard.press('Escape');
     await expect(helpMenu).toBeHidden();
   });
 
-  test('selector de organizacion', async ({ as }, testInfo) => {
+  test('organization selector', async ({ as }, testInfo) => {
     const page = await as('owner');
     await openShell(page);
 
-    const switcher = page.getByRole('button', { name: /^Organización actual/ });
+    const switcher = page.getByRole('button', { name: /^Current organization/ });
     if (await switcher.isVisible()) {
       await switcher.click();
       const menu = page.getByRole('menu', { name: /rganiza/ });
@@ -289,10 +289,10 @@ test.describe('los dialogos y paneles cubren la pantalla y no se recortan', () =
     }
   });
 
-  test('resultados de la busqueda del encabezado', async ({ as }) => {
+  test('header search results', async ({ as }) => {
     const page = await as('owner');
     await openShell(page);
-    const search = page.getByRole('searchbox', { name: /Buscar proyectos/ });
+    const search = page.getByRole('searchbox', { name: /Search projects/ });
     test.skip(await search.isHidden(), 'the header search is an icon on this viewport');
     await search.fill('inc');
     const results = page.locator('.global-search__panel');
@@ -302,18 +302,14 @@ test.describe('los dialogos y paneles cubren la pantalla y no se recortan', () =
     await expect(results).toBeHidden();
   });
 
-  test('menu de transiciones, dialogo de transicion con selectores y fecha', async ({
-    as,
-    api,
-    data,
-  }) => {
+  test('transitions menu, transition dialog with selectors and date', async ({ as, api, data }) => {
     const { owner, project, issue } = await projectWithIssue(api, data, 'ovt');
     const workflow = await readWorkflow(owner, project.id);
     const target = workflow.statuses.find((status) => status.id !== workflow.initial_status_id);
     expect(target, 'a second status to move to').toBeDefined();
     await addTransitionViaApi(owner, project.id, {
       id: 'completar',
-      name: 'Completar con datos',
+      name: 'Complete with data',
       from: [workflow.initial_status_id],
       to: (target as { id: string }).id,
       validators: [
@@ -327,7 +323,7 @@ test.describe('los dialogos y paneles cubren la pantalla y no se recortan', () =
     const page = await as('owner');
     await openIssueView(page, issue.key);
     await page.getByTestId('transition-button').click();
-    const menu = page.getByRole('menu', { name: 'Cambiar estado' });
+    const menu = page.getByRole('menu', { name: 'Change status' });
     await expectCoversViewport(menu, 'transition menu');
     expect(await menu.evaluate((el) => !!el.closest('.cdk-overlay-container'))).toBe(true);
     await page.getByTestId('transition-option-completar').click();
