@@ -18,32 +18,32 @@ import { RANGE_PRESETS, activePreset, effectiveRange, rangeForDays } from '../re
 
 const GROUP_BY_OPTIONS: Readonly<Record<string, readonly SelectFieldOption[]>> = {
   burndown: [
-    { value: 'points', label: 'Story points' },
-    { value: 'issues', label: 'Number of issues' },
+    { value: 'points', label: 'Puntos de historia' },
+    { value: 'issues', label: 'Número de incidencias' },
   ],
   burnup: [
-    { value: 'points', label: 'Story points' },
-    { value: 'issues', label: 'Number of issues' },
+    { value: 'points', label: 'Puntos de historia' },
+    { value: 'issues', label: 'Número de incidencias' },
   ],
   'time-tracking': [
-    { value: 'issue', label: 'By issue' },
-    { value: 'user', label: 'By person' },
+    { value: 'issue', label: 'Por incidencia' },
+    { value: 'user', label: 'Por persona' },
   ],
   'resolution-time': [
-    { value: 'type', label: 'By type' },
-    { value: 'priority', label: 'By priority' },
+    { value: 'type', label: 'Por tipo' },
+    { value: 'priority', label: 'Por prioridad' },
   ],
 };
 
 const INTERVAL_OPTIONS: readonly SelectFieldOption[] = [
-  { value: 'day', label: 'By day' },
-  { value: 'week', label: 'By week' },
-  { value: 'month', label: 'By month' },
+  { value: 'day', label: 'Por día' },
+  { value: 'week', label: 'Por semana' },
+  { value: 'month', label: 'Por mes' },
 ];
 
 const LIMIT_OPTIONS: readonly SelectFieldOption[] = ['3', '6', '10', '20'].map((value) => ({
   value,
-  label: `Last ${value} sprints`,
+  label: `Últimos ${value} sprints`,
 }));
 
 const DEFAULT_LIMIT = '6';
@@ -95,7 +95,7 @@ export class ReportParamsBar {
   protected readonly limitValue = computed(() => String(this.query().limit ?? DEFAULT_LIMIT));
   /** Without a sprint the server uses the active one, or the last started; time tracking then covers the whole range. */
   protected readonly sprintPlaceholder = computed(() =>
-    this.kind() === 'time-tracking' ? 'All sprints' : 'Active or last sprint',
+    this.kind() === 'time-tracking' ? 'Todos los sprints' : 'Sprint activo o último',
   );
   protected readonly filterDirty = computed(
     () => this.filterDraft() !== (this.query().filter ?? ''),
