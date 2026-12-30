@@ -125,10 +125,10 @@ func e2eAcmeSpec() orgSpec {
 				},
 				teamRoles:  []teamRoleSpec{{"Platform", "contributor"}},
 				labels:     []labelSpec{{"bug", "red"}, {"infra", "purple"}},
-				components: []componentSpec{{"Operaciones", "Hosts, certificados y respaldos"}},
+				components: []componentSpec{{"Operaciones", "Hosts, certificates and backups"}},
 			},
 			{
-				key: "SEC", name: "Seguridad", description: "Private project: the common member has no access",
+				key: "SEC", name: "Security", description: "Private project: the common member has no access",
 				kind: "kanban", template: "kanban", color: "palette-9", visibility: "private", lead: e2eOwner,
 				members: []member{{e2eOwner, "lead"}, {e2eOrgAdmin, "contributor"}},
 				labels:  []labelSpec{{"bug", "red"}},
@@ -203,16 +203,16 @@ var e2eIssues = []e2eIssue{
 	{project: 0, assignee: -1, parent: -1, itype: "epic", title: "Self-service portal", description: "Groups the self-service portal stories for requesters.", status: "open", priority: "high", requester: e2eAdmin, createdDays: 30},
 	{project: 0, assignee: e2eAgent, parent: -1, itype: "story", title: "Issue creation form", description: "Create issues from the portal.", status: "in_progress", priority: "high", requester: e2eAna, sprint: true, points: 5, labels: []int{1}, watchers: []int{e2eAdmin, e2eAna}, comments: []e2eComment{{e2eAgent, "I already have the validation draft."}}, createdDays: 20},
 	{project: 0, assignee: -1, parent: -1, itype: "task", title: "Validate required fields in the form", description: "Show the error next to each control.", status: "open", priority: "medium", requester: e2eAna, sprint: true, points: 2, comments: []e2eComment{{e2eAna, "Pending client validation."}}, createdDays: 12},
-	{project: 0, assignee: e2eAgent, parent: -1, itype: "bug", title: "Error 500 al guardar borrador", description: "Saving answers 500 when the title exceeds 120 characters.", status: "in_progress", priority: "critical", requester: e2eRequester, sprint: true, points: 3, labels: []int{0}, watchers: []int{e2eAdmin, e2eAgent}, comments: []e2eComment{{e2eAdmin, "I already reproduced the problem in staging."}, {e2eAgent, "I will push a fix in the next iteration."}}, createdDays: 9},
+	{project: 0, assignee: e2eAgent, parent: -1, itype: "bug", title: "Error 500 when saving a draft", description: "Saving answers 500 when the title exceeds 120 characters.", status: "in_progress", priority: "critical", requester: e2eRequester, sprint: true, points: 3, labels: []int{0}, watchers: []int{e2eAdmin, e2eAgent}, comments: []e2eComment{{e2eAdmin, "I already reproduced the problem in staging."}, {e2eAgent, "I will push a fix in the next iteration."}}, createdDays: 9},
 	{project: 0, assignee: e2eAgent, parent: -1, itype: "bug", title: "Improve dark mode badge contrast", description: "Some badges are hard to read on a dark background.", status: "resolved", priority: "medium", requester: e2eAdmin, sprint: true, points: 1, labels: []int{0}, createdDays: 15, closedDays: 4},
 	{project: 0, assignee: e2eAdmin, parent: -1, itype: "task", title: "Document the comment endpoints", description: "Update the API reference.", status: "closed", priority: "low", requester: e2eAdmin, createdDays: 25, closedDays: 18},
 	{project: 0, assignee: -1, parent: -1, itype: "story", title: "Email notifications", description: "Send an email when an issue is assigned.", status: "open", priority: "medium", requester: e2eRequester, labels: []int{1}, createdDays: 6},
 	{project: 0, assignee: e2eAgent, parent: 7, itype: "subtask", title: "Assignment email template", description: "Write the notice template.", status: "open", priority: "low", requester: e2eRequester, createdDays: 5},
 	{project: 0, assignee: e2eAgent, parent: -1, itype: "task", title: "Paginate the issue list", description: "The list must paginate with page and page_size.", status: "open", priority: "high", requester: e2eAna, points: 3, labels: []int{2}, createdDays: 3},
 	{project: 0, assignee: e2eAdmin, parent: -1, itype: "task", title: "Review the shared folder permissions", description: "Confirm the access of the support team.", status: "in_progress", priority: "high", requester: e2eRequester, components: []int{1}, createdDays: 8},
-	{project: 1, assignee: -1, parent: -1, itype: "task", title: "Migrar backups a almacenamiento externo", description: "Move the nightly backups to external storage.", status: "open", priority: "high", requester: e2eRequester, components: []int{0}, createdDays: 14},
+	{project: 1, assignee: -1, parent: -1, itype: "task", title: "Move backups to external storage", description: "Move the nightly backups to external storage.", status: "open", priority: "high", requester: e2eRequester, components: []int{0}, createdDays: 14},
 	{project: 1, assignee: e2eAgent, parent: -1, itype: "task", title: "Renew the TLS certificate of the API domain", description: "The certificate expires in 30 days.", status: "in_progress", priority: "critical", requester: e2eAdmin, components: []int{0}, watchers: []int{e2eAgent}, comments: []e2eComment{{e2eAdmin, "Let's coordinate with infrastructure before touching the database."}}, createdDays: 10},
-	{project: 1, assignee: -1, parent: -1, itype: "bug", title: "Notificaciones duplicadas al reasignar", description: "The notice is sent twice on reassignment.", status: "open", priority: "medium", requester: e2eAna, labels: []int{0}, createdDays: 2},
+	{project: 1, assignee: -1, parent: -1, itype: "bug", title: "Duplicate notifications when reassigning", description: "The notice is sent twice on reassignment.", status: "open", priority: "medium", requester: e2eAna, labels: []int{0}, createdDays: 2},
 	{project: 1, assignee: e2eAgent, parent: -1, itype: "task", title: "Configure CPU alerts in production", description: "Alert on sustained CPU usage.", status: "resolved", priority: "medium", requester: e2eAdmin, labels: []int{1}, createdDays: 21, closedDays: 7},
 	{project: 1, assignee: e2eAdmin, parent: -1, itype: "bug", title: "Update dependencies with critical vulnerabilities", description: "Update packages with critical CVEs.", status: "closed", priority: "critical", requester: e2eAdmin, labels: []int{0}, createdDays: 28, closedDays: 22},
 	{project: 0, assignee: -1, parent: -1, itype: "epic", title: "Notifications and notices", description: "Groups the work on email and in-app notices.", status: "in_progress", priority: "medium", requester: e2eAdmin, createdDays: 40},
@@ -317,7 +317,7 @@ func addE2EFavoritesAndRecents(ds *dataset, users []uuid.UUID, projects []projec
 func addE2EFilterAndNotifications(ds *dataset, org orgModel, recs []issueRec) {
 	filters := ds.table("saved_filters", "id", "owner_id", "name", "filters", "created_at", "updated_at")
 	admin := org.users[e2eAdmin]
-	filters.add(idFor("saved_filter", admin.String(), "Criticos abiertos"), admin, "Criticos abiertos",
+	filters.add(idFor("saved_filter", admin.String(), "Open critical"), admin, "Open critical",
 		`{"status":"open","priority":"critical"}`, daysFromBase(-5), daysFromBase(-5))
 
 	notes := ds.table("notifications", "id", "user_id", "kind", "message", "link", "read_at", "created_at")
@@ -327,8 +327,8 @@ func addE2EFilterAndNotifications(ds *dataset, org orgModel, recs []issueRec) {
 		message string
 		issue   int
 	}{
-		{e2eAna, "issue_assigned", "Te asignaron " + e2eIssues[1].title, 1},
-		{e2eAgent, "issue_assigned", "Te asignaron " + e2eIssues[3].title, 3},
+		{e2eAna, "issue_assigned", "You were assigned " + e2eIssues[1].title, 1},
+		{e2eAgent, "issue_assigned", "You were assigned " + e2eIssues[3].title, 3},
 		{e2eAdmin, "comment_added", "New comment on " + e2eIssues[3].title, 3},
 	} {
 		created := daysFromBase(-(i + 1))
