@@ -40,29 +40,29 @@ export interface ConsentCopy {
 export const CONSENT_COPY: readonly ConsentCopy[] = [
   {
     slug: 'privacy_policy',
-    before: 'I have read and accept the',
-    linkLabel: 'Privacy policy',
+    before: 'He leído y acepto la',
+    linkLabel: 'Política de privacidad',
     after: '',
-    error: 'You must accept the privacy policy to create the account.',
+    error: 'Debes aceptar la política de privacidad para crear la cuenta.',
   },
   {
     slug: 'data_processing',
-    before: 'I authorize the',
-    linkLabel: 'processing of my personal data',
-    after: 'according to the policy.',
-    error: 'You must authorize the processing of your personal data to create the account.',
+    before: 'Autorizo el',
+    linkLabel: 'tratamiento de mis datos personales',
+    after: 'según la política.',
+    error: 'Debes autorizar el tratamiento de tus datos personales para crear la cuenta.',
   },
   {
     slug: 'terms_of_use',
-    before: 'I accept the',
-    linkLabel: 'Terms of use',
+    before: 'Acepto los',
+    linkLabel: 'Términos de uso',
     after: '',
-    error: 'You must accept the terms of use to create the account.',
+    error: 'Debes aceptar los términos de uso para crear la cuenta.',
   },
   {
     slug: COMMUNICATIONS_SLUG,
-    before: 'I want to receive',
-    linkLabel: 'product news and communications',
+    before: 'Quiero recibir',
+    linkLabel: 'comunicaciones y novedades del producto',
     after: '',
     error: '',
   },
@@ -70,7 +70,7 @@ export const CONSENT_COPY: readonly ConsentCopy[] = [
 
 /**
  * The consent checkboxes of the sign-up: the three required documents and the optional communications
- * authorization. Each link opens the document in a modal, whose "Accept and close" also ticks the box.
+ * authorization. Each link opens the document in a modal, whose "Aceptar y cerrar" also ticks the box.
  * The value is the list of accepted `{ slug, version }` pairs, with the version that is shown; the control
  * is invalid until every required document is ticked.
  */
