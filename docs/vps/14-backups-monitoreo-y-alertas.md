@@ -1,26 +1,26 @@
-# 14 · Backups, monitoreo y alertas
+# 14 · Backups, monitoring and alerts
 
-← [13 Usuario de despliegue y CI/CD](13-usuario-de-despliegue-y-cicd.md) · [Índice](README.md) · Siguiente: [15 Verificación y auditoría](15-verificacion-y-auditoria.md)
+← [13 Deployment user and CI/CD](13-usuario-de-despliegue-y-cicd.md) · [Index](README.md) · Next: [15 Verification and audit](15-verificacion-y-auditoria.md)
 
-**Objetivo:** poder recuperar el servidor y la base de datos, y enterarse de los problemas **antes** de que los reporte un usuario.
+**Goal:** be able to recover the server and the database, and learn about problems **before** a user reports them.
 
 ## 1. Backups
 
-Script: [`recursos/scripts/backup-vps.sh`](recursos/scripts/backup-vps.sh) → `/usr/local/sbin/backup-vps.sh` (modo 750).
+Script: [`recursos/scripts/backup-vps.sh`](recursos/scripts/backup-vps.sh) → `/usr/local/sbin/backup-vps.sh` (mode 750).
 
-### Qué respalda
+### What it backs up
 
-| Contenido | Archivo | Para qué |
+| Contents | File | Purpose |
 |---|---|---|
-| `/etc/nginx`, `/var/www`, la unidad `nginx.service` y los scripts `nginx`/`nginx-container`, `/opt/anubis`, `/opt/<app>` | `config-AAAAMMDD-HHMMSS.tgz` | Configuración de Nginx, `.env`, política de Anubis, compose y la integración con systemd |
-| `/etc/letsencrypt`, `/etc/modsecurity` | ídem | Certificados y llaves TLS, WAF |
-| `/etc/ssh/sshd_config.d`, `/etc/fail2ban/jail.local`, `/etc/sysctl.d`, `/etc/docker`, `/etc/ufw`, `/etc/cron.d`, logrotate | ídem | Configuración del sistema |
-| `/usr/local/sbin/{backup-vps,vps-monitor}.sh`, `/etc/vps-monitor.env`, `/root/.secrets` | ídem | Los propios scripts y secretos |
-| Base de datos PostgreSQL | `corelog-db-AAAAMMDD-HHMMSS.sql.gz` | `pg_dump --clean --if-exists`, solo si existe el contenedor `*-db` |
+| `/etc/nginx`, `/var/www`, the `nginx.service` unit and the `nginx`/`nginx-container` scripts, `/opt/anubis`, `/opt/<app>` | `config-YYYYMMDD-HHMMSS.tgz` | Nginx configuration, `.env`, Anubis policy, compose and the systemd integration |
+| `/etc/letsencrypt`, `/etc/modsecurity` | same | TLS certificates and keys, WAF |
+| `/etc/ssh/sshd_config.d`, `/etc/fail2ban/jail.local`, `/etc/sysctl.d`, `/etc/docker`, `/etc/ufw`, `/etc/cron.d`, logrotate | same | System configuration |
+| `/usr/local/sbin/{backup-vps,vps-monitor}.sh`, `/etc/vps-monitor.env`, `/root/.secrets` | same | The scripts themselves and secrets |
+| PostgreSQL database | `corelog-db-YYYYMMDD-HHMMSS.sql.gz` | `pg_dump --clean --if-exists`, only if the `*-db` container exists |
 
-Destino `/var/backups/vps/` con modo **700** y archivos **600**: contienen secretos y llaves privadas.
+Destination `/var/backups/vps/` with mode **700** and files **600**: they contain secrets and private keys.
 
-### Cómo se ejecuta
+### How it runs
 
 [`recursos/cron/vps-ops`](recursos/cron/vps-ops) → `/etc/cron.d/vps-ops`:
 
@@ -29,7 +29,7 @@ Destino `/var/backups/vps/` con modo **700** y archivos **600**: contienen secre
 */5 * * * * root /usr/local/sbin/vps-monitor.sh
 ```
 
-Diario a las 03:00 (hora local del servidor, ver [01](01-requisitos-y-primeros-pasos.md)) y retención de **14 días** (`find … -mtime +14 -delete`).
+Daily at 03:00 (server local time, see [01](01-requisitos-y-primeros-pasos.md)) with **14 days** of retention (`find … -mtime +14 -delete`).
 
 ```bash
 install -m 750 backup-vps.sh /usr/local/sbin/backup-vps.sh
@@ -39,71 +39,71 @@ tar -tzf /var/backups/vps/config-*.tgz | grep -E 'opt/<app>/.env|letsencrypt/liv
 zcat /var/backups/vps/corelog-db-*.sql.gz | grep -c 'CREATE TABLE'
 ```
 
-> Adaptar el script a la aplicación: el nombre del contenedor de base de datos (`corelog-db`), la ruta del `.env` y las variables `DB_USER`/`DB_NAME`/`DB_PASSWORD`.
+> Adapt the script to the application: the database container name (`corelog-db`), the `.env` path and the `DB_USER`/`DB_NAME`/`DB_PASSWORD` variables.
 
-### Restaurar
+### Restoring
 
-**Base de datos:**
+**Database:**
 
 ```bash
-docker exec -i <contenedor-db> sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
-  < <(zcat /var/backups/vps/corelog-db-AAAAMMDD-HHMMSS.sql.gz)
+docker exec -i <db-container> sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  < <(zcat /var/backups/vps/corelog-db-YYYYMMDD-HHMMSS.sql.gz)
 ```
 
-**Configuración** (en un servidor nuevo o tras un desastre): descomprimir sobre `/` solo lo necesario, p. ej. `tar -xzf config-….tgz -C / etc/nginx etc/letsencrypt`, revisar permisos (secciones 6 de [04](04-endurecimiento-del-sistema.md)) y `docker compose up -d`.
+**Configuration** (on a new server or after a disaster): extract onto `/` only what is needed, e.g. `tar -xzf config-….tgz -C / etc/nginx etc/letsencrypt`, check permissions (section 6 of [04](04-endurecimiento-del-sistema.md)) and run `docker compose up -d`.
 
-> **Un backup que nunca se restauró no es un backup.** Probar la restauración de la base de datos en un contenedor aparte (no en producción) tras el primer despliegue y después cada trimestre.
+> **A backup that has never been restored is not a backup.** Test the database restore in a separate container (not in production) after the first deployment and then every quarter.
 
-### Fuera del servidor (obligatorio en producción)
+### Off the server (mandatory in production)
 
-Estos backups están **en el mismo disco**: no protegen de la pérdida del servidor, del disco o de un borrado malicioso. Enviarlos a otro lugar, **cifrados** (contienen llaves privadas y secretos):
+These backups are **on the same disk**: they do not protect against losing the server or the disk, or against malicious deletion. Send them elsewhere, **encrypted** (they contain private keys and secrets):
 
-| Herramienta | Idea |
+| Tool | Idea |
 |---|---|
-| `restic` o `borg` | Copias cifradas, deduplicadas, con retención, hacia un bucket S3/R2 o un servidor SFTP |
-| `rclone` | Sincronizar `/var/backups/vps` con almacenamiento en la nube (cifrar antes con `age` o `rclone crypt`) |
-| Almacenamiento del proveedor | Snapshots del VPS (complementarios, no sustitutos de los backups lógicos) |
+| `restic` or `borg` | Encrypted, deduplicated copies with retention, to an S3/R2 bucket or an SFTP server |
+| `rclone` | Sync `/var/backups/vps` with cloud storage (encrypt first with `age` or `rclone crypt`) |
+| Provider storage | VPS snapshots (complementary, not a substitute for logical backups) |
 
-## 2. Monitoreo
+## 2. Monitoring
 
-Script: [`recursos/scripts/vps-monitor.sh`](recursos/scripts/vps-monitor.sh) → `/usr/local/sbin/vps-monitor.sh`. Corre cada 5 minutos desde cron.
+Script: [`recursos/scripts/vps-monitor.sh`](recursos/scripts/vps-monitor.sh) → `/usr/local/sbin/vps-monitor.sh`. It runs from cron every 5 minutes.
 
-| Comprobación | Umbral / condición |
+| Check | Threshold / condition |
 |---|---|
-| Disco `/` | ≥ 85 % (variable `DISK_LIMIT`) |
-| Memoria disponible | < 10 % |
-| Contenedores en estado `exited`, `restarting`, `dead` o `created` | Cualquiera, **excepto** `migrate` (job de una sola vez) |
-| Contenedores esperados (`nginx`, `anubis-corelog`) | Deben estar corriendo |
-| Caducidad del certificado | < 14 días |
-| Nginx responde en el 443 localmente | Respuesta HTTP distinta de `000` |
-| Backup reciente | Existe un `config-*.tgz` de las últimas 26 h |
-| Unidades `systemd` fallidas | Ninguna |
+| Disk `/` | ≥ 85% (`DISK_LIMIT` variable) |
+| Available memory | < 10% |
+| Containers in `exited`, `restarting`, `dead` or `created` state | Any, **except** `migrate` (one-shot job) |
+| Expected containers (`nginx`, `anubis-corelog`) | Must be running |
+| Certificate expiry | < 14 days |
+| Nginx answers on 443 locally | HTTP response other than `000` |
+| Recent backup | A `config-*.tgz` from the last 26 h exists |
+| Failed `systemd` units | None |
 
-> Editar en el script el dominio de la comprobación del 443 (`app.example.com`) y los nombres de contenedores esperados.
+> Edit in the script the domain of the 443 check (`app.example.com`) and the expected container names.
 
-### Alerta por **cambio de estado**
+### Alerts on **state changes**
 
-El script guarda el último estado en `/var/lib/vps-monitor/last` y solo avisa cuando **cambia**:
+The script stores the last state in `/var/lib/vps-monitor/last` and only notifies when it **changes**:
 
-- aparece un problema → `PROBLEM: <detalle>` (prioridad `user.err`);
-- se resuelve todo → `RECOVERED: all checks OK`.
+- a problem appears → `PROBLEM: <detail>` (priority `user.err`);
+- everything is resolved → `RECOVERED: all checks OK`.
 
-No repite el mismo aviso cada cinco minutos (evita la fatiga de alertas).
+It does not repeat the same notice every five minutes (which avoids alert fatigue).
 
-### Destinos de las alertas
+### Alert destinations
 
-1. **Siempre**: al journal con la etiqueta `vps-monitor`:
+1. **Always**: to the journal with the `vps-monitor` tag:
    ```bash
    journalctl -t vps-monitor --no-pager -n 20
    ```
-2. **Opcional**: un *webhook* compatible con Slack, Discord o Teams. En `/etc/vps-monitor.env` (modo 600, plantilla [`vps-monitor.env.example`](recursos/scripts/vps-monitor.env.example)):
+2. **Optional**: a *webhook* compatible with Slack, Discord or Teams. In `/etc/vps-monitor.env` (mode 600, template [`vps-monitor.env.example`](recursos/scripts/vps-monitor.env.example)):
    ```
    ALERT_WEBHOOK_URL=https://hooks.example.com/…
    DISK_LIMIT=85
    ```
-   El script envía `{"text":"…","content":"…"}` por POST; cubre Slack/Teams (`text`) y Discord (`content`).
+   The script POSTs `{"text":"…","content":"…"}`; this covers Slack/Teams (`text`) and Discord (`content`).
 
-### Probar las alertas
+### Testing the alerts
 
 ```bash
 docker stop anubis-corelog
@@ -114,26 +114,26 @@ docker start anubis-corelog && sleep 3
 journalctl -t vps-monitor -n 1 --no-pager         # RECOVERED: all checks OK
 ```
 
-Verificado en el servidor documentado, incluida la detección de una unidad `systemd` fallida (cloud-init del proveedor) que obligó a corregir el análisis de `systemctl --failed`: usar siempre `--plain --no-legend --no-pager`, o el símbolo `●` se confunde con el nombre de la unidad.
+Verified on the documented server, including detection of a failed `systemd` unit (the provider's cloud-init) that forced a fix to the parsing of `systemctl --failed`: always use `--plain --no-legend --no-pager`, or the `●` symbol is mistaken for the unit name.
 
-## 3. Lo que este monitoreo **no** cubre
+## 3. What this monitoring does **not** cover
 
-| Falta | Complemento recomendado |
+| Gap | Recommended complement |
 |---|---|
-| Servidor completamente caído (el script corre *en* el servidor) | Monitoreo externo de disponibilidad (UptimeRobot, Better Stack, Uptime Kuma) sobre `https://app.example.com` |
-| Latencia y errores de la aplicación | Métricas (Prometheus + Grafana) o un APM |
-| Intentos de intrusión | Revisar los jails de fail2ban ([11](11-fail2ban.md)) y `attacks.log`; alertar en cada baneo permanente |
-| Cambios en archivos del sistema | `aide` o `auditd` ([04](04-endurecimiento-del-sistema.md)) |
+| Server completely down (the script runs *on* the server) | External uptime monitoring (UptimeRobot, Better Stack, Uptime Kuma) on `https://app.example.com` |
+| Application latency and errors | Metrics (Prometheus + Grafana) or an APM |
+| Intrusion attempts | Review the fail2ban jails ([11](11-fail2ban.md)) and `attacks.log`; alert on each permanent ban |
+| System file changes | `aide` or `auditd` ([04](04-endurecimiento-del-sistema.md)) |
 
-## 4. Verificación
+## 4. Verification
 
-| Comprobación | Resultado esperado |
+| Check | Expected result |
 |---|---|
-| `ls -lh /var/backups/vps` | Un `config-*.tgz` y un `*-db-*.sql.gz` recientes, modo 600 |
+| `ls -lh /var/backups/vps` | A recent `config-*.tgz` and `*-db-*.sql.gz`, mode 600 |
 | `stat -c '%a %U' /var/backups/vps` | `700 root` |
-| `cat /etc/cron.d/vps-ops` | Backup y monitoreo programados |
-| `cat /var/lib/vps-monitor/last` | Vacío (sin problemas) |
-| Prueba de alertas (arriba) | `PROBLEM` y luego `RECOVERED` |
-| Restauración de prueba de la base de datos | Las tablas y filas esperadas |
+| `cat /etc/cron.d/vps-ops` | Backup and monitoring scheduled |
+| `cat /var/lib/vps-monitor/last` | Empty (no problems) |
+| Alert test (above) | `PROBLEM` and then `RECOVERED` |
+| Test restore of the database | The expected tables and rows |
 
-Continuar con [15 · Verificación, auditoría y lecciones aprendidas](15-verificacion-y-auditoria.md).
+Continue with [15 · Verification, audit and lessons learned](15-verificacion-y-auditoria.md).
