@@ -7,51 +7,51 @@ function api(patch: Partial<ApiError>): ApiError {
 }
 
 describe('authErrorMessage', () => {
-  it('maps the credentials code and its English message to Spanish', () => {
+  it('maps the credentials code and its server message to the same copy', () => {
     const byCode = api({ status: 401, code: 'auth.invalid_credentials', message: 'x' });
     const byText = api({ status: 401, message: 'invalid email or password' });
-    expect(authErrorMessage(byCode, 'login')).toContain('no son correctos');
-    expect(authErrorMessage(byText, 'login')).toContain('no son correctos');
+    expect(authErrorMessage(byCode, 'login')).toContain('incorrect');
+    expect(authErrorMessage(byText, 'login')).toContain('incorrect');
   });
 
   it('maps an email already registered on sign-up', () => {
     expect(
       authErrorMessage(api({ status: 409, message: 'email is already registered' }), 'register'),
-    ).toContain('Ya existe una cuenta');
+    ).toContain('An account with this email already exists');
     expect(authErrorMessage(api({ status: 409, code: 'auth.email_taken' }), 'register')).toContain(
-      'Ya existe una cuenta',
+      'An account with this email already exists',
     );
   });
 
-  it('keeps Spanish messages and capitalizes them', () => {
-    expect(authErrorMessage(api({ message: 'el correo no es válido' }), 'login')).toBe(
-      'El correo no es válido',
+  it('keeps client error messages and capitalizes them', () => {
+    expect(authErrorMessage(api({ status: 400, message: 'the email is not valid' }), 'login')).toBe(
+      'The email is not valid',
     );
   });
 
-  it('never returns raw English', () => {
+  it('never returns technical messages', () => {
     const text = authErrorMessage(api({ status: 500, message: 'database exploded' }), 'login');
-    expect(text).toContain('No se pudo iniciar sesión');
+    expect(text).toContain('Sign-in failed');
     expect(authErrorMessage(api({ status: 0, message: 'Network down' }), 'register')).toContain(
-      'conexión',
+      'connection',
     );
   });
 
   it('explains throttling and disabled accounts', () => {
     expect(authErrorMessage(api({ status: 429, message: 'slow down' }), 'login')).toContain(
-      'Demasiados intentos',
+      'Too many attempts',
     );
     expect(authErrorMessage(api({ status: 403, message: 'user is disabled' }), 'login')).toContain(
-      'desactivada',
+      'deactivated',
     );
   });
 
   it('tells the wait of a rate limit, a lockout and an unverified email', () => {
     const limited = api({ status: 429, code: 'auth.rate_limited', retryAfterSeconds: 90 });
-    expect(authErrorMessage(limited, 'login')).toContain('2 minutos');
+    expect(authErrorMessage(limited, 'login')).toContain('2 minutes');
     const locked = api({ status: 423, code: 'auth.account_locked', retryAfterSeconds: 30 });
-    expect(authErrorMessage(locked, 'login')).toContain('bloqueada');
+    expect(authErrorMessage(locked, 'login')).toContain('locked');
     const unverified = api({ status: 403, code: 'auth.email_not_verified', message: 'x' });
-    expect(authErrorMessage(unverified, 'login')).toContain('no está verificado');
+    expect(authErrorMessage(unverified, 'login')).toContain('is not verified');
   });
 });
