@@ -54,26 +54,24 @@
           <div class="project-board__empty">
             <app-empty-state
               image="empty-issues"
-              title="There is no active sprint"
-              description="Start a sprint from the backlog to see its work on the board."
+              title="No hay un sprint activo"
+              description="Inicia un sprint desde el backlog para ver su trabajo en el tablero."
             >
-              <a action class="project-board__link" [routerLink]="backlogPath()"
-                >Go to the backlog</a
-              >
+              <a action class="project-board__link" [routerLink]="backlogPath()">Ir al backlog</a>
             </app-empty-state>
           </div>
         } @else if (headers().length === 0) {
           <app-empty-state
             image="empty-issues"
-            title="No columns"
-            description="The board has no columns yet. Add them from “Configure board”."
+            title="Sin columnas"
+            description="El tablero todavía no tiene columnas. Añádelas desde «Configurar tablero»."
           />
         } @else {
           @if (isMobile()) {
             <div
               class="project-board__switcher"
               role="tablist"
-              aria-label="Board columns"
+              aria-label="Columnas del tablero"
               data-scroll-x=""
             >
               @for (header of headers(); track header.id) {
@@ -95,7 +93,7 @@
           <div
             class="project-board__scroller"
             role="region"
-            [attr.aria-label]="'Board ' + current.name"
+            [attr.aria-label]="'Tablero ' + current.name"
             data-scroll="inside-board"
             data-scroll-x=""
             [attr.data-layout]="isMobile() ? 'mobile-columns' : 'desktop-columns'"
@@ -152,7 +150,7 @@
                           [attr.data-wip]="cell.wipState"
                           [attr.data-column]="cell.columnId"
                           [attr.data-lane]="cell.laneId"
-                          [attr.aria-label]="'Issues in ' + columnNameOf(cell.columnId)"
+                          [attr.aria-label]="'Incidencias en ' + columnNameOf(cell.columnId)"
                           (cdkDropListDropped)="onDrop($event)"
                         >
                           @for (card of cell.cards; track card.id) {
@@ -182,7 +180,7 @@
                           }
                           @if (cell.cards.length === 0) {
                             <p class="board-cell__empty">
-                              {{ readOnly() ? 'No issues' : 'Drop an issue here' }}
+                              {{ readOnly() ? 'Sin incidencias' : 'Suelta una incidencia aquí' }}
                             </p>
                           }
                           @if (rowFirst && cell.columnId === firstColumnId() && !readOnly()) {
@@ -195,8 +193,8 @@
                                     class="board-create__input"
                                     autocomplete="off"
                                     maxlength="255"
-                                    placeholder="What needs to be done?"
-                                    aria-label="Summary of the new issue"
+                                    placeholder="¿Qué hay que hacer?"
+                                    aria-label="Resumen de la nueva incidencia"
                                     [ngModel]="draft()"
                                     [ngModelOptions]="{ standalone: true }"
                                     (ngModelChange)="draft.set($event)"
@@ -209,13 +207,13 @@
                                   <div class="board-create__actions">
                                     <p-button
                                       type="submit"
-                                      label="Create"
+                                      label="Crear"
                                       size="small"
                                       data-testid="board-create-submit"
                                     />
                                     <p-button
                                       type="button"
-                                      label="Cancel"
+                                      label="Cancelar"
                                       size="small"
                                       severity="secondary"
                                       (onClick)="cancelCreate()"
@@ -230,7 +228,7 @@
                                   (click)="startCreate()"
                                 >
                                   <i class="pi pi-plus" aria-hidden="true"></i>
-                                  Create issue
+                                  Crear incidencia
                                 </button>
                               }
                             </div>
@@ -253,7 +251,7 @@
           />
         }
       } @else {
-        <div class="project-board__skeleton" aria-busy="true" aria-label="Loading board">
+        <div class="project-board__skeleton" aria-busy="true" aria-label="Cargando tablero">
           @for (index of skeletonColumns; track index) {
             <div class="project-board__skeleton-column">
               <p-skeleton height="2.5rem" />
@@ -275,8 +273,8 @@
 
     <app-dialog
       size="sm"
-      heading="Which status does it move to?"
-      subtitle="Several status changes lead to that column. Choose which one to apply."
+      heading="¿A qué estado pasa?"
+      subtitle="Varios cambios de estado llevan a esa columna. Elige cuál aplicar."
       [open]="store.choice() !== null"
       (closeRequested)="store.clearChoice()"
     >
@@ -309,12 +307,12 @@
 
     <app-dialog
       size="sm"
-      heading="Create board"
+      heading="Crear tablero"
       [open]="createBoardOpen()"
       (closeRequested)="createBoardOpen.set(false)"
     >
       <form class="project-board__form" (ngSubmit)="submitCreateBoard()">
-        <app-field-row label="Name" [required]="true" [error]="createBoardError() ?? undefined">
+        <app-field-row label="Nombre" [required]="true" [error]="createBoardError() ?? undefined">
           <input
             pInputText
             appFieldControl
@@ -333,14 +331,14 @@
       <p-button
         dialogFooter
         type="button"
-        label="Cancel"
+        label="Cancelar"
         severity="secondary"
         (onClick)="createBoardOpen.set(false)"
       />
       <p-button
         dialogFooter
         type="button"
-        label="Create board"
+        label="Crear tablero"
         data-testid="new-board-confirm"
         (onClick)="submitCreateBoard()"
       />
@@ -348,9 +346,9 @@
 
     <app-confirm-modal
       [open]="deleteBoardOpen()"
-      title="Delete board"
-      description="The board and its configuration are deleted. The issues are not removed."
-      confirmText="Delete board"
+      title="Eliminar tablero"
+      description="Se elimina el tablero y su configuración. Las incidencias no se borran."
+      confirmText="Eliminar tablero"
       [danger]="true"
       [loading]="deleteBoardBusy()"
       (confirmed)="confirmDeleteBoard()"
