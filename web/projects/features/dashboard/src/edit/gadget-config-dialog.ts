@@ -80,7 +80,7 @@ export class GadgetConfigDialog {
   });
   protected readonly heading = computed(() => {
     const label = this.definition()?.label ?? 'gadget';
-    return this.mode() === 'add' ? `Add: ${label}` : `Configure: ${label}`;
+    return this.mode() === 'add' ? `Añadir: ${label}` : `Configurar: ${label}`;
   });
 
   /** Controls are rebuilt for each gadget type: `__title` plus one control per configuration field. */
@@ -190,7 +190,7 @@ export class GadgetConfigDialog {
   private validate(definition: GadgetDefinition): Record<string, string> {
     const problems: Record<string, string> = {};
     const title = String(this.form.controls['__title'].value ?? '');
-    if (title.length > MAX_TITLE) problems['__title'] = `At most ${MAX_TITLE} characters.`;
+    if (title.length > MAX_TITLE) problems['__title'] = `Máximo ${MAX_TITLE} caracteres.`;
     for (const field of definition.fields) {
       const value = this.form.controls[field.key]?.value;
       if (field.kind === 'number') {
@@ -201,18 +201,18 @@ export class GadgetConfigDialog {
           !Number.isInteger(number) ||
           number < (field.min ?? 0) ||
           number > (field.max ?? Number.MAX_SAFE_INTEGER);
-        if (out) problems[field.key] = field.help ?? 'Indicate a valid number.';
+        if (out) problems[field.key] = field.help ?? 'Indica un número válido.';
       }
     }
     if (definition.type === 'filter_results') {
       const filter = this.form.controls['filter_id']?.value;
       const query = String(this.form.controls['query']?.value ?? '').trim();
-      if (!filter && !query) problems['query'] = 'Choose a saved filter or write a query.';
+      if (!filter && !query) problems['query'] = 'Elige un filtro guardado o escribe una consulta.';
     }
     if (definition.type === 'two_dimensional') {
       const x = this.form.controls['x_axis']?.value;
       const y = this.form.controls['y_axis']?.value;
-      if (x && x === y) problems['y_axis'] = 'Rows and columns must be different fields.';
+      if (x && x === y) problems['y_axis'] = 'Las filas y las columnas deben ser campos distintos.';
     }
     return problems;
   }
