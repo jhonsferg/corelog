@@ -82,6 +82,6 @@ func (b *builder) customOne(f resolved, fieldPh string, op coreql.Op, v coreql.V
 		}
 		return "EXISTS (SELECT 1 FROM " + arrayElements(fieldPh) + " WHERE lower(e.v) = lower(" + b.bindText(t) + "))"
 	}
-	b.fail(v.Location(), domain.CodeInvalidQuery, "unsupported custom field type in %s", f.name)
+	b.fail(v.Location(), domain.CodeInvalidQuery, "tipo de campo personalizado no soportado en %s", f.name)
 	return "FALSE"
 }
