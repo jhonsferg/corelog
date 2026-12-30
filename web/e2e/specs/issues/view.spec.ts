@@ -3,8 +3,8 @@ import { appPath } from '../../lib/paths.ts';
 import { createIssueViaApi } from '../../lib/workflow-api.ts';
 import { openIssueView, projectWithIssue, readView } from './issue-fixtures.ts';
 
-test.describe('vista de la incidencia', () => {
-  test('quien lidera edita puntos, etiquetas y marca, y los cambios quedan guardados', async ({
+test.describe('issue view', () => {
+  test('the lead edits points, labels and flag, and the changes are saved', async ({
     as,
     api,
     data,
@@ -21,17 +21,17 @@ test.describe('vista de la incidencia', () => {
       .click();
     await page.getByRole('textbox', { name: /Puntos de historia/ }).fill('5');
     await page.keyboard.press('Enter');
-    await expect(page.getByText('Puntos actualizados').first()).toBeVisible();
+    await expect(page.getByText('Points updated').first()).toBeVisible();
 
     // Labels are typed as free text; the server creates the missing ones.
     const labels = page.getByRole('textbox', { name: /Etiquetas/ });
     await labels.fill('e2e-uno, e2e-dos');
     await labels.blur();
-    await expect(page.getByText('Etiquetas actualizadas').first()).toBeVisible();
+    await expect(page.getByText('Labels updated').first()).toBeVisible();
 
     // The flag.
-    await page.getByRole('checkbox', { name: 'Incidencia marcada' }).check();
-    await expect(page.getByText('Marca actualizada').first()).toBeVisible();
+    await page.getByRole('checkbox', { name: 'Issue flagged' }).check();
+    await expect(page.getByText('Flag updated').first()).toBeVisible();
 
     const view = await readView(owner, issue.key);
     expect(view['story_points']).toBe(5);
@@ -43,7 +43,7 @@ test.describe('vista de la incidencia', () => {
     expect([...found.labels].sort()).toEqual(['e2e-dos', 'e2e-uno']);
   });
 
-  test('quien solo observa ve los campos sin controles de edición ni registro de tiempo', async ({
+  test('a viewer sees the fields without edit controls or time logging', async ({
     as,
     api,
     data,
@@ -54,14 +54,10 @@ test.describe('vista de la incidencia', () => {
     await expect(page.getByRole('textbox', { name: /Etiquetas/ })).toHaveCount(0);
     await expect(page.getByTestId('log-work-open')).toHaveCount(0);
     await expect(page.getByTestId('link-open')).toHaveCount(0);
-    await expect(page.getByRole('checkbox', { name: 'Incidencia marcada' })).toBeDisabled();
+    await expect(page.getByRole('checkbox', { name: 'Issue flagged' })).toBeDisabled();
   });
 
-  test('una edición obsoleta se rechaza y se cargan los datos actuales', async ({
-    as,
-    api,
-    data,
-  }) => {
+  test('a stale edit is rejected and the current data is loaded', async ({ as, api, data }) => {
     const { owner, issue } = await projectWithIssue(api, data, 'stale');
     const page = await as('lead');
     await openIssueView(page, issue.key);
@@ -70,29 +66,29 @@ test.describe('vista de la incidencia', () => {
     const other = await owner.patch(`issues/${issue.id}`, { data: { story_points: 8 } });
     expect(other.ok()).toBe(true);
 
-    await page.getByRole('checkbox', { name: 'Incidencia marcada' }).click();
-    await expect(page.getByText(/Alguien cambió esta incidencia/).first()).toBeVisible();
-    await expect(page.getByRole('checkbox', { name: 'Incidencia marcada' })).not.toBeChecked();
+    await page.getByRole('checkbox', { name: 'Issue flagged' }).click();
+    await expect(page.getByText(/Someone changed this issue/).first()).toBeVisible();
+    await expect(page.getByRole('checkbox', { name: 'Issue flagged' })).not.toBeChecked();
   });
 
-  test('subtarea rápida, vínculo, voto y clonado desde la vista', async ({ as, api, data }) => {
+  test('quick subtask, link, vote and clone from the view', async ({ as, api, data }) => {
     const { owner, project, issue } = await projectWithIssue(api, data, 'rel');
-    const targetKey = (await createIssueViaApi(owner, project.id, 'Destino del vínculo')).key;
+    const targetKey = (await createIssueViaApi(owner, project.id, 'Link target')).key;
 
     const page = await as('lead');
     await page.goto(appPath(`/browse/${issue.key}`));
 
     // Quick subtask.
-    await page.getByRole('textbox', { name: 'Resumen de la nueva subtarea' }).fill('Subtarea e2e');
-    await page.getByRole('button', { name: 'Agregar subtarea' }).click();
-    await expect(page.getByTestId('child-item').filter({ hasText: 'Subtarea e2e' })).toBeVisible();
+    await page.getByRole('textbox', { name: 'Summary of the new subtask' }).fill('E2E subtask');
+    await page.getByRole('button', { name: 'Add subtask' }).click();
+    await expect(page.getByTestId('child-item').filter({ hasText: 'E2E subtask' })).toBeVisible();
     await expect(page.getByTestId('issue-children').locator('app-progress-bar')).toBeVisible();
 
     // Link with a kind and an issue search.
     await page.getByTestId('link-open').click();
-    await page.getByRole('combobox', { name: 'Tipo de vínculo' }).click();
+    await page.getByRole('combobox', { name: 'Link type' }).click();
     await page.getByRole('option', { name: 'Bloquea', exact: true }).click();
-    await page.getByRole('combobox', { name: 'Incidencia a vincular' }).fill('Destino');
+    await page.getByRole('combobox', { name: 'Issue to link' }).fill('Target');
     await page.getByRole('option', { name: new RegExp(targetKey) }).click();
     await page.getByTestId('link-submit').click();
     const link = page.getByTestId('link-item').filter({ hasText: targetKey });
@@ -104,14 +100,14 @@ test.describe('vista de la incidencia', () => {
     await expect(page.getByTestId('issue-vote')).toContainText('1');
 
     // Clone from the actions menu.
-    await page.getByRole('button', { name: 'Más acciones' }).click();
-    await page.getByRole('menuitem', { name: 'Clonar' }).click();
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('menuitem', { name: 'Clone' }).click();
     await page.getByTestId('operation-submit').click();
     await expect(page).toHaveURL(/\/browse\/[A-Z0-9]+-\d+$/);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Copia de');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Copy of');
   });
 
-  test('la vista y la creación no rompen el diseño', async ({ as, api, data, audit }) => {
+  test('the view and the creation do not break the layout', async ({ as, api, data, audit }) => {
     const { issue } = await projectWithIssue(api, data, 'audit');
     const page = await as('lead');
     await openIssueView(page, issue.key);
