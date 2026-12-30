@@ -11,7 +11,7 @@ function issue(id: string, statusId: string): Issue {
   return {
     id,
     key: `CORE-${id}`,
-    summary: `Incidencia ${id}`,
+    summary: `Issue ${id}`,
     status: 'open',
     workflowStatus: { id: statusId, name: statusId, category: 'todo' },
     assigneeId: null,
@@ -20,9 +20,9 @@ function issue(id: string, statusId: string): Issue {
 
 const START: IssueTransition = {
   id: 'start',
-  name: 'Iniciar',
+  name: 'Start',
   toStatus: 'in_progress',
-  to: { id: 's2', name: 'En curso', category: 'in_progress' },
+  to: { id: 's2', name: 'In Progress', category: 'in_progress' },
   requiredFields: [],
   requiresComment: false,
   requiresResolution: false,
@@ -38,7 +38,7 @@ function mount(issues: Issue[], fakeStore: Partial<Record<string, unknown>>) {
       {
         provide: StatusCatalogStore,
         useValue: {
-          statuses: signal([{ id: 'x1', name: 'Hecho', category: 'done', position: 0 }]),
+          statuses: signal([{ id: 'x1', name: 'Done', category: 'done', position: 0 }]),
           ensureLoaded: () => undefined,
         },
       },
@@ -67,7 +67,7 @@ describe('IssueStatusDialog', () => {
     mount([issue('1', 's1')], { listTransitions });
     expect(listTransitions).toHaveBeenCalledWith('1');
     expect(document.querySelector('[data-testid="status-choice-start"]')).not.toBeNull();
-    expect(document.body.textContent).toContain('En curso');
+    expect(document.body.textContent).toContain('In Progress');
   });
 
   it('runs one transition for several issues that share a status, by transition id', () => {
@@ -87,7 +87,7 @@ describe('IssueStatusDialog', () => {
       of({
         succeeded: [issue('1', 'x1')],
         failed: [
-          { issue: 'CORE-2', code: 'issue.transition_unavailable', message: 'No hay transición' },
+          { issue: 'CORE-2', code: 'issue.transition_unavailable', message: 'No transition' },
         ],
       }),
     );
@@ -98,7 +98,7 @@ describe('IssueStatusDialog', () => {
     expect(bulkTransition).toHaveBeenCalledWith(['1', '2'], { statusId: 'x1' });
     // The result lists what failed, per issue.
     expect(document.querySelector('[data-testid="status-bulk-result"]')?.textContent).toContain(
-      'CORE-2: No hay transición',
+      'CORE-2: No transition',
     );
   });
 });
