@@ -16,26 +16,26 @@ describe('ToastHost', () => {
 
   it('shows a toast sent through the notification service with its title and message', async () => {
     const { fixture, notify } = setup();
-    notify.success('Project created');
+    notify.success('Proyecto creado');
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
 
     const text = document.body.textContent ?? '';
-    expect(text).toContain('Done');
-    expect(text).toContain('Project created');
+    expect(text).toContain('Listo');
+    expect(text).toContain('Proyecto creado');
   });
 
   it('shows an identical message only once', async () => {
     const { fixture, notify } = setup();
-    notify.error('Could not save the team.');
-    notify.error('Could not save the team.');
+    notify.error('No se pudo guardar el equipo.');
+    notify.error('No se pudo guardar el equipo.');
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
 
     const matches = Array.from(document.querySelectorAll('.p-toast-message')).filter((node) =>
-      node.textContent?.includes('Could not save the team.'),
+      node.textContent?.includes('No se pudo guardar el equipo.'),
     );
     expect(matches).toHaveLength(1);
   });
