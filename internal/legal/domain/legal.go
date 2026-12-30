@@ -122,31 +122,31 @@ type Status struct {
 }
 
 var (
-	ErrDocumentNotFound = apperror.WithCode(apperror.KindNotFound, "legal.document_not_found", "El documento legal no existe")
-	ErrSlugInvalid      = apperror.WithCode(apperror.KindValidation, "legal.slug_invalid", "El tipo de documento legal no es valido")
-	ErrVersionInvalid   = apperror.WithCode(apperror.KindValidation, "legal.version_invalid", "La version del documento no es valida")
-	ErrSourceInvalid    = apperror.WithCode(apperror.KindValidation, "legal.source_invalid", "El origen del consentimiento no es valido")
-	ErrConsentEmpty     = apperror.WithCode(apperror.KindValidation, "legal.consent_empty", "Debe indicar al menos un documento aceptado")
-	ErrNotRevocable     = apperror.WithCode(apperror.KindConflict, "legal.consent_not_revocable", "Solo se puede revocar el consentimiento opcional de comunicaciones")
-	ErrNoActiveConsent  = apperror.WithCode(apperror.KindNotFound, "legal.consent_not_found", "No hay un consentimiento activo para este documento")
-	ErrPublishConflict  = apperror.WithCode(apperror.KindConflict, "legal.publish_conflict", "Otra publicacion se realizo al mismo tiempo; vuelva a intentarlo")
-	ErrCommsRequired    = apperror.WithCode(apperror.KindValidation, "legal.communications_optional", "El consentimiento de comunicaciones no puede ser obligatorio")
+	ErrDocumentNotFound = apperror.WithCode(apperror.KindNotFound, "legal.document_not_found", "The legal document does not exist")
+	ErrSlugInvalid      = apperror.WithCode(apperror.KindValidation, "legal.slug_invalid", "The legal document type is not valid")
+	ErrVersionInvalid   = apperror.WithCode(apperror.KindValidation, "legal.version_invalid", "The document version is not valid")
+	ErrSourceInvalid    = apperror.WithCode(apperror.KindValidation, "legal.source_invalid", "The consent source is not valid")
+	ErrConsentEmpty     = apperror.WithCode(apperror.KindValidation, "legal.consent_empty", "You must give at least one accepted document")
+	ErrNotRevocable     = apperror.WithCode(apperror.KindConflict, "legal.consent_not_revocable", "Only the optional communications consent can be revoked")
+	ErrNoActiveConsent  = apperror.WithCode(apperror.KindNotFound, "legal.consent_not_found", "There is no active consent for this document")
+	ErrPublishConflict  = apperror.WithCode(apperror.KindConflict, "legal.publish_conflict", "Another publication happened at the same time; try again")
+	ErrCommsRequired    = apperror.WithCode(apperror.KindValidation, "legal.communications_optional", "The communications consent cannot be mandatory")
 )
 
 // ErrConsentRequired lists the required documents that were not accepted at their current version.
 func ErrConsentRequired(missing []Slug) *apperror.Error {
-	err := apperror.WithCode(apperror.KindValidation, "legal.consent_required", "Debe aceptar los documentos legales vigentes para continuar")
+	err := apperror.WithCode(apperror.KindValidation, "legal.consent_required", "You must accept the current legal documents to continue")
 	for _, s := range missing {
-		_ = err.WithDetails(apperror.FieldError{Field: string(s), Message: "Falta aceptar la version vigente"})
+		_ = err.WithDetails(apperror.FieldError{Field: string(s), Message: "The current version still needs to be accepted"})
 	}
 	return err
 }
 
 // ErrConsentPending is returned in block mode while the user has pending required consents.
 func ErrConsentPending(missing []Slug) *apperror.Error {
-	err := apperror.WithCode(apperror.KindForbidden, "legal.consent_pending", "Debe aceptar los documentos legales vigentes antes de continuar")
+	err := apperror.WithCode(apperror.KindForbidden, "legal.consent_pending", "You must accept the current legal documents before continuing")
 	for _, s := range missing {
-		_ = err.WithDetails(apperror.FieldError{Field: string(s), Message: "Falta aceptar la version vigente"})
+		_ = err.WithDetails(apperror.FieldError{Field: string(s), Message: "The current version still needs to be accepted"})
 	}
 	return err
 }
@@ -160,16 +160,16 @@ func NewDraft(slug Slug, title, summary, body string, required *bool, createdBy 
 	title, summary = strings.TrimSpace(title), strings.TrimSpace(summary)
 	fields := []apperror.FieldError{}
 	if title == "" || utf8.RuneCountInString(title) > MaxTitleLength {
-		fields = append(fields, apperror.FieldError{Field: "title", Message: "El titulo es obligatorio y admite hasta 200 caracteres"})
+		fields = append(fields, apperror.FieldError{Field: "title", Message: "The title is required and allows up to 200 characters"})
 	}
 	if utf8.RuneCountInString(summary) > MaxSummaryLength {
-		fields = append(fields, apperror.FieldError{Field: "summary", Message: "El resumen admite hasta 1000 caracteres"})
+		fields = append(fields, apperror.FieldError{Field: "summary", Message: "The summary allows up to 1000 characters"})
 	}
 	if strings.TrimSpace(body) == "" || utf8.RuneCountInString(body) > MaxBodyLength {
-		fields = append(fields, apperror.FieldError{Field: "body_markdown", Message: "El contenido es obligatorio y admite hasta 200000 caracteres"})
+		fields = append(fields, apperror.FieldError{Field: "body_markdown", Message: "The content is required and allows up to 200000 characters"})
 	}
 	if len(fields) > 0 {
-		return nil, apperror.WithCode(apperror.KindValidation, "validation.failed", "Datos del documento no validos").WithDetails(fields...)
+		return nil, apperror.WithCode(apperror.KindValidation, "validation.failed", "Document data not valid").WithDetails(fields...)
 	}
 	req := slug.DefaultRequired()
 	if required != nil {
