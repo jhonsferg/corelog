@@ -6,18 +6,18 @@ import { Dialog, type DialogSize } from './dialog';
 @Component({
   imports: [Dialog],
   template: `
-    <button id="opener" type="button">Abrir</button>
+    <button id="opener" type="button">Open</button>
     <app-dialog
       [open]="open()"
-      heading="Título de prueba"
+      heading="Test title"
       [subtitle]="subtitle()"
       [size]="size()"
       [dismissable]="dismissable()"
       (closeRequested)="closeCount = closeCount + 1"
     >
-      <input id="field" type="text" aria-label="Campo" />
-      <button dialogFooter id="cancel" type="button">Cancelar</button>
-      <button dialogFooter id="save" type="button">Guardar</button>
+      <input id="field" type="text" aria-label="Field" />
+      <button dialogFooter id="cancel" type="button">Cancel</button>
+      <button dialogFooter id="save" type="button">Save</button>
     </app-dialog>
   `,
 })
@@ -50,16 +50,16 @@ describe('Dialog', () => {
 
   it('renders an accessible modal with title, subtitle and footer buttons', () => {
     const { fixture, host, el } = create();
-    host.subtitle.set('Detalle del diálogo');
+    host.subtitle.set('Dialog detail');
     fixture.detectChanges();
 
     const dialog = el.querySelector<HTMLElement>('[role="dialog"]');
     expect(dialog?.getAttribute('aria-modal')).toBe('true');
     const labelledBy = dialog?.getAttribute('aria-labelledby') ?? '';
-    expect(el.querySelector(`#${labelledBy}`)?.textContent).toContain('Título de prueba');
-    expect(el.textContent).toContain('Detalle del diálogo');
+    expect(el.querySelector(`#${labelledBy}`)?.textContent).toContain('Test title');
+    expect(el.textContent).toContain('Dialog detail');
     expect(el.querySelector('.dialog__footer #save')).not.toBeNull();
-    expect(el.querySelector('button[aria-label="Cerrar"]')).not.toBeNull();
+    expect(el.querySelector('button[aria-label="Close"]')).not.toBeNull();
   });
 
   it('renders nothing while closed', () => {
@@ -78,7 +78,7 @@ describe('Dialog', () => {
 
   it('asks to close from the close button, Escape and the backdrop', () => {
     const { fixture, host, el } = create();
-    el.querySelector<HTMLButtonElement>('button[aria-label="Cerrar"]')?.click();
+    el.querySelector<HTMLButtonElement>('button[aria-label="Close"]')?.click();
     expect(host.closeCount).toBe(1);
 
     press(el.querySelector('#field')!, 'Escape');
@@ -107,7 +107,7 @@ describe('Dialog', () => {
     );
     expect(host.closeCount).toBe(0);
 
-    el.querySelector<HTMLButtonElement>('button[aria-label="Cerrar"]')?.click();
+    el.querySelector<HTMLButtonElement>('button[aria-label="Close"]')?.click();
     expect(host.closeCount).toBe(1);
   });
 
@@ -128,9 +128,9 @@ describe('Dialog', () => {
     save.focus();
     const forward = press(save, 'Tab');
     expect(forward.defaultPrevented).toBe(true);
-    expect(document.activeElement).toBe(el.querySelector('button[aria-label="Cerrar"]'));
+    expect(document.activeElement).toBe(el.querySelector('button[aria-label="Close"]'));
 
-    const close = el.querySelector<HTMLElement>('button[aria-label="Cerrar"]')!;
+    const close = el.querySelector<HTMLElement>('button[aria-label="Close"]')!;
     const backward = press(close, 'Tab', { shiftKey: true });
     expect(backward.defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(save);
