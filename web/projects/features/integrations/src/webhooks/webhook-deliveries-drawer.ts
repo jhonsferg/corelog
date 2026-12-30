@@ -60,11 +60,11 @@ export class WebhookDeliveriesDrawer {
   protected readonly busy = signal<string | null>(null);
 
   protected readonly filters: readonly { value: Filter; label: string }[] = [
-    { value: 'all', label: 'Todas' },
-    { value: 'success', label: 'Correctas' },
-    { value: 'failed', label: 'Fallidas' },
-    { value: 'dead', label: 'Agotadas' },
-    { value: 'pending', label: 'Pendientes' },
+    { value: 'all', label: 'All' },
+    { value: 'success', label: 'Successful' },
+    { value: 'failed', label: 'Failed' },
+    { value: 'dead', label: 'Exhausted' },
+    { value: 'pending', label: 'Pending' },
   ];
   protected readonly labels = DELIVERY_LABELS;
   protected readonly tones = DELIVERY_TONES;
@@ -121,7 +121,7 @@ export class WebhookDeliveriesDrawer {
         this.api.redeliver(this.organizationId(), hook.id, delivery.id),
       );
       this.deliveries.update((list) => [queued, ...list]);
-      this.notifications.success('El envío quedó en cola.');
+      this.notifications.success('The delivery was queued.');
     } catch (error) {
       this.notifications.error(asApiError(error));
     } finally {
