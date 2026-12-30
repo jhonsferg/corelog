@@ -6,12 +6,12 @@ import { CountryStore, type Country, type PhoneValue } from '@corelog/core';
 import { PhoneInput } from './phone-input';
 
 const COUNTRIES: Country[] = [
-  { code: 'PE', name: 'Peru', dialCode: '+51', example: '912345678', areas: [] },
+  { code: 'PE', name: 'Perú', dialCode: '+51', example: '912345678', areas: [] },
   { code: 'CO', name: 'Colombia', dialCode: '+57', example: '3211234567', areas: [] },
-  { code: 'US', name: 'United States', dialCode: '+1', example: '2025550123', areas: [] },
+  { code: 'US', name: 'Estados Unidos', dialCode: '+1', example: '2025550123', areas: [] },
   {
     code: 'DO',
-    name: 'Dominican Republic',
+    name: 'República Dominicana',
     dialCode: '+1',
     example: '8092345678',
     areas: ['809', '829', '849'],
@@ -22,7 +22,7 @@ const COUNTRIES: Country[] = [
   imports: [PhoneInput, ReactiveFormsModule],
   template: `<app-phone-input
     inputId="phone"
-    ariaLabel="Phone"
+    ariaLabel="Teléfono"
     [formControl]="control"
     (e164Change)="e164 = $event"
   />`,
@@ -69,7 +69,7 @@ describe('PhoneInput', () => {
 
   it('preselects the default country and shows its example as the placeholder', () => {
     const { el } = setup();
-    expect(trigger(el).getAttribute('aria-label')).toBe('Country: Peru +51');
+    expect(trigger(el).getAttribute('aria-label')).toBe('País: Perú +51');
     expect(trigger(el).textContent).toContain('+51');
     expect(field(el).placeholder).toBe('912 345 678');
   });
@@ -95,7 +95,7 @@ describe('PhoneInput', () => {
     const { fixture, host, el } = setup();
     type(fixture, '+57 321 123 4567');
     expect(host.control.value).toEqual({ country: 'CO', number: '3211234567' });
-    expect(trigger(el).getAttribute('aria-label')).toBe('Country: Colombia +57');
+    expect(trigger(el).getAttribute('aria-label')).toBe('País: Colombia +57');
     expect(field(el).value).toBe('321 123 4567');
   });
 
@@ -131,7 +131,7 @@ describe('PhoneInput', () => {
     host.control.setValue({ country: 'CO', number: '3211234567' });
     fixture.detectChanges();
     expect(field(el).value).toBe('321 123 4567');
-    expect(trigger(el).getAttribute('aria-label')).toBe('Country: Colombia +57');
+    expect(trigger(el).getAttribute('aria-label')).toBe('País: Colombia +57');
     host.control.setValue(null);
     fixture.detectChanges();
     expect(field(el).value).toBe('');
@@ -209,7 +209,7 @@ describe('PhoneInput country list', () => {
     const options = el.querySelectorAll('[role="option"]');
     expect(options).toHaveLength(4);
     expect(el.querySelector('[role="option"][aria-selected="true"]')?.textContent).toContain(
-      'Peru',
+      'Perú',
     );
     expect(options[0].textContent).toContain('+51');
   });
@@ -237,7 +237,7 @@ describe('PhoneInput country list', () => {
     el.querySelectorAll<HTMLElement>('[role="option"]')[1].click();
     fixture.detectChanges();
     expect(document.querySelector('[role="listbox"]')).toBeNull();
-    expect(trigger(fixture.nativeElement).getAttribute('aria-label')).toBe('Country: Colombia +57');
+    expect(trigger(fixture.nativeElement).getAttribute('aria-label')).toBe('País: Colombia +57');
     type(fixture, '3211234567');
     expect(host.control.value).toEqual({ country: 'CO', number: '3211234567' });
   });
@@ -264,12 +264,12 @@ describe('PhoneInput country list', () => {
       fixture.detectChanges();
       return Array.from(el.querySelectorAll('[role="option"]')).map((o) => o.textContent?.trim());
     };
-    expect(typeSearch('peru')[0]).toContain('Peru');
+    expect(typeSearch('peru')[0]).toContain('Perú');
     expect(typeSearch('57')[0]).toContain('Colombia');
     expect(typeSearch('+1')).toHaveLength(2);
-    expect(typeSearch('us')[0]).toContain('United States');
+    expect(typeSearch('us')[0]).toContain('Estados Unidos');
     expect(typeSearch('zzz')).toEqual([]);
-    expect(el.textContent).toContain('No results');
+    expect(el.textContent).toContain('Sin resultados');
   });
 
   it('moves with the arrow keys, selects with Enter and focuses the number', async () => {
@@ -281,7 +281,7 @@ describe('PhoneInput country list', () => {
     press(el, 'Enter');
     fixture.detectChanges();
     expect(el.querySelector('[role="listbox"]')).toBeNull();
-    expect(trigger(el).getAttribute('aria-label')).toBe('Country: Colombia +57');
+    expect(trigger(el).getAttribute('aria-label')).toBe('País: Colombia +57');
     expect(document.activeElement).toBe(field(fixture.nativeElement));
     type(fixture, '3211234567');
     expect(host.control.value).toEqual({ country: 'CO', number: '3211234567' });
