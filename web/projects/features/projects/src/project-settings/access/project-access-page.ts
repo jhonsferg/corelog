@@ -27,16 +27,16 @@ import { AccessRow, TeamAccessRow, accessRowsOf, teamRowsOf } from './access-row
 import { ProjectPerson } from './project-person';
 
 const PEOPLE_COLUMNS: DataTableColumn[] = [
-  { key: 'person', title: 'Person' },
-  { key: 'source', title: 'How they get in' },
-  { key: 'role', title: 'Role' },
-  { key: 'actions', title: 'Actions', align: 'right' },
+  { key: 'person', title: 'Persona' },
+  { key: 'source', title: 'Cómo llega' },
+  { key: 'role', title: 'Rol' },
+  { key: 'actions', title: 'Acciones', align: 'right' },
 ];
 
 const TEAM_COLUMNS: DataTableColumn[] = [
-  { key: 'team', title: 'Team' },
-  { key: 'role', title: 'Role' },
-  { key: 'actions', title: 'Actions', align: 'right' },
+  { key: 'team', title: 'Equipo' },
+  { key: 'role', title: 'Rol' },
+  { key: 'actions', title: 'Acciones', align: 'right' },
 ];
 
 type Removal =
@@ -176,12 +176,12 @@ export class ProjectAccessPage {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.done(`Role of ${row.name} updated`);
+          this.done(`Rol de ${row.name} actualizado`);
           this.context.reloadProjectData(id);
         },
         error: (error: unknown) => {
           this.revert(`u:${row.userId}`, row.directRole ?? row.effectiveRole);
-          this.fail(error, 'The role could not be changed.');
+          this.fail(error, 'No se pudo cambiar el rol.');
         },
       });
   }
@@ -195,12 +195,12 @@ export class ProjectAccessPage {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.done(`Role of team ${row.name} updated`);
+          this.done(`Rol del equipo ${row.name} actualizado`);
           this.context.reloadProjectData(id);
         },
         error: (error: unknown) => {
           this.revert(`t:${row.teamId}`, row.role);
-          this.fail(error, 'The team role could not be changed.');
+          this.fail(error, 'No se pudo cambiar el rol del equipo.');
         },
       });
   }
@@ -217,10 +217,10 @@ export class ProjectAccessPage {
       .subscribe({
         next: () => {
           this.newUserId.set(undefined);
-          this.done(`${name} is already part of the project`);
+          this.done(`${name} ya forma parte del proyecto`);
           this.context.reloadProjectData(id);
         },
-        error: (error: unknown) => this.fail(error, 'The person could not be added.'),
+        error: (error: unknown) => this.fail(error, 'No se pudo agregar a la persona.'),
       });
   }
 
@@ -228,7 +228,7 @@ export class ProjectAccessPage {
     const id = this.context.projectId();
     const teamId = this.newTeamId();
     if (!id || !teamId) return;
-    const name = this.teamOptions().find((option) => option.value === teamId)?.label ?? 'The team';
+    const name = this.teamOptions().find((option) => option.value === teamId)?.label ?? 'El equipo';
     this.begin();
     this.context.permissions
       .setTeamRole(id, teamId, this.newTeamRole.value)
@@ -236,10 +236,10 @@ export class ProjectAccessPage {
       .subscribe({
         next: () => {
           this.newTeamId.set(null);
-          this.done(`${name} already has access to the project`);
+          this.done(`${name} ya tiene acceso al proyecto`);
           this.context.reloadProjectData(id);
         },
-        error: (error: unknown) => this.fail(error, 'Access could not be given to the team.'),
+        error: (error: unknown) => this.fail(error, 'No se pudo dar acceso al equipo.'),
       });
   }
 
@@ -258,13 +258,13 @@ export class ProjectAccessPage {
         this.removing.set(null);
         this.roleControls.clear();
         this.done(
-          removal.kind === 'person' ? `${name} left the project` : `${name} no longer has access`,
+          removal.kind === 'person' ? `${name} salió del proyecto` : `${name} ya no tiene acceso`,
         );
         this.context.reloadProjectData(id);
       },
       error: (error: unknown) => {
         this.removing.set(null);
-        this.fail(error, 'The access could not be removed.');
+        this.fail(error, 'No se pudo quitar el acceso.');
       },
     });
   }
@@ -273,16 +273,16 @@ export class ProjectAccessPage {
     const removal = this.removing();
     if (!removal) return '';
     return removal.kind === 'person'
-      ? `Remove ${removal.row.name} from the project?`
-      : `Remove access of team ${removal.row.name}?`;
+      ? `¿Quitar a ${removal.row.name} del proyecto?`
+      : `¿Quitar el acceso del equipo ${removal.row.name}?`;
   }
 
   protected removalText(): string {
     const removal = this.removing();
     if (!removal) return '';
     return removal.kind === 'person'
-      ? 'They will lose the access given to them directly. If they belong to a team with access, they will still get in through the team. Their issues are not deleted.'
-      : 'Its members lose the access the team gave them. Those with their own role in the project keep it.';
+      ? 'Perderá el acceso que se le dio directamente. Si pertenece a un equipo con acceso, seguirá entrando por el equipo. Sus incidencias no se borran.'
+      : 'Sus integrantes pierden el acceso que les daba el equipo. Quienes tengan un rol propio en el proyecto lo conservan.';
   }
 
   private begin(): void {
