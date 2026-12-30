@@ -1,31 +1,34 @@
 @if (org() && !canManage()) {
   <app-page-container variant="wide" pageName="org-invitations" [ready]="true">
-    <app-page-header banner="settings" title="Invitations" [subtitle]="subtitle()" />
+    <app-page-header banner="settings" title="Invitaciones" [subtitle]="subtitle()" />
     <p-message severity="info" [closable]="false" class="org-invitations-page__banner">
       <span class="org-invitations-page__alert">
-        <strong>Read only</strong>
-        <span>Only owners and administrators can invite people and manage invitations.</span>
+        <strong>Solo lectura</strong>
+        <span
+          >Solo los propietarios y administradores pueden invitar personas y gestionar las
+          invitaciones.</span
+        >
       </span>
     </p-message>
     <app-empty-state
-      title="You do not have permission to view this"
-      description="Ask an organization administrator for access."
+      title="No tienes permiso para ver esto"
+      description="Pide acceso a un administrador de la organización."
     />
   </app-page-container>
 } @else {
   <app-page-container variant="wide" pageName="org-invitations" [ready]="!loading()" [fill]="true">
-    <app-page-header banner="settings" title="Invitations" [subtitle]="subtitle()" />
+    <app-page-header banner="settings" title="Invitaciones" [subtitle]="subtitle()" />
 
     <app-section
-      title="Invite people"
+      title="Invitar personas"
       [description]="
-        'Write the emails and press Enter or comma to add them. Up to ' +
+        'Escribe los correos y pulsa Enter o coma para añadirlos. Hasta ' +
         maxInvitations +
-        ' per request.'
+        ' por envío.'
       "
     >
       <form
-        aria-label="Invite people"
+        aria-label="Invitar personas"
         novalidate
         class="org-invitations-page__form"
         [formGroup]="form"
@@ -33,7 +36,7 @@
       >
         <app-field-row
           #emailsRow
-          label="Email addresses"
+          label="Correos electrónicos"
           [required]="true"
           [error]="emailsError()"
           [helper]="emailsHelper()"
@@ -45,7 +48,7 @@
             [describedBy]="emailsRow.describedBy()"
           />
         </app-field-row>
-        <app-field-row #roleRow label="Role for all" [required]="true">
+        <app-field-row #roleRow label="Rol para todos" [required]="true">
           <app-select-field
             class="org-invitations-page__role"
             formControlName="role"
@@ -62,7 +65,7 @@
         }
         <div class="org-invitations-page__actions">
           <p-button
-            label="Send invitations"
+            label="Enviar invitaciones"
             type="submit"
             [loading]="busy()"
             [disabled]="!canManage()"
@@ -75,7 +78,7 @@
       <app-invite-links-panel [invitations]="created()" (dismissed)="dismissLinks()" />
     }
 
-    <div class="org-invitations-page__scope" role="group" aria-label="Show invitations">
+    <div class="org-invitations-page__scope" role="group" aria-label="Mostrar invitaciones">
       <p-selectbutton
         [options]="scopeOptions"
         optionLabel="label"
@@ -126,22 +129,22 @@
     <ng-template #emptyTpl>
       <app-empty-state
         [title]="
-          scope() === 'pending' ? 'No pending invitations' : 'You have not invited anyone yet'
+          scope() === 'pending' ? 'No hay invitaciones pendientes' : 'Aún no has invitado a nadie'
         "
-        description="Invite someone with the form above: you will see their status here."
+        description="Invita a alguien con el formulario de arriba: aquí verás su estado."
       />
     </ng-template>
   </app-page-container>
 
   <app-confirm-modal
     [open]="revoking() !== null"
-    title="Revoke the invitation?"
+    title="¿Revocar la invitación?"
     [description]="
       revoking()
-        ? 'The link sent to ' + revoking()!.email + ' will stop working immediately.'
+        ? 'El enlace enviado a ' + revoking()!.email + ' dejará de funcionar de inmediato.'
         : undefined
     "
-    confirmText="Revoke"
+    confirmText="Revocar"
     [danger]="true"
     [loading]="busy()"
     (confirmed)="revoke()"
