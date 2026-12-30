@@ -1,11 +1,11 @@
 <div class="privacy-section">
   <app-section
-    title="Documentos legales"
+    title="Legal documents"
     [fill]="true"
-    description="Las versiones que aceptaste. Los documentos obligatorios no se pueden revocar mientras uses la cuenta."
+    description="The versions you accepted. Required documents cannot be revoked while you use the account."
   >
     @if (!ready()) {
-      <p class="privacy-section__hint" role="status">Cargando tus consentimientos...</p>
+      <p class="privacy-section__hint" role="status">Loading your consents...</p>
     } @else {
       <ul class="privacy-section__list" data-testid="consent-documents">
         @for (row of rows(); track row.document.slug) {
@@ -14,26 +14,26 @@
               <span class="privacy-section__title">{{ row.document.title }}</span>
               <p class="privacy-section__hint">
                 @if (row.accepted; as accepted) {
-                  Aceptaste la versión {{ accepted.version }} el
-                  {{ accepted.acceptedAt | date: 'dd/MM/yyyy' }}.
+                  You accepted version {{ accepted.version }} on
+                  {{ accepted.acceptedAt | date: 'MM/dd/yyyy' }}.
                   @if (outdated(row)) {
-                    Hay una versión más reciente ({{ row.document.version }}).
+                    There is a newer version ({{ row.document.version }}).
                   }
                 } @else if (row.document.required) {
-                  Pendiente de aceptar.
+                  Pending acceptance.
                 } @else {
-                  Documento informativo, no requiere aceptación.
+                  Informational document, it does not require acceptance.
                 }
               </p>
             </div>
             @if (row.document.required) {
-              <app-tone-tag label="Obligatorio" tone="blue" />
+              <app-tone-tag label="Required" tone="blue" />
             }
             <p-button
-              label="Leer"
+              label="Read"
               severity="secondary"
               [outlined]="true"
-              [ariaLabel]="'Leer ' + row.document.title"
+              [ariaLabel]="'Read ' + row.document.title"
               (onClick)="reading.set(row.document.slug)"
             />
           </li>
@@ -44,24 +44,24 @@
 
   @if (communications(); as document) {
     <app-section
-      title="Comunicaciones"
+      title="Communications"
       [fill]="true"
-      description="Tú decides si quieres recibir novedades del producto. Puedes cambiarlo cuando quieras."
+      description="You decide whether you want to receive product news. You can change it whenever you like."
     >
       <div class="privacy-section__row">
         <div class="privacy-section__text">
           <span class="privacy-section__title" id="privacy-communications-label">
-            Novedades y comunicaciones del producto
+            Product news and communications
           </span>
           <p class="privacy-section__hint">
             {{ document.summary }}
           </p>
           <button type="button" class="privacy-section__link" (click)="reading.set(document.slug)">
-            Leer la autorización
+            Read the authorization
           </button>
         </div>
         <p-toggleswitch
-          ariaLabel="Recibir comunicaciones y novedades del producto"
+          ariaLabel="Receive product communications and news"
           [ngModel]="communicationsOn()"
           [disabled]="loading() || !ready()"
           (onChange)="toggleCommunications($event.checked)"
