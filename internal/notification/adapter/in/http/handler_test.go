@@ -69,7 +69,7 @@ func do(t *testing.T, h http.Handler, method, path string, user uuid.UUID, withT
 
 func TestNotificationHTTPListAndCount(t *testing.T) {
 	user := uuid.New()
-	n, err := domain.New(user, "issue_assigned", "You were assigned something", "/issues/1")
+	n, err := domain.New(user, "issue_assigned", "Te asignaron algo", "/issues/1")
 	if err != nil {
 		t.Fatal(err)
 	}
