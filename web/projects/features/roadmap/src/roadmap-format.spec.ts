@@ -38,24 +38,22 @@ function bar(overrides: Partial<RoadmapBar> = {}): RoadmapBar {
 }
 
 describe('roadmap format', () => {
-  it('formats days and ranges', () => {
-    expect(formatDay('2026-12-03')).toBe('Dec 3, 2026');
-    expect(formatDay(null)).toBe('No date');
-    expect(formatRange('2026-11-03', '2026-12-20')).toBe('Nov 3, 2026 - Dec 20, 2026');
-    expect(formatRange('2026-11-03', '2026-11-03')).toBe('Nov 3, 2026');
-    expect(formatRange(null, null)).toBe('No dates');
+  it('formats days and ranges in Spanish', () => {
+    expect(formatDay('2026-12-03')).toBe('3 dic 2026');
+    expect(formatDay(null)).toBe('Sin fecha');
+    expect(formatRange('2026-11-03', '2026-12-20')).toBe('3 nov 2026 - 20 dic 2026');
+    expect(formatRange('2026-11-03', '2026-11-03')).toBe('3 nov 2026');
+    expect(formatRange(null, null)).toBe('Sin fechas');
   });
 
   it('names the status by kind', () => {
-    expect(statusLabel(bar())).toBe('In Progress');
-    expect(statusLabel(bar({ kind: 'sprint', status: 'active' }))).toBe('Active');
-    expect(statusLabel(bar({ kind: 'version', status: 'released' }))).toBe('Released');
+    expect(statusLabel(bar())).toBe('En curso');
+    expect(statusLabel(bar({ kind: 'sprint', status: 'active' }))).toBe('Activo');
+    expect(statusLabel(bar({ kind: 'version', status: 'released' }))).toBe('Publicada');
   });
 
   it('describes a bar with its progress', () => {
-    expect(describeBar(bar())).toBe(
-      'In Progress, Nov 3, 2026 - Dec 20, 2026, 50 % completed (2 of 4)',
-    );
+    expect(describeBar(bar())).toBe('En curso, 3 nov 2026 - 20 dic 2026, 50 % completado (2 de 4)');
   });
 
   it('maps bars to timeline rows and bands', () => {
