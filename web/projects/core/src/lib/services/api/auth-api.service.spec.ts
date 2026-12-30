@@ -64,7 +64,7 @@ describe('AuthApiService', () => {
         emailVerifiedAt: null,
         firstName: '',
         lastName: '',
-        locale: 'en',
+        locale: 'es',
         phone: null,
         pendingConsents: [],
       },
@@ -122,7 +122,7 @@ describe('AuthApiService', () => {
       password: 'clave-prueba',
       password_confirmation: 'clave-prueba',
       phone: { country: 'PE', number: '912345678' },
-      locale: 'en',
+      locale: 'es',
       consents: [{ slug: 'privacy_policy', version: 1 }],
     });
     register.flush({ data: USER_RESPONSE });
@@ -158,13 +158,13 @@ describe('AuthApiService', () => {
   it('sends the password change with snake_case fields', () => {
     const { service, http } = setup();
 
-    service.changePassword({ currentPassword: 'actual', newPassword: 'new' }).subscribe();
+    service.changePassword({ currentPassword: 'actual', newPassword: 'nueva' }).subscribe();
 
     const request = http.expectOne({ method: 'POST', url: '/api/v1/users/me/password' });
     expect(request.request.body).toEqual({
       current_password: 'actual',
-      new_password: 'new',
-      new_password_confirmation: 'new',
+      new_password: 'nueva',
+      new_password_confirmation: 'nueva',
     });
     request.flush(null);
     http.verify();
