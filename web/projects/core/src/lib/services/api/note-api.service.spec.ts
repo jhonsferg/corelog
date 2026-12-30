@@ -12,7 +12,7 @@ const BASE = '/api/v1/notes';
 const noteDto = {
   id: 'n1',
   title: 'Idea',
-  body: 'Text',
+  body: 'Texto',
   color: 'blue',
   pinned: true,
   tags: ['work'],
@@ -61,7 +61,7 @@ describe('NoteApiService', () => {
     expect(page.items[0]).toEqual({
       id: 'n1',
       title: 'Idea',
-      body: 'Text',
+      body: 'Texto',
       color: 'blue',
       pinned: true,
       tags: ['work'],
