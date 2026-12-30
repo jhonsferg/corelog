@@ -9,7 +9,7 @@ const problem = (position: number, length: number, suggestions: string[] = []): 
   position,
   length,
   code: 'search.unknown_field',
-  message: "unknown field 'statu'",
+  message: "campo desconocido 'statu'",
   suggestions,
   expected: [],
 });
@@ -165,7 +165,7 @@ describe('CoreqlInput', () => {
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('[data-testid="coreql-problems"]')?.textContent).toContain(
-      "unknown field 'statu'",
+      "campo desconocido 'statu'",
     );
     root.querySelector<HTMLButtonElement>('.coreql-input__fix')?.click();
     expect(fixture.componentInstance.value()).toBe('status = Done');
