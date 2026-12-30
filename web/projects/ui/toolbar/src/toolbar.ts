@@ -24,7 +24,7 @@ import { map } from 'rxjs';
 
 const OVERFLOW_QUERY = '(max-width: 1279.98px)';
 
-/** Gap in px between the "Más" button and its menu. */
+/** Gap in px between the "More" button and its menu. */
 const MENU_GAP = 4;
 
 /** Menu below the button lined up with its right edge, or above it when there is no room below. */
@@ -49,7 +49,7 @@ export class ToolbarRight {}
 
 /**
  * Marks the element projected into the secondary actions slot. Shown inline from 1280 px; below it
- * the actions move into a "Más" menu.
+ * the actions move into a "More" menu.
  */
 @Directive({
   selector: '[appToolbarSecondary]',
@@ -57,7 +57,7 @@ export class ToolbarRight {}
 export class ToolbarSecondary {}
 
 /**
- * Horizontal action bar: left filters, right actions, wraps on small screens, optional "Más" overflow.
+ * Horizontal action bar: left filters, right actions, wraps on small screens, optional "More" overflow.
  * Slots are projected through the appToolbarLeft, appToolbarRight and appToolbarSecondary attributes.
  */
 @Component({
@@ -74,7 +74,7 @@ export class Toolbar {
   /** Sticks under the top bar (offset by the top bar height) while the page scrolls. */
   readonly sticky = input(false, { transform: booleanAttribute });
   /** Accessible name of the toolbar. */
-  readonly label = input('Barra de acciones');
+  readonly label = input('Action bar');
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly breakpoints = inject(BreakpointObserver);
@@ -114,7 +114,7 @@ export class Toolbar {
     this.closeMenu(true);
   }
 
-  /** A press outside the menu closes it; the "Más" button itself toggles. */
+  /** A press outside the menu closes it; the "More" button itself toggles. */
   protected onOutsideClick(event: MouseEvent): void {
     const target = event.target;
     if (target instanceof Node && this.host.nativeElement.contains(target)) return;
