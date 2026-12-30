@@ -146,7 +146,7 @@ func (e *Engine) runRule(ctx context.Context, rule domain.Rule, in runInput) {
 	}
 	since := e.Clock.Now().Add(-time.Hour)
 	if n, err := e.Repo.CountRunsSince(ctx, rule.ID, since); err == nil && n >= domain.MaxRunsPerHour {
-		run.Status, run.Detail = domain.RunSkipped, "limite de 100 ejecuciones por hora alcanzado"
+		run.Status, run.Detail = domain.RunSkipped, "limit of 100 runs per hour reached"
 		e.record(ctx, &run)
 		return
 	}
@@ -154,7 +154,7 @@ func (e *Engine) runRule(ctx context.Context, rule domain.Rule, in runInput) {
 	if in.issueID != nil && e.Issues != nil {
 		got, err := e.Issues.Snapshot(ctx, *in.issueID)
 		if err != nil {
-			run.Status, run.Detail = domain.RunFailed, "no se pudo leer la incidencia"
+			run.Status, run.Detail = domain.RunFailed, "could not read the issue"
 			e.record(ctx, &run)
 			return
 		}
@@ -162,7 +162,7 @@ func (e *Engine) runRule(ctx context.Context, rule domain.Rule, in runInput) {
 	}
 	passed, reason, err := e.conditions(ctx, rule, snap, in)
 	if err != nil {
-		run.Status, run.Detail = domain.RunFailed, "no se pudieron evaluar las condiciones: "+err.Error()
+		run.Status, run.Detail = domain.RunFailed, "could not evaluate the conditions: "+err.Error()
 		e.record(ctx, &run)
 		return
 	}
@@ -217,25 +217,25 @@ func (e *Engine) conditions(ctx context.Context, rule domain.Rule, snap domain.S
 		switch c.Type {
 		case domain.ConditionQuery:
 			if in.issueID == nil || e.Matcher == nil {
-				return false, fmt.Sprintf("condicion %d: no hay incidencia que evaluar", i+1), nil
+				return false, fmt.Sprintf("condition %d: there is no issue to evaluate", i+1), nil
 			}
 			ok, err := e.Matcher.Matches(ctx, in.projectID, *in.issueID, c.Query)
 			if err != nil {
 				return false, "", err
 			}
 			if !ok {
-				return false, fmt.Sprintf("condicion %d no cumplida: la incidencia no cumple la consulta", i+1), nil
+				return false, fmt.Sprintf("condition %d not met: the issue does not match the query", i+1), nil
 			}
 		case domain.ConditionActorRole:
 			if in.actorID == nil || e.Directory == nil {
-				return false, fmt.Sprintf("condicion %d: evento sin actor", i+1), nil
+				return false, fmt.Sprintf("condition %d: event without actor", i+1), nil
 			}
 			role, err := e.Directory.ActorRole(ctx, in.projectID, *in.actorID)
 			if err != nil {
 				return false, "", err
 			}
 			if role != c.Role {
-				return false, fmt.Sprintf("condicion %d no cumplida: el rol del actor no es %s", i+1, c.Role), nil
+				return false, fmt.Sprintf("condition %d not met: the actor role is not %s", i+1, c.Role), nil
 			}
 		default:
 			if !c.Holds(snap) {
@@ -256,7 +256,7 @@ func (e *Engine) execute(ctx context.Context, rule domain.Rule, snap domain.Snap
 	return len(rule.Actions), nil
 }
 
-var errNoIssue = userErr("la accion necesita una incidencia")
+var errNoIssue = userErr("the action needs an issue")
 
 func (e *Engine) action(ctx context.Context, rule domain.Rule, a domain.Action, snap domain.Snapshot, facts map[string]string, in runInput) error {
 	if a.Type != domain.ActionSendWebhook && in.issueID == nil && a.Type != domain.ActionSendNotification {
@@ -274,7 +274,7 @@ func (e *Engine) action(ctx context.Context, rule domain.Rule, a domain.Action, 
 	case domain.ActionSetField:
 		return e.Actions.SetField(ctx, *in.issueID, a.Field, domain.Render(a.Value, facts))
 	case domain.ActionAddComment:
-		return e.Actions.AddComment(ctx, *in.issueID, "Automatización: "+html.EscapeString(rule.Name)+"\n\n"+domain.Render(a.Text, facts))
+		return e.Actions.AddComment(ctx, *in.issueID, "Automation: "+html.EscapeString(rule.Name)+"\n\n"+domain.Render(a.Text, facts))
 	case domain.ActionAddLabel:
 		return e.Actions.AddLabel(ctx, *in.issueID, a.Label)
 	case domain.ActionRemoveLabel:
@@ -284,12 +284,12 @@ func (e *Engine) action(ctx context.Context, rule domain.Rule, a domain.Action, 
 		return err
 	case domain.ActionSendWebhook:
 		if e.Poster == nil {
-			return userErr("los webhooks salientes no estan disponibles")
+			return userErr("outgoing webhooks are not available")
 		}
 		return e.Poster.Post(ctx, a.URL, webhookBody(rule, snap, in.facts))
 	case domain.ActionSendNotification:
 		if e.Notifier == nil {
-			return userErr("las notificaciones no estan disponibles")
+			return userErr("notifications are not available")
 		}
 		who, err := e.resolveUser(ctx, a, snap, in.projectID, rule.RunCount)
 		if err != nil {
@@ -311,12 +311,12 @@ func (e *Engine) resolveUser(ctx context.Context, a domain.Action, snap domain.S
 		return uuid.Parse(a.UserID)
 	case domain.WhoReporter:
 		if snap.ReporterID == uuid.Nil {
-			return uuid.Nil, userErr("la incidencia no tiene informador")
+			return uuid.Nil, userErr("the issue has no reporter")
 		}
 		return snap.ReporterID, nil
 	case domain.WhoAssignee:
 		if snap.AssigneeID == nil {
-			return uuid.Nil, userErr("la incidencia no tiene responsable")
+			return uuid.Nil, userErr("the issue has no assignee")
 		}
 		return *snap.AssigneeID, nil
 	case domain.WhoLead:
@@ -337,7 +337,7 @@ func (e *Engine) resolveUser(ctx context.Context, a domain.Action, snap domain.S
 			return uuid.Nil, err
 		}
 		if len(members) == 0 {
-			return uuid.Nil, userErr("el equipo no tiene miembros")
+			return uuid.Nil, userErr("the team has no members")
 		}
 		return members[int(runCount%int64(len(members)))], nil
 	}
@@ -366,7 +366,7 @@ func (e *Engine) RunScheduled(ctx context.Context, now time.Time) error {
 		}
 		ids, err := e.Matcher.Find(ctx, *rule.ProjectID, rule.Trigger.Query, domain.MaxScheduledIssues)
 		if err != nil {
-			run := domain.Run{RuleID: rule.ID, Status: domain.RunFailed, Detail: "la consulta programada fallo", CreatedAt: now}
+			run := domain.Run{RuleID: rule.ID, Status: domain.RunFailed, Detail: "the scheduled query failed", CreatedAt: now}
 			e.record(ctx, &run)
 			continue
 		}
