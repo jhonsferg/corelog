@@ -8,11 +8,11 @@ import (
 )
 
 func TestNewUser_DisplayNameAndTimezoneDefaults(t *testing.T) {
-	user, err := NewUser("Ana Test", "ana@example.com", "$2a$10$hash", RoleUser)
+	user, err := NewUser("Ana Prueba", "ana@example.com", "$2a$10$hash", RoleUser)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if user.DisplayName != "Ana Test" {
+	if user.DisplayName != "Ana Prueba" {
 		t.Errorf("display_name must default to name, got %q", user.DisplayName)
 	}
 	if user.Timezone != DefaultTimezone {
