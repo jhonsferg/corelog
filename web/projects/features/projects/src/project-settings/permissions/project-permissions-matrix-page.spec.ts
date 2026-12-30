@@ -30,8 +30,8 @@ describe('ProjectPermissionsMatrixPage', () => {
     expect(box('edit_own_issue', 'reporter').checked).toBe(true);
     expect(
       document.querySelector('[data-testid="permissions-default-state"]')?.textContent,
-    ).toContain('Permisos estándar');
-    expect(buttonNamed('Guardar cambios')?.disabled).toBe(true);
+    ).toContain('Standard permissions');
+    expect(buttonNamed('Save changes')?.disabled).toBe(true);
   });
 
   it('locks what the lead must keep', async () => {
@@ -48,11 +48,11 @@ describe('ProjectPermissionsMatrixPage', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.dirty()).toBe(true);
 
-    buttonNamed('Guardar cambios')?.click();
+    buttonNamed('Save changes')?.click();
     fixture.detectChanges();
     const diff = document.querySelector('[data-testid="permissions-diff"]')?.textContent ?? '';
-    expect(diff).toContain('Crear incidencias');
-    expect(diff).toContain('Ahora pueden: Observador');
+    expect(diff).toContain('Create issues');
+    expect(diff).toContain('Can now: Viewer');
     expect(environment.permissionsApi['putScheme']).not.toHaveBeenCalled();
 
     confirmDialog();
@@ -75,9 +75,9 @@ describe('ProjectPermissionsMatrixPage', () => {
     flip('delete_project', 'org_admin');
     fixture.detectChanges();
     expect(document.querySelector('[data-testid="permissions-problems"]')?.textContent).toContain(
-      'Alguien debe poder eliminar el proyecto',
+      'Someone must be able to delete the project',
     );
-    expect(buttonNamed('Guardar cambios')?.disabled).toBe(true);
+    expect(buttonNamed('Save changes')?.disabled).toBe(true);
   });
 
   it('shows the server rule error', async () => {
@@ -87,7 +87,7 @@ describe('ProjectPermissionsMatrixPage', () => {
           throwError(() => ({
             status: 422,
             code: 'authorization.invalid_scheme',
-            message: 'el lead debe conservar manage_members',
+            message: 'the lead must keep manage_members',
             details: [],
           })),
       },
@@ -95,12 +95,12 @@ describe('ProjectPermissionsMatrixPage', () => {
     const fixture = await mountSettingsPage(ProjectPermissionsMatrixPage, environment);
     flip('create_issue', 'viewer');
     fixture.detectChanges();
-    buttonNamed('Guardar cambios')?.click();
+    buttonNamed('Save changes')?.click();
     fixture.detectChanges();
     confirmDialog();
     fixture.detectChanges();
     expect(document.querySelector('[role="alert"]')?.textContent).toContain(
-      'Los permisos no son válidos: el lead debe conservar manage_members',
+      'The permissions are not valid: the lead must keep manage_members',
     );
   });
 
@@ -111,11 +111,11 @@ describe('ProjectPermissionsMatrixPage', () => {
       permissionsApi: { resetScheme: () => of(schemeOf(SAMPLE_GRANTS)) },
     });
     const fixture = await mountSettingsPage(ProjectPermissionsMatrixPage, environment);
-    expect(document.body.textContent).toContain('Personalizados');
-    buttonNamed('Restaurar estándar')?.click();
+    expect(document.body.textContent).toContain('Custom');
+    buttonNamed('Restore standard')?.click();
     fixture.detectChanges();
     expect(document.querySelector('[data-testid="permissions-diff"]')?.textContent).toContain(
-      'Ahora pueden: Colaborador',
+      'Can now: Contributor',
     );
     confirmDialog();
     expect(environment.permissionsApi['resetScheme']).toHaveBeenCalledWith('p-1');
@@ -127,8 +127,8 @@ describe('ProjectPermissionsMatrixPage', () => {
       settingsEnvironment({ role: 'contributor' }),
     );
     expect(box('create_issue', 'lead').disabled).toBe(true);
-    expect(buttonNamed('Guardar cambios')).toBeUndefined();
-    expect(buttonNamed('Restaurar estándar')).toBeUndefined();
+    expect(buttonNamed('Save changes')).toBeUndefined();
+    expect(buttonNamed('Restore standard')).toBeUndefined();
   });
 
   it('moves between boxes with the arrow keys', async () => {
