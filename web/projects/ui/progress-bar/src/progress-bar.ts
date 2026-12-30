@@ -17,7 +17,7 @@ function clampPercent(value: number): number {
 export class ProgressBar {
   /** Percentage 0-100; values outside the range are clamped. */
   readonly value = input.required<number>();
-  /** Visible text and accessible name, for example "Completado". */
+  /** Visible text and accessible name, for example "Completed". */
   readonly label = input.required<string>();
   readonly tone = input<ProgressTone>('brand');
   /** Test hook, rendered as data-testid on the wrapper. */
