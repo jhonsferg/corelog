@@ -96,8 +96,8 @@ El stack local (`docker-compose.local.yaml`, proyecto `corelog-local`) sigue en 
 Pasos para migrar el entorno local (el usuario o el orquestador):
 
 1. Parar la API si está en marcha (`docker stop corelog-local-api-1`), para que no escriba durante la copia.
-2. Revisar el plan sin cambios: `sh scripts/local-pg18-migrate.sh` (solo lectura, muestra conteos de origen).
-3. Copiar los datos a un volumen nuevo: `sh scripts/local-pg18-migrate.sh --yes`. Crea `corelog-local_corelog_local_pg18_db_data`, restaura el volcado en un contenedor temporal de PostgreSQL 18, compara conteos por tabla y termina con error si difieren. No modifica ni elimina el volumen antiguo ni los contenedores del stack.
+2. Volcar la base actual con `pg_dump --no-owner --no-privileges`.
+3. Restaurar el volcado con `psql -v ON_ERROR_STOP=1` en un volumen nuevo de PostgreSQL 18 (`corelog-local_corelog_local_pg18_db_data`) y comparar los conteos por tabla. No modificar ni eliminar el volumen antiguo.
 4. En `docker-compose.local.yaml`, en el servicio `db`: imagen `postgres:18.7-alpine`, volumen `corelog_local_pg18_db_data:/var/lib/postgresql`, y declarar `corelog_local_pg18_db_data:` en la sección `volumes` (manteniendo `corelog_local_db_data:` como referencia).
 5. `docker compose -f docker-compose.local.yaml up -d db api ui` y comprobar la aplicación.
 
@@ -111,7 +111,6 @@ Todo con contenedores y volúmenes de prueba (prefijo `pg18-`, puertos 17200-172
 - Suite Go completa (`go test ./cmd/... ./internal/...`) contra PostgreSQL 18.7: todos los paquetes en `ok` (137), y `TestPerformanceHotEndpoints` en verde. Antes de corregir el código de la sección 3 hubo un único fallo (`TestDeleteStatusInUseByAWorkflowOrAnIssue`, SQLSTATE 23001), que pasa en PostgreSQL 17 y en 18 tras la corrección.
 - Procedimiento de copia (`pg_dump --no-owner --no-privileges` desde 17.12, restauración con `psql -v ON_ERROR_STOP=1` en 18.7): 89 tablas, conteos idénticos por tabla, checksums de `issues`, `comments`, `users`, `projects`, `organizations` idénticos.
 - Scripts: `plan`, `backup`, `migrate` (sobre el proyecto de prueba, con PostgreSQL 17 antes y PostgreSQL 18 después) y `rollback` (de vuelta a PostgreSQL 17 con el volumen original, con los datos intactos).
-- Script local: dry run y ejecución con `--yes` contra un contenedor de prueba.
 
 ## 9. Pendiente y limitaciones
 
