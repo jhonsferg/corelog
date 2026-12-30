@@ -63,16 +63,16 @@ interface PendingRoleChange {
 }
 
 const ROLE_FILTER_OPTIONS: { label: string; value: RoleFilter }[] = [
-  { value: 'all', label: 'Todos los roles' },
+  { value: 'all', label: 'All roles' },
   ...ORG_ROLES.map((role) => ({ value: role, label: ROLE_LABELS[role] })),
 ];
 
 const DEFAULT_PAGE_SIZE = 25;
 
-const PERSON_COLUMN: DataTableColumn = { key: 'name', title: 'Persona', mobilePrimary: true };
-const JOB_TITLE_COLUMN: DataTableColumn = { key: 'jobTitle', title: 'Cargo' };
-const ROLE_COLUMN: DataTableColumn = { key: 'role', title: 'Rol', mobilePrimary: true };
-const JOINED_COLUMN: DataTableColumn = { key: 'joinedAt', title: 'Se unió' };
+const PERSON_COLUMN: DataTableColumn = { key: 'name', title: 'Person', mobilePrimary: true };
+const JOB_TITLE_COLUMN: DataTableColumn = { key: 'jobTitle', title: 'Job title' };
+const ROLE_COLUMN: DataTableColumn = { key: 'role', title: 'Role', mobilePrimary: true };
+const JOINED_COLUMN: DataTableColumn = { key: 'joinedAt', title: 'Joined' };
 
 function matchesQuery(member: OrganizationMember, query: string): boolean {
   const needle = query.trim().toLocaleLowerCase();
@@ -127,7 +127,7 @@ export class OrgMembersPage {
   protected readonly canView = computed(() => canViewMembers(this.role()));
   protected readonly subtitle = computed(() => {
     const current = this.org();
-    return current ? `Personas de ${current.name}` : undefined;
+    return current ? `People of ${current.name}` : undefined;
   });
 
   protected readonly members = this.admin.members;
@@ -204,14 +204,14 @@ export class OrgMembersPage {
   protected readonly error = computed(() => {
     const failure = this.loadError();
     return this.orgId() && this.status() === 'error'
-      ? (failure?.message ?? 'No se pudo cargar el directorio.')
+      ? (failure?.message ?? 'The directory could not be loaded.')
       : null;
   });
 
   protected readonly bulkActions: BulkAction[] = [
     {
       key: 'remove',
-      label: 'Quitar miembros',
+      label: 'Remove members',
       danger: true,
       onClick: () => this.bulkOpen.set(true),
     },
@@ -250,7 +250,7 @@ export class OrgMembersPage {
     return [
       {
         key: 'remove',
-        label: 'Quitar de la organización',
+        label: 'Remove from the organization',
         danger: true,
         onClick: () => this.removing.set(member),
       },
@@ -284,9 +284,9 @@ export class OrgMembersPage {
   protected roleReason(member: OrganizationMember): string | null {
     const self = this.isSelf(member);
     if (this.canManage() || self) {
-      if (self) return 'No puedes cambiar tu propio rol.';
-      if (this.role() === 'admin') return 'Solo los propietarios pueden cambiar este rol.';
-      return 'No tienes permiso para cambiar este rol.';
+      if (self) return 'You cannot change your own role.';
+      if (this.role() === 'admin') return 'Only owners can change this role.';
+      return 'You do not have permission to change this role.';
     }
     return null;
   }
@@ -320,13 +320,13 @@ export class OrgMembersPage {
           this.roleControls
             .get(pending.member.userId)
             ?.setValue(pending.role, { emitEvent: false });
-          this.notify.success(`Rol de ${pending.member.name} actualizado`);
+          this.notify.success(`Role of ${pending.member.name} updated`);
         },
         error: (error: unknown) => {
           this.busy.set(false);
           this.pendingRole.set(null);
           this.revertRole(pending.member);
-          this.roleError.set(adminErrorMessage(error, 'No se pudo cambiar el rol.'));
+          this.roleError.set(adminErrorMessage(error, 'The role could not be changed.'));
         },
       });
   }
@@ -349,12 +349,12 @@ export class OrgMembersPage {
         next: () => {
           this.busy.set(false);
           this.removing.set(null);
-          this.notify.success(`${target.name} ya no es miembro de la organización`);
+          this.notify.success(`${target.name} is no longer a member of the organization`);
         },
         error: (error: unknown) => {
           this.busy.set(false);
           this.removing.set(null);
-          this.notify.error(adminErrorMessage(error, 'No se pudo quitar al miembro.'));
+          this.notify.error(adminErrorMessage(error, 'The member could not be removed.'));
         },
       });
   }
@@ -377,21 +377,20 @@ export class OrgMembersPage {
     this.bulkOpen.set(false);
     this.selected.set([]);
     if (failures === 0) {
-      this.notify.success(`${targets.length} miembros quitados`);
+      this.notify.success(`${targets.length} members removed`);
     } else {
-      this.notify.error(`No se pudieron quitar ${failures} de ${targets.length} miembros.`);
+      this.notify.error(`Could not remove ${failures} of ${targets.length} members.`);
     }
   }
 
   protected roleChangeText(): string | undefined {
     const pending = this.pendingRole();
     if (!pending) return undefined;
-    const ownerNote =
-      pending.role === 'owner' ? ' Un propietario controla toda la organización.' : '';
+    const ownerNote = pending.role === 'owner' ? ' An owner controls the whole organization.' : '';
     const member = pending.member.name;
     const from = ROLE_LABELS[pending.member.role];
     const to = ROLE_LABELS[pending.role];
-    return `¿Cambiar el rol de ${member} de ${from} a ${to}?${ownerNote}`;
+    return `Change the role of ${member} from ${from} to ${to}?${ownerNote}`;
   }
 
   protected goToInvitations(): void {
