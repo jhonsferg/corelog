@@ -76,8 +76,8 @@ func (f *authzFixture) buildPerfDataset(t *testing.T, scale perfScale) perfData 
 	)
 	INSERT INTO issues (summary, description, status, priority, reporter_id, assignee_id, project_id, issue_type, rank, key_number,
 		issue_type_id, priority_id, status_id, created_at, updated_at, story_points, sprint_id, due_date, resolved_at, closed_at)
-	SELECT 'Perf incidencia ' || g || ' lorem ipsum',
-		'Descripcion de la incidencia ' || g || ' con texto de relleno para la busqueda lorem token' || g,
+	SELECT 'Perf issue ' || g || ' lorem ipsum',
+		'Description of issue ' || g || ' with filler text for search lorem token' || g,
 		CASE g % 4 WHEN 0 THEN 'open' WHEN 1 THEN 'in_progress' WHEN 2 THEN 'in_progress' ELSE 'resolved' END,
 		(ARRAY['low','medium','high','critical'])[1 + g % 4],
 		$3::uuid, CASE WHEN g % 5 = 0 THEN NULL ELSE $3::uuid END,
@@ -105,7 +105,7 @@ func (f *authzFixture) buildPerfDataset(t *testing.T, scale perfScale) perfData 
 	f.exec(`INSERT INTO activities (issue_id, actor_id, action, field_name, old_value, new_value, created_at)
 		SELECT i.id, $1, 'updated', 'status', 'open', i.status, i.updated_at FROM issues i WHERE i.key_number > 1000`, lead)
 	f.exec(`INSERT INTO comments (issue_id, author_id, body, created_at, updated_at)
-		SELECT i.id, $1, 'Comentario de prueba ' || i.key_number, i.created_at, i.created_at FROM issues i WHERE i.key_number > 1000 AND i.key_number % 2 = 0`, lead)
+		SELECT i.id, $1, 'Test comment ' || i.key_number, i.created_at, i.created_at FROM issues i WHERE i.key_number > 1000 AND i.key_number % 2 = 0`, lead)
 	f.exec(`INSERT INTO worklogs (issue_id, author_id, started_at, time_spent_seconds, description, created_at, updated_at)
 		SELECT i.id, $1, i.created_at, 3600, 'trabajo', i.created_at, i.created_at FROM issues i WHERE i.key_number > 1000 AND i.key_number % 2 = 1`, lead)
 
@@ -123,19 +123,19 @@ func (f *authzFixture) buildPerfDataset(t *testing.T, scale perfScale) perfData 
 		SELECT $1, $2, 'Hilo ' || g, now() - g * interval '1 minute', now() - g * interval '1 minute' FROM generate_series(1, 200) g`, bigIssue, lead)
 
 	f.exec(`INSERT INTO notifications (user_id, kind, message, link, created_at, read_at)
-		SELECT $1, 'issue_assigned', 'Te asignaron la incidencia ' || g, '/issues/' || g, now() - g * interval '1 minute', CASE WHEN g % 3 = 0 THEN now() END
+		SELECT $1, 'issue_assigned', 'You were assigned issue ' || g, '/issues/' || g, now() - g * interval '1 minute', CASE WHEN g % 3 = 0 THEN now() END
 		FROM generate_series(1, $2) g`, lead, scale.Issues)
 	f.exec(`INSERT INTO notifications (user_id, kind, message, link, created_at)
-		SELECT $1, 'issue_assigned', 'Ruido de otro usuario ' || g, '/x', now() FROM generate_series(1, $2) g`, f.users[actMember], scale.Issues/4)
+		SELECT $1, 'issue_assigned', 'Noise from another user ' || g, '/x', now() FROM generate_series(1, $2) g`, f.users[actMember], scale.Issues/4)
 	f.exec(`INSERT INTO audit_events (organization_id, project_id, actor_id, action, entity_type, entity_id, summary, created_at)
-		SELECT $1, i.project_id, $2, 'issue.updated', 'issue', i.id, 'Se actualizo la incidencia', i.updated_at FROM issues i WHERE i.key_number > 1000`, org, lead)
+		SELECT $1, i.project_id, $2, 'issue.updated', 'issue', i.id, 'The issue was updated', i.updated_at FROM issues i WHERE i.key_number > 1000`, org, lead)
 	f.exec(`INSERT INTO calendar_events (owner_id, organization_id, project_id, title, starts_at, ends_at, visibility, color)
-		SELECT $1, $2, NULL, 'Evento ' || g, now() + (g % 90 - 45) * interval '1 day' + (g % 12) * interval '1 hour',
+		SELECT $1, $2, NULL, 'Event ' || g, now() + (g % 90 - 45) * interval '1 day' + (g % 12) * interval '1 hour',
 			now() + (g % 90 - 45) * interval '1 day' + (g % 12 + 1) * interval '1 hour', 'private', 'blue'
 		FROM generate_series(1, 1500) g`, lead, org)
 
 	// A dashboard with a statistics gadget for the dashboard check.
-	dash := f.create("perfdash", actLead, http.MethodPost, "/dashboards", map[string]any{"name": "Perf panel"})
+	dash := f.create("perfdash", actLead, http.MethodPost, "/dashboards", map[string]any{"name": "Perf dashboard"})
 	var gadget string
 	if dash != "" {
 		status, raw := f.call(http.MethodPut, "/dashboards/"+dash+"/gadgets", f.tokens[actLead], map[string]any{"gadgets": []any{
@@ -166,12 +166,12 @@ func (f *authzFixture) growPerfDataset(t *testing.T, data perfData, round int) {
 	f.exec(`INSERT INTO activities (issue_id, actor_id, action, field_name, old_value, new_value, created_at)
 		SELECT $1, $2, 'updated', 'summary', 'c' || g, 'd' || g, now() - (g + 1000) * interval '1 minute' FROM generate_series(1, 200) g`, data.BigIssue, lead)
 	f.exec(`INSERT INTO comments (issue_id, author_id, body, created_at, updated_at)
-		SELECT $1, $2, 'Mas hilo ' || g, now() - (g + 1000) * interval '1 minute', now() FROM generate_series(1, 100) g`, data.BigIssue, lead)
+		SELECT $1, $2, 'More thread ' || g, now() - (g + 1000) * interval '1 minute', now() FROM generate_series(1, 100) g`, data.BigIssue, lead)
 	f.exec(`INSERT INTO notifications (user_id, kind, message, link, created_at)
-		SELECT $1, 'issue_assigned', 'Otra ' || g, '/x', now() - (g + 100000) * interval '1 minute' FROM generate_series(1, 1000) g`, lead)
+		SELECT $1, 'issue_assigned', 'Other ' || g, '/x', now() - (g + 100000) * interval '1 minute' FROM generate_series(1, 1000) g`, lead)
 	f.exec(`INSERT INTO calendar_events (owner_id, organization_id, title, starts_at, ends_at, visibility, color)
-		SELECT $1, $2, 'Mas ' || g, now() + (g % 40 - 20) * interval '1 day', now() + (g % 40 - 20) * interval '1 day' + interval '1 hour', 'private', 'blue'
+		SELECT $1, $2, 'More ' || g, now() + (g % 40 - 20) * interval '1 day', now() + (g % 40 - 20) * interval '1 day' + interval '1 hour', 'private', 'blue'
 		FROM generate_series(1, 100) g`, lead, f.orgA)
 	f.exec(`INSERT INTO audit_events (organization_id, actor_id, action, entity_type, summary, created_at)
-		SELECT $1, $2, 'issue.updated', 'issue', 'Mas', now() - (g + 1000) * interval '1 minute' FROM generate_series(1, 500) g`, f.orgA, lead)
+		SELECT $1, $2, 'issue.updated', 'issue', 'More', now() - (g + 1000) * interval '1 minute' FROM generate_series(1, 500) g`, f.orgA, lead)
 }
