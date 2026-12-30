@@ -13,7 +13,7 @@ import { DatePicker } from 'primeng/datepicker';
 import { parseIsoDate, toIsoDate } from './date-value';
 
 /**
- * The single date field of the product. Shows `dd/MM/yyyy` in the Spanish calendar, accepts typed dates,
+ * The single date field of the product. Shows `MM/dd/yyyy` in an English calendar, accepts typed dates,
  * has a clear button, a calendar button and keyboard support (arrow keys move over days, Escape closes).
  *
  * The value is an ISO `yyyy-MM-dd` string (or null), so forms and APIs never deal with time zones.
@@ -36,7 +36,7 @@ export class DateField implements ControlValueAccessor {
   readonly ariaLabel = input<string>();
   /** Id of the visible label element. */
   readonly ariaLabelledBy = input<string>();
-  readonly placeholder = input('dd/mm/aaaa');
+  readonly placeholder = input('mm/dd/yyyy');
   /** Earliest selectable day, ISO `yyyy-MM-dd`. */
   readonly min = input<string | null>(null);
   /** Latest selectable day, ISO `yyyy-MM-dd`. */
