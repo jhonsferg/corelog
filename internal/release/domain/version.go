@@ -39,21 +39,21 @@ func (s Status) Valid() bool {
 
 // Typed errors. The codes are part of the API contract.
 var (
-	ErrVersionNotFound = apperror.WithCode(apperror.KindNotFound, "version.not_found", "Versión no encontrada")
+	ErrVersionNotFound = apperror.WithCode(apperror.KindNotFound, "version.not_found", "Version not found")
 	ErrVersionInvalid  = apperror.WithCode(apperror.KindValidation, "version.invalid",
-		"La versión no es válida: el nombre es obligatorio (80 caracteres como máximo) y la descripción admite hasta 4000")
+		"The version is not valid: the name is required (80 characters at most) and the description allows up to 4000")
 	ErrVersionDates = apperror.WithCode(apperror.KindValidation, "version.invalid_dates",
-		"La fecha de publicación no puede ser anterior a la de inicio")
+		"The release date cannot be before the start date")
 	ErrVersionNameTaken = apperror.WithCode(apperror.KindConflict, "version.name_taken",
-		"Ya existe una versión con ese nombre en el proyecto")
+		"A version with that name already exists in the project")
 	ErrVersionTransition = apperror.WithCode(apperror.KindConflict, "version.invalid_transition",
-		"La versión no admite esa transición de estado")
+		"The version does not allow that status transition")
 	ErrVersionArchived = apperror.WithCode(apperror.KindConflict, "version.archived",
-		"La versión está archivada y no admite cambios")
+		"The version is archived and does not accept changes")
 	ErrVersionMoveTarget = apperror.WithCode(apperror.KindValidation, "version.move_target_invalid",
-		"La versión de destino debe ser de este proyecto y seguir sin publicar")
+		"The target version must belong to this project and still be unreleased")
 	ErrVersionStatusInvalid = apperror.WithCode(apperror.KindValidation, "version.status_invalid",
-		"El estado solicitado no es válido")
+		"The requested status is not valid")
 )
 
 // Version is a named release of a project. Progress is filled by the read paths.
