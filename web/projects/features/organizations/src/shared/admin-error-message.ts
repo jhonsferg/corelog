@@ -19,7 +19,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   'org.logo_invalid': 'The file is not a valid PNG, JPEG or WebP image.',
 };
 
-/** Spanish message for an organization admin failure, keyed by the API code. Falls back to the server text. */
+/** Message for an organization admin failure, keyed by the API code. Falls back to the server text. */
 export function adminErrorMessage(error: unknown, fallback: string): string {
   if (!isApiError(error)) return fallback;
   const known = MESSAGES[error.code];
