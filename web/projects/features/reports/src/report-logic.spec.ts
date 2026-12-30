@@ -64,7 +64,7 @@ describe('report formatting', () => {
 });
 
 describe('report errors', () => {
-  it('maps the report codes to Spanish messages', () => {
+  it('maps the report codes to messages', () => {
     expect(reportErrorMessage({ code: 'report.range_too_large' })).toContain('366');
     expect(reportErrorMessage({ code: 'report.too_many_issues' })).toContain('too many');
     expect(reportErrorMessage({ code: 'report.version_not_found' })).toContain('version');
