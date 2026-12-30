@@ -30,14 +30,14 @@ const FREQUENCIES: readonly SelectFieldOption[] = [
 const UNIT_LABEL: Readonly<Record<RecurrenceFreq, string>> = {
   NONE: '',
   DAILY: 'days',
-  WEEKLY: 'semanas',
+  WEEKLY: 'weeks',
   MONTHLY: 'months',
   YEARLY: 'years',
 };
 
 /**
  * Builds a repetition rule: none, daily, weekly (weekday chips), monthly or yearly, every N units, ending
- * never, after N times or on a date. A sentence in Spanish says what the rule means.
+ * never, after N times or on a date. A sentence says what the rule means.
  */
 @Component({
   selector: 'app-recurrence-editor',
