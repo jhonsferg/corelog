@@ -1,7 +1,7 @@
 <div
   class="hero-carousel"
   role="region"
-  aria-roledescription="carousel"
+  aria-roledescription="carrusel"
   [attr.aria-label]="label()"
 >
   <div class="hero-carousel__slides" aria-hidden="true">
@@ -41,18 +41,18 @@
         <button
           type="button"
           class="hero-carousel__button"
-          aria-label="Previous image"
-          title="Previous image"
+          aria-label="Imagen anterior"
+          title="Imagen anterior"
           (click)="previous()"
         >
           <i class="pi pi-chevron-left" aria-hidden="true"></i>
         </button>
-        <div class="hero-carousel__dots" role="group" aria-label="Choose image">
+        <div class="hero-carousel__dots" role="group" aria-label="Elegir imagen">
           @for (slide of slides(); track slide.src; let i = $index) {
             <button
               type="button"
               class="hero-carousel__dot"
-              [attr.aria-label]="'Go to image ' + (i + 1) + ' of ' + count()"
+              [attr.aria-label]="'Ir a la imagen ' + (i + 1) + ' de ' + count()"
               [attr.aria-current]="i === index() ? 'true' : null"
               [class.hero-carousel__dot--active]="i === index()"
               (click)="goTo(i)"
@@ -64,8 +64,8 @@
         <button
           type="button"
           class="hero-carousel__button"
-          aria-label="Next image"
-          title="Next image"
+          aria-label="Imagen siguiente"
+          title="Imagen siguiente"
           (click)="next()"
         >
           <i class="pi pi-chevron-right" aria-hidden="true"></i>
@@ -74,8 +74,8 @@
           <button
             type="button"
             class="hero-carousel__button"
-            [attr.aria-label]="userPaused() ? 'Resume rotation' : 'Pause rotation'"
-            [attr.title]="userPaused() ? 'Resume rotation' : 'Pause rotation'"
+            [attr.aria-label]="userPaused() ? 'Reanudar la rotación' : 'Pausar la rotación'"
+            [attr.title]="userPaused() ? 'Reanudar la rotación' : 'Pausar la rotación'"
             [attr.aria-pressed]="userPaused() ? 'true' : 'false'"
             (click)="togglePlayback()"
           >
