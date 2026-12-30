@@ -20,10 +20,10 @@ type Kind = 'csv' | 'json';
 /** Spanish text for the answers the export endpoints give when a size cap or a bad filter stops the download. */
 export function exportErrorMessage(status: number, code: string, fallback: string): string {
   if (status === 422 && code.includes('too_large')) {
-    return 'El proyecto es demasiado grande para exportarlo de una vez. Usa un filtro para reducir las incidencias.';
+    return 'The project is too large to export at once. Use a filter to reduce the issues.';
   }
-  if (status === 422) return `${fallback} Revisa el filtro CoreQL.`;
-  if (status === 403) return 'No tienes permiso para exportar este proyecto.';
+  if (status === 422) return `${fallback} Check the CoreQL filter.`;
+  if (status === 403) return 'You do not have permission to export this project.';
   return fallback;
 }
 
