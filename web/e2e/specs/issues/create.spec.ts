@@ -15,7 +15,7 @@ test.describe('create issue', () => {
     await page.getByRole('button', { name: 'Create', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Create issue' });
     await expect(dialog).toBeVisible();
-    await dialog.getByRole('textbox', { name: /Resumen/ }).fill('Created from the dialog');
+    await dialog.getByRole('textbox', { name: /Summary/ }).fill('Created from the dialog');
     await dialog.getByRole('textbox', { name: 'Description' }).click();
     await page.keyboard.type('Description of the issue created in the test.');
     await dialog.getByRole('button', { name: 'Create issue' }).click();
@@ -23,7 +23,7 @@ test.describe('create issue', () => {
     await expect(page.getByRole('dialog', { name: 'Issue created' })).toBeVisible();
     await page.getByRole('button', { name: 'Create another' }).click();
     await expect(page.getByRole('dialog', { name: 'Create issue' })).toBeVisible();
-    await expect(page.getByRole('textbox', { name: /Resumen/ })).toHaveValue('');
+    await expect(page.getByRole('textbox', { name: /Summary/ })).toHaveValue('');
   });
 
   test('the c shortcut opens the dialog and a required project field blocks submitting', async ({
@@ -57,7 +57,7 @@ test.describe('create issue', () => {
       await expect(dialog).toBeVisible({ timeout: 1000 });
     }).toPass();
     await expect(dialog.getByText(field.name)).toBeVisible();
-    await dialog.getByRole('textbox', { name: /Resumen/ }).fill('With required field');
+    await dialog.getByRole('textbox', { name: /Summary/ }).fill('With required field');
     await dialog.getByRole('textbox', { name: 'Description' }).click();
     await page.keyboard.type('Description long enough for the test.');
     await dialog.getByRole('button', { name: 'Create issue' }).click();
