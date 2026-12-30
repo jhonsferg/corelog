@@ -18,7 +18,7 @@ func TestTwoFactorRepositoryPostgres(t *testing.T) {
 	users := NewUserRepository(db)
 	repo := NewTwoFactorRepository(db)
 
-	user, err := domain.NewUser("Ana Prueba", "ana.2fa@example.com", "hash", domain.RoleUser)
+	user, err := domain.NewUser("Ana Test", "ana.2fa@example.com", "hash", domain.RoleUser)
 	if err != nil {
 		t.Fatal(err)
 	}
