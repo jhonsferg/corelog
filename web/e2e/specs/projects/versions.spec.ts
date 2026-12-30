@@ -59,7 +59,11 @@ test.describe('project versions', () => {
 
     await item.getByRole('button', { name: 'Release notes' }).click();
     await expect(page.getByRole('dialog', { name: /Notes of/ })).toBeVisible();
-    await page.getByRole('button', { name: 'Close' }).first().click();
+    await page
+      .getByRole('dialog', { name: /Notes of/ })
+      .getByRole('button', { name: 'Close' })
+      .first()
+      .click();
 
     await item.getByTestId('version-archive').click();
     await expect(item.getByText('Archived', { exact: true })).toBeVisible();
@@ -87,12 +91,12 @@ test.describe('project versions', () => {
     const orgId = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', orgId, 'comp');
     const created = await owner.post(`projects/${project.id}/components`, {
-      data: { name: 'Pagos', default_assignee_policy: 'project_lead' },
+      data: { name: 'Payments', default_assignee_policy: 'project_lead' },
     });
     expect(created.ok()).toBe(true);
     const page = await as('owner');
     await page.goto(appPath(`/projects/${project.key}/settings/components`));
-    const item = page.getByTestId('component-item').filter({ hasText: 'Pagos' });
+    const item = page.getByTestId('component-item').filter({ hasText: 'Payments' });
     await expect(item).toContainText('Project lead');
   });
 });
