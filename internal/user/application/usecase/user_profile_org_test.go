@@ -19,14 +19,14 @@ func TestUserService_RegisterDefaultsDisplayNameAndRole(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	user, err := svc.Register(ctx, port.RegisterInput{Name: "Ana Prueba", Email: "ana@example.com", Password: "Tr1cky-Pass9x", PasswordConfirmation: "Tr1cky-Pass9x"})
+	user, err := svc.Register(ctx, port.RegisterInput{Name: "Ana Test", Email: "ana@example.com", Password: "Tr1cky-Pass9x", PasswordConfirmation: "Tr1cky-Pass9x"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if user.Role != domain.RoleUser {
 		t.Errorf("registration must create role %q, got %q", domain.RoleUser, user.Role)
 	}
-	if user.DisplayName != "Ana Prueba" {
+	if user.DisplayName != "Ana Test" {
 		t.Errorf("display_name must default to name, got %q", user.DisplayName)
 	}
 	if user.Timezone != domain.DefaultTimezone {
