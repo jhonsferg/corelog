@@ -14,7 +14,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/project/domain"
 )
 
-// memProjects guarda proyectos y membresias en memoria.
+// memProjects stores projects and memberships in memory.
 type memProjects struct {
 	projects   map[uuid.UUID]*domain.Project
 	members    map[uuid.UUID]map[uuid.UUID]port.Member // project -> user -> member
@@ -228,7 +228,7 @@ func (m *memProjects) Remove(_ context.Context, projectID, userID uuid.UUID) err
 	return nil
 }
 
-// fakeOrgs implementa port.OrgDirectory con roles y politicas fijas por organizacion.
+// fakeOrgs implements port.OrgDirectory with fixed roles and policies per organization.
 type fakeOrgs struct {
 	roles  map[uuid.UUID]map[uuid.UUID]string
 	policy map[uuid.UUID][2]string // who_can_create_projects, default_project_visibility
@@ -266,7 +266,7 @@ func (f *fakeOrgs) ProjectCreationPolicy(_ context.Context, orgID uuid.UUID) (st
 	return p[0], p[1], nil
 }
 
-// roleAuth decide con los mismos nombres de accion que la matriz, segun el rol de proyecto del actor.
+// roleAuth decides with the same action names as the matrix, by the actor's project role.
 type roleAuth struct {
 	repo *memProjects
 }
@@ -285,7 +285,7 @@ func (a roleAuth) Authorize(ctx context.Context, action string, actorID uuid.UUI
 	return apperror.New(apperror.KindForbidden, "forbidden project operation")
 }
 
-// failingMembers simula la carrera en la que el usuario se borra entre la comprobacion y el insert.
+// failingMembers simulates the race where the user is deleted between the check and the insert.
 type failingMembers struct{ *memProjects }
 
 func (failingMembers) Add(context.Context, port.Member) error { return domain.ErrUserNotFound }
@@ -296,11 +296,11 @@ type fixture struct {
 	orgs       *fakeOrgs
 	svc        *ProjectService
 	orgA, orgB uuid.UUID
-	owner      uuid.UUID // owner de la organizacion A
-	admin      uuid.UUID // admin de la organizacion A
-	member     uuid.UUID // member de A
-	guest      uuid.UUID // guest de A
-	outsider   uuid.UUID // miembro solo de B
+	owner      uuid.UUID // owner of organization A
+	admin      uuid.UUID // admin of organization A
+	member     uuid.UUID // member of A
+	guest      uuid.UUID // guest of A
+	outsider   uuid.UUID // member of B only
 }
 
 func newFixture(t *testing.T) *fixture {
@@ -468,7 +468,7 @@ func checkGetVisible(t *testing.T, err error, want bool) {
 func TestCrossOrganizationIsolation(t *testing.T) {
 	f := newFixture(t)
 	p := f.create(t, f.owner, f.orgA, "CORE", domain.VisibilityOpen)
-	f.addExplicit(t, p.ID, f.outsider, "lead") // aunque tenga membresia de proyecto, no es miembro de A
+	f.addExplicit(t, p.ID, f.outsider, "lead") // even with project membership, not a member of A
 
 	_, err := f.svc.Get(f.ctx, f.outsider, "requester", p.ID)
 	wantError(t, err, apperror.KindNotFound, "project.not_found")
@@ -487,7 +487,7 @@ func TestCrossOrganizationIsolation(t *testing.T) {
 	_, err = f.svc.List(f.ctx, f.owner, "requester", f.orgB)
 	wantError(t, err, apperror.KindNotFound, "organization.not_found")
 
-	// La clave del proyecto de A sigue viva en A: el owner de B no la ve.
+	// The key of A's project is still alive in A: the owner of B does not see it.
 	if _, err := f.svc.Get(f.ctx, f.owner, "requester", p.ID); err != nil {
 		t.Fatalf("owner of A must read A: %v", err)
 	}
