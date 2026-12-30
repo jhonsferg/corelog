@@ -79,7 +79,7 @@ func (h *AdminHandler) List(w http.ResponseWriter, r *http.Request) {
 		) lr ON true
 		ORDER BY j.name`)
 	if err != nil {
-		httpresponse.Error(w, apperror.Wrap(apperror.KindInternal, "no se pudieron leer los trabajos programados", err))
+		httpresponse.Error(w, apperror.Wrap(apperror.KindInternal, "could not read the scheduled jobs", err))
 		return
 	}
 	out := make([]jobResponse, 0, len(rows))
