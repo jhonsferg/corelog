@@ -21,7 +21,7 @@ const projects: Project[] = [
   projectOf({
     id: 'p-2',
     key: 'OLD',
-    name: 'Heredado',
+    name: 'Inherited',
     template: 'kanban',
     archivedAt: '2026-02-01T00:00:00Z',
   }),
@@ -82,22 +82,22 @@ describe('ProjectsPage', () => {
   it('lists the projects of the server page as a table by default', async () => {
     const { root, env } = await render({
       projectApi: { listPage: () => page(projects) },
-      orgApi: { listMembers: () => of([orgMember('u1', 'Ana Pérez')]) },
+      orgApi: { listMembers: () => of([orgMember('u1', 'Ana Perez')]) },
     });
 
     expect(env.projectApi['listPage']).toHaveBeenCalledWith(
       expect.objectContaining({ archived: 'exclude', sort: 'name', desc: false, page: 1 }),
     );
     expect(byTestId(root, 'project-row-CORE')?.textContent).toContain('CoreLog');
-    expect(root.textContent).toContain('Ana Pérez');
-    expect(root.textContent).toContain('Archivado');
+    expect(root.textContent).toContain('Ana Perez');
+    expect(root.textContent).toContain('Archived');
     consoleGuard.expectNoConsoleOutput();
   });
 
   it('switches to cards and remembers the choice', async () => {
     const { fixture, root } = await render({ projectApi: { listPage: () => page(projects) } });
 
-    root.querySelector<HTMLButtonElement>('button[aria-label="Vista de tarjetas"]')?.click();
+    root.querySelector<HTMLButtonElement>('button[aria-label="Card view"]')?.click();
     await settle(fixture);
 
     expect(byTestId(root, 'project-card-CORE')).not.toBeNull();
@@ -108,7 +108,7 @@ describe('ProjectsPage', () => {
     const { fixture, env, root } = await render({
       projectApi: { listPage: () => page(projects, 60) },
     });
-    const input = root.querySelector<HTMLInputElement>('input[aria-label="Buscar proyectos"]');
+    const input = root.querySelector<HTMLInputElement>('input[aria-label="Search projects"]');
     vi.useFakeTimers();
     try {
       input!.value = 'core';
@@ -144,14 +144,12 @@ describe('ProjectsPage', () => {
       { star: () => throwError(() => ({ status: 500, code: 'x', message: 'x', details: [] })) },
     );
 
-    root
-      .querySelector<HTMLButtonElement>('button[aria-label="Marcar como favorito CoreLog"]')
-      ?.click();
+    root.querySelector<HTMLButtonElement>('button[aria-label="Add to favorites CoreLog"]')?.click();
     await settle(fixture);
 
     expect(favorites['star']).toHaveBeenCalledWith('project', 'p-1');
     // The star is undone because the request failed.
-    expect(root.querySelector('button[aria-label="Marcar como favorito CoreLog"]')).not.toBeNull();
+    expect(root.querySelector('button[aria-label="Add to favorites CoreLog"]')).not.toBeNull();
   });
 
   it('shows the create button to members when the policy allows it', async () => {
@@ -198,7 +196,7 @@ describe('ProjectsPage', () => {
   it('draws a cover photograph over each card, chosen from the project color or key', async () => {
     const { fixture, root } = await render({ projectApi: { listPage: () => page(projects) } });
 
-    root.querySelector<HTMLButtonElement>('button[aria-label="Vista de tarjetas"]')?.click();
+    root.querySelector<HTMLButtonElement>('button[aria-label="Card view"]')?.click();
     await settle(fixture);
 
     const card = byTestId(root, 'project-card-CORE');
@@ -217,8 +215,8 @@ describe('ProjectsPage', () => {
   it('teases the templates when the organization has no projects', async () => {
     const { root } = await render({ projectApi: { listPage: () => page([]) } });
 
-    expect(root.textContent).toContain('Aún no hay proyectos');
-    expect(root.textContent).toContain('Seguimiento de errores');
+    expect(root.textContent).toContain('No projects yet');
+    expect(root.textContent).toContain('Bug tracking');
     expect(byTestId(root, 'projects-empty-create')).not.toBeNull();
   });
 
@@ -228,7 +226,7 @@ describe('ProjectsPage', () => {
         listPage: vi.fn((filters: { q?: string }) => (filters.q ? page([]) : page(projects))),
       },
     });
-    const input = root.querySelector<HTMLInputElement>('input[aria-label="Buscar proyectos"]');
+    const input = root.querySelector<HTMLInputElement>('input[aria-label="Search projects"]');
     vi.useFakeTimers();
     try {
       input!.value = 'zzz';
@@ -238,7 +236,7 @@ describe('ProjectsPage', () => {
       vi.useRealTimers();
     }
     await settle(fixture);
-    expect(root.textContent).toContain('Ningún proyecto coincide');
+    expect(root.textContent).toContain('No project matches');
 
     byTestId(root, 'projects-clear-filters')?.querySelector('button')?.click();
     (byTestId(root, 'projects-clear-filters') as HTMLElement | null)?.click();
@@ -254,14 +252,14 @@ describe('ProjectsPage', () => {
     const listPage = vi
       .fn()
       .mockReturnValueOnce(
-        throwError(() => ({ status: 500, code: 'http.500', message: 'Falló', details: [] })),
+        throwError(() => ({ status: 500, code: 'http.500', message: 'Failed', details: [] })),
       )
       .mockReturnValue(page(projects));
     const { fixture, root } = await render({ projectApi: { listPage } });
 
-    expect(root.textContent).toContain('Falló');
+    expect(root.textContent).toContain('Failed');
     const retry = Array.from(root.querySelectorAll('button')).find((button) =>
-      /Reintentar/.test(button.textContent ?? ''),
+      /Retry/.test(button.textContent ?? ''),
     );
     retry?.click();
     await settle(fixture);
