@@ -28,23 +28,23 @@ describe('mapUser identity fields', () => {
       name: 'Ada Lovelace',
       first_name: 'Ada',
       last_name: 'Lovelace',
-      locale: 'es-PE',
+      locale: 'en-US',
       email: 'a@b.c',
       role: 'user',
       created_at: 'x',
       phone: { country: 'PE', number: '912345678', e164: '+51912345678', verified: true },
-      pending_consents: [{ slug: 'terms_of_use', title: 'Términos', version: 2 }],
+      pending_consents: [{ slug: 'terms_of_use', title: 'Terms', version: 2 }],
     });
     expect(user.firstName).toBe('Ada');
     expect(user.lastName).toBe('Lovelace');
-    expect(user.locale).toBe('es-PE');
+    expect(user.locale).toBe('en-US');
     expect(user.phone).toEqual({
       country: 'PE',
       number: '912345678',
       e164: '+51912345678',
       verified: true,
     });
-    expect(user.pendingConsents).toEqual([{ slug: 'terms_of_use', title: 'Términos', version: 2 }]);
+    expect(user.pendingConsents).toEqual([{ slug: 'terms_of_use', title: 'Terms', version: 2 }]);
   });
 
   it('defaults the identity fields on an older API', () => {
