@@ -26,7 +26,7 @@ import {
 import { TeamPage } from './team-page';
 
 const MEMBERS = [
-  memberOf('me', 'Ana Perez', 'member', 'ana@example.com'),
+  memberOf('me', 'Ana Pérez', 'member', 'ana@example.com'),
   memberOf('u2', 'Luis Soto', 'maintainer', 'luis@example.com'),
 ];
 
@@ -43,7 +43,7 @@ function setup(
 ): Setup {
   const store = fakeTeamStore();
   store.currentTeam.set({
-    ...teamOf('team-1', 'Support Nivel 1', 'First-line support'),
+    ...teamOf('team-1', 'Soporte Nivel 1', 'Atención de primera línea'),
     createdBy: 'me',
   });
   store.members.set(MEMBERS.map((member) => ({ ...member })));
@@ -130,7 +130,7 @@ describe('TeamPage', () => {
 
     expect(store.fetchTeam).toHaveBeenCalledWith('team-1');
     expect(store.fetchMembers).toHaveBeenCalledWith('team-1');
-    expect(el.querySelector('h1')?.textContent?.trim()).toBe('Support Nivel 1');
+    expect(el.querySelector('h1')?.textContent?.trim()).toBe('Soporte Nivel 1');
   });
 
   it('shows the members section without tabs or a side panel', () => {
@@ -138,16 +138,16 @@ describe('TeamPage', () => {
 
     expect(el.querySelector('[role="tab"]')).toBeNull();
     expect(el.querySelector('aside')).toBeNull();
-    expect(el.querySelector('app-team-members-section h2')?.textContent?.trim()).toBe('Members');
+    expect(el.querySelector('app-team-members-section h2')?.textContent?.trim()).toBe('Miembros');
   });
 
   it('shows the member count, the creator and the creation date in the header', () => {
     const { el } = setup();
 
-    const meta = el.querySelector('[aria-label="Team details"]') as HTMLElement;
+    const meta = el.querySelector('[aria-label="Datos del equipo"]') as HTMLElement;
     expect(meta).not.toBeNull();
-    expect(meta.textContent).toContain('2 members');
-    expect(meta.textContent).toContain('Created by Ana Perez');
+    expect(meta.textContent).toContain('2 miembros');
+    expect(meta.textContent).toContain('Creado por Ana Pérez');
     expect(meta.querySelector('time')).not.toBeNull();
   });
 
@@ -156,44 +156,46 @@ describe('TeamPage', () => {
       const { el } = setup({ viewerId: 'u2' });
 
       // Luis is the maintainer of the team in MEMBERS.
-      expect(buttonByText(el, 'Edit team')).toBeDefined();
-      expect(buttonByText(el, 'Delete team')).toBeDefined();
-      expect(el.querySelector('[role="group"][aria-label="Add member"]')).not.toBeNull();
-      expect(el.querySelector('[role="combobox"][aria-label="Role of Ana Perez"]')).not.toBeNull();
-      expect(buttonByLabel(el, 'Remove Ana Perez from the team')).not.toBeNull();
+      expect(buttonByText(el, 'Editar equipo')).toBeDefined();
+      expect(buttonByText(el, 'Eliminar equipo')).toBeDefined();
+      expect(el.querySelector('[role="group"][aria-label="Agregar miembro"]')).not.toBeNull();
+      expect(el.querySelector('[role="combobox"][aria-label="Rol de Ana Pérez"]')).not.toBeNull();
+      expect(buttonByLabel(el, 'Quitar a Ana Pérez del equipo')).not.toBeNull();
     });
 
     it('keeps a plain team member read-only', () => {
       const { el } = setup();
 
-      expect(buttonByText(el, 'Edit team')).toBeUndefined();
-      expect(buttonByText(el, 'Delete team')).toBeUndefined();
-      expect(el.querySelector('[role="group"][aria-label="Add member"]')).toBeNull();
-      expect(el.querySelector('[role="combobox"][aria-label="Role of Luis Soto"]')).toBeNull();
-      expect(el.querySelector('button[aria-label^="Remove"]')).toBeNull();
-      expect(el.textContent).toContain('Assignee');
-      expect(el.textContent).toContain('Read only: the team leads manage its members.');
+      expect(buttonByText(el, 'Editar equipo')).toBeUndefined();
+      expect(buttonByText(el, 'Eliminar equipo')).toBeUndefined();
+      expect(el.querySelector('[role="group"][aria-label="Agregar miembro"]')).toBeNull();
+      expect(el.querySelector('[role="combobox"][aria-label="Rol de Luis Soto"]')).toBeNull();
+      expect(el.querySelector('button[aria-label^="Quitar a"]')).toBeNull();
+      expect(el.textContent).toContain('Responsable');
+      expect(el.textContent).toContain(
+        'Solo lectura: los responsables del equipo gestionan a sus miembros.',
+      );
     });
 
     it('lets an organization admin manage a team they do not belong to', () => {
       const { el } = setup({ viewerId: 'someone-else', orgRole: 'admin' });
 
-      expect(buttonByText(el, 'Edit team')).toBeDefined();
-      expect(el.querySelector('[role="group"][aria-label="Add member"]')).not.toBeNull();
+      expect(buttonByText(el, 'Editar equipo')).toBeDefined();
+      expect(el.querySelector('[role="group"][aria-label="Agregar miembro"]')).not.toBeNull();
     });
 
     it('keeps guests read-only', () => {
       const { el } = setup({ viewerId: 'guest-user', orgRole: 'guest' });
 
-      expect(buttonByText(el, 'Edit team')).toBeUndefined();
-      expect(el.querySelector('[role="group"][aria-label="Add member"]')).toBeNull();
+      expect(buttonByText(el, 'Editar equipo')).toBeUndefined();
+      expect(el.querySelector('[role="group"][aria-label="Agregar miembro"]')).toBeNull();
     });
   });
 
   it('changes a member role through the role select', async () => {
     const { fixture, el, store } = setup({ viewerId: 'u2' });
 
-    await pickRole(fixture, el, 'Role of Ana Perez', 'Assignee');
+    await pickRole(fixture, el, 'Rol de Ana Pérez', 'Responsable');
 
     expect(store.updateMemberRole).toHaveBeenCalledWith('team-1', 'me', 'maintainer');
   });
@@ -201,11 +203,11 @@ describe('TeamPage', () => {
   it('asks for confirmation before removing a member from the team', async () => {
     const { fixture, el, store, notify } = setup({ viewerId: 'u2' });
 
-    buttonByLabel(el, 'Remove Ana Perez from the team')?.click();
+    buttonByLabel(el, 'Quitar a Ana Pérez del equipo')?.click();
     fixture.detectChanges();
     expect(store.removeMember).not.toHaveBeenCalled();
-    expect(dialog().textContent).toContain('Ana Perez will stop belonging to this team.');
-    buttonByText(dialog(), 'Remove')?.click();
+    expect(dialog().textContent).toContain('Ana Pérez dejará de pertenecer a este equipo.');
+    buttonByText(dialog(), 'Quitar')?.click();
 
     await settle(fixture, () => expect(store.removeMember).toHaveBeenCalledWith('team-1', 'me'));
     await settle(fixture, () => expect(notify.success).toHaveBeenCalled());
@@ -218,7 +220,7 @@ describe('TeamPage', () => {
     fixture.detectChanges();
 
     expect(el.querySelector('[role="alert"]')?.textContent).toContain(
-      'You do not have permission to view the members of this team.',
+      'No tienes permiso para ver los miembros de este equipo.',
     );
   });
 
@@ -227,7 +229,7 @@ describe('TeamPage', () => {
     store.members.set([]);
     fixture.detectChanges();
 
-    expect(el.textContent).toContain('This team has no members yet');
+    expect(el.textContent).toContain('Este equipo aún no tiene miembros');
   });
 
   it('shows a not-found message when the team cannot be read', () => {
@@ -238,7 +240,7 @@ describe('TeamPage', () => {
     fixture.detectChanges();
 
     expect(el.querySelector('[role="alert"]')?.textContent).toContain(
-      'This team does not exist or you do not have access.',
+      'Este equipo no existe o no tienes acceso.',
     );
   });
 
@@ -248,22 +250,22 @@ describe('TeamPage', () => {
     const { el } = setup({ viewerId: 'u2' });
 
     expect(el.querySelector('table')).toBeNull();
-    expect(el.textContent).toContain('Ana Perez');
-    expect(buttonByLabel(el, 'Remove Ana Perez from the team')).not.toBeNull();
+    expect(el.textContent).toContain('Ana Pérez');
+    expect(buttonByLabel(el, 'Quitar a Ana Pérez del equipo')).not.toBeNull();
   });
 
   describe('delete confirmation', () => {
     it('does not delete until the team name is typed, then removes and returns to the list', async () => {
       const { fixture, el, store, router } = setup({ viewerId: 'u2' });
 
-      buttonByText(el, 'Delete team')?.click();
+      buttonByText(el, 'Eliminar equipo')?.click();
       fixture.detectChanges();
       const modal = dialog();
-      const confirm = buttonByText(modal, 'Delete team') as HTMLButtonElement;
+      const confirm = buttonByText(modal, 'Eliminar equipo') as HTMLButtonElement;
       expect(confirm.disabled).toBe(true);
 
       const field = modal.querySelector<HTMLInputElement>('input[type="text"]')!;
-      field.value = 'Support Nivel 1';
+      field.value = 'Soporte Nivel 1';
       field.dispatchEvent(new Event('input'));
       fixture.detectChanges();
       confirm.click();
@@ -280,9 +282,9 @@ describe('TeamPage', () => {
     it('keeps the team when the deletion is cancelled', async () => {
       const { fixture, el, store } = setup({ viewerId: 'u2' });
 
-      buttonByText(el, 'Delete team')?.click();
+      buttonByText(el, 'Eliminar equipo')?.click();
       fixture.detectChanges();
-      buttonByText(dialog(), 'Cancel')?.click();
+      buttonByText(dialog(), 'Cancelar')?.click();
       fixture.detectChanges();
 
       expect(store.removeTeam).not.toHaveBeenCalled();
