@@ -1,6 +1,6 @@
 <app-section
-  title="Two-step verification"
-  description="Asks for a code from your authenticator app in addition to the password when signing in."
+  title="Verificación en dos pasos"
+  description="Pide un código de tu aplicación de autenticación además de la contraseña al iniciar sesión."
 >
   @if (statusError(); as message) {
     <div class="two-factor__alert" role="alert">{{ message }}</div>
@@ -8,21 +8,21 @@
     <div class="two-factor__row" data-testid="two-factor-status">
       <div class="two-factor__text">
         <span class="two-factor__title">
-          Status
+          Estado
           @if (current.enabled) {
-            <app-tone-tag label="On" tone="green" />
+            <app-tone-tag label="Activada" tone="green" />
           } @else {
-            <app-tone-tag label="Off" tone="neutral" />
+            <app-tone-tag label="Desactivada" tone="neutral" />
           }
         </span>
         @if (current.enabled) {
           <p class="two-factor__hint">
-            Turned on on {{ current.enabledAt | date: 'MM/dd/yyyy' }}. You have
-            {{ current.recoveryCodesRemaining }} unused recovery codes left.
+            Activada el {{ current.enabledAt | date: 'dd/MM/yyyy' }}. Te quedan
+            {{ current.recoveryCodesRemaining }} códigos de recuperación sin usar.
           </p>
         } @else {
           <p class="two-factor__hint">
-            Protects your account even if someone knows your password. You need an app such as
+            Protege tu cuenta aunque alguien conozca tu contraseña. Necesitas una aplicación como
             Google Authenticator, Authy o 1Password.
           </p>
         }
@@ -30,14 +30,14 @@
       <div class="two-factor__actions">
         @if (current.enabled) {
           <p-button
-            label="Generate new codes"
+            label="Generar códigos nuevos"
             severity="secondary"
             [outlined]="true"
             data-testid="two-factor-regenerate"
             (onClick)="openRegenerate()"
           />
           <p-button
-            label="Turn off"
+            label="Desactivar"
             severity="danger"
             [outlined]="true"
             data-testid="two-factor-disable"
@@ -45,7 +45,7 @@
           />
         } @else {
           <p-button
-            label="Turn on"
+            label="Activar"
             icon="pi pi-shield"
             data-testid="two-factor-enable"
             (onClick)="startEnrollment()"
@@ -54,14 +54,14 @@
       </div>
     </div>
   } @else if (statusLoading()) {
-    <p class="two-factor__hint">Loading...</p>
+    <p class="two-factor__hint">Cargando...</p>
   }
 </app-section>
 
 <app-dialog
   size="md"
-  heading="Turn on two-step verification"
-  subtitle="Scan the code with your app and type the code it shows you."
+  heading="Activar la verificación en dos pasos"
+  subtitle="Escanea el código con tu aplicación y escribe el código que te muestra."
   [open]="dialog() === 'enroll'"
   (closeRequested)="closeEnrollment()"
 >
@@ -70,7 +70,7 @@
       <svg
         class="two-factor__qr"
         role="img"
-        aria-label="QR code to add CoreLog to your authenticator app. If you cannot scan it, use the key written next to it."
+        aria-label="Código QR para añadir CoreLog a tu aplicación de autenticación. Si no puedes escanearlo, usa la clave escrita junto a él."
         data-testid="two-factor-qr"
         [attr.viewBox]="'0 0 ' + qrSize() + ' ' + qrSize()"
         shape-rendering="crispEdges"
@@ -79,12 +79,12 @@
         <path class="two-factor__qr-dark" [attr.d]="qrPathData()" />
       </svg>
       <div class="two-factor__manual">
-        <p class="two-factor__hint">Cannot scan? Type this key into your app:</p>
+        <p class="two-factor__hint">¿No puedes escanear? Escribe esta clave en tu aplicación:</p>
         <code class="two-factor__secret" data-testid="two-factor-secret">{{
           groupedSecret()
         }}</code>
         <p-button
-          label="Copy key"
+          label="Copiar clave"
           icon="pi pi-copy"
           severity="secondary"
           [outlined]="true"
@@ -93,7 +93,7 @@
       </div>
     </div>
 
-    <app-field-row #enrollRow label="6-digit code">
+    <app-field-row #enrollRow label="Código de 6 dígitos">
       <input
         pInputText
         class="two-factor__code"
@@ -107,16 +107,16 @@
       />
     </app-field-row>
   } @else if (!error()) {
-    <p class="two-factor__hint">Preparing the key...</p>
+    <p class="two-factor__hint">Preparando la clave...</p>
   }
   @if (error(); as message) {
     <p class="two-factor__error" role="alert">{{ message }}</p>
   }
 
-  <p-button dialogFooter label="Cancel" severity="secondary" (onClick)="closeEnrollment()" />
+  <p-button dialogFooter label="Cancelar" severity="secondary" (onClick)="closeEnrollment()" />
   <p-button
     dialogFooter
-    label="Turn on"
+    label="Activar"
     data-testid="two-factor-confirm"
     [disabled]="enrollment() === null"
     [loading]="busy()"
@@ -126,8 +126,8 @@
 
 <app-dialog
   size="md"
-  heading="Save your recovery codes"
-  subtitle="You will need them if you lose your phone. Each code works only once and you will not see them again."
+  heading="Guarda tus códigos de recuperación"
+  subtitle="Los necesitarás si pierdes tu teléfono. Cada código sirve una sola vez y no volverás a verlos."
   [dismissable]="false"
   [open]="dialog() === 'codes'"
   (closeRequested)="finishCodes()"
@@ -139,14 +139,14 @@
   </ul>
   <div class="two-factor__actions">
     <p-button
-      label="Copy"
+      label="Copiar"
       icon="pi pi-copy"
       severity="secondary"
       [outlined]="true"
       (onClick)="copyCodes()"
     />
     <p-button
-      label="Download"
+      label="Descargar"
       icon="pi pi-download"
       severity="secondary"
       [outlined]="true"
@@ -155,12 +155,12 @@
   </div>
   <label class="two-factor__ack">
     <input type="checkbox" [checked]="saved()" (change)="saved.set(!saved())" />
-    I have saved my codes in a safe place
+    Ya guardé mis códigos en un lugar seguro
   </label>
 
   <p-button
     dialogFooter
-    label="Done"
+    label="Listo"
     data-testid="recovery-done"
     [disabled]="!saved()"
     (onClick)="finishCodes()"
@@ -169,19 +169,19 @@
 
 <app-dialog
   size="sm"
-  heading="Generate new codes"
-  subtitle="The previous codes will stop working. Confirm with your password and a code from your app."
+  heading="Generar códigos nuevos"
+  subtitle="Los códigos anteriores dejarán de funcionar. Confirma con tu contraseña y un código de tu aplicación."
   [open]="dialog() === 'regenerate'"
   (closeRequested)="close()"
 >
-  <app-field-row #regenPassRow label="Current password">
+  <app-field-row #regenPassRow label="Contraseña actual">
     <app-password-input
       [inputId]="regenPassRow.controlId"
       autocomplete="current-password"
       [formControl]="password"
     />
   </app-field-row>
-  <app-field-row #regenRow label="6-digit code">
+  <app-field-row #regenRow label="Código de 6 dígitos">
     <input
       pInputText
       class="two-factor__code"
@@ -197,25 +197,28 @@
   @if (error(); as message) {
     <p class="two-factor__error" role="alert">{{ message }}</p>
   }
-  <p-button dialogFooter label="Cancel" severity="secondary" (onClick)="close()" />
-  <p-button dialogFooter label="Generate" [loading]="busy()" (onClick)="regenerate()" />
+  <p-button dialogFooter label="Cancelar" severity="secondary" (onClick)="close()" />
+  <p-button dialogFooter label="Generar" [loading]="busy()" (onClick)="regenerate()" />
 </app-dialog>
 
 <app-dialog
   size="sm"
-  heading="Turn off two-step verification"
-  subtitle="Your account will be protected only by the password."
+  heading="Desactivar la verificación en dos pasos"
+  subtitle="Tu cuenta quedará protegida solo por la contraseña."
   [open]="dialog() === 'disable'"
   (closeRequested)="close()"
 >
-  <app-field-row #disablePassRow label="Current password">
+  <app-field-row #disablePassRow label="Contraseña actual">
     <app-password-input
       [inputId]="disablePassRow.controlId"
       autocomplete="current-password"
       [formControl]="password"
     />
   </app-field-row>
-  <app-field-row #disableCodeRow [label]="useRecovery() ? 'Recovery code' : '6-digit code'">
+  <app-field-row
+    #disableCodeRow
+    [label]="useRecovery() ? 'Código de recuperación' : 'Código de 6 dígitos'"
+  >
     <input
       pInputText
       class="two-factor__code"
@@ -228,15 +231,15 @@
     />
   </app-field-row>
   <button type="button" class="two-factor__link" (click)="toggleRecovery()">
-    {{ useRecovery() ? 'Use the code from my app' : 'Use a recovery code' }}
+    {{ useRecovery() ? 'Usar el código de mi aplicación' : 'Usar un código de recuperación' }}
   </button>
   @if (error(); as message) {
     <p class="two-factor__error" role="alert">{{ message }}</p>
   }
-  <p-button dialogFooter label="Cancel" severity="secondary" (onClick)="close()" />
+  <p-button dialogFooter label="Cancelar" severity="secondary" (onClick)="close()" />
   <p-button
     dialogFooter
-    label="Turn off"
+    label="Desactivar"
     severity="danger"
     data-testid="two-factor-disable-confirm"
     [loading]="busy()"
