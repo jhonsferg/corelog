@@ -25,7 +25,7 @@ func newUser(t *testing.T, db *sqlx.DB) uuid.UUID {
 	_, err := db.ExecContext(context.Background(), `
 INSERT INTO users (id, name, display_name, email, password_hash, role)
 VALUES ($1, $2, $2, $3, 'not-a-real-hash', 'user')`,
-		id, "Test user", id.String()+"@example.test")
+		id, "Usuario de prueba", id.String()+"@example.test")
 	if err != nil {
 		t.Fatalf("insert user: %v", err)
 	}
@@ -35,7 +35,7 @@ VALUES ($1, $2, $2, $3, 'not-a-real-hash', 'user')`,
 // newOrg builds and stores an organization with the given slug, owned by owner.
 func newOrg(t *testing.T, repo *postgres.Repository, owner uuid.UUID, name, slug string) *domain.Organization {
 	t.Helper()
-	org, err := domain.NewOrganization(name, slug, "Description", owner, testNow)
+	org, err := domain.NewOrganization(name, slug, "Descripción", owner, testNow)
 	if err != nil {
 		t.Fatalf("new organization: %v", err)
 	}
@@ -61,13 +61,13 @@ func TestCreateAndGetByID(t *testing.T) {
 	ctx := context.Background()
 	owner := newUser(t, db)
 
-	org := newOrg(t, repo, owner, "North Team", "north-team")
+	org := newOrg(t, repo, owner, "Equipo Norte", "equipo-norte")
 
 	got, err := repo.GetByID(ctx, org.ID)
 	if err != nil {
 		t.Fatalf("get by id: %v", err)
 	}
-	if got.Name != "North Team" || got.Slug != "north-team" || got.Description != "Description" {
+	if got.Name != "Equipo Norte" || got.Slug != "equipo-norte" || got.Description != "Descripción" {
 		t.Fatalf("unexpected org: %+v", got)
 	}
 	if got.CreatedBy != owner {
@@ -80,7 +80,7 @@ func TestCreateAndGetByID(t *testing.T) {
 		t.Fatal("new organization must not be deleted")
 	}
 
-	bySlug, err := repo.GetBySlug(ctx, "NORTH-team")
+	bySlug, err := repo.GetBySlug(ctx, "EQUIPO-norte")
 	if err != nil || bySlug.ID != org.ID {
 		t.Fatalf("get by slug (case-insensitive): %v, %+v", err, bySlug)
 	}
@@ -93,7 +93,7 @@ func TestGetMissingReturnsNotFound(t *testing.T) {
 
 	_, err := repo.GetByID(ctx, uuid.New())
 	requireIs(t, err, domain.ErrNotFound)
-	_, err = repo.GetBySlug(ctx, "does-not-exist")
+	_, err = repo.GetBySlug(ctx, "no-existe")
 	requireIs(t, err, domain.ErrNotFound)
 }
 
@@ -105,7 +105,7 @@ func TestSlugUniquenessIsCaseInsensitive(t *testing.T) {
 	newOrg(t, repo, owner, "Acme", "acme-co")
 
 	// The repository receives the slug as given; a mixed-case duplicate must still clash.
-	dup := &domain.Organization{Name: "Other", Slug: "Acme-Co", CreatedBy: owner, CreatedAt: testNow, UpdatedAt: testNow, Settings: domain.DefaultSettings()}
+	dup := &domain.Organization{Name: "Otra", Slug: "Acme-Co", CreatedBy: owner, CreatedAt: testNow, UpdatedAt: testNow, Settings: domain.DefaultSettings()}
 	requireIs(t, repo.Create(ctx, dup), domain.ErrSlugTaken)
 }
 
@@ -119,7 +119,7 @@ func TestSlugStaysReservedAfterSoftDelete(t *testing.T) {
 	if err := repo.SoftDelete(ctx, org.ID, testNow.Add(time.Hour)); err != nil {
 		t.Fatalf("soft delete: %v", err)
 	}
-	again, err := domain.NewOrganization("New", "antigua", "", owner, testNow)
+	again, err := domain.NewOrganization("Nueva", "antigua", "", owner, testNow)
 	if err != nil {
 		t.Fatalf("new organization: %v", err)
 	}
@@ -164,7 +164,7 @@ func TestSettingsRoundTrip(t *testing.T) {
 	}
 	got.Settings = custom
 	got.Name = "Renombrada"
-	got.Description = "New description"
+	got.Description = "Nueva descripción"
 	got.UpdatedAt = testNow.Add(time.Minute)
 	if err := repo.Update(ctx, got); err != nil {
 		t.Fatalf("update: %v", err)
@@ -177,7 +177,7 @@ func TestSettingsRoundTrip(t *testing.T) {
 	if back.Settings != custom {
 		t.Fatalf("settings round trip = %+v, want %+v", back.Settings, custom)
 	}
-	if back.Name != "Renombrada" || back.Description != "New description" || !back.UpdatedAt.Equal(testNow.Add(time.Minute)) {
+	if back.Name != "Renombrada" || back.Description != "Nueva descripción" || !back.UpdatedAt.Equal(testNow.Add(time.Minute)) {
 		t.Fatalf("update not persisted: %+v", back)
 	}
 	if back.Settings.Timezone != "America/Bogota" {
@@ -198,7 +198,7 @@ func TestMembersLifecycle(t *testing.T) {
 	ctx := context.Background()
 	owner := newUser(t, db)
 	other := newUser(t, db)
-	org := newOrg(t, repo, owner, "Members", "members")
+	org := newOrg(t, repo, owner, "Miembros", "miembros")
 
 	ownerMember, err := domain.NewMember(org.ID, owner, domain.RoleOwner, testNow)
 	if err != nil {
