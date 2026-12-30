@@ -30,7 +30,7 @@ import {
 })
 export class GadgetIssues {
   readonly content = input.required<GadgetData>();
-  readonly title = input('Issues');
+  readonly title = input('Incidencias');
 
   protected readonly data = computed<IssueListGadgetData | null>(() => {
     const content = this.content();
@@ -49,10 +49,10 @@ export class GadgetIssues {
 
   protected readonly emptyText = computed(() =>
     this.content().type === 'created_by_me'
-      ? 'You have not created issues yet.'
+      ? 'Todavía no has creado incidencias.'
       : this.content().type === 'filter_results'
-        ? 'The filter returns no issues.'
-        : 'You have no open issues.',
+        ? 'El filtro no devuelve incidencias.'
+        : 'No tienes incidencias abiertas.',
   );
 
   protected link(row: GadgetIssueRow): string {
