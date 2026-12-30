@@ -13,7 +13,9 @@ test.describe('personal access tokens', () => {
     const name = data.uniqueName('token');
     const page = await as('owner');
     await page.goto(appPath('/profile/tokens'));
-    await expect(page.getByRole('heading', { name: 'Access tokens', exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Tokens de acceso', exact: true }),
+    ).toBeVisible();
 
     await page.getByTestId('token-new').getByRole('button').click();
     await page.getByTestId('token-name').fill(name);
@@ -23,7 +25,7 @@ test.describe('personal access tokens', () => {
     // The plain token is shown once, read-only, and cannot be dismissed before confirming the copy.
     const reveal = page.getByTestId('secret-reveal');
     await expect(reveal).toBeVisible();
-    await expect(reveal).toContainText('You will not see this token again');
+    await expect(reveal).toContainText('No volverás a ver este token');
     const field = page.getByTestId('secret-reveal-value');
     await expect(field).toHaveAttribute('readonly', '');
     const secret = await field.inputValue();
@@ -37,8 +39,8 @@ test.describe('personal access tokens', () => {
     // The list shows the prefix and the scope, never the token itself.
     const item = page.getByTestId('token-item').filter({ hasText: name });
     await expect(item).toBeVisible();
-    await expect(item).toContainText('Read and write');
-    await expect(item).toContainText('Active');
+    await expect(item).toContainText('Lectura y escritura');
+    await expect(item).toContainText('Activo');
     expect(await page.content()).not.toContain(secret);
 
     // After a reload the secret is gone for good.
@@ -53,7 +55,7 @@ test.describe('personal access tokens', () => {
       .getByTestId('token-revoke')
       .getByRole('button')
       .click();
-    await page.getByRole('button', { name: 'Revoke token' }).click();
+    await page.getByRole('button', { name: 'Revocar token' }).click();
     await expect(page.getByTestId('token-item').filter({ hasText: name })).toHaveCount(0);
 
     // Revoked tokens are hidden from the list, also after a reload.
@@ -67,7 +69,7 @@ test.describe('personal access tokens', () => {
     // The secondary toggle brings them back, dimmed and with their revocation date.
     await page.locator('label.api-tokens__toggle').click();
     const revoked = page.getByTestId('token-item').filter({ hasText: name });
-    await expect(revoked).toContainText('Revoked');
+    await expect(revoked).toContainText('Revocado');
     await expect(revoked.getByTestId('token-revoked-at')).toBeVisible();
 
     const all = await owner.get('me/api-tokens?include_revoked=true');
