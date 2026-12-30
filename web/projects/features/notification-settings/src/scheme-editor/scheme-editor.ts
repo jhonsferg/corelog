@@ -51,13 +51,13 @@ import {
   type DraftRule,
 } from './scheme-draft';
 
-const ADD_PLACEHOLDER = 'Añadir destinatario';
+const ADD_PLACEHOLDER = 'Add recipient';
 
 const ADD_OPTIONS: readonly SelectFieldOption[] = [
   ...SIMPLE_RECIPIENTS.map((s) => ({ value: `simple:${s.type}`, label: s.label })),
   ...Object.entries(ROLE_LABELS).map(([role, label]) => ({ value: `role:${role}`, label })),
-  { value: 'user', label: 'Una persona...' },
-  { value: 'team', label: 'Un equipo...' },
+  { value: 'user', label: 'A person...' },
+  { value: 'team', label: 'A team...' },
 ];
 
 type PickerMode = 'user' | 'team';
@@ -65,7 +65,7 @@ type PickerMode = 'user' | 'team';
 /**
  * Matrix of the notification scheme of a project or of the organization defaults: one row per event
  * with its channels and recipients. Rows that this scope does not own show the inherited values and a
- * "Heredado" badge; editing a row (or pressing "Personalizar") makes it the scope's own. Only owned rows
+ * "Inherited" badge; editing a row (or pressing "Customize") makes it the scope's own. Only owned rows
  * are saved, so the rest keep following the level above.
  */
 @Component({
@@ -194,8 +194,8 @@ export class SchemeEditor {
 
   protected labelOf(recipient: NotificationRecipient): string {
     return recipientLabel(recipient, {
-      person: (id) => this.people().find((p) => p.id === id)?.name ?? 'Persona de la organización',
-      team: (id) => this.teams.teams().find((t) => t.id === id)?.name ?? 'eliminado',
+      person: (id) => this.people().find((p) => p.id === id)?.name ?? 'Person of the organization',
+      team: (id) => this.teams.teams().find((t) => t.id === id)?.name ?? 'deleted',
     });
   }
 
@@ -252,14 +252,14 @@ export class SchemeEditor {
     this.rowFailures.set(new Map());
     this.generalFailure.set(null);
     if (await this.store.save(inputs)) {
-      this.notices.success('Esquema de notificaciones guardado');
+      this.notices.success('Notification scheme saved');
       return;
     }
     const failure = this.store.error();
     if (!failure) return;
     const mapped = rowErrors(failure, inputs);
     this.rowFailures.set(mapped.byEvent);
-    this.generalFailure.set(mapped.general ?? 'Revisa las filas marcadas.');
+    this.generalFailure.set(mapped.general ?? 'Check the marked rows.');
   }
 
   protected async reset(): Promise<void> {
@@ -269,11 +269,11 @@ export class SchemeEditor {
     if (await this.store.reset()) {
       this.notices.success(
         this.organizationScope()
-          ? 'Se restableció el esquema base'
-          : 'El proyecto vuelve a heredar el esquema de la organización',
+          ? 'The base scheme was restored'
+          : 'The project inherits the organization scheme again',
       );
     } else {
-      this.generalFailure.set(this.store.error()?.message ?? 'No se pudo restablecer el esquema.');
+      this.generalFailure.set(this.store.error()?.message ?? 'The scheme could not be reset.');
     }
   }
 }
