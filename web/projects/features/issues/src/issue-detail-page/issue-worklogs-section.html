@@ -1,8 +1,8 @@
-<app-section title="Time" class="issue-worklogs" data-testid="issue-worklogs">
+<app-section title="Tiempo" class="issue-worklogs" data-testid="issue-worklogs">
   <div appSectionActions>
     @if (canLog()) {
       <p-button
-        label="Log time"
+        label="Registrar tiempo"
         icon="pi pi-clock"
         severity="secondary"
         [outlined]="true"
@@ -21,19 +21,19 @@
     @if (totals(); as totals) {
       <div class="issue-worklogs__summary">
         <app-progress-bar
-          label="Time logged"
+          label="Tiempo registrado"
           tone="brand"
           [value]="percent()"
           data-testid="time-progress"
         />
         <dl class="issue-worklogs__totals">
           <div class="issue-worklogs__total">
-            <dt>Estimated</dt>
+            <dt>Estimado</dt>
             <dd>
               <app-inline-edit
-                label="Original estimate"
+                label="Estimación original"
                 type="text"
-                placeholder="Not estimated"
+                placeholder="Sin estimar"
                 [value]="totals.originalEstimate"
                 [locked]="!canEditEstimates()"
                 [onSave]="saveOriginal"
@@ -41,16 +41,16 @@
             </dd>
           </div>
           <div class="issue-worklogs__total">
-            <dt>Logged</dt>
+            <dt>Registrado</dt>
             <dd data-testid="time-spent">{{ totals.timeSpent }}</dd>
           </div>
           <div class="issue-worklogs__total">
-            <dt>Remaining</dt>
+            <dt>Restante</dt>
             <dd>
               <app-inline-edit
-                label="Remaining estimate"
+                label="Estimación restante"
                 type="text"
-                placeholder="Not estimated"
+                placeholder="Sin estimar"
                 [value]="totals.remainingEstimate"
                 [locked]="!canEditEstimates()"
                 [onSave]="saveRemaining"
@@ -62,7 +62,7 @@
     }
 
     @if (worklogs().length === 0) {
-      <p class="issue-worklogs__empty">No time logged yet</p>
+      <p class="issue-worklogs__empty">Aún no hay tiempo registrado</p>
     } @else {
       <ul class="issue-worklogs__list">
         @for (worklog of worklogs(); track worklog.id) {
@@ -84,8 +84,8 @@
                   severity="secondary"
                   [text]="true"
                   class="touch-target"
-                  ariaLabel="Edit entry"
-                  appTooltip="Edit entry"
+                  ariaLabel="Editar registro"
+                  appTooltip="Editar registro"
                   (onClick)="openEdit(worklog)"
                 />
                 <p-button
@@ -93,8 +93,8 @@
                   severity="danger"
                   [text]="true"
                   class="touch-target"
-                  ariaLabel="Delete entry"
-                  appTooltip="Delete entry"
+                  ariaLabel="Eliminar registro"
+                  appTooltip="Eliminar registro"
                   (onClick)="deleting.set(worklog)"
                 />
               </div>
@@ -108,7 +108,7 @@
 
 <app-dialog
   size="md"
-  [heading]="editing() ? 'Edit time entry' : 'Log time'"
+  [heading]="editing() ? 'Editar registro de tiempo' : 'Registrar tiempo'"
   [open]="dialogOpen()"
   (closeRequested)="closeDialog()"
 >
@@ -118,7 +118,7 @@
         message
       }}</p-message>
     }
-    <app-field-row #timeRow label="Time spent" [required]="true">
+    <app-field-row #timeRow label="Tiempo dedicado" [required]="true">
       <app-duration-input
         data-autofocus
         formControlName="timeSpent"
@@ -127,10 +127,10 @@
       />
     </app-field-row>
     <div class="issue-worklogs__when-row">
-      <app-field-row #dateRow label="Date">
+      <app-field-row #dateRow label="Fecha">
         <app-date-field [inputId]="dateRow.controlId" [showClear]="false" formControlName="date" />
       </app-field-row>
-      <app-field-row #hourRow label="Time">
+      <app-field-row #hourRow label="Hora">
         <input
           class="issue-worklogs__time"
           type="time"
@@ -139,7 +139,7 @@
         />
       </app-field-row>
     </div>
-    <app-field-row #descRow label="Description" [optional]="true">
+    <app-field-row #descRow label="Descripción" [optional]="true">
       <textarea
         class="issue-worklogs__text"
         rows="3"
@@ -149,18 +149,18 @@
       ></textarea>
     </app-field-row>
     @if (!editing()) {
-      <app-field-row #modeRow label="Remaining estimate">
+      <app-field-row #modeRow label="Estimación restante">
         <app-select-field
           [inputId]="modeRow.controlId"
           [options]="modeOptions"
-          ariaLabel="Remaining estimate"
+          ariaLabel="Estimación restante"
           formControlName="mode"
         />
       </app-field-row>
       @if (showRemainingValue()) {
-        <app-field-row #valueRow label="Amount">
+        <app-field-row #valueRow label="Cantidad">
           <app-duration-input
-            ariaLabel="Amount of the remaining estimate"
+            ariaLabel="Cantidad de la estimación restante"
             [allowZero]="true"
             [inputId]="valueRow.controlId"
             formControlName="value"
@@ -171,7 +171,7 @@
   </form>
   <p-button
     dialogFooter
-    label="Cancel"
+    label="Cancelar"
     severity="secondary"
     [text]="true"
     class="touch-target"
@@ -180,7 +180,7 @@
   />
   <p-button
     dialogFooter
-    [label]="editing() ? 'Save' : 'Log'"
+    [label]="editing() ? 'Guardar' : 'Registrar'"
     class="touch-target"
     data-testid="log-work-submit"
     [loading]="saving()"
@@ -189,9 +189,9 @@
 </app-dialog>
 
 <app-confirm-modal
-  title="Delete the time entry"
-  description="The time this entry took from the remaining estimate will be returned."
-  confirmText="Delete"
+  title="Eliminar el registro de tiempo"
+  description="Se devolverá a la estimación restante el tiempo que este registro le quitó."
+  confirmText="Eliminar"
   [danger]="true"
   [open]="deleting() !== null"
   [loading]="saving()"
