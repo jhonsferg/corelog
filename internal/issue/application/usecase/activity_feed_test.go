@@ -186,8 +186,8 @@ func TestActivityFeed_GroupsOnePatchIntoOneEntry(t *testing.T) {
 	ctx := context.Background()
 	f.clock.Advance(time.Minute)
 	if _, err := f.svc.Patch(ctx, f.issue.ID, f.lead, "user", port.PatchInput{
-		Summary:     port.Some("New summary"),
-		Description: port.Some("New description"),
+		Summary:     port.Some("Nuevo resumen"),
+		Description: port.Some("Nueva descripción"),
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -201,7 +201,7 @@ func TestActivityFeed_GroupsOnePatchIntoOneEntry(t *testing.T) {
 	}
 	labels := []string{entry.Changes[0].Label, entry.Changes[1].Label}
 	sort.Strings(labels)
-	if labels[0] != "Description" || labels[1] != "Summary" {
+	if labels[0] != "Descripción" || labels[1] != "Resumen" {
 		t.Errorf("labels = %v, want Spanish field names", labels)
 	}
 	if entry.ActorName == "" {
@@ -213,16 +213,16 @@ func TestActivityFeed_NewestFirstAndCommentsMerged(t *testing.T) {
 	f, _, _ := feedFixture(t)
 	ctx := context.Background()
 	f.clock.Advance(time.Minute)
-	if _, err := f.svc.Patch(ctx, f.issue.ID, f.lead, "user", port.PatchInput{Summary: port.Some("One")}); err != nil {
+	if _, err := f.svc.Patch(ctx, f.issue.ID, f.lead, "user", port.PatchInput{Summary: port.Some("Uno")}); err != nil {
 		t.Fatal(err)
 	}
 	f.clock.Advance(time.Minute)
-	seedComment(t, f, f.lead, "Hello")
+	seedComment(t, f, f.lead, "Hola")
 	page := listFeed(t, f, f.lead, port.ActivityQuery{})
 	if len(page.Entries) != 2 || page.Entries[0].Kind != domain.FeedKindComment || page.Entries[1].Kind != domain.FeedKindHistory {
 		t.Fatalf("entries = %+v, want comment then history", page.Entries)
 	}
-	if page.Entries[0].Comment == nil || page.Entries[0].Comment.Body != "Hello" {
+	if page.Entries[0].Comment == nil || page.Entries[0].Comment.Body != "Hola" {
 		t.Errorf("comment body missing: %+v", page.Entries[0].Comment)
 	}
 }
@@ -294,7 +294,7 @@ func TestActivityFeed_ResolvesUserNamesAfterRenameAndDeletion(t *testing.T) {
 		page := listFeed(t, f, f.lead, port.ActivityQuery{})
 		return page.Entries[0].Changes[0]
 	}
-	if got := change(); got.Label != "Assignee" || got.To == nil || *got.To != "Ana" {
+	if got := change(); got.Label != "Responsable" || got.To == nil || *got.To != "Ana" {
 		t.Fatalf("change = %+v, want Assignee Ana", got)
 	}
 	dir.names[f.owner] = "Ana García"
@@ -321,7 +321,7 @@ func TestActivityFeed_LabelsCreatedOnTypeAndResolvedByName(t *testing.T) {
 	}
 	page := listFeed(t, f, f.lead, port.ActivityQuery{})
 	change := page.Entries[0].Changes[0]
-	if change.Label != "Labels" || change.To == nil || *change.To != "bug, ux" {
+	if change.Label != "Etiquetas" || change.To == nil || *change.To != "bug, ux" {
 		t.Fatalf("change = %+v, want Etiquetas bug, ux", change)
 	}
 	for id, name := range labels.names {
@@ -431,8 +431,8 @@ func seedComment(t *testing.T, f *patchFixture, author uuid.UUID, body string) {
 func TestActivityFeed_DeletedCommentsShowPlaceholderAndInternalOnesFollowRole(t *testing.T) {
 	f, _, _ := feedFixture(t)
 	ctx := context.Background()
-	seedComment(t, f, f.lead, "Visible and then deleted")
-	internal, err := domain.NewComment(f.issue.ID, f.lead, "Internal note", f.clock.Now())
+	seedComment(t, f, f.lead, "Visible y luego borrado")
+	internal, err := domain.NewComment(f.issue.ID, f.lead, "Nota interna", f.clock.Now())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -442,7 +442,7 @@ func TestActivityFeed_DeletedCommentsShowPlaceholderAndInternalOnesFollowRole(t 
 		t.Fatal(err)
 	}
 	for _, c := range f.collab.comments {
-		if c.Body == "Visible and then deleted" {
+		if c.Body == "Visible y luego borrado" {
 			f.clock.Advance(time.Minute)
 			c.Delete(f.clock.Now())
 		}
@@ -461,7 +461,7 @@ func TestActivityFeed_DeletedCommentsShowPlaceholderAndInternalOnesFollowRole(t 
 		if entry.Comment.Deleted && entry.Comment.Body == domain.CommentDeletedPlaceholder {
 			placeholder = true
 		}
-		if entry.Comment.Visibility == string(domain.CommentVisibilityInternal) && entry.Comment.Body == "Internal note" {
+		if entry.Comment.Visibility == string(domain.CommentVisibilityInternal) && entry.Comment.Body == "Nota interna" {
 			internalSeen = true
 		}
 	}
