@@ -50,27 +50,27 @@ describe('workflow rule registry', () => {
 
   it('describes a rule with its parameters', () => {
     expect(describeRule({ type: 'user_in_role', params: { roles: ['lead', 'viewer'] } })).toBe(
-      'Quien ejecuta tiene un rol: Líder, Observador',
+      'The actor has a role: Lead, Viewer',
     );
     expect(describeRule({ type: 'required_field', params: { field: 'due_date' } })).toContain(
-      'Fecha de vencimiento',
+      'Due date',
     );
-    expect(describeRule({ type: 'comment_required', params: {} })).toBe('Exigir un comentario');
+    expect(describeRule({ type: 'comment_required', params: {} })).toBe('Require a comment');
   });
 
   it('flags the rule forms that miss a value', () => {
     expect(ruleFieldError({ type: 'user_in_role', params: { roles: [] } })).toBe(
-      'Elige al menos un rol.',
+      'Choose at least one role.',
     );
-    expect(ruleFieldError({ type: 'emit', params: { event: '' } })).toContain('nombre del evento');
+    expect(ruleFieldError({ type: 'emit', params: { event: '' } })).toContain('event name');
     expect(ruleFieldError({ type: 'emit', params: { event: 'issue.done' } })).toBeNull();
     expect(ruleFieldError({ type: 'is_assignee', params: {} })).toBeNull();
-    expect(ruleFieldError({ type: 'bogus', params: {} })).toBe('Tipo de regla desconocido.');
+    expect(ruleFieldError({ type: 'bogus', params: {} })).toBe('Unknown rule type.');
   });
 
   it('names standard fields and custom ones', () => {
-    expect(fieldLabel('story_points')).toBe('Puntos de historia');
-    expect(fieldLabel('cf_0123456789abcdef0123456789abcdef')).toBe('Campo personalizado');
+    expect(fieldLabel('story_points')).toBe('Story points');
+    expect(fieldLabel('cf_0123456789abcdef0123456789abcdef')).toBe('Custom field');
     expect(ruleSpec('emit')?.params[0].key).toBe('event');
   });
 });
