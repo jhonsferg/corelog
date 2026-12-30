@@ -18,7 +18,7 @@
           (click)="toggleData()"
         >
           <i class="pi pi-table" aria-hidden="true"></i>
-          <span>Ver datos</span>
+          <span>View data</span>
         </button>
       }
     </div>
@@ -62,7 +62,7 @@
         [id]="tableId"
         class="chart-card__table"
         [class.chart-card__table--hidden]="!showData()"
-        [attr.aria-label]="'Datos: ' + title()"
+        [attr.aria-label]="'Data: ' + title()"
       >
         <thead>
           <tr>
