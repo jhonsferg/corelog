@@ -75,7 +75,7 @@ func (s *FilterService) List(ctx context.Context, viewerID uuid.UUID, q port.Fil
 	case "":
 		q.Scope = port.ScopeAll
 	default:
-		return nil, 0, apperror.WithCode(apperror.KindValidation, domain.CodeFilterInvalid, "el ámbito debe ser all, mine, shared o favorite")
+		return nil, 0, apperror.WithCode(apperror.KindValidation, domain.CodeFilterInvalid, "the scope must be all, mine, shared or favorite")
 	}
 	if q.PageSize <= 0 || q.PageSize > 100 {
 		q.PageSize = 50
