@@ -10,7 +10,7 @@ import { GadgetHost } from './gadget-host';
 const DATA_URL = '/api/v1/dashboards/d-1/gadgets/g-1/data';
 
 function gadgetOf(type: DashboardGadget['type'], config = {}): DashboardGadget {
-  return { id: 'g-1', type, title: 'My gadget', config, columnIndex: 0, position: 0 };
+  return { id: 'g-1', type, title: 'Mi gadget', config, columnIndex: 0, position: 0 };
 }
 
 @Component({
@@ -68,11 +68,11 @@ const ISSUE_DATA = {
       {
         id: 'i-1',
         key: 'CL-1',
-        summary: 'Fix the login',
-        status: 'In Progress',
+        summary: 'Arreglar el login',
+        status: 'En curso',
         status_category: 'in_progress',
         priority: 'high',
-        type: 'Task',
+        type: 'Tarea',
         assignee: 'Ana',
         project_key: 'CL',
         due: '2020-01-01',
@@ -92,12 +92,12 @@ describe('GadgetHost', () => {
 
     expect(el.querySelector('app-loading-skeleton')).toBeNull();
     expect(el.querySelector('[data-testid="gadget-issue-CL-1"]')?.textContent).toContain(
-      'Fix the login',
+      'Arreglar el login',
     );
-    expect(el.textContent).toContain('In Progress');
+    expect(el.textContent).toContain('En curso');
     expect(el.querySelector('.gadget-issues__overdue')).not.toBeNull();
-    expect(el.textContent).toContain('Showing 1 of 2 issues');
-    expect(el.textContent).toContain('Updated at');
+    expect(el.textContent).toContain('Mostrando 1 de 2 incidencias');
+    expect(el.textContent).toContain('Actualizado a las');
   });
 
   it('shows an empty state when there are no issues', () => {
@@ -106,7 +106,7 @@ describe('GadgetHost', () => {
       .expectOne(DATA_URL)
       .flush({ data: { ...ISSUE_DATA, data: { ...ISSUE_DATA.data, total: 0, items: [] } } });
     fixture.detectChanges();
-    expect(el.textContent).toContain('You have no open issues.');
+    expect(el.textContent).toContain('No tienes incidencias abiertas.');
   });
 
   it('shows an error with retry, and reloads on retry', () => {
@@ -115,7 +115,7 @@ describe('GadgetHost', () => {
       .expectOne(DATA_URL)
       .flush({ error: { message: 'x' } }, { status: 500, statusText: 'Server Error' });
     fixture.detectChanges();
-    expect(el.querySelector('[role="alert"]')?.textContent).toContain('could not be loaded');
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('No se pudo cargar');
 
     (el.querySelector('.gadget-frame__retry') as HTMLButtonElement).click();
     backend.expectOne(DATA_URL).flush({ data: ISSUE_DATA });
@@ -128,7 +128,7 @@ describe('GadgetHost', () => {
     backend.expectOne(DATA_URL).flush({ data: ISSUE_DATA });
     fixture.detectChanges();
 
-    (el.querySelector('[aria-label="Refresh My gadget"]') as HTMLButtonElement).click();
+    (el.querySelector('[aria-label="Actualizar Mi gadget"]') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="gadget-issue-CL-1"]')).not.toBeNull();
     backend.expectOne(DATA_URL).flush({ data: ISSUE_DATA });
@@ -147,23 +147,23 @@ describe('GadgetHost', () => {
         data: {
           group_by: 'status',
           total: 3,
-          groups: [{ key: 'a', label: 'Open', count: 3 }],
+          groups: [{ key: 'a', label: 'Abiertas', count: 3 }],
           other: 0,
         },
       },
     });
     fixture.detectChanges();
     expect(el.querySelector('app-chart-card')).not.toBeNull();
-    expect(el.textContent).toContain('Open');
+    expect(el.textContent).toContain('Abiertas');
   });
 
   it('renders the text gadget from its configuration without asking the API', () => {
     const { fixture, backend, el } = setup();
     backend.expectOne(DATA_URL).flush({ data: ISSUE_DATA });
-    fixture.componentInstance.gadget.set(gadgetOf('text', { markdown: '**Hello** team' }));
+    fixture.componentInstance.gadget.set(gadgetOf('text', { markdown: '**Hola** equipo' }));
     fixture.detectChanges();
     backend.verify();
-    expect(el.querySelector('app-rich-text-view strong')?.textContent).toBe('Hello');
+    expect(el.querySelector('app-rich-text-view strong')?.textContent).toBe('Hola');
   });
 
   it('shows a placeholder, and no request, for a gadget that is not saved yet', () => {
@@ -172,7 +172,7 @@ describe('GadgetHost', () => {
     fixture.componentInstance.unsaved.set(true);
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="gadget-unsaved"]')?.textContent).toContain(
-      'Save the dashboard',
+      'Guarda el panel',
     );
     backend.verify();
   });
@@ -184,9 +184,9 @@ describe('GadgetHost', () => {
     fixture.detectChanges();
 
     expect(el.querySelector('.gadget-host__handle')).not.toBeNull();
-    expect(el.querySelector('[aria-label="Refresh My gadget"]')).toBeNull();
+    expect(el.querySelector('[aria-label="Actualizar Mi gadget"]')).toBeNull();
     const menu = el.querySelector('[data-testid="gadget-menu-g-1"]') as HTMLButtonElement;
-    expect(menu.getAttribute('aria-label')).toBe('Options of My gadget');
+    expect(menu.getAttribute('aria-label')).toBe('Opciones de Mi gadget');
     menu.click();
     fixture.detectChanges();
 
@@ -195,14 +195,14 @@ describe('GadgetHost', () => {
     );
     expect(labels).toEqual(
       expect.arrayContaining([
-        'Configure',
-        'Move up',
-        'Move down',
-        'Move to column 2',
-        'Move to column 3',
-        'Remove from the dashboard',
+        'Configurar',
+        'Subir',
+        'Bajar',
+        'Mover a la columna 2',
+        'Mover a la columna 3',
+        'Quitar del panel',
       ]),
     );
-    expect(labels).not.toContain('Move to column 1');
+    expect(labels).not.toContain('Mover a la columna 1');
   });
 });
