@@ -26,8 +26,8 @@ import { DropdownMenu } from './dropdown-menu';
 import { ShellIcon, type ShellIconName } from './shell-icon';
 
 const ROLE_LABELS: Readonly<Record<AppRole, string>> = {
-  admin: 'Administrator',
-  user: 'User',
+  admin: 'Administrador',
+  user: 'Usuario',
 };
 
 interface ThemeChoice {
@@ -37,9 +37,9 @@ interface ThemeChoice {
 }
 
 const THEME_CHOICES: readonly ThemeChoice[] = [
-  { mode: 'light', label: 'Light', icon: 'sun' },
-  { mode: 'dark', label: 'Dark', icon: 'moon' },
-  { mode: 'system', label: 'System', icon: 'monitor' },
+  { mode: 'light', label: 'Claro', icon: 'sun' },
+  { mode: 'dark', label: 'Oscuro', icon: 'moon' },
+  { mode: 'system', label: 'Sistema', icon: 'monitor' },
 ];
 
 /** Avatar menu: identity, profile, theme (light, dark, system), compact density, shortcuts and sign out. */
