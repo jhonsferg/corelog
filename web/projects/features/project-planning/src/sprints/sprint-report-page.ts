@@ -37,8 +37,8 @@ import {
   sprintDatesOf,
 } from '../shared/planning-format';
 
-const SHORT_DAY = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short' });
-const LOAD_ERROR_MESSAGE = 'No se pudo cargar el informe del sprint. Intenta de nuevo.';
+const SHORT_DAY = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short' });
+const LOAD_ERROR_MESSAGE = 'The sprint report could not be loaded. Try again.';
 
 /** One list of the report: its title, the issues and a line explaining it. */
 interface ReportList {
@@ -123,25 +123,25 @@ export class SprintReportPage {
     if (!report) return [];
     return [
       {
-        label: 'Comprometidos',
+        label: 'Committed',
         value: formatPoints(report.committedPoints),
-        hint: 'puntos al iniciar',
+        hint: 'points at start',
       },
       {
-        label: 'Completados',
+        label: 'Completed',
         value: formatPoints(report.completedPoints),
-        hint: 'puntos terminados',
+        hint: 'points finished',
       },
       {
-        label: 'Sin terminar',
+        label: 'Unfinished',
         value: formatPoints(report.incompletePoints),
-        hint: 'puntos pendientes',
+        hint: 'points pending',
       },
-      { label: 'Añadidos', value: formatPoints(report.addedPoints), hint: 'después de empezar' },
+      { label: 'Added', value: formatPoints(report.addedPoints), hint: 'after starting' },
       {
-        label: 'Retirados',
+        label: 'Removed',
         value: formatPoints(report.removedPoints),
-        hint: 'puntos fuera del sprint',
+        hint: 'points out of the sprint',
       },
     ];
   });
@@ -152,29 +152,29 @@ export class SprintReportPage {
     return [
       {
         id: 'completed',
-        title: 'Completadas',
-        description: 'Incidencias terminadas dentro del sprint.',
+        title: 'Completed',
+        description: 'Issues finished within the sprint.',
         issues: report.completed,
         points: pointsOf(report.completed),
       },
       {
         id: 'incomplete',
-        title: 'Sin terminar',
-        description: 'Siguen abiertas al final del sprint.',
+        title: 'Unfinished',
+        description: 'Still open at the end of the sprint.',
         issues: report.incomplete,
         points: pointsOf(report.incomplete),
       },
       {
         id: 'added',
-        title: 'Añadidas después de empezar',
-        description: 'No estaban en el compromiso inicial.',
+        title: 'Added after starting',
+        description: 'They were not in the initial commitment.',
         issues: report.addedAfterStart,
         points: pointsOf(report.addedAfterStart),
       },
       {
         id: 'removed',
-        title: 'Retiradas',
-        description: 'Salieron del sprint antes de cerrarlo.',
+        title: 'Removed',
+        description: 'They left the sprint before it was closed.',
         issues: report.removed,
         points: pointsOf(report.removed),
       },
@@ -191,12 +191,12 @@ export class SprintReportPage {
     if (hasIdeal) {
       series.push({ label: 'Ideal', data: points.map((point) => point.ideal ?? 0), dashed: true });
     }
-    series.push({ label: 'Restante', data: points.map((point) => point.remaining) });
-    series.push({ label: 'Alcance', data: points.map((point) => point.scope), dashed: true });
+    series.push({ label: 'Remaining', data: points.map((point) => point.remaining) });
+    series.push({ label: 'Scope', data: points.map((point) => point.scope), dashed: true });
     return series;
   });
   protected readonly burndownTable = computed<ChartTable>(() => ({
-    headers: ['Fecha', 'Restante', 'Alcance', 'Completado'],
+    headers: ['Date', 'Remaining', 'Scope', 'Completed'],
     rows: (this.report()?.burndown ?? []).map((point) => [
       formatDay(point.date),
       point.remaining,
@@ -210,12 +210,12 @@ export class SprintReportPage {
   );
   protected readonly velocitySeries = computed<ChartCardSeries[]>(() => [
     {
-      label: 'Puntos completados',
+      label: 'Completed points',
       data: (this.report()?.velocity ?? []).map((entry) => entry.points),
     },
   ]);
   protected readonly velocityTable = computed<ChartTable>(() => ({
-    headers: ['Sprint', 'Puntos completados'],
+    headers: ['Sprint', 'Completed points'],
     rows: (this.report()?.velocity ?? []).map((entry) => [entry.name, entry.points]),
   }));
 
