@@ -44,7 +44,7 @@ func NewLoginAlert(l NewLogin) (*Notification, error) {
 		ipText = "IP " + ip
 	}
 	at := l.At.UTC()
-	message := fmt.Sprintf("Signed in from %s (%s) on %s UTC", device.Label(), ipText, at.Format("02/01/2006 15:04"))
+	message := fmt.Sprintf("Signed in from %s (%s) on %s UTC", device.Label(), ipText, at.Format("01/02/2006 15:04"))
 	n, err := New(l.UserID, KindNewLogin, message, SecurityLink)
 	if err != nil {
 		return nil, err
