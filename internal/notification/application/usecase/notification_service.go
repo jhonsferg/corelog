@@ -60,7 +60,7 @@ func (s *NotificationService) UpdatePreferences(ctx context.Context, userID uuid
 		prefs.Email = domain.EmailImmediate
 	}
 	if !prefs.Email.IsValid() {
-		return domain.Preferences{}, apperror.WithCode(apperror.KindValidation, "notification.preferences_invalid", "The mail mode must be immediate, daily or off")
+		return domain.Preferences{}, apperror.WithCode(apperror.KindValidation, "notification.preferences_invalid", "El modo de correo debe ser immediate, daily u off")
 	}
 	if err := s.repo.SavePreferences(ctx, userID, prefs); err != nil {
 		return domain.Preferences{}, err
