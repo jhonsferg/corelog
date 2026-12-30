@@ -9,13 +9,13 @@ const day = (iso: string) => dayNumber(iso) as number;
 function row(id: string, start: string | null, end: string | null): TimelineRow {
   return {
     id,
-    title: `Epic ${id}`,
+    title: `Epica ${id}`,
     key: id.toUpperCase(),
     category: 'in_progress',
     percent: 40,
     start,
     end,
-    description: 'In Progress, 40% completed',
+    description: 'En curso, 40 % completado',
   };
 }
 
@@ -62,8 +62,8 @@ describe('Timeline', () => {
   it('draws the axis, a bar for each dated row and none for undated ones', () => {
     const { el } = render();
     expect([...el.querySelectorAll('.timeline__tick')].map((t) => t.textContent?.trim())).toEqual([
-      'Nov 2026',
-      'Dec 2026',
+      'nov 2026',
+      'dic 2026',
     ]);
     expect(el.querySelector('[data-testid="timeline-bar-a"]')).not.toBeNull();
     expect(el.querySelector('[data-testid="timeline-bar-b"]')).not.toBeNull();
@@ -88,7 +88,7 @@ describe('Timeline', () => {
   it('gives each row an accessible name with its description', () => {
     const { el } = render();
     const title = el.querySelector('[data-testid="timeline-row-a"]') as HTMLElement;
-    expect(title.getAttribute('aria-label')).toBe('Epic a. In Progress, 40% completed');
+    expect(title.getAttribute('aria-label')).toBe('Epica a. En curso, 40 % completado');
   });
 
   it('emits the row id when its title or bar is chosen', () => {
@@ -100,8 +100,8 @@ describe('Timeline', () => {
 
   it('reorders with the move buttons and disables the ends', () => {
     const { fixture, el } = render();
-    const down = el.querySelector('[aria-label="Move down Epic a"]') as HTMLButtonElement;
-    const up = el.querySelector('[aria-label="Move up Epic a"]') as HTMLButtonElement;
+    const down = el.querySelector('[aria-label="Bajar Epica a"]') as HTMLButtonElement;
+    const up = el.querySelector('[aria-label="Subir Epica a"]') as HTMLButtonElement;
     expect(up.disabled).toBe(true);
     down.click();
     expect(fixture.componentInstance.orders).toEqual([['b', 'a', 'c']]);
