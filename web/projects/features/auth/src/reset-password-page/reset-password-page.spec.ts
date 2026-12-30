@@ -66,18 +66,18 @@ describe('ResetPasswordPage', () => {
 
   it('blocks a mismatched confirmation before calling the API', async () => {
     const { fixture, el, reset } = setup('tok');
-    await fillAndSubmit(fixture, 'Very-long-password-1', 'something-else');
+    await fillAndSubmit(fixture, 'Clave-muy-larga-1', 'otra-cosa');
     expect(reset).not.toHaveBeenCalled();
-    expect(el.textContent).toContain('The passwords do not match');
+    expect(el.textContent).toContain('Las contraseñas no coinciden');
   });
 
   it('sends the token and shows the success state with a link to sign in', async () => {
     const { fixture, el, reset } = setup('tok');
-    await fillAndSubmit(fixture, 'Very-long-password-1', 'Very-long-password-1');
+    await fillAndSubmit(fixture, 'Clave-muy-larga-1', 'Clave-muy-larga-1');
     expect(reset).toHaveBeenCalledWith({
       token: 'tok',
-      password: 'Very-long-password-1',
-      passwordConfirmation: 'Very-long-password-1',
+      password: 'Clave-muy-larga-1',
+      passwordConfirmation: 'Clave-muy-larga-1',
     });
     expect(el.querySelector('[data-testid="reset-done"]')).not.toBeNull();
     expect(el.querySelector('[data-testid="reset-login"]')?.getAttribute('href')).toBe('/login');
@@ -87,8 +87,8 @@ describe('ResetPasswordPage', () => {
     const { fixture, el } = setup('tok', () =>
       throwError(() => apiError({ code: 'user.password_weak' })),
     );
-    await fillAndSubmit(fixture, 'Very-long-password-1', 'Very-long-password-1');
-    expect(el.textContent).toContain('too weak');
+    await fillAndSubmit(fixture, 'Clave-muy-larga-1', 'Clave-muy-larga-1');
+    expect(el.textContent).toContain('demasiado débil');
     expect(el.querySelector('[data-testid="reset-done"]')).toBeNull();
   });
 
@@ -96,7 +96,7 @@ describe('ResetPasswordPage', () => {
     const { fixture, el } = setup('tok', () =>
       throwError(() => apiError({ status: 400, code: 'auth.reset_token_invalid' })),
     );
-    await fillAndSubmit(fixture, 'Very-long-password-1', 'Very-long-password-1');
+    await fillAndSubmit(fixture, 'Clave-muy-larga-1', 'Clave-muy-larga-1');
     expect(el.querySelector('[data-testid="reset-invalid"]')).not.toBeNull();
   });
 });
