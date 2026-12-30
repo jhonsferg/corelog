@@ -17,14 +17,14 @@ function issue(id: string): BacklogIssue {
     key: `K-${id}`,
     summary: id,
     issueType: 'task',
-    issueTypeName: 'Task',
+    issueTypeName: 'Tarea',
     issueTypeIcon: 'task',
     issueTypeColor: 'blue',
     status: 'open',
-    statusName: 'To Do',
+    statusName: 'Por hacer',
     statusCategory: 'todo',
     priority: 'medium',
-    priorityName: 'Medium',
+    priorityName: 'Media',
     priorityIcon: 'minus',
     priorityColor: 'amber',
     assigneeId: null,
@@ -146,7 +146,7 @@ describe('BacklogViewStore', () => {
 
     answer.next();
     answer.complete();
-    expect(store.announcement()).toBe('2 issues moved');
+    expect(store.announcement()).toBe('2 incidencias movidas');
     expect(api.get).toHaveBeenCalledTimes(2);
   });
 
@@ -156,7 +156,7 @@ describe('BacklogViewStore', () => {
     store.rank(['c'], 's1');
     expect(idsOf(store, 0)).toEqual(['a', 'b']);
     expect(idsOf(store, 1)).toEqual(['c', 'd', 'e']);
-    expect(store.changeError()).toContain('closed');
+    expect(store.changeError()).toContain('cerrado');
   });
 
   it('does not rank without permission to move cards', () => {
@@ -176,7 +176,7 @@ describe('BacklogViewStore', () => {
     api.setPoints.mockReturnValueOnce(throwError(() => errorOf(500, 'x')));
     store.setPoints('d', 13);
     expect(store.findIssue('d')?.storyPoints).toBe(2);
-    expect(store.changeError()).toContain('could not');
+    expect(store.changeError()).toContain('No se pudo');
   });
 
   it('filters by epic and by text, and clicking the same epic clears the filter', () => {
@@ -191,8 +191,8 @@ describe('BacklogViewStore', () => {
 });
 
 describe('backlogErrorMessage', () => {
-  it('maps archived and forbidden answers to copy', () => {
-    expect(backlogErrorMessage(errorOf(409, 'project.archived'))).toContain('archived');
-    expect(backlogErrorMessage(errorOf(403, 'x'))).toContain('permission');
+  it('maps archived and forbidden answers to Spanish', () => {
+    expect(backlogErrorMessage(errorOf(409, 'project.archived'))).toContain('archivado');
+    expect(backlogErrorMessage(errorOf(403, 'x'))).toContain('permiso');
   });
 });
