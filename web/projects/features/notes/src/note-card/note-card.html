@@ -7,7 +7,7 @@
   <button
     type="button"
     class="note-card__open"
-    [attr.aria-label]="'Open the note ' + headline()"
+    [attr.aria-label]="'Abrir la nota ' + headline()"
     (click)="openNote.emit(note())"
   ></button>
 
@@ -20,13 +20,13 @@
         <app-rich-text-view [value]="note().body" />
       </div>
     } @else if (!hasTitle()) {
-      <p class="note-card__placeholder">Note without content</p>
+      <p class="note-card__placeholder">Nota sin contenido</p>
     }
     @if (note().tags.length > 0 || note().issueId) {
-      <ul class="note-card__meta" aria-label="Labels and links">
+      <ul class="note-card__meta" aria-label="Etiquetas y vínculos">
         @if (note().issueId) {
           <li class="note-card__chip note-card__chip--link">
-            <i class="pi pi-link" aria-hidden="true"></i>Issue
+            <i class="pi pi-link" aria-hidden="true"></i>Incidencia
           </li>
         }
         @for (tag of note().tags; track tag) {
@@ -42,8 +42,8 @@
       class="note-card__action"
       [class.note-card__action--on]="note().pinned"
       [attr.aria-pressed]="note().pinned"
-      [attr.aria-label]="note().pinned ? 'Unpin the note' : 'Pin the note'"
-      [appTooltip]="note().pinned ? 'Unpin' : 'Pin'"
+      [attr.aria-label]="note().pinned ? 'Quitar la fijación de la nota' : 'Fijar la nota'"
+      [appTooltip]="note().pinned ? 'Quitar fijación' : 'Fijar'"
       (click)="togglePin.emit(note())"
     >
       <i
@@ -57,8 +57,8 @@
       type="button"
       class="note-card__action"
       aria-haspopup="dialog"
-      aria-label="Change the note color"
-      appTooltip="Change color"
+      aria-label="Cambiar el color de la nota"
+      appTooltip="Cambiar color"
       (click)="colors.toggle($event)"
     >
       <i class="pi pi-palette" aria-hidden="true"></i>
@@ -66,8 +66,8 @@
     <button
       type="button"
       class="note-card__action"
-      aria-label="Delete the note"
-      appTooltip="Delete"
+      aria-label="Eliminar la nota"
+      appTooltip="Eliminar"
       (click)="deleteNote.emit(note())"
     >
       <i class="pi pi-trash" aria-hidden="true"></i>
@@ -76,7 +76,7 @@
 
   <p-popover #colors appendTo="body">
     <app-note-color-palette
-      label="Note color"
+      label="Color de la nota"
       [value]="note().color"
       (valueChange)="pickColor($event); colors.hide()"
     />
