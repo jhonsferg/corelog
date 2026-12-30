@@ -262,9 +262,9 @@ test.describe('user guide captures', () => {
     const editor = page.getByRole('textbox', { name: 'Advanced query' });
     await editor.fill('project = SCRUM AND statusCategory != done ORDER BY priority DESC');
     await page.getByTestId('run-query').click();
-    await expect(page.getByTestId('result-count')).toContainText(/incidencia/);
+    await expect(page.getByTestId('result-count')).toContainText(/issue/);
     await settle(page);
-    await shoot(page, 'busqueda-coreql');
+    await shoot(page, 'search-coreql');
     await context.close();
   });
   test('reports and dashboards', async ({ browser }) => {
@@ -397,7 +397,7 @@ test.describe('user guide captures', () => {
         title: 'Ideas for the retrospective',
         body: 'What worked, what to improve and agreements for the next sprint.',
         color: 'blue',
-        tags: ['equipo'],
+        tags: ['team'],
       },
       {
         title: 'To-dos of the week',
@@ -453,7 +453,7 @@ test.describe('user guide captures', () => {
       // The account needs an organization to reach the workspace: it creates one and deletes it at the end.
       const org = await anonymous.post('organizations', {
         headers: auth,
-        data: { name: 'Sample team', slug: `ejemplo-${suffix}` },
+        data: { name: 'Sample team', slug: `example-${suffix}` },
       });
       expect(org.status(), 'create organization').toBe(201);
       orgId = ((await org.json()) as { data: { id: string } }).data.id;
@@ -548,7 +548,7 @@ test.describe('user guide captures', () => {
       const hook = await api.post(`organizations/${orgId}/webhooks`, {
         data: {
           name: 'Notices to the engineering channel',
-          url: 'https://hooks.example.com/corelog/ingenieria',
+          url: 'https://hooks.example.com/corelog/engineering',
           events: ['issue.created', 'issue.transitioned', 'comment.created'],
           enabled: true,
         },
@@ -561,7 +561,7 @@ test.describe('user guide captures', () => {
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();
       await page.getByTestId('webhook-name').fill('Release summary');
-      await page.getByTestId('webhook-url').fill('https://hooks.example.com/corelog/lanzamientos');
+      await page.getByTestId('webhook-url').fill('https://hooks.example.com/corelog/releases');
       await page.getByTestId('webhook-event-all').uncheck();
       await expect(page.getByText('Choose at least one event')).toBeVisible();
       await page.getByRole('checkbox', { name: 'An issue is created' }).check();
@@ -618,7 +618,7 @@ test.describe('user guide captures', () => {
     );
     await shoot(page, 'esquema-de-notificaciones');
 
-    const csv = testInfo.outputPath('incidencias-ejemplo.csv');
+    const csv = testInfo.outputPath('sample-issues.csv');
     writeFileSync(
       csv,
       ['Title,Priority,Labels', 'Contact form,High,web', 'Pricing page,Low,web;design'].join('\n'),
@@ -634,14 +634,14 @@ test.describe('user guide captures', () => {
     await shoot(page, 'importacion-mapeo');
 
     await visit(page, `/projects/${PROJECT}/settings/export`);
-    await shoot(page, 'exportacion');
+    await shoot(page, 'export');
     await visit(page, '/organization/audit');
     // The log also holds the traces of automated runs: show only issue edits for a readable picture.
     await page.getByTestId('audit-action').fill('issue.updated');
     await page.getByTestId('audit-apply').getByRole('button').click();
     await expect(page.getByTestId('audit-row').first()).toBeVisible();
     await settle(page);
-    await shoot(page, 'auditoria');
+    await shoot(page, 'audit');
 
     await visit(page, `/projects/${PROJECT}/board`, page.getByTestId(/^kanban-card-/));
     const palette = page.getByRole('dialog', { name: 'Command palette' });
@@ -675,7 +675,7 @@ test.describe('user guide captures', () => {
     await context.close();
   });
 
-  test('tema oscuro', async ({ browser }) => {
+  test('dark theme', async ({ browser }) => {
     const context = await openContext(browser, 'owner', { dark: true });
     const page = await context.newPage();
     await visit(page, `/projects/${PROJECT}/board`, page.getByTestId(/^kanban-card-/));
