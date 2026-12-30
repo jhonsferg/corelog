@@ -10,8 +10,8 @@
         />
         <div class="team-page__identity">
           <h1 class="team-page__title">{{ current.name }}</h1>
-          <p class="team-page__description">{{ current.description || 'Sin descripción' }}</p>
-          <ul class="team-page__meta" aria-label="Datos del equipo">
+          <p class="team-page__description">{{ current.description || 'No description' }}</p>
+          <ul class="team-page__meta" aria-label="Team details">
             <li class="team-page__meta-item">
               <i class="pi pi-users" aria-hidden="true"></i>
               {{ membersSummary() }}
@@ -19,7 +19,7 @@
             @if (current.createdBy) {
               <li class="team-page__meta-item">
                 <i class="pi pi-user" aria-hidden="true"></i>
-                Creado por {{ creatorName() }}
+                Created by {{ creatorName() }}
               </li>
             }
             <li class="team-page__meta-item">
@@ -31,14 +31,14 @@
         @if (canManage()) {
           <div class="team-page__actions">
             <p-button
-              label="Editar equipo"
+              label="Edit team"
               icon="pi pi-pencil"
               severity="secondary"
               [outlined]="true"
               (onClick)="editOpen.set(true)"
             />
             <p-button
-              label="Eliminar equipo"
+              label="Delete team"
               icon="pi pi-trash"
               severity="danger"
               [outlined]="true"
@@ -60,7 +60,7 @@
 
     <app-team-form-modal
       [open]="editOpen()"
-      title="Editar equipo"
+      title="Edit team"
       [initial]="initialValues()"
       [onSubmit]="saveEdit"
       (cancelled)="editOpen.set(false)"
@@ -69,10 +69,10 @@
 
     <app-confirm-danger-modal
       [open]="deleteOpen()"
-      title="Eliminar equipo"
+      title="Delete team"
       [description]="deleteDescription"
       [confirmation]="current.name"
-      confirmText="Eliminar equipo"
+      confirmText="Delete team"
       [loading]="deleting()"
       (confirmed)="confirmDelete()"
       (cancelled)="deleteOpen.set(false)"
