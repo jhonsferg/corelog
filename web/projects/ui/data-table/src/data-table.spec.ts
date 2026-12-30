@@ -14,23 +14,23 @@ import {
 type Row = { id: string; title: string; createdAt: string };
 
 const rows: Row[] = [
-  { id: '1', title: 'Fila 1', createdAt: '2026-11-01' },
-  { id: '2', title: 'Fila 2', createdAt: '2026-11-02' },
-  { id: '3', title: 'Fila 3', createdAt: '2026-11-03' },
+  { id: '1', title: 'Row 1', createdAt: '2026-11-01' },
+  { id: '2', title: 'Row 2', createdAt: '2026-11-02' },
+  { id: '3', title: 'Row 3', createdAt: '2026-11-03' },
 ];
 
 const columns: DataTableColumn[] = [
-  { key: 'title', title: 'Título', field: 'title', mobilePrimary: true },
-  { key: 'createdAt', title: 'Creado', field: 'createdAt', hideable: true, align: 'right' },
+  { key: 'title', title: 'Title', field: 'title', mobilePrimary: true },
+  { key: 'createdAt', title: 'Created', field: 'createdAt', hideable: true, align: 'right' },
 ];
 
 @Component({
   imports: [DataTable],
   template: `
     <ng-template #mobile let-row
-      ><span>Tarjeta {{ row.title }}</span></ng-template
+      ><span>Card {{ row.title }}</span></ng-template
     >
-    <ng-template #empty><p>Aún no hay filas</p></ng-template>
+    <ng-template #empty><p>No rows yet</p></ng-template>
     <app-data-table
       [tableKey]="tableKey()"
       [columns]="columns()"
@@ -137,11 +137,11 @@ describe('DataTable', () => {
     host.pagination.set({ page: 1, pageSize: 20, total: 0 });
     fixture.detectChanges();
 
-    expect(byAria(el, 'Cargando')).toBeUndefined();
+    expect(byAria(el, 'Loading')).toBeUndefined();
 
     await wait(200);
     fixture.detectChanges();
-    const region = byAria(el, 'Cargando') as HTMLElement;
+    const region = byAria(el, 'Loading') as HTMLElement;
     expect(region).toBeDefined();
     // Page size 20 is capped at 10 skeleton rows, plus the header row.
     expect(region.querySelectorAll('tr')).toHaveLength(11);
@@ -151,25 +151,25 @@ describe('DataTable', () => {
     const { fixture, host, el } = setup();
     host.data.set([]);
     fixture.detectChanges();
-    expect(el.textContent).toContain('Sin resultados');
+    expect(el.textContent).toContain('No results');
 
     host.useEmpty.set(true);
     fixture.detectChanges();
-    expect(el.textContent).toContain('Aún no hay filas');
+    expect(el.textContent).toContain('No rows yet');
   });
 
   it('replaces the table with an error and calls retry', () => {
     const { fixture, host, el } = setup();
-    host.error.set('Sin conexión con el servidor');
+    host.error.set('No connection to the server');
     fixture.detectChanges();
 
     const alert = el.querySelector('[role="alert"]') as HTMLElement;
-    expect(alert.textContent).toContain('Sin conexión con el servidor');
+    expect(alert.textContent).toContain('No connection to the server');
     expect(el.querySelector('table')).toBeNull();
 
     (
       Array.from(el.querySelectorAll('button')).find((b) =>
-        b.textContent?.includes('Reintentar'),
+        b.textContent?.includes('Retry'),
       ) as HTMLButtonElement
     ).click();
     expect(host.onRetry).toHaveBeenCalledTimes(1);
@@ -180,17 +180,15 @@ describe('DataTable', () => {
     const onDelete = vi.fn();
     host.selectable.set(true);
     host.selected.set(['1']);
-    host.bulkActions.set([{ key: 'delete', label: 'Eliminar', danger: true, onClick: onDelete }]);
+    host.bulkActions.set([{ key: 'delete', label: 'Delete', danger: true, onClick: onDelete }]);
     fixture.detectChanges();
 
-    const region = el.querySelector(
-      '[role="region"][aria-label="Acciones masivas"]',
-    ) as HTMLElement;
-    expect(region.textContent).toContain('1 seleccionado');
+    const region = el.querySelector('[role="region"][aria-label="Bulk actions"]') as HTMLElement;
+    expect(region.textContent).toContain('1 selected');
 
     (
       Array.from(region.querySelectorAll('button')).find((b) =>
-        b.textContent?.includes('Eliminar'),
+        b.textContent?.includes('Delete'),
       ) as HTMLButtonElement
     ).click();
     expect(onDelete).toHaveBeenCalledTimes(1);
@@ -203,7 +201,7 @@ describe('DataTable', () => {
 
     (
       Array.from(region.querySelectorAll('button')).find((b) =>
-        b.textContent?.includes('Limpiar selección'),
+        b.textContent?.includes('Clear selection'),
       ) as HTMLButtonElement
     ).click();
     fixture.detectChanges();
@@ -215,8 +213,8 @@ describe('DataTable', () => {
     host.pagination.set({ page: 1, pageSize: 20, total: 100 });
     fixture.detectChanges();
 
-    expect(el.textContent).toContain('1 a 20 de 100 elementos');
-    (byAria(el, 'Página siguiente') as HTMLButtonElement).click();
+    expect(el.textContent).toContain('1 to 20 of 100 items');
+    (byAria(el, 'Next page') as HTMLButtonElement).click();
     expect(host.onPage).toHaveBeenLastCalledWith({ page: 2, pageSize: 20 });
   });
 
@@ -230,7 +228,7 @@ describe('DataTable', () => {
     fixture.detectChanges();
     await wait(0);
     const option = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]')).find((o) =>
-      o.textContent?.includes('50 / página'),
+      o.textContent?.includes('50 / page'),
     ) as HTMLElement;
     option.click();
     fixture.detectChanges();
@@ -239,14 +237,14 @@ describe('DataTable', () => {
 
   it('persists the density choice in corelog.density across remounts', () => {
     const first = setup();
-    (byAria(first.el, 'Densidad') as HTMLElement).querySelectorAll('input')[1].click();
+    (byAria(first.el, 'Density') as HTMLElement).querySelectorAll('input')[1].click();
     first.fixture.detectChanges();
     expect(window.localStorage.getItem('corelog.density')).toBe('"compact"');
     first.fixture.destroy();
 
     const second = setup();
     const compact = Array.from(
-      (byAria(second.el, 'Densidad') as HTMLElement).querySelectorAll('input'),
+      (byAria(second.el, 'Density') as HTMLElement).querySelectorAll('input'),
     ).find((input) => input.value === 'compact') as HTMLInputElement;
     expect(compact.checked).toBe(true);
   });
@@ -255,25 +253,27 @@ describe('DataTable', () => {
     const first = setup();
     (
       Array.from(first.el.querySelectorAll('button')).find((b) =>
-        b.textContent?.includes('Columnas'),
+        b.textContent?.includes('Columns'),
       ) as HTMLButtonElement
     ).click();
     first.fixture.detectChanges();
     await wait(0);
     const checkbox = Array.from(
       document.querySelectorAll<HTMLInputElement>(
-        '.p-popover input[type="checkbox"], [role="group"][aria-label="Columnas visibles"] input',
+        '.p-popover input[type="checkbox"], [role="group"][aria-label="Visible columns"] input',
       ),
-    ).find((input) => input.closest('label')?.textContent?.trim() === 'Creado') as HTMLInputElement;
+    ).find(
+      (input) => input.closest('label')?.textContent?.trim() === 'Created',
+    ) as HTMLInputElement;
     checkbox.click();
     first.fixture.detectChanges();
-    expect(first.el.querySelector('th:last-child')?.textContent).not.toContain('Creado');
+    expect(first.el.querySelector('th:last-child')?.textContent).not.toContain('Created');
     first.fixture.destroy();
 
     const second = setup();
     expect(
       Array.from(second.el.querySelectorAll('th')).map((th) => th.textContent?.trim()),
-    ).not.toContain('Creado');
+    ).not.toContain('Created');
     expect(window.localStorage.getItem('corelog.table.test-table.columns')).toBe('["createdAt"]');
   });
 
@@ -294,25 +294,25 @@ describe('DataTable', () => {
     fixture.detectChanges();
 
     expect(el.querySelector('table')).toBeNull();
-    expect(el.textContent).toContain('Tarjeta Fila 2');
+    expect(el.textContent).toContain('Card Row 2');
   });
 
   it('lists every column in the chooser and locks the ones that cannot be hidden', async () => {
     const { el } = setup();
     (
       Array.from(el.querySelectorAll('button')).find((b) =>
-        b.textContent?.includes('Columnas'),
+        b.textContent?.includes('Columns'),
       ) as HTMLButtonElement
     ).click();
     await wait(0);
     const boxes = Array.from(
       document.querySelectorAll<HTMLInputElement>(
-        '[role="group"][aria-label="Columnas visibles"] input',
+        '[role="group"][aria-label="Visible columns"] input',
       ),
     );
     expect(boxes.map((box) => box.closest('label')?.textContent?.trim())).toEqual([
-      'Título',
-      'Creado',
+      'Title',
+      'Created',
     ]);
     expect(boxes[0].disabled).toBe(true);
     expect(boxes[1].disabled).toBe(false);
@@ -332,7 +332,7 @@ describe('DataTable', () => {
     const { el } = setup();
     expect(el.querySelector('table')).toBeNull();
     expect(el.querySelectorAll('.data-table__card')).toHaveLength(3);
-    expect(el.textContent).toContain('Fila 2');
+    expect(el.textContent).toContain('Row 2');
   });
 
   it('keeps a single tab stop in the table body and marks selected rows', () => {
@@ -357,15 +357,15 @@ describe('DataTable', () => {
     const onOpen = vi.fn();
     const { fixture, host, el } = setup();
     host.rowActions.set(() => [
-      { key: 'open', label: 'Abrir', primary: true, onClick: onOpen },
-      { key: 'delete', label: 'Eliminar', danger: true, onClick: vi.fn() },
+      { key: 'open', label: 'Open', primary: true, onClick: onOpen },
+      { key: 'delete', label: 'Delete', danger: true, onClick: vi.fn() },
     ]);
     fixture.detectChanges();
     const primary = el.querySelectorAll<HTMLButtonElement>('.data-table__primary-action');
     expect(primary).toHaveLength(3);
     primary[0].click();
     expect(onOpen).toHaveBeenCalledTimes(1);
-    expect(el.querySelectorAll('button[aria-label="Acciones de la fila"]')).toHaveLength(3);
+    expect(el.querySelectorAll('button[aria-label="Row actions"]')).toHaveLength(3);
   });
 
   it('offers the page sizes given by the caller', async () => {
@@ -380,7 +380,7 @@ describe('DataTable', () => {
     const labels = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]')).map((o) =>
       o.textContent?.trim(),
     );
-    expect(labels).toEqual(['25 / página', '50 / página']);
+    expect(labels).toEqual(['25 / page', '50 / page']);
   });
 
   it('moves focus with arrow keys and opens a row with Enter', () => {
@@ -388,8 +388,8 @@ describe('DataTable', () => {
     host.rowOpenable.set(true);
     fixture.detectChanges();
 
-    const firstRow = rowFor(el, 'Fila 1');
-    const secondRow = rowFor(el, 'Fila 2');
+    const firstRow = rowFor(el, 'Row 1');
+    const secondRow = rowFor(el, 'Row 2');
     firstRow.focus();
 
     firstRow.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
@@ -408,16 +408,16 @@ describe('DataTable', () => {
   it('opens the row action menu and runs the chosen action', async () => {
     const onEdit = vi.fn();
     const { fixture, host, el } = setup();
-    host.rowActions.set((row) => [{ key: 'edit', label: `Editar ${row.title}`, onClick: onEdit }]);
+    host.rowActions.set((row) => [{ key: 'edit', label: `Edit ${row.title}`, onClick: onEdit }]);
     fixture.detectChanges();
 
-    el.querySelectorAll<HTMLButtonElement>('button[aria-label="Acciones de la fila"]')[0].click();
+    el.querySelectorAll<HTMLButtonElement>('button[aria-label="Row actions"]')[0].click();
     fixture.detectChanges();
     await wait(0);
     fixture.detectChanges();
 
     const item = Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]')).find(
-      (node) => node.textContent?.includes('Editar Fila 1'),
+      (node) => node.textContent?.includes('Edit Row 1'),
     ) as HTMLElement;
     // PrimeNG handles the click on the content element inside the menuitem.
     (item.querySelector('.p-menu-item-content') as HTMLElement).click();
@@ -427,17 +427,17 @@ describe('DataTable', () => {
   it('shows no row action button for rows whose action list is empty', () => {
     const { fixture, host, el } = setup();
     host.rowActions.set((row) =>
-      row.id === '2' ? [{ key: 'edit', label: 'Editar', onClick: vi.fn() }] : [],
+      row.id === '2' ? [{ key: 'edit', label: 'Edit', onClick: vi.fn() }] : [],
     );
     fixture.detectChanges();
-    expect(el.querySelectorAll('button[aria-label="Acciones de la fila"]')).toHaveLength(1);
+    expect(el.querySelectorAll('button[aria-label="Row actions"]')).toHaveLength(1);
   });
 
   it('omits the actions column entirely when no row has actions', () => {
     const { fixture, host, el } = setup();
     host.rowActions.set(() => []);
     fixture.detectChanges();
-    expect(el.querySelector('button[aria-label="Acciones de la fila"]')).toBeNull();
+    expect(el.querySelector('button[aria-label="Row actions"]')).toBeNull();
     expect(el.querySelector('th.data-table__col-actions')).toBeNull();
   });
 
@@ -448,13 +448,13 @@ describe('DataTable', () => {
     fixture.detectChanges();
     await wait(200);
     fixture.detectChanges();
-    expect(byAria(el, 'Cargando')).toBeDefined();
+    expect(byAria(el, 'Loading')).toBeDefined();
 
     host.data.set(rows);
     host.loading.set(false);
     fixture.detectChanges();
-    expect(byAria(el, 'Cargando')).toBeUndefined();
-    expect(el.textContent).toContain('Fila 3');
+    expect(byAria(el, 'Loading')).toBeUndefined();
+    expect(el.textContent).toContain('Row 3');
   });
 
   it('is not filled by default and fills its card with fill', () => {
@@ -475,13 +475,13 @@ describe('DataTable', () => {
     host.data.set([]);
     fixture.detectChanges();
     expect(el.querySelector('.data-table__area .data-table__empty')).not.toBeNull();
-    expect(el.textContent).toContain('Sin resultados');
+    expect(el.textContent).toContain('No results');
   });
 
   it('shows the full value of a truncated cell in a tooltip', async () => {
     const { fixture, host, el } = setup();
-    const long = 'Un título muy largo que no cabe en la celda';
-    host.columns.set([{ key: 'title', title: 'Título', field: 'title', ellipsis: true }]);
+    const long = 'A very long title that does not fit in the cell';
+    host.columns.set([{ key: 'title', title: 'Title', field: 'title', ellipsis: true }]);
     host.data.set([{ id: '9', title: long, createdAt: '2026-11-09' }]);
     fixture.detectChanges();
     rowFor(el, long).querySelector('td')?.dispatchEvent(new Event('mouseenter'));
@@ -492,7 +492,7 @@ describe('DataTable', () => {
 
   it('sorts the visible rows when a sortable column header is activated', () => {
     const { fixture, host, el } = setup();
-    host.columns.set([{ key: 'title', title: 'Título', field: 'title', sortable: true }]);
+    host.columns.set([{ key: 'title', title: 'Title', field: 'title', sortable: true }]);
     host.data.set([
       { id: 'b', title: 'Beta', createdAt: '' },
       { id: 'a', title: 'Alfa', createdAt: '' },
