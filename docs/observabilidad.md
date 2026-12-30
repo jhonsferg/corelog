@@ -1,39 +1,39 @@
-# Observabilidad de trazas y borde opcional
+# Trace observability and optional edge
 
-Esta guía describe dos paquetes **opcionales** de Docker Compose. Ninguno se aplica solo: hay que añadirlos con `-f` a propósito. La producción actual (nginx del host con ModSecurity/CRS, Anubis y GeoIP delante de los contenedores) **no cambia**.
+This guide describes two **optional** Docker Compose bundles. Neither is applied by itself: you must add them with `-f` on purpose. Current production (the host's nginx with ModSecurity/CRS, Anubis and GeoIP in front of the containers) **does not change**.
 
-| Archivo | Para qué |
+| File | Purpose |
 | --- | --- |
-| `deploy/compose/observability.yml` | Capa mínima de **trazas**: OpenTelemetry Collector y Jaeger |
-| `deploy/compose/edge.yml` | Caddy v2 como borde con HTTPS automático, solo para un entorno de pruebas (staging) o una migración futura |
-| `deploy/observability/` | Configuración del Collector (`otel-collector.yml`) y de Jaeger (`jaeger.yml`) |
-| `deploy/edge/Caddyfile` | Configuración de Caddy |
+| `deploy/compose/observability.yml` | Minimal **tracing** layer: OpenTelemetry Collector and Jaeger |
+| `deploy/compose/edge.yml` | Caddy v2 as an edge with automatic HTTPS, only for a staging environment or a future migration |
+| `deploy/observability/` | Collector (`otel-collector.yml`) and Jaeger (`jaeger.yml`) configuration |
+| `deploy/edge/Caddyfile` | Caddy configuration |
 
-Alcance actual: **solo trazas**. No hay métricas ni registros centralizados en el repositorio. Grafana, Prometheus, Loki y las sondas blackbox se retiraron de producción y no forman parte de ninguna capa. Las métricas se miran con `docker stats` (o con `deploy/vps/capacity-snapshot.sh`), y los registros de cada servicio se consultarán más adelante, enviados por OTLP desde el SDK de OpenTelemetry de cada servicio.
+Current scope: **traces only**. There are no metrics or centralized logs in the repository. Grafana, Prometheus, Loki and the blackbox probes were removed from production and are not part of any layer. Metrics are checked with `docker stats` (or `deploy/vps/capacity-snapshot.sh`), and each service's logs will be queried later, shipped over OTLP by each service's OpenTelemetry SDK.
 
-## 1. Arquitectura
+## 1. Architecture
 
 ```
-API y servicios Go ──OTLP/HTTP :4318──► OpenTelemetry Collector ──OTLP/gRPC──► Jaeger (Badger, 7 días)
+Go API and services ──OTLP/HTTP :4318──► OpenTelemetry Collector ──OTLP/gRPC──► Jaeger (Badger, 7 days)
 Traefik (traefik-tracing.yml) ──OTLP/HTTP :4318──┘                                      │
-                                                                  UI de Jaeger 127.0.0.1:16686 (túnel SSH)
+                                                                  Jaeger UI 127.0.0.1:16686 (SSH tunnel)
 ```
 
-- **Collector** (`otel/opentelemetry-collector-contrib`, versión fijada 0.166.0): recibe trazas por OTLP/HTTP (4318) y OTLP/gRPC (4317) en la red interna y las reenvía a Jaeger. Publica `127.0.0.1:4318` para procesos del host. Solo tiene el *pipeline* de trazas: las métricas que envíe un servicio reciben `404` y no se almacenan, y no hay receptor de registros.
-- **Jaeger v2** (`jaegertracing/jaeger:2.20.0`, fijada): almacenamiento **Badger** en el volumen `jaeger_data` con caducidad de 7 días. Elasticsearch necesita más de 1 GB de memoria (demasiado para el VPS de 8 GB) y el modo en memoria pierde las trazas al reiniciar. Los puertos OTLP de Jaeger solo existen en la red interna `observability`; su interfaz se publica únicamente en `127.0.0.1:16686`. **No existe ningún vhost público**: se abre con un túnel SSH (sección 3).
-- **Red**: el Collector se une a la red `default` del proyecto (para que `api` y `ui` lleguen a `otel-collector:4318`) y a `observability`; Jaeger solo está en `observability`.
-- **Puertos**: todos se publican en `127.0.0.1`; nada queda expuesto a internet.
+- **Collector** (`otel/opentelemetry-collector-contrib`, pinned version 0.166.0): receives traces over OTLP/HTTP (4318) and OTLP/gRPC (4317) on the internal network and forwards them to Jaeger. It publishes `127.0.0.1:4318` for host processes. It only has the traces *pipeline*: metrics sent by a service get `404` and are not stored, and there is no log receiver.
+- **Jaeger v2** (`jaegertracing/jaeger:2.20.0`, pinned): **Badger** storage in the `jaeger_data` volume with a 7-day expiry. Elasticsearch needs more than 1 GB of memory (too much for the 8 GB VPS) and in-memory mode loses traces on restart. Jaeger's OTLP ports exist only on the internal `observability` network; its UI is published only on `127.0.0.1:16686`. **There is no public vhost**: it is opened through an SSH tunnel (section 3).
+- **Network**: the Collector joins the project's `default` network (so `api` and `ui` can reach `otel-collector:4318`) and `observability`; Jaeger is only on `observability`.
+- **Ports**: all are published on `127.0.0.1`; nothing is exposed to the Internet.
 
-## 2. Variables de entorno
+## 2. Environment variables
 
-| Variable | Obligatoria | Valor por defecto | Descripción |
+| Variable | Required | Default | Description |
 | --- | --- | --- | --- |
-| `OTLP_HTTP_PORT` | No | `4318` | Puerto local del receptor OTLP/HTTP (`127.0.0.1`) |
-| `JAEGER_UI_PORT` | No | `16686` | Puerto local de la interfaz de Jaeger (`127.0.0.1`) |
-| `CORELOG_DEPLOY_DIR` | No | `./deploy` | Carpeta con `observability/` y `edge/`, relativa al directorio del proyecto |
-| `CORELOG_DOMAIN`, `ACME_EMAIL` | Solo con `edge.yml` | (ninguno) | Dominio público y correo de contacto para los certificados |
+| `OTLP_HTTP_PORT` | No | `4318` | Local port of the OTLP/HTTP receiver (`127.0.0.1`) |
+| `JAEGER_UI_PORT` | No | `16686` | Local port of the Jaeger UI (`127.0.0.1`) |
+| `CORELOG_DEPLOY_DIR` | No | `./deploy` | Folder containing `observability/` and `edge/`, relative to the project directory |
+| `CORELOG_DOMAIN`, `ACME_EMAIL` | Only with `edge.yml` | (none) | Public domain and contact email for certificates |
 
-Para que la API envíe trazas, añade a su entorno (`/opt/corelog/.env` o la variable equivalente del servicio):
+For the API to send traces, add to its environment (`/opt/corelog/.env` or the service's equivalent variable):
 
 ```
 TELEMETRY_ENABLED=true
@@ -41,73 +41,73 @@ OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
 OTEL_SERVICE_NAME=corelog-core
 ```
 
-## 3. Cómo arrancar (nada es automático)
+## 3. How to start it (nothing is automatic)
 
-Ejecuta siempre desde la raíz del repositorio (o de `/opt/corelog` en el VPS) con `--project-directory .`, para que las rutas relativas de los montajes se resuelvan bien.
+Always run from the repository root (or `/opt/corelog` on the VPS) with `--project-directory .`, so the relative mount paths resolve correctly.
 
 ```bash
-# Local, junto al stack de desarrollo
+# Local, next to the development stack
 docker compose --project-directory . \
   -f docker-compose.local.yaml -f deploy/compose/observability.yml up -d
 
-# VPS, junto a producción
+# VPS, next to production
 docker compose --project-directory . \
   -f deploy/docker-compose.prod.yml -f deploy/compose/observability.yml up -d
 ```
 
-Para detenerla sin tocar la aplicación: `docker compose ... -f deploy/compose/observability.yml stop otel-collector jaeger`. Las trazas viven en el volumen `jaeger_data`; `down -v` lo borra.
+To stop it without touching the application: `docker compose ... -f deploy/compose/observability.yml stop otel-collector jaeger`. Traces live in the `jaeger_data` volume; `down -v` deletes it.
 
-### Abrir Jaeger con un túnel SSH
+### Opening Jaeger through an SSH tunnel
 
-Solo hay un camino: un túnel SSH. Sustituye `<alias-ssh-del-vps>` por el alias de tu `~/.ssh/config`:
+There is only one way in: an SSH tunnel. Replace `<vps-ssh-alias>` with the alias from your `~/.ssh/config`:
 
 ```bash
-ssh -N -L 16686:127.0.0.1:16686 <alias-ssh-del-vps>
+ssh -N -L 16686:127.0.0.1:16686 <vps-ssh-alias>
 # Jaeger: http://localhost:16686
 ```
 
-Para el panel de Traefik añade `-L 18099:127.0.0.1:18099` (`http://localhost:18099/dashboard/`). El túnel no necesita nada más en el servidor.
+For the Traefik dashboard add `-L 18099:127.0.0.1:18099` (`http://localhost:18099/dashboard/`). The tunnel needs nothing else on the server.
 
-Nunca cambies el enlace a `0.0.0.0`, ni lo expongas desde nginx. El Collector solo escucha en `127.0.0.1:4318` del servidor y Jaeger solo en la red interna `observability`.
+Never change the binding to `0.0.0.0`, and never expose it through nginx. The Collector only listens on the server's `127.0.0.1:4318` and Jaeger only on the internal `observability` network.
 
-## 4. Métricas y registros
+## 4. Metrics and logs
 
-- **Métricas**: no se recolectan. Para ver el consumo de los contenedores usa `docker stats` o `deploy/vps/capacity-snapshot.sh`.
-- **Registros**: el Collector no lee los registros de Docker (no hay receptor `filelog` ni controlador de registros de Docker). Los registros de los servicios se enviarán más adelante por OTLP desde el SDK de OpenTelemetry de cada servicio, sin montar el socket de Docker ni instalar plugins de Docker.
-- **Métricas de la API**: si la API exporta métricas por OTLP, el Collector responde `404` a `/v1/metrics` y el exportador de la API lo registra como error. Mientras no se decida lo contrario, desactiva su exportación de métricas en la API.
+- **Metrics**: not collected. To see container consumption use `docker stats` or `deploy/vps/capacity-snapshot.sh`.
+- **Logs**: the Collector does not read Docker logs (there is no `filelog` receiver or Docker log driver). Service logs will later be sent over OTLP by each service's OpenTelemetry SDK, without mounting the Docker socket or installing Docker plugins.
+- **API metrics**: if the API exports metrics over OTLP, the Collector answers `404` to `/v1/metrics` and the API's exporter logs it as an error. Unless decided otherwise, disable its metrics export in the API.
 
-## 5. Consumo de recursos (medido)
+## 5. Resource consumption (measured)
 
-Medido con `docker stats` en un proyecto aislado (`obs-slim`, solo las dos capas, sin API ni UI, tras unos 3 minutos de arranque, sin tráfico salvo una traza de prueba):
+Measured with `docker stats` in an isolated project (`obs-slim`, only the two layers, without API or UI, about 3 minutes after startup, with no traffic except one test trace):
 
-| Servicio | Memoria en reposo | Límite configurado |
+| Service | Idle memory | Configured limit |
 | --- | --- | --- |
 | Collector | 37 MiB | 48 MiB |
 | Jaeger (Badger) | 10 MiB | 64 MiB |
 | **Total** | **~47 MiB** | **112 MiB** |
 
-El límite de Jaeger se ha dejado en 64 MiB (con `GOMEMLIMIT=48MiB`) porque Badger necesita margen al escribir trazas; el uso real crecerá con el volumen de trazas. En un VPS de 8 GB la capa cabe con holgura. Vigila el disco: la retención de Jaeger es de 7 días.
+Jaeger's limit is left at 64 MiB (with `GOMEMLIMIT=48MiB`) because Badger needs headroom when writing traces; real usage will grow with trace volume. The layer fits comfortably on an 8 GB VPS. Watch the disk: Jaeger's retention is 7 days.
 
-## 6. Relación con el nginx del host (borde actual)
+## 6. Relationship with the host's nginx (current edge)
 
-El borde de producción es el nginx del host con ModSecurity/CRS, Anubis y GeoIP (ver `docs/vps/`). **No se sustituye.**
+The production edge is the host's nginx with ModSecurity/CRS, Anubis and GeoIP (see `docs/vps/`). **It is not replaced.**
 
-`deploy/compose/edge.yml` añade Caddy v2 (HTTPS automático con Let's Encrypt, HTTP/3, las mismas cabeceras de seguridad que `web/nginx/security-headers.conf` más HSTS, proxy a `ui` y `api`, ruta SSE `/api/v1/notifications/stream` con `flush_interval -1` y lectura de hasta 1 h, comprobaciones de salud, registro de acceso en JSON sin credenciales). Úsalo solo en un servidor donde los puertos 80 y 443 estén libres: **no lo arranques en el VPS mientras el nginx del host esté activo** (choque de puertos y sin WAF ni Anubis).
+`deploy/compose/edge.yml` adds Caddy v2 (automatic HTTPS with Let's Encrypt, HTTP/3, the same security headers as `web/nginx/security-headers.conf` plus HSTS, proxy to `ui` and `api`, SSE route `/api/v1/notifications/stream` with `flush_interval -1` and reads of up to 1 h, health checks, JSON access log without credentials). Use it only on a server where ports 80 and 443 are free: **do not start it on the VPS while the host's nginx is active** (port clash, and no WAF or Anubis).
 
 ```bash
 export CORELOG_DOMAIN=staging.example.com ACME_EMAIL=ops@example.com
 docker compose --project-directory . -f deploy/docker-compose.prod.yml -f deploy/compose/edge.yml up -d
 ```
 
-Límites que debes conocer: Caddy no trae limitador de peticiones propio (la API ya limita inicio de sesión, registro y tokens con `RATE_LIMIT_*`; para un límite en el borde hay que compilar Caddy con el módulo `caddy-ratelimit`), ni WAF ni equivalente a Anubis. Ajusta `TRUSTED_PROXIES` de la API al rango de la red de Compose.
+Limits you should know: Caddy has no rate limiter of its own (the API already limits sign-in, registration and tokens with `RATE_LIMIT_*`; for an edge limit you must compile Caddy with the `caddy-ratelimit` module), no WAF and nothing equivalent to Anubis. Set the API's `TRUSTED_PROXIES` to the Compose network range.
 
-## 7. Validación realizada
+## 7. Validation performed
 
-Prueba real y aislada (proyecto `obs-slim`, puertos 17300 y 17301, solo `observability.yml`):
+Real, isolated test (project `obs-slim`, ports 17300 and 17301, only `observability.yml`):
 
-- `docker compose config -q` correcto.
-- Ambos contenedores en estado correcto: Jaeger `healthy`; el Collector no tiene healthcheck (su imagen no trae shell).
-- Puertos publicados solo en `127.0.0.1` (`docker port` y `netstat`); desde la IP de la red del equipo no responden.
-- Una traza OTLP/HTTP enviada a `127.0.0.1:17300/v1/traces` aparece en Jaeger (`/api/traces/<id>`).
-- Una métrica OTLP enviada a `/v1/metrics` recibe `404` y no produce errores en el registro del Collector.
-- Consumo en reposo: sección 5.
+- `docker compose config -q` passed.
+- Both containers healthy: Jaeger `healthy`; the Collector has no healthcheck (its image has no shell).
+- Ports published only on `127.0.0.1` (`docker port` and `netstat`); they do not answer from the machine's network IP.
+- An OTLP/HTTP trace sent to `127.0.0.1:17300/v1/traces` appears in Jaeger (`/api/traces/<id>`).
+- An OTLP metric sent to `/v1/metrics` gets `404` and produces no errors in the Collector log.
+- Idle consumption: section 5.
