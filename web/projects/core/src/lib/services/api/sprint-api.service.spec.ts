@@ -105,7 +105,7 @@ describe('SprintApiService', () => {
       data: [
         {
           id: 'issue-1',
-          title: 'Export',
+          title: 'Exportar',
           status: 'open',
           priority: 'low',
           story_points: null,
@@ -116,7 +116,7 @@ describe('SprintApiService', () => {
     expect(issues).toEqual([
       {
         id: 'issue-1',
-        title: 'Export',
+        title: 'Exportar',
         status: 'open',
         priority: 'low',
         storyPoints: undefined,
