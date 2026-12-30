@@ -30,7 +30,7 @@ import { AppShellOrgSwitcher } from './shell-slots';
 
 const adminUser: User = {
   id: 'u1',
-  name: 'Ana Perez',
+  name: 'Ana Pérez',
   email: 'ana@example.com',
   role: 'admin',
   teamId: null,
@@ -48,7 +48,7 @@ const demoProject: Project = {
   id: 'p1',
   organizationId: 'o1',
   key: 'DEM',
-  name: 'Demo project',
+  name: 'Proyecto demo',
   description: '',
   type: 'scrum',
   leadId: 'u1',
@@ -115,27 +115,27 @@ function routesFor(host: Type<unknown>): Routes {
       path: '',
       component: host,
       children: [
-        { path: 'issues', component: RoutePage, data: { text: 'Issue list' } },
+        { path: 'issues', component: RoutePage, data: { text: 'Lista de incidencias' } },
         {
           path: 'projects/:id/board',
           component: RoutePage,
-          data: { text: 'Project board' },
+          data: { text: 'Tablero del proyecto' },
         },
         {
           path: 'projects/:id/backlog',
           component: RoutePage,
-          data: { text: 'Project backlog' },
+          data: { text: 'Backlog del proyecto' },
         },
-        { path: 'projects/new', component: RoutePage, data: { text: 'New project' } },
-        { path: 'profile', component: RoutePage, data: { text: 'Profile' } },
+        { path: 'projects/new', component: RoutePage, data: { text: 'Nuevo proyecto' } },
+        { path: 'profile', component: RoutePage, data: { text: 'Perfil' } },
         {
           path: 'profile/security',
           component: RoutePage,
-          data: { text: 'Account security' },
+          data: { text: 'Seguridad de la cuenta' },
         },
       ],
     },
-    { path: 'login', component: RoutePage, data: { text: 'Access screen' } },
+    { path: 'login', component: RoutePage, data: { text: 'Pantalla de acceso' } },
   ];
 }
 
@@ -193,7 +193,7 @@ async function render(
       error: signal<unknown>(null),
       isArchived: signal(options.archived ?? false),
       navItems: signal([
-        { key: 'board', label: 'Board', path: '/projects/DEM/board' },
+        { key: 'board', label: 'Tablero', path: '/projects/DEM/board' },
         { key: 'backlog', label: 'Backlog', path: '/projects/DEM/backlog' },
         { key: 'sprints', label: 'Sprints', path: '/projects/DEM/sprints' },
       ]),
@@ -281,7 +281,7 @@ describe('AppShell', () => {
   it('puts the skip link first in the tab order and it moves focus to main', async () => {
     const { root } = await render('/issues');
     const focusable = Array.from(root.querySelectorAll<HTMLElement>('a[href], button, input'));
-    expect(focusable[0]?.textContent).toContain('Skip to content');
+    expect(focusable[0]?.textContent).toContain('Saltar al contenido');
     root.querySelector<HTMLAnchorElement>('a.app-shell__skip')?.click();
     expect(document.getElementById('main-content')).toBe(document.activeElement);
   });
@@ -289,17 +289,17 @@ describe('AppShell', () => {
   it('renders the landmarks: banner, main navigation, main and the context aside', async () => {
     const { root } = await render('/profile/security');
     expect(root.querySelector('header')).not.toBeNull();
-    expect(root.querySelector('nav[aria-label="Main"]')).not.toBeNull();
+    expect(root.querySelector('nav[aria-label="Principal"]')).not.toBeNull();
     expect(root.querySelector('main')?.id).toBe('main-content');
-    expect(root.querySelector('aside[aria-label="My account"]')).not.toBeNull();
-    expect(root.textContent).toContain('Account security');
+    expect(root.querySelector('aside[aria-label="Mi cuenta"]')).not.toBeNull();
+    expect(root.textContent).toContain('Seguridad de la cuenta');
   });
 
   it('titles the sidebar after its context and marks the active item with aria-current', async () => {
     const { root } = await render('/profile/security');
-    const aside = root.querySelector<HTMLElement>('aside[aria-label="My account"]');
-    expect(aside?.textContent).toContain('My account');
-    expect(byLabel(aside as HTMLElement, 'a', 'Security')?.getAttribute('aria-current')).toBe(
+    const aside = root.querySelector<HTMLElement>('aside[aria-label="Mi cuenta"]');
+    expect(aside?.textContent).toContain('Mi cuenta');
+    expect(byLabel(aside as HTMLElement, 'a', 'Seguridad')?.getAttribute('aria-current')).toBe(
       'page',
     );
     expect(byLabel(aside as HTMLElement, 'a', 'General')?.hasAttribute('aria-current')).toBe(false);
@@ -308,17 +308,17 @@ describe('AppShell', () => {
   it('shows the project header and its sections in the project pages', async () => {
     const { root } = await render('/projects/DEM/board', { current: demoProject });
     const aside = root.querySelector('aside') as HTMLElement;
-    expect(aside.getAttribute('aria-label')).toBe('Demo project');
+    expect(aside.getAttribute('aria-label')).toBe('Proyecto demo');
     expect(aside.querySelector('[data-testid="sidebar-project-name"]')?.textContent).toContain(
-      'Demo project',
+      'Proyecto demo',
     );
     expect(aside.querySelector('[data-testid="sidebar-project-key"]')?.textContent).toContain(
       'DEM',
     );
     const links = Array.from(aside.querySelectorAll('nav a')).map((a) => a.textContent?.trim());
-    expect(links).toEqual(['Board', 'Backlog', 'Sprints']);
-    expect(aside.querySelector('[aria-current="page"]')?.textContent).toContain('Board');
-    expect(root.textContent).toContain('Project board');
+    expect(links).toEqual(['Tablero', 'Backlog', 'Sprints']);
+    expect(aside.querySelector('[aria-current="page"]')?.textContent).toContain('Tablero');
+    expect(root.textContent).toContain('Tablero del proyecto');
   });
 
   it('marks the active section when the project is opened by its id', async () => {
@@ -376,7 +376,7 @@ describe('AppShell', () => {
   it('collapses below 1280 px by default and persists a manual choice', async () => {
     const { root } = await render('/profile/security', { width: 1100 });
     expect(root.querySelector('aside')?.getAttribute('data-collapsed')).toBe('true');
-    byLabel(root, 'button', 'Expand menu')?.click();
+    byLabel(root, 'button', 'Expandir menú lateral')?.click();
     expect(window.localStorage.getItem('corelog.sidebar')).toBe('expanded');
     expect(TestBed.inject(UiPreferencesService).sidebarCollapsed()).toBe(false);
   });
@@ -390,12 +390,12 @@ describe('AppShell', () => {
   it('replaces the sidebar with a drawer on mobile and opens it from the top bar', async () => {
     const { root, harness } = await render('/profile/security', { width: 390 });
     expect(root.querySelector('aside')).toBeNull();
-    expect(root.querySelector('nav[aria-label="Main"]')).toBeNull();
-    byLabel(root, 'button', 'Open navigation menu')?.click();
+    expect(root.querySelector('nav[aria-label="Principal"]')).toBeNull();
+    byLabel(root, 'button', 'Abrir menú de navegación')?.click();
     harness.fixture.detectChanges();
-    const drawer = document.querySelector<HTMLElement>('nav[aria-label="Mobile navigation"]');
+    const drawer = document.querySelector<HTMLElement>('nav[aria-label="Navegación móvil"]');
     expect(drawer).not.toBeNull();
-    expect(drawer?.textContent).toContain('Security');
+    expect(drawer?.textContent).toContain('Seguridad');
   });
 
   it('lists the project sections in the phone drawer on project pages', async () => {
@@ -403,43 +403,43 @@ describe('AppShell', () => {
       width: 390,
       current: demoProject,
     });
-    byLabel(root, 'button', 'Open navigation menu')?.click();
+    byLabel(root, 'button', 'Abrir menú de navegación')?.click();
     harness.fixture.detectChanges();
-    const drawer = document.querySelector<HTMLElement>('nav[aria-label="Mobile navigation"]');
+    const drawer = document.querySelector<HTMLElement>('nav[aria-label="Navegación móvil"]');
     expect(drawer).not.toBeNull();
-    expect(drawer?.querySelector('[aria-label="Demo project"]')?.textContent).toContain('Backlog');
+    expect(drawer?.querySelector('[aria-label="Proyecto demo"]')?.textContent).toContain('Backlog');
   });
 
   it('groups the drawer: the four menus expand with real entries and the context links follow', async () => {
     const { root, harness } = await render('/profile/security', { width: 390 });
-    byLabel(root, 'button', 'Open navigation menu')?.click();
+    byLabel(root, 'button', 'Abrir menú de navegación')?.click();
     harness.fixture.detectChanges();
-    const drawer = document.querySelector<HTMLElement>('nav[aria-label="Mobile navigation"]');
+    const drawer = document.querySelector<HTMLElement>('nav[aria-label="Navegación móvil"]');
     const toggles = Array.from(
       drawer?.querySelectorAll<HTMLButtonElement>('button[aria-expanded]') ?? [],
     );
     expect(toggles.map((item) => (item.textContent ?? '').trim())).toEqual([
-      'Projects',
-      'Filters',
-      'Dashboards',
-      'Teams',
+      'Proyectos',
+      'Filtros',
+      'Paneles',
+      'Equipos',
     ]);
     expect(toggles.every((item) => item.getAttribute('aria-expanded') === 'false')).toBe(true);
     toggles[0].click();
     harness.fixture.detectChanges();
     expect(toggles[0].getAttribute('aria-expanded')).toBe('true');
-    expect(drawer?.textContent).toContain('View all projects');
-    expect(drawer?.textContent).toContain('Security');
+    expect(drawer?.textContent).toContain('Ver todos los proyectos');
+    expect(drawer?.textContent).toContain('Seguridad');
   });
 
   it('moves focus into the drawer when it opens and back to the opener when it closes', async () => {
     const { root, harness } = await render('/profile/security', { width: 390 });
-    const opener = byLabel(root, 'button', 'Open navigation menu') as HTMLButtonElement;
+    const opener = byLabel(root, 'button', 'Abrir menú de navegación') as HTMLButtonElement;
     opener.focus();
     opener.click();
     harness.fixture.detectChanges();
     TestBed.tick();
-    expect(document.activeElement).toBe(byLabel(root, 'button', 'Close navigation'));
+    expect(document.activeElement).toBe(byLabel(root, 'button', 'Cerrar navegación'));
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     harness.fixture.detectChanges();
     TestBed.tick();
@@ -448,7 +448,7 @@ describe('AppShell', () => {
 
   it('closes the phone drawer on Escape and keeps its organization switcher mounted', async () => {
     const { root, harness } = await render('/profile/security', { width: 390 });
-    byLabel(root, 'button', 'Open navigation menu')?.click();
+    byLabel(root, 'button', 'Abrir menú de navegación')?.click();
     harness.fixture.detectChanges();
     const drawer = root.querySelector<HTMLElement>('.nav-drawer');
     expect(drawer?.classList.contains('nav-drawer--open')).toBe(true);
@@ -460,34 +460,34 @@ describe('AppShell', () => {
 
   it('moves the primary menus into the drawer at 820 px and keeps the sidebar', async () => {
     const { root, harness } = await render('/profile/security', { width: 820 });
-    expect(root.querySelector('nav[aria-label="Main"]')).toBeNull();
-    expect(root.querySelector('aside[aria-label="My account"]')).not.toBeNull();
-    byLabel(root, 'button', 'Open navigation menu')?.click();
+    expect(root.querySelector('nav[aria-label="Principal"]')).toBeNull();
+    expect(root.querySelector('aside[aria-label="Mi cuenta"]')).not.toBeNull();
+    byLabel(root, 'button', 'Abrir menú de navegación')?.click();
     harness.fixture.detectChanges();
-    const drawer = document.querySelector<HTMLElement>('nav[aria-label="Mobile navigation"]');
-    expect(drawer?.textContent).toContain('Projects');
-    expect(drawer?.textContent).toContain('Teams');
-    expect(drawer?.textContent).not.toContain('Organization');
+    const drawer = document.querySelector<HTMLElement>('nav[aria-label="Navegación móvil"]');
+    expect(drawer?.textContent).toContain('Proyectos');
+    expect(drawer?.textContent).toContain('Equipos');
+    expect(drawer?.textContent).not.toContain('Organización');
   });
 
   it('puts the organization switcher inside the drawer on phones, not in the top bar', async () => {
     const { root, harness } = await render('/issues', { width: 390, host: SwitcherHost });
     expect(root.querySelector('header')?.textContent).not.toContain('Switcher real');
-    byLabel(root, 'button', 'Open navigation menu')?.click();
+    byLabel(root, 'button', 'Abrir menú de navegación')?.click();
     harness.fixture.detectChanges();
-    const drawer = document.querySelector<HTMLElement>('nav[aria-label="Mobile navigation"]');
+    const drawer = document.querySelector<HTMLElement>('nav[aria-label="Navegación móvil"]');
     expect(drawer?.textContent).toContain('Switcher real');
-    expect(drawer?.textContent).toContain('Teams');
+    expect(drawer?.textContent).toContain('Equipos');
   });
 
   it('opens the shortcuts dialog from the help menu', async () => {
     const { root, harness } = await render('/issues');
-    byLabel(root, 'button', 'Help')?.click();
+    byLabel(root, 'button', 'Ayuda')?.click();
     harness.fixture.detectChanges();
-    clickMenuItem('Keyboard shortcuts');
+    clickMenuItem('Atajos de teclado');
     harness.fixture.detectChanges();
     const dialog = document.querySelector<HTMLElement>('[role="dialog"][aria-modal="true"]');
-    expect(dialog?.textContent).toContain('Keyboard shortcuts');
+    expect(dialog?.textContent).toContain('Atajos de teclado');
   });
 });
 
@@ -504,14 +504,14 @@ describe('AppShell user menu and shortcuts', () => {
 
   /** Opens the user menu and lets the menu render its items. */
   function openUserMenu(root: HTMLElement, harness: RouterTestingHarness): void {
-    byLabel(root, 'button', 'Ana Perez menu')?.click();
+    byLabel(root, 'button', 'Menú de Ana Pérez')?.click();
     harness.fixture.detectChanges();
   }
 
   it('calls the store logout and moves the browser to the login page', async () => {
     const { root, fakes, harness } = await render('/issues');
     openUserMenu(root, harness);
-    clickMenuItem('Sign out');
+    clickMenuItem('Cerrar sesión');
     expect(fakes.auth.logout).toHaveBeenCalledTimes(1);
     expect(fakes.assign).toHaveBeenCalledWith('/login');
   });
@@ -519,28 +519,28 @@ describe('AppShell user menu and shortcuts', () => {
   it('opens the profile with a full-page move to the workspace', async () => {
     const { root, fakes, harness } = await render('/issues');
     openUserMenu(root, harness);
-    clickMenuItem('My profile');
+    clickMenuItem('Mi perfil');
     expect(fakes.assign).toHaveBeenCalledWith('/workspace/profile');
   });
 
   it('changes the theme from the user menu and keeps the menu open', async () => {
     const { root, harness } = await render('/issues');
     openUserMenu(root, harness);
-    clickMenuItem('Dark');
+    clickMenuItem('Oscuro');
     harness.fixture.detectChanges();
     expect(TestBed.inject(ThemeService).mode()).toBe('dark');
     const dark = Array.from(document.querySelectorAll('[role="menuitemradio"]')).find((row) =>
-      (row.textContent ?? '').includes('Dark'),
+      (row.textContent ?? '').includes('Oscuro'),
     );
     expect(dark?.getAttribute('aria-checked')).toBe('true');
-    clickMenuItem('System');
+    clickMenuItem('Sistema');
     expect(TestBed.inject(ThemeService).mode()).toBe('system');
   });
 
   it('persists the density choice in corelog.density', async () => {
     const { root, harness } = await render('/issues');
     openUserMenu(root, harness);
-    clickMenuItem('Compact density');
+    clickMenuItem('Densidad compacta');
     expect(window.localStorage.getItem('corelog.density')).toBe('"compact"');
     expect(document.documentElement.dataset['density']).toBe('compact');
   });
@@ -554,13 +554,13 @@ describe('AppShell user menu and shortcuts', () => {
     const { harness } = await render('/issues');
     const refresh = (): void => harness.fixture.detectChanges();
     const palettes = (): number =>
-      document.querySelectorAll('[role="dialog"][aria-label="Command palette"]').length;
+      document.querySelectorAll('[role="dialog"][aria-label="Paleta de comandos"]').length;
     expect(palettes()).toBe(0);
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
     refresh();
     expect(palettes()).toBe(1);
     document
-      .querySelector('[role="dialog"][aria-label="Command palette"]')
+      .querySelector('[role="dialog"][aria-label="Paleta de comandos"]')
       ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     refresh();
     window.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true }));
@@ -583,7 +583,7 @@ describe('AppShell user menu and shortcuts', () => {
   it('leaves "/" to the palette only: the header search field does not take focus', async () => {
     const { root } = await render('/issues');
     const search = root.querySelector<HTMLInputElement>(
-      'input[aria-label="Search projects and issues"]',
+      'input[aria-label="Buscar proyectos e incidencias"]',
     );
     window.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true }));
     expect(search).not.toBe(document.activeElement);
