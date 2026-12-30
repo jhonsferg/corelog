@@ -49,7 +49,7 @@ describe('ErrorPage', () => {
 
   it('shows the Spanish 403 copy and the status code', () => {
     const root = el(create(403));
-    expect(root.querySelector('h1')?.textContent).toBe('No tienes acceso a esta página');
+    expect(root.querySelector('h1')?.textContent).toBe('You do not have access to this page');
     expect(root.querySelector('.error-page__code')?.textContent).toBe('403');
   });
 
@@ -64,19 +64,19 @@ describe('ErrorPage', () => {
 
   it('shows the Spanish 404 copy', () => {
     const root = el(create(404));
-    expect(root.querySelector('h1')?.textContent).toBe('No encontramos esta página');
+    expect(root.querySelector('h1')?.textContent).toBe('We could not find this page');
     expect(root.querySelector('.error-page__code')?.textContent).toBe('404');
   });
 
   it('shows the Spanish 500 copy', () => {
     const root = el(create(500));
-    expect(root.querySelector('h1')?.textContent).toBe('Algo salió mal');
+    expect(root.querySelector('h1')?.textContent).toBe('Something went wrong');
     expect(root.querySelector('.error-page__code')?.textContent).toBe('500');
   });
 
-  it('always offers "Volver al inicio" as a link to /', () => {
+  it('always offers "Back to home" as a link to /', () => {
     const link = el(create(404)).querySelector('a');
-    expect(link?.textContent?.trim()).toBe('Volver al inicio');
+    expect(link?.textContent?.trim()).toBe('Back to home');
     expect(link?.getAttribute('href')).toBe('/');
   });
 
@@ -84,7 +84,7 @@ describe('ErrorPage', () => {
     const fixture = create(500);
     fixture.componentInstance.canRetry.set(true);
     fixture.detectChanges();
-    buttonNamed(el(fixture), 'Reintentar')?.click();
+    buttonNamed(el(fixture), 'Retry')?.click();
     expect(fixture.componentInstance.retries).toBe(1);
   });
 
@@ -92,22 +92,22 @@ describe('ErrorPage', () => {
     const fixture = create(403);
     fixture.componentInstance.canRetry.set(true);
     fixture.detectChanges();
-    expect(buttonNamed(el(fixture), 'Reintentar')).toBeUndefined();
+    expect(buttonNamed(el(fixture), 'Retry')).toBeUndefined();
   });
 
   it('does not offer retry on 500 without retry enabled', () => {
-    expect(buttonNamed(el(create(500)), 'Reintentar')).toBeUndefined();
+    expect(buttonNamed(el(create(500)), 'Retry')).toBeUndefined();
   });
 
   it('accepts custom title and description', () => {
     const fixture = create(404);
-    fixture.componentInstance.title.set('Incidencia no encontrada');
-    fixture.componentInstance.description.set('Puede que la hayan eliminado.');
+    fixture.componentInstance.title.set('Issue not found');
+    fixture.componentInstance.description.set('It may have been deleted.');
     fixture.detectChanges();
     const root = el(fixture);
-    expect(root.querySelector('h1')?.textContent).toBe('Incidencia no encontrada');
+    expect(root.querySelector('h1')?.textContent).toBe('Issue not found');
     expect(root.querySelector('.error-page__description')?.textContent).toBe(
-      'Puede que la hayan eliminado.',
+      'It may have been deleted.',
     );
   });
 
