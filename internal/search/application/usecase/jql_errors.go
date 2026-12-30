@@ -42,7 +42,7 @@ func syntaxProblem(src string, err error) error {
 		switch strings.ToLower(src[se.Pos:end]) {
 		case "was", "changed":
 			p.Code = domain.CodeOperatorUnavailable
-			p.Message = "the WAS and CHANGED operators are not available yet"
+			p.Message = "los operadores WAS y CHANGED todavía no están disponibles"
 		}
 	}
 	return domain.NewQueryError([]domain.Problem{p})
@@ -53,7 +53,7 @@ func validationProblems(src string, errs []coreql.ValidationError) []domain.Prob
 	for _, e := range errs {
 		pos, length := runeSpan(src, e.Pos, e.Len)
 		code := domain.CodeInvalidQuery
-		if strings.HasPrefix(e.Message, "unknown field") {
+		if strings.HasPrefix(e.Message, "campo desconocido") {
 			code = domain.CodeUnknownField
 		}
 		out = append(out, domain.Problem{Pos: pos, Len: length, Code: code, Message: e.Message, Suggestions: e.Suggestions})
