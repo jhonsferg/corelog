@@ -197,7 +197,7 @@ func ParseGroup(s string) (Group, error) {
 	case GroupVersion, GroupSprint:
 		return Group(s), nil
 	}
-	return "", apperror.WithCode(apperror.KindValidation, CodeInvalidQuery, "group_by must be epic, version or sprint")
+	return "", apperror.WithCode(apperror.KindValidation, CodeInvalidQuery, "group_by debe ser epic, version o sprint")
 }
 
 // ParseFilter validates a filter value; empty means all.
@@ -208,17 +208,17 @@ func ParseFilter(s string) (Filter, error) {
 	case FilterOpen, FilterDone:
 		return Filter(s), nil
 	}
-	return "", apperror.WithCode(apperror.KindValidation, CodeInvalidQuery, "filter must be all, open or done")
+	return "", apperror.WithCode(apperror.KindValidation, CodeInvalidQuery, "filter debe ser all, open o done")
 }
 
 // ValidateRange checks an optional window.
 func ValidateRange(from, to *time.Time) error {
 	if from != nil && to != nil {
 		if to.Before(*from) {
-			return apperror.WithCode(apperror.KindValidation, CodeInvalidRange, "the range is not valid: from cannot be after to")
+			return apperror.WithCode(apperror.KindValidation, CodeInvalidRange, "el rango no es válido: from no puede ser posterior a to")
 		}
 		if to.Sub(*from) > MaxRangeDays*24*time.Hour {
-			return apperror.WithCode(apperror.KindValidation, CodeInvalidRange, "the range is not valid: at most 10 years")
+			return apperror.WithCode(apperror.KindValidation, CodeInvalidRange, "el rango no es válido: como máximo 10 años")
 		}
 	}
 	return nil
@@ -273,12 +273,12 @@ func FilterBars(bars []Bar, q Query) []Bar {
 // ValidateRankIDs checks the ordered epic ids of a rank request: no duplicates, at most max.
 func ValidateRankIDs(ids []uuid.UUID, max int) error {
 	if len(ids) > max {
-		return apperror.WithCode(apperror.KindValidation, CodeInvalidRank, "too many epics in the order")
+		return apperror.WithCode(apperror.KindValidation, CodeInvalidRank, "demasiadas épicas en el orden")
 	}
 	seen := map[uuid.UUID]bool{}
 	for _, id := range ids {
 		if seen[id] {
-			return apperror.WithCode(apperror.KindValidation, CodeInvalidRank, "the order repeats an epic")
+			return apperror.WithCode(apperror.KindValidation, CodeInvalidRank, "el orden repite una épica")
 		}
 		seen[id] = true
 	}
