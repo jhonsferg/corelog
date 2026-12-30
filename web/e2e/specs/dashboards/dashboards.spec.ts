@@ -13,13 +13,13 @@ interface ApiDashboard {
   readonly name: string;
 }
 
-test.describe('paneles', () => {
+test.describe('dashboards', () => {
   test('the main dashboard shows its gadgets with the welcome banner', async ({ as, audit }) => {
     const page = await as('member');
     await page.goto(appPath('/dashboard'));
     await expect(page.locator('[data-page="dashboard"][data-ready="true"]')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'My summary', level: 1 })).toBeVisible();
-    await expect(page.locator('.dashboard-welcome__greeting')).toContainText('Hola');
+    await expect(page.locator('.dashboard-welcome__greeting')).toContainText('Hello');
     await expect(page.getByTestId('gadget-assigned_to_me')).toBeVisible();
     await expect(page.getByTestId('gadget-activity_stream')).toBeVisible();
     await expect(page.getByTestId('gadget-created_vs_resolved')).toBeVisible();
@@ -34,7 +34,7 @@ test.describe('paneles', () => {
     await audit(page, { template: 'wide', name: 'dashboards-manager' });
   });
 
-  test.describe('flujos', () => {
+  test.describe('flows', () => {
     test.beforeEach(({}, testInfo) => {
       test.skip(testInfo.project.name !== 'desktop', 'The flows run in the desktop project');
     });
@@ -79,7 +79,7 @@ test.describe('paneles', () => {
     }) => {
       const member = await api('member');
       const created = await data.create<ApiDashboard>('member', 'dashboards', {
-        name: data.uniqueName('columnas'),
+        name: data.uniqueName('columns'),
       });
       data.track('member', `dashboards/${created.id}`);
       const saved = await member.put(`dashboards/${created.id}/gadgets`, {
@@ -88,15 +88,15 @@ test.describe('paneles', () => {
           gadgets: [
             {
               type: 'text',
-              title: 'Uno',
-              config: { markdown: 'uno' },
+              title: 'One',
+              config: { markdown: 'one' },
               column_index: 0,
               position: 0,
             },
             {
               type: 'text',
-              title: 'Dos',
-              config: { markdown: 'dos' },
+              title: 'Two',
+              config: { markdown: 'two' },
               column_index: 0,
               position: 1,
             },
@@ -116,15 +116,15 @@ test.describe('paneles', () => {
       const stored = (await (await member.get(`dashboards/${created.id}`)).json()) as {
         data: { gadgets: Array<{ title: string; column_index: number }> };
       };
-      expect(stored.data.gadgets.find((g) => g.title === 'Uno')?.column_index).toBe(1);
-      expect(stored.data.gadgets.find((g) => g.title === 'Dos')?.column_index).toBe(0);
+      expect(stored.data.gadgets.find((g) => g.title === 'One')?.column_index).toBe(1);
+      expect(stored.data.gadgets.find((g) => g.title === 'Two')?.column_index).toBe(0);
     });
 
     test('a shared dashboard is read only for another role', async ({ as, api, data }) => {
       const member = await api('member');
       const acme = await orgIdBySlug(member, 'acme');
       const created = await data.create<ApiDashboard>('member', 'dashboards', {
-        name: data.uniqueName('compartido'),
+        name: data.uniqueName('shared'),
       });
       data.track('member', `dashboards/${created.id}`);
       await member.put(`dashboards/${created.id}/gadgets`, {
@@ -169,17 +169,17 @@ test.describe('paneles', () => {
         {
           organization_id: acme,
           key: `P${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
-          name: data.uniqueName('privado'),
+          name: data.uniqueName('private'),
           type: 'kanban',
           visibility: 'private',
         },
       );
       data.trackProject('owner', project);
-      const secret = `Secreto ${randomBytes(4).toString('hex')}`;
+      const secret = `Secret ${randomBytes(4).toString('hex')}`;
       await createIssueViaApi(owner, project.id, secret);
 
       const dashboard = await data.create<ApiDashboard>('owner', 'dashboards', {
-        name: data.uniqueName('fugas'),
+        name: data.uniqueName('leaks'),
       });
       data.track('owner', `dashboards/${dashboard.id}`);
       const put = await owner.put(`dashboards/${dashboard.id}/gadgets`, {
@@ -245,7 +245,7 @@ test.describe('paneles', () => {
     test('an own dashboard can be deleted by typing its name', async ({ as, data }) => {
       const role: RoleKey = 'member';
       const created = await data.create<ApiDashboard>(role, 'dashboards', {
-        name: data.uniqueName('borrar'),
+        name: data.uniqueName('delete'),
       });
       data.track(role, `dashboards/${created.id}`);
 
