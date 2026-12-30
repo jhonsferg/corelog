@@ -117,7 +117,7 @@ type v2Roles struct {
 
 func (r v2Roles) Get(_ context.Context, actor uuid.UUID, _ string, _ uuid.UUID) (*projectdomain.Project, error) {
 	if actor == r.outsider {
-		return nil, apperror.WithCode(apperror.KindNotFound, "project.not_found", "proyecto no encontrado")
+		return nil, apperror.WithCode(apperror.KindNotFound, "project.not_found", "project not found")
 	}
 	return &projectdomain.Project{Type: projectdomain.ProjectTypeKanban}, nil
 }
@@ -126,7 +126,7 @@ func (r v2Roles) Authorize(_ context.Context, action string, actor uuid.UUID, _ 
 	allowed := (action == port.ActionManageBoard && actor == r.lead) ||
 		(action == port.ActionMoveCards && (actor == r.lead || actor == r.contributor))
 	if !allowed {
-		return apperror.WithCode(apperror.KindForbidden, "project.forbidden", "sin permiso")
+		return apperror.WithCode(apperror.KindForbidden, "project.forbidden", "no permission")
 	}
 	return nil
 }
@@ -191,7 +191,7 @@ func newV2Fixture() *v2Fixture {
 		{ID: f.review, Name: "En revisión", Category: "in_progress"}, {ID: f.done, Name: "Hecho", Category: "done"},
 	}
 	project := uuid.New()
-	f.board = &domain.Board{ID: uuid.New(), ProjectID: project, Name: "Tablero", Type: domain.TypeScrum, IsDefault: true,
+	f.board = &domain.Board{ID: uuid.New(), ProjectID: project, Name: "Board", Type: domain.TypeScrum, IsDefault: true,
 		SwimlaneMode: domain.SwimlanesNone, Estimation: domain.EstimationStoryPoints,
 		Columns: []domain.Column{
 			{ID: uuid.New(), Name: "Por hacer", StatusIDs: []uuid.UUID{f.todo}},
@@ -367,7 +367,7 @@ func TestV2PermissionsPerRole(t *testing.T) {
 	f.trans.options = []port.TransitionOption{{ID: "start", ToStatusID: f.doing}}
 	ctx := context.Background()
 	move := port.MoveInput{IssueID: f.issue, ColumnID: f.colDoing}
-	settings := port.UpdateBoardInput{Name: strPtr("Nuevo")}
+	settings := port.UpdateBoardInput{Name: strPtr("New")}
 
 	for _, tc := range []struct {
 		name         string
@@ -430,7 +430,7 @@ func TestV2CreateBoard(t *testing.T) {
 	}
 	_, err = f.svc.Create(ctx, f.board.ProjectID, f.roles.lead, "user", port.CreateBoardInput{Settings: domain.Settings{Name: "kanban 2"}})
 	requireCode(t, err, apperror.KindConflict, "board.name_taken")
-	_, err = f.svc.Create(ctx, f.board.ProjectID, f.roles.contributor, "user", port.CreateBoardInput{Settings: domain.Settings{Name: "Otro"}})
+	_, err = f.svc.Create(ctx, f.board.ProjectID, f.roles.contributor, "user", port.CreateBoardInput{Settings: domain.Settings{Name: "Other"}})
 	requireCode(t, err, apperror.KindForbidden, "project.forbidden")
 	_, err = f.svc.Create(ctx, f.board.ProjectID, f.roles.lead, "user", port.CreateBoardInput{Settings: domain.Settings{Name: ""}})
 	requireCode(t, err, apperror.KindValidation, "board.invalid_settings")
@@ -443,14 +443,14 @@ func TestV2CreateBoard(t *testing.T) {
 		id := uuid.New()
 		f.repo.boards[id] = &domain.Board{ID: id, ProjectID: f.board.ProjectID, Name: "b" + string(rune('a'+i))}
 	}
-	_, err = f.svc.Create(ctx, f.board.ProjectID, f.roles.lead, "user", port.CreateBoardInput{Settings: domain.Settings{Name: "Una mas"}})
+	_, err = f.svc.Create(ctx, f.board.ProjectID, f.roles.lead, "user", port.CreateBoardInput{Settings: domain.Settings{Name: "One more"}})
 	requireCode(t, err, apperror.KindConflict, "board.too_many")
 }
 
 func TestV2ReplaceColumnsValidatesMappingAndOwnership(t *testing.T) {
 	f := newV2Fixture()
 	ctx := context.Background()
-	good := []domain.ColumnSpec{{ID: f.colTodo, Name: "Pendiente", StatusIDs: []uuid.UUID{f.todo}}, {Name: "Resto", StatusIDs: []uuid.UUID{f.doing, f.review, f.done}}}
+	good := []domain.ColumnSpec{{ID: f.colTodo, Name: "Pending", StatusIDs: []uuid.UUID{f.todo}}, {Name: "Resto", StatusIDs: []uuid.UUID{f.doing, f.review, f.done}}}
 	if _, err := f.svc.ReplaceColumns(ctx, f.board.ID, f.roles.lead, "user", good); err != nil || len(f.repo.replaced) != 2 {
 		t.Fatalf("replace: %v", err)
 	}
@@ -473,12 +473,12 @@ func TestV2QuickFiltersSwimlanesDeleteAndView(t *testing.T) {
 	ctx := context.Background()
 	_, err := f.svc.ReplaceQuickFilters(ctx, f.board.ID, f.roles.lead, "user", []port.QueryInput{{Name: "Mal", Query: "nope = 1"}})
 	requireCode(t, err, apperror.KindValidation, "board.invalid_query")
-	detail, err := f.svc.ReplaceQuickFilters(ctx, f.board.ID, f.roles.lead, "user", []port.QueryInput{{Name: "Mías", Query: "assignee = currentUser()"}})
+	detail, err := f.svc.ReplaceQuickFilters(ctx, f.board.ID, f.roles.lead, "user", []port.QueryInput{{Name: "Mine", Query: "assignee = currentUser()"}})
 	if err != nil || len(detail.Board.QuickFilters) != 1 {
 		t.Fatalf("quick filters: %v", err)
 	}
 	filterID := uuid.New()
-	f.board.QuickFilters = []domain.QuickFilter{{ID: filterID, Name: "Mías", Query: "assignee = currentUser()"}}
+	f.board.QuickFilters = []domain.QuickFilter{{ID: filterID, Name: "Mine", Query: "assignee = currentUser()"}}
 	me := f.roles.contributor
 	f.repo.cards = []domain.Card{
 		{ID: uuid.New(), StatusID: f.todo, AssigneeID: &me}, {ID: uuid.New(), StatusID: f.todo}, {ID: uuid.New(), StatusID: f.doing},
