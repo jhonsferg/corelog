@@ -8,11 +8,11 @@ import (
 // maxMessageRunes is the length limit of a stored notification message.
 const maxMessageRunes = 300
 
-// Describe returns the Spanish in-app text of an event. Empty parts are left out.
+// Describe returns the in-app text of an event. Empty parts are left out.
 func Describe(event Event, key, summary, actor, detail string) string {
 	who := strings.TrimSpace(actor)
 	if who == "" {
-		who = "Alguien"
+		who = "Someone"
 	}
 	target := strings.TrimSpace(key)
 	if s := strings.TrimSpace(summary); s != "" {
@@ -23,38 +23,38 @@ func Describe(event Event, key, summary, actor, detail string) string {
 		}
 	}
 	if target == "" {
-		target = "una incidencia"
+		target = "an issue"
 	}
 	var text string
 	switch event {
 	case EventIssueCreated:
-		text = who + " creo " + target
+		text = who + " created " + target
 	case EventIssueAssigned:
-		text = "Te asignaron la incidencia: " + target
+		text = "You were assigned the issue: " + target
 	case EventIssueCommented:
-		text = who + " comento en " + target
+		text = who + " commented on " + target
 	case EventIssueMentioned:
-		text = who + " te menciono en " + target
+		text = who + " mentioned you in " + target
 	case EventIssueTransitioned:
-		text = who + " cambio el estado de " + target
+		text = who + " changed the status of " + target
 	case EventIssueResolved:
-		text = who + " resolvio " + target
+		text = who + " resolved " + target
 	case EventIssueUpdated:
-		text = who + " actualizo " + target
+		text = who + " updated " + target
 	case EventCommentEdited:
-		text = who + " edito un comentario en " + target
+		text = who + " edited a comment on " + target
 	case EventWorklogLogged:
-		text = who + " registro tiempo en " + target
+		text = who + " logged time on " + target
 	case EventVersionReleased:
-		text = who + " publico la version"
+		text = who + " released the version"
 	case EventSprintStarted:
-		text = who + " inicio el sprint"
+		text = who + " started the sprint"
 	case EventSprintCompleted:
-		text = who + " completo el sprint"
+		text = who + " completed the sprint"
 	case EventFilterSubscription:
-		text = "Resultados de tu filtro suscrito"
+		text = "Results of your subscribed filter"
 	default:
-		text = who + " hizo un cambio en " + target
+		text = who + " made a change in " + target
 	}
 	if d := strings.TrimSpace(detail); d != "" {
 		text += " (" + d + ")"
