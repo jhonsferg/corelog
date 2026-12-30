@@ -156,38 +156,38 @@ describe('TopBar', () => {
     delete (window as Partial<Window>).matchMedia;
   });
 
-  it('shows the primary menus and Equipos to every user', () => {
+  it('shows the primary menus and Teams to every user', () => {
     render();
     const nav = el.querySelector('nav[aria-label="Principal"]') as HTMLElement;
-    expect(nav.textContent).toContain('Proyectos');
-    expect(nav.textContent).toContain('Filtros');
-    expect(nav.textContent).toContain('Paneles');
-    expect(nav.textContent).toContain('Equipos');
+    expect(nav.textContent).toContain('Projects');
+    expect(nav.textContent).toContain('Filters');
+    expect(nav.textContent).toContain('Dashboards');
+    expect(nav.textContent).toContain('Teams');
   });
 
-  it('keeps Equipos in the menus for every role', () => {
+  it('keeps Teams in the menus for every role', () => {
     render({ canCreate: false });
     const nav = el.querySelector('nav[aria-label="Principal"]') as HTMLElement;
-    expect(nav.textContent).toContain('Equipos');
+    expect(nav.textContent).toContain('Teams');
   });
 
-  it('hides the Crear button when the shell does not allow creating (no signed-in user)', () => {
+  it('hides the Create button when the shell does not allow creating (no signed-in user)', () => {
     render({ canCreate: false });
     expect(el.querySelector('button.top-bar__create')).toBeNull();
-    expect(el.querySelector('nav[aria-label="Principal"]')?.textContent).toContain('Proyectos');
+    expect(el.querySelector('nav[aria-label="Principal"]')?.textContent).toContain('Projects');
   });
 
-  it('opens the create dialog from the Crear button', () => {
+  it('opens the create dialog from the Create button', () => {
     render();
     el.querySelector<HTMLButtonElement>('button.top-bar__create')?.click();
     fixture.detectChanges();
     const dialog = document.querySelector('[role="dialog"]');
-    expect(dialog?.textContent).toContain('Crear incidencia');
+    expect(dialog?.textContent).toContain('Create issue');
   });
 
   it('does not render the pending Notes button', () => {
     render();
-    expect(button('Notas (próximamente)')).toBeNull();
+    expect(button('Notes (coming soon)')).toBeNull();
     expect(el.querySelector('app-notes-button')).toBeNull();
   });
 
@@ -208,10 +208,10 @@ describe('TopBar', () => {
 
   it('lists the documentation entry in the help menu only when it is configured', () => {
     render();
-    button('Ayuda')?.click();
+    button('Help')?.click();
     fixture.detectChanges();
-    expect(document.body.textContent).toContain('Atajos de teclado');
-    expect(document.body.textContent).not.toContain('Documentación');
+    expect(document.body.textContent).toContain('Keyboard shortcuts');
+    expect(document.body.textContent).not.toContain('Documentation');
   });
 
   it('renders the real org switcher slot instead of the organization name', () => {
@@ -222,11 +222,11 @@ describe('TopBar', () => {
 
   it('shows the menu button only when the shell asks for it', () => {
     render();
-    expect(button('Abrir menú de navegación')).toBeNull();
+    expect(button('Open navigation menu')).toBeNull();
     fixture.destroy();
     TestBed.resetTestingModule();
     render({ showMenu: true });
-    expect(button('Abrir menú de navegación')).not.toBeNull();
+    expect(button('Open navigation menu')).not.toBeNull();
   });
 });
 
@@ -311,49 +311,47 @@ describe('TopBar responsive layout', () => {
 
   it('at 1280 px shows the full bar: menus, text Create and search field', () => {
     render({ showMenu: true, orgName: 'Acme', withSwitcher: true }, 1280);
-    expect(el.querySelector('nav[aria-label="Principal"]')?.textContent).toContain('Equipos');
-    expect(el.querySelector('button.top-bar__create')?.textContent).toContain('Crear');
-    expect(el.querySelector('input[aria-label="Buscar proyectos e incidencias"]')).not.toBeNull();
+    expect(el.querySelector('nav[aria-label="Principal"]')?.textContent).toContain('Teams');
+    expect(el.querySelector('button.top-bar__create')?.textContent).toContain('Create');
+    expect(el.querySelector('input[aria-label="Search projects and issues"]')).not.toBeNull();
     expect(el.textContent).toContain('Switcher real');
-    expect(button('Buscar')).toBeNull();
+    expect(button('Search')).toBeNull();
   });
 
   it('at 1100 px keeps the menus but turns the search field into an icon', () => {
     render({}, 1100);
     expect(el.querySelector('nav[aria-label="Principal"]')).not.toBeNull();
-    expect(el.querySelector('input[aria-label="Buscar proyectos e incidencias"]')).toBeNull();
-    expect(button('Buscar')).not.toBeNull();
+    expect(el.querySelector('input[aria-label="Search projects and issues"]')).toBeNull();
+    expect(button('Search')).not.toBeNull();
   });
 
-  it('at 820 px collapses the menus into the Menú button and keeps Create, switcher, search icon and avatar', () => {
+  it('at 820 px collapses the menus into the Menu button and keeps Create, switcher, search icon and avatar', () => {
     render({ showMenu: true, orgName: 'Acme', withSwitcher: true }, 820);
     expect(el.querySelector('nav[aria-label="Principal"]')).toBeNull();
-    expect(button('Abrir menú de navegación')?.textContent).toContain('Menú');
-    expect(el.querySelector('button.top-bar__create')?.textContent).toContain('Crear');
+    expect(button('Open navigation menu')?.textContent).toContain('Menu');
+    expect(el.querySelector('button.top-bar__create')?.textContent).toContain('Create');
     expect(el.textContent).toContain('Switcher real');
-    expect(button('Buscar')).not.toBeNull();
-    expect(button('Menú de Luis Ruiz')).not.toBeNull();
+    expect(button('Search')).not.toBeNull();
+    expect(button('Luis Ruiz menu')).not.toBeNull();
   });
 
   it('at 390 px shows icon-only controls, the logo icon and no org switcher in the bar', () => {
     render({ showMenu: true, orgName: 'Acme', withSwitcher: true }, 390);
-    const create = button('Crear');
+    const create = button('Create');
     expect(create?.textContent?.trim()).toBe('');
     expect(create?.querySelector('app-shell-icon')).not.toBeNull();
-    expect(button('Abrir menú de navegación')?.textContent?.trim()).toBe('');
-    expect(button('Buscar')).not.toBeNull();
-    expect(button('Menú de Luis Ruiz')).not.toBeNull();
+    expect(button('Open navigation menu')?.textContent?.trim()).toBe('');
+    expect(button('Search')).not.toBeNull();
+    expect(button('Luis Ruiz menu')).not.toBeNull();
     expect(el.textContent).not.toContain('Switcher real');
-    const brand = el.querySelector('a[aria-label="CoreLog, ir a incidencias"] img');
+    const brand = el.querySelector('a[aria-label="CoreLog, go to issues"] img');
     expect(brand?.getAttribute('src')).toBe('/brand/corelog-icon-64.png');
   });
 
   it('opens the command palette from the icon search button', () => {
     render({}, 820);
-    button('Buscar')?.click();
+    button('Search')?.click();
     fixture.detectChanges();
-    expect(
-      document.querySelector('[role="dialog"][aria-label="Paleta de comandos"]'),
-    ).not.toBeNull();
+    expect(document.querySelector('[role="dialog"][aria-label="Command palette"]')).not.toBeNull();
   });
 });
