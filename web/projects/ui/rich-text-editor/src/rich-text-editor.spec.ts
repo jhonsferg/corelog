@@ -191,13 +191,13 @@ describe('RichTextEditor toolbar', () => {
 
 describe('RichTextEditor submit', () => {
   it('calls submit on Ctrl+Enter', () => {
-    const { fixture, host, el } = setup({ initial: 'texto', submittable: true });
+    const { fixture, host, el } = setup({ initial: 'text', submittable: true });
     keydown(fixture, textarea(el), { key: 'Enter', ctrlKey: true });
     expect(host.submitCount).toBe(1);
   });
 
   it('does not submit on plain Enter', () => {
-    const { fixture, host, el } = setup({ initial: 'texto', submittable: true });
+    const { fixture, host, el } = setup({ initial: 'text', submittable: true });
     keydown(fixture, textarea(el), { key: 'Enter' });
     expect(host.submitCount).toBe(0);
   });
