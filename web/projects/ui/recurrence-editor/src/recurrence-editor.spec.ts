@@ -44,7 +44,7 @@ describe('RecurrenceEditor', () => {
     expect(host.spec().weekdays).toEqual(['WE']);
   });
 
-  it('describes the rule in Spanish and edits the repetition count', () => {
+  it('describes the rule and edits the repetition count', () => {
     const { fixture, host, el } = setup();
     host.spec.set({
       freq: 'WEEKLY',
