@@ -26,35 +26,35 @@ func NewRenderer() Renderer { return Renderer{} }
 func headline(e port.Email) string {
 	actor := strings.TrimSpace(oneLine(e.ActorName))
 	if actor == "" {
-		actor = "Someone"
+		actor = "Alguien"
 	}
 	switch e.Event {
 	case domain.EventIssueCreated:
-		return actor + " created an issue"
+		return actor + " creo una incidencia"
 	case domain.EventIssueAssigned:
-		return "You were assigned an issue"
+		return "Te asignaron una incidencia"
 	case domain.EventIssueCommented:
-		return actor + " commented on an issue"
+		return actor + " comento en una incidencia"
 	case domain.EventIssueMentioned:
-		return actor + " mentioned you in an issue"
+		return actor + " te menciono en una incidencia"
 	case domain.EventIssueTransitioned:
-		return actor + " changed the status of an issue"
+		return actor + " cambio el estado de una incidencia"
 	case domain.EventIssueResolved:
-		return actor + " resolved an issue"
+		return actor + " resolvio una incidencia"
 	case domain.EventIssueUpdated:
-		return actor + " updated an issue"
+		return actor + " actualizo una incidencia"
 	case domain.EventCommentEdited:
-		return actor + " edited a comment"
+		return actor + " edito un comentario"
 	case domain.EventWorklogLogged:
-		return actor + " logged time on an issue"
+		return actor + " registro tiempo en una incidencia"
 	case domain.EventVersionReleased:
-		return actor + " released a version"
+		return actor + " publico una version"
 	case domain.EventSprintStarted:
-		return actor + " started a sprint"
+		return actor + " inicio un sprint"
 	case domain.EventSprintCompleted:
-		return actor + " completed a sprint"
+		return actor + " completo un sprint"
 	default:
-		return actor + " made a change"
+		return actor + " hizo un cambio"
 	}
 }
 
@@ -75,15 +75,15 @@ func subjectOf(e port.Email) string {
 
 func greeting(name string) string {
 	if n := strings.TrimSpace(oneLine(name)); n != "" {
-		return "Hello " + n + ","
+		return "Hola " + n + ","
 	}
-	return "Hello,"
+	return "Hola,"
 }
 
-const footerText = "\n--\nYou receive this email because of your notification preferences. You can change them at: "
+const footerText = "\n--\nRecibes este correo por tus preferencias de notificaciones. Puedes cambiarlas en: "
 
 var layout = template.Must(template.New("layout").Parse(`<!doctype html>
-<html lang="en"><body style="margin:0;padding:0;background:#f4f5f7;font-family:Arial,Helvetica,sans-serif;color:#172b4d">
+<html lang="es"><body style="margin:0;padding:0;background:#f4f5f7;font-family:Arial,Helvetica,sans-serif;color:#172b4d">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:6px;padding:24px">
 <tr><td style="font-size:16px;line-height:24px">
@@ -93,10 +93,10 @@ var layout = template.Must(template.New("layout").Parse(`<!doctype html>
 {{if .Detail}}<p style="margin:0 0 12px;color:#5e6c84">{{.Detail}}</p>{{end}}
 {{if .Lines}}<table role="presentation" width="100%" cellpadding="4" cellspacing="0" style="font-size:14px">
 {{range .Lines}}<tr><td style="border-top:1px solid #dfe1e6"><a href="{{.Link}}" style="color:#0052cc;text-decoration:none">{{if .Label}}{{.Label}} - {{end}}{{.Text}}</a>{{if .Detail}}<br><span style="color:#5e6c84">{{.Detail}}</span>{{end}}</td></tr>
-{{end}}</table>{{if .More}}<p style="margin:12px 0 0;color:#5e6c84">and {{.More}} more</p>{{end}}{{end}}
+{{end}}</table>{{if .More}}<p style="margin:12px 0 0;color:#5e6c84">y {{.More}} mas</p>{{end}}{{end}}
 {{if .Link}}<p style="margin:16px 0 0"><a href="{{.Link}}" style="background:#0052cc;color:#ffffff;padding:8px 14px;border-radius:4px;text-decoration:none">{{.Button}}</a></p>{{end}}
 </td></tr>
-<tr><td style="padding-top:20px;font-size:12px;color:#5e6c84">You receive this email because of your notification preferences. <a href="{{.Preference}}" style="color:#5e6c84">Change preferences</a></td></tr>
+<tr><td style="padding-top:20px;font-size:12px;color:#5e6c84">Recibes este correo por tus preferencias de notificaciones. <a href="{{.Preference}}" style="color:#5e6c84">Cambiar preferencias</a></td></tr>
 </table></td></tr></table></body></html>`))
 
 type view struct {
@@ -126,7 +126,7 @@ func (Renderer) Notice(e port.Email) port.Rendered {
 		text.WriteString(d + "\n")
 	}
 	if e.Link != "" {
-		text.WriteString("\nView in CoreLog: " + e.Link + "\n")
+		text.WriteString("\nVer en CoreLog: " + e.Link + "\n")
 	}
 	text.WriteString(footerText + e.Preference + "\n")
 	return port.Rendered{
@@ -134,16 +134,16 @@ func (Renderer) Notice(e port.Email) port.Rendered {
 		Text:    text.String(),
 		HTML: renderHTML(view{
 			Greeting: greeting(e.Greeting), Headline: head, IssueKey: oneLine(e.IssueKey), Summary: oneLine(e.Summary),
-			Detail: oneLine(e.Detail), Link: e.Link, Button: "View in CoreLog", Preference: e.Preference,
+			Detail: oneLine(e.Detail), Link: e.Link, Button: "Ver en CoreLog", Preference: e.Preference,
 		}),
 	}
 }
 
 // Digest renders the daily summary.
 func (Renderer) Digest(e port.Email) port.Rendered {
-	head := fmt.Sprintf("Daily digest: %d updates", e.Total)
+	head := fmt.Sprintf("Resumen diario: %d novedades", e.Total)
 	if e.Total == 1 {
-		head = "Daily digest: 1 update"
+		head = "Resumen diario: 1 novedad"
 	}
 	return port.Rendered{
 		Subject: head,
@@ -155,16 +155,16 @@ func (Renderer) Digest(e port.Email) port.Rendered {
 // FilterSubscription renders the results of a subscribed filter.
 func (Renderer) FilterSubscription(e port.Email) port.Rendered {
 	name := oneLine(e.FilterName)
-	head := fmt.Sprintf("Filter %q: %d issues", name, e.Total)
+	head := fmt.Sprintf("Filtro %q: %d incidencias", name, e.Total)
 	if e.Total == 1 {
-		head = fmt.Sprintf("Filter %q: 1 issue", name)
+		head = fmt.Sprintf("Filtro %q: 1 incidencia", name)
 	}
 	return port.Rendered{
 		Subject: domain.Truncate(head, 200),
 		Text:    listText(e, head),
 		HTML: renderHTML(view{
 			Greeting: greeting(e.Greeting), Headline: head, Lines: cleanLines(e.Lines), More: e.Total - len(e.Lines),
-			Link: e.Link, Button: "Open the filter", Preference: e.Preference,
+			Link: e.Link, Button: "Abrir el filtro", Preference: e.Preference,
 		}),
 	}
 }
@@ -191,7 +191,7 @@ func listText(e port.Email, head string) string {
 		text.WriteString("* " + line + "\n  " + l.Link + "\n")
 	}
 	if more := e.Total - len(e.Lines); more > 0 {
-		fmt.Fprintf(&text, "... and %d more\n", more)
+		fmt.Fprintf(&text, "... y %d mas\n", more)
 	}
 	text.WriteString(footerText + e.Preference + "\n")
 	return text.String()
