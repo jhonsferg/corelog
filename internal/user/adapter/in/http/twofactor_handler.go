@@ -120,7 +120,7 @@ type twoFactorChallengeResponse struct {
 }
 
 // twoFactorUnavailable is returned by the endpoints when no second factor service is wired.
-var twoFactorUnavailable = apperror.New(apperror.KindInternal, "la autenticacion en dos pasos no esta disponible")
+var twoFactorUnavailable = apperror.New(apperror.KindInternal, "two-step authentication is not available")
 
 func (h *Handler) requireTwoFactor(w http.ResponseWriter) bool {
 	if h.twoFactor == nil {
