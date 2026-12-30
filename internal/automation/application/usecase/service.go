@@ -87,8 +87,8 @@ func (s *Service) checkQueries(ctx context.Context, r domain.Rule) error {
 	}
 	for field, q := range texts {
 		if err := s.Matcher.Validate(ctx, q); err != nil {
-			return apperror.WithCode(apperror.KindValidation, "automation.invalid_query", "Rule not valid: the CoreQL query is not correct").
-				WithDetails(apperror.FieldError{Field: field, Message: "query not valid"})
+			return apperror.WithCode(apperror.KindValidation, "automation.invalid_query", "Regla no valida: la consulta CoreQL no es correcta").
+				WithDetails(apperror.FieldError{Field: field, Message: "consulta no valida"})
 		}
 	}
 	return nil
@@ -104,7 +104,7 @@ func (s *Service) Create(ctx context.Context, actorID uuid.UUID, role string, pr
 		return domain.Rule{}, err
 	}
 	if !ok {
-		return domain.Rule{}, apperror.WithCode(apperror.KindNotFound, "project.not_found", "Project not found")
+		return domain.Rule{}, apperror.WithCode(apperror.KindNotFound, "project.not_found", "Proyecto no encontrado")
 	}
 	now := s.Clock.Now()
 	r := domain.Rule{
@@ -219,7 +219,7 @@ func (s *Service) Runs(ctx context.Context, actorID uuid.UUID, role string, id u
 	switch status {
 	case "", domain.RunSuccess, domain.RunSkipped, domain.RunFailed:
 	default:
-		return nil, apperror.WithCode(apperror.KindValidation, "automation.invalid_filter", "Run status not valid")
+		return nil, apperror.WithCode(apperror.KindValidation, "automation.invalid_filter", "Estado de ejecucion no valido")
 	}
 	if limit <= 0 || limit > 200 {
 		limit = 50
@@ -254,7 +254,7 @@ func (s *Service) Validate(ctx context.Context, actorID uuid.UUID, role string, 
 		}
 		snap = got
 	}
-	facts := domain.SmartFacts(snap, "Automation", in.Name, domain.Facts{})
+	facts := domain.SmartFacts(snap, "Automatización", in.Name, domain.Facts{})
 	for _, a := range r.Actions {
 		out.Planned = append(out.Planned, describe(a, facts))
 	}
@@ -272,23 +272,23 @@ func messageOf(err error) string {
 func describe(a domain.Action, facts map[string]string) string {
 	switch a.Type {
 	case domain.ActionTransition:
-		return "Transition the issue to " + a.Status
+		return "Transicionar la incidencia a " + a.Status
 	case domain.ActionAssign:
-		return "Assign the issue (" + a.Who + ")"
+		return "Asignar la incidencia (" + a.Who + ")"
 	case domain.ActionSetField:
-		return "Set " + a.Field + " = " + domain.Render(a.Value, facts)
+		return "Establecer " + a.Field + " = " + domain.Render(a.Value, facts)
 	case domain.ActionAddComment:
-		return "Comment: " + domain.Render(a.Text, facts)
+		return "Comentar: " + domain.Render(a.Text, facts)
 	case domain.ActionAddLabel:
-		return "Add the label " + a.Label
+		return "Añadir la etiqueta " + a.Label
 	case domain.ActionRemoveLabel:
-		return "Remove the label " + a.Label
+		return "Quitar la etiqueta " + a.Label
 	case domain.ActionCreateSubtask:
-		return "Create the subtask: " + domain.Render(a.Text, facts)
+		return "Crear la subtarea: " + domain.Render(a.Text, facts)
 	case domain.ActionSendWebhook:
-		return "Send a webhook to " + a.URL
+		return "Enviar un webhook a " + a.URL
 	case domain.ActionSendNotification:
-		return "Notify (" + a.Who + "): " + domain.Render(a.Text, facts)
+		return "Notificar (" + a.Who + "): " + domain.Render(a.Text, facts)
 	}
 	return a.Type
 }
