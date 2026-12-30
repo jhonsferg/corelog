@@ -131,7 +131,7 @@ func pathID(w http.ResponseWriter, r *http.Request, name string, notFound error)
 	return id, true
 }
 
-var errProjectNotFound = apperror.WithCode(apperror.KindNotFound, "project.not_found", "Proyecto no encontrado")
+var errProjectNotFound = apperror.WithCode(apperror.KindNotFound, "project.not_found", "Project not found")
 
 // List returns the rules of a project.
 func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
@@ -311,12 +311,12 @@ func (h *Handler) Validate(w http.ResponseWriter, r *http.Request) {
 func decodeStrict(r *http.Request, into any) error {
 	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 	if err != nil {
-		return apperror.WithCode(apperror.KindValidation, "validation.failed", "No se pudo leer el cuerpo de la peticion")
+		return apperror.WithCode(apperror.KindValidation, "validation.failed", "The request body could not be read")
 	}
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(into); err != nil || dec.More() {
-		return apperror.WithCode(apperror.KindValidation, "validation.failed", "El cuerpo de la peticion no es valido")
+		return apperror.WithCode(apperror.KindValidation, "validation.failed", "The request body is not valid")
 	}
 	return nil
 }
