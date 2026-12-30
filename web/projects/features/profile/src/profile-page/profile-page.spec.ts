@@ -55,7 +55,7 @@ const sessionsFixture = [
   },
   {
     id: 'other-1',
-    userAgent: 'Test mobile',
+    userAgent: 'Movil de prueba',
     createdAt: '2026-11-21T08:00:00Z',
     lastSeenAt: '2026-11-21T09:00:00Z',
     current: false,
@@ -126,13 +126,13 @@ function setup(): Mocks {
           children: [
             {
               path: '',
-              title: 'My profile',
+              title: 'Mi perfil',
               canDeactivate: [unsavedChangesGuard],
               component: ProfilePage,
             },
             {
               path: ':section',
-              title: 'My profile',
+              title: 'Mi perfil',
               canDeactivate: [unsavedChangesGuard],
               component: ProfilePage,
             },
@@ -161,19 +161,19 @@ function setup(): Mocks {
         provide: CountryStore,
         useValue: {
           countries: signal([
-            { code: 'PE', name: 'Peru', dialCode: '+51', example: '912345678', areas: [] },
+            { code: 'PE', name: 'Perú', dialCode: '+51', example: '912345678', areas: [] },
           ]),
           status: signal('ready'),
           find: () => ({
             code: 'PE',
-            name: 'Peru',
+            name: 'Perú',
             dialCode: '+51',
             example: '912345678',
             areas: [],
           }),
           defaultCountry: () => ({
             code: 'PE',
-            name: 'Peru',
+            name: 'Perú',
             dialCode: '+51',
             example: '912345678',
             areas: [],
@@ -256,12 +256,12 @@ describe('ProfilePage', () => {
         const harness = await render('/profile/general');
         await expectText(harness, 'Ana Torres');
 
-        expect(fieldLabelled(root(harness), /^First name/).value).toBe('Ana');
-        expect(fieldLabelled(root(harness), /^Last name/).value).toBe('Torres');
-        expect(fieldLabelled(root(harness), /^Job title/).value).toBe('Analista');
-        expect(fieldLabelled(root(harness), /^Email/).disabled).toBe(true);
+        expect(fieldLabelled(root(harness), /^Nombres/).value).toBe('Ana');
+        expect(fieldLabelled(root(harness), /^Apellidos/).value).toBe('Torres');
+        expect(fieldLabelled(root(harness), /^Cargo/).value).toBe('Analista');
+        expect(fieldLabelled(root(harness), /^Correo electrónico/).disabled).toBe(true);
         expect(root(harness).textContent).toContain('America/Bogota');
-        expect(buttonNamed(harness, 'Save changes')?.disabled).toBe(true);
+        expect(buttonNamed(harness, 'Guardar cambios')?.disabled).toBe(true);
       } finally {
         restoreViewport();
       }
@@ -272,8 +272,8 @@ describe('ProfilePage', () => {
       const harness = await render('/profile/general');
       await expectText(harness, 'Ana Torres');
 
-      typeInto(harness, /^Display name/, 'Ana T.');
-      buttonNamed(harness, 'Save changes')?.click();
+      typeInto(harness, /^Nombre para mostrar/, 'Ana T.');
+      buttonNamed(harness, 'Guardar cambios')?.click();
 
       await vi.waitFor(() =>
         expect(mocks.people.updateMe).toHaveBeenCalledWith(
@@ -298,13 +298,13 @@ describe('ProfilePage', () => {
       const harness = await render('/profile/general');
       await expectText(harness, 'Ana Torres');
 
-      const phone = fieldLabelled(root(harness), /^Phone/);
+      const phone = fieldLabelled(root(harness), /^Teléfono/);
       expect(phone.value).toBe('912 345 678');
-      expect(root(harness).textContent).toContain('Not verified');
-      expect(buttonNamed(harness, 'Verify phone')).toBeDefined();
+      expect(root(harness).textContent).toContain('Sin verificar');
+      expect(buttonNamed(harness, 'Verificar teléfono')).toBeDefined();
 
-      typeInto(harness, /^Job title/, 'Another job title');
-      buttonNamed(harness, 'Save changes')?.click();
+      typeInto(harness, /^Cargo/, 'Otro cargo');
+      buttonNamed(harness, 'Guardar cambios')?.click();
       await vi.waitFor(() => expect(mocks.people.updateMe).toHaveBeenCalled());
       expect(mocks.people.updateMe.mock.calls[0][0]).not.toHaveProperty('phone');
     });
@@ -314,8 +314,8 @@ describe('ProfilePage', () => {
       const harness = await render('/profile/general');
       await expectText(harness, 'Ana Torres');
 
-      typeInto(harness, /^Phone/, '987654321');
-      buttonNamed(harness, 'Save changes')?.click();
+      typeInto(harness, /^Teléfono/, '987654321');
+      buttonNamed(harness, 'Guardar cambios')?.click();
       await vi.waitFor(() =>
         expect(mocks.people.updateMe).toHaveBeenCalledWith(
           expect.objectContaining({ phone: { country: 'PE', number: '987654321' } }),
@@ -336,9 +336,9 @@ describe('ProfilePage', () => {
       const harness = await render('/profile/general');
       await expectText(harness, 'Ana Torres');
 
-      typeInto(harness, /^Phone/, '987654321');
-      buttonNamed(harness, 'Save changes')?.click();
-      await expectText(harness, 'This phone number is already used by another account.');
+      typeInto(harness, /^Teléfono/, '987654321');
+      buttonNamed(harness, 'Guardar cambios')?.click();
+      await expectText(harness, 'Este teléfono ya está en uso en otra cuenta.');
     });
 
     it('maps server field errors to the matching field', async () => {
@@ -347,17 +347,17 @@ describe('ProfilePage', () => {
         throwError((): ApiError => ({
           status: 422,
           code: 'validation.failed',
-          message: 'Review the data',
-          details: [{ field: 'job_title', message: 'Job title too long' }],
+          message: 'Revisa los datos',
+          details: [{ field: 'job_title', message: 'Cargo demasiado largo' }],
         })),
       );
       const harness = await render('/profile/general');
       await expectText(harness, 'Ana Torres');
 
-      typeInto(harness, /^Job title/, 'Another job title');
-      buttonNamed(harness, 'Save changes')?.click();
+      typeInto(harness, /^Cargo/, 'Otro cargo');
+      buttonNamed(harness, 'Guardar cambios')?.click();
 
-      await expectText(harness, 'Job title too long');
+      await expectText(harness, 'Cargo demasiado largo');
     });
 
     it('maps the timezone error code to the timezone field', async () => {
@@ -366,17 +366,17 @@ describe('ProfilePage', () => {
         throwError((): ApiError => ({
           status: 422,
           code: 'user.timezone_invalid',
-          message: 'Invalid time zone',
+          message: 'Zona horaria no válida',
           details: [],
         })),
       );
       const harness = await render('/profile/general');
       await expectText(harness, 'Ana Torres');
 
-      typeInto(harness, /^Job title/, 'Another job title');
-      buttonNamed(harness, 'Save changes')?.click();
+      typeInto(harness, /^Cargo/, 'Otro cargo');
+      buttonNamed(harness, 'Guardar cambios')?.click();
 
-      await expectText(harness, 'Invalid time zone.');
+      await expectText(harness, 'Zona horaria no válida.');
     });
 
     it('asks before leaving the section with unsaved changes and stays when the user chooses to keep editing', async () => {
@@ -385,7 +385,7 @@ describe('ProfilePage', () => {
       const harness = await render('/profile/general');
       await expectText(harness, 'Ana Torres');
 
-      typeInto(harness, /^Display name/, 'Ana T.');
+      typeInto(harness, /^Nombre para mostrar/, 'Ana T.');
       void harness.navigateByUrl('/profile/notifications');
 
       await vi.waitFor(() =>
@@ -394,8 +394,8 @@ describe('ProfilePage', () => {
         ),
       );
       harness.detectChanges();
-      expect(fieldLabelled(root(harness), /^Display name/).value).toBe('Ana T.');
-      expect(switchNamed(harness, 'In-app notices')).toBeNull();
+      expect(fieldLabelled(root(harness), /^Nombre para mostrar/).value).toBe('Ana T.');
+      expect(switchNamed(harness, 'Avisos en la aplicación')).toBeNull();
     });
 
     it('leaves the section after confirming the exit', async () => {
@@ -404,12 +404,12 @@ describe('ProfilePage', () => {
       const harness = await render('/profile/general');
       await expectText(harness, 'Ana Torres');
 
-      typeInto(harness, /^Display name/, 'Ana T.');
+      typeInto(harness, /^Nombre para mostrar/, 'Ana T.');
       void harness.navigateByUrl('/profile/notifications');
 
       await vi.waitFor(() => {
         harness.detectChanges();
-        expect(switchNamed(harness, 'In-app notices')).not.toBeNull();
+        expect(switchNamed(harness, 'Avisos en la aplicación')).not.toBeNull();
       });
     });
   });
@@ -418,10 +418,10 @@ describe('ProfilePage', () => {
     it('lists the sessions and closes one that is not the current session', async () => {
       const mocks = setup();
       const harness = await render('/profile/security');
-      await expectText(harness, 'Test mobile');
-      expect(root(harness).textContent).toContain('This session');
+      await expectText(harness, 'Movil de prueba');
+      expect(root(harness).textContent).toContain('Esta sesión');
 
-      buttonNamed(harness, 'Close')?.click();
+      buttonNamed(harness, 'Cerrar')?.click();
 
       await vi.waitFor(() => expect(mocks.security.revokeSession).toHaveBeenCalledWith('other-1'));
     });
@@ -429,26 +429,26 @@ describe('ProfilePage', () => {
     it('requires the password before deactivating the account', async () => {
       const mocks = setup();
       const harness = await render('/profile/security');
-      await expectText(harness, 'Test mobile');
+      await expectText(harness, 'Movil de prueba');
 
-      buttonNamed(harness, 'Delete account')?.click();
-      await expectText(harness, 'All your sessions will be closed');
+      buttonNamed(harness, 'Eliminar cuenta')?.click();
+      await expectText(harness, 'Se cerrarán todas tus sesiones');
 
       const dialog = root(harness).querySelector('[role="dialog"]') as HTMLElement;
       const confirm = Array.from(
         dialog.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
-      ).find((button) => button.textContent?.trim() === 'Delete account');
+      ).find((button) => button.textContent?.trim() === 'Eliminar cuenta');
       expect(confirm?.disabled).toBe(true);
 
-      const password = fieldLabelled(dialog, /^Current password/);
-      password.value = 'test-password';
+      const password = fieldLabelled(dialog, /^Contraseña actual/);
+      password.value = 'clave-prueba';
       password.dispatchEvent(new Event('input'));
       harness.detectChanges();
       expect(confirm?.disabled).toBe(false);
       confirm?.click();
 
       await vi.waitFor(() =>
-        expect(mocks.security.deactivateAccount).toHaveBeenCalledWith('test-password'),
+        expect(mocks.security.deactivateAccount).toHaveBeenCalledWith('clave-prueba'),
       );
       expect(mocks.auth.logout).toHaveBeenCalled();
       await vi.waitFor(() => expect(mocks.location.urls).toContain('/login'));
@@ -459,10 +459,10 @@ describe('ProfilePage', () => {
       const harness = await render('/profile/notifications');
       await vi.waitFor(() => {
         harness.detectChanges();
-        expect(switchNamed(harness, 'In-app notices')).not.toBeNull();
+        expect(switchNamed(harness, 'Avisos en la aplicación')).not.toBeNull();
       });
 
-      (switchNamed(harness, 'In-app notices') as HTMLElement).click();
+      (switchNamed(harness, 'Avisos en la aplicación') as HTMLElement).click();
 
       await vi.waitFor(() =>
         expect(mocks.notifications.updatePreferences).toHaveBeenCalledWith(false),
@@ -472,45 +472,45 @@ describe('ProfilePage', () => {
     it('changes the theme from the appearance section', async () => {
       const mocks = setup();
       const harness = await render('/profile/appearance');
-      await expectText(harness, 'Appearance');
+      await expectText(harness, 'Apariencia');
 
-      radioNamed(harness, 'Light').click();
+      radioNamed(harness, 'Claro').click();
       expect(mocks.theme.setMode).toHaveBeenCalledWith('light');
 
-      radioNamed(harness, 'System').click();
+      radioNamed(harness, 'Sistema').click();
       expect(mocks.theme.setMode).toHaveBeenCalledWith('system');
     });
 
     it('marks the active theme as the selected radio card', async () => {
       setup();
       const harness = await render('/profile/appearance');
-      await expectText(harness, 'Appearance');
+      await expectText(harness, 'Apariencia');
 
-      expect(radioNamed(harness, 'Dark').checked).toBe(true);
-      expect(radioNamed(harness, 'Light').checked).toBe(false);
+      expect(radioNamed(harness, 'Oscuro').checked).toBe(true);
+      expect(radioNamed(harness, 'Claro').checked).toBe(false);
     });
 
     it('does not offer unavailable features: no placeholders and no tokens section', async () => {
       setup();
       const harness = await render('/profile/security');
-      await expectText(harness, 'Test mobile');
-      expect(root(harness).textContent).not.toContain('Coming soon');
+      await expectText(harness, 'Movil de prueba');
+      expect(root(harness).textContent).not.toContain('Próximamente');
     });
 
     it('shows the general section for an unknown address', async () => {
       setup();
       const harness = await render('/profile/unknown');
-      await expectText(harness, 'Personal data');
+      await expectText(harness, 'Datos personales');
     });
 
     it('offers to close the other sessions and confirms before doing it', async () => {
       const mocks = setup();
       const harness = await render('/profile/security');
-      await expectText(harness, 'Test mobile');
+      await expectText(harness, 'Movil de prueba');
 
-      buttonNamed(harness, 'Close the other sessions')?.click();
-      await expectText(harness, 'Close the other sessions?');
-      buttonNamed(harness, 'Yes, close')?.click();
+      buttonNamed(harness, 'Cerrar las demás sesiones')?.click();
+      await expectText(harness, '¿Cerrar las demás sesiones?');
+      buttonNamed(harness, 'Sí, cerrar')?.click();
 
       await vi.waitFor(() => expect(mocks.security.revokeOtherSessions).toHaveBeenCalled());
     });
@@ -521,7 +521,7 @@ describe('ProfilePage', () => {
         of(
           Array.from({ length: 7 }, (_, index) => ({
             id: `s-${index}`,
-            userAgent: `Device ${index}`,
+            userAgent: `Equipo ${index}`,
             createdAt: '2026-11-21T08:00:00Z',
             lastSeenAt: '2026-11-21T09:00:00Z',
             current: index === 0,
@@ -529,34 +529,34 @@ describe('ProfilePage', () => {
         ),
       );
       const harness = await render('/profile/security');
-      await expectText(harness, 'Device 4');
-      expect(root(harness).textContent).not.toContain('Device 5');
+      await expectText(harness, 'Equipo 4');
+      expect(root(harness).textContent).not.toContain('Equipo 5');
 
-      buttonNamed(harness, 'Show 2 more sessions')?.click();
-      await expectText(harness, 'Device 6');
+      buttonNamed(harness, 'Mostrar 2 sesiones más')?.click();
+      await expectText(harness, 'Equipo 6');
     });
 
     it('shows the strength of the new password while typing', async () => {
       setup();
       const harness = await render('/profile/security');
-      await expectText(harness, 'New password');
+      await expectText(harness, 'Nueva contraseña');
 
-      const field = fieldLabelled(root(harness), /^New password/);
-      field.value = 'S3cure-password-2026!';
+      const field = fieldLabelled(root(harness), /^Nueva contraseña/);
+      field.value = 'Cl4ve-segura-2026!';
       field.dispatchEvent(new Event('input'));
       harness.detectChanges();
 
       expect(root(harness).querySelector('app-password-strength [data-level]')).not.toBeNull();
-      expect(root(harness).textContent).toContain('Password strength');
+      expect(root(harness).textContent).toContain('Seguridad de la contraseña');
     });
   });
 
   it('shows one account summary with the role label and no section navigation of its own', async () => {
     setup();
     const harness = await render('/profile');
-    await expectText(harness, 'User');
+    await expectText(harness, 'Usuario');
 
-    expect(root(harness).querySelector('[aria-label="Account summary"]')).not.toBeNull();
+    expect(root(harness).querySelector('[aria-label="Resumen de la cuenta"]')).not.toBeNull();
     expect(root(harness).querySelectorAll('app-user-avatar').length).toBe(1);
     expect(root(harness).querySelector('nav')).toBeNull();
   });
