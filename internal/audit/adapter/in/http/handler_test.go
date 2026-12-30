@@ -52,7 +52,7 @@ func (f fakeOrgs) RequireAdmin(_ context.Context, u, o uuid.UUID) error {
 	if f.admins[[2]uuid.UUID{u, o}] {
 		return nil
 	}
-	return apperror.WithCode(apperror.KindForbidden, "org.forbidden", "no permission")
+	return apperror.WithCode(apperror.KindForbidden, "org.forbidden", "sin permiso")
 }
 
 type env struct {
@@ -83,7 +83,7 @@ func setup(t *testing.T) *env {
 		return domain.Entry{ID: id, OrganizationID: &o, Action: "org.updated", EntityType: "organization",
 			Summary: summary, CreatedAt: time.Date(2026, 1, 1, 0, 0, int(id), 0, time.UTC), ActorName: "Ana"}
 	}
-	repo := &fakeRepo{entries: []domain.Entry{mk(3, orgA, "=cmd|' /C calc'!A0"), mk(2, orgB, "other org"), mk(1, orgA, "first")}}
+	repo := &fakeRepo{entries: []domain.Entry{mk(3, orgA, "=cmd|' /C calc'!A0"), mk(2, orgB, "otra org"), mk(1, orgA, "primero")}}
 	svc := usecase.NewService(repo, fakeOrgs{admins: map[[2]uuid.UUID]bool{{ownerID, orgA}: true}})
 	r := chi.NewRouter()
 	httpadapter.NewHandler(svc, secret).RegisterRoutes(r)
@@ -138,7 +138,7 @@ func TestOrganizationAuditScopeAndRoles(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("owner: %d %s", rec.Code, rec.Body)
 	}
-	if strings.Contains(rec.Body.String(), "other org") {
+	if strings.Contains(rec.Body.String(), "otra org") {
 		t.Fatal("entries of another organization leaked")
 	}
 	// The organization scope wins over any filter the caller sends.
@@ -151,7 +151,7 @@ func TestOrganizationAuditScopeAndRoles(t *testing.T) {
 func TestAuditFilterValidationAndPaging(t *testing.T) {
 	t.Parallel()
 	e := setup(t)
-	for _, q := range []string{"actor=nope", "from=yesterday", "to=2026-13-40", "limit=0", "limit=999", "cursor=!!!", "from=2026-02-01&to=2026-01-01"} {
+	for _, q := range []string{"actor=nope", "from=ayer", "to=2026-13-40", "limit=0", "limit=999", "cursor=!!!", "from=2026-02-01&to=2026-01-01"} {
 		rec := e.get("/admin/audit?"+q, e.admin)
 		if rec.Code != http.StatusUnprocessableEntity || !strings.Contains(rec.Body.String(), "audit.filter_invalid") {
 			t.Errorf("%q: %d %s", q, rec.Code, rec.Body)
@@ -176,7 +176,7 @@ func TestAuditExportIsCSVAndNeutralisesFormulas(t *testing.T) {
 		t.Fatalf("headers: %d %v", rec.Code, rec.Header())
 	}
 	body := rec.Body.String()
-	if !strings.HasPrefix(body, "id,date,actor,action,entity,entity_id,summary,ip,request_id") {
+	if !strings.HasPrefix(body, "id,fecha,actor,accion,entidad,id_entidad,resumen,ip,id_peticion") {
 		t.Fatalf("header row: %q", body)
 	}
 	if strings.Contains(body, ",=cmd") || !strings.Contains(body, "'=cmd") {
