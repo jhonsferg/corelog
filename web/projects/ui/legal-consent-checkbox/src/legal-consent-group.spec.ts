@@ -7,10 +7,10 @@ import { LegalStore, type ConsentRef, type LegalDocumentSummary } from '@corelog
 import { LegalConsentGroup } from './legal-consent-group';
 
 const DOCS: LegalDocumentSummary[] = [
-  ['privacy_policy', 'Privacy', true, 2],
-  ['data_processing', 'Data', true, 1],
-  ['terms_of_use', 'Terms', true, 5],
-  ['communications', 'Communications', false, 1],
+  ['privacy_policy', 'Privacidad', true, 2],
+  ['data_processing', 'Datos', true, 1],
+  ['terms_of_use', 'Términos', true, 5],
+  ['communications', 'Comunicaciones', false, 1],
 ].map(([slug, title, required, version]) => ({
   slug: slug as string,
   title: title as string,
@@ -77,11 +77,11 @@ describe('LegalConsentGroup', () => {
     const { el } = setup();
     expect(boxes(el)).toHaveLength(4);
     expect(boxes(el).some((b) => b.checked)).toBe(false);
-    expect(el.textContent).toContain('I have read and accept the');
-    expect(el.textContent).toContain('Privacy policy');
-    expect(el.textContent).toContain('processing of my personal data');
-    expect(el.textContent).toContain('Terms of use');
-    expect(el.textContent).toContain('(optional)');
+    expect(el.textContent).toContain('He leído y acepto la');
+    expect(el.textContent).toContain('Política de privacidad');
+    expect(el.textContent).toContain('tratamiento de mis datos personales');
+    expect(el.textContent).toContain('Términos de uso');
+    expect(el.textContent).toContain('(opcional)');
   });
 
   it('is invalid until the three required documents are ticked, whatever the optional one', () => {
@@ -128,13 +128,13 @@ describe('LegalConsentGroup', () => {
     fixture.detectChanges();
     const alerts = el.querySelectorAll('[role="alert"]');
     expect(alerts).toHaveLength(1);
-    expect(alerts[0].textContent).toContain('terms of use');
+    expect(alerts[0].textContent).toContain('términos de uso');
   });
 
   it('opens the document from the link and ticks the box when accepted in the modal', async () => {
     const { fixture, host, el } = setup();
     Array.from(el.querySelectorAll<HTMLElement>('button, [role="button"]'))
-      .find((b) => b.textContent?.trim() === 'Terms of use')
+      .find((b) => b.textContent?.trim() === 'Términos de uso')
       ?.click();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -145,7 +145,7 @@ describe('LegalConsentGroup', () => {
     expect(boxes(el)[2].checked).toBe(false);
 
     Array.from(el.querySelectorAll<HTMLButtonElement>('[role="dialog"] button'))
-      .find((b) => b.textContent?.includes('Accept and close'))
+      .find((b) => b.textContent?.includes('Aceptar y cerrar'))
       ?.click();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -158,7 +158,7 @@ describe('LegalConsentGroup', () => {
 
   it('offers a retry when the documents cannot be loaded', () => {
     const { el } = setup('error');
-    expect(el.querySelector('[role="alert"]')?.textContent).toContain('could not be loaded');
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('No se pudieron cargar');
     expect(boxes(el)).toHaveLength(0);
   });
 });
