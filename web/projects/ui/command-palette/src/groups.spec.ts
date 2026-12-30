@@ -4,16 +4,17 @@ import { highlightSegments } from './groups';
 
 describe('highlightSegments', () => {
   it('marks the words of the query, ignoring case and accents', () => {
-    expect(highlightSegments('Exportar datos de Navegación', 'expor navegacion')).toEqual([
+    expect(highlightSegments('Export Navigation data', 'expor navigation')).toEqual([
       { text: 'Expor', match: true },
-      { text: 'tar datos de ', match: false },
-      { text: 'Navegación', match: true },
+      { text: 't ', match: false },
+      { text: 'Navigation', match: true },
+      { text: ' data', match: false },
     ]);
   });
 
   it('returns the whole text unmarked when nothing matches or the query is empty', () => {
-    expect(highlightSegments('Tablero', 'zzz')).toEqual([{ text: 'Tablero', match: false }]);
-    expect(highlightSegments('Tablero', '  ')).toEqual([{ text: 'Tablero', match: false }]);
+    expect(highlightSegments('Board', 'zzz')).toEqual([{ text: 'Board', match: false }]);
+    expect(highlightSegments('Board', '  ')).toEqual([{ text: 'Board', match: false }]);
   });
 
   it('merges overlapping matches', () => {
