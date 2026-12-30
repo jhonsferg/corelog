@@ -123,7 +123,7 @@ test.describe('backlog y sprints', () => {
   test('drag a backlog issue into a sprint and edit its points', async ({ as, api, data }) => {
     const project = await scrumProject(api, data);
     const owner = await api('owner');
-    const issue = await createIssueViaApi(owner, project.id, 'Arrastrada', { story_points: 2 });
+    const issue = await createIssueViaApi(owner, project.id, 'Dragged', { story_points: 2 });
     const sprint = await owner.post('sprints', {
       params: { project_id: project.id },
       data: { name: 'Drag sprint' },
@@ -169,10 +169,10 @@ test.describe('backlog layout', () => {
       'For the layout',
       'User sign-up',
       'User removal',
-      'Exportar a CSV',
+      'Export to CSV',
       'Notifications',
       'Metrics dashboard',
-      'Modo oscuro',
+      'Dark mode',
       'Calendar integration',
     ]) {
       ids.push((await createIssueViaApi(owner, project.id, summary, { story_points: 3 })).id);
