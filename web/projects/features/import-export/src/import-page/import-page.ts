@@ -45,10 +45,10 @@ import {
 type Step = 0 | 1 | 2 | 3;
 
 const STEPS: readonly StepperStep[] = [
-  { label: 'Archivo' },
-  { label: 'Columnas' },
-  { label: 'Revisión' },
-  { label: 'Importación' },
+  { label: 'File' },
+  { label: 'Columns' },
+  { label: 'Review' },
+  { label: 'Import' },
 ];
 
 /** Consecutive failed progress reads tolerated before the person is told. */
