@@ -353,7 +353,7 @@ func TestTemplatesAreListedWithSpanishLabels(t *testing.T) {
 			t.Fatalf("template %s has no description or statuses", tpl.ID)
 		}
 	}
-	if names["task_tracking"] != "Seguimiento de tareas" {
+	if names["task_tracking"] != "Task tracking" {
 		t.Fatalf("names = %v", names)
 	}
 }
@@ -408,7 +408,7 @@ func TestOrganizationStatusesReadAndWritePermissions(t *testing.T) {
 	if _, err := f.svc.ListStatuses(ctx, f.outsider, f.org1); apperror.KindOf(err) != apperror.KindNotFound {
 		t.Fatalf("outsider read: %v", err)
 	}
-	if _, err := f.svc.CreateStatus(ctx, f.orgMember, f.org1, "Nuevo", domain.CategoryTodo); apperror.KindOf(err) != apperror.KindForbidden {
+	if _, err := f.svc.CreateStatus(ctx, f.orgMember, f.org1, "New", domain.CategoryTodo); apperror.KindOf(err) != apperror.KindForbidden {
 		t.Fatalf("member write: %v", err)
 	}
 	if _, err := f.svc.CreateStatus(ctx, f.orgAdmin, f.org1, "hecho", domain.CategoryDone); codeOf(err) != "workflow.status_name_taken" {
@@ -428,11 +428,11 @@ func TestRenameUpdatesWorkflowsAndCategoryChangeIsRefusedWhenInvalid(t *testing.
 	ctx := context.Background()
 	doneID := uuidOf(t, statusIDByName(t, f.workflow(), "Hecho"))
 
-	renamed := "Completado"
+	renamed := "Completed"
 	if _, err := f.svc.UpdateStatus(ctx, f.orgAdmin, f.org1, doneID, port.StatusPatch{Name: &renamed}); err != nil {
 		t.Fatal(err)
 	}
-	if statusIDByName(t, f.workflow(), "Completado") == "" || f.version() != 2 {
+	if statusIDByName(t, f.workflow(), "Completed") == "" || f.version() != 2 {
 		t.Fatalf("rename did not reach the workflow, version %d", f.version())
 	}
 
@@ -465,7 +465,7 @@ func TestDeleteStatusNeedsNoUseOrReassignment(t *testing.T) {
 		t.Fatalf("reassign onto a flow status that merges transitions: %v", err)
 	}
 	// Without issues or history, a status outside every workflow is deleted without reassignment.
-	orphan, err := f.svc.CreateStatus(ctx, f.orgAdmin, f.org1, "Huérfano", domain.CategoryTodo)
+	orphan, err := f.svc.CreateStatus(ctx, f.orgAdmin, f.org1, "Orphan", domain.CategoryTodo)
 	if err != nil {
 		t.Fatal(err)
 	}
