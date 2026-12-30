@@ -6,7 +6,7 @@
 >
   <div class="event-panel" data-testid="event-panel">
     @if (loading()) {
-      <p class="event-panel__status" role="status">Cargando el evento...</p>
+      <p class="event-panel__status" role="status">Loading the event...</p>
     } @else if (error(); as message) {
       <p class="event-panel__error" role="alert">{{ message }}</p>
     } @else if (detail(); as event) {
@@ -14,7 +14,7 @@
         <div class="event-panel__fact">
           <dt>
             <i class="pi pi-clock" aria-hidden="true"></i
-            ><span class="u-visually-hidden">Cuándo</span>
+            ><span class="u-visually-hidden">When</span>
           </dt>
           <dd data-testid="event-when">{{ when() }}</dd>
         </div>
@@ -22,7 +22,7 @@
           <div class="event-panel__fact">
             <dt>
               <i class="pi pi-refresh" aria-hidden="true"></i
-              ><span class="u-visually-hidden">Repetición</span>
+              ><span class="u-visually-hidden">Repeat</span>
             </dt>
             <dd data-testid="event-recurrence">{{ text }}</dd>
           </div>
@@ -31,7 +31,7 @@
           <div class="event-panel__fact">
             <dt>
               <i class="pi pi-map-marker" aria-hidden="true"></i
-              ><span class="u-visually-hidden">Lugar</span>
+              ><span class="u-visually-hidden">Location</span>
             </dt>
             <dd>{{ event.location }}</dd>
           </div>
@@ -39,7 +39,7 @@
         <div class="event-panel__fact">
           <dt>
             <i class="pi pi-eye" aria-hidden="true"></i
-            ><span class="u-visually-hidden">Visibilidad</span>
+            ><span class="u-visually-hidden">Visibility</span>
           </dt>
           <dd>{{ visibilityLabel[event.visibility] }}</dd>
         </div>
@@ -51,7 +51,7 @@
 
       @if (event.attendees.length > 0) {
         <section class="event-panel__section" aria-labelledby="event-panel-guests">
-          <h3 class="event-panel__heading" id="event-panel-guests">Invitados</h3>
+          <h3 class="event-panel__heading" id="event-panel-guests">Guests</h3>
           <ul class="event-panel__guests">
             @for (guest of event.attendees; track guest.userId) {
               <li class="event-panel__guest">
@@ -67,8 +67,8 @@
 
       @if (event.myResponse !== null) {
         <section class="event-panel__section" aria-labelledby="event-panel-rsvp">
-          <h3 class="event-panel__heading" id="event-panel-rsvp">¿Vas a asistir?</h3>
-          <div class="event-panel__rsvp" role="group" aria-label="Tu respuesta">
+          <h3 class="event-panel__heading" id="event-panel-rsvp">Will you attend?</h3>
+          <div class="event-panel__rsvp" role="group" aria-label="Your answer">
             @for (response of responses; track response) {
               <button
                 type="button"
@@ -91,19 +91,14 @@
   @if (detail()?.canEdit) {
     <ng-container panelFooter>
       <p-button
-        label="Eliminar"
+        label="Delete"
         severity="danger"
         [outlined]="true"
         data-testid="event-delete"
         [disabled]="busy()"
         (onClick)="remove.emit()"
       />
-      <p-button
-        label="Editar"
-        data-testid="event-edit"
-        [disabled]="busy()"
-        (onClick)="edit.emit()"
-      />
+      <p-button label="Edit" data-testid="event-edit" [disabled]="busy()" (onClick)="edit.emit()" />
     </ng-container>
   }
 </app-side-panel>
