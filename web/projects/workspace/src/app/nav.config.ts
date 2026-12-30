@@ -6,24 +6,24 @@ import type { ShellNavConfig } from '@corelog/ui/app-shell';
  */
 export const WORKSPACE_NAV: ShellNavConfig = {
   menus: [
-    { key: 'projects', label: 'Proyectos', path: '/projects' },
-    { key: 'filters', label: 'Filtros', path: '/issues' },
+    { key: 'projects', label: 'Projects', path: '/projects' },
+    { key: 'filters', label: 'Filters', path: '/issues' },
     {
       key: 'dashboards',
-      label: 'Paneles',
+      label: 'Dashboards',
       path: '/dashboard',
       extras: [
-        { key: 'calendar', label: 'Calendario', path: '/calendar' },
-        { key: 'all-dashboards', label: 'Todos los paneles', path: '/dashboards' },
-        { key: 'notes', label: 'Mis apuntes', path: '/notes' },
-        { key: 'timesheet', label: 'Mi hoja de horas', path: '/timesheet' },
+        { key: 'calendar', label: 'Calendar', path: '/calendar' },
+        { key: 'all-dashboards', label: 'All dashboards', path: '/dashboards' },
+        { key: 'notes', label: 'My notes', path: '/notes' },
+        { key: 'timesheet', label: 'My timesheet', path: '/timesheet' },
       ],
     },
     {
       key: 'teams',
-      label: 'Equipos',
+      label: 'Teams',
       path: '/teams',
-      extras: [{ key: 'people', label: 'Ver personas', path: '/people' }],
+      extras: [{ key: 'people', label: 'View people', path: '/people' }],
     },
   ],
   sidebars: {
@@ -32,7 +32,7 @@ export const WORKSPACE_NAV: ShellNavConfig = {
     'org-admin': [
       {
         key: 'org-settings',
-        label: 'Configuración',
+        label: 'Settings',
         path: '/admin/organization/settings',
         external: true,
         icon: 'settings',
@@ -40,7 +40,7 @@ export const WORKSPACE_NAV: ShellNavConfig = {
       },
       {
         key: 'org-members',
-        label: 'Miembros',
+        label: 'Members',
         path: '/admin/organization/members',
         external: true,
         icon: 'members',
@@ -48,7 +48,7 @@ export const WORKSPACE_NAV: ShellNavConfig = {
       },
       {
         key: 'org-invitations',
-        label: 'Invitaciones',
+        label: 'Invitations',
         path: '/admin/organization/invitations',
         external: true,
         icon: 'invitations',
@@ -56,7 +56,7 @@ export const WORKSPACE_NAV: ShellNavConfig = {
       },
       {
         key: 'org-audit',
-        label: 'Auditoría',
+        label: 'Audit',
         path: '/admin/organization/audit',
         external: true,
         icon: 'security',
@@ -64,7 +64,7 @@ export const WORKSPACE_NAV: ShellNavConfig = {
       },
       {
         key: 'org-legal',
-        label: 'Documentos legales',
+        label: 'Legal documents',
         path: '/admin/organization/legal',
         icon: 'security',
         permission: 'platform.admin',
@@ -72,22 +72,22 @@ export const WORKSPACE_NAV: ShellNavConfig = {
     ],
     profile: [
       { key: 'profile', label: 'General', path: '/profile', icon: 'profile', exact: true },
-      { key: 'security', label: 'Seguridad', path: '/profile/security', icon: 'security' },
+      { key: 'security', label: 'Security', path: '/profile/security', icon: 'security' },
       {
         key: 'notifications',
-        label: 'Notificaciones',
+        label: 'Notifications',
         path: '/profile/notifications',
         icon: 'bell',
       },
-      { key: 'appearance', label: 'Apariencia', path: '/profile/appearance', icon: 'appearance' },
-      { key: 'tokens', label: 'Tokens de acceso', path: '/profile/tokens', icon: 'security' },
-      { key: 'privacy', label: 'Privacidad', path: '/profile/privacy', icon: 'security' },
+      { key: 'appearance', label: 'Appearance', path: '/profile/appearance', icon: 'appearance' },
+      { key: 'tokens', label: 'Access tokens', path: '/profile/tokens', icon: 'security' },
+      { key: 'privacy', label: 'Privacy', path: '/profile/privacy', icon: 'security' },
     ],
   },
   sidebarTitles: {
-    project: 'Proyecto',
-    'org-admin': 'Organización',
-    profile: 'Mi cuenta',
+    project: 'Project',
+    'org-admin': 'Organization',
+    profile: 'My account',
   },
 };
 
