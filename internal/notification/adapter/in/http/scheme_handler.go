@@ -135,7 +135,7 @@ func decodeScheme(r *http.Request) (domain.Scheme, error) {
 func pathID(r *http.Request, name string) (uuid.UUID, error) {
 	id, err := uuid.Parse(chi.URLParam(r, name))
 	if err != nil {
-		return uuid.Nil, apperror.WithCode(apperror.KindNotFound, "notification.scope_not_found", "Recurso no encontrado")
+		return uuid.Nil, apperror.WithCode(apperror.KindNotFound, "notification.scope_not_found", "Resource not found")
 	}
 	return id, nil
 }
