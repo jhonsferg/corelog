@@ -6,7 +6,7 @@ import { Button } from 'primeng/button';
 export interface ShortcutEntry {
   /** A single key ('c', '/', '?') or a two-key sequence separated by one space ('g b'). */
   readonly keys: string;
-  /** Spanish text shown in the dialog. */
+  /** Text shown in the dialog. */
   readonly description: string;
   /** Heading of the dialog section. Groups keep the order of first appearance. */
   readonly group: string;
