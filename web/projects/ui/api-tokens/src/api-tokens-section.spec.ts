@@ -20,7 +20,7 @@ function setup(tokens: readonly ApiToken[] = [TOKEN], api: Partial<ApiTokenApiSe
   const service = {
     list: vi.fn(() => of(tokens)),
     create: vi.fn(() =>
-      of({ token: { ...TOKEN, id: 't2', name: 'Nuevo' }, secret: 'cl_pat_secretvalue' }),
+      of({ token: { ...TOKEN, id: 't2', name: 'New' }, secret: 'cl_pat_secretvalue' }),
     ),
     revoke: vi.fn(() => of(undefined)),
     ...api,
@@ -48,8 +48,8 @@ describe('ApiTokensSection', () => {
     const item = el.querySelector('[data-testid="token-item"]');
     expect(item?.textContent).toContain('CI');
     expect(item?.textContent).toContain('cl_pat_ab12');
-    expect(item?.textContent).toContain('Activo');
-    expect(item?.textContent).toContain('Nunca');
+    expect(item?.textContent).toContain('Active');
+    expect(item?.textContent).toContain('Never');
   });
 
   it('shows the empty state without tokens', () => {
@@ -60,7 +60,7 @@ describe('ApiTokensSection', () => {
   it('shows an error with retry when the list fails', async () => {
     const { fixture, el } = setup([], { list: vi.fn(() => throwError(() => new Error('x'))) });
     await settle(fixture);
-    expect(el.textContent).toContain('No se pudieron cargar tus tokens');
+    expect(el.textContent).toContain('Your tokens could not be loaded');
   });
 
   it('reveals the new token once and forgets it when dismissed', async () => {
@@ -68,14 +68,14 @@ describe('ApiTokensSection', () => {
     el.querySelector<HTMLButtonElement>('[data-testid="token-new"] button')?.click();
     fixture.detectChanges();
     const name = document.querySelector<HTMLInputElement>('[data-testid="token-name"]');
-    name!.value = 'Nuevo';
+    name!.value = 'New';
     name!.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     document.querySelector<HTMLButtonElement>('[data-testid="token-create"] button')?.click();
     await settle(fixture);
 
     expect(service.create).toHaveBeenCalledWith(
-      expect.objectContaining({ name: 'Nuevo', scopes: ['read'] }),
+      expect.objectContaining({ name: 'New', scopes: ['read'] }),
     );
     const field = document.querySelector<HTMLInputElement>('[data-testid="secret-reveal-value"]');
     expect(field?.value).toBe('cl_pat_secretvalue');
@@ -96,7 +96,7 @@ describe('ApiTokensSection', () => {
     el.querySelector<HTMLButtonElement>('[data-testid="token-revoke"] button')?.click();
     fixture.detectChanges();
     const confirm = Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
-      b.textContent?.includes('Revocar token'),
+      b.textContent?.includes('Revoke token'),
     );
     confirm?.click();
     await settle(fixture);
@@ -109,7 +109,7 @@ describe('ApiTokensSection', () => {
     const revoked: ApiToken = {
       ...TOKEN,
       id: 't9',
-      name: 'Viejo',
+      name: 'Old',
       revokedAt: '2026-02-03T10:00:00Z',
     };
     const list = vi.fn((include?: boolean) => of(include ? [TOKEN, revoked] : [TOKEN]));
