@@ -1,15 +1,19 @@
 @if (org(); as current) {
   <app-page-container variant="reading" pageName="org-settings" [ready]="true">
-    <app-page-header banner="settings" title="Organization settings" [subtitle]="current.name" />
+    <app-page-header
+      banner="settings"
+      title="Configuración de la organización"
+      [subtitle]="current.name"
+    />
 
     <div class="org-settings-page">
       @if (!canEdit()) {
         <p-message severity="info" [closable]="false">
           <span class="org-settings-page__alert">
-            <strong>Read only</strong>
+            <strong>Solo lectura</strong>
             <span
-              >Only owners and administrators can change the settings. You can view the current
-              values.</span
+              >Solo los propietarios y administradores pueden cambiar la configuración. Puedes ver
+              los valores actuales.</span
             >
           </span>
         </p-message>
@@ -17,21 +21,21 @@
 
       <form
         class="org-settings-page__form"
-        aria-label="Organization settings"
+        aria-label="Configuración de la organización"
         novalidate
         [formGroup]="form"
         (ngSubmit)="save()"
       >
         <app-section
-          title="Identity"
-          description="How the organization is shown to its members."
-          ariaLabel="Identity"
+          title="Identidad"
+          description="Cómo se muestra la organización a sus miembros."
+          ariaLabel="Identidad"
         >
           <div class="org-settings-page__fields">
-            <app-field-row label="Name" [required]="true" [error]="errorOf(form.controls.name)">
+            <app-field-row label="Nombre" [required]="true" [error]="errorOf(form.controls.name)">
               <input pInputText appFieldControl formControlName="name" maxlength="120" />
             </app-field-row>
-            <app-field-row label="Identifier" helper="It is used in URLs and cannot be changed.">
+            <app-field-row label="Identificador" helper="Se usa en las URL y no puede cambiarse.">
               <input
                 pInputText
                 appFieldControl
@@ -40,7 +44,7 @@
                 [value]="current.slug"
               />
             </app-field-row>
-            <app-field-row label="Description" [error]="errorOf(form.controls.description)">
+            <app-field-row label="Descripción" [error]="errorOf(form.controls.description)">
               <textarea
                 pTextarea
                 appFieldControl
@@ -54,7 +58,7 @@
 
         <app-section
           title="Logo"
-          description="It is shown next to the organization name."
+          description="Se muestra junto al nombre de la organización."
           ariaLabel="Logo"
         >
           <app-org-logo-field
@@ -65,34 +69,34 @@
         </app-section>
 
         <app-section
-          title="Policies"
-          description="Who can create projects and teams, and the default visibility."
-          ariaLabel="Policies"
+          title="Políticas"
+          description="Quién puede crear proyectos y equipos, y la visibilidad por defecto."
+          ariaLabel="Políticas"
         >
           <div class="org-settings-page__fields">
             <div class="org-settings-page__policy" role="group" aria-labelledby="policy-projects">
               <h3 class="org-settings-page__policy-title" id="policy-projects">
-                Who can create projects
+                Quién puede crear proyectos
               </h3>
               <app-policy-choice
-                label="Who can create projects"
+                label="Quién puede crear proyectos"
                 [options]="whoOptions"
                 formControlName="whoCanCreateProjects"
               />
             </div>
             <div class="org-settings-page__policy" role="group" aria-labelledby="policy-teams">
               <h3 class="org-settings-page__policy-title" id="policy-teams">
-                Who can create teams
+                Quién puede crear equipos
               </h3>
               <app-policy-choice
-                label="Who can create teams"
+                label="Quién puede crear equipos"
                 [options]="whoOptions"
                 formControlName="whoCanCreateTeams"
               />
             </div>
             <app-field-row
               #visibilityRow
-              label="Default project visibility"
+              label="Visibilidad por defecto de los proyectos"
               [error]="errorOf(form.controls.defaultProjectVisibility)"
             >
               <app-select-field
@@ -107,14 +111,14 @@
         </app-section>
 
         <app-section
-          title="Time"
-          description="Reference working day for estimates and calendar."
-          ariaLabel="Time"
+          title="Tiempo"
+          description="Jornada de referencia para estimaciones y calendario."
+          ariaLabel="Tiempo"
         >
           <div class="org-settings-page__fields">
             <div class="org-settings-page__pair">
               <app-field-row
-                label="Hours per day"
+                label="Horas por día"
                 [required]="true"
                 [error]="errorOf(form.controls.hoursPerDay)"
               >
@@ -129,7 +133,7 @@
                 />
               </app-field-row>
               <app-field-row
-                label="Days per week"
+                label="Días por semana"
                 [required]="true"
                 [error]="errorOf(form.controls.daysPerWeek)"
               >
@@ -147,7 +151,7 @@
             </div>
             <app-field-row
               #zoneRow
-              label="Time zone"
+              label="Zona horaria"
               [required]="true"
               [error]="errorOf(form.controls.timezone)"
             >
@@ -164,7 +168,7 @@
 
         <div class="org-settings-page__actions">
           <p-button
-            label="Discard changes"
+            label="Descartar cambios"
             severity="secondary"
             [outlined]="true"
             type="button"
@@ -172,7 +176,7 @@
             (onClick)="discard()"
           />
           <p-button
-            label="Save changes"
+            label="Guardar cambios"
             type="submit"
             [loading]="saving()"
             [disabled]="!dirtyAndEditable()"
@@ -186,8 +190,8 @@
 } @else {
   <app-page-container variant="reading" pageName="org-settings" [ready]="true">
     <app-empty-state
-      title="Choose an organization"
-      description="The settings belong to the active organization."
+      title="Elige una organización"
+      description="La configuración corresponde a la organización activa."
     />
   </app-page-container>
 }
