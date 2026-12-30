@@ -233,7 +233,7 @@ async function smokeIds(client: APIRequestContext, orgId: string): Promise<Ids> 
     const created = await client.post('issues', {
       data: {
         summary: 'e2e smoke issue',
-        description: 'Screen smoke test issue.',
+        description: 'Incidencia del smoke test de pantallas.',
         priority: 'medium',
         project_id: projectId,
       },
@@ -282,8 +282,10 @@ for (const key of ROLE_KEYS) {
     if (viewport === 'desktop' && !isNewbie) {
       await page.goto(appPath('/issues'));
       await expect(
-        page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Teams' }),
-        `Teams in the top navigation for ${key}`,
+        page
+          .getByRole('navigation', { name: 'Principal' })
+          .getByRole('button', { name: 'Equipos' }),
+        `Equipos in the top navigation for ${key}`,
       ).toBeVisible();
     }
 
