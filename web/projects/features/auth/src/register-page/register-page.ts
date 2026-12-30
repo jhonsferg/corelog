@@ -49,21 +49,21 @@ import { AuthControl, AuthField } from '../shared/auth-field';
 import { AuthLayout } from '../shared/auth-layout';
 import { AuthStepper, type AuthStep } from '../shared/auth-stepper';
 
-const NAME_PATTERN_MESSAGE = 'Usa solo letras, espacios, guiones y apóstrofes';
-const PASSWORD_HELPER = 'Mínimo 8 caracteres.';
-const EMAIL_MESSAGE = 'Introduce un correo electrónico válido';
-const PASSWORD_MESSAGE = 'La contraseña debe tener al menos 8 caracteres';
-const CONSENTS_FAILED = 'Acepta los documentos obligatorios para crear la cuenta.';
+const NAME_PATTERN_MESSAGE = 'Use only letters, spaces, hyphens and apostrophes';
+const PASSWORD_HELPER = 'At least 8 characters.';
+const EMAIL_MESSAGE = 'Enter a valid email';
+const PASSWORD_MESSAGE = 'The password must have at least 8 characters';
+const CONSENTS_FAILED = 'Accept the required documents to create the account.';
 
 const STEPS: readonly AuthStep[] = [
-  { label: 'Tus datos' },
-  { label: 'Tu cuenta' },
-  { label: 'Privacidad' },
+  { label: 'Your details' },
+  { label: 'Your account' },
+  { label: 'Privacy' },
 ];
 const SUBTITLES: readonly string[] = [
-  'Cuéntanos quién eres.',
-  'Define cómo vas a acceder.',
-  'Revisa y acepta para terminar.',
+  'Tell us who you are.',
+  'Define how you will sign in.',
+  'Review and accept to finish.',
 ];
 const LAST_STEP = STEPS.length - 1;
 
@@ -112,24 +112,24 @@ export class RegisterPage {
     : {};
 
   protected readonly firstNameMessages = {
-    required: 'Escribe tus nombres',
-    maxlength: `Máximo ${FIRST_NAME_MAX} caracteres`,
+    required: 'Enter your first name',
+    maxlength: `At most ${FIRST_NAME_MAX} characters`,
     pattern: NAME_PATTERN_MESSAGE,
   };
   protected readonly lastNameMessages = {
-    required: 'Escribe tus apellidos',
-    maxlength: `Máximo ${LAST_NAME_MAX} caracteres`,
+    required: 'Enter your last name',
+    maxlength: `At most ${LAST_NAME_MAX} characters`,
     pattern: NAME_PATTERN_MESSAGE,
   };
   protected readonly phoneMessages = {
-    required: 'Introduce tu teléfono',
-    phone: 'El teléfono no es válido para el país elegido',
+    required: 'Enter your phone number',
+    phone: 'The phone number is not valid for the chosen country',
   };
   protected readonly emailMessages = { required: EMAIL_MESSAGE, email: EMAIL_MESSAGE };
   protected readonly passwordMessages = { required: PASSWORD_MESSAGE, minlength: PASSWORD_MESSAGE };
   protected readonly confirmationMessages = {
-    required: 'Confirma tu contraseña',
-    mismatch: 'Las contraseñas no coinciden',
+    required: 'Confirm your password',
+    mismatch: 'The passwords do not match',
   };
   protected readonly passwordHelper = PASSWORD_HELPER;
 
@@ -173,7 +173,7 @@ export class RegisterPage {
   protected readonly announcement = signal('');
   /** Slide direction of the step transition. */
   protected readonly direction = signal<'forward' | 'back'>('forward');
-  /** Steps whose "Siguiente" was pressed: their invalid fields show their messages. */
+  /** Steps whose "Next" was pressed: their invalid fields show their messages. */
   protected readonly attempted = signal<readonly boolean[]>([false, false, false]);
   protected readonly submitted = computed(() => this.attempted()[LAST_STEP]);
   protected readonly submitting = signal(false);
@@ -220,7 +220,7 @@ export class RegisterPage {
     if (index === this.step() || index < 0 || index > LAST_STEP) return;
     this.direction.set(index > this.step() ? 'forward' : 'back');
     this.step.set(index);
-    this.announcement.set(`Paso ${index + 1} de ${STEPS.length}: ${STEPS[index].label}`);
+    this.announcement.set(`Step ${index + 1} of ${STEPS.length}: ${STEPS[index].label}`);
     this.focusIn(index, false);
   }
 
@@ -282,7 +282,7 @@ export class RegisterPage {
         email: value.email.trim(),
         password: value.password,
         passwordConfirmation: value.passwordConfirmation,
-        locale: 'es',
+        locale: 'en',
         consents: value.consents,
       });
       goAfterAuth(safeRedirect(this.returnUrl, this.home), this.router, this.assign);
