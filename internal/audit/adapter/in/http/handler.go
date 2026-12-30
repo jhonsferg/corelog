@@ -137,7 +137,7 @@ func caller(w http.ResponseWriter, r *http.Request) (actor, orgID uuid.UUID, ok 
 	}
 	orgID, err := uuid.Parse(chi.URLParam(r, "org"))
 	if err != nil {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindNotFound, "organization.not_found", "organizacion no encontrada"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindNotFound, "organization.not_found", "organization not found"))
 		return uuid.Nil, uuid.Nil, false
 	}
 	return actor, orgID, true
@@ -187,42 +187,42 @@ func parseFilter(r *http.Request) (port.ListFilter, error) {
 	if v := q.Get("actor"); v != "" {
 		id, err := uuid.Parse(v)
 		if err != nil {
-			return f, invalid("actor", "El actor debe ser un identificador válido")
+			return f, invalid("actor", "The actor must be a valid identifier")
 		}
 		f.ActorID = &id
 	}
 	f.EntityType = q.Get("entity_type")
 	f.Action = q.Get("action")
 	if len(f.EntityType) > 64 || len(f.Action) > 64 {
-		return f, invalid("action", "El filtro es demasiado largo")
+		return f, invalid("action", "The filter is too long")
 	}
 	if v := q.Get("from"); v != "" {
 		t, err := parseTime(v, false)
 		if err != nil {
-			return f, invalid("from", "La fecha inicial no es válida (use AAAA-MM-DD o RFC 3339)")
+			return f, invalid("from", "The start date is not valid (use YYYY-MM-DD or RFC 3339)")
 		}
 		f.Since = &t
 	}
 	if v := q.Get("to"); v != "" {
 		t, err := parseTime(v, true)
 		if err != nil {
-			return f, invalid("to", "La fecha final no es válida (use AAAA-MM-DD o RFC 3339)")
+			return f, invalid("to", "The end date is not valid (use YYYY-MM-DD or RFC 3339)")
 		}
 		f.Until = &t
 	}
 	if f.Since != nil && f.Until != nil && !f.Until.After(*f.Since) {
-		return f, invalid("to", "La fecha final debe ser posterior a la inicial")
+		return f, invalid("to", "The end date must be after the start date")
 	}
 	if v := q.Get("limit"); v != "" {
 		n, err := strconv.Atoi(v)
 		if err != nil || n < 1 || n > port.MaxLimit {
-			return f, invalid("limit", "El límite debe estar entre 1 y "+strconv.Itoa(port.MaxLimit))
+			return f, invalid("limit", "The limit must be between 1 and "+strconv.Itoa(port.MaxLimit))
 		}
 		f.Limit = n
 	}
 	var cursor int64
 	if err := pagination.DecodeCursor(q.Get("cursor"), &cursor); err != nil || cursor < 0 {
-		return f, invalid("cursor", "El cursor no es válido")
+		return f, invalid("cursor", "The cursor is not valid")
 	}
 	f.Cursor = cursor
 	return f, nil
