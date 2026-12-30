@@ -52,19 +52,19 @@ import {
 const WHO_CAN_OPTIONS: readonly PolicyChoiceOption[] = [
   {
     value: 'members' satisfies OrgWhoCan,
-    label: 'All members',
-    hint: 'Any member can create them.',
+    label: 'Todos los miembros',
+    hint: 'Cualquier miembro puede crearlos.',
   },
   {
     value: 'admins' satisfies OrgWhoCan,
-    label: 'Administrators only',
-    hint: 'Owners and administrators only.',
+    label: 'Solo administradores',
+    hint: 'Solo propietarios y administradores.',
   },
 ];
 
 const VISIBILITY_OPTIONS: readonly (SelectFieldOption & { value: OrgDefaultVisibility })[] = [
-  { value: 'open', label: 'Open: visible to all members' },
-  { value: 'private', label: 'Private: only for those added' },
+  { value: 'open', label: 'Abierta: visible para todos los miembros' },
+  { value: 'private', label: 'Privada: solo para quienes se añaden' },
 ];
 
 const BLANK_VALUES: SettingsFormValues = {
@@ -197,13 +197,13 @@ export class OrgSettingsPage implements UnsavedChangesAware {
         next: () => {
           this.saving.set(false);
           this.orgs.fetchOrgs();
-          this.notify.success('Settings saved');
+          this.notify.success('Configuración guardada');
         },
         error: (error: unknown) => {
           this.saving.set(false);
           const fieldErrors = settingsFieldErrors(error);
           if (Object.keys(fieldErrors).length === 0) {
-            this.notify.error(adminErrorMessage(error, 'The settings could not be saved.'));
+            this.notify.error(adminErrorMessage(error, 'No se pudo guardar la configuración.'));
           }
           applySettingsServerErrors(this.form, fieldErrors);
         },
