@@ -9,7 +9,7 @@ import (
 )
 
 func fieldOfType(t FieldType, options ...FieldOption) *CustomField {
-	return &CustomField{ID: uuid.New(), Name: "campo", Type: t, Options: options}
+	return &CustomField{ID: uuid.New(), Name: "field", Type: t, Options: options}
 }
 
 func TestNormalizeFieldValueMatrix(t *testing.T) {
@@ -25,7 +25,7 @@ func TestNormalizeFieldValueMatrix(t *testing.T) {
 		want    any
 		wantErr bool
 	}{
-		{"text trims", fieldOfType(FieldText), `"  hola  "`, "hola", false},
+		{"text trims", fieldOfType(FieldText), `"  hello  "`, "hello", false},
 		{"text too long", fieldOfType(FieldText), `"` + strings.Repeat("a", 256) + `"`, nil, true},
 		{"text wrong json type", fieldOfType(FieldText), `12`, nil, true},
 		{"text empty clears", fieldOfType(FieldText), `"   "`, nil, false},
