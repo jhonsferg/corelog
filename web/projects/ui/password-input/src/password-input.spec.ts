@@ -41,7 +41,7 @@ describe('PasswordInput', () => {
     const { el } = setup();
     const input = el.querySelector('input') as HTMLInputElement;
     const toggle = el.querySelector('button') as HTMLButtonElement;
-    expect(toggle.getAttribute('aria-label')).toBe('Show password');
+    expect(toggle.getAttribute('aria-label')).toBe('Mostrar contraseña');
     expect(toggle.getAttribute('aria-pressed')).toBe('false');
     expect(toggle.getAttribute('aria-controls')).toBe('pwd');
 
@@ -63,9 +63,9 @@ describe('PasswordInput', () => {
     TestBed.tick();
     expect(input.value).toBe('Secreta123');
 
-    input.value = 'Other123';
+    input.value = 'Otra123';
     input.dispatchEvent(new Event('input'));
-    expect(host.control.value).toBe('Other123');
+    expect(host.control.value).toBe('Otra123');
   });
 
   it('marks the input invalid when the host says so', () => {
