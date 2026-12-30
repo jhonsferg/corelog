@@ -128,13 +128,13 @@ describe('AuthStore', () => {
     http
       .expectOne('/api/v1/auth/login')
       .flush(
-        { error: { message: 'Invalid email or password', code: 'auth.invalid_credentials' } },
+        { error: { message: 'Correo o contraseña no válidos', code: 'auth.invalid_credentials' } },
         { status: 401, statusText: 'Unauthorized' },
       );
 
     await expect(pending).rejects.toMatchObject({ status: 401, code: 'auth.invalid_credentials' });
     expect(store.status()).toBe('error');
-    expect(store.error()).toBe('Invalid email or password');
+    expect(store.error()).toBe('Correo o contraseña no válidos');
     expect(store.sessionChecked()).toBe(true);
     expect(localStorage.getItem(AUTH_TOKEN_KEY)).toBeNull();
     http.verify();
@@ -193,7 +193,7 @@ describe('AuthStore', () => {
     http
       .expectOne('/api/v1/users/me')
       .flush(
-        { error: { message: 'Session expired' } },
+        { error: { message: 'Sesión expirada' } },
         { status: 401, statusText: 'Unauthorized' },
       );
     await pending;
@@ -232,7 +232,10 @@ describe('AuthStore', () => {
     const failing = store.updateProfile({ jobTitle: 'x' });
     http
       .expectOne({ method: 'PATCH', url: '/api/v1/users/me' })
-      .flush({ error: { message: 'Too long' } }, { status: 422, statusText: 'Unprocessable' });
+      .flush(
+        { error: { message: 'Demasiado largo' } },
+        { status: 422, statusText: 'Unprocessable' },
+      );
     await expect(failing).rejects.toMatchObject({ status: 422 });
     expect(store.displayName()).toBe('Ada L.');
     http.verify();
@@ -259,7 +262,7 @@ describe('AuthStore', () => {
     http
       .expectOne('/api/v1/users/me/password')
       .flush(
-        { error: { message: 'Current password is incorrect' } },
+        { error: { message: 'Contraseña actual incorrecta' } },
         { status: 400, statusText: 'Bad Request' },
       );
     await expect(failing).rejects.toMatchObject({ status: 400 });
@@ -318,10 +321,10 @@ describe('AuthStore', () => {
     const pending = store.restoreSession();
     http
       .expectOne('/api/v1/auth/refresh')
-      .flush({ data: { token: 'token-new', expires_in: 300, user: USER_RESPONSE } });
+      .flush({ data: { token: 'token-nuevo', expires_in: 300, user: USER_RESPONSE } });
     await new Promise<void>((resolve) => setTimeout(resolve, 0));
     const me = http.expectOne('/api/v1/users/me');
-    expect(me.request.headers.get('Authorization')).toBe('Bearer token-new');
+    expect(me.request.headers.get('Authorization')).toBe('Bearer token-nuevo');
     me.flush({ data: USER_RESPONSE });
     await pending;
     expect(store.isAuthenticated()).toBe(true);
@@ -395,7 +398,7 @@ describe('AuthStore proactive renewal after a page load', () => {
     const pending = store.restoreSession();
     http
       .expectOne('/api/v1/auth/refresh')
-      .flush({ data: { token: 'token-new', expires_in: 300, user: USER_RESPONSE } });
+      .flush({ data: { token: 'token-nuevo', expires_in: 300, user: USER_RESPONSE } });
     await vi.advanceTimersByTimeAsync(0);
     http.expectOne('/api/v1/users/me').flush({ data: USER_RESPONSE });
     await pending;
@@ -415,12 +418,12 @@ describe('AuthStore proactive renewal after a page load', () => {
     const pending = store.restoreSession();
     http
       .expectOne('/api/v1/auth/refresh')
-      .flush({ data: { token: 'token-new', expires_in: 300, user: USER_RESPONSE } });
+      .flush({ data: { token: 'token-nuevo', expires_in: 300, user: USER_RESPONSE } });
     await vi.advanceTimersByTimeAsync(0);
     http.expectOne('/api/v1/users/me').flush({ data: USER_RESPONSE });
     await pending;
 
-    expect(localStorage.getItem(AUTH_TOKEN_KEY)).toBe('token-new');
+    expect(localStorage.getItem(AUTH_TOKEN_KEY)).toBe('token-nuevo');
     http.verify();
   });
 
@@ -465,7 +468,7 @@ describe('AuthStore proactive renewal after a page load', () => {
     const restoring = Promise.all([first.restoreSession(), second.restoreSession()]);
     const renewals = http.match('/api/v1/auth/refresh');
     expect(renewals.length).toBe(1);
-    renewals[0].flush({ data: { token: 'token-new', expires_in: 300, user: USER_RESPONSE } });
+    renewals[0].flush({ data: { token: 'token-nuevo', expires_in: 300, user: USER_RESPONSE } });
     await vi.advanceTimersByTimeAsync(0);
     const accounts = http.match('/api/v1/users/me');
     expect(accounts.length).toBe(2);
