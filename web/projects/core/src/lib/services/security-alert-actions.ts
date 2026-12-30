@@ -10,8 +10,8 @@ import { NotificationService } from './notification.service';
 export const SECURITY_PAGE = '/profile/security';
 
 /** The two actions of a new-login alert. */
-export const NOT_ME_LABEL = "It wasn't me";
-export const VIEW_SESSIONS_LABEL = 'View my sessions';
+export const NOT_ME_LABEL = 'No fui yo';
+export const VIEW_SESSIONS_LABEL = 'Ver mis sesiones';
 
 /** What the user can do about a new-login alert, shared by the alert banner and the notification list. */
 @Injectable({ providedIn: 'root' })
@@ -59,7 +59,7 @@ export class SecurityAlertActions {
   async notMeAndSecure(sessionId: string | null | undefined): Promise<void> {
     if (await this.notMe(sessionId)) {
       this.notifications.success(
-        'We closed the unknown session. We recommend changing your password.',
+        'Cerramos la sesión desconocida. Te recomendamos cambiar tu contraseña.',
       );
       this.open();
     }
