@@ -10,8 +10,8 @@ import { WorkflowStore } from './workflow.store';
 const URL = '/api/v1/projects/p1/workflow';
 const VIEW = {
   statuses: [
-    { id: 's1', name: 'To Do', category: 'todo', position: 0, issue_count: 2 },
-    { id: 's2', name: 'Done', category: 'done', position: 1, issue_count: 0 },
+    { id: 's1', name: 'Por hacer', category: 'todo', position: 0, issue_count: 2 },
+    { id: 's2', name: 'Hecho', category: 'done', position: 1, issue_count: 0 },
   ],
   initial_status_id: 's1',
   transitions: [
@@ -93,7 +93,7 @@ describe('WorkflowStore', () => {
         ...VIEW,
         version: 3,
         transitions: [{ ...VIEW.transitions[0], name: 'Completar' }],
-        warnings: [{ path: 'p', code: 'c', message: 'Notice' }],
+        warnings: [{ path: 'p', code: 'c', message: 'Aviso' }],
       },
     });
     expect(store.dirty()).toBe(false);
@@ -109,7 +109,7 @@ describe('WorkflowStore', () => {
     http
       .expectOne(URL)
       .flush(
-        { error: { code: 'workflow.version_conflict', message: 'changed' } },
+        { error: { code: 'workflow.version_conflict', message: 'cambió' } },
         { status: 409, statusText: 'Conflict' },
       );
     expect(error?.code).toBe('workflow.version_conflict');
@@ -118,8 +118,8 @@ describe('WorkflowStore', () => {
   });
 
   it('follows a rename of a saved status without becoming dirty', () => {
-    store.applyRename('s1', 'Pending');
-    expect(store.draft()?.statuses[0].name).toBe('Pending');
+    store.applyRename('s1', 'Pendiente');
+    expect(store.draft()?.statuses[0].name).toBe('Pendiente');
     expect(store.dirty()).toBe(false);
   });
 
