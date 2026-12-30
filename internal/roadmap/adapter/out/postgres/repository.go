@@ -222,7 +222,7 @@ func (r *Repository) SaveRank(ctx context.Context, projectID uuid.UUID, epicIDs 
 		return internal("failed to validate the epics", err)
 	}
 	if valid != len(epicIDs) {
-		return apperror.WithCode(apperror.KindValidation, domain.CodeInvalidRank, "el orden incluye incidencias que no son épicas de este proyecto")
+		return apperror.WithCode(apperror.KindValidation, domain.CodeInvalidRank, "the order includes issues that are not epics of this project")
 	}
 	if _, err := tx.ExecContext(ctx, `DELETE FROM roadmap_epic_ranks WHERE project_id = $1`, projectID); err != nil {
 		return internal("failed to clear the epic order", err)
