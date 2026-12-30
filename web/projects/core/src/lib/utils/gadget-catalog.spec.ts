@@ -13,7 +13,7 @@ describe('gadget catalog', () => {
   });
 
   it('finds a definition by type', () => {
-    expect(gadgetDefinition('pie').label).toBe('Gráfico circular');
+    expect(gadgetDefinition('pie').label).toBe('Pie chart');
   });
 
   it('drops empty optional values before sending', () => {
