@@ -18,20 +18,20 @@ interface SettingsSection {
 
 /** Sections of the settings area, in navigation order. */
 export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
-  { path: 'details', label: 'Detalles', icon: 'pi pi-pencil' },
-  { path: 'access', label: 'Acceso', icon: 'pi pi-users' },
+  { path: 'details', label: 'Details', icon: 'pi pi-pencil' },
+  { path: 'access', label: 'Access', icon: 'pi pi-users' },
   { path: 'roles', label: 'Roles', icon: 'pi pi-id-card' },
-  { path: 'permissions', label: 'Permisos', icon: 'pi pi-lock' },
-  { path: 'issue-types', label: 'Tipos de incidencia', icon: 'pi pi-tags' },
-  { path: 'versions', label: 'Versiones', icon: 'pi pi-box' },
-  { path: 'components', label: 'Componentes', icon: 'pi pi-th-large' },
-  { path: 'fields', label: 'Campos', icon: 'pi pi-list' },
-  { path: 'workflow', label: 'Flujo de trabajo', icon: 'pi pi-sitemap' },
-  { path: 'notifications', label: 'Notificaciones', icon: 'pi pi-bell' },
-  { path: 'automation', label: 'Automatización', icon: 'pi pi-bolt' },
-  { path: 'import', label: 'Importar', icon: 'pi pi-upload' },
-  { path: 'export', label: 'Exportar', icon: 'pi pi-download' },
-  { path: 'danger', label: 'Zona de peligro', icon: 'pi pi-exclamation-triangle', danger: true },
+  { path: 'permissions', label: 'Permissions', icon: 'pi pi-lock' },
+  { path: 'issue-types', label: 'Issue types', icon: 'pi pi-tags' },
+  { path: 'versions', label: 'Versions', icon: 'pi pi-box' },
+  { path: 'components', label: 'Components', icon: 'pi pi-th-large' },
+  { path: 'fields', label: 'Fields', icon: 'pi pi-list' },
+  { path: 'workflow', label: 'Workflow', icon: 'pi pi-sitemap' },
+  { path: 'notifications', label: 'Notifications', icon: 'pi pi-bell' },
+  { path: 'automation', label: 'Automation', icon: 'pi pi-bolt' },
+  { path: 'import', label: 'Import', icon: 'pi pi-upload' },
+  { path: 'export', label: 'Export', icon: 'pi pi-download' },
+  { path: 'danger', label: 'Danger zone', icon: 'pi pi-exclamation-triangle', danger: true },
 ];
 
 /**
