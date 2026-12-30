@@ -17,7 +17,7 @@ function projectDto(id: string, key: string, overrides: Record<string, unknown> 
     id,
     organization_id: ORG_ID,
     key,
-    name: `Proyecto ${key}`,
+    name: `Project ${key}`,
     description: '',
     type: 'kanban',
     lead_id: 'u1',
@@ -112,11 +112,11 @@ describe('ProjectStore (self-service additions)', () => {
 
     const result = firstValueFrom(store.restoreProject(ID_B));
     backend.expectOne(`${BASE}/projects/${ID_B}/restore`).flush({
-      data: projectDto(ID_B, 'BBB', { name: 'Restaurado' }),
+      data: projectDto(ID_B, 'BBB', { name: 'Restored' }),
     });
     await result;
 
-    expect(store.pageItems()[1].name).toBe('Restaurado');
+    expect(store.pageItems()[1].name).toBe('Restored');
   });
 
   it('fails an archive with the code kept (409 already archived)', async () => {
@@ -124,7 +124,7 @@ describe('ProjectStore (self-service additions)', () => {
     backend
       .expectOne(`${BASE}/projects/${ID_A}/archive`)
       .flush(
-        { error: { code: 'project.already_archived', message: 'Ya está archivado' } },
+        { error: { code: 'project.already_archived', message: 'Is already archived' } },
         { status: 409, statusText: 'Conflict' },
       );
 
@@ -135,10 +135,10 @@ describe('ProjectStore (self-service additions)', () => {
   it('deletes with the confirmation and drops the project from the page and the total', async () => {
     loadPage();
 
-    const result = firstValueFrom(store.deleteProject(ID_A, 'Proyecto AAA'));
+    const result = firstValueFrom(store.deleteProject(ID_A, 'Project AAA'));
     const request = backend.expectOne(`${BASE}/projects/${ID_A}`);
     expect(request.request.method).toBe('DELETE');
-    expect(request.request.body).toEqual({ confirmation: 'Proyecto AAA' });
+    expect(request.request.body).toEqual({ confirmation: 'Project AAA' });
     request.flush(null);
     await result;
 
@@ -153,7 +153,7 @@ describe('ProjectStore (self-service additions)', () => {
     backend
       .expectOne(`${BASE}/projects/${ID_A}`)
       .flush(
-        { error: { code: 'project.confirmation_mismatch', message: 'No coincide' } },
+        { error: { code: 'project.confirmation_mismatch', message: 'Does not match' } },
         { status: 422, statusText: 'Unprocessable Entity' },
       );
 
