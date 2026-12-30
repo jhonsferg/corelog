@@ -5,9 +5,9 @@ export const MAX_IMPORT_BYTES = 10 * 1024 * 1024;
 
 /** Message for a file that cannot be imported, or null when it can be uploaded. */
 export function checkImportFile(file: Pick<File, 'name' | 'size'>): string | null {
-  if (!/\.(csv|txt)$/i.test(file.name)) return 'El archivo debe ser un CSV (extensión .csv).';
-  if (file.size === 0) return 'El archivo está vacío.';
-  if (file.size > MAX_IMPORT_BYTES) return 'El archivo supera el máximo de 10 MiB.';
+  if (!/\.(csv|txt)$/i.test(file.name)) return 'The file must be a CSV (.csv extension).';
+  if (file.size === 0) return 'The file is empty.';
+  if (file.size > MAX_IMPORT_BYTES) return 'The file is larger than the 10 MiB maximum.';
   return null;
 }
 
@@ -38,11 +38,11 @@ export function progressPercent(
 }
 
 export const STATUS_TEXT: Readonly<Record<ImportJobStatus, string>> = {
-  queued: 'En cola',
-  validating: 'Preparando',
-  running: 'Importando',
-  done: 'Terminada',
-  failed: 'Con errores',
+  queued: 'Queued',
+  validating: 'Preparing',
+  running: 'Importing',
+  done: 'Finished',
+  failed: 'With errors',
 };
 
 /**
