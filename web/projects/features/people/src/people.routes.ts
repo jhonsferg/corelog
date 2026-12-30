@@ -7,12 +7,12 @@ import { Routes } from '@angular/router';
 export const PEOPLE_ROUTES: Routes = [
   {
     path: '',
-    title: 'Personas',
+    title: 'People',
     loadComponent: () => import('./people-page/people-page').then((m) => m.PeoplePage),
   },
   {
     path: ':id',
-    title: 'Persona',
+    title: 'Person',
     loadComponent: () => import('./person-page/person-page').then((m) => m.PersonPage),
   },
 ];
