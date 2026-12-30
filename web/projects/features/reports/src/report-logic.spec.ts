@@ -19,7 +19,7 @@ import { summarySubject, summaryTiles } from './report-summary';
 function report(kind: string, series: Report['series'], summary: Report['summary'] = {}): Report {
   return {
     kind,
-    title: `Report ${kind}`,
+    title: `Informe ${kind}`,
     generatedAt: '2026-11-27T10:00:00Z',
     params: {},
     series,
@@ -33,19 +33,19 @@ function points(name: string, values: number[]): Report['series'][number] {
 }
 
 describe('report formatting', () => {
-  it('formats dates as mm/dd/yyyy and keeps other text', () => {
+  it('formats dates as dd/mm/aaaa and keeps other text', () => {
     expect(formatDate('2026-11-05')).toBe('05/11/2026');
     expect(formatDate('2026-11-05T10:00:00Z')).toBe('05/11/2026');
-    expect(formatDate('Week 3')).toBe('Week 3');
+    expect(formatDate('Semana 3')).toBe('Semana 3');
   });
 
   it('formats cells by column type', () => {
-    expect(formatCell(1234.5, 'number')).toBe('1,234.5');
-    expect(formatCell(66.67, 'percent')).toBe('66.67 %');
+    expect(formatCell(1234.5, 'number')).toBe('1234,5');
+    expect(formatCell(66.67, 'percent')).toBe('66,67 %');
     expect(formatCell('2026-01-02', 'date')).toBe('02/01/2026');
     expect(formatCell(null, 'number')).toBe('–');
-    expect(formatCell('Yes', 'text')).toBe('Yes');
-    expect(formatCell(true, 'text')).toBe('Yes');
+    expect(formatCell('Sí', 'text')).toBe('Sí');
+    expect(formatCell(true, 'text')).toBe('Sí');
   });
 
   it('sorts rows by type with empty cells last in both directions', () => {
@@ -64,12 +64,12 @@ describe('report formatting', () => {
 });
 
 describe('report errors', () => {
-  it('maps the report codes to messages', () => {
+  it('maps the report codes to Spanish messages', () => {
     expect(reportErrorMessage({ code: 'report.range_too_large' })).toContain('366');
-    expect(reportErrorMessage({ code: 'report.too_many_issues' })).toContain('too many');
-    expect(reportErrorMessage({ code: 'report.version_not_found' })).toContain('version');
+    expect(reportErrorMessage({ code: 'report.too_many_issues' })).toContain('demasiadas');
+    expect(reportErrorMessage({ code: 'report.version_not_found' })).toContain('versión');
     expect(reportErrorMessage({ code: 'http.500' })).toBe(REPORT_LOAD_FAILED);
-    expect(reportErrorMessage(null, 'other')).toBe('other');
+    expect(reportErrorMessage(null, 'otro')).toBe('otro');
   });
 
   it('tells parameter problems from outages', () => {
@@ -111,22 +111,22 @@ describe('report summary', () => {
   it('builds tiles with units and skips keys the report did not send', () => {
     const tiles = summaryTiles('control', { count: 3, average_days: 1, p85_days: 2.5 });
     expect(tiles.map((tile) => [tile.label, tile.value])).toEqual([
-      ['Resolved issues', '3'],
-      ['Average', '1 day'],
-      ['85th percentile', '2.5 days'],
+      ['Incidencias resueltas', '3'],
+      ['Promedio', '1 día'],
+      ['Percentil 85', '2,5 días'],
     ]);
   });
 
   it('shows the unit of the work on sprint progress and a dash for null values', () => {
     const tiles = summaryTiles('burndown', { committed: 10, metric: 'points', remaining: null });
-    expect(tiles[0]).toMatchObject({ value: '10', hint: 'points' });
+    expect(tiles[0]).toMatchObject({ value: '10', hint: 'puntos' });
     expect(tiles[1].value).toBe('–');
     expect(summaryTiles('unknown', { a: 1 })).toEqual([]);
   });
 
   it('formats percent and hours', () => {
     const tiles = summaryTiles('time-tracking', { spent_hours: 12.5, accuracy_percent: 80 });
-    expect(tiles.map((tile) => tile.value)).toEqual(['12.5 h', '80 %']);
+    expect(tiles.map((tile) => tile.value)).toEqual(['12,5 h', '80 %']);
   });
 
   it('names the sprint or version of the report', () => {
@@ -139,7 +139,7 @@ describe('report summary', () => {
 describe('report chart builders', () => {
   it('draws the burndown with a dashed ideal line from the chart tokens', () => {
     const spec = buildReportChart(
-      report('burndown', [points('Remaining', [5, 3]), points('Ideal', [5, 2])]),
+      report('burndown', [points('Restante', [5, 3]), points('Ideal', [5, 2])]),
     );
     expect(spec?.chartType).toBe('line');
     expect(spec?.labels).toEqual(['d0', 'd1']);
@@ -150,7 +150,7 @@ describe('report chart builders', () => {
 
   it('draws the velocity as grouped bars', () => {
     const spec = buildReportChart(
-      report('velocity', [points('Committed', [8]), points('Completed', [6])]),
+      report('velocity', [points('Comprometido', [8]), points('Completado', [6])]),
     );
     expect(spec?.chartType).toBe('bar');
     expect(spec?.series.map((series) => series.color)).toEqual([
@@ -162,23 +162,23 @@ describe('report chart builders', () => {
   it('stacks the cumulative flow with finished work at the bottom', () => {
     const spec = buildReportChart(
       report('cumulative-flow', [
-        points('To Do', [1]),
-        points('In Progress', [2]),
-        points('Done', [3]),
+        points('Por hacer', [1]),
+        points('En curso', [2]),
+        points('Hecho', [3]),
       ]),
     );
     expect(spec?.stacked).toBe(true);
-    expect(spec?.series.map((series) => series.label)).toEqual(['Done', 'In Progress', 'To Do']);
+    expect(spec?.series.map((series) => series.label)).toEqual(['Hecho', 'En curso', 'Por hacer']);
     expect(spec?.series.every((series) => series.fill)).toBe(true);
   });
 
   it('draws the control chart as points with a rolling average and a dashed band', () => {
     const spec = buildReportChart(
       report('control', [
-        points('Cycle time (days)', [1, 2]),
-        points('Moving average', [1, 1.5]),
-        points('Upper limit', [2, 2]),
-        points('Lower limit', [0, 1]),
+        points('Tiempo de ciclo (días)', [1, 2]),
+        points('Media móvil', [1, 1.5]),
+        points('Límite superior', [2, 2]),
+        points('Límite inferior', [0, 1]),
       ]),
     );
     expect(spec?.series[0]).toMatchObject({ pointsOnly: true, pointRadius: 4 });
@@ -188,8 +188,8 @@ describe('report chart builders', () => {
 
   it('draws created versus resolved as bars with an optional cumulative line', () => {
     const series = [
-      points('Created', [2]),
-      points('Resolved', [1]),
+      points('Creadas', [2]),
+      points('Resueltas', [1]),
       points('Diferencia acumulada', [1]),
     ];
     const withLine = buildReportChart(report('created-vs-resolved', series));
@@ -197,11 +197,11 @@ describe('report chart builders', () => {
     const withoutLine = buildReportChart(report('created-vs-resolved', series), {
       cumulative: false,
     });
-    expect(withoutLine?.series.map((entry) => entry.label)).toEqual(['Created', 'Resolved']);
+    expect(withoutLine?.series.map((entry) => entry.label)).toEqual(['Creadas', 'Resueltas']);
   });
 
   it('draws the workload as horizontal bars', () => {
-    const spec = buildReportChart(report('workload', [points('Open issues', [4])]));
+    const spec = buildReportChart(report('workload', [points('Incidencias abiertas', [4])]));
     expect(spec?.horizontal).toBe(true);
   });
 
@@ -209,10 +209,10 @@ describe('report chart builders', () => {
     const spec = buildReportChart(
       report('sprint-report', [
         {
-          name: 'Points',
+          name: 'Puntos',
           points: [
-            { x: 'Committed', y: 5 },
-            { x: 'Completed', y: 3 },
+            { x: 'Comprometido', y: 5 },
+            { x: 'Completado', y: 3 },
           ],
         },
       ]),
@@ -224,13 +224,13 @@ describe('report chart builders', () => {
     const empty = report('burndown', []);
     expect(buildReportChart(empty)).toBeNull();
     expect(isReportEmpty(empty)).toBe(true);
-    expect(isReportEmpty(report('burndown', [points('Remaining', [1])]))).toBe(false);
+    expect(isReportEmpty(report('burndown', [points('Restante', [1])]))).toBe(false);
   });
 
   it('summarizes the series for screen readers', () => {
-    const text = describeSeries(report('burndown', [points('Remaining', [5, 1, 3])]));
-    expect(text).toContain('Remaining: 3 values, from 1 to 5, last 3');
-    expect(text).toContain('table');
-    expect(describeSeries(report('burndown', []))).toContain('No data');
+    const text = describeSeries(report('burndown', [points('Restante', [5, 1, 3])]));
+    expect(text).toContain('Restante: 3 valores, de 1 a 5, último 3');
+    expect(text).toContain('tabla');
+    expect(describeSeries(report('burndown', []))).toContain('Sin datos');
   });
 });
