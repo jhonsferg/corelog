@@ -16,7 +16,7 @@ function member(name: string, email: string): PeopleMember {
 }
 
 describe('people roles', () => {
-  it('labels every organization role in Spanish with a tone', () => {
+  it('labels every organization role with a tone', () => {
     expect(ORG_ROLE_LABELS.owner).toBe('Owner');
     expect(ORG_ROLE_LABELS.guest).toBe('Guest');
     expect(ORG_ROLE_TONES.guest).toBe('warning');
