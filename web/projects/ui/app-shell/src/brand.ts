@@ -13,7 +13,7 @@ export interface ShellBrand {
 
 export const DEFAULT_SHELL_BRAND: ShellBrand = {
   homePath: '/issues',
-  ariaLabel: 'CoreLog, go to issues',
+  ariaLabel: 'CoreLog, ir a incidencias',
   iconSrc: '/brand/corelog-icon-64.png',
   iconSrcset: '/brand/corelog-icon-64.png 64w, /brand/corelog-icon-128.png 128w',
   bannerSrc: '/brand/corelog-banner-480.png',
