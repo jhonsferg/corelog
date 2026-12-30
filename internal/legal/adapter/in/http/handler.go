@@ -130,7 +130,7 @@ func decodeStrict(w http.ResponseWriter, r *http.Request, dst any) bool {
 	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(dst); err != nil {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "The request body is not valid"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "El cuerpo de la peticion no es valido"))
 		return false
 	}
 	return true
@@ -221,7 +221,7 @@ func (h *Handler) AuditConsents(w http.ResponseWriter, r *http.Request) {
 	if raw := r.URL.Query().Get("user"); raw != "" {
 		id, err := uuid.Parse(raw)
 		if err != nil {
-			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "user is not a valid UUID"))
+			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "user no es un UUID valido"))
 			return
 		}
 		userID = &id
@@ -230,7 +230,7 @@ func (h *Handler) AuditConsents(w http.ResponseWriter, r *http.Request) {
 	if raw := r.URL.Query().Get("limit"); raw != "" {
 		v, err := strconv.Atoi(raw)
 		if err != nil || v < 1 {
-			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "limit is not valid"))
+			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "limit no es valido"))
 			return
 		}
 		limit = v
