@@ -64,7 +64,7 @@ test.describe('login screen', () => {
 
     const toggle = page.getByTestId('theme-toggle');
     await expect(toggle).toHaveAccessibleName(
-      startsDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro',
+      startsDark ? 'Switch to light theme' : 'Switch to dark theme',
     );
     await toggle.click();
     await expect(html).toHaveAttribute('data-theme', startsDark ? 'light' : 'dark');
@@ -98,7 +98,7 @@ test.describe('login screen', () => {
     { name: 'register', path: '/register', heading: 'Create account' },
     {
       name: 'invite',
-      path: '/invite/token-que-no-existe-e2e',
+      path: '/invite/token-that-does-not-exist-e2e',
       heading: 'Invitation unavailable',
     },
   ];
