@@ -15,6 +15,7 @@ export * from './lib/guards/project-route.resolver';
 export * from './lib/interceptors/auth.interceptor';
 export * from './lib/interceptors/error.interceptor';
 export * from './lib/interceptors/loading.interceptor';
+export * from './lib/interceptors/org-scope.interceptor';
 export * from './lib/models';
 export * from './lib/services/api';
 export * from './lib/services/loading.service';
