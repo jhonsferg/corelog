@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	notificationdomain "github.com/jhonsferg/corelog/internal/notification/domain"
-	webhookdomain "github.com/jhonsferg/corelog/internal/webhook/domain"
+	webhookdomain "github.com/jhonsferg/corelog/modules/webhook/domain"
 	"github.com/jhonsferg/corelog/platform/database/testdb"
 )
 
