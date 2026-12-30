@@ -76,7 +76,7 @@ func newV2Fixture(t *testing.T) *v2Fixture {
 	}
 	now := time.Now().UTC()
 	board := &domain.Board{
-		ProjectID: f.project, Name: "Board", Type: domain.TypeKanban, IsDefault: true, SwimlaneMode: domain.SwimlanesNone,
+		ProjectID: f.project, Name: "Tablero", Type: domain.TypeKanban, IsDefault: true, SwimlaneMode: domain.SwimlanesNone,
 		Estimation: domain.EstimationStoryPoints, CardFields: []string{"key"}, ShowUnmappedLane: true, CreatedAt: now, UpdatedAt: now,
 		Columns: []domain.Column{
 			{Name: "Por hacer", StatusIDs: []uuid.UUID{f.statuses["Por hacer"].ID}},
@@ -120,7 +120,7 @@ func TestBoardsV2RepositoryViewReadsAreBoundedPostgres(t *testing.T) {
 		return f.counter.Load(), cards
 	}
 
-	f.issue("one", "Por hacer")
+	f.issue("uno", "Por hacer")
 	small, cards := measure()
 	if len(cards) != 1 {
 		t.Fatalf("cards = %d, want 1", len(cards))
@@ -208,7 +208,7 @@ func TestBoardsV2RepositoryReplaceColumnsAndRankPostgres(t *testing.T) {
 	// Swap the order, keep one column, drop none, add one: positions swap without violating the unique key.
 	specs := []domain.ColumnSpec{
 		{ID: doing.ID, Name: "En curso", StatusIDs: doing.StatusIDs, Color: "blue"},
-		{ID: todo.ID, Name: "Pending", StatusIDs: todo.StatusIDs},
+		{ID: todo.ID, Name: "Pendiente", StatusIDs: todo.StatusIDs},
 		{Name: "Hecho", StatusIDs: []uuid.UUID{f.statuses["Hecho"].ID}, MaxIssues: ptr(3), MinIssues: ptr(1)},
 	}
 	if err := f.repo.ReplaceColumns(ctx, f.board.ID, specs, time.Now().UTC()); err != nil {
@@ -218,7 +218,7 @@ func TestBoardsV2RepositoryReplaceColumnsAndRankPostgres(t *testing.T) {
 	if err != nil || len(board.Columns) != 3 {
 		t.Fatalf("board after replace: %v %+v", err, board)
 	}
-	if board.Columns[0].ID != doing.ID || board.Columns[1].ID != todo.ID || board.Columns[1].Name != "Pending" || board.Columns[0].Color != "blue" {
+	if board.Columns[0].ID != doing.ID || board.Columns[1].ID != todo.ID || board.Columns[1].Name != "Pendiente" || board.Columns[0].Color != "blue" {
 		t.Errorf("columns after replace = %+v", board.Columns)
 	}
 	if last := board.Columns[2]; last.WIPLimit == nil || *last.WIPLimit != 3 || last.MinIssues == nil || *last.MinIssues != 1 || len(last.StatusIDs) != 1 {
@@ -233,7 +233,7 @@ func TestBoardsV2RepositoryReplaceColumnsAndRankPostgres(t *testing.T) {
 		t.Errorf("bindings of the dropped column = %d %v, want 0", bindings, err)
 	}
 	// A column of another board cannot be updated through this board.
-	other := &domain.Board{ProjectID: f.project, Name: "Other", Type: domain.TypeKanban, SwimlaneMode: domain.SwimlanesNone, Estimation: domain.EstimationIssueCount,
+	other := &domain.Board{ProjectID: f.project, Name: "Otro", Type: domain.TypeKanban, SwimlaneMode: domain.SwimlanesNone, Estimation: domain.EstimationIssueCount,
 		CardFields: []string{}, CreatedAt: time.Now().UTC(), Columns: []domain.Column{{Name: "A"}}}
 	if err := f.repo.Create(ctx, other); err != nil {
 		t.Fatal(err)
@@ -241,14 +241,14 @@ func TestBoardsV2RepositoryReplaceColumnsAndRankPostgres(t *testing.T) {
 	if err := f.repo.ReplaceColumns(ctx, other.ID, []domain.ColumnSpec{{ID: todo.ID, Name: "Robada"}}, time.Now().UTC()); !errors.Is(err, domain.ErrColumnNotFound) {
 		t.Errorf("foreign column replace: %v, want ErrColumnNotFound", err)
 	}
-	dup := &domain.Board{ProjectID: f.project, Name: "board", Type: domain.TypeKanban, SwimlaneMode: domain.SwimlanesNone, Estimation: domain.EstimationIssueCount,
+	dup := &domain.Board{ProjectID: f.project, Name: "tablero", Type: domain.TypeKanban, SwimlaneMode: domain.SwimlanesNone, Estimation: domain.EstimationIssueCount,
 		CardFields: []string{}, CreatedAt: time.Now().UTC(), Columns: []domain.Column{{Name: "A"}}}
 	if err := f.repo.Create(ctx, dup); !errors.Is(err, domain.ErrBoardNameTaken) {
 		t.Errorf("duplicate name: %v, want ErrBoardNameTaken", err)
 	}
 
 	// Quick filters and swimlanes round trip.
-	if err := f.repo.ReplaceQuickFilters(ctx, f.board.ID, []domain.QuickFilter{{Name: "Mine", Query: "assignee = currentUser()"}, {Name: "Altas", Query: "priority in (high)"}}); err != nil {
+	if err := f.repo.ReplaceQuickFilters(ctx, f.board.ID, []domain.QuickFilter{{Name: "Mías", Query: "assignee = currentUser()"}, {Name: "Altas", Query: "priority in (high)"}}); err != nil {
 		t.Fatal(err)
 	}
 	if err := f.repo.ReplaceSwimlanes(ctx, f.board.ID, []domain.Swimlane{{Name: "Bugs", Query: "type = bug"}}); err != nil {
