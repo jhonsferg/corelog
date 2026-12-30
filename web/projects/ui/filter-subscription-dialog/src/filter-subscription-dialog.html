@@ -1,16 +1,16 @@
 <app-dialog
   size="sm"
-  heading="Suscripción al filtro"
+  heading="Filter subscription"
   [subtitle]="filter()?.name ?? ''"
   [open]="open()"
   (closeRequested)="closeRequested.emit()"
 >
   <div class="filter-subscription-dialog">
     <label class="filter-subscription-dialog__field">
-      <span class="filter-subscription-dialog__label">Frecuencia</span>
+      <span class="filter-subscription-dialog__label">Frequency</span>
       <p-select
         inputId="subscription-frequency"
-        ariaLabel="Frecuencia"
+        ariaLabel="Frequency"
         optionLabel="label"
         optionValue="value"
         appendTo="body"
@@ -22,9 +22,9 @@
 
     @if (frequency() === 'weekly') {
       <label class="filter-subscription-dialog__field">
-        <span class="filter-subscription-dialog__label">Día de la semana</span>
+        <span class="filter-subscription-dialog__label">Day of the week</span>
         <p-select
-          ariaLabel="Día de la semana"
+          ariaLabel="Day of the week"
           optionLabel="label"
           optionValue="value"
           appendTo="body"
@@ -36,9 +36,9 @@
     }
 
     <label class="filter-subscription-dialog__field">
-      <span class="filter-subscription-dialog__label">Hora</span>
+      <span class="filter-subscription-dialog__label">Time</span>
       <p-select
-        ariaLabel="Hora"
+        ariaLabel="Time"
         optionLabel="label"
         optionValue="value"
         appendTo="body"
@@ -49,9 +49,9 @@
     </label>
 
     <label class="filter-subscription-dialog__field">
-      <span class="filter-subscription-dialog__label">Zona horaria</span>
+      <span class="filter-subscription-dialog__label">Time zone</span>
       <p-select
-        ariaLabel="Zona horaria"
+        ariaLabel="Time zone"
         optionLabel="label"
         optionValue="value"
         appendTo="body"
@@ -70,17 +70,17 @@
   @if (subscribed()) {
     <p-button
       dialogFooter
-      label="Cancelar suscripción"
+      label="Unsubscribe"
       severity="danger"
       [outlined]="true"
       [disabled]="busy()"
       (onClick)="cancel()"
     />
   }
-  <p-button dialogFooter label="Cerrar" severity="secondary" (onClick)="closeRequested.emit()" />
+  <p-button dialogFooter label="Close" severity="secondary" (onClick)="closeRequested.emit()" />
   <p-button
     dialogFooter
-    label="Guardar"
+    label="Save"
     data-testid="subscription-save"
     [loading]="busy()"
     (onClick)="save()"
