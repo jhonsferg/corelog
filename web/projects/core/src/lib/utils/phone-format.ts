@@ -53,7 +53,7 @@ export function formatNational(digits: string, country: Country | undefined): st
 
 /** Placeholder of the national field: the example, spaced the same way the typed number is. */
 export function phonePlaceholder(country: Country | undefined): string {
-  return country?.example ? formatNational(country.example, country) : 'Número de teléfono';
+  return country?.example ? formatNational(country.example, country) : 'Phone number';
 }
 
 /** True when the digits fit the length range of the country. */
