@@ -65,7 +65,7 @@ func newService() (*Service, *fakeRepo) {
 		epics: []domain.EpicRow{
 			{ID: a, Key: "P-1", Title: "Plataforma", Start: day(1, 1), Due: day(2, 1), Total: 4, Done: 2},
 			{ID: b, Key: "P-2", Title: "Pagos", ChildStart: day(3, 1), ChildDue: day(3, 31), Total: 2, Done: 2},
-			{ID: uuid.New(), Key: "P-3", Title: "Sin fechas", Total: 1, Todo: 1},
+			{ID: uuid.New(), Key: "P-3", Title: "No dates", Total: 1, Todo: 1},
 		},
 		versions: []domain.PeriodRow{{ID: uuid.New(), Kind: "version", Name: "v1", Status: "unreleased", End: day(2, 15)}, {ID: uuid.New(), Kind: "version", Name: "v0", Status: "released", End: day(1, 10)}},
 		sprints:  []domain.PeriodRow{{ID: uuid.New(), Kind: "sprint", Name: "S1", Status: "closed", Start: day(1, 5), End: day(1, 18)}},
