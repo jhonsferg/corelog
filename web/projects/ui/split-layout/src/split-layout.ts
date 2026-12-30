@@ -21,8 +21,8 @@ const STACKED_QUERY = '(max-width: 991.98px)';
 export class SplitLayout {
   /** Side panel width in px (default 320). */
   readonly sideWidth = input<SplitSideWidth>(320);
-  /** Accessible name of the side panel landmark (default "Panel lateral"). */
-  readonly sideLabel = input('Panel lateral');
+  /** Accessible name of the side panel landmark (default "Side panel"). */
+  readonly sideLabel = input('Side panel');
 
   private readonly breakpoints = inject(BreakpointObserver);
 
