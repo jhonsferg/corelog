@@ -12,31 +12,31 @@ export interface HolderColumn {
 }
 
 export const HOLDER_COLUMNS: readonly HolderColumn[] = [
-  { key: 'lead', label: 'Lead', hint: 'Project lead role', special: false },
-  { key: 'contributor', label: 'Contributor', hint: 'Contributor role', special: false },
-  { key: 'viewer', label: 'Viewer', hint: 'Viewer role', special: false },
+  { key: 'lead', label: 'Líder', hint: 'Rol de líder del proyecto', special: false },
+  { key: 'contributor', label: 'Colaborador', hint: 'Rol de colaborador', special: false },
+  { key: 'viewer', label: 'Observador', hint: 'Rol de observador', special: false },
   {
     key: 'org_admin',
-    label: 'Org. admin',
-    hint: 'Owners and administrators of the organization',
+    label: 'Admin. de la organización',
+    hint: 'Propietarios y administradores de la organización',
     special: false,
   },
   {
     key: 'reporter',
-    label: 'Who created the issue',
-    hint: 'Only applies to each issue',
+    label: 'Quien creó la incidencia',
+    hint: 'Solo aplica sobre cada incidencia',
     special: true,
   },
   {
     key: 'assignee',
-    label: 'Assignee',
-    hint: 'Only applies to each issue',
+    label: 'Responsable',
+    hint: 'Solo aplica sobre cada incidencia',
     special: true,
   },
   {
     key: 'watcher',
-    label: 'Who follows it',
-    hint: 'Only applies to each issue',
+    label: 'Quien la sigue',
+    hint: 'Solo aplica sobre cada incidencia',
     special: true,
   },
 ];
@@ -154,31 +154,31 @@ export function defaultGrid(order: readonly string[]): SchemeGrid {
 
 /** Permissions the lead must always keep, with the reason shown when the box is locked. */
 export const LEAD_LOCKED: Readonly<Record<string, string>> = {
-  manage_members: 'The lead can always manage the people of the project.',
-  edit_project: 'The lead can always edit the project.',
+  manage_members: 'El líder siempre puede gestionar a las personas del proyecto.',
+  edit_project: 'El líder siempre puede editar el proyecto.',
 };
 
 const VIEW_ROLES: readonly PermissionHolder[] = ['lead', 'contributor', 'viewer'];
 
-/** Rule problems of a grid, before the server checks them. */
+/** Rule problems of a grid, in Spanish, before the server checks them. */
 export function schemeProblems(grid: SchemeGrid): string[] {
   const problems: string[] = [];
   if (!hasHolder(grid, 'manage_members', 'lead')) {
-    problems.push('The lead must keep the permission to manage people.');
+    problems.push('El líder debe conservar el permiso para gestionar personas.');
   }
   if (!hasHolder(grid, 'edit_project', 'lead')) {
-    problems.push('The lead must keep the permission to edit the project.');
+    problems.push('El líder debe conservar el permiso para editar el proyecto.');
   }
   if (
     !hasHolder(grid, 'delete_project', 'lead') &&
     !hasHolder(grid, 'delete_project', 'org_admin')
   ) {
     problems.push(
-      'Someone must be able to delete the project: the lead or the organization administrators.',
+      'Alguien debe poder eliminar el proyecto: el líder o la administración de la organización.',
     );
   }
   if (!VIEW_ROLES.some((holder) => hasHolder(grid, 'browse_project', holder))) {
-    problems.push('Some role must be able to view the project.');
+    problems.push('Algún rol debe poder ver el proyecto.');
   }
   return problems;
 }
