@@ -314,14 +314,14 @@ describe('OrganizationApiService', () => {
       controller
         .expectOne(`${BASE}/organizations/${ORG_ID}/members/u-1`)
         .flush(
-          { error: { code: 'org.last_owner', message: 'Is the last owner' } },
+          { error: { code: 'org.last_owner', message: 'Es el último propietario' } },
           { status: 409, statusText: 'Conflict' },
         );
       const error = await pending;
       expect(error).toMatchObject({
         status: 409,
         code: 'org.last_owner',
-        message: 'Is the last owner',
+        message: 'Es el último propietario',
       });
     });
 
