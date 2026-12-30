@@ -11,8 +11,8 @@ import (
 	"github.com/jmoiron/sqlx"
 )
 
-// openTestSchema abre la base de pruebas y crea un schema temporal que se elimina al terminar.
-// Devuelve false (y omite la prueba) si no hay CORELOG_TEST_DATABASE_URL.
+// openTestSchema opens the test database and creates a temporary schema removed at the end.
+// It returns false (and skips the test) without CORELOG_TEST_DATABASE_URL.
 func openTestSchema(t *testing.T) (*sqlx.DB, bool) {
 	t.Helper()
 	dsn := os.Getenv("CORELOG_TEST_DATABASE_URL")
@@ -37,8 +37,8 @@ func openTestSchema(t *testing.T) (*sqlx.DB, bool) {
 	return db, true
 }
 
-// TestUserDirectoryNamesOfPostgres comprueba la busqueda de nombres por lote: los ids
-// existentes aparecen en el mapa y los inexistentes se omiten sin error.
+// TestUserDirectoryNamesOfPostgres checks the batch name lookup: existing
+// ids appear in the map and missing ones are omitted without error.
 func TestUserDirectoryNamesOfPostgres(t *testing.T) {
 	db, _ := openTestSchema(t)
 	if _, err := db.Exec(`CREATE TABLE users (id UUID PRIMARY KEY, name VARCHAR(120) NOT NULL)`); err != nil {
@@ -68,8 +68,8 @@ func TestUserDirectoryNamesOfPostgres(t *testing.T) {
 	}
 }
 
-// TestUserDirectorySharesTeamPostgres comprueba que dos usuarios comparten equipo solo si
-// existe una membresia en comun en team_members.
+// TestUserDirectorySharesTeamPostgres checks that two users share a team only if
+// there is a common membership in team_members.
 func TestUserDirectorySharesTeamPostgres(t *testing.T) {
 	db, _ := openTestSchema(t)
 	if _, err := db.Exec(`CREATE TABLE team_members (team_id UUID NOT NULL, user_id UUID NOT NULL, PRIMARY KEY (team_id, user_id))`); err != nil {
