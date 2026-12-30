@@ -6,8 +6,8 @@ import { MappingTable } from './mapping-table';
 
 describe('mapping helpers', () => {
   it('inverts the mapping by column', () => {
-    expect(fieldByColumn({ summary: 'Title', labels: 'Tags' })).toEqual({
-      Title: 'summary',
+    expect(fieldByColumn({ summary: 'Titulo', labels: 'Tags' })).toEqual({
+      Titulo: 'summary',
       Tags: 'labels',
     });
   });
@@ -36,10 +36,10 @@ describe('mapping helpers', () => {
   template: `<app-mapping-table [columns]="columns" [sampleRows]="rows" [(mapping)]="mapping" />`,
 })
 class Host {
-  columns = ['Title', 'Tags'];
+  columns = ['Titulo', 'Tags'];
   rows = [
-    ['One', 'a'],
-    ['Two', 'b'],
+    ['Uno', 'a'],
+    ['Dos', 'b'],
   ];
   readonly mapping = signal<Record<string, string>>({});
 }
@@ -54,21 +54,21 @@ describe('MappingTable', () => {
 
   it('flags the missing summary and clears the flag once mapped', () => {
     const { fixture, el, host } = setup();
-    expect(el.querySelector('[data-testid="mapping-missing"]')?.textContent).toContain('Summary');
+    expect(el.querySelector('[data-testid="mapping-missing"]')?.textContent).toContain('Resumen');
     const select = el.querySelector<HTMLSelectElement>('[data-testid="mapping-select-0"]')!;
     select.value = 'summary';
     select.dispatchEvent(new Event('change'));
     fixture.detectChanges();
-    expect(host.mapping()).toEqual({ summary: 'Title' });
+    expect(host.mapping()).toEqual({ summary: 'Titulo' });
     expect(el.querySelector('[data-testid="mapping-missing"]')).toBeNull();
   });
 
   it('shows sample values per column and disables a field used by another column', () => {
     const { fixture, el, host } = setup();
-    host.mapping.set({ summary: 'Title' });
+    host.mapping.set({ summary: 'Titulo' });
     fixture.changeDetectorRef.detectChanges();
     fixture.detectChanges();
-    expect(el.textContent).toContain('One');
+    expect(el.textContent).toContain('Uno');
     const options = el.querySelectorAll<HTMLOptionElement>(
       '[data-testid="mapping-select-1"] option',
     );
