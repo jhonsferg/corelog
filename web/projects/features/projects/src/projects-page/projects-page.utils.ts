@@ -8,8 +8,8 @@ import type {
 } from '@corelog/core';
 
 export const VISIBILITY_LABELS: Record<ProjectVisibility, string> = {
-  open: 'Open',
-  private: 'Private',
+  open: 'Abierto',
+  private: 'Privado',
 };
 
 export const TYPE_LABELS: Record<ProjectType, string> = {
@@ -53,17 +53,17 @@ export interface SortOption {
 }
 
 export const SORT_OPTIONS: readonly SortOption[] = [
-  { value: 'name:asc', label: 'Name (A to Z)' },
-  { value: 'name:desc', label: 'Name (Z to A)' },
-  { value: 'updated_at:desc', label: 'Recent activity' },
-  { value: 'created_at:desc', label: 'Recently created' },
-  { value: 'key:asc', label: 'Key (A to Z)' },
+  { value: 'name:asc', label: 'Nombre (A a Z)' },
+  { value: 'name:desc', label: 'Nombre (Z a A)' },
+  { value: 'updated_at:desc', label: 'Actividad reciente' },
+  { value: 'created_at:desc', label: 'Creados recientemente' },
+  { value: 'key:asc', label: 'Clave (A a Z)' },
 ];
 
 export const ARCHIVED_OPTIONS: readonly { value: ProjectArchiveFilter; label: string }[] = [
-  { value: 'exclude', label: 'Active only' },
-  { value: 'include', label: 'Active and archived' },
-  { value: 'only', label: 'Archived only' },
+  { value: 'exclude', label: 'Solo activos' },
+  { value: 'include', label: 'Activos y archivados' },
+  { value: 'only', label: 'Solo archivados' },
 ];
 
 /** Whether any filter differs from the default list (sorting and paging do not count). */
