@@ -14,7 +14,7 @@
         <span class="comment-thread__author">{{ comment.authorName }}</span>
         <time class="comment-thread__time" [title]="comment.timeTitle">{{ comment.timeText }}</time>
         @if (comment.internal) {
-          <span class="comment-thread__badge" data-testid="comment-internal">Interno</span>
+          <span class="comment-thread__badge" data-testid="comment-internal">Internal</span>
         }
         @if (comment.edited && !comment.deleted) {
           <button
@@ -23,7 +23,7 @@
             aria-label="View the edit history"
             (click)="history.emit(comment.id)"
           >
-            (editado)
+            (edited)
           </button>
         }
       </div>
@@ -101,7 +101,7 @@
           }
           @if (!isReply && canReply()) {
             <button type="button" class="comment-thread__action" (click)="reply.emit(comment.id)">
-              Responder
+              Reply
             </button>
           }
           @if (comment.canEdit) {
