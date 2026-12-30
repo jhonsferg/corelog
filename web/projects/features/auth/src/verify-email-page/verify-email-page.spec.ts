@@ -81,6 +81,6 @@ describe('VerifyEmailPage', () => {
     el.querySelector<HTMLElement>('[data-testid="verify-resend"] button')?.click();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(el.textContent).toContain('We sent you a new email');
+    expect(el.textContent).toContain('Te enviamos un correo nuevo');
   });
 });
