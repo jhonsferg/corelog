@@ -15,7 +15,7 @@ export const MIN_BAR_WIDTH = 8;
 
 const MS_PER_DAY = 86_400_000;
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})/;
-const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** Days since 1970-01-01 (UTC) of an ISO day; null when the text is not a date. */
 export function dayNumber(iso: string | null | undefined): number | null {
@@ -77,9 +77,9 @@ function firstTick(day: number, zoom: TimelineZoom): number {
 
 function tickLabel(day: number, zoom: TimelineZoom): string {
   const { year, month, date } = ymd(day);
-  if (zoom === 'week') return `${date} ${MONTHS[month]}`;
+  if (zoom === 'week') return `${MONTHS[month]} ${date}`;
   if (zoom === 'month') return `${MONTHS[month]} ${year}`;
-  return `T${Math.floor(month / 3) + 1} ${year}`;
+  return `Q${Math.floor(month / 3) + 1} ${year}`;
 }
 
 export interface TimelineTick {
