@@ -13,8 +13,8 @@ const BASE = '/api/v1/notes';
 function dto(id: string, extra: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     id,
-    title: `Note ${id}`,
-    body: 'Text',
+    title: `Nota ${id}`,
+    body: 'Texto',
     color: 'yellow',
     pinned: false,
     tags: [],
@@ -61,8 +61,8 @@ describe('NotesPage', () => {
 
   it('shows the examples and a call to action when the user has no notes', async () => {
     const { el } = await setup([]);
-    expect(el.textContent).toContain('You have no notes yet');
-    expect(el.textContent).toContain('Create my first note');
+    expect(el.textContent).toContain('Aún no tienes notas');
+    expect(el.textContent).toContain('Crear mi primera nota');
     expect(el.querySelectorAll('.notes-page__example')).toHaveLength(3);
   });
 
@@ -74,30 +74,30 @@ describe('NotesPage', () => {
 
   it('lists the tags with their counts and filters by the chosen one', async () => {
     const { fixture, el, backend } = await setup(
-      [dto('a', { tags: ['work'] })],
-      [{ tag: 'work', count: 3 }],
+      [dto('a', { tags: ['trabajo'] })],
+      [{ tag: 'trabajo', count: 3 }],
     );
     const buttons = Array.from(el.querySelectorAll<HTMLButtonElement>('.notes-page__nav-item'));
     expect(buttons.map((b) => (b.textContent ?? '').split(' ').join('').trim())).toEqual([
-      'All',
-      'Pinned',
-      'work3',
+      'Todas',
+      'Fijadas',
+      'trabajo3',
     ]);
 
     buttons[2].click();
     fixture.detectChanges();
     TestBed.tick();
-    const request = backend.expectOne((r) => r.url === BASE && r.params.get('tag') === 'work');
+    const request = backend.expectOne((r) => r.url === BASE && r.params.get('tag') === 'trabajo');
     request.flush({
-      data: [dto('a', { tags: ['work'] })],
+      data: [dto('a', { tags: ['trabajo'] })],
       meta: { limit: 24, next_cursor: null },
     });
-    backend.expectOne(`${BASE}/tags`).flush({ data: [{ tag: 'work', count: 3 }] });
+    backend.expectOne(`${BASE}/tags`).flush({ data: [{ tag: 'trabajo', count: 3 }] });
     fixture.detectChanges();
-    expect(el.querySelector('[aria-current="true"]')?.textContent).toContain('work');
+    expect(el.querySelector('[aria-current="true"]')?.textContent).toContain('trabajo');
   });
 
-  it('removes a deleted note at once and brings it back with Undo', async () => {
+  it('removes a deleted note at once and brings it back with Deshacer', async () => {
     vi.useFakeTimers();
     const { fixture, el, backend } = await setup([dto('a'), dto('b')]);
     const remove = el.querySelectorAll<HTMLButtonElement>('.note-card__action')[2];
@@ -106,7 +106,7 @@ describe('NotesPage', () => {
 
     expect(el.querySelectorAll('app-note-card')).toHaveLength(1);
     const bar = el.querySelector('.notes-page__undo') as HTMLElement;
-    expect(bar.textContent).toContain('Note deleted');
+    expect(bar.textContent).toContain('Nota eliminada');
 
     el.querySelector<HTMLButtonElement>('.notes-page__undo-action')?.click();
     fixture.detectChanges();
@@ -143,7 +143,7 @@ describe('NotesPage', () => {
     TestBed.tick();
     backend
       .expectOne((r) => r.url === BASE)
-      .flush({ error: { code: 'x', message: 'No service' } }, { status: 503, statusText: 'x' });
+      .flush({ error: { code: 'x', message: 'Sin servicio' } }, { status: 503, statusText: 'x' });
     backend.expectOne(`${BASE}/tags`).flush({ data: [] });
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).querySelector('app-error-state')).not.toBeNull();
