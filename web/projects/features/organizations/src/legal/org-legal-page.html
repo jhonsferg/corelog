@@ -1,17 +1,17 @@
 <app-page-container variant="wide" pageName="org-legal" [ready]="!loading()" [fill]="true">
   <app-page-header
     banner="settings"
-    title="Legal documents"
-    subtitle="Publish new versions of the privacy policy, the data processing and the terms, and review who accepted them."
+    title="Documentos legales"
+    subtitle="Publica nuevas versiones de la política de privacidad, el tratamiento de datos y los términos, y revisa quién los aceptó."
   />
 
   <app-section
-    title="Published documents"
-    description="Current version of each document. Publishing a new version of a required document asks everyone to accept it again."
+    title="Documentos publicados"
+    description="Versión vigente de cada documento. Publicar una versión nueva de un documento obligatorio pide a todas las personas que la acepten de nuevo."
   >
     <p-button
       appSectionActions
-      label="Publish new version"
+      label="Publicar nueva versión"
       icon="pi pi-upload"
       (onClick)="openPublisher()"
     />
@@ -28,11 +28,19 @@
   </app-section>
 
   <app-section
-    title="Consent audit"
-    description="Recorded acceptances, from the newest to the oldest. Filter by the identifier of a person."
+    title="Auditoría de consentimientos"
+    description="Aceptaciones registradas, de la más reciente a la más antigua. Filtra por el identificador de una persona."
   >
-    <form class="org-legal-page__filter" aria-label="Filter consents" (ngSubmit)="loadConsents()">
-      <app-field-row class="org-legal-page__filter-field" label="User identifier" [optional]="true">
+    <form
+      class="org-legal-page__filter"
+      aria-label="Filtrar consentimientos"
+      (ngSubmit)="loadConsents()"
+    >
+      <app-field-row
+        class="org-legal-page__filter-field"
+        label="Identificador de usuario"
+        [optional]="true"
+      >
         <input
           pInputText
           appFieldControl
@@ -44,10 +52,15 @@
         />
       </app-field-row>
       <div class="org-legal-page__filter-actions">
-        <p-button type="submit" label="Filter" severity="secondary" [loading]="consentsLoading()" />
+        <p-button
+          type="submit"
+          label="Filtrar"
+          severity="secondary"
+          [loading]="consentsLoading()"
+        />
         <p-button
           type="button"
-          label="Remove filter"
+          label="Quitar filtro"
           severity="secondary"
           [text]="true"
           [disabled]="!userFilter.value"
@@ -69,8 +82,8 @@
 
 <app-dialog
   size="lg"
-  heading="Publish new version"
-  [subtitle]="'It will be version ' + nextVersion() + ' of the document.'"
+  heading="Publicar nueva versión"
+  [subtitle]="'Será la versión ' + nextVersion() + ' del documento.'"
   [open]="publishing()"
   (closeRequested)="closePublisher()"
 >
@@ -79,7 +92,7 @@
       <p class="org-legal-page__error" role="alert">{{ message }}</p>
     }
 
-    <app-field-row #slugRow label="Document" [required]="true">
+    <app-field-row #slugRow label="Documento" [required]="true">
       <app-select-field
         [inputId]="slugRow.controlId"
         [ariaLabelledBy]="slugRow.labelId"
@@ -91,7 +104,7 @@
       />
     </app-field-row>
 
-    <app-field-row label="Title" [required]="true">
+    <app-field-row label="Título" [required]="true">
       <input
         pInputText
         appFieldControl
@@ -103,9 +116,9 @@
     </app-field-row>
 
     <app-field-row
-      label="Summary"
+      label="Resumen"
       [optional]="true"
-      helper="One or two sentences that describe the document."
+      helper="Una o dos frases que describen el documento."
     >
       <input
         pInputText
@@ -119,7 +132,7 @@
 
     <div class="org-legal-page__body">
       <div class="org-legal-page__body-head">
-        <span class="org-legal-page__label" id="legal-body-label">Text (Markdown)</span>
+        <span class="org-legal-page__label" id="legal-body-label">Texto (Markdown)</span>
         <p-selectbutton
           ariaLabelledBy="legal-body-label"
           optionLabel="label"
@@ -131,7 +144,7 @@
         />
       </div>
       @if (preparing()) {
-        <p class="org-legal-page__hint" role="status">Loading the current text...</p>
+        <p class="org-legal-page__hint" role="status">Cargando el texto vigente...</p>
       } @else if (view() === 'edit') {
         <textarea
           class="org-legal-page__textarea"
@@ -146,7 +159,7 @@
           @if (body().trim()) {
             <app-rich-text-view [value]="body()" />
           } @else {
-            <p class="org-legal-page__hint">There is no text to show yet.</p>
+            <p class="org-legal-page__hint">Aún no hay texto para mostrar.</p>
           }
         </div>
       }
@@ -159,22 +172,24 @@
         [ngModel]="required() && !requiredLocked()"
         (ngModelChange)="required.set($event)"
       />
-      <label for="legal-required">Required: people must accept it to use the account</label>
+      <label for="legal-required"
+        >Obligatorio: las personas deben aceptarlo para usar la cuenta</label
+      >
     </div>
   </div>
 
-  <p-button dialogFooter label="Cancel" severity="secondary" (onClick)="closePublisher()" />
+  <p-button dialogFooter label="Cancelar" severity="secondary" (onClick)="closePublisher()" />
   <p-button
     dialogFooter
-    label="Publish"
+    label="Publicar"
     [disabled]="!canPublish() || preparing()"
     (onClick)="confirming.set(true)"
   />
 </app-dialog>
 
 <app-confirm-modal
-  title="Publish this version?"
-  confirmText="Publish"
+  title="¿Publicar esta versión?"
+  confirmText="Publicar"
   [description]="confirmText()"
   [open]="confirming()"
   [loading]="busy()"
