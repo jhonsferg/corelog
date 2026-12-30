@@ -18,8 +18,8 @@ type VersionInfo struct {
 
 // BuildVersion reports the progress of the issues that fix the version.
 func BuildVersion(v VersionInfo, issues []IssueRow, loc *time.Location, now time.Time) *Report {
-	r := newReport(KindVersion, col("key", "Key", "text"), col("summary", "Summary", "text"), col("status", "Status", "text"),
-		col("category", "Category", "text"), col("points", "Points", "number"), col("assignee", "Assignee", "text"))
+	r := newReport(KindVersion, col("key", "Clave", "text"), col("summary", "Resumen", "text"), col("status", "Estado", "text"),
+		col("category", "Categoría", "text"), col("points", "Puntos", "number"), col("assignee", "Responsable", "text"))
 	counts := map[string]int{}
 	points := map[string]float64{}
 	totalPoints := 0.0
@@ -46,7 +46,7 @@ func BuildVersion(v VersionInfo, issues []IssueRow, loc *time.Location, now time
 		byCount = append(byCount, Point{def.label, float64(counts[def.key])})
 		byPoints = append(byPoints, Point{def.label, round2(points[def.key])})
 	}
-	r.Series = append(r.Series, Series{"Issues", byCount}, Series{"Points", byPoints})
+	r.Series = append(r.Series, Series{"Incidencias", byCount}, Series{"Puntos", byPoints})
 	total := len(issues)
 	r.Summary["version"] = map[string]any{"id": v.ID.String(), "name": v.Name, "status": v.Status, "description": v.Description}
 	r.Summary["total"], r.Summary["done"] = total, counts[categoryDone]
