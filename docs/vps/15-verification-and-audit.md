@@ -126,7 +126,7 @@ After the matrix: `fail2ban-client unban <TEST_IP>` and `ufw status | grep -c <T
 | The ModSecurity audit log was empty | The *workers* run as `nobody` and the file belonged to `root` | `chown nobody:nogroup` and `chmod 640/750` ([08](08-waf-modsecurity-crs.md)) |
 | `logrotate` never rotated anything | It is not installed on the Debian cloud image; the test failed silently | Install it, enable the timer and test with `logrotate -f` ([04](04-system-hardening.md)) |
 | After rotating, Nginx kept writing to the old file | `nginx -s reopen` was missing / the ModSecurity log needs `copytruncate` | Own `postrotate` and `copytruncate` blocks ([07](07-nginx-configuration.md)) |
-| Anubis restarted endlessly with `permission denied` | `umask 077` left `politica.yaml` at `600` and the container is not root | `chmod 644` ([09](09-anubis.md)) |
+| Anubis restarted endlessly with `permission denied` | `umask 077` left `policy.yaml` at `600` and the container is not root | `chmod 644` ([09](09-anubis.md)) |
 | The `nginx-botsearch` jail was active but **did nothing** | Its expression expects the standard log format; mine is custom | Own `nginx-404` filter, tested with `fail2ban-regex` against the real log ([11](11-fail2ban.md)) |
 | A fail2ban filter "did not match" | fail2ban **removes the date** before applying the expression (leaving `[]`) | Write the expression against the line without the date |
 | `fail2ban-regex -` gave 0 matches | `-` is taken as literal text | Pass the line as an argument or a file |
