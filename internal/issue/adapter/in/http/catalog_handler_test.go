@@ -154,7 +154,7 @@ func TestCatalogErrorsMapToStatusAndCode(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			router := newCatalogRouter(&fakeCatalogService{err: tc.err})
 			rec := catalogRequest(t, router, http.MethodPost, "/organizations/"+org+"/priorities",
-				`{"name":"Crítica","icon":"flag","color":"red"}`, true)
+				`{"name":"Critical","icon":"flag","color":"red"}`, true)
 			if rec.Code != tc.status {
 				t.Fatalf("status = %d, want %d: %s", rec.Code, tc.status, rec.Body.String())
 			}
@@ -173,7 +173,7 @@ func TestCatalogCreateRejectsUnknownFieldsAndInvalidIds(t *testing.T) {
 	if rec.Code != http.StatusUnprocessableEntity {
 		t.Errorf("unknown field status = %d, want 422", rec.Code)
 	}
-	rec = catalogRequest(t, router, http.MethodPost, org+"/issue-types", `{"description":"sin nombre"}`, true)
+	rec = catalogRequest(t, router, http.MethodPost, org+"/issue-types", `{"description":"without name"}`, true)
 	if rec.Code != http.StatusUnprocessableEntity {
 		t.Errorf("missing name status = %d, want 422", rec.Code)
 	}
@@ -225,7 +225,7 @@ func TestCatalogReorderAndPatchValidateIds(t *testing.T) {
 	if rec.Code != http.StatusUnprocessableEntity {
 		t.Errorf("bad item id status = %d, want 422", rec.Code)
 	}
-	rec = catalogRequest(t, router, http.MethodPatch, org+"/priorities/"+uuid.NewString(), `{"name":"Nueva"}`, true)
+	rec = catalogRequest(t, router, http.MethodPatch, org+"/priorities/"+uuid.NewString(), `{"name":"New"}`, true)
 	if rec.Code != http.StatusOK {
 		t.Errorf("patch status = %d: %s", rec.Code, rec.Body.String())
 	}
