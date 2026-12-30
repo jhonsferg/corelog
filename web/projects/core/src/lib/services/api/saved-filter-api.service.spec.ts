@@ -8,7 +8,7 @@ import { SavedFilterApiService } from './saved-filter-api.service';
 
 const dto = {
   id: 'f-1',
-  name: 'My bugs',
+  name: 'Mis errores',
   filters: { status: 'open', issue_type: 'bug', due_from: '2026-12-01' },
   created_at: 'a',
   updated_at: 'b',
@@ -46,12 +46,12 @@ describe('SavedFilterApiService', () => {
   it('creates a filter sending the criteria in snake_case', () => {
     let created: SavedFilter | undefined;
     service
-      .create('My bugs', { status: 'open', issueType: 'bug' })
+      .create('Mis errores', { status: 'open', issueType: 'bug' })
       .subscribe((item) => (created = item));
 
     const request = httpMock.expectOne('/api/v1/saved-filters');
     expect(request.request.body).toMatchObject({
-      name: 'My bugs',
+      name: 'Mis errores',
       filters: { status: 'open', issue_type: 'bug' },
     });
     request.flush({ data: dto });
