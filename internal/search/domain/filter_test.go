@@ -31,8 +31,8 @@ func TestResolveAccess(t *testing.T) {
 }
 
 func TestFilterFieldsNormalize(t *testing.T) {
-	got, err := FilterFields{Name: "  My filter ", Description: " d ", QueryText: " a = b ", Sort: " key ", Columns: []string{" key ", "KEY", "summary"}}.Normalize()
-	if err != nil || got.Name != "My filter" || got.QueryText != "a = b" || got.Sort != "key" || len(got.Columns) != 2 || got.Columns[0] != "key" {
+	got, err := FilterFields{Name: "  Mi filtro ", Description: " d ", QueryText: " a = b ", Sort: " key ", Columns: []string{" key ", "KEY", "summary"}}.Normalize()
+	if err != nil || got.Name != "Mi filtro" || got.QueryText != "a = b" || got.Sort != "key" || len(got.Columns) != 2 || got.Columns[0] != "key" {
 		t.Fatalf("%v %+v", err, got)
 	}
 	long := func(n int) string { return strings.Repeat("a", n) }
@@ -152,8 +152,8 @@ func TestSubscriptionIsDue(t *testing.T) {
 }
 
 func TestQueryError(t *testing.T) {
-	qe := NewQueryError([]Problem{{Pos: 3, Len: 2, Code: CodeUnknownField, Message: "unknown field"}})
-	if apperror.CodeOf(qe) != CodeUnknownField || apperror.KindOf(qe) != apperror.KindValidation || qe.Error() != "unknown field" {
+	qe := NewQueryError([]Problem{{Pos: 3, Len: 2, Code: CodeUnknownField, Message: "campo desconocido"}})
+	if apperror.CodeOf(qe) != CodeUnknownField || apperror.KindOf(qe) != apperror.KindValidation || qe.Error() != "campo desconocido" {
 		t.Fatalf("%v", qe)
 	}
 	var target *QueryError
