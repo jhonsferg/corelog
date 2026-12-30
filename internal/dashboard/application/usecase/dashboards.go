@@ -79,7 +79,7 @@ func (s *DashboardsService) List(ctx context.Context, viewer port.Viewer, q port
 	switch q.Scope {
 	case "", "all", "mine", "shared":
 	default:
-		return nil, 0, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidDashboard, "scope debe ser mine, shared o all")
+		return nil, 0, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidDashboard, "scope must be mine, shared or all")
 	}
 	if q.Page < 1 {
 		q.Page = 1
@@ -179,8 +179,8 @@ func (s *DashboardsService) Update(ctx context.Context, viewer port.Viewer, id u
 		}
 		for _, g := range view.Gadgets {
 			if g.ColumnIndex >= l.Columns() {
-				return nil, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidDashboard, "el diseño no tiene sitio para los gadgets de la columna "+fmt.Sprint(g.ColumnIndex+1)).
-					WithDetails(apperror.FieldError{Field: "layout", Message: "mueve primero los gadgets de las columnas que desaparecen"})
+				return nil, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidDashboard, "the layout has no room for the gadgets of column "+fmt.Sprint(g.ColumnIndex+1)).
+					WithDetails(apperror.FieldError{Field: "layout", Message: "move the gadgets of the disappearing columns first"})
 			}
 		}
 		patch.Layout = &l
@@ -259,7 +259,7 @@ func (s *DashboardsService) Duplicate(ctx context.Context, viewer port.Viewer, i
 	}
 	base := strings.TrimSpace(name)
 	if base == "" {
-		base = "Copia de " + source.Name
+		base = "Copy of " + source.Name
 	}
 	if len([]rune(base)) > domain.MaxName-6 {
 		base = string([]rune(base)[:domain.MaxName-6])
@@ -308,11 +308,11 @@ func (s *DashboardsService) Default(ctx context.Context, viewer port.Viewer) (*p
 	if found != nil {
 		return s.detail(ctx, found)
 	}
-	d := &domain.Dashboard{Name: "Mi panel", Layout: domain.Layout2, IsDefault: true, Gadgets: defaultGadgets()}
+	d := &domain.Dashboard{Name: "My dashboard", Layout: domain.Layout2, IsDefault: true, Gadgets: defaultGadgets()}
 	detail, err := s.createFor(ctx, viewer, uuid.Nil, d)
 	if err != nil && apperror.CodeOf(err) == domain.CodeNameTaken {
 		// The name is used by a dashboard that is not the default: pick another one.
-		d.Name = "Mi panel principal"
+		d.Name = "My main dashboard"
 		detail, err = s.createFor(ctx, viewer, uuid.Nil, d)
 	}
 	if err != nil {
@@ -365,7 +365,7 @@ func (s *DashboardsService) GadgetData(ctx context.Context, viewer port.Viewer, 
 }
 
 func unavailable(what string) error {
-	return apperror.WithCode(apperror.KindInternal, domain.CodeSourceFailed, what+" no está disponible")
+	return apperror.WithCode(apperror.KindInternal, domain.CodeSourceFailed, what+" is not available")
 }
 
 func (s *DashboardsService) compute(ctx context.Context, viewer port.Viewer, g domain.Gadget, now time.Time) (any, error) {
@@ -397,7 +397,7 @@ func (s *DashboardsService) compute(ctx context.Context, viewer port.Viewer, g d
 			return nil, err
 		}
 		if s.issues == nil {
-			return nil, unavailable("la búsqueda de incidencias")
+			return nil, unavailable("issue search")
 		}
 		var list port.IssueList
 		var err error
@@ -476,7 +476,7 @@ func (s *DashboardsService) compute(ctx context.Context, viewer port.Viewer, g d
 			return nil, err
 		}
 		if s.upcoming == nil {
-			return nil, unavailable("el calendario")
+			return nil, unavailable("the calendar")
 		}
 		from := now
 		to := now.AddDate(0, 0, c.Days)
@@ -494,7 +494,7 @@ func (s *DashboardsService) compute(ctx context.Context, viewer port.Viewer, g d
 
 func (s *DashboardsService) runQuery(ctx context.Context, viewer port.Viewer, query string, limit int, columns []string) (any, error) {
 	if s.issues == nil {
-		return nil, unavailable("la búsqueda de incidencias")
+		return nil, unavailable("issue search")
 	}
 	list, err := s.issues.RunQuery(ctx, viewer, query, limit)
 	if err != nil {
