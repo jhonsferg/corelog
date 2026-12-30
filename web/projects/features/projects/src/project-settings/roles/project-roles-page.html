@@ -1,18 +1,18 @@
 <div class="project-roles">
   <app-section
-    title="Qué puede hacer cada rol"
+    title="What each role can do"
     [description]="
       isDefault()
-        ? 'Este proyecto usa los permisos estándar.'
-        : 'Este proyecto tiene permisos personalizados: lo que ves aquí ya los refleja.'
+        ? 'This project uses the standard permissions.'
+        : 'This project has custom permissions: what you see here already reflects them.'
     "
-    ariaLabel="Roles del proyecto"
+    ariaLabel="Project roles"
   >
     @if (loading()) {
       <app-loading-skeleton variant="detail" [rows]="4" />
     } @else if (failed()) {
       <app-error-state
-        message="No se pudieron cargar los permisos."
+        message="The permissions could not be loaded."
         [canRetry]="true"
         (retry)="retry()"
       />
@@ -23,12 +23,12 @@
             <header class="project-roles__head">
               <h3 class="project-roles__title">{{ labels[role.role] }}</h3>
               <app-lozenge [tone]="role.role === 'lead' ? 'info' : 'neutral'"
-                >{{ role.total }} permisos</app-lozenge
+                >{{ role.total }} permissions</app-lozenge
               >
             </header>
             <p class="project-roles__summary">{{ summaries[role.role] }}</p>
             @if (role.groups.length === 0) {
-              <p class="project-roles__none">Este rol no tiene ningún permiso.</p>
+              <p class="project-roles__none">This role has no permissions.</p>
             }
             @for (group of role.groups; track group.key) {
               <section class="project-roles__group">
@@ -52,9 +52,9 @@
         }
       </div>
       <p class="project-roles__note">
-        Además, los propietarios y administradores de la organización tienen permisos sobre todos
-        los proyectos, y quien creó una incidencia o es su responsable puede tener permisos sobre
-        esa incidencia. Eso se ajusta en «Permisos».
+        In addition, the owners and administrators of the organization have permissions on all
+        projects, and whoever created an issue or is its assignee may have permissions on that
+        issue. That is set in "Permissions".
       </p>
     }
   </app-section>
