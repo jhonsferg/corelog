@@ -12,16 +12,16 @@ import (
 
 // Errors of the workflow administration use cases.
 var (
-	ErrProjectNotFound     = apperror.WithCode(apperror.KindNotFound, "project.not_found", "project not found")
-	ErrVersionRequired     = apperror.WithCode(apperror.KindValidation, "workflow.version_required", "give the version of the workflow you are editing (expected_version)")
-	ErrMappingRequired     = apperror.WithCode(apperror.KindValidation, "workflow.status_mapping_required", "some removed statuses have issues; give the status they move to in status_mapping")
-	ErrInvalidMapping      = apperror.WithCode(apperror.KindValidation, "workflow.invalid_status_mapping", "the status mapping is not valid")
-	ErrCategoryInUse       = apperror.WithCode(apperror.KindConflict, "workflow.category_in_use", "the category change would leave some workflow invalid")
-	ErrReassignInvalid     = apperror.WithCode(apperror.KindValidation, "workflow.reassign_invalid", "the target status is not valid for reassigning the issues")
-	ErrStatusOrderInvalid  = apperror.WithCode(apperror.KindValidation, "workflow.status_order_invalid", "the new order must contain exactly the organization statuses, each once")
-	ErrStatusNotInOrg      = apperror.WithCode(apperror.KindValidation, "workflow.status_not_in_org", "the status does not belong to the organization")
-	ErrStatusRefInvalid    = apperror.WithCode(apperror.KindValidation, "workflow.status_ref_invalid", "the local status identifier is required and cannot repeat")
-	ErrTemplateNotProvided = apperror.WithCode(apperror.KindValidation, "workflow.template_required", "give the template to apply")
+	ErrProjectNotFound     = apperror.WithCode(apperror.KindNotFound, "project.not_found", "proyecto no encontrado")
+	ErrVersionRequired     = apperror.WithCode(apperror.KindValidation, "workflow.version_required", "indica la versión del flujo que editas (expected_version)")
+	ErrMappingRequired     = apperror.WithCode(apperror.KindValidation, "workflow.status_mapping_required", "hay estados que se eliminan con incidencias; indica a qué estado pasan en status_mapping")
+	ErrInvalidMapping      = apperror.WithCode(apperror.KindValidation, "workflow.invalid_status_mapping", "el mapeo de estados no es válido")
+	ErrCategoryInUse       = apperror.WithCode(apperror.KindConflict, "workflow.category_in_use", "el cambio de categoría dejaría algún flujo de trabajo inválido")
+	ErrReassignInvalid     = apperror.WithCode(apperror.KindValidation, "workflow.reassign_invalid", "el estado de destino no es válido para reasignar las incidencias")
+	ErrStatusOrderInvalid  = apperror.WithCode(apperror.KindValidation, "workflow.status_order_invalid", "la nueva ordenación debe contener exactamente los estados de la organización, una sola vez")
+	ErrStatusNotInOrg      = apperror.WithCode(apperror.KindValidation, "workflow.status_not_in_org", "el estado no pertenece a la organización")
+	ErrStatusRefInvalid    = apperror.WithCode(apperror.KindValidation, "workflow.status_ref_invalid", "el identificador local del estado es obligatorio y no puede repetirse")
+	ErrTemplateNotProvided = apperror.WithCode(apperror.KindValidation, "workflow.template_required", "indica la plantilla a aplicar")
 )
 
 // ProjectRef is what the administration use cases need to know about a project.
