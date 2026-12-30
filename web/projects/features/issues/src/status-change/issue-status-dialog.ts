@@ -101,7 +101,7 @@ export class IssueStatusDialog {
   });
 
   protected readonly heading = computed(() =>
-    this.bulk() ? `Change the status of ${this.issues().length} issues` : 'Change status',
+    this.bulk() ? `Cambiar el estado de ${this.issues().length} incidencias` : 'Cambiar estado',
   );
   protected readonly subtitle = computed(() => {
     const issue = this.single();
@@ -152,8 +152,8 @@ export class IssueStatusDialog {
           if (outcome.failed.length === 0) {
             this.notify.success(
               outcome.succeeded.length === 1
-                ? 'The status of 1 issue was changed'
-                : `The status of ${outcome.succeeded.length} issues was changed`,
+                ? 'Se cambió el estado de 1 incidencia'
+                : `Se cambió el estado de ${outcome.succeeded.length} incidencias`,
             );
             this.closeRequested.emit();
           }
