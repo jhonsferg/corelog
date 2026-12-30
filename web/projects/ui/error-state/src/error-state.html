@@ -7,6 +7,6 @@
   <p class="error-state__title">{{ heading() }}</p>
   <p class="error-state__message">{{ helper() }}</p>
   @if (canRetry()) {
-    <p-button label="Reintentar" severity="secondary" [outlined]="true" (onClick)="retry.emit()" />
+    <p-button label="Retry" severity="secondary" [outlined]="true" (onClick)="retry.emit()" />
   }
 </div>
