@@ -13,7 +13,7 @@ import { DashboardsPage } from './dashboards-page';
 function dto(id: string, overrides: Record<string, unknown> = {}) {
   return {
     id,
-    name: `Panel ${id}`,
+    name: `Dashboard ${id}`,
     description: '',
     layout: '2',
     is_default: false,
@@ -57,7 +57,7 @@ describe('DashboardsPage', () => {
     const { el } = await setup();
     const rows = el.querySelectorAll('[data-testid^="dashboard-row-"]');
     expect(rows).toHaveLength(2);
-    expect(rows[0].textContent).toContain('Principal');
+    expect(rows[0].textContent).toContain('Main');
     expect(rows[0].textContent).toContain('3 gadgets');
     expect(rows[0].querySelector('a')?.getAttribute('href')).toBe('/dashboards/d-1');
   });
@@ -66,8 +66,8 @@ describe('DashboardsPage', () => {
     const { el } = await setup([
       dto('d-3', { access: 'view', can_edit: false, can_manage: false, shared: true }),
     ]);
-    expect(el.textContent).toContain('Solo lectura');
-    expect(el.textContent).toContain('Compartido');
+    expect(el.textContent).toContain('Read only');
+    expect(el.textContent).toContain('Shared');
   });
 
   it('shows only favorites in the favorites tab', async () => {
@@ -88,17 +88,17 @@ describe('DashboardsPage', () => {
     expect(request.request.params.get('scope')).toBe('shared');
     request.flush({ data: [], meta: { page: 1, page_size: 100, total: 0 } });
     fixture.detectChanges();
-    expect(el.textContent).toContain('No hay paneles que coincidan');
+    expect(el.textContent).toContain('No dashboards match');
   });
 
   it('stars a dashboard', async () => {
     const { fixture, backend, el } = await setup();
-    (el.querySelector('[aria-label="Marcar como favorito Panel d-1"]') as HTMLElement).click();
+    (el.querySelector('[aria-label="Add to favorites Dashboard d-1"]') as HTMLElement).click();
     const star = backend.expectOne('/api/v1/favorites/dashboard/d-1');
     expect(star.request.method).toBe('PUT');
     star.flush(null);
     fixture.detectChanges();
-    expect(el.querySelector('[aria-label="Quitar de favoritos Panel d-1"]')).not.toBeNull();
+    expect(el.querySelector('[aria-label="Remove from favorites Dashboard d-1"]')).not.toBeNull();
   });
 
   it('creates a dashboard from the dialog and opens it', async () => {
@@ -107,7 +107,7 @@ describe('DashboardsPage', () => {
     (el.querySelector('[data-testid="dashboards-create"]') as HTMLElement).click();
     fixture.detectChanges();
     const name = document.querySelector('[data-testid="dashboard-name"]') as HTMLInputElement;
-    name.value = 'Mi nuevo panel';
+    name.value = 'My new dashboard';
     name.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     (document.querySelector('[data-testid="dashboard-form-confirm"]') as HTMLElement)
@@ -115,13 +115,13 @@ describe('DashboardsPage', () => {
       ?.click();
     const request = backend.expectOne('/api/v1/dashboards');
     expect(request.request.method).toBe('POST');
-    expect(request.request.body).toMatchObject({ name: 'Mi nuevo panel', layout: '2' });
-    request.flush({ data: dto('d-9', { name: 'Mi nuevo panel' }) });
+    expect(request.request.body).toMatchObject({ name: 'My new dashboard', layout: '2' });
+    request.flush({ data: dto('d-9', { name: 'My new dashboard' }) });
     expect(navigate).toHaveBeenCalledWith(['/dashboards', 'd-9']);
   });
 
   it('shows a friendly empty state without dashboards', async () => {
     const { el } = await setup([]);
-    expect(el.textContent).toContain('Aún no tienes paneles');
+    expect(el.textContent).toContain('You have no dashboards yet');
   });
 });
