@@ -57,7 +57,7 @@ type summaryResponse struct {
 	RecentIssues     []issueResponse  `json:"recent_issues"`
 }
 
-// Me devuelve el resumen personal del usuario autenticado.
+// Me returns the personal summary of the authenticated user.
 func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 	userID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
