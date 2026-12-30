@@ -14,8 +14,8 @@ function words(name: string): string[] {
 }
 
 /**
- * Suggests a key from a project name: the initials of several words (Payments Platform becomes
- * PDP) or the first letters of a single one (Security becomes SECU). Always starts with a letter.
+ * Suggests a key from a project name: the initials of several words (Plataforma de Pagos becomes
+ * PDP) or the first letters of a single one (Seguridad becomes SEGU). Always starts with a letter.
  */
 export function suggestKey(name: string): string {
   const parts = words(name);
