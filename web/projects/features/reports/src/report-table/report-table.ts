@@ -3,7 +3,7 @@ import type { ReportCell, ReportColumn, ReportTable as ReportTableData } from '@
 
 import { formatCell, sortRows, type SortDirection } from '../report-format';
 
-/** Rows shown before "Mostrar más"; long reports (one row per issue) stay light. */
+/** Rows shown before "Show more"; long reports (one row per issue) stay light. */
 export const PAGE_ROWS = 100;
 
 interface SortState {
@@ -13,7 +13,7 @@ interface SortState {
 
 let nextId = 0;
 
-/** Data table of a report: sortable columns, cells formatted by column type and a row limit with "Mostrar más". */
+/** Data table of a report: sortable columns, cells formatted by column type and a row limit with "Show more". */
 @Component({
   selector: 'app-report-table',
   templateUrl: './report-table.html',
