@@ -10,7 +10,7 @@
       type="button"
       class="backlog-section__toggle"
       [attr.aria-expanded]="!collapsed()"
-      [attr.aria-label]="(collapsed() ? 'Expand ' : 'Collapse ') + title()"
+      [attr.aria-label]="(collapsed() ? 'Expandir ' : 'Contraer ') + title()"
       (click)="collapsed.set(!collapsed())"
     >
       <i
@@ -37,13 +37,13 @@
       }
     </div>
 
-    <div class="backlog-section__totals" [attr.aria-label]="'Estimate: ' + pointsText()">
+    <div class="backlog-section__totals" [attr.aria-label]="'Estimación: ' + pointsText()">
       @for (item of categories(); track item.category) {
         <span
           class="backlog-section__total"
           [class]="'backlog-section__total backlog-section__total--' + item.category"
-          [appTooltip]="item.label + ': ' + item.points + ' pts, ' + item.issues + ' issues'"
-          [attr.aria-label]="item.label + ': ' + item.points + ' points'"
+          [appTooltip]="item.label + ': ' + item.points + ' pts, ' + item.issues + ' incidencias'"
+          [attr.aria-label]="item.label + ': ' + item.points + ' puntos'"
         >
           {{ item.points }}
         </span>
@@ -53,7 +53,7 @@
     <div class="backlog-section__actions">
       @if (canStart()) {
         <p-button
-          label="Start sprint"
+          label="Iniciar sprint"
           size="small"
           data-testid="start-sprint"
           (onClick)="startRequested.emit()"
@@ -61,7 +61,7 @@
       }
       @if (canComplete()) {
         <p-button
-          label="Complete sprint"
+          label="Completar sprint"
           size="small"
           severity="secondary"
           data-testid="complete-sprint"
@@ -71,15 +71,15 @@
       @if (hasMenu()) {
         <app-dropdown-menu
           class="backlog-section__menu"
-          [label]="'Options of ' + title()"
+          [label]="'Opciones de ' + title()"
           align="end"
         >
           <button
             appMenuTrigger
             type="button"
             class="backlog-section__menu-trigger"
-            appTooltip="Sprint options"
-            [attr.aria-label]="'Options of ' + title()"
+            appTooltip="Opciones del sprint"
+            [attr.aria-label]="'Opciones de ' + title()"
             data-testid="sprint-menu"
           >
             <i class="pi pi-ellipsis-h" aria-hidden="true"></i>
@@ -92,7 +92,7 @@
             (click)="editRequested.emit()"
           >
             <i class="pi pi-pencil" aria-hidden="true"></i>
-            <span>Edit sprint</span>
+            <span>Editar sprint</span>
           </button>
           @if (canDelete()) {
             <button
@@ -103,7 +103,7 @@
               (click)="deleteRequested.emit()"
             >
               <i class="pi pi-trash" aria-hidden="true"></i>
-              <span>Delete sprint</span>
+              <span>Eliminar sprint</span>
             </button>
           }
         </app-dropdown-menu>
@@ -115,11 +115,11 @@
         class="backlog-section__bar"
         role="img"
         [attr.aria-label]="
-          'To Do ' +
+          'Por hacer ' +
           categories()[0].points +
-          ', in progress ' +
+          ', en curso ' +
           categories()[1].points +
-          ', done ' +
+          ', hecho ' +
           categories()[2].points
         "
       >
@@ -145,7 +145,7 @@
       cdkDropList
       [cdkDropListData]="section()"
       [cdkDropListDisabled]="dropDisabled()"
-      [attr.aria-label]="'Issues of ' + title()"
+      [attr.aria-label]="'Incidencias de ' + title()"
       (cdkDropListDropped)="onDrop($event)"
       [attr.data-testid]="'backlog-list-' + (sprint()?.id ?? 'backlog')"
     >
@@ -166,7 +166,7 @@
             type="checkbox"
             class="backlog-row__check"
             [checked]="selected().has(issue.id)"
-            [attr.aria-label]="'Select ' + issue.key"
+            [attr.aria-label]="'Seleccionar ' + issue.key"
             (change)="selectRequested.emit({ id: issue.id, mode: 'toggle' })"
           />
           <app-catalog-icon
@@ -178,7 +178,11 @@
           <a class="backlog-row__key" [routerLink]="hrefOf(issue)">{{ issue.key }}</a>
           <span class="backlog-row__summary" [attr.title]="issue.summary">{{ issue.summary }}</span>
           @if (issue.flagged) {
-            <i class="pi pi-flag-fill backlog-row__flag" role="img" aria-label="Flagged"></i>
+            <i
+              class="pi pi-flag-fill backlog-row__flag"
+              role="img"
+              aria-label="Con impedimento"
+            ></i>
           }
           <span class="backlog-row__chips">
             @if (issue.epicId) {
@@ -200,9 +204,9 @@
             class="backlog-row__priority"
             [icon]="issue.priorityIcon"
             [color]="issue.priorityColor"
-            [appTooltip]="'Priority: ' + issue.priorityName"
+            [appTooltip]="'Prioridad: ' + issue.priorityName"
             role="img"
-            [attr.aria-label]="'Priority ' + issue.priorityName"
+            [attr.aria-label]="'Prioridad ' + issue.priorityName"
           />
           @if (issue.assigneeId) {
             <app-user-avatar
@@ -216,7 +220,7 @@
             <span
               class="backlog-row__assignee backlog-row__assignee--none"
               role="img"
-              aria-label="No assignee"
+              aria-label="Sin responsable"
             >
               <i class="pi pi-user" aria-hidden="true"></i>
             </span>
@@ -233,7 +237,7 @@
               step="0.5"
               inputmode="decimal"
               class="backlog-row__points-input"
-              [attr.aria-label]="'Points of ' + issue.key"
+              [attr.aria-label]="'Puntos de ' + issue.key"
               [ngModel]="pointsDraft()"
               (ngModelChange)="pointsDraft.set($event)"
               (keydown.enter)="savePoints(issue)"
@@ -249,7 +253,7 @@
               [class.backlog-row__points--empty]="issue.storyPoints === null"
               [disabled]="!canMove() || readOnly()"
               [attr.aria-label]="
-                'Points of ' + issue.key + ': ' + (issue.storyPoints ?? 'not estimated') + '. Edit'
+                'Puntos de ' + issue.key + ': ' + (issue.storyPoints ?? 'sin estimar') + '. Editar'
               "
               [attr.data-testid]="'points-' + issue.key"
               (click)="startPoints(issue)"
@@ -259,24 +263,24 @@
           }
 
           @if (canMove() && !readOnly()) {
-            <app-dropdown-menu class="backlog-row__menu" label="Move to" align="end">
+            <app-dropdown-menu class="backlog-row__menu" label="Mover a" align="end">
               <button
                 appMenuTrigger
                 type="button"
                 class="backlog-row__menu-trigger"
-                appTooltip="Move"
-                [attr.aria-label]="'Move ' + issue.key"
+                appTooltip="Mover"
+                [attr.aria-label]="'Mover ' + issue.key"
               >
                 <i class="pi pi-ellipsis-v" aria-hidden="true"></i>
               </button>
-              <p class="backlog-row__menu-heading">Move to</p>
+              <p class="backlog-row__menu-heading">Mover a</p>
               <button
                 type="button"
                 role="menuitem"
                 class="backlog-row__menu-item"
                 (click)="moveToTop(issue)"
               >
-                Start of this list
+                Inicio de esta lista
               </button>
               @for (destination of otherDestinations(); track destination.sprintId) {
                 <button
@@ -308,8 +312,8 @@
         <p class="backlog-section__empty">
           {{
             isBacklog()
-              ? 'The backlog is empty. Create an issue or drag one here.'
-              : 'Drag issues here from the backlog or create a new one.'
+              ? 'El backlog está vacío. Crea una incidencia o arrastra alguna aquí.'
+              : 'Arrastra incidencias aquí desde el backlog o crea una nueva.'
           }}
         </p>
       }
@@ -325,8 +329,8 @@
               class="backlog-create__input"
               autocomplete="off"
               maxlength="255"
-              placeholder="What needs to be done?"
-              [attr.aria-label]="'Summary of the new issue in ' + title()"
+              placeholder="¿Qué hay que hacer?"
+              [attr.aria-label]="'Resumen de la nueva incidencia en ' + title()"
               [ngModel]="draft()"
               [ngModelOptions]="{ standalone: true }"
               (ngModelChange)="draft.set($event)"
@@ -339,13 +343,13 @@
             }
             <p-button
               type="submit"
-              label="Create"
+              label="Crear"
               size="small"
               data-testid="backlog-create-submit"
             />
             <p-button
               type="button"
-              label="Close"
+              label="Cerrar"
               size="small"
               severity="secondary"
               (onClick)="cancelCreate()"
@@ -359,7 +363,7 @@
             (click)="startCreate()"
           >
             <i class="pi pi-plus" aria-hidden="true"></i>
-            Create issue
+            Crear incidencia
           </button>
         }
       </div>
