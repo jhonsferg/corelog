@@ -10,14 +10,9 @@
     <h1 class="error-page__title">{{ title() ?? copy().title }}</h1>
     <p class="error-page__description">{{ description() ?? copy().description }}</p>
     <div class="error-page__actions">
-      <a class="error-page__primary" routerLink="/">Volver al inicio</a>
+      <a class="error-page__primary" routerLink="/">Back to home</a>
       @if (variant() === 500 && canRetry()) {
-        <p-button
-          label="Reintentar"
-          severity="secondary"
-          [outlined]="true"
-          (onClick)="retry.emit()"
-        />
+        <p-button label="Retry" severity="secondary" [outlined]="true" (onClick)="retry.emit()" />
       }
     </div>
   </div>
