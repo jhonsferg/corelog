@@ -8,8 +8,8 @@
 set -eu
 cd "$(dirname "$0")/../../../.."
 IMG="${NGINX_IMAGE:-nginx:1.31.10-alpine}"
-SNIP="${SNIPPETS_DIR:-docs/vps/recursos/nginx/snippets}"
-MAPS="${CONF_DIR:-docs/vps/recursos/nginx/conf.d}"
+SNIP="${SNIPPETS_DIR:-docs/vps/resources/nginx/snippets}"
+MAPS="${CONF_DIR:-docs/vps/resources/nginx/conf.d}"
 T="$(mktemp -d)"
 trap 'docker rm -f corelog-nginx-test >/dev/null 2>&1 || true; rm -rf "$T"' EXIT
 mkdir -p "$T/snippets" "$T/conf.d" "$T/sites-enabled" "$T/certs/live/utpdevs.dev" "$T/acme"
