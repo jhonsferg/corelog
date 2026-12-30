@@ -24,19 +24,19 @@ export interface ProjectTemplateInfo {
 }
 
 const STANDARD_STATUSES: readonly TemplateStatus[] = [
-  { name: 'To Do', category: 'todo' },
-  { name: 'In Progress', category: 'in_progress' },
-  { name: 'In Review', category: 'in_progress' },
-  { name: 'Done', category: 'done' },
+  { name: 'Por hacer', category: 'todo' },
+  { name: 'En curso', category: 'in_progress' },
+  { name: 'En revisión', category: 'in_progress' },
+  { name: 'Hecho', category: 'done' },
 ];
 
-const STANDARD_ISSUE_TYPES = ['Epic', 'Story', 'Task', 'Error', 'Subtask'];
+const STANDARD_ISSUE_TYPES = ['Épica', 'Historia', 'Tarea', 'Error', 'Subtarea'];
 
 export const PROJECT_TEMPLATES: readonly ProjectTemplateInfo[] = [
   {
     value: 'scrum',
     label: 'Scrum',
-    description: 'Backlog, sprints and board for teams that plan in iterations.',
+    description: 'Backlog, sprints y tablero para equipos que planifican por iteraciones.',
     type: 'scrum',
     sprints: true,
     icon: 'pi pi-sync',
@@ -47,7 +47,7 @@ export const PROJECT_TEMPLATES: readonly ProjectTemplateInfo[] = [
   {
     value: 'kanban',
     label: 'Kanban',
-    description: 'Continuous flow board, without sprints.',
+    description: 'Tablero de flujo continuo, sin sprints.',
     type: 'kanban',
     sprints: false,
     icon: 'pi pi-table',
@@ -57,43 +57,43 @@ export const PROJECT_TEMPLATES: readonly ProjectTemplateInfo[] = [
   },
   {
     value: 'task_tracking',
-    label: 'Task tracking',
-    description: 'Simple three-status flow for task lists, without sprints.',
+    label: 'Seguimiento de tareas',
+    description: 'Flujo simple de tres estados para listas de tareas, sin sprints.',
     type: 'kanban',
     sprints: false,
     icon: 'pi pi-check-square',
     image: 'template-tasks',
     statuses: [
-      { name: 'To Do', category: 'todo' },
-      { name: 'In Progress', category: 'in_progress' },
-      { name: 'Done', category: 'done' },
+      { name: 'Por hacer', category: 'todo' },
+      { name: 'En curso', category: 'in_progress' },
+      { name: 'Hecho', category: 'done' },
     ],
-    issueTypes: ['Task', 'Subtask'],
+    issueTypes: ['Tarea', 'Subtarea'],
   },
   {
     value: 'bug_tracking',
-    label: 'Bug tracking',
-    description: 'Types focused on bugs and a five-status flow.',
+    label: 'Seguimiento de errores',
+    description: 'Tipos centrados en errores y un flujo de cinco estados.',
     type: 'kanban',
     sprints: false,
     icon: 'pi pi-exclamation-triangle',
     image: 'template-bugs',
     statuses: [
-      { name: 'New', category: 'todo' },
-      { name: 'Confirmed', category: 'todo' },
-      { name: 'In Progress', category: 'in_progress' },
-      { name: 'Resolved', category: 'done' },
-      { name: 'Closed', category: 'done' },
+      { name: 'Nuevo', category: 'todo' },
+      { name: 'Confirmado', category: 'todo' },
+      { name: 'En curso', category: 'in_progress' },
+      { name: 'Resuelto', category: 'done' },
+      { name: 'Cerrado', category: 'done' },
     ],
-    issueTypes: ['Error', 'Regression', 'Issue', 'Improvement'],
+    issueTypes: ['Error', 'Regresión', 'Incidencia', 'Mejora'],
   },
 ];
 
 export const TEMPLATE_LABELS: Readonly<Record<ProjectTemplate, string>> = {
   scrum: 'Scrum',
   kanban: 'Kanban',
-  task_tracking: 'Task tracking',
-  bug_tracking: 'Bug tracking',
+  task_tracking: 'Seguimiento de tareas',
+  bug_tracking: 'Seguimiento de errores',
 };
 
 export function templateInfo(template: ProjectTemplate): ProjectTemplateInfo {
