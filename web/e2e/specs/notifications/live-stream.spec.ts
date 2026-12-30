@@ -59,7 +59,7 @@ function streamBody(): string {
   ].join('');
 }
 
-test.describe('avisos en vivo', () => {
+test.describe('live notices', () => {
   test('the counter goes up when a notice arrives and the new sign-in can be rejected', async ({
     as,
   }) => {
@@ -95,7 +95,7 @@ test.describe('avisos en vivo', () => {
     });
 
     await page.goto(appPath('/projects'));
-    const bell = page.getByRole('button', { name: /^Notificaciones/ });
+    const bell = page.getByRole('button', { name: /^Notifications/ });
     await expect(bell).toHaveAttribute('aria-label', 'Notifications');
 
     // The server now holds two unread notices and pushes them: the badge follows without polling.
