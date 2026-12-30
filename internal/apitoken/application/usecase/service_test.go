@@ -36,6 +36,8 @@ func (r *fakeRepo) Insert(_ context.Context, t *domain.Token, hash string) error
 	return nil
 }
 
+func (r *fakeRepo) LockUser(context.Context, uuid.UUID) error { return nil }
+
 func (r *fakeRepo) CountActive(_ context.Context, userID uuid.UUID, now time.Time) (int, error) {
 	n := 0
 	for _, s := range r.tokens {

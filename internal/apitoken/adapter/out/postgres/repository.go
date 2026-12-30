@@ -67,6 +67,14 @@ func (r *Repository) Insert(ctx context.Context, t *domain.Token, hash string) e
 	return nil
 }
 
+// LockUser takes a transaction-scoped advisory lock on the user's tokens.
+func (r *Repository) LockUser(ctx context.Context, userID uuid.UUID) error {
+	if _, err := r.ext(ctx).ExecContext(ctx, `SELECT pg_advisory_xact_lock(hashtext('api_tokens.limit'), hashtext($1))`, userID.String()); err != nil {
+		return apperror.Wrap(apperror.KindInternal, "failed to lock the tokens of the user", err)
+	}
+	return nil
+}
+
 // CountActive counts live tokens of the user.
 func (r *Repository) CountActive(ctx context.Context, userID uuid.UUID, now time.Time) (int, error) {
 	var n int
