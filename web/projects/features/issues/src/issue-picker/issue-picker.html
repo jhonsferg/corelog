@@ -8,10 +8,10 @@
   [dropdown]="true"
   [showClear]="true"
   [forceSelection]="true"
-  placeholder="Search by summary or key"
-  ariaLabel="Issue to link"
+  placeholder="Buscar por resumen o clave"
+  ariaLabel="Incidencia a vincular"
   appendTo="body"
-  [emptyMessage]="loading() ? 'Searching…' : 'No results'"
+  [emptyMessage]="loading() ? 'Buscando…' : 'Sin resultados'"
 >
   <ng-template #item let-option>
     <span class="issue-picker__option">
