@@ -29,7 +29,7 @@ export interface TimelineRow {
   readonly percent: number;
   readonly start: string | null;
   readonly end: string | null;
-  /** Text read by assistive technology and shown in the tooltip, for example "12 nov - 3 dic, 40 %". */
+  /** Text read by assistive technology and shown in the tooltip, for example "Nov 12 - Dec 3, 40 %". */
   readonly description: string;
 }
 
