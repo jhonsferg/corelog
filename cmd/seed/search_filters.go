@@ -63,8 +63,8 @@ func addDemoSearchFilters(ds *dataset, orgID uuid.UUID) {
 
 func addE2ESearchFilters(ds *dataset, orgID, admin uuid.UUID) {
 	addSearchFilters(ds, orgID, []searchFilter{
-		{owner: admin, name: "Pending work of the organization", description: "Everything that is not done",
+		{owner: admin, name: "Open organization work", description: "Everything that is not done",
 			query: `statusCategory != done`, sort: "created DESC", shareOrg: true},
-		{owner: admin, name: "Mis pendientes", query: `assignee = currentUser() AND statusCategory != done`},
+		{owner: admin, name: "My to-dos", query: `assignee = currentUser() AND statusCategory != done`},
 	})
 }
