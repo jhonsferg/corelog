@@ -1,90 +1,90 @@
-# 01 · Requisitos y primeros pasos
+# 01 · Requirements and first steps
 
-← [Índice](README.md) · Siguiente: [02 Usuarios, permisos y SSH](02-usuarios-permisos-y-ssh.md)
+← [Index](README.md) · Next: [02 Users, permissions and SSH](02-usuarios-permisos-y-ssh.md)
 
-## 1. Requisitos
+## 1. Requirements
 
-| Elemento | Mínimo recomendado |
+| Item | Recommended minimum |
 |---|---|
-| VPS | Debian 12 o 13, 2 vCPU, 4 GB RAM, 40 GB de disco, IPv4 pública |
-| Dominio | Gestionado en Cloudflare (se usa su API para el certificado wildcard) |
-| Equipo local | OpenSSH, `git`, acceso a la consola web del proveedor (rescate) |
-| Cuenta de GitHub | Con permisos de administración del repositorio (secrets y entornos) |
+| VPS | Debian 12 or 13, 2 vCPU, 4 GB RAM, 40 GB disk, public IPv4 |
+| Domain | Managed in Cloudflare (its API is used for the wildcard certificate) |
+| Local machine | OpenSSH, `git`, access to the provider's web console (rescue) |
+| GitHub account | With repository administration permissions (secrets and environments) |
 
-Antes de empezar, anotar: IP del VPS, usuario inicial que entrega el proveedor y el método de acceso (llave o contraseña).
+Before starting, write down: the VPS IP, the initial user given by the provider and the access method (key or password).
 
-> **Regla de oro.** Nunca cerrar la sesión de `root` que está abierta hasta haber comprobado, en una **sesión nueva**, que el acceso configurado funciona. Un `sshd_config` o un `ufw` mal aplicado sin sesión de respaldo obliga a usar la consola de rescate.
+> **Golden rule.** Never close the open `root` session until you have checked, in a **new session**, that the access you configured works. A badly applied `sshd_config` or `ufw` without a backup session forces you to use the rescue console.
 
-## 2. Primer acceso
+## 2. First access
 
 ```bash
-ssh root@<IP_DEL_VPS>          # o el usuario que indique el proveedor
-cat /etc/os-release | head -3  # confirmar la versión de Debian
+ssh root@<VPS_IP>              # or the user given by the provider
+cat /etc/os-release | head -3  # confirm the Debian version
 ```
 
-Si el proveedor aprovisiona con *cloud-init*, puede existir un usuario por defecto (por ejemplo `debian`) con `sudo` sin contraseña. Se neutraliza en el documento [02](02-usuarios-permisos-y-ssh.md).
+If the provider provisions with *cloud-init*, there may be a default user (for example `debian`) with passwordless `sudo`. It is neutralized in document [02](02-usuarios-permisos-y-ssh.md).
 
-## 3. Actualizar el sistema
+## 3. Update the system
 
 ```bash
 apt-get update
 apt-get -y full-upgrade
-systemctl reboot            # si se instaló un kernel nuevo
+systemctl reboot            # if a new kernel was installed
 ```
 
-Tras el reinicio, comprobar que el kernel en uso es el más reciente:
+After the reboot, check that the running kernel is the newest one:
 
 ```bash
 uname -r
 dpkg -l 'linux-image-*' | awk '/^ii/ {print $2, $3}'
 ```
 
-## 4. Zona horaria y hora
+## 4. Time zone and clock
 
-La zona horaria determina la hora de los logs, de `cron` y de los backups. Configurarla desde el inicio evita confusiones al correlacionar eventos.
+The time zone determines the time shown in logs, `cron` and backups. Setting it from the start avoids confusion when correlating events.
 
 ```bash
 timedatectl set-timezone America/Lima
-timedatectl            # "System clock synchronized: yes" debe aparecer
+timedatectl            # "System clock synchronized: yes" must appear
 ```
 
-Los contenedores heredan la hora montando `/etc/localtime` en solo lectura (ver [07](07-nginx-configuracion.md)).
+Containers inherit the time by mounting `/etc/localtime` read-only (see [07](07-nginx-configuracion.md)).
 
-## 5. Nombre de host
+## 5. Host name
 
 ```bash
-hostnamectl set-hostname <nombre>      # opcional: el proveedor ya asigna uno
+hostnamectl set-hostname <name>      # optional: the provider already assigns one
 ```
 
-## 6. Paquetes base
+## 6. Base packages
 
 ```bash
 apt-get install -y ca-certificates curl gnupg ufw fail2ban logrotate \
   certbot python3-certbot-dns-cloudflare unattended-upgrades htop
 ```
 
-> **Atención con `logrotate`.** Las imágenes mínimas de Debian en la nube **no lo traen instalado**. Sin él, ninguna configuración de `/etc/logrotate.d/` se ejecuta y los logs crecen sin límite; además, `logrotate -d` falla en silencio si se oculta el error. Instalarlo explícitamente y confirmar `systemctl is-active logrotate.timer`.
+> **Watch out for `logrotate`.** Minimal Debian cloud images **do not ship it**. Without it, nothing in `/etc/logrotate.d/` runs and logs grow without limit; also, `logrotate -d` fails silently if the error is hidden. Install it explicitly and confirm `systemctl is-active logrotate.timer`.
 
-## 7. Revisar unidades fallidas del arranque
+## 7. Check units that failed at boot
 
-En algunos proveedores el primer arranque deja unidades de *cloud-init* en error por un `bootcmd` del aprovisionamiento. Es ajeno a la configuración propia, pero hay que conocerlo para no confundirlo con un fallo posterior:
+With some providers the first boot leaves *cloud-init* units in error because of a provisioning `bootcmd`. It is unrelated to your own configuration, but you need to know about it so you do not mistake it for a later failure:
 
 ```bash
 systemctl --failed
-cloud-init status --long          # muestra la causa
-systemctl reset-failed            # limpia el estado una vez entendido
+cloud-init status --long          # shows the cause
+systemctl reset-failed            # clears the state once understood
 ```
 
-El script de monitoreo del documento [14](14-backups-monitoreo-y-alertas.md) alerta cuando aparece una unidad fallida, por lo que conviene partir de un estado limpio.
+The monitoring script in document [14](14-backups-monitoreo-y-alertas.md) alerts when a failed unit appears, so it is best to start from a clean state.
 
-## 8. Verificación
+## 8. Verification
 
-| Comprobación | Resultado esperado |
+| Check | Expected result |
 |---|---|
-| `uname -r` | Kernel más reciente instalado |
-| `timedatectl` | Zona correcta y reloj sincronizado |
+| `uname -r` | Newest installed kernel |
+| `timedatectl` | Correct zone and synchronized clock |
 | `systemctl is-active logrotate.timer` | `active` |
-| `systemctl --failed` | Sin unidades (o entendidas) |
-| `apt list --upgradable 2>/dev/null \| wc -l` | `1` (solo la cabecera) |
+| `systemctl --failed` | No units (or understood ones) |
+| `apt list --upgradable 2>/dev/null \| wc -l` | `1` (header only) |
 
-Continuar con [02 · Usuarios, permisos y SSH](02-usuarios-permisos-y-ssh.md).
+Continue with [02 · Users, permissions and SSH](02-usuarios-permisos-y-ssh.md).
