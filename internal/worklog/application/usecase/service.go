@@ -136,7 +136,7 @@ func (s *Service) LogWork(ctx context.Context, actorID uuid.UUID, globalRole str
 		mode = domain.RemainingAuto
 	}
 	if !domain.ValidRemainingMode(mode) {
-		return nil, apperror.WithCode(apperror.KindValidation, domain.CodeModeInvalid, "El modo de ajuste de la estimacion restante no es valido")
+		return nil, apperror.WithCode(apperror.KindValidation, domain.CodeModeInvalid, "The adjustment mode of the remaining estimate is not valid")
 	}
 	if mode != domain.RemainingLeave {
 		if err := s.authorizer.Authorize(ctx, port.ActionEditIssue, actorID, globalRole, it.ProjectID); err != nil {
@@ -162,7 +162,7 @@ func (s *Service) LogWork(ctx context.Context, actorID uuid.UUID, globalRole str
 	change := domain.RemainingChange{Mode: mode}
 	if mode == domain.RemainingSet || mode == domain.RemainingReduce {
 		if in.Remaining.Value == nil {
-			return nil, apperror.WithCode(apperror.KindValidation, domain.CodeDurationRequired, "Indica la estimacion restante para el modo elegido")
+			return nil, apperror.WithCode(apperror.KindValidation, domain.CodeDurationRequired, "Give the remaining estimate for the chosen mode")
 		}
 		value, err := durationSeconds(*in.Remaining.Value, zone.Config, mode == domain.RemainingSet)
 		if err != nil {
