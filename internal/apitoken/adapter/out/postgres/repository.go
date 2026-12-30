@@ -62,7 +62,7 @@ func (r *Repository) Insert(ctx context.Context, t *domain.Token, hash string) e
 		VALUES ($1, $2, $3, $4, ARRAY(SELECT jsonb_array_elements_text($5::jsonb)), $6, $7) RETURNING id`,
 		t.UserID, t.Name, hash, t.Prefix, scopes, t.ExpiresAt, t.CreatedAt)
 	if err != nil {
-		return internal("no se pudo guardar el token", err)
+		return internal("could not save the token", err)
 	}
 	return nil
 }
@@ -74,7 +74,7 @@ func (r *Repository) CountActive(ctx context.Context, userID uuid.UUID, now time
 		SELECT count(*) FROM api_tokens
 		WHERE user_id = $1 AND revoked_at IS NULL AND deleted_at IS NULL AND (expires_at IS NULL OR expires_at > $2)`, userID, now)
 	if err != nil {
-		return 0, internal("no se pudieron contar los tokens", err)
+		return 0, internal("could not count the tokens", err)
 	}
 	return n, nil
 }
@@ -85,7 +85,7 @@ func (r *Repository) List(ctx context.Context, userID uuid.UUID, includeRevoked 
 	if err := sqlx.SelectContext(ctx, r.ext(ctx), &rows,
 		`SELECT `+columns+` FROM api_tokens WHERE user_id = $1 AND ($2 OR deleted_at IS NULL) ORDER BY created_at DESC, id`,
 		userID, includeRevoked); err != nil {
-		return nil, internal("no se pudieron listar los tokens", err)
+		return nil, internal("could not list the tokens", err)
 	}
 	out := make([]domain.Token, len(rows))
 	for i, rw := range rows {
@@ -104,7 +104,7 @@ func (r *Repository) Revoke(ctx context.Context, userID, id uuid.UUID, at time.T
 		return domain.Token{}, domain.ErrNotFound
 	}
 	if err != nil {
-		return domain.Token{}, internal("no se pudo revocar el token", err)
+		return domain.Token{}, internal("could not revoke the token", err)
 	}
 	return rw.token(), nil
 }
@@ -134,7 +134,7 @@ func (r *Repository) FindByHash(ctx context.Context, hash string) (domain.Token,
 		return domain.Token{}, port.Owner{}, "", domain.ErrNotFound
 	}
 	if err != nil {
-		return domain.Token{}, port.Owner{}, "", internal("no se pudo buscar el token", err)
+		return domain.Token{}, port.Owner{}, "", internal("could not look up the token", err)
 	}
 	tok := row{ID: rw.ID, UserID: rw.UserID, Name: rw.Name, Prefix: rw.Prefix, Scopes: rw.Scopes, ExpiresAt: rw.ExpiresAt,
 		LastUsedAt: rw.LastUsedAt, RevokedAt: rw.RevokedAt, CreatedAt: rw.CreatedAt}.token()
@@ -147,7 +147,7 @@ func (r *Repository) Touch(ctx context.Context, id uuid.UUID, at, olderThan time
 		UPDATE api_tokens SET last_used_at = $2 WHERE id = $1 AND (last_used_at IS NULL OR last_used_at < $3)`,
 		id, at, olderThan)
 	if err != nil {
-		return internal("no se pudo registrar el uso del token", err)
+		return internal("could not record the token use", err)
 	}
 	return nil
 }
