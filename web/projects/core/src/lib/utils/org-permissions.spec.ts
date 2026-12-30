@@ -17,7 +17,7 @@ describe('validateLogoFile', () => {
   });
 
   it('rejects other formats and oversized files', () => {
-    expect(validateLogoFile({ type: 'image/gif', size: 10 })).toMatch(/format/);
+    expect(validateLogoFile({ type: 'image/gif', size: 10 })).toMatch(/Formato/);
     expect(validateLogoFile({ type: 'image/png', size: 2 * 1024 * 1024 + 1 })).toMatch(/2 MB/);
   });
 });
