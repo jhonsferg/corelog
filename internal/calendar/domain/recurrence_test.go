@@ -52,8 +52,8 @@ func TestParseRuleRoundTripAndErrors(t *testing.T) {
 			t.Errorf("%q accepted", in)
 			continue
 		}
-		if !strings.Contains(err.Error(), "recurrencia") {
-			t.Errorf("%q: message not in Spanish: %v", in, err)
+		if !strings.Contains(err.Error(), "recurrence rule") {
+			t.Errorf("%q: unexpected message: %v", in, err)
 		}
 	}
 }
