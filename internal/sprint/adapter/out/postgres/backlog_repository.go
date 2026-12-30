@@ -12,7 +12,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/sprint/domain"
 )
 
-// maxBacklogRows acota la lectura del backlog; si se supera se marca como truncada.
+// maxBacklogRows bounds the backlog read; if exceeded it is marked as truncated.
 const maxBacklogRows = 3000
 
 type backlogRow struct {
@@ -42,8 +42,8 @@ type backlogRow struct {
 	SprintID                *uuid.UUID `db:"sprint_id"`
 }
 
-// Backlog lee el backlog de un proyecto con un numero fijo de sentencias: sprints abiertos, incidencias de
-// todas las secciones (con tipo, estado, prioridad y responsable ya resueltos), etiquetas en lote y epicas.
+// Backlog reads the backlog of a project with a fixed number of statements: open sprints, issues of
+// every section (with type, status, priority and assignee already resolved), labels in batch and epics.
 func (r *SprintRepository) Backlog(ctx context.Context, projectID uuid.UUID, filter port.BacklogFilter) (*port.BacklogData, error) {
 	var sprintRows []sprintRow
 	if err := sqlx.SelectContext(ctx, r.ext(ctx), &sprintRows, `
