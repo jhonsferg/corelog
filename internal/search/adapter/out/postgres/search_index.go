@@ -12,8 +12,8 @@ import (
 	"github.com/jhonsferg/corelog/internal/search/domain"
 )
 
-// SearchIndex busca con ILIKE sobre proyectos e incidencias (ADR-009). La visibilidad replica la politica
-// de proyecto: admin global o miembro del proyecto.
+// SearchIndex searches projects and issues with ILIKE (ADR-009). Visibility mirrors the project
+// policy: global admin or project member.
 type SearchIndex struct {
 	db *sqlx.DB
 }
@@ -36,7 +36,7 @@ type issueHit struct {
 	Key   string    `db:"key"`
 }
 
-// likePattern envuelve la consulta en comodines y escapa los caracteres especiales de LIKE, para que
+// likePattern wraps the query in wildcards and escapes the LIKE special characters, so that
 // buscar "100%" o "a_b" coincida literalmente.
 func likePattern(query string) string {
 	escaped := strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(query)
