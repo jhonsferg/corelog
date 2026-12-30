@@ -4,7 +4,7 @@
     class="notifications-bell__button"
     [attr.aria-label]="label()"
     aria-haspopup="dialog"
-    appTooltip="Notificaciones"
+    appTooltip="Notifications"
     (click)="panel.toggle($event)"
   >
     <app-shell-icon name="bell" />
@@ -14,18 +14,18 @@
 <p-popover #panel appendTo="body" (onShow)="onShow()">
   <div class="notifications-bell__panel">
     <div class="notifications-bell__header">
-      <span class="notifications-bell__heading">Notificaciones</span>
+      <span class="notifications-bell__heading">Notifications</span>
       <button
         type="button"
         class="notifications-bell__link"
         [disabled]="count() === 0"
         (click)="markAll()"
       >
-        Marcar todas
+        Mark all
       </button>
     </div>
     @if (items().length === 0) {
-      <p class="notifications-bell__empty">Sin notificaciones</p>
+      <p class="notifications-bell__empty">No notifications</p>
     } @else {
       <ul class="notifications-bell__list">
         @for (item of items(); track item.id) {
