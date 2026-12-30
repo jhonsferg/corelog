@@ -84,41 +84,41 @@ const DRAFT_DEBOUNCE_MS = 400;
  */
 const TOOL_GROUPS: readonly ToolGroup[] = [
   {
-    name: 'Encabezados',
-    buttons: [{ action: 'heading', label: 'Encabezado', icon: EDITOR_GLYPHS.heading }],
+    name: 'Headings',
+    buttons: [{ action: 'heading', label: 'Heading', icon: EDITOR_GLYPHS.heading }],
   },
   {
-    name: 'Texto',
+    name: 'Text',
     buttons: [
-      { action: 'bold', label: 'Negrita', icon: EDITOR_GLYPHS.bold },
-      { action: 'italic', label: 'Cursiva', icon: EDITOR_GLYPHS.italic },
-      { action: 'strikethrough', label: 'Tachado', icon: EDITOR_GLYPHS.strikethrough },
+      { action: 'bold', label: 'Bold', icon: EDITOR_GLYPHS.bold },
+      { action: 'italic', label: 'Italic', icon: EDITOR_GLYPHS.italic },
+      { action: 'strikethrough', label: 'Strikethrough', icon: EDITOR_GLYPHS.strikethrough },
     ],
   },
   {
-    name: 'Listas',
+    name: 'Lists',
     buttons: [
-      { action: 'bulletList', label: 'Lista con viñetas', icon: 'pi pi-list' },
-      { action: 'numberedList', label: 'Lista numerada', icon: EDITOR_GLYPHS.numberedList },
-      { action: 'taskList', label: 'Lista de tareas', icon: 'pi pi-list-check' },
+      { action: 'bulletList', label: 'Bulleted list', icon: 'pi pi-list' },
+      { action: 'numberedList', label: 'Numbered list', icon: EDITOR_GLYPHS.numberedList },
+      { action: 'taskList', label: 'Task list', icon: 'pi pi-list-check' },
     ],
   },
   {
-    name: 'Bloques',
+    name: 'Blocks',
     buttons: [
-      { action: 'quote', label: 'Cita', icon: EDITOR_GLYPHS.quote },
-      { action: 'code', label: 'Código en línea', icon: 'pi pi-code' },
-      { action: 'codeBlock', label: 'Bloque de código', icon: 'pi pi-file' },
-      { action: 'link', label: 'Enlace', icon: 'pi pi-link' },
-      { action: 'table', label: 'Tabla', icon: 'pi pi-table' },
+      { action: 'quote', label: 'Quote', icon: EDITOR_GLYPHS.quote },
+      { action: 'code', label: 'Inline code', icon: 'pi pi-code' },
+      { action: 'codeBlock', label: 'Code block', icon: 'pi pi-file' },
+      { action: 'link', label: 'Link', icon: 'pi pi-link' },
+      { action: 'table', label: 'Table', icon: 'pi pi-table' },
     ],
   },
   {
-    name: 'Insertar',
+    name: 'Insert',
     buttons: [
-      { action: 'mention', label: 'Mencionar persona', icon: 'pi pi-at' },
-      { action: 'issue', label: 'Enlazar incidencia', icon: 'pi pi-hashtag' },
-      { action: 'image', label: 'Subir imagen', icon: 'pi pi-image' },
+      { action: 'mention', label: 'Mention a person', icon: 'pi pi-at' },
+      { action: 'issue', label: 'Link an issue', icon: 'pi pi-hashtag' },
+      { action: 'image', label: 'Upload image', icon: 'pi pi-image' },
     ],
   },
 ];
@@ -230,7 +230,7 @@ export class RichTextEditor implements ControlValueAccessor, OnInit {
       : null;
   });
   protected readonly pickerLabel = computed(() =>
-    this.popup()?.kind === 'issue' ? 'Incidencias' : 'Personas',
+    this.popup()?.kind === 'issue' ? 'Issues' : 'People',
   );
 
   private onChangeFn: (value: string) => void = () => undefined;
@@ -530,7 +530,7 @@ export class RichTextEditor implements ControlValueAccessor, OnInit {
     if (!upload) return;
     const images = files.filter((file) => ACCEPTED_IMAGE_TYPES.includes(file.type));
     if (images.length === 0) {
-      this.uploadError.set('Formato no admitido. Usa PNG, JPG, GIF o WEBP.');
+      this.uploadError.set('Unsupported format. Use PNG, JPG, GIF or WEBP.');
       return;
     }
     const el = this.textarea()?.nativeElement;
@@ -548,7 +548,7 @@ export class RichTextEditor implements ControlValueAccessor, OnInit {
       const pos = caret + inserted.length;
       this.applyEdit({ value: next, selectionStart: pos, selectionEnd: pos });
     } catch {
-      this.uploadError.set('No se pudo subir la imagen. Inténtalo de nuevo.');
+      this.uploadError.set('The image could not be uploaded. Try again.');
     } finally {
       this.uploading.set(false);
     }
