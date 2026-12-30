@@ -9,7 +9,7 @@ import { parseIsoDate, toIsoDate } from './date-value';
   imports: [DateField, ReactiveFormsModule],
   template: `<app-date-field
     inputId="due"
-    ariaLabel="Fecha de inicio"
+    ariaLabel="Start date"
     [formControl]="control"
     [min]="min()"
     [max]="max()"
@@ -53,7 +53,7 @@ describe('DateField', () => {
     const input = el.querySelector('input') as HTMLInputElement;
     expect(input.value).toBe('01/12/2026');
     expect(input.id).toBe('due');
-    expect(input.getAttribute('aria-label')).toBe('Fecha de inicio');
+    expect(input.getAttribute('aria-label')).toBe('Start date');
     expect(input.placeholder).toBe('dd/mm/aaaa');
   });
 
