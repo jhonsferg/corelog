@@ -57,7 +57,7 @@ describe('NoteComposer', () => {
     expect(el.querySelector('form')).toBeNull();
     expand();
     expect(el.querySelector('form')).not.toBeNull();
-    expect(el.textContent).toContain('Only you can see your notes');
+    expect(el.textContent).toContain('Solo tú puedes ver tus notas');
   });
 
   it('asks for a title or text instead of sending an empty note', () => {
@@ -65,7 +65,7 @@ describe('NoteComposer', () => {
     expand();
     submit();
     expect(el.querySelector('[role="alert"]')?.textContent).toContain(
-      'Write a title or the text of the note.',
+      'Escribe un título o el texto de la nota.',
     );
     backend.expectNone(BASE);
   });
@@ -75,17 +75,17 @@ describe('NoteComposer', () => {
     let created = 0;
     fixture.componentInstance.created.subscribe(() => created++);
     expand();
-    typeTitle('  Call the client ');
+    typeTitle('  Llamar al cliente ');
     submit();
 
     const request = backend.expectOne((r) => r.method === 'POST' && r.url === BASE);
     expect(request.request.body).toEqual({
-      title: 'Call the client',
+      title: 'Llamar al cliente',
       body: '',
       color: 'yellow',
       tags: [],
     });
-    request.flush({ data: noteDto({ title: 'Call the client' }) });
+    request.flush({ data: noteDto({ title: 'Llamar al cliente' }) });
     fixture.detectChanges();
     expect(created).toBe(1);
     expect(el.querySelector('form')).toBeNull();
@@ -94,12 +94,12 @@ describe('NoteComposer', () => {
   it('keeps the form open when the server refuses the note', () => {
     const { fixture, el, backend, expand, submit, typeTitle } = setup();
     expand();
-    typeTitle('Something');
+    typeTitle('Algo');
     submit();
     backend
       .expectOne(BASE)
       .flush(
-        { error: { code: 'note.invalid', message: 'Data' } },
+        { error: { code: 'note.invalid', message: 'Datos' } },
         { status: 422, statusText: 'U' },
       );
     fixture.detectChanges();
@@ -108,8 +108,8 @@ describe('NoteComposer', () => {
 
   it('starts with the tag the page is filtered by', () => {
     const { fixture, el, expand } = setup();
-    fixture.componentRef.setInput('defaultTag', 'work');
+    fixture.componentRef.setInput('defaultTag', 'trabajo');
     expand();
-    expect(el.querySelector('.note-tags-input__chip-text')?.textContent).toContain('work');
+    expect(el.querySelector('.note-tags-input__chip-text')?.textContent).toContain('trabajo');
   });
 });
