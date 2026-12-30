@@ -283,7 +283,7 @@ func (m *Management) MigrateIssues(ctx context.Context, actorID uuid.UUID, globa
 	if len(mapping) == 0 {
 		return port.MigrationResult{}, &port.ValidationFailure{
 			Err:    port.ErrInvalidMapping,
-			Issues: []domain.Issue{{Path: "status_mapping", Code: "workflow.required", Message: "give at least one move"}},
+			Issues: []domain.Issue{{Path: "status_mapping", Code: "workflow.required", Message: "indica al menos un movimiento"}},
 		}
 	}
 	record, err := m.repo.FindWorkflow(ctx, ref.ID)
@@ -314,10 +314,10 @@ func (m *Management) MigrateIssues(ctx context.Context, actorID uuid.UUID, globa
 		if _, ok := byID[to]; !ok {
 			issues = append(issues, domain.Issue{Path: path, Code: issueMappingInvalid, Message: port.ErrStatusNotInOrg.Message})
 		} else if _, inFlow := record.Workflow.Status(to.String()); !inFlow {
-			issues = append(issues, domain.Issue{Path: path, Code: issueMappingInvalid, Message: "the target status is not in the project workflow"})
+			issues = append(issues, domain.Issue{Path: path, Code: issueMappingInvalid, Message: "el estado de destino no está en el flujo del proyecto"})
 		}
 		if from == to {
-			issues = append(issues, domain.Issue{Path: path, Code: issueMappingInvalid, Message: "the source and target statuses are the same"})
+			issues = append(issues, domain.Issue{Path: path, Code: issueMappingInvalid, Message: "el estado de origen y destino son el mismo"})
 		}
 	}
 	if len(issues) > 0 {
