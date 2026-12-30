@@ -6,9 +6,9 @@ export type WorkflowCategory = 'todo' | 'in_progress' | 'done';
 export const WORKFLOW_CATEGORIES: readonly WorkflowCategory[] = ['todo', 'in_progress', 'done'];
 
 export const WORKFLOW_CATEGORY_LABELS: Readonly<Record<WorkflowCategory, string>> = {
-  todo: 'To Do',
-  in_progress: 'In Progress',
-  done: 'Done',
+  todo: 'Por hacer',
+  in_progress: 'En curso',
+  done: 'Hecho',
 };
 
 /** Status as embedded in an issue or a transition. */
