@@ -58,7 +58,7 @@ func toLinkResponse(link port.LinkedIssue) linkResponse {
 func (h *Handler) ListIssueLinks(w http.ResponseWriter, r *http.Request) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authenticated"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autenticado"))
 		return
 	}
 	globalRole, _ := appmw.RoleFromContext(r.Context())
@@ -83,7 +83,7 @@ func (h *Handler) ListIssueLinks(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) CreateIssueLink(w http.ResponseWriter, r *http.Request) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authenticated"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autenticado"))
 		return
 	}
 	sourceID, err := h.issueRef(r, "id")
@@ -95,7 +95,7 @@ func (h *Handler) CreateIssueLink(w http.ResponseWriter, r *http.Request) {
 	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxIssueBody))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(&req); err != nil {
-		httpresponse.Error(w, apperror.New(apperror.KindValidation, "request body not valid"))
+		httpresponse.Error(w, apperror.New(apperror.KindValidation, "cuerpo de la peticion no valido"))
 		return
 	}
 	if err := validation.Struct(req); err != nil {
@@ -120,7 +120,7 @@ func (h *Handler) CreateIssueLink(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) DeleteIssueLink(w http.ResponseWriter, r *http.Request) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authenticated"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autenticado"))
 		return
 	}
 	issueID, err := h.issueRef(r, "id")
