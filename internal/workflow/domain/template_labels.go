@@ -7,13 +7,13 @@ import "strings"
 func TemplateLabel(template string) (name, description string) {
 	switch strings.ToLower(strings.TrimSpace(template)) {
 	case TemplateScrum:
-		return "Scrum", "Flujo con revisión antes de dar por cerrado el trabajo, pensado para equipos que planifican por sprints."
+		return "Scrum", "Workflow with review before closing the work, meant for teams that plan in sprints."
 	case TemplateKanban:
-		return "Kanban", "Flujo continuo con revisión, sin fases de cierre separadas, pensado para equipos que trabajan por flujo."
+		return "Kanban", "Continuous workflow with review, without separate closing phases, meant for flow-based teams."
 	case TemplateTaskTracking:
-		return "Seguimiento de tareas", "Flujo sencillo de tres estados para llevar tareas pendientes, en curso y hechas."
+		return "Task tracking", "Simple three-status workflow to track pending, in progress and done tasks."
 	case TemplateBugTracking:
-		return "Seguimiento de errores", "Flujo para incidencias de calidad: confirmación, resolución y cierre."
+		return "Bug tracking", "Workflow for quality issues: confirmation, resolution and closing."
 	}
 	return "", ""
 }
