@@ -550,7 +550,7 @@ func TestCSVImportAndExportThroughTheRealRouter(t *testing.T) {
 		t.Fatalf("summaries = %v, %v", summaries, err)
 	}
 	code, report, headers := rawGet(env, "/projects/"+project+"/import/jobs/"+jobID+"/errors.csv", env.lead)
-	if code != http.StatusOK || !strings.HasPrefix(headers.Get("Content-Type"), "text/csv") || !strings.Contains(report, "Inexistente") || !strings.Contains(report, "row") {
+	if code != http.StatusOK || !strings.HasPrefix(headers.Get("Content-Type"), "text/csv") || !strings.Contains(report, "Missing") || !strings.Contains(report, "row") {
 		t.Fatalf("error report: %d %q", code, report)
 	}
 	if code, _, _ = rawGet(env, "/projects/"+project+"/import/jobs", env.contrib); code != http.StatusForbidden {
@@ -565,7 +565,7 @@ func TestCSVImportAndExportThroughTheRealRouter(t *testing.T) {
 	if code, _, _ = rawGet(env, "/projects/"+project+"/export/issues.csv", env.outside); code != http.StatusForbidden && code != http.StatusNotFound {
 		t.Fatalf("outsider export: %d", code)
 	}
-	code, filtered, _ := rawGet(env, "/projects/"+project+"/export/issues.csv?filter="+"summary%20~%20%22Segunda%22", env.lead)
+	code, filtered, _ := rawGet(env, "/projects/"+project+"/export/issues.csv?filter="+"summary%20~%20%22Second%22", env.lead)
 	if code != http.StatusOK || !strings.Contains(filtered, "Second row") || strings.Contains(filtered, "cmd") {
 		t.Fatalf("filtered export: %d %q", code, filtered)
 	}
