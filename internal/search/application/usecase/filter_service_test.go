@@ -183,8 +183,8 @@ var (
 func TestFilterServiceLifecycle(t *testing.T) {
 	svc, repo, clk, searcher := newFilterSvc()
 	ctx := context.Background()
-	d, err := svc.Create(ctx, ownerV, uuid.Nil, domain.FilterFields{Name: " My filter ", QueryText: "project = a", Sort: "key DESC"})
-	if err != nil || d.Name != "My filter" || d.Access != domain.AccessOwner || d.OrganizationID != repo.orgFor || !searcher.last.DryRun {
+	d, err := svc.Create(ctx, ownerV, uuid.Nil, domain.FilterFields{Name: " Mi filtro ", QueryText: "project = a", Sort: "key DESC"})
+	if err != nil || d.Name != "Mi filtro" || d.Access != domain.AccessOwner || d.OrganizationID != repo.orgFor || !searcher.last.DryRun {
 		t.Fatalf("%v %+v", err, d)
 	}
 	// Invalid input never reaches the repository.
@@ -196,7 +196,7 @@ func TestFilterServiceLifecycle(t *testing.T) {
 	if len(repo.filters) != 1 {
 		t.Fatalf("invalid filters were stored: %d", len(repo.filters))
 	}
-	if _, err := svc.Create(ctx, ownerV, uuid.Nil, domain.FilterFields{Name: "my filter"}); !errors.Is(err, domain.ErrFilterNameTaken) {
+	if _, err := svc.Create(ctx, ownerV, uuid.Nil, domain.FilterFields{Name: "mi filtro"}); !errors.Is(err, domain.ErrFilterNameTaken) {
 		t.Fatalf("duplicate: %v", err)
 	}
 	// Run uses the stored query and order.
@@ -212,10 +212,10 @@ func TestFilterServiceLifecycle(t *testing.T) {
 
 	// Update by the owner; an invalid new query is rejected; unknown ids are not found.
 	clk.Advance(time.Hour)
-	name := "New"
+	name := "Nuevo"
 	q := "labels = bug"
 	u, err := svc.Update(ctx, ownerV, d.ID, port.FilterPatch{Name: &name, QueryText: &q})
-	if err != nil || u.Name != "New" || u.QueryText != "labels = bug" || u.Sort != "key DESC" || !u.UpdatedAt.Equal(clk.T) {
+	if err != nil || u.Name != "Nuevo" || u.QueryText != "labels = bug" || u.Sort != "key DESC" || !u.UpdatedAt.Equal(clk.T) {
 		t.Fatalf("%v %+v", err, u)
 	}
 	desc, cols, sortV := "d", []string{"key"}, ""
