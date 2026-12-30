@@ -77,7 +77,7 @@ func TestOrganizationHasLogoFollowsLogoKey(t *testing.T) {
 	ctx := context.Background()
 	owner := newUser(t, db)
 	orgs := postgres.NewRepository(db)
-	org := newOrg(t, orgs, owner, "With logo", "with-logo-"+uuid.NewString()[:8])
+	org := newOrg(t, orgs, owner, "Con logo", "con-logo-"+uuid.NewString()[:8])
 	if org.HasLogo {
 		t.Fatalf("created organization: HasLogo = true, want false")
 	}
