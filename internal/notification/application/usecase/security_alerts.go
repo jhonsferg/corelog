@@ -82,10 +82,10 @@ func (s *SecurityAlertService) sendEmail(ctx context.Context, note *domain.Notif
 		return nil
 	}
 	link := s.baseURL + domain.SecurityLink
-	text := fmt.Sprintf("%s.\n\nSi no fuiste tú, cierra esa sesión desde %s", note.Message, link)
-	body := fmt.Sprintf("<p>%s.</p><p>Si no fuiste tú, <a href=\"%s\">cierra esa sesión</a>.</p>", html.EscapeString(note.Message), html.EscapeString(link))
+	text := fmt.Sprintf("%s.\n\nIf it was not you, close that session from %s", note.Message, link)
+	body := fmt.Sprintf("<p>%s.</p><p>If it was not you, <a href=\"%s\">close that session</a>.</p>", html.EscapeString(note.Message), html.EscapeString(link))
 	_, err = s.outbox.Enqueue(ctx, port.EmailMessage{
-		UserID: note.UserID, To: contact.Email, Kind: domain.KindNewLogin, Subject: "Nuevo inicio de sesión en CoreLog",
+		UserID: note.UserID, To: contact.Email, Kind: domain.KindNewLogin, Subject: "New sign-in to CoreLog",
 		Text: text, HTML: body, IdempotencyKey: "security.new_login:" + sessionID.String(),
 	}, s.clock.Now())
 	return err
