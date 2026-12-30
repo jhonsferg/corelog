@@ -84,7 +84,7 @@ func (s *JQLService) prepare(ctx context.Context, viewer port.Viewer, text, orde
 			return nil, domain.NewQueryError([]domain.Problem{{Code: domain.CodeSyntaxError, Message: "the order is not valid: use a list of fields with ASC or DESC"}})
 		}
 		if problems := validationProblems(order, coreql.Validate(oq, catalog, nil)); len(problems) > 0 {
-			return nil, domain.NewQueryError(prefixProblems("orden: ", problems))
+			return nil, domain.NewQueryError(prefixProblems("order: ", problems))
 		}
 		if len(q.OrderBy) > 0 {
 			p.warnings = append(p.warnings, domain.Warning{Code: "search.order_overridden", Message: "the given order replaces the ORDER BY of the query"})
