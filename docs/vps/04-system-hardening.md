@@ -6,7 +6,7 @@
 
 ## 1. Kernel and network parameters (`sysctl`)
 
-File: [`recursos/sysctl/99-hardening.conf`](recursos/sysctl/99-hardening.conf) → `/etc/sysctl.d/99-hardening.conf`.
+File: [`resources/sysctl/99-hardening.conf`](resources/sysctl/99-hardening.conf) → `/etc/sysctl.d/99-hardening.conf`.
 
 ```bash
 install -m 644 99-hardening.conf /etc/sysctl.d/99-hardening.conf
@@ -81,14 +81,14 @@ systemctl disable --now exim4
 
 ## 5. Log rotation
 
-`logrotate` must be installed and its timer active (see [01](01-requisitos-y-primeros-pasos.md)):
+`logrotate` must be installed and its timer active (see [01](01-requirements-and-first-steps.md)):
 
 ```bash
 systemctl enable --now logrotate.timer
 logrotate -d /etc/logrotate.d/nginx-docker      # dry run; show the full output
 ```
 
-The Nginx log configuration is in [07](07-nginx-configuracion.md) and [`recursos/logrotate/nginx-docker`](recursos/logrotate/nginx-docker).
+The Nginx log configuration is in [07](07-nginx-configuration.md) and [`resources/logrotate/nginx-docker`](resources/logrotate/nginx-docker).
 
 ## 6. Permissions of sensitive files
 
