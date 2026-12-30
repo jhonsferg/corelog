@@ -25,20 +25,20 @@ describe('ProjectSettingsShell', () => {
       href: link.getAttribute('href'),
     }));
     expect(links.map((link) => link.text)).toEqual([
-      'Detalles',
-      'Acceso',
+      'Details',
+      'Access',
       'Roles',
-      'Permisos',
-      'Tipos de incidencia',
-      'Versiones',
-      'Componentes',
-      'Campos',
-      'Flujo de trabajo',
-      'Notificaciones',
-      'Automatización',
-      'Importar',
-      'Exportar',
-      'Zona de peligro',
+      'Permissions',
+      'Issue types',
+      'Versions',
+      'Components',
+      'Fields',
+      'Workflow',
+      'Notifications',
+      'Automation',
+      'Import',
+      'Export',
+      'Danger zone',
     ]);
     expect(links[0].href).toBe('/projects/CORE/settings/details');
     expect(element.querySelector('[data-testid="settings-readonly"]')).toBeNull();
@@ -47,21 +47,21 @@ describe('ProjectSettingsShell', () => {
   it('tells a contributor that the settings are read-only', async () => {
     const element = await mount({ role: 'contributor' });
     expect(element.querySelector('[data-testid="settings-readonly"]')?.textContent).toContain(
-      'Solo lectura',
+      'Read only',
     );
     expect(element.querySelectorAll('a')).toHaveLength(14);
   });
 
   it('shows the forbidden state to viewers', async () => {
     const element = await mount({ role: 'viewer', permissions: ['browse_project'] });
-    expect(element.textContent).toContain('No tienes acceso a la configuración');
+    expect(element.textContent).toContain('You do not have access to the settings');
     expect(element.querySelectorAll('a[href*="settings"]')).toHaveLength(0);
   });
 
   it('warns that an archived project is read-only', async () => {
     const element = await mount({ project: projectOf({ archivedAt: '2026-02-01T00:00:00Z' }) });
     expect(element.querySelector('[data-testid="settings-archived"]')?.textContent).toContain(
-      'archivado',
+      'archived',
     );
   });
 });
