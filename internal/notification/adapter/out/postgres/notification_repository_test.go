@@ -66,7 +66,7 @@ func TestNotificationRepositoryPostgres(t *testing.T) {
 	if err := repo.Save(ctx, second); err != nil {
 		t.Fatal(err)
 	}
-	foreign, _ := domain.New(luis, "issue_assigned", "From Luis", "")
+	foreign, _ := domain.New(luis, "issue_assigned", "De Luis", "")
 	if err := repo.Save(ctx, foreign); err != nil {
 		t.Fatal(err)
 	}
