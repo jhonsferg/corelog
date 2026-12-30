@@ -64,8 +64,8 @@ function heading(name: string): HTMLElement | undefined {
 
 /** Fills the organization form (name derives the slug) and submits it. */
 function fillOrgForm(fixture: ComponentFixture<unknown>, name = 'Acme Corp'): void {
-  typeInto(input('Nombre de la organización'), name, fixture);
-  buttonNamed('Crear organización')?.click();
+  typeInto(input('Organization name'), name, fixture);
+  buttonNamed('Create organization')?.click();
   fixture.detectChanges();
 }
 
@@ -77,8 +77,8 @@ describe('OnboardingPage', () => {
 
   it('starts at the choice step with create and join options', () => {
     create();
-    expect(buttonNamed('Crear organización')).toBeDefined();
-    expect(input('Enlace o código de invitación')).toBeDefined();
+    expect(buttonNamed('Create organization')).toBeDefined();
+    expect(input('Invitation link or code')).toBeDefined();
   });
 
   it('shows the photograph of the current step beside it', () => {
@@ -91,35 +91,37 @@ describe('OnboardingPage', () => {
 
   it('starts at the organization step with ?new=1', () => {
     create({ new: true });
-    expect(heading('Datos de la organización')).toBeDefined();
-    expect(document.querySelector('input[aria-label="Enlace o código de invitación"]')).toBeNull();
+    expect(heading('Organization details')).toBeDefined();
+    expect(document.querySelector('input[aria-label="Invitation link or code"]')).toBeNull();
   });
 
   it('derives the slug from the name and keeps it editable', () => {
     const { fixture } = create({ new: true });
-    typeInto(input('Nombre de la organización'), 'Acme Corp', fixture);
-    expect(input('Identificador de la organización').value).toBe('acme-corp');
-    typeInto(input('Identificador de la organización'), 'mi-org', fixture);
-    typeInto(input('Nombre de la organización'), 'Otra', fixture);
-    expect(input('Identificador de la organización').value).toBe('mi-org');
+    typeInto(input('Organization name'), 'Acme Corp', fixture);
+    expect(input('Organization identifier').value).toBe('acme-corp');
+    typeInto(input('Organization identifier'), 'mi-org', fixture);
+    typeInto(input('Organization name'), 'Another', fixture);
+    expect(input('Organization identifier').value).toBe('mi-org');
   });
 
   it('does not submit an invalid slug', () => {
     const { api, fixture } = create({ new: true });
-    typeInto(input('Nombre de la organización'), 'Acme', fixture);
-    typeInto(input('Identificador de la organización'), 'a', fixture);
-    buttonNamed('Crear organización')?.click();
+    typeInto(input('Organization name'), 'Acme', fixture);
+    typeInto(input('Organization identifier'), 'a', fixture);
+    buttonNamed('Create organization')?.click();
     fixture.detectChanges();
     expect(api.create).not.toHaveBeenCalled();
-    expect(document.body.textContent).toContain('Usa 3 a 40 caracteres');
+    expect(document.body.textContent).toContain('Use 3 to 40 characters');
   });
 
   it('shows the server message when the slug is taken and stays on the form', () => {
     const taken: ApiError = { status: 409, code: 'org.slug_taken', message: 'taken', details: [] };
     const { fixture } = create({ new: true }, { create: () => throwError(() => taken) });
     fillOrgForm(fixture);
-    expect(document.body.textContent).toContain('Ese identificador ya está en uso. Elige otro.');
-    expect(heading('Datos de la organización')).toBeDefined();
+    expect(document.body.textContent).toContain(
+      'That identifier is already in use. Choose another.',
+    );
+    expect(heading('Organization details')).toBeDefined();
   });
 
   it('shows the limit message when the user already owns five organizations', () => {
@@ -132,7 +134,7 @@ describe('OnboardingPage', () => {
     const { fixture } = create({ new: true }, { create: () => throwError(() => limit) });
     fillOrgForm(fixture);
     expect(document.body.textContent).toContain(
-      'Has alcanzado el máximo de organizaciones que puedes crear (5).',
+      'You reached the maximum of organizations you can create (5).',
     );
   });
 
@@ -142,7 +144,7 @@ describe('OnboardingPage', () => {
       { create: () => of(newOrg('o-new', 'Acme Corp')) },
     );
     fillOrgForm(fixture);
-    expect(heading('Invita a tu equipo')).toBeDefined();
+    expect(heading('Invite your team')).toBeDefined();
     expect(api.create).toHaveBeenCalledWith({ name: 'Acme Corp', slug: 'acme-corp' });
     expect(store.currentOrgId()).toBe('o-new');
   });
@@ -157,18 +159,16 @@ describe('OnboardingPage', () => {
     );
     fillOrgForm(fixture);
 
-    typeInto(input('Correo del invitado 1'), 'no-es-correo', fixture);
-    buttonNamed('Crear invitaciones')?.click();
+    typeInto(input('Email of guest 1'), 'not-an-email', fixture);
+    buttonNamed('Create invitations')?.click();
     fixture.detectChanges();
-    expect(document.body.textContent).toContain('Introduce un correo electrónico válido');
+    expect(document.body.textContent).toContain('Enter a valid email');
     expect(api.createInvitations).not.toHaveBeenCalled();
 
-    typeInto(input('Correo del invitado 1'), 'ana@example.com', fixture);
-    buttonNamed('Crear invitaciones')?.click();
+    typeInto(input('Email of guest 1'), 'ana@example.com', fixture);
+    buttonNamed('Create invitations')?.click();
     fixture.detectChanges();
-    expect(
-      document.querySelector('[aria-label="Copiar enlace de ana@example.com"]'),
-    ).not.toBeNull();
+    expect(document.querySelector('[aria-label="Copy link of ana@example.com"]')).not.toBeNull();
     expect(api.createInvitations).toHaveBeenCalledWith('o-new', [
       { email: 'ana@example.com', role: 'member' },
     ]);
@@ -180,31 +180,31 @@ describe('OnboardingPage', () => {
       { create: () => of(newOrg('o-new', 'Acme Corp')) },
     );
     fillOrgForm(fixture);
-    buttonNamed('Omitir este paso')?.click();
+    buttonNamed('Skip this step')?.click();
     fixture.detectChanges();
-    expect(heading('Todo listo')).toBeDefined();
+    expect(heading('All set')).toBeDefined();
 
-    buttonNamed('Ir a proyectos')?.click();
+    buttonNamed('Go to projects')?.click();
     expect(assign).toHaveBeenCalledWith('/workspace/projects');
   });
 
   it('takes a pasted invitation link to the accept page', () => {
     const { fixture, navigate } = create();
     typeInto(
-      input('Enlace o código de invitación'),
+      input('Invitation link or code'),
       'http://localhost:5173/invite/tok-abcdefghijklmnop',
       fixture,
     );
-    buttonNamed('Continuar')?.click();
+    buttonNamed('Continue')?.click();
     expect(navigate).toHaveBeenCalledWith('/invite/tok-abcdefghijklmnop');
   });
 
   it('rejects text that is not an invitation link', () => {
     const { fixture, navigate } = create();
-    typeInto(input('Enlace o código de invitación'), 'hola', fixture);
-    buttonNamed('Continuar')?.click();
+    typeInto(input('Invitation link or code'), 'hola', fixture);
+    buttonNamed('Continue')?.click();
     fixture.detectChanges();
-    expect(document.body.textContent).toContain('Introduce un enlace de invitación válido.');
+    expect(document.body.textContent).toContain('Enter a valid invitation link.');
     expect(navigate).not.toHaveBeenCalled();
   });
 
@@ -212,20 +212,20 @@ describe('OnboardingPage', () => {
     create({ new: true });
     const steps = Array.from(document.querySelectorAll('.onboarding__step'));
     expect(steps.map((s) => s.querySelector('.onboarding__step-title')?.textContent)).toEqual([
-      expect.stringContaining('Elegir'),
-      expect.stringContaining('Organización'),
-      expect.stringContaining('Equipo'),
-      expect.stringContaining('Finalizar'),
+      expect.stringContaining('Choose'),
+      expect.stringContaining('Organization'),
+      expect.stringContaining('Team'),
+      expect.stringContaining('Finish'),
     ]);
     expect(steps[1].getAttribute('aria-current')).toBe('step');
-    expect(steps[2].textContent).toContain('Opcional');
+    expect(steps[2].textContent).toContain('Optional');
   });
 
   it('always offers to sign out and returns to the login page', () => {
     const { fixture, navigate } = create();
     const logout = vi.fn();
     (TestBed.inject(AuthStore) as unknown as { logout: () => void }).logout = logout;
-    buttonNamed('Cerrar sesión')?.click();
+    buttonNamed('Sign out')?.click();
     fixture.detectChanges();
     expect(logout).toHaveBeenCalled();
     expect(navigate).toHaveBeenCalledWith('/login', { replaceUrl: true });
@@ -233,26 +233,26 @@ describe('OnboardingPage', () => {
 
   it('lets a user who opened the wizard from the switcher cancel back to the workspace', () => {
     const { assign } = create({ new: true });
-    buttonNamed('Cancelar')?.click();
+    buttonNamed('Cancel')?.click();
     expect(assign).toHaveBeenCalledWith('/workspace/');
   });
 
   it('shows no cancel action when the wizard is the first thing the user sees', () => {
     create();
-    expect(buttonNamed('Cancelar')).toBeUndefined();
+    expect(buttonNamed('Cancel')).toBeUndefined();
   });
 
   it('goes back from the organization form to the choice step', () => {
     const { fixture } = create({ new: true });
-    buttonNamed('Atrás')?.click();
+    buttonNamed('Back')?.click();
     fixture.detectChanges();
-    expect(buttonNamed('Crear organización')).toBeDefined();
-    expect(heading('Datos de la organización')).toBeUndefined();
+    expect(buttonNamed('Create organization')).toBeDefined();
+    expect(heading('Organization details')).toBeUndefined();
   });
 
   it('previews the slug under the identifier field', () => {
     const { fixture } = create({ new: true });
-    typeInto(input('Nombre de la organización'), 'Acme Corp', fixture);
+    typeInto(input('Organization name'), 'Acme Corp', fixture);
     expect(document.querySelector('.org-form-step__slug')?.textContent).toBe('acme-corp');
   });
 });
