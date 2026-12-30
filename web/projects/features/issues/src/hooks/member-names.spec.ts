@@ -37,14 +37,14 @@ function nameHelper() {
 describe('injectMemberNames', () => {
   it('resolves ids to member names and falls back for ids that are not members', async () => {
     const source = sourceOf(() =>
-      of([entry('user-1', 'Ana Garcia'), entry('user-2', 'Luis Perez')]),
+      of([entry('user-1', 'Ana García'), entry('user-2', 'Luis Pérez')]),
     );
     setupIssues({ memberSource: source });
     const names = nameHelper();
     await settle();
 
-    expect(names.nameOf('user-1')).toBe('Ana Garcia');
-    expect(names.nameOf('user-2')).toBe('Luis Perez');
+    expect(names.nameOf('user-1')).toBe('Ana García');
+    expect(names.nameOf('user-2')).toBe('Luis Pérez');
     expect(names.nameOf('removed-user')).toBe(UNKNOWN_MEMBER_NAME);
     expect(source.listMembers).toHaveBeenCalledWith('org-1');
   });
@@ -65,21 +65,21 @@ describe('injectMemberNames', () => {
 
     expect(names.nameOf('user-1')).toBe(LOADING_MEMBER_NAME);
     expect(names.isLoading()).toBe(true);
-    resolve([entry('user-1', 'Ana Garcia')]);
+    resolve([entry('user-1', 'Ana García')]);
     await settle();
-    expect(names.nameOf('user-1')).toBe('Ana Garcia');
+    expect(names.nameOf('user-1')).toBe('Ana García');
     expect(names.isLoading()).toBe(false);
   });
 
   it('requests the member list once per organization and shares it between helpers', async () => {
-    const source = sourceOf(() => of([entry('user-1', 'Ana Garcia')]));
+    const source = sourceOf(() => of([entry('user-1', 'Ana García')]));
     setupIssues({ memberSource: source });
     const first = nameHelper();
     const second = nameHelper();
     await settle();
 
-    expect(first.nameOf('user-1')).toBe('Ana Garcia');
-    expect(second.nameOf('user-1')).toBe('Ana Garcia');
+    expect(first.nameOf('user-1')).toBe('Ana García');
+    expect(second.nameOf('user-1')).toBe('Ana García');
     expect(source.listMembers).toHaveBeenCalledTimes(1);
   });
 
@@ -94,7 +94,7 @@ describe('injectMemberNames', () => {
   });
 
   it('does not request anything without an active organization', async () => {
-    const source = sourceOf(() => of([entry('user-1', 'Ana Garcia')]));
+    const source = sourceOf(() => of([entry('user-1', 'Ana García')]));
     const setup = setupIssues({ memberSource: source, orgId: null });
     const names = nameHelper();
     await settle();
@@ -107,16 +107,16 @@ describe('injectMemberNames', () => {
 
   it('loads the members of the new organization when the active one changes', async () => {
     const source = sourceOf((orgId) =>
-      of([entry('user-1', orgId === 'org-1' ? 'Ana Garcia' : 'Ana G. (other org)')]),
+      of([entry('user-1', orgId === 'org-1' ? 'Ana García' : 'Ana G. (otra org)')]),
     );
     const setup = setupIssues({ memberSource: source });
     const names = nameHelper();
     await settle();
-    expect(names.nameOf('user-1')).toBe('Ana Garcia');
+    expect(names.nameOf('user-1')).toBe('Ana García');
 
     setup.organizations.currentOrgId.set('org-2');
     await settle();
-    expect(names.nameOf('user-1')).toBe('Ana G. (other org)');
+    expect(names.nameOf('user-1')).toBe('Ana G. (otra org)');
     expect(source.listMembers).toHaveBeenCalledWith('org-2');
   });
 });
