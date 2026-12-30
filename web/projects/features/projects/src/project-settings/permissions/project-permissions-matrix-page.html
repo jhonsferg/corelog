@@ -1,14 +1,14 @@
 <div class="project-matrix">
   <app-section
-    title="Permisos del proyecto"
-    description="Marca qué puede hacer cada rol. Los cambios no se aplican hasta que los guardes."
-    ariaLabel="Permisos del proyecto"
+    title="Project permissions"
+    description="Mark what each role can do. Changes do not apply until you save them."
+    ariaLabel="Project permissions"
   >
     @if (loading()) {
       <app-loading-skeleton variant="table" [rows]="8" />
     } @else if (failed()) {
       <app-error-state
-        message="No se pudieron cargar los permisos."
+        message="The permissions could not be loaded."
         [canRetry]="true"
         (retry)="retry()"
       />
@@ -16,12 +16,12 @@
       <div class="project-matrix__bar">
         <span class="project-matrix__state" data-testid="permissions-default-state">
           @if (isDefault()) {
-            <app-lozenge tone="success">Permisos estándar</app-lozenge>
-            <span class="project-matrix__state-text">Este proyecto no tiene cambios propios.</span>
+            <app-lozenge tone="success">Standard permissions</app-lozenge>
+            <span class="project-matrix__state-text">This project has no changes of its own.</span>
           } @else {
-            <app-lozenge tone="warning">Personalizados</app-lozenge>
+            <app-lozenge tone="warning">Custom</app-lozenge>
             <span class="project-matrix__state-text"
-              >Este proyecto se aparta de los permisos estándar.</span
+              >This project departs from the standard permissions.</span
             >
           }
         </span>
@@ -29,7 +29,7 @@
           <span class="project-matrix__actions">
             <p-button
               type="button"
-              label="Restaurar estándar"
+              label="Restore standard"
               icon="pi pi-refresh"
               severity="secondary"
               [disabled]="!canReset() || busy()"
@@ -38,14 +38,14 @@
             />
             <p-button
               type="button"
-              label="Descartar"
+              label="Discard"
               severity="secondary"
               [disabled]="!dirty() || busy()"
               (onClick)="discard()"
             />
             <p-button
               type="button"
-              label="Guardar cambios"
+              label="Save changes"
               [disabled]="!dirty() || problems().length > 0 || busy()"
               (onClick)="askSave()"
               data-testid="permissions-save"
@@ -74,21 +74,16 @@
       }
       @if (dirty()) {
         <p class="project-matrix__dirty" role="status">
-          Tienes {{ changes().length }}
-          {{ changes().length === 1 ? 'permiso modificado' : 'permisos modificados' }} sin guardar.
+          You have {{ changes().length }}
+          {{ changes().length === 1 ? 'changed permission' : 'changed permissions' }} unsaved.
         </p>
       }
 
-      <div
-        class="project-matrix__scroll"
-        tabindex="0"
-        role="region"
-        aria-label="Matriz de permisos"
-      >
+      <div class="project-matrix__scroll" tabindex="0" role="region" aria-label="Permission matrix">
         <table class="project-matrix__table" data-testid="permissions-matrix">
           <thead>
             <tr>
-              <th scope="col" class="project-matrix__corner">Permiso</th>
+              <th scope="col" class="project-matrix__corner">Permission</th>
               @for (column of columns; track column.key) {
                 <th
                   scope="col"
@@ -151,8 +146,8 @@
         </table>
       </div>
       <p class="project-matrix__legend">
-        Las últimas tres columnas solo aplican sobre cada incidencia: quien la creó, su responsable
-        o quien la sigue. Los candados indican permisos que el líder siempre conserva.
+        The last three columns only apply to each issue: who created it, its assignee or who follows
+        it. The padlocks mark permissions the lead always keeps.
       </p>
     }
   </app-section>
@@ -162,18 +157,18 @@
     [open]="pending() !== null"
     [heading]="
       pending() === 'reset'
-        ? 'Restaurar los permisos estándar'
-        : 'Revisa los cambios antes de guardar'
+        ? 'Restore the standard permissions'
+        : 'Review the changes before saving'
     "
     [subtitle]="
       pending() === 'reset'
-        ? 'Se descartan las reglas propias del proyecto y vuelven las estándar.'
-        : 'Esto es lo que cambia para el proyecto.'
+        ? 'The project rules are discarded and the standard ones return.'
+        : 'This is what changes for the project.'
     "
     (closeRequested)="cancelPending()"
   >
     @if (previewChanges().length === 0) {
-      <p class="project-matrix__empty">No hay diferencias con lo que ya está guardado.</p>
+      <p class="project-matrix__empty">There are no differences from what is already saved.</p>
     } @else {
       <ul class="project-matrix__diff" data-testid="permissions-diff">
         @for (change of previewChanges(); track change.permission) {
@@ -182,13 +177,13 @@
             @if (change.added.length > 0) {
               <span class="project-matrix__diff-line project-matrix__diff-line--added">
                 <i class="pi pi-plus" aria-hidden="true"></i>
-                <span>Ahora pueden: {{ namesOf(change.added) }}</span>
+                <span>Can now: {{ namesOf(change.added) }}</span>
               </span>
             }
             @if (change.removed.length > 0) {
               <span class="project-matrix__diff-line project-matrix__diff-line--removed">
                 <i class="pi pi-minus" aria-hidden="true"></i>
-                <span>Dejan de poder: {{ namesOf(change.removed) }}</span>
+                <span>Can no longer: {{ namesOf(change.removed) }}</span>
               </span>
             }
           </li>
@@ -197,14 +192,14 @@
     }
     <p-button
       dialogFooter
-      label="Cancelar"
+      label="Cancel"
       severity="secondary"
       [disabled]="busy()"
       (onClick)="cancelPending()"
     />
     <p-button
       dialogFooter
-      [label]="pending() === 'reset' ? 'Restaurar' : 'Guardar cambios'"
+      [label]="pending() === 'reset' ? 'Restore' : 'Save changes'"
       [loading]="busy()"
       (onClick)="confirm()"
       data-testid="permissions-confirm"
