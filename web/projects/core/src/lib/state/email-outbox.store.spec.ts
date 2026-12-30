@@ -15,7 +15,7 @@ function entry(id: string, status: EmailOutboxEntry['status']): EmailOutboxEntry
     userId: null,
     to: 'a***@x.test',
     kind: 'digest',
-    subject: 'Summary',
+    subject: 'Resumen',
     status,
     attempts: 0,
     nextAttemptAt: null,
