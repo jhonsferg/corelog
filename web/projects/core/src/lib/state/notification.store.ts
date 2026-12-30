@@ -12,8 +12,8 @@ import { resetOnLogout } from './session-scoped';
 /** Interval of the unread counter refresh. */
 export const NOTIFICATION_POLL_INTERVAL_MS = 30_000;
 
-const MESSAGE_PREFERENCE_SAVED_ON = 'Avisos en la aplicación activados';
-const MESSAGE_PREFERENCE_SAVED_OFF = 'Avisos en la aplicación desactivados';
+const MESSAGE_PREFERENCE_SAVED_ON = 'In-app notices turned on';
+const MESSAGE_PREFERENCE_SAVED_OFF = 'In-app notices turned off';
 
 /** Ids remembered to drop a notification that arrives twice (live event and replay or list). */
 const SEEN_LIMIT = 200;
