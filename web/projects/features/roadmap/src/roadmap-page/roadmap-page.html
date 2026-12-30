@@ -1,12 +1,12 @@
 <app-page-container variant="wide" pageName="roadmap" [ready]="ready() || failed()" [fill]="true">
   <app-page-header
-    title="Roadmap"
-    subtitle="Plan in time the epics, versions and sprints of the project."
+    title="Hoja de ruta"
+    subtitle="Planifica en el tiempo las épicas, versiones y sprints del proyecto."
   >
     <div appPageHeaderActions class="roadmap__header-actions">
       <button type="button" class="roadmap__print" (click)="print()">
         <i class="pi pi-print" aria-hidden="true"></i>
-        <span>Print</span>
+        <span>Imprimir</span>
       </button>
     </div>
   </app-page-header>
@@ -24,7 +24,7 @@
   } @else {
     <div class="roadmap">
       <div class="roadmap__toolbar">
-        <div class="roadmap__group" role="group" aria-label="Group by">
+        <div class="roadmap__group" role="group" aria-label="Agrupar por">
           @for (choice of groupChoices; track choice.value) {
             <button
               type="button"
@@ -39,7 +39,7 @@
           }
         </div>
 
-        <div class="roadmap__group" role="group" aria-label="Filter by status">
+        <div class="roadmap__group" role="group" aria-label="Filtrar por estado">
           @for (choice of filterChoices; track choice.value) {
             <button
               type="button"
@@ -56,15 +56,15 @@
 
         <div class="roadmap__search">
           <app-search-input
-            placeholder="Search the roadmap"
-            ariaLabel="Search the roadmap"
+            placeholder="Buscar en la hoja de ruta"
+            ariaLabel="Buscar en la hoja de ruta"
             [value]="store.query()"
             (valueChange)="store.setQuery($event)"
           />
         </div>
 
         @if (!isPhone()) {
-          <div class="roadmap__group roadmap__group--end" role="group" aria-label="View">
+          <div class="roadmap__group roadmap__group--end" role="group" aria-label="Vista">
             @for (choice of viewChoices; track choice.value) {
               <button
                 type="button"
@@ -80,7 +80,7 @@
           </div>
         }
         @if (showTimeline()) {
-          <div class="roadmap__group" role="group" aria-label="Time scale">
+          <div class="roadmap__group" role="group" aria-label="Escala de tiempo">
             @for (choice of zoomChoices; track choice.value) {
               <button
                 type="button"
@@ -101,8 +101,8 @@
         <div class="roadmap__empty">
           @if (filtering()) {
             <app-empty-state
-              title="Nothing matches the filters"
-              description="Try another search or show all the items."
+              title="Nada coincide con los filtros"
+              description="Prueba con otra búsqueda o muestra todos los elementos."
             />
           } @else {
             <img
@@ -115,7 +115,7 @@
             />
             <app-empty-state
               [title]="emptyTitle()"
-              description="Create epics with dates, or versions and sprints, and they will appear here over time."
+              description="Crea épicas con fechas, o versiones y sprints, y aparecerán aquí en el tiempo."
             />
           }
         </div>
@@ -130,15 +130,17 @@
               [dependencies]="dependencies()"
               [reorderable]="reorderable()"
               [columnTitle]="columnTitle()"
-              label="Project roadmap"
+              label="Hoja de ruta del proyecto"
               (rowActivated)="activate($event)"
               (reordered)="reorder($event)"
             />
           } @else {
-            <p class="roadmap__note" data-testid="roadmap-no-dated">No item has dates yet.</p>
+            <p class="roadmap__note" data-testid="roadmap-no-dated">
+              Ningún elemento tiene fechas todavía.
+            </p>
           }
         } @else if (isPhone()) {
-          <ul class="roadmap__cards" aria-label="Roadmap items">
+          <ul class="roadmap__cards" aria-label="Elementos de la hoja de ruta">
             @for (bar of store.bars(); track bar.id) {
               <li class="roadmap__card" [attr.data-testid]="'roadmap-card-' + bar.id">
                 @if (linkOf(bar); as link) {
@@ -150,7 +152,7 @@
                 <app-progress-bar
                   [value]="bar.progress.percent"
                   [tone]="tone(bar)"
-                  label="Progress"
+                  label="Progreso"
                 />
               </li>
             }
@@ -159,15 +161,15 @@
           <div class="roadmap__table-wrap">
             <table class="roadmap__table" data-testid="roadmap-table">
               <caption class="roadmap__sr-only">
-                Project roadmap
+                Hoja de ruta del proyecto
               </caption>
               <thead>
                 <tr>
                   <th scope="col">{{ columnTitle() }}</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Start</th>
-                  <th scope="col">End</th>
-                  <th scope="col">Progress</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Inicio</th>
+                  <th scope="col">Fin</th>
+                  <th scope="col">Progreso</th>
                 </tr>
               </thead>
               <tbody>
@@ -192,7 +194,7 @@
                       <app-progress-bar
                         [value]="bar.progress.percent"
                         [tone]="tone(bar)"
-                        [label]="'Progress of ' + bar.title"
+                        [label]="'Progreso de ' + bar.title"
                       />
                     </td>
                   </tr>
@@ -209,10 +211,10 @@
             data-testid="roadmap-undated"
           >
             <h2 class="roadmap__undated-title" id="roadmap-undated-title">
-              No dates ({{ undated().length }})
+              Sin fechas ({{ undated().length }})
             </h2>
             <p class="roadmap__undated-hint">
-              Add start and end dates to these items to see them on the timeline.
+              Añade fechas de inicio y fin a estos elementos para verlos en la línea de tiempo.
             </p>
             <ul class="roadmap__undated-list">
               @for (bar of undated(); track bar.id) {
