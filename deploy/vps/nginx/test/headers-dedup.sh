@@ -35,10 +35,10 @@ if [ -n "${HDR_REF:-}" ]; then
     deploy/vps/nginx/sites-enabled/20-corelog-api.conf deploy/vps/nginx/sites-enabled/30-corelog-web.conf \
     deploy/vps/nginx/snippets/anubis-gate-module.conf deploy/vps/nginx/snippets/proxy-params-stream.conf \
     deploy/vps/nginx/conf.d/corelog-modules.conf \
-    docs/vps/recursos/nginx/snippets/anubis-gate.conf docs/vps/recursos/nginx/snippets/block-attacks.conf \
-    docs/vps/recursos/nginx/snippets/proxy-params.conf docs/vps/recursos/nginx/snippets/security-headers-anubis.conf \
-    docs/vps/recursos/nginx/snippets/security-headers-app.conf docs/vps/recursos/nginx/snippets/ssl-params.conf \
-    docs/vps/recursos/nginx/conf.d/anubis-map.conf docs/vps/recursos/nginx/conf.d/security-maps.conf; do
+    docs/vps/resources/nginx/snippets/anubis-gate.conf docs/vps/resources/nginx/snippets/block-attacks.conf \
+    docs/vps/resources/nginx/snippets/proxy-params.conf docs/vps/resources/nginx/snippets/security-headers-anubis.conf \
+    docs/vps/resources/nginx/snippets/security-headers-app.conf docs/vps/resources/nginx/snippets/ssl-params.conf \
+    docs/vps/resources/nginx/conf.d/anubis-map.conf docs/vps/resources/nginx/conf.d/security-maps.conf; do
     mkdir -p "$SRC/$(dirname "$f")"
     git -C "$(host_path "$ROOT")" show "$HDR_REF:$f" > "$SRC/$f"
   done
@@ -48,9 +48,9 @@ echo "source: ${HDR_REF:-working tree}"
 # ---- 2. Host nginx tree (stubs for modules the stock image lacks) -------------------------------------------
 H="$T/host"
 mkdir -p "$H/snippets" "$H/conf.d" "$H/sites-enabled" "$H/certs/live/utpdevs.dev" "$H/acme"
-cp "$SRC"/docs/vps/recursos/nginx/snippets/*.conf "$H/snippets/"
+cp "$SRC"/docs/vps/resources/nginx/snippets/*.conf "$H/snippets/"
 cp -f "$SRC"/deploy/vps/nginx/snippets/*.conf "$H/snippets/"
-cp "$SRC"/docs/vps/recursos/nginx/conf.d/*.conf "$H/conf.d/"
+cp "$SRC"/docs/vps/resources/nginx/conf.d/*.conf "$H/conf.d/"
 cp -f "$SRC"/deploy/vps/nginx/conf.d/*.conf "$H/conf.d/"
 cp "$SRC"/deploy/vps/nginx/sites-enabled/*.conf "$H/sites-enabled/"
 sed -i -e "/^[[:space:]]*brotli /d" "$H"/snippets/*.conf "$H"/sites-enabled/*.conf
