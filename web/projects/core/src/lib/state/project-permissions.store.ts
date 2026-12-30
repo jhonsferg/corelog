@@ -40,14 +40,14 @@ export class ProjectPermissionsStore {
   saveScheme(projectId: string, grants: readonly PermissionGrant[]): Observable<PermissionScheme> {
     return this.api.putScheme(projectId, grants).pipe(
       tap((scheme) => this.schemeRead.set(scheme)),
-      catchError((error: unknown) => this.fail(error, 'The permissions could not be saved')),
+      catchError((error: unknown) => this.fail(error, 'No se pudieron guardar los permisos')),
     );
   }
 
   resetScheme(projectId: string): Observable<PermissionScheme> {
     return this.api.resetScheme(projectId).pipe(
       tap((scheme) => this.schemeRead.set(scheme)),
-      catchError((error: unknown) => this.fail(error, 'The permissions could not be restored')),
+      catchError((error: unknown) => this.fail(error, 'No se pudieron restaurar los permisos')),
     );
   }
 
@@ -67,7 +67,7 @@ export class ProjectPermissionsStore {
           teamRole,
         ]),
       ),
-      catchError((error: unknown) => this.fail(error, 'The team role could not be saved')),
+      catchError((error: unknown) => this.fail(error, 'No se pudo guardar el rol del equipo')),
     );
   }
 
@@ -76,7 +76,7 @@ export class ProjectPermissionsStore {
       tap(() =>
         this.teamRolesRead.update((items) => items?.filter((item) => item.teamId !== teamId)),
       ),
-      catchError((error: unknown) => this.fail(error, 'The team role could not be removed')),
+      catchError((error: unknown) => this.fail(error, 'No se pudo quitar el rol del equipo')),
     );
   }
 
