@@ -7,6 +7,6 @@ import { Directive } from '@angular/core';
 @Directive({ selector: '[appShellOrgSwitcher]' })
 export class AppShellOrgSwitcher {}
 
-/** Marks a custom create button area inside `<app-shell>`. It replaces the default Crear button. */
+/** Marks a custom create button area inside `<app-shell>`. It replaces the default Create button. */
 @Directive({ selector: '[appShellCreate]' })
 export class AppShellCreate {}
