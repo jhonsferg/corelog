@@ -34,7 +34,7 @@ func TestErrorBodyCodeAndDetails(t *testing.T) {
 		},
 		{
 			name:       "code and details omitted when empty",
-			err:        apperror.New(apperror.KindNotFound, "no encontrado"),
+			err:        apperror.New(apperror.KindNotFound, "not found"),
 			wantStatus: http.StatusNotFound,
 			omitKeys:   []string{"code", "details"},
 		},
