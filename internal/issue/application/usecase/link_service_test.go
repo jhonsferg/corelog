@@ -239,12 +239,12 @@ func TestIssueLinkCreateAndDeleteByIssueScope(t *testing.T) {
 
 func TestIssueLinkKindLabelsAndParsing(t *testing.T) {
 	want := map[domain.IssueLinkKind][2]string{
-		domain.IssueLinkBlocks:     {"blocks", "blocked by"},
-		domain.IssueLinkRelates:    {"relates to", "relates to"},
-		domain.IssueLinkDuplicates: {"duplicates", "is duplicated by"},
-		domain.IssueLinkClones:     {"clones", "is cloned by"},
-		domain.IssueLinkCauses:     {"causes", "is caused by"},
-		domain.IssueLinkImplements: {"implements", "is implemented by"},
+		domain.IssueLinkBlocks:     {"bloquea", "bloqueada por"},
+		domain.IssueLinkRelates:    {"se relaciona con", "se relaciona con"},
+		domain.IssueLinkDuplicates: {"duplica a", "es duplicada por"},
+		domain.IssueLinkClones:     {"clona a", "es clonada por"},
+		domain.IssueLinkCauses:     {"causa", "es causada por"},
+		domain.IssueLinkImplements: {"implementa", "es implementada por"},
 	}
 	for kind, labels := range want {
 		if got := kind.Label(true); got != labels[0] {
