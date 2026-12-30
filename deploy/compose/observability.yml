@@ -7,7 +7,7 @@
 #   Standalone (what the isolated test uses):  -f deploy/compose/observability.yml
 #
 # Services:
-#   otel-collector  OTLP/HTTP in (4318): traces -> Jaeger. No metrics or logs pipeline (see docs/observabilidad.md)
+#   otel-collector  OTLP/HTTP in (4318): traces -> Jaeger. No metrics or logs pipeline (see docs/observability.md)
 #   jaeger          traces (Jaeger v2, Badger storage), 7 days; UI on 127.0.0.1:16686 only (SSH tunnel)
 #
 # Design choices:
