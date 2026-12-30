@@ -38,8 +38,8 @@ import { AuthLayout } from '../shared/auth-layout';
 export type ResetState = 'form' | 'done' | 'invalid';
 
 const WEAK_PASSWORD =
-  'La contraseña es demasiado débil. Usa al menos 10 caracteres combinando mayúsculas, minúsculas, números o símbolos.';
-const MISMATCH = 'Las contraseñas no coinciden';
+  'The password is too weak. Use at least 10 characters combining uppercase, lowercase, numbers or symbols.';
+const MISMATCH = 'The passwords do not match';
 
 /** Second step of a password reset: the person arrives from the emailed link and chooses a new password. */
 @Component({
@@ -71,11 +71,11 @@ export class ResetPasswordPage {
   protected readonly formError = signal<string | null>(null);
 
   protected readonly passwordMessages = {
-    required: 'Escribe la contraseña nueva',
-    minlength: 'La contraseña debe tener al menos 10 caracteres',
+    required: 'Enter the new password',
+    minlength: 'The password must have at least 10 characters',
   };
   protected readonly confirmationMessages = {
-    required: 'Confirma tu contraseña',
+    required: 'Confirm your password',
     mismatch: MISMATCH,
   };
 
@@ -146,7 +146,7 @@ export class ResetPasswordPage {
     } else if (api.status === 0) {
       this.formError.set(api.message);
     } else {
-      this.formError.set('No se pudo cambiar la contraseña. Inténtalo de nuevo en unos minutos.');
+      this.formError.set('The password could not be changed. Try again in a few minutes.');
     }
   }
 
