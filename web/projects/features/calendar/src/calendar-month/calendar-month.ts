@@ -12,7 +12,7 @@ import { addDays, fullDateLabel, isoDate, monthGridDays, type CalendarItem } fro
 
 import { KIND_META, itemAriaLabel, itemColor, timeLabel } from '../calendar-meta';
 
-const WEEKDAY_HEADERS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const WEEKDAY_HEADERS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 const MAX_CHIPS = 3;
 
 /**
@@ -90,7 +90,7 @@ export class CalendarMonth {
 
   protected dayLabel(date: Date, count: number): string {
     const base = fullDateLabel(date);
-    return count === 0 ? base : `${base}, ${count} ${count === 1 ? 'item' : 'items'}`;
+    return count === 0 ? base : `${base}, ${count} ${count === 1 ? 'elemento' : 'elementos'}`;
   }
 
   protected onKeydown(event: KeyboardEvent, date: Date): void {
