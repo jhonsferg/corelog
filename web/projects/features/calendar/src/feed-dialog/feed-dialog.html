@@ -1,28 +1,28 @@
 <app-dialog
   size="md"
-  heading="Subscribe to the calendar (ICS)"
-  subtitle="See your events in Google Calendar, Outlook or Apple Calendar."
+  heading="Suscribirse al calendario (ICS)"
+  subtitle="Mira tus eventos en Google Calendar, Outlook o Apple Calendar."
   [open]="open()"
   (closeRequested)="closeRequested.emit()"
 >
   <div class="feed-dialog" data-testid="feed-dialog">
     @if (secret(); as created) {
       <p class="feed-dialog__note" role="status">
-        Copy this address now and paste it into your calendar application. For security you will not
-        be able to see it again.
+        Copia esta dirección ahora y pégala en tu aplicación de calendario. Por seguridad no podrás
+        volver a verla.
       </p>
       <div class="feed-dialog__url">
         <input
           class="feed-dialog__input"
           type="text"
           readonly
-          aria-label="Subscription address"
+          aria-label="Dirección de la suscripción"
           data-testid="feed-url"
           [value]="created.url"
           (focus)="$any($event.target).select()"
         />
         <p-button
-          [label]="copied() ? 'Copied' : 'Copy'"
+          [label]="copied() ? 'Copiado' : 'Copiar'"
           icon="pi pi-copy"
           data-testid="feed-copy"
           (onClick)="copy(created.url)"
@@ -30,13 +30,13 @@
       </div>
     } @else if (state()?.enabled) {
       <p class="feed-dialog__note" data-testid="feed-enabled">
-        Your subscription is active. The address is only shown when it is created; if you lost it,
-        create a new one (the previous one will stop working).
+        Tu suscripción está activa. La dirección solo se muestra al crearla; si la perdiste, crea
+        una nueva (la anterior dejará de funcionar).
       </p>
     } @else {
       <p class="feed-dialog__note" data-testid="feed-disabled">
-        You do not have a subscription yet. Create a private address to see your events in other
-        applications.
+        Todavía no tienes una suscripción. Crea una dirección privada para ver tus eventos en otras
+        aplicaciones.
       </p>
     }
 
@@ -48,7 +48,7 @@
   @if (state()?.enabled || secret()) {
     <p-button
       dialogFooter
-      label="Revoke"
+      label="Revocar"
       severity="danger"
       [outlined]="true"
       data-testid="feed-revoke"
@@ -58,7 +58,7 @@
   }
   <p-button
     dialogFooter
-    [label]="state()?.enabled || secret() ? 'Create a new address' : 'Create address'"
+    [label]="state()?.enabled || secret() ? 'Crear una nueva dirección' : 'Crear dirección'"
     data-testid="feed-generate"
     [loading]="busy()"
     (onClick)="generate.emit()"
