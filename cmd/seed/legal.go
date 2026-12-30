@@ -18,7 +18,7 @@ func seedLegalDocuments(ctx context.Context, db *sqlx.DB) error {
 			SELECT $1, 1, $2, $3, $4, $5, now()
 			WHERE NOT EXISTS (SELECT 1 FROM legal_documents WHERE slug = $1)`,
 			string(d.Slug), d.Title, d.Body, d.Summary, d.Required); err != nil {
-			return fmt.Errorf("sembrar documento legal %s: %w", d.Slug, err)
+			return fmt.Errorf("seed legal document %s: %w", d.Slug, err)
 		}
 	}
 	return nil
@@ -39,7 +39,7 @@ func seedLegalConsents(ctx context.Context, db *sqlx.DB) error {
 			SELECT 1 FROM user_consents c
 			WHERE c.user_id = u.id AND c.document_slug = d.slug AND c.document_version = d.version AND c.revoked_at IS NULL
 		)`); err != nil {
-		return fmt.Errorf("sembrar consentimientos: %w", err)
+		return fmt.Errorf("seed consents: %w", err)
 	}
 	return nil
 }
