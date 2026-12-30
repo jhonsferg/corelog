@@ -1,9 +1,9 @@
 <div class="export-page">
   <app-section
     fill
-    title="Exportar"
-    description="Descarga las incidencias del proyecto o una copia completa para guardarla."
-    ariaLabel="Exportar el proyecto"
+    title="Export"
+    description="Download the project issues or a full copy to keep."
+    ariaLabel="Export the project"
   >
     @if (!ready()) {
       <app-loading-skeleton variant="detail" [rows]="3" />
@@ -18,29 +18,28 @@
           decoding="async"
         />
         <app-empty-state
-          title="No puedes exportar este proyecto"
-          description="Pide a un líder del proyecto que te dé el permiso de exportación."
+          title="You cannot export this project"
+          description="Ask a project lead to give you the export permission."
         />
       </div>
     } @else {
       <div class="export-page__cards">
         <article class="export-page__card" aria-labelledby="export-csv-title">
           <h3 class="export-page__title" id="export-csv-title">
-            <i class="pi pi-file" aria-hidden="true"></i> Incidencias (CSV)
+            <i class="pi pi-file" aria-hidden="true"></i> Issues (CSV)
           </h3>
           <p class="export-page__text">
-            Una fila por incidencia, lista para abrir en una hoja de cálculo. Solo incluye lo que tú
-            puedes ver.
+            One row per issue, ready to open in a spreadsheet. It only includes what you can see.
           </p>
           <div class="export-page__field">
-            <span class="export-page__label">Filtro CoreQL <em>(opcional)</em></span>
+            <span class="export-page__label">CoreQL filter <em>(optional)</em></span>
             <app-coreql-field
-              ariaLabel="Filtro CoreQL de la exportación"
-              placeholder="Por ejemplo: statusCategory != done"
+              ariaLabel="CoreQL filter of the export"
+              placeholder="For example: statusCategory != done"
               [(value)]="filter"
             />
             <span class="export-page__hint"
-              >Sin filtro se exportan todas las incidencias del proyecto.</span
+              >Without a filter all the issues of the project are exported.</span
             >
           </div>
           @if (error(); as failure) {
@@ -53,14 +52,14 @@
           @if (done(); as result) {
             @if (result.kind === 'csv') {
               <p class="export-page__ok" role="status" data-testid="export-csv-done">
-                <i class="pi pi-check-circle" aria-hidden="true"></i> Se descargó
+                <i class="pi pi-check-circle" aria-hidden="true"></i> Downloaded
                 {{ result.name }} ({{ result.size }}).
               </p>
             }
           }
           <div class="export-page__actions">
             <p-button
-              label="Exportar incidencias (CSV)"
+              label="Export issues (CSV)"
               icon="pi pi-download"
               data-testid="export-csv"
               [disabled]="!canCsv()"
@@ -69,22 +68,22 @@
             />
           </div>
           @if (!canCsv()) {
-            <p class="export-page__hint">No tienes permiso para exportar incidencias.</p>
+            <p class="export-page__hint">You do not have permission to export issues.</p>
           }
         </article>
 
         <article class="export-page__card" aria-labelledby="export-json-title">
           <h3 class="export-page__title" id="export-json-title">
-            <i class="pi pi-database" aria-hidden="true"></i> Copia completa del proyecto (JSON)
+            <i class="pi pi-database" aria-hidden="true"></i> Full copy of the project (JSON)
           </h3>
           <p class="export-page__text">
-            Proyecto, incidencias, comentarios, registros de trabajo y vínculos en un solo archivo.
-            Es una copia de seguridad: para recuperarla hace falta un administrador.
+            Project, issues, comments, work logs and links in a single file. It is a backup: an
+            administrator is needed to restore it.
           </p>
           <p class="export-page__warning">
             <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
-            En proyectos muy grandes la copia se recorta a un máximo de elementos; si pasa, el
-            archivo lo indica en el campo <code>truncated</code>.
+            In very large projects the copy is cut to a maximum of items; if that happens, the file
+            says so in the field <code>truncated</code>.
           </p>
           @if (error(); as failure) {
             @if (failure.kind === 'json') {
@@ -96,14 +95,14 @@
           @if (done(); as result) {
             @if (result.kind === 'json') {
               <p class="export-page__ok" role="status" data-testid="export-json-done">
-                <i class="pi pi-check-circle" aria-hidden="true"></i> Se descargó
+                <i class="pi pi-check-circle" aria-hidden="true"></i> Downloaded
                 {{ result.name }} ({{ result.size }}).
               </p>
             }
           }
           <div class="export-page__actions">
             <p-button
-              label="Descargar copia completa (JSON)"
+              label="Download full copy (JSON)"
               icon="pi pi-download"
               severity="secondary"
               [outlined]="true"
@@ -114,9 +113,7 @@
             />
           </div>
           @if (!canJson()) {
-            <p class="export-page__hint">
-              Solo quienes lideran el proyecto pueden descargar la copia completa.
-            </p>
+            <p class="export-page__hint">Only project leads can download the full copy.</p>
           }
         </article>
       </div>
