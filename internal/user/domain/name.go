@@ -52,10 +52,10 @@ func validNamePart(s string, max int) bool {
 func ParseNames(first, last string) (string, string, error) {
 	first, last = NormalizeNamePart(first), NormalizeNamePart(last)
 	if !validNamePart(first, MaxFirstNameLength) {
-		return "", "", errInvalidNamePart("first name", MaxFirstNameLength)
+		return "", "", errInvalidNamePart("nombre", MaxFirstNameLength)
 	}
 	if !validNamePart(last, MaxLastNameLength) {
-		return "", "", errInvalidNamePart("last name", MaxLastNameLength)
+		return "", "", errInvalidNamePart("apellido", MaxLastNameLength)
 	}
 	return first, last, nil
 }
@@ -67,7 +67,7 @@ func ParseLegacyName(full string) (string, string, error) {
 	first, last := SplitName(full)
 	if !validNamePart(first, MaxFirstNameLength) || (last != "" && !validNamePart(last, MaxLastNameLength)) ||
 		utf8.RuneCountInString(full) > maxFullNameLength {
-		return "", "", errInvalidNamePart("name", maxFullNameLength)
+		return "", "", errInvalidNamePart("nombre", maxFullNameLength)
 	}
 	return first, last, nil
 }
