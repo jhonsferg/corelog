@@ -43,9 +43,9 @@ type LoadStatus = 'loading' | 'ready' | 'error';
 type MoveChoice = 'keep' | 'new' | 'other';
 
 const STATUS_LABELS: Readonly<Record<VersionStatus, string>> = {
-  unreleased: 'Sin publicar',
-  released: 'Publicada',
-  archived: 'Archivada',
+  unreleased: 'Unreleased',
+  released: 'Released',
+  archived: 'Archived',
 };
 const STATUS_TONES: Readonly<Record<VersionStatus, Tone>> = {
   unreleased: 'blue',
@@ -144,7 +144,7 @@ export class ProjectVersionsPage {
 
   protected progressLabel(version: ReleaseVersion): string {
     const { total, done } = version.progress;
-    return `${version.name}: ${done} de ${total} incidencias terminadas`;
+    return `${version.name}: ${done} of ${total} issues finished`;
   }
 
   protected retry(): void {
@@ -181,7 +181,7 @@ export class ProjectVersionsPage {
         editing ? this.api.update(editing.id, payload) : this.api.create(id, payload),
       );
       this.formOpen.set(false);
-      this.notify.success(editing ? 'Versión actualizada' : 'Versión creada');
+      this.notify.success(editing ? 'Version updated' : 'Version created');
     });
   }
 
@@ -200,7 +200,7 @@ export class ProjectVersionsPage {
     const choice = this.moveChoice();
     const target = choice === 'new' ? 'new' : choice === 'other' ? this.moveTarget() : null;
     if (choice === 'other' && !target) {
-      this.error.set('Elige la versión que recibirá las incidencias.');
+      this.error.set('Choose the version that will receive the issues.');
       return;
     }
     await this.run(async () => {
@@ -214,8 +214,8 @@ export class ProjectVersionsPage {
       this.releasing.set(null);
       this.notify.success(
         result.movedIssues > 0
-          ? `Versión publicada. ${result.movedIssues} incidencias pasaron a la siguiente.`
-          : 'Versión publicada',
+          ? `Version released. ${result.movedIssues} issues moved to the next one.`
+          : 'Version released',
       );
     });
   }
@@ -239,14 +239,14 @@ export class ProjectVersionsPage {
   protected async archive(version: ReleaseVersion): Promise<void> {
     await this.run(async () => {
       await firstValueFrom(this.api.archive(version.id));
-      this.notify.success('Versión archivada');
+      this.notify.success('Version archived');
     });
   }
 
   protected async reopen(version: ReleaseVersion): Promise<void> {
     await this.run(async () => {
       await firstValueFrom(this.api.update(version.id, { reopen: true }));
-      this.notify.success('Versión reabierta');
+      this.notify.success('Version reopened');
     });
   }
 
@@ -256,7 +256,7 @@ export class ProjectVersionsPage {
     await this.run(async () => {
       await firstValueFrom(this.api.delete(version.id));
       this.deleting.set(null);
-      this.notify.success('Versión eliminada');
+      this.notify.success('Version deleted');
     });
   }
 
