@@ -130,14 +130,14 @@ export class NotesStore {
           this.loadingState.set(false);
         },
         error: (error: unknown) => {
-          this.errorState.set(storeError(error, 'Your notes could not be loaded.'));
+          this.errorState.set(storeError(error, 'No se pudieron cargar tus notas.'));
           this.loadingState.set(false);
         },
       });
     this.refreshTags();
   }
 
-  /** Appends the next page of the current view ("load more"). */
+  /** Appends the next page of the current view ("cargar más"). */
   loadMore(): void {
     const cursor = this.cursorState();
     if (cursor === null || this.loadingMoreState()) return;
@@ -164,7 +164,7 @@ export class NotesStore {
           this.loadingMoreState.set(false);
         },
         error: (error: unknown) => {
-          this.errorState.set(storeError(error, 'More notes could not be loaded.'));
+          this.errorState.set(storeError(error, 'No se pudieron cargar más notas.'));
           this.loadingMoreState.set(false);
         },
       });
@@ -176,7 +176,7 @@ export class NotesStore {
       next: (page) =>
         this.recentState.set(page.items.filter((note) => !this.pendingDeletes.has(note.id))),
       error: (error: unknown) =>
-        this.errorState.set(storeError(error, 'Your notes could not be loaded.')),
+        this.errorState.set(storeError(error, 'No se pudieron cargar tus notas.')),
     });
   }
 
@@ -188,7 +188,7 @@ export class NotesStore {
       next: (page) =>
         this.issueItemsState.set(page.items.filter((note) => !this.pendingDeletes.has(note.id))),
       error: (error: unknown) =>
-        this.errorState.set(storeError(error, 'Your notes could not be loaded.')),
+        this.errorState.set(storeError(error, 'No se pudieron cargar tus notas.')),
     });
   }
 
@@ -206,7 +206,7 @@ export class NotesStore {
         this.place(note);
         if (note.tags.length > 0) this.refreshTags();
       }),
-      catchError((error: unknown) => this.fail(error, 'The note could not be saved.')),
+      catchError((error: unknown) => this.fail(error, 'No se pudo guardar la nota.')),
     );
   }
 
@@ -218,7 +218,7 @@ export class NotesStore {
         this.replace(note);
         if (input.tags !== undefined) this.refreshTags();
       }),
-      catchError((error: unknown) => this.fail(error, 'The note could not be updated.')),
+      catchError((error: unknown) => this.fail(error, 'No se pudo actualizar la nota.')),
     );
   }
 
@@ -237,7 +237,7 @@ export class NotesStore {
         this.errorState.set(
           storeError(
             error,
-            target ? 'The note could not be pinned.' : 'The note could not be unpinned.',
+            target ? 'No se pudo fijar la nota.' : 'No se pudo quitar la fijación.',
           ),
         );
       },
@@ -420,7 +420,7 @@ export class NotesStore {
         // Keep the unsent edit so the next change or a retry sends it again.
         this.pendingEdits.set(id, { ...change, ...this.pendingEdits.get(id) });
         this.saveStateState.set('error');
-        this.errorState.set(storeError(error, 'The note could not be saved.'));
+        this.errorState.set(storeError(error, 'No se pudo guardar la nota.'));
       },
     });
   }
@@ -436,7 +436,7 @@ export class NotesStore {
       error: (error: unknown) => {
         this.pendingDeletes.delete(id);
         this.place(pending.note);
-        this.errorState.set(storeError(error, 'The note could not be deleted.'));
+        this.errorState.set(storeError(error, 'No se pudo eliminar la nota.'));
       },
     });
   }
