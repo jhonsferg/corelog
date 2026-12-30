@@ -73,7 +73,7 @@ function buttonByText(root: ParentNode, text: string): HTMLButtonElement | undef
 }
 
 function createButton(el: HTMLElement): HTMLButtonElement | undefined {
-  return buttonByText(el, 'Crear equipo');
+  return buttonByText(el, 'Create team');
 }
 
 function dialog(): HTMLElement {
@@ -134,7 +134,7 @@ describe('TeamsPage', () => {
       const { fixture } = setup('admin', 'admins', { new: '1' });
       fixture.detectChanges();
 
-      expect(dialog().textContent).toContain('Nuevo equipo');
+      expect(dialog().textContent).toContain('New team');
       expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(
         [],
         expect.objectContaining({ queryParams: { new: null }, replaceUrl: true }),
@@ -162,7 +162,7 @@ describe('TeamsPage', () => {
     fixture.detectChanges();
 
     const status = el.querySelector('[role="status"][aria-busy="true"]');
-    expect(status?.getAttribute('aria-label')).toBe('Cargando equipos');
+    expect(status?.getAttribute('aria-label')).toBe('Loading teams');
     expect(el.querySelector('[data-card-grid]')).not.toBeNull();
     consoleGuard.expectNoConsoleOutput();
   });
@@ -170,21 +170,21 @@ describe('TeamsPage', () => {
   it('shows an error with retry that refetches the teams', () => {
     const { fixture, el, store } = setup();
     store.status.set('error');
-    store.error.set(apiErrorOf('http.500', 'Fallo del servidor', 500));
+    store.error.set(apiErrorOf('http.500', 'Server failure', 500));
     fixture.detectChanges();
 
-    expect(el.querySelector('[role="alert"]')?.textContent).toContain('Fallo del servidor');
-    buttonByText(el, 'Reintentar')?.click();
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('Server failure');
+    buttonByText(el, 'Retry')?.click();
     expect(store.fetchTeams).toHaveBeenCalledTimes(2);
   });
 
   it('offers the creation CTA in the empty state for allowed roles', () => {
     const { el } = setup();
 
-    expect(el.textContent).toContain('Aún no hay equipos');
+    expect(el.textContent).toContain('No teams yet');
     expect(
       Array.from(el.querySelectorAll('button')).filter(
-        (b) => b.textContent?.trim() === 'Crear equipo',
+        (b) => b.textContent?.trim() === 'Create team',
       ),
     ).toHaveLength(1);
   });
@@ -192,31 +192,29 @@ describe('TeamsPage', () => {
   it('explains the empty state without a CTA for guests', () => {
     const { el } = setup('guest');
 
-    expect(el.textContent).toContain(
-      'Pide a un administrador de la organización que cree un equipo.',
-    );
+    expect(el.textContent).toContain('Ask an organization administrator to create a team.');
     expect(createButton(el)).toBeUndefined();
   });
 
   it('renders one card per team linking to the team page', () => {
     const { fixture, el, store } = setup();
-    store.teams.set([teamOf('t1', 'Plataforma', 'Infraestructura'), teamOf('t2', 'Soporte')]);
+    store.teams.set([teamOf('t1', 'Plataforma', 'Infraestructura'), teamOf('t2', 'Support')]);
     fixture.detectChanges();
 
     const list = cards(el);
     expect(list).toHaveLength(2);
     expect(list[0].getAttribute('href')).toBe('/t1');
     expect(list[0].textContent).toContain('Infraestructura');
-    expect(list[1].textContent).toContain('Sin descripción');
+    expect(list[1].textContent).toContain('No description');
     expect(el.querySelector('[data-card-grid]')).not.toBeNull();
   });
 
   it('filters the cards with the search box', async () => {
     const { fixture, el, store } = setup();
-    store.teams.set([teamOf('t1', 'Plataforma'), teamOf('t2', 'Soporte')]);
+    store.teams.set([teamOf('t1', 'Plataforma'), teamOf('t2', 'Support')]);
     fixture.detectChanges();
 
-    typeInto(el.querySelector<HTMLInputElement>('input[aria-label="Buscar equipos"]')!, 'soporte');
+    typeInto(el.querySelector<HTMLInputElement>('input[aria-label="Search teams"]')!, 'support');
 
     await settle(fixture, () =>
       expect(cards(el).map((card) => card.getAttribute('href'))).toEqual(['/t2']),
@@ -228,11 +226,9 @@ describe('TeamsPage', () => {
     store.teams.set([teamOf('t1', 'Plataforma')]);
     fixture.detectChanges();
 
-    typeInto(el.querySelector<HTMLInputElement>('input[aria-label="Buscar equipos"]')!, 'zzz');
+    typeInto(el.querySelector<HTMLInputElement>('input[aria-label="Search teams"]')!, 'zzz');
 
-    await settle(fixture, () =>
-      expect(el.textContent).toContain('Ningún equipo coincide con la búsqueda'),
-    );
+    await settle(fixture, () => expect(el.textContent).toContain('No team matches the search'));
   });
 
   describe('create flow', () => {
@@ -245,7 +241,7 @@ describe('TeamsPage', () => {
     }
 
     function save(): void {
-      buttonByText(dialog(), 'Guardar')?.click();
+      buttonByText(dialog(), 'Save')?.click();
     }
 
     it('validates the name length before calling the server', async () => {
@@ -255,7 +251,7 @@ describe('TeamsPage', () => {
       save();
 
       await settle(state.fixture, () =>
-        expect(dialog().textContent).toContain('El nombre debe tener entre 2 y 120 caracteres.'),
+        expect(dialog().textContent).toContain('The name must have between 2 and 120 characters.'),
       );
       expect(state.store.createTeam).not.toHaveBeenCalled();
     });
@@ -264,18 +260,21 @@ describe('TeamsPage', () => {
       const state = setup();
       const modal = openCreateModal(state);
       typeInto(modal.querySelector<HTMLInputElement>('#team-name')!, 'Operaciones');
-      typeInto(modal.querySelector<HTMLTextAreaElement>('#team-description')!, 'Turnos y guardias');
+      typeInto(
+        modal.querySelector<HTMLTextAreaElement>('#team-description')!,
+        'Shifts and on-call',
+      );
       save();
 
       await settle(state.fixture, () =>
         expect(state.store.createTeam).toHaveBeenCalledWith({
           name: 'Operaciones',
-          description: 'Turnos y guardias',
+          description: 'Shifts and on-call',
           avatarColor: null,
         }),
       );
       await settle(state.fixture, () =>
-        expect(state.notify.success).toHaveBeenCalledWith('Equipo creado'),
+        expect(state.notify.success).toHaveBeenCalledWith('Team created'),
       );
     });
 
@@ -290,7 +289,7 @@ describe('TeamsPage', () => {
 
       await settle(state.fixture, () =>
         expect(dialog().textContent).toContain(
-          'Ya existe un equipo con ese nombre en la organización.',
+          'A team with that name already exists in the organization.',
         ),
       );
       expect(state.notify.success).not.toHaveBeenCalled();
@@ -299,15 +298,15 @@ describe('TeamsPage', () => {
     it('shows team.creation_not_allowed as an alert inside the modal', async () => {
       const state = setup();
       state.store.createTeam.mockReturnValueOnce(
-        throwError(() => apiErrorOf('team.creation_not_allowed', 'No puedes crear equipos.', 403)),
+        throwError(() => apiErrorOf('team.creation_not_allowed', 'You cannot create teams.', 403)),
       );
       const modal = openCreateModal(state);
-      typeInto(modal.querySelector<HTMLInputElement>('#team-name')!, 'Ventas');
+      typeInto(modal.querySelector<HTMLInputElement>('#team-name')!, 'Sales');
       save();
 
       await settle(state.fixture, () =>
         expect(dialog().querySelector('[role="alert"]')?.textContent).toContain(
-          'No puedes crear equipos.',
+          'You cannot create teams.',
         ),
       );
     });
