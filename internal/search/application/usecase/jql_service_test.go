@@ -150,7 +150,7 @@ func TestJQLErrorsCarryPositions(t *testing.T) {
 }
 
 func TestJQLBuildErrorsAndInfraErrors(t *testing.T) {
-	s := &fakeSearcher{err: &port.BuildError{Pos: 12, Len: 3, Code: domain.CodeFieldUnavailable, Message: "not available"}}
+	s := &fakeSearcher{err: &port.BuildError{Pos: 12, Len: 3, Code: domain.CodeFieldUnavailable, Message: "no disponible"}}
 	svc := newJQL(s, nil, nil)
 	_, err := svc.Search(context.Background(), port.SearchInput{Viewer: viewerA, Query: "labels = a AND key = A-1"})
 	if p := problemsOf(t, err); p[0].Pos != 12 || p[0].Code != domain.CodeFieldUnavailable {
@@ -202,8 +202,8 @@ func TestCustomCatalog(t *testing.T) {
 		{Name: "Cliente", Kind: "number", IDs: []uuid.UUID{c}},      // same name, other type: ignored
 		{Name: "Story points", Kind: "number", IDs: []uuid.UUID{c}}, // whitespace: only cf[...]
 		{Name: "", Kind: "text", IDs: []uuid.UUID{c}},
-		{Name: "No ids", Kind: "text"},
-		{Name: "Date", Kind: "date", IDs: []uuid.UUID{a}}, {Name: "Hora", Kind: "datetime", IDs: []uuid.UUID{a}},
+		{Name: "Sin ids", Kind: "text"},
+		{Name: "Fecha", Kind: "date", IDs: []uuid.UUID{a}}, {Name: "Hora", Kind: "datetime", IDs: []uuid.UUID{a}},
 		{Name: "Sel", Kind: "select", IDs: []uuid.UUID{a}}, {Name: "Multi", Kind: "multiselect", IDs: []uuid.UUID{a}},
 		{Name: "Caja", Kind: "checkbox", IDs: []uuid.UUID{a}}, {Name: "Quien", Kind: "user", IDs: []uuid.UUID{a}},
 		{Name: "Tags", Kind: "labels", IDs: []uuid.UUID{a}}, {Name: "Parrafo", Kind: "paragraph", IDs: []uuid.UUID{a}},
@@ -226,7 +226,7 @@ func TestCustomCatalog(t *testing.T) {
 	if got := len(cat.refs()["cf[cliente]"].IDs); got != 2 {
 		t.Fatalf("merged ids = %d", got)
 	}
-	types := map[string]string{"Date": "date", "Hora": "datetime", "Sel": "enum", "Multi": "enum", "Caja": "bool", "Quien": "user", "Tags": "labels", "Parrafo": "text"}
+	types := map[string]string{"Fecha": "date", "Hora": "datetime", "Sel": "enum", "Multi": "enum", "Caja": "bool", "Quien": "user", "Tags": "labels", "Parrafo": "text"}
 	for name, want := range types {
 		if d, ok := cat.Lookup("cf[" + name + "]"); !ok || d.Type.String() != want {
 			t.Errorf("%s: %v %v", name, d, ok)
