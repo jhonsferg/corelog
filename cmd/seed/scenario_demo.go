@@ -31,7 +31,7 @@ type demoEntry struct {
 	team                 int // 1-based index into demoTeams, 0 for none
 }
 
-var demoTeams = []string{"Core Development", "Support Level 1", "Support Level 2", "Security", "Infrastructure"}
+var demoTeams = []string{"Core Development", "Soporte Nivel 1", "Soporte Nivel 2", "Seguridad", "Infraestructura"}
 
 // demoRoster lists the people of the demo organization "corelog". Former agents
 // are organization members and former requesters are guests.
@@ -75,7 +75,7 @@ func demoOrgSpec(entries []demoEntry) orgSpec {
 		id:          defaultOrgID,
 		slug:        "corelog",
 		name:        "CoreLog",
-		description: "Default CoreLog organization",
+		description: "Organizacion por defecto de CoreLog",
 	}
 	teamMembers := make([][]member, len(demoTeams))
 	for i, e := range entries {
@@ -118,24 +118,24 @@ func projectMembersFor(entries []demoEntry, lead int) []member {
 func demoProjects() []projectSpec {
 	return []projectSpec{
 		{
-			key: "CORE", name: "CoreLog Platform", description: "Main platform project",
+			key: "CORE", name: "Plataforma CoreLog", description: "Proyecto principal de la plataforma",
 			kind: "kanban", visibility: "open", lead: 0, labels: commonLabels,
-			components: []componentSpec{{"API", "Backend REST endpoints"}, {"Frontend", "React interface of the dashboard"}, {"Database", "Schema, migrations and queries"}},
+			components: []componentSpec{{"API", "Endpoints REST del backend"}, {"Frontend", "Interfaz React del panel"}, {"Base de datos", "Esquema, migraciones y consultas"}},
 		},
 		{
-			key: "OPS", name: "Operations and infrastructure", description: "Operations, deployments and monitoring",
+			key: "OPS", name: "Operaciones e infraestructura", description: "Operacion, despliegues y monitoreo",
 			kind: "kanban", visibility: "open", lead: 1, labels: commonLabels,
-			components: []componentSpec{{"Red", "Connectivity and balancing"}, {"Servidores", "Hosts, VPS and containers"}, {"Monitoreo", "Alerts, metrics and logs"}},
+			components: []componentSpec{{"Red", "Conectividad y balanceo"}, {"Servidores", "Hosts, VPS y contenedores"}, {"Monitoreo", "Alertas, metricas y logs"}},
 		},
 		{
-			key: "SEC", name: "Security", description: "Security and compliance findings",
+			key: "SEC", name: "Seguridad", description: "Hallazgos de seguridad y cumplimiento",
 			kind: "scrum", template: "scrum", color: "palette-9", visibility: "private", lead: 2, labels: commonLabels,
-			components: []componentSpec{{"Authentication", "Login, sessions and JWT"}, {"Audit", "Change traceability"}, {"Policies", "Access and password policies"}},
+			components: []componentSpec{{"Autenticacion", "Login, sesiones y JWT"}, {"Auditoria", "Trazabilidad de cambios"}, {"Politicas", "Politicas de acceso y contrasenas"}},
 		},
 		{
-			key: "WEB", name: "Portal web", description: "Public site and user experience",
+			key: "WEB", name: "Portal web", description: "Sitio publico y experiencia de usuario",
 			kind: "scrum", visibility: "open", lead: 0, labels: commonLabels,
-			components: []componentSpec{{"UI", "Visual components"}, {"Accessibility", "Contrast, keyboard and screen readers"}, {"Performance", "Load times and bundle"}},
+			components: []componentSpec{{"UI", "Componentes visuales"}, {"Accesibilidad", "Contraste, teclado y lectores de pantalla"}, {"Rendimiento", "Tiempos de carga y bundle"}},
 		},
 	}
 }
@@ -152,11 +152,11 @@ func buildDemo(passwordHash string) *dataset {
 	org := buildDemoOrg(ds, demoRoster(), passwordHash)
 
 	core := org.projects[0]
-	sprint11 := addSprint(ds, core.id, core.key, "Sprint 11", "Close of the previous iteration", "closed",
+	sprint11 := addSprint(ds, core.id, core.key, "Sprint 11", "Cierre de la iteracion anterior", "closed",
 		daysFromBase(-35), daysFromBase(-21), ptr(daysFromBase(-21)))
-	sprint12 := addSprint(ds, core.id, core.key, "Sprint 12", "Stabilize the API and the board", "active",
+	sprint12 := addSprint(ds, core.id, core.key, "Sprint 12", "Estabilizar la API y el tablero", "active",
 		daysFromBase(-7), daysFromBase(7), nil)
-	addSprint(ds, org.projects[1].id, org.projects[1].key, "Sprint 1", "First operations iteration", "planned",
+	addSprint(ds, org.projects[1].id, org.projects[1].key, "Sprint 1", "Primera iteracion de operaciones", "planned",
 		daysFromBase(14), daysFromBase(28), nil)
 	addBoard(ds, core.id, core.key, "Sprint 12", "kanban", false, catalogCreated)
 
@@ -220,11 +220,11 @@ func addDemoFilters(ds *dataset) {
 		owner         uuid.UUID
 		name, payload string
 	}{
-		{admin, "Open critical", `{"status":"open","priority":"critical"}`},
-		{admin, "In progress", `{"status":"in_progress"}`},
+		{admin, "Criticos abiertos", `{"status":"open","priority":"critical"}`},
+		{admin, "En progreso", `{"status":"in_progress"}`},
 		{admin, "Bugs", `{"issue_type":"bug"}`},
-		{agent, "My to-dos", `{"status":"in_progress"}`},
-		{agent, "High priority", `{"priority":"high"}`},
+		{agent, "Mis pendientes", `{"status":"in_progress"}`},
+		{agent, "Alta prioridad", `{"priority":"high"}`},
 	} {
 		filters.add(idFor("saved_filter", f.owner.String(), f.name), f.owner, f.name, f.payload, at, at)
 	}
@@ -238,9 +238,9 @@ func addDemoNotifications(ds *dataset, recs []issueRec) {
 		uid := userID(email)
 		for j := 0; j < 5; j++ {
 			rec := recs[(ri*17+j*11)%len(recs)]
-			kind, message := "issue_assigned", "You were assigned "+rec.summary
+			kind, message := "issue_assigned", "Te asignaron "+rec.summary
 			if j%2 == 1 {
-				kind, message = "comment_added", "New comment on "+rec.summary
+				kind, message = "comment_added", "Nuevo comentario en "+rec.summary
 			}
 			created := daysFromBase(-(j + 1))
 			var readAt any
