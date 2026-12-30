@@ -13,10 +13,10 @@ services:
       COOKIE_EXPIRATION_TIME: 168h
       COOKIE_PARTITIONED: "false"
       REDIRECT_DOMAINS: "app.example.com,example.com"
-      POLICY_FNAME: /etc/anubis/politica.yaml
+      POLICY_FNAME: /etc/anubis/policy.yaml
       SLOG_LEVEL: INFO
     volumes:
-      - ./politica.yaml:/etc/anubis/politica.yaml:ro
+      - ./policy.yaml:/etc/anubis/policy.yaml:ro
     ports:
       - "127.0.0.1:10020:8923"
     read_only: true
