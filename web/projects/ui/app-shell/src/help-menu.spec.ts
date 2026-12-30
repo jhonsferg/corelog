@@ -10,7 +10,7 @@ function open(inputs: Record<string, string | null> = {}): {
   const fixture = TestBed.createComponent(HelpMenu);
   for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
   fixture.detectChanges();
-  (fixture.nativeElement.querySelector('button[aria-label="Help"]') as HTMLButtonElement).click();
+  (fixture.nativeElement.querySelector('button[aria-label="Ayuda"]') as HTMLButtonElement).click();
   fixture.detectChanges();
   return { fixture, menu: document.querySelector('[role="menu"]') as HTMLElement };
 }
@@ -25,25 +25,25 @@ describe('HelpMenu', () => {
     const labels = Array.from(menu.querySelectorAll('[role="menuitem"]')).map((row) =>
       (row.textContent ?? '').replace(/\s+/g, ' ').trim(),
     );
-    expect(labels).toEqual(['Keyboard shortcuts?']);
+    expect(labels).toEqual(['Atajos de teclado?']);
   });
 
   it('adds documentation, news and support as external links when they are configured', () => {
     const { menu } = open({
       docsUrl: 'https://docs.example.com',
-      whatsNewUrl: 'https://example.com/whats-new',
+      whatsNewUrl: 'https://example.com/novedades',
       supportUrl: 'mailto:soporte@example.com',
     });
     const links = Array.from(menu.querySelectorAll<HTMLAnchorElement>('a[role="menuitem"]'));
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       'https://docs.example.com',
-      'https://example.com/whats-new',
+      'https://example.com/novedades',
       'mailto:soporte@example.com',
     ]);
     expect(links.every((link) => link.target === '_blank')).toBe(true);
-    expect(menu.textContent).toContain('Documentation');
-    expect(menu.textContent).toContain("What's new");
-    expect(menu.textContent).toContain('Support');
+    expect(menu.textContent).toContain('Documentación');
+    expect(menu.textContent).toContain('Novedades');
+    expect(menu.textContent).toContain('Soporte');
   });
 
   it('opens the shortcuts from the first row', () => {
@@ -51,7 +51,9 @@ describe('HelpMenu', () => {
     const opened = vi.fn();
     fixture.componentInstance.openShortcuts.subscribe(opened);
     fixture.detectChanges();
-    (fixture.nativeElement.querySelector('button[aria-label="Help"]') as HTMLButtonElement).click();
+    (
+      fixture.nativeElement.querySelector('button[aria-label="Ayuda"]') as HTMLButtonElement
+    ).click();
     fixture.detectChanges();
     (document.querySelector('[role="menuitem"]') as HTMLElement).click();
     expect(opened).toHaveBeenCalledTimes(1);
