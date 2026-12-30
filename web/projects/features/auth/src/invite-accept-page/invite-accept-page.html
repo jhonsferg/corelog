@@ -1,7 +1,7 @@
 <app-auth-layout variant="invite" [title]="heading()" [subtitle]="subheading()">
   @if (!sessionChecked() || state().kind === 'loading') {
     <div class="invite-accept-page__loading" role="status" aria-live="polite">
-      <p-progressspinner ariaLabel="Comprobando la invitación" strokeWidth="4" />
+      <p-progressspinner ariaLabel="Checking the invitation" strokeWidth="4" />
     </div>
   } @else if (ready(); as preview) {
     <div class="invite-accept-page__body">
@@ -16,11 +16,11 @@
           <span class="invite-accept-page__org-name">{{ preview.organizationName }}</span>
         </div>
         <div class="invite-accept-page__row">
-          <dt class="invite-accept-page__term">Rol</dt>
+          <dt class="invite-accept-page__term">Role</dt>
           <dd class="invite-accept-page__value">{{ roleLabels[preview.role] }}</dd>
         </div>
         <div class="invite-accept-page__row">
-          <dt class="invite-accept-page__term">Correo invitado</dt>
+          <dt class="invite-accept-page__term">Invited email</dt>
           <dd class="invite-accept-page__value">{{ preview.email }}</dd>
         </div>
       </dl>
@@ -31,14 +31,14 @@
           @if (!user()) {
             <p-button
               class="invite-accept-page__button"
-              label="Iniciar sesión"
+              label="Sign in"
               [fluid]="true"
               (onClick)="goToLogin()"
             />
           }
           <p-button
             class="invite-accept-page__button"
-            label="Ir al inicio"
+            label="Go to home"
             severity="secondary"
             [outlined]="true"
             [fluid]="true"
@@ -47,18 +47,18 @@
         </div>
       } @else if (!user()) {
         <p class="invite-accept-page__hint">
-          Inicia sesión o crea una cuenta con {{ preview.email }} para aceptar la invitación.
+          Sign in or create an account with {{ preview.email }} to accept the invitation.
         </p>
         <div class="invite-accept-page__actions">
           <p-button
             class="invite-accept-page__button"
-            label="Iniciar sesión"
+            label="Sign in"
             [fluid]="true"
             (onClick)="goToLogin()"
           />
           <p-button
             class="invite-accept-page__button"
-            label="Crear cuenta"
+            label="Create account"
             severity="secondary"
             [outlined]="true"
             [fluid]="true"
@@ -67,12 +67,12 @@
         </div>
       } @else if (alreadyMember()) {
         <app-auth-alert tone="info">
-          Ya eres miembro de {{ preview.organizationName }}. Entra a tu espacio de trabajo.
+          You are already a member of {{ preview.organizationName }}. Go into your workspace.
         </app-auth-alert>
         <div class="invite-accept-page__actions">
           <p-button
             class="invite-accept-page__button"
-            label="Ir al espacio de trabajo"
+            label="Go to the workspace"
             [fluid]="true"
             (onClick)="openWorkspace()"
           />
@@ -81,10 +81,10 @@
         @if (!sameAccount()) {
           <app-auth-alert tone="warning">
             <strong class="invite-accept-page__strong">
-              Esta invitación es para {{ preview.email }}, pero has iniciado sesión como
+              This invitation is for {{ preview.email }}, but you are signed in as
               {{ user()?.email }}.
             </strong>
-            Cambia de cuenta para aceptarla.
+            Switch account to accept it.
           </app-auth-alert>
         }
         @if (acceptError(); as message) {
@@ -93,7 +93,7 @@
         <div class="invite-accept-page__actions">
           <p-button
             class="invite-accept-page__button"
-            label="Aceptar invitación"
+            label="Accept invitation"
             [fluid]="true"
             [loading]="accepting()"
             (onClick)="accept(preview)"
@@ -101,7 +101,7 @@
           @if (!sameAccount() || acceptError()) {
             <p-button
               class="invite-accept-page__button"
-              label="Cambiar de cuenta"
+              label="Switch account"
               severity="secondary"
               [outlined]="true"
               [fluid]="true"
@@ -116,24 +116,24 @@
       <app-auth-alert tone="error">
         <strong class="invite-accept-page__strong">{{ failureMessage() }}</strong>
         @if (state().kind === 'invalid') {
-          Puede que el enlace esté incompleto o que la invitación ya no exista. Pide a un
-          administrador que te envíe una invitación nueva.
+          The link may be incomplete or the invitation may no longer exist. Ask an administrator to
+          send you a new invitation.
         } @else {
-          Revisa tu conexión e inténtalo de nuevo.
+          Check your connection and try again.
         }
       </app-auth-alert>
       <div class="invite-accept-page__actions">
         @if (state().kind === 'failed') {
           <p-button
             class="invite-accept-page__button"
-            label="Reintentar"
+            label="Retry"
             [fluid]="true"
             (onClick)="retry()"
           />
         }
         <p-button
           class="invite-accept-page__button"
-          label="Ir al inicio"
+          label="Go to home"
           [severity]="state().kind === 'failed' ? 'secondary' : undefined"
           [outlined]="state().kind === 'failed'"
           [fluid]="true"
