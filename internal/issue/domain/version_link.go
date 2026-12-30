@@ -32,11 +32,11 @@ const (
 // Typed errors of the version and component links. The codes are part of the API contract.
 var (
 	ErrIssueVersionInvalid = apperror.WithCode(apperror.KindValidation, "issue.version_invalid",
-		"Alguna versión no existe en el proyecto de la incidencia o la lista es demasiado larga")
+		"Some version does not exist in the issue project or the list is too long")
 	ErrIssueVersionClosed = apperror.WithCode(apperror.KindConflict, "issue.version_closed",
-		"La versión está publicada o archivada y no admite esta vinculación")
+		"The version is released or archived and does not accept this link")
 	ErrIssueComponentInvalid = apperror.WithCode(apperror.KindValidation, "issue.component_invalid",
-		"Algún componente no existe en el proyecto de la incidencia o la lista es demasiado larga")
+		"Some component does not exist in the issue project or the list is too long")
 )
 
 // LinkedRef is the display data of a version or component linked to an issue.
