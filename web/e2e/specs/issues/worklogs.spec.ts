@@ -43,7 +43,7 @@ test.describe('time tracking', () => {
     const page = await as('member');
     await page.goto(appPath(`/browse/${issue.key}`));
     await page.getByTestId('log-work-open').click();
-    await page.getByRole('textbox', { name: /Time spent/ }).fill('mucho');
+    await page.getByRole('textbox', { name: /Time spent/ }).fill('a lot');
     await expect(page.getByRole('alert').filter({ hasText: 'weeks, days, hours' })).toBeVisible();
     await page.getByTestId('log-work-submit').click();
     await expect(page.getByTestId('worklog-error')).toBeVisible();
