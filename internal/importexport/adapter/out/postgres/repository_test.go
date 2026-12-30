@@ -42,14 +42,14 @@ func TestRepositoryJobs(t *testing.T) {
 	if claimed, _ := repo.Claim(ctx, 5); len(claimed) != 0 {
 		t.Fatal("a job that was not started must not be claimed")
 	}
-	if err := repo.Queue(ctx, project, job.ID, map[string]string{"summary": "Summary"}, true); err != nil {
+	if err := repo.Queue(ctx, project, job.ID, map[string]string{"summary": "Resumen"}, true); err != nil {
 		t.Fatal(err)
 	}
 	if err := repo.Queue(ctx, project, job.ID, nil, false); !errors.Is(err, domain.ErrAlreadyStart) {
 		t.Fatalf("second queue: %v", err)
 	}
 	claimed, err := repo.Claim(ctx, 5)
-	if err != nil || len(claimed) != 1 || claimed[0].Status != domain.StatusRunning || !claimed[0].DryRun || claimed[0].Mapping["summary"] != "Summary" {
+	if err != nil || len(claimed) != 1 || claimed[0].Status != domain.StatusRunning || !claimed[0].DryRun || claimed[0].Mapping["summary"] != "Resumen" {
 		t.Fatalf("claim %+v %v", claimed, err)
 	}
 	if again, _ := repo.Claim(ctx, 5); len(again) != 0 {
@@ -105,7 +105,7 @@ func TestReader(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, _ = db.Exec(`INSERT INTO issue_labels (issue_id, label_id) VALUES ($1, $2)`, issue, labelID)
-	_, _ = db.Exec(`INSERT INTO comments (issue_id, author_id, body) VALUES ($1, $2, 'hello')`, issue, user)
+	_, _ = db.Exec(`INSERT INTO comments (issue_id, author_id, body) VALUES ($1, $2, 'hola')`, issue, user)
 	_, _ = db.Exec(`INSERT INTO worklogs (issue_id, author_id, started_at, time_spent_seconds, description, remaining_mode, remaining_adjust_seconds) VALUES ($1, $2, now(), 60, 'w', 'auto', 0)`, issue, user)
 	_, _ = db.Exec(`INSERT INTO issue_links (source_issue_id, target_issue_id, kind, created_by) VALUES ($1, $2, 'relates', $3)`, issue, other, user)
 
