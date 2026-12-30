@@ -1,7 +1,7 @@
 import { bulkFailureText } from './issue-bulk-dialog';
 
 describe('bulkFailureText', () => {
-  it('explains the usual refusals in Spanish', () => {
+  it('explains the usual refusals', () => {
     expect(bulkFailureText({ issue: 'COR-1', code: 'issue.forbidden', message: 'x' })).toContain(
       'You do not have permission',
     );
