@@ -1,43 +1,43 @@
-# Convenciones y estandares de API REST (CoreLog)
+# REST API conventions and standards (CoreLog)
 
-Este documento define las directrices obligatorias de diseño, convenciones y patrones para los endpoints de la API REST de CoreLog (`/api/v1`). Todo nuevo modulo, adaptador HTTP o caso de uso debe respetar estos estandares.
+This document defines the mandatory design guidelines, conventions and patterns for the endpoints of CoreLog's REST API (`/api/v1`). Every new module, HTTP adapter or use case must follow these standards.
 
 ---
 
-## 1. Principios generales
+## 1. General principles
 
-1. **Protocolo**: HTTP/1.1 o HTTP/2 sobre TLS.
-2. **Formato**: JSON (`application/json; charset=utf-8`) tanto en peticiones con cuerpo como en respuestas.
-3. **Identificadores**: Siempre UUID v4 representados como cadenas canónicas (ej. `550e8400-e29b-41d4-a716-446655440000`).
-4. **Fechas y horas**: Formato ISO 8601 / RFC 3339 en UTC (ej. `2026-11-21T18:30:00Z`).
-5. **Nomenclatura en JSON**: `snake_case` para todas las claves de los objetos JSON.
+1. **Protocol**: HTTP/1.1 or HTTP/2 over TLS.
+2. **Format**: JSON (`application/json; charset=utf-8`) for both request bodies and responses.
+3. **Identifiers**: always UUID v4 as canonical strings (e.g. `550e8400-e29b-41d4-a716-446655440000`).
+4. **Dates and times**: ISO 8601 / RFC 3339 in UTC (e.g. `2026-11-21T18:30:00Z`).
+5. **JSON naming**: `snake_case` for every JSON object key.
 6. **URLs**:
-   - Prefijo global: `/api/v1` (salvo `/health` que vive en la raíz).
-   - Rutas en minúsculas y nombres de recursos en **plural** (ej. `/teams`, `/users`, `/projects`, `/issues`).
-   - Identificadores de recurso mediante parámetros de ruta: `/{resource}/{id}` (ej. `/issues/{id}/status`).
+   - Global prefix: `/api/v1` (except `/health`, which lives at the root).
+   - Lowercase paths and **plural** resource names (e.g. `/teams`, `/users`, `/projects`, `/issues`).
+   - Resource identifiers as path parameters: `/{resource}/{id}` (e.g. `/issues/{id}/status`).
 
 ---
 
-## 2. Envoltorios de respuesta
+## 2. Response envelopes
 
-Todas las respuestas de la API utilizan un envoltorio estándar unificado gestionado mediante `internal/platform/httpresponse`:
+Every API response uses a single standard envelope handled by `internal/platform/httpresponse`:
 
-### 2.1 Respuestas exitosas (`200 OK`, `201 Created`)
+### 2.1 Successful responses (`200 OK`, `201 Created`)
 
-El resultado exitoso se encapsula en la propiedad `data`:
+A successful result is wrapped in the `data` property:
 
 ```json
 {
   "data": {
     "id": "11111111-1111-4111-8111-111111111111",
-    "title": "Producción API devuelve 500s",
+    "title": "Production API returns 500s",
     "status": "open",
     "created_at": "2026-09-10T09:30:00Z"
   }
 }
 ```
 
-Para listas paginadas:
+For paginated lists:
 
 ```json
 {
@@ -48,9 +48,9 @@ Para listas paginadas:
 }
 ```
 
-### 2.2 Respuestas de error (`4xx`, `5xx`)
+### 2.2 Error responses (`4xx`, `5xx`)
 
-Los errores se encapsulan en la propiedad `error` con un `message` legible y, opcionalmente, `details`:
+Errors are wrapped in the `error` property with a readable `message` and, optionally, `details`:
 
 ```json
 {
@@ -62,37 +62,37 @@ Los errores se encapsulan en la propiedad `error` con un `message` legible y, op
 
 ---
 
-## 3. Manejo y mapeo de errores (`apperror`)
+## 3. Error handling and mapping (`apperror`)
 
-El backend desacopla los errores de dominio y aplicación de HTTP mediante `internal/platform/apperror`. La capa HTTP (`httpresponse.Error`) mapea cada `apperror.Kind` a su código HTTP correspondiente:
+The backend decouples domain and application errors from HTTP through `internal/platform/apperror`. The HTTP layer (`httpresponse.Error`) maps each `apperror.Kind` to its HTTP status:
 
-| `apperror.Kind` | HTTP Status | Significado / Uso |
+| `apperror.Kind` | HTTP Status | Meaning / use |
 | --- | --- | --- |
-| `KindValidation` | `422 Unprocessable Entity` | Formato JSON inválido, datos requeridos faltantes o fallo de validaciones de reglas de entrada |
-| `KindUnauthorized` | `401 Unauthorized` | Token JWT ausente, expirado, malformado o credenciales de acceso inválidas |
-| `KindForbidden` | `403 Forbidden` | El usuario está autenticado pero carece de permisos para realizar la acción (rol insuficiente o recurso protegido) |
-| `KindNotFound` | `404 Not Found` | El recurso solicitado no existe o no es visible para el actor |
-| `KindConflict` | `409 Conflict` | Conflicto de estado (ej. email ya registrado, nombre de equipo duplicado o transición de estado ilegal) |
-| `KindInternal` | `500 Internal Server Error` | Fallos no controlados del servidor o de base de datos; nunca debe filtrar trazas ni secretos al cliente |
-| `KindRateLimited` | `429 Too Many Requests` | Límite de peticiones superado |
+| `KindValidation` | `422 Unprocessable Entity` | Invalid JSON, missing required data or failed input rule validation |
+| `KindUnauthorized` | `401 Unauthorized` | Missing, expired or malformed JWT, or invalid credentials |
+| `KindForbidden` | `403 Forbidden` | The user is authenticated but lacks permission for the action (insufficient role or protected resource) |
+| `KindNotFound` | `404 Not Found` | The requested resource does not exist or is not visible to the actor |
+| `KindConflict` | `409 Conflict` | State conflict (e.g. email already registered, duplicate team name or illegal status transition) |
+| `KindInternal` | `500 Internal Server Error` | Unhandled server or database failures; traces and secrets must never leak to the client |
+| `KindRateLimited` | `429 Too Many Requests` | Rate limit exceeded |
 
-### 3.1 Campos `code` y `details` en los errores
+### 3.1 The `code` and `details` error fields
 
-Además de `message`, el cuerpo de error puede incluir:
+Besides `message`, the error body may include:
 
-- `code`: identificador estable y legible por máquina (por ejemplo `issue_not_found`, `team_name_taken`). Los clientes deben basar su lógica en `code`, no en `message`, que puede cambiar.
-- `details`: lista de errores por campo, cada uno con `field` (nombre del campo en snake_case) y `message` (descripción en español). Se usa en fallos de validación de varios campos a la vez.
+- `code`: stable, machine-readable identifier (for example `issue_not_found`, `team_name_taken`). Clients must base their logic on `code`, not on `message`, which may change.
+- `details`: list of per-field errors, each with `field` (the field name in snake_case) and `message` (human-readable description). Used when several fields fail validation at once.
 
-Ambos campos se **omiten** cuando están vacíos. Ejemplo de error de validación:
+Both fields are **omitted** when empty. Example of a validation error:
 
 ```json
 {
   "error": {
-    "message": "datos de entrada no válidos",
+    "message": "invalid input data",
     "code": "issue_invalid",
     "details": [
-      { "field": "title", "message": "es obligatorio" },
-      { "field": "priority", "message": "debe ser low, medium, high o critical" }
+      { "field": "title", "message": "is required" },
+      { "field": "priority", "message": "must be low, medium, high or critical" }
     ]
   }
 }
@@ -100,92 +100,92 @@ Ambos campos se **omiten** cuando están vacíos. Ejemplo de error de validació
 
 ---
 
-## 4. Paginación y filtrado
+## 4. Pagination and filtering
 
-Todos los endpoints que devuelven listados de recursos deben soportar paginación consistente:
+Every endpoint that returns resource lists must support consistent pagination:
 
-1. **Parámetros de consulta (Query params)**:
-   - `page`: Número de página, entero positivo (mínimo `1`, valor por defecto: `1`).
-   - `page_size`: Tamaño de página, entero positivo (mínimo `1`, valor por defecto: `20`, máximo permitido: `100`).
-2. **Filtros**:
-   - Se pasan como query params en snake_case (ej. `status`, `priority`, `project_id`, `q`).
-   - El backend ignora filtros vacíos o los trata con su valor por defecto.
-
----
-
-## 5. Autenticación y Autorización
-
-1. **Autenticación**:
-   - Cabecera obligatoria en rutas protegidas: `Authorization: Bearer <token_jwt>`.
-   - Token emitido mediante `POST /api/v1/auth/login`.
-   - Claims estándar: `sub` (UUID del usuario), `role` (cadena de rol: `admin`, `agent`, `requester`), expiración (`exp`), emisión (`iat`).
-2. **Autorización global por rol**:
-   - Middleware `middleware.RequireRole("admin")` restringe endpoints administrativos globales.
-3. **Autorización por recurso**:
-   - Las reglas de negocio específicas de acceso a un recurso (por ejemplo, asignar issues solo a miembros del mismo equipo o proyecto) se evalúan en el caso de uso y devuelven `KindForbidden` (403) o `KindNotFound` (404 si la existencia del recurso debe ocultarse).
+1. **Query parameters**:
+   - `page`: page number, positive integer (minimum `1`, default: `1`).
+   - `page_size`: page size, positive integer (minimum `1`, default: `20`, maximum: `100`).
+2. **Filters**:
+   - Passed as snake_case query params (e.g. `status`, `priority`, `project_id`, `q`).
+   - The backend ignores empty filters or treats them as their default value.
 
 ---
 
-## 5.1 Tokens de acceso de vida corta y renovación
+## 5. Authentication and authorization
 
-El servicio de autenticación emite tokens de acceso firmados con ES256 y de vida corta (5 minutos). La renovación usa un token de refresco que viaja en una cookie `corelog_refresh` (HttpOnly, Secure, SameSite=Strict, ruta `/api/v1/auth`) y que el servidor rota en cada uso.
+1. **Authentication**:
+   - Required header on protected routes: `Authorization: Bearer <jwt_token>`.
+   - The token is issued by `POST /api/v1/auth/login`.
+   - Standard claims: `sub` (user UUID), `role` (role string: `admin`, `agent`, `requester`), expiry (`exp`), issued at (`iat`).
+2. **Global role authorization**:
+   - The `middleware.RequireRole("admin")` middleware restricts global administrative endpoints.
+3. **Per-resource authorization**:
+   - Business rules about access to a resource (for example, assigning issues only to members of the same team or project) are evaluated in the use case and return `KindForbidden` (403), or `KindNotFound` (404 if the resource's existence must be hidden).
 
-**Contrato de la API**
+---
 
-| Endpoint | Entrada | Respuesta |
+## 5.1 Short-lived access tokens and renewal
+
+The authentication service issues access tokens signed with ES256 that are short-lived (5 minutes). Renewal uses a refresh token carried in a `corelog_refresh` cookie (HttpOnly, Secure, SameSite=Strict, path `/api/v1/auth`), which the server rotates on every use.
+
+**API contract**
+
+| Endpoint | Input | Response |
 |---|---|---|
-| `POST /api/v1/auth/login` y 2FA | credenciales | Los campos de siempre más `expires_in` (segundos). Sin `expires_in` el token es de larga duración, como antes |
-| `POST /api/v1/auth/refresh` | sin cuerpo, con la cookie | La misma forma que el login, con un token nuevo y la cookie rotada. Error `401` con código `auth.refresh_invalid` si la cookie falta, caducó o se reutilizó |
-| `POST /api/v1/auth/logout` | token de acceso y cookie | Cierra la sesión y borra la cookie |
+| `POST /api/v1/auth/login` and 2FA | credentials | The usual fields plus `expires_in` (seconds). Without `expires_in` the token is long-lived, as before |
+| `POST /api/v1/auth/refresh` | no body, with the cookie | The same shape as login, with a new token and the rotated cookie. `401` error with code `auth.refresh_invalid` if the cookie is missing, expired or reused |
+| `POST /api/v1/auth/logout` | access token and cookie | Closes the session and deletes the cookie |
 
-Una petición con token caducado responde `401` con código `auth.token_expired`. Solo ese código dispara la renovación en el cliente; cualquier otro `401` sigue cerrando la sesión.
+A request with an expired token answers `401` with code `auth.token_expired`. Only that code triggers renewal in the client; any other `401` still ends the session.
 
-**Verificación en el monolito**
+**Verification in the monolith**
 
-Las rutas del monolito aceptan los tokens ES256 con una de estas variables de entorno, y siguen aceptando HS256 con `JWT_SECRET`:
+The monolith's routes accept ES256 tokens with one of these environment variables, and still accept HS256 with `JWT_SECRET`:
 
-- `JWT_JWKS_URL`: URL del JWKS del servicio de autenticación (https, o http solo en loopback). Las claves se cachean 5 minutos, se recargan al encontrar un `kid` desconocido (como máximo cada 30 segundos) y se usan hasta 1 hora si el JWKS deja de responder.
-- `JWT_JWKS_HTTP_ALLOWED_HOSTS`: opcional. Nombres de host exactos (separados por comas) a los que `JWT_JWKS_URL` puede llegar por `http`, para la red interna de contenedores (por ejemplo `corelog-service-auth`). Sin valor, solo `https` o loopback. Las demás comprobaciones siguen igual: sin credenciales en la URL, sin redirecciones (nunca se siguen), tamaño máximo del documento y tiempos de espera.
-- `JWT_PUBLIC_KEYS_PEM`: lista fija de claves públicas P-256 en PEM, para pruebas o arranque. El `kid` de cada clave es el SHA-256 hexadecimal de su DER.
+- `JWT_JWKS_URL`: URL of the authentication service's JWKS (https, or http on loopback only). Keys are cached for 5 minutes, reloaded when an unknown `kid` is found (at most every 30 seconds) and used for up to 1 hour if the JWKS stops answering.
+- `JWT_JWKS_HTTP_ALLOWED_HOSTS`: optional. Exact host names (comma-separated) that `JWT_JWKS_URL` may reach over `http`, for the internal container network (for example `corelog-service-auth`). Without a value, only `https` or loopback. The other checks remain: no credentials in the URL, no redirects (never followed), maximum document size and timeouts.
+- `JWT_PUBLIC_KEYS_PEM`: fixed list of P-256 public keys in PEM, for tests or bootstrapping. Each key's `kid` is the hexadecimal SHA-256 of its DER.
 
-Definir las dos a la vez impide arrancar. Sin ninguna, el comportamiento es el de siempre. El algoritmo se fija por la clave: un token HS256 nunca se verifica con la clave pública, y `alg: none` se rechaza. Se admiten 30 segundos de desfase en `exp`.
+Setting both at once prevents startup. With neither, behavior is as before. The algorithm is fixed by the key: an HS256 token is never verified with the public key, and `alg: none` is rejected. 30 seconds of clock skew are allowed on `exp`.
 
-**Comportamiento del cliente web**
+**Web client behavior**
 
-- Cuando una petición responde `401 auth.token_expired`, se renueva el token una sola vez (las peticiones concurrentes esperan la misma renovación) y la petición se reintenta una vez con el token nuevo.
-- Si la renovación responde `401`, la sesión termina como en cualquier `401`: se borra el estado y se lleva a la pantalla de acceso conservando la URL de retorno.
-- Si el inicio de sesión devuelve `expires_in`, el token se renueva 60 segundos antes de caducar. La transmisión en vivo de notificaciones se reconecta con el token nuevo, sin esperas adicionales.
-- Un fallo transitorio de la renovación (red, error `5xx` o tiempo agotado) no cierra la sesión: la petición original falla, el estado se conserva y el siguiente intento vuelve a renovar con espera creciente (1 s, duplicando hasta 30 s). Solo `401 auth.refresh_invalid` termina la sesión.
-- Las peticiones a `/auth/login`, `/auth/refresh` y `/auth/logout` nunca disparan una renovación. Los tokens sin `expires_in` no se renuevan.
+- When a request answers `401 auth.token_expired`, the token is renewed only once (concurrent requests wait for the same renewal) and the request is retried once with the new token.
+- If renewal answers `401`, the session ends as with any `401`: state is cleared and the user is taken to the sign-in screen, keeping the return URL.
+- If sign-in returns `expires_in`, the token is renewed 60 seconds before expiring. The live notification stream reconnects with the new token, without extra waits.
+- A transient renewal failure (network, `5xx` error or timeout) does not end the session: the original request fails, state is kept and the next attempt renews again with increasing delay (1 s, doubling up to 30 s). Only `401 auth.refresh_invalid` ends the session.
+- Requests to `/auth/login`, `/auth/refresh` and `/auth/logout` never trigger a renewal. Tokens without `expires_in` are not renewed.
 
-**Orden de despliegue**
+**Deployment order**
 
-No cambiar el orden. Cada paso tolera el anterior.
+Do not change the order. Each step tolerates the previous one.
 
-1. Monolito con `JWT_JWKS_URL` (o `JWT_PUBLIC_KEYS_PEM`): acepta ES256 y sigue emitiendo HS256.
-2. Cliente web con la renovación: tolera tokens sin `expires_in`.
-3. Servicio de autenticación: emite ES256 de 5 minutos y el token de refresco.
-4. Enrutar `login`, `refresh` y `logout` al servicio de autenticación.
-5. Retirar HS256 cuando termine la ventana de transición.
+1. Monolith with `JWT_JWKS_URL` (or `JWT_PUBLIC_KEYS_PEM`): accepts ES256 and keeps issuing HS256.
+2. Web client with renewal: tolerates tokens without `expires_in`.
+3. Authentication service: issues 5-minute ES256 and the refresh token.
+4. Route `login`, `refresh` and `logout` to the authentication service.
+5. Retire HS256 when the transition window ends.
 
-## 6. Sincronización del contrato OpenAPI
+## 6. Keeping the OpenAPI contract in sync
 
-- La especificación OpenAPI (`openapi.yaml`) en la raíz del repositorio es el contrato vivo de la API.
-- **Regla estricta**: Todo commit o PR que añada o modifique un endpoint HTTP debe actualizar simultáneamente `openapi.yaml`.
+- The OpenAPI specification (`openapi.yaml`) at the repository root is the API's living contract.
+- **Strict rule**: every commit or PR that adds or changes an HTTP endpoint must update `openapi.yaml` at the same time.
 
 ---
 
-## 7. Configuración por entorno
+## 7. Environment configuration
 
-Toda variable de entorno nueva debe documentarse en `.env.example` y en la sección "Variables de entorno de la API" de `docs/despliegue.md`, con su valor por defecto, su propósito y la recomendación para producción. Las variables sensibles (claves, contraseñas, tokens) nunca se escriben en el repositorio ni en los registros.
+Every new environment variable must be documented in `.env.example` and in the API environment variables section of `docs/despliegue.md`, with its default value, purpose and production recommendation. Sensitive variables (keys, passwords, tokens) are never written to the repository or to logs.
 
-## 8. Autenticación con tokens de API
+## 8. Authentication with API tokens
 
-Además del JWT de sesión, las rutas protegidas aceptan un token de API personal en la misma cabecera: `Authorization: Bearer cl_pat_...`. El token tiene alcances (`read`, `write`, `admin`): `read` solo permite consultas, `write` permite además modificar y `admin` queda reservado a administradores de la plataforma. Un alcance insuficiente responde 403 `api_token.scope_insufficient`. Cada token tiene un límite de peticiones por minuto (`API_TOKEN_RATE_LIMIT_PER_MIN`) y se responde 429 al superarlo.
+Besides the session JWT, protected routes accept a personal API token in the same header: `Authorization: Bearer cl_pat_...`. The token has scopes (`read`, `write`, `admin`): `read` only allows queries, `write` also allows changes and `admin` is reserved for platform administrators. An insufficient scope answers 403 `api_token.scope_insufficient`. Each token has a per-minute request limit (`API_TOKEN_RATE_LIMIT_PER_MIN`) and gets 429 when it is exceeded.
 
-## 9. Límites y protecciones comunes
+## 9. Common limits and protections
 
-- Los cuerpos JSON admiten como máximo `MAX_JSON_BODY_BYTES` (1 MiB por defecto) y se rechazan los campos desconocidos.
-- Los inicios de sesión, registros, recuperaciones de contraseña y verificaciones de teléfono tienen límite de frecuencia por dirección; superarlo responde 429.
-- Tras varios intentos fallidos la cuenta se bloquea temporalmente (`LOCKOUT_*`).
-- Las acciones masivas admiten hasta 200 incidencias; las importaciones CSV, hasta 20 000 filas y 10 MiB.
+- JSON bodies are limited to `MAX_JSON_BODY_BYTES` (1 MiB by default) and unknown fields are rejected.
+- Sign-ins, registrations, password recoveries and phone verifications are rate limited per address; exceeding the limit answers 429.
+- After several failed attempts the account is temporarily locked (`LOCKOUT_*`).
+- Bulk actions accept up to 200 issues; CSV imports, up to 20,000 rows and 10 MiB.
