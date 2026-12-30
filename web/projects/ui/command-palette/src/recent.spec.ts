@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { trackRecent } from './recent';
 
 function item(id: string, kind: RecentItem['kind'] = 'issue'): RecentItem {
-  return { kind, id, title: `Title ${id}`, subtitle: 'CORE', link: `/${kind}s/${id}` };
+  return { kind, id, title: `Titulo ${id}`, subtitle: 'CORE', link: `/${kind}s/${id}` };
 }
 
 describe('recent items', () => {
