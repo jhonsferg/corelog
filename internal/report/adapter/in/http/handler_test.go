@@ -19,7 +19,7 @@ import (
 
 func TestToCSV(t *testing.T) {
 	table := domain.Table{
-		Columns: []domain.Column{{Key: "a", Label: "Summary", Type: "text"}, {Key: "n", Label: "=Total", Type: "number"}, {Key: "p", Label: "Value", Type: "percent"}},
+		Columns: []domain.Column{{Key: "a", Label: "Resumen", Type: "text"}, {Key: "n", Label: "=Total", Type: "number"}, {Key: "p", Label: "Valor", Type: "percent"}},
 		Rows: [][]any{
 			{"=HYPERLINK(\"http://x\")", 1.5, nil},
 			{"+cmd", -3.0, true},
@@ -39,9 +39,9 @@ func TestToCSV(t *testing.T) {
 	}
 	lines := strings.Split(strings.TrimPrefix(s, "\xEF\xBB\xBF"), "\n")
 	want := []string{
-		`Summary,'=Total,Value`,
+		`Resumen,'=Total,Valor`,
 		`"'=HYPERLINK(""http://x"")",1.5,`,
-		`'+cmd,-3,Yes`,
+		`'+cmd,-3,Sí`,
 		`'@SUM(A1),2,No`,
 		`'-1+2,0,"plain, with comma"`,
 		"'\tTab,1,ok",
@@ -120,7 +120,7 @@ func TestHandlerShapes(t *testing.T) {
 		t.Fatalf("dto = %+v", d)
 	}
 	rec = get(h, "/projects/"+project+"/reports/velocity.csv", token)
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "'=x,1,2,") || !strings.Contains(rec.Header().Get("Content-Disposition"), "report-velocity-2024-01-02.csv") {
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "'=x,1,2,") || !strings.Contains(rec.Header().Get("Content-Disposition"), "informe-velocity-2024-01-02.csv") {
 		t.Fatalf("csv: %d %q %v", rec.Code, rec.Body.String(), rec.Header())
 	}
 	rec = get(routerFor(fakeService{runErr: domain.ErrRangeInvalid}), "/projects/"+project+"/reports/control", token)
