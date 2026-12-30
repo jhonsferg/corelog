@@ -51,7 +51,7 @@ func (r *IssueRepository) save(ctx context.Context, t *domain.Issue) error {
 			INSERT INTO projects (
 				id, organization_id, key, name, description, type, lead_id, visibility, archived_at, created_at, updated_at
 			)
-			SELECT $1, o.id, 'CORE', 'CoreLog', 'Default project', 'kanban', $2, 'open', NULL, $3, $3
+			SELECT $1, o.id, 'CORE', 'CoreLog', 'Proyecto por defecto', 'kanban', $2, 'open', NULL, $3, $3
 			FROM organizations o
 			WHERE o.deleted_at IS NULL
 			ORDER BY o.created_at
