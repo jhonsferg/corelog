@@ -164,7 +164,7 @@ func (s *Service) Run(ctx context.Context, interval time.Duration) {
 func (s *Service) deliver(ctx context.Context, d port.DueDelivery, retry bool) error {
 	secret, err := s.Box.Open(d.SecretEncrypted)
 	if err != nil {
-		return s.record(ctx, d, domain.StatusDead, nil, nil, "could not open the webhook secret", 0)
+		return s.record(ctx, d, domain.StatusDead, nil, nil, "no se pudo abrir el secreto del webhook", 0)
 	}
 	now := s.Clock.Now()
 	ts := now.Unix()
