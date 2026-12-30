@@ -94,19 +94,19 @@ func jsonName(f reflect.StructField) string {
 func spanishMessage(fe validator.FieldError) string {
 	switch fe.Tag() {
 	case "required":
-		return "is required"
+		return "es obligatorio"
 	case "email":
-		return "must be a valid email"
+		return "debe ser un correo válido"
 	case "min":
-		return fmt.Sprintf("must have at least %s characters", fe.Param())
+		return fmt.Sprintf("debe tener al menos %s caracteres", fe.Param())
 	case "max":
-		return fmt.Sprintf("must have at most %s characters", fe.Param())
+		return fmt.Sprintf("debe tener como máximo %s caracteres", fe.Param())
 	case "oneof":
-		return fmt.Sprintf("must be one of: %s", fe.Param())
+		return fmt.Sprintf("debe ser uno de: %s", fe.Param())
 	case "uuid", "uuid4":
-		return "must be a valid identifier"
+		return "debe ser un identificador válido"
 	default:
-		return "is not valid"
+		return "no es válido"
 	}
 }
 
