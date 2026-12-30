@@ -13,8 +13,8 @@ const BASE = '/api/v1/notes';
 function dto(id: string, extra: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     id,
-    title: `Note ${id}`,
-    body: 'Note text',
+    title: `Nota ${id}`,
+    body: 'Texto de la nota',
     color: 'yellow',
     pinned: false,
     tags: [],
@@ -65,33 +65,33 @@ describe('ScratchpadDrawer', () => {
 
   it('shows the privacy hint, a composer and the recent notes', async () => {
     const { el } = await openDrawer();
-    expect(el.textContent).toContain('Only you can see your notes.');
+    expect(el.textContent).toContain('Solo tú puedes ver tus notas.');
     expect(el.querySelector('textarea')).not.toBeNull();
     expect(el.querySelectorAll('.scratchpad-drawer__item')).toHaveLength(2);
   });
 
-  it('keeps Save disabled until there is text, then creates the note', async () => {
+  it('keeps Guardar disabled until there is text, then creates the note', async () => {
     const { fixture, el, backend } = await openDrawer();
     const save = () => el.querySelector<HTMLButtonElement>('p-button button') as HTMLButtonElement;
     expect(save().disabled).toBe(true);
 
     const field = el.querySelector('textarea') as HTMLTextAreaElement;
-    field.value = '  Call support ';
+    field.value = '  Llamar a soporte ';
     field.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     expect(save().disabled).toBe(false);
 
     save().click();
     const request = backend.expectOne((r) => r.method === 'POST' && r.url === BASE);
-    expect(request.request.body).toEqual({ body: 'Call support' });
-    request.flush({ data: dto('c', { title: '', body: 'Call support' }) });
+    expect(request.request.body).toEqual({ body: 'Llamar a soporte' });
+    request.flush({ data: dto('c', { title: '', body: 'Llamar a soporte' }) });
     fixture.detectChanges();
     await fixture.whenStable();
     expect(field.value).toBe('');
     expect(el.querySelectorAll('.scratchpad-drawer__item')).toHaveLength(3);
   });
 
-  it('pins a note and opens the notes page from "View all"', async () => {
+  it('pins a note and opens the notes page from "Ver todas"', async () => {
     const { fixture, el, backend } = await openDrawer();
     const router = TestBed.inject(Router);
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
