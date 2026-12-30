@@ -60,7 +60,7 @@ func newWorld(t *testing.T) *world {
 	w.exec(`INSERT INTO projects (id, organization_id, key, name, type, template, lead_id, visibility) VALUES ($1, $2, 'NTF', 'Notif', 'kanban', 'scrum', $3, 'open')`, w.project, defaultOrg, w.lead)
 	w.exec(`SELECT corelog_ensure_workflow($1)`, w.project)
 	w.exec(`INSERT INTO issues (id, project_id, summary, description, status, priority, reporter_id, assignee_id, key_number, issue_type_id, priority_id, status_id)
-		SELECT $1, $2, 'Summary', '', 'open', 'medium', $3, $4, 1,
+		SELECT $1, $2, 'Resumen', '', 'open', 'medium', $3, $4, 1,
 		       (SELECT it.id FROM issue_types it WHERE it.organization_id = $5 AND it.is_default),
 		       (SELECT pr.id FROM priorities pr WHERE pr.organization_id = $5 AND pr.is_default),
 		       (SELECT (wf.definition -> 'statuses' -> 0 ->> 'id')::uuid FROM workflows wf WHERE wf.project_id = $2)`,
@@ -81,7 +81,7 @@ func TestFactsRepository(t *testing.T) {
 	if err != nil || issue == nil {
 		t.Fatalf("issue: %v %v", issue, err)
 	}
-	if issue.Key != "NTF-1" || issue.Summary != "Summary" || issue.OrgID.String() != defaultOrg || issue.ProjectID != w.project ||
+	if issue.Key != "NTF-1" || issue.Summary != "Resumen" || issue.OrgID.String() != defaultOrg || issue.ProjectID != w.project ||
 		issue.ReporterID != w.reporter || issue.AssigneeID != w.assignee || issue.ProjectLeadID != w.lead ||
 		len(issue.WatcherIDs) != 1 || issue.WatcherIDs[0] != w.watcher || len(issue.ComponentLeadIDs) != 1 || issue.ComponentLeadIDs[0] != w.clead {
 		t.Fatalf("facts = %+v", issue)
@@ -107,7 +107,7 @@ func TestFactsRepository(t *testing.T) {
 	}
 
 	team := uuid.New()
-	w.exec(`INSERT INTO teams (id, name, organization_id) VALUES ($1, 'Team', $2)`, team, defaultOrg)
+	w.exec(`INSERT INTO teams (id, name, organization_id) VALUES ($1, 'Equipo', $2)`, team, defaultOrg)
 	w.exec(`INSERT INTO team_members (team_id, user_id, role) VALUES ($1, $2, 'member'), ($1, $3, 'maintainer')`, team, w.reporter, w.assignee)
 	teams, err := repo.TeamMembers(ctx, []uuid.UUID{team, uuid.New()})
 	if err != nil || len(teams[team]) != 2 {
@@ -191,7 +191,7 @@ func TestOutboxRepositoryLifecycle(t *testing.T) {
 	w := newWorld(t)
 	ctx := context.Background()
 	repo := NewOutboxRepository(w.db)
-	msg := port.EmailMessage{UserID: w.reporter, To: "reporter@example.test", Kind: "issue_created", Subject: "Subject", Text: "texto", HTML: "<p>html</p>", IdempotencyKey: "k-1"}
+	msg := port.EmailMessage{UserID: w.reporter, To: "reporter@example.test", Kind: "issue_created", Subject: "Asunto", Text: "texto", HTML: "<p>html</p>", IdempotencyKey: "k-1"}
 
 	if ok, err := repo.Enqueue(ctx, msg, base); err != nil || !ok {
 		t.Fatalf("enqueue: %v %v", ok, err)
@@ -206,7 +206,7 @@ func TestOutboxRepositoryLifecycle(t *testing.T) {
 	}
 
 	claimed, err := repo.ClaimDue(ctx, base, 10, 5*time.Minute)
-	if err != nil || len(claimed) != 1 || claimed[0].Subject != "Subject" || claimed[0].Attempts != 0 || claimed[0].UserID == nil {
+	if err != nil || len(claimed) != 1 || claimed[0].Subject != "Asunto" || claimed[0].Attempts != 0 || claimed[0].UserID == nil {
 		t.Fatalf("claim: %+v %v", claimed, err)
 	}
 	if again, _ := repo.ClaimDue(ctx, base.Add(time.Minute), 10, 5*time.Minute); len(again) != 0 {
@@ -470,7 +470,7 @@ func TestEngineEndToEndOnPostgres(t *testing.T) {
 	consumer := usecase.NewSchemeConsumer(engine)
 	actor := w.assignee
 	event := events.Event{ID: 41, ProjectID: &w.project, ActorID: &actor, Type: "issue.transitioned", EntityType: "issue", Payload: map[string]any{
-		"issue_id": w.issue.String(), "from_status": "To Do", "to_status": "In Progress", "to_category": "in_progress",
+		"issue_id": w.issue.String(), "from_status": "Por hacer", "to_status": "En curso", "to_category": "in_progress",
 	}}
 	for i := 0; i < 2; i++ { // the second delivery is a redelivery
 		if err := consumer.Handle(ctx, event); err != nil {
@@ -489,10 +489,10 @@ func TestEngineEndToEndOnPostgres(t *testing.T) {
 	if err := w.db.QueryRow(`SELECT subject, body_text FROM email_outbox WHERE to_email = 'reporter@example.test'`).Scan(&subject, &text); err != nil {
 		t.Fatal(err)
 	}
-	if subject != "[NTF-1] assignee changed the status of an issue: Summary" {
+	if subject != "[NTF-1] assignee cambio el estado de una incidencia: Resumen" {
 		t.Fatalf("subject %q", subject)
 	}
-	if want := "https://app.example.test/browse/NTF-1"; !contains(text, want) || !contains(text, "To Do -> In Progress") {
+	if want := "https://app.example.test/browse/NTF-1"; !contains(text, want) || !contains(text, "Por hacer -> En curso") {
 		t.Fatalf("body %q", text)
 	}
 
