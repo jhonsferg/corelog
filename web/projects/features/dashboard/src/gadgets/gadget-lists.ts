@@ -17,11 +17,11 @@ import { ToneTag } from '@corelog/ui/tone-tag';
 import { FAVORITE_TYPE_LABELS, activityVerb, formatDateTime } from './gadget-format';
 
 const UPCOMING_KINDS: Readonly<Record<string, string>> = {
-  sprint_end: 'Fin de sprint',
-  sprint_start: 'Inicio de sprint',
-  due: 'Vencimiento',
-  event: 'Evento',
-  version_release: 'Versión',
+  sprint_end: 'Sprint end',
+  sprint_start: 'Sprint start',
+  due: 'Due date',
+  event: 'Event',
+  version_release: 'Version',
 };
 
 /** Lists of the activity, recent projects, favorites and upcoming events gadgets. */
@@ -81,6 +81,6 @@ export class GadgetLists {
   }
 
   protected upcomingKind(item: UpcomingGadgetItem): string {
-    return UPCOMING_KINDS[item.kind] ?? 'Evento';
+    return UPCOMING_KINDS[item.kind] ?? 'Event';
   }
 }
