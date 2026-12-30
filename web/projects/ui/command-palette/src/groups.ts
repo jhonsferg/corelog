@@ -1,6 +1,6 @@
 import type { SearchHit } from '@corelog/core';
 
-export type HitGroup = 'Proyectos' | 'Incidencias' | 'Personas' | 'Equipos' | 'Filtros' | 'Notas';
+export type HitGroup = 'Projects' | 'Issues' | 'People' | 'Teams' | 'Filters' | 'Notes';
 
 export interface HitSection {
   readonly name: HitGroup;
@@ -8,12 +8,12 @@ export interface HitSection {
 }
 
 const GROUPS: ReadonlyArray<{ kind: SearchHit['kind']; name: HitGroup }> = [
-  { kind: 'project', name: 'Proyectos' },
-  { kind: 'issue', name: 'Incidencias' },
-  { kind: 'person', name: 'Personas' },
-  { kind: 'team', name: 'Equipos' },
-  { kind: 'filter', name: 'Filtros' },
-  { kind: 'note', name: 'Notas' },
+  { kind: 'project', name: 'Projects' },
+  { kind: 'issue', name: 'Issues' },
+  { kind: 'person', name: 'People' },
+  { kind: 'team', name: 'Teams' },
+  { kind: 'filter', name: 'Filters' },
+  { kind: 'note', name: 'Notes' },
 ];
 
 /** Splits search hits into one section per kind, keeping the server order. Empty sections are dropped. */
