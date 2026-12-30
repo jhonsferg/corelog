@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { UserChip, UserChipUser } from './user-chip';
 
-const user: UserChipUser = { id: 'u-1', name: 'Ana Pérez', role: 'Administradora' };
+const user: UserChipUser = { id: 'u-1', name: 'Ana Perez', role: 'Administrator' };
 
 function create(value: UserChipUser, href?: string): HTMLElement {
   TestBed.configureTestingModule({});
@@ -25,15 +25,15 @@ function findByText(root: HTMLElement, text: string): HTMLElement | undefined {
 describe('UserChip', () => {
   it('shows the name and the optional role', () => {
     const el = create(user);
-    expect(findByText(el, 'Ana Pérez')).toBeDefined();
-    expect(findByText(el, 'Administradora')).toBeDefined();
+    expect(findByText(el, 'Ana Perez')).toBeDefined();
+    expect(findByText(el, 'Administrator')).toBeDefined();
   });
 
   it('renders a link only when href is given', () => {
-    const linked = create(user, '/personas/u-1');
+    const linked = create(user, '/people/u-1');
     const link = linked.querySelector('a');
-    expect(link?.getAttribute('href')).toBe('/personas/u-1');
-    expect(link?.textContent).toContain('Ana Pérez');
+    expect(link?.getAttribute('href')).toBe('/people/u-1');
+    expect(link?.textContent).toContain('Ana Perez');
     TestBed.resetTestingModule();
     const plain = create(user);
     expect(plain.querySelector('a')).toBeNull();
@@ -49,7 +49,7 @@ describe('UserChip', () => {
 describe('UserChip text wrapping', () => {
   it('exposes the full name and role as title so truncated text keeps a tooltip', () => {
     const el = create(user);
-    expect(findByText(el, 'Ana Pérez')?.getAttribute('title')).toBe('Ana Pérez');
-    expect(findByText(el, 'Administradora')?.getAttribute('title')).toBe('Administradora');
+    expect(findByText(el, 'Ana Perez')?.getAttribute('title')).toBe('Ana Perez');
+    expect(findByText(el, 'Administrator')?.getAttribute('title')).toBe('Administrator');
   });
 });
