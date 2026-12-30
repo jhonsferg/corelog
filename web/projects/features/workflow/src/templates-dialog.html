@@ -1,7 +1,7 @@
 <app-dialog
   size="md"
-  heading="Restore a template"
-  subtitle="Replaces the current workflow with that of a template. Unsaved changes are lost."
+  heading="Restaurar una plantilla"
+  subtitle="Reemplaza el flujo actual por el de una plantilla. Los cambios sin guardar se pierden."
   [open]="open()"
   (closeRequested)="closeRequested.emit()"
 >
@@ -11,13 +11,18 @@
     }
 
     @if (loadFailed()) {
-      <p class="templates-dialog__text">The templates could not be loaded.</p>
-      <p-button label="Retry" severity="secondary" [outlined]="true" (onClick)="retry.emit()" />
+      <p class="templates-dialog__text">No se pudieron cargar las plantillas.</p>
+      <p-button
+        label="Reintentar"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="retry.emit()"
+      />
     } @else if (loading()) {
-      <p class="templates-dialog__text">Loading templates…</p>
+      <p class="templates-dialog__text">Cargando plantillas…</p>
     } @else {
       <fieldset class="templates-dialog__list">
-        <legend class="templates-dialog__legend">Available templates</legend>
+        <legend class="templates-dialog__legend">Plantillas disponibles</legend>
         @for (template of templates(); track template.id) {
           <label
             class="templates-dialog__option"
@@ -45,7 +50,7 @@
   <p-button
     dialogFooter
     type="button"
-    label="Cancel"
+    label="Cancelar"
     severity="secondary"
     [disabled]="busy()"
     (onClick)="closeRequested.emit()"
@@ -53,7 +58,7 @@
   <p-button
     dialogFooter
     type="button"
-    label="Apply template"
+    label="Aplicar plantilla"
     data-testid="workflow-template-apply"
     [loading]="busy()"
     [disabled]="choice() === null"
