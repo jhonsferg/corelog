@@ -103,11 +103,11 @@ func (r *SchemeRepository) Get(ctx context.Context, orgID uuid.UUID, projectID *
 		return nil, nil
 	}
 	if err != nil {
-		return nil, apperror.Wrap(apperror.KindInternal, "no se pudo leer el esquema de notificaciones", err)
+		return nil, apperror.Wrap(apperror.KindInternal, "could not read the notification scheme", err)
 	}
 	scheme, err := decodeRules(row.Rules)
 	if err != nil {
-		return nil, apperror.Wrap(apperror.KindInternal, "esquema de notificaciones danado", err)
+		return nil, apperror.Wrap(apperror.KindInternal, "damaged notification scheme", err)
 	}
 	return &port.StoredScheme{Scheme: scheme, UpdatedAt: row.UpdatedAt}, nil
 }
@@ -115,7 +115,7 @@ func (r *SchemeRepository) Get(ctx context.Context, orgID uuid.UUID, projectID *
 func (r *SchemeRepository) Save(ctx context.Context, orgID uuid.UUID, projectID *uuid.UUID, scheme domain.Scheme, updatedBy uuid.UUID, now time.Time) (port.StoredScheme, error) {
 	raw, err := encodeRules(scheme)
 	if err != nil {
-		return port.StoredScheme{}, apperror.Wrap(apperror.KindInternal, "no se pudo guardar el esquema de notificaciones", err)
+		return port.StoredScheme{}, apperror.Wrap(apperror.KindInternal, "could not save the notification scheme", err)
 	}
 	conflict := `ON CONFLICT (organization_id) WHERE project_id IS NULL`
 	if projectID != nil {
@@ -127,7 +127,7 @@ func (r *SchemeRepository) Save(ctx context.Context, orgID uuid.UUID, projectID 
 		DO UPDATE SET rules = EXCLUDED.rules, updated_by = EXCLUDED.updated_by, updated_at = EXCLUDED.updated_at`,
 		orgID, projectID, string(raw), updatedBy, now)
 	if err != nil {
-		return port.StoredScheme{}, apperror.Wrap(apperror.KindInternal, "no se pudo guardar el esquema de notificaciones", err)
+		return port.StoredScheme{}, apperror.Wrap(apperror.KindInternal, "could not save the notification scheme", err)
 	}
 	return port.StoredScheme{Scheme: scheme, UpdatedAt: now}, nil
 }
@@ -136,7 +136,7 @@ func (r *SchemeRepository) Delete(ctx context.Context, orgID uuid.UUID, projectI
 	where, args := scopeArgs(orgID, projectID)
 	res, err := database.Executor(ctx, r.db).ExecContext(ctx, `DELETE FROM notification_schemes WHERE `+where, args...)
 	if err != nil {
-		return false, apperror.Wrap(apperror.KindInternal, "no se pudo restablecer el esquema de notificaciones", err)
+		return false, apperror.Wrap(apperror.KindInternal, "could not reset the notification scheme", err)
 	}
 	n, _ := res.RowsAffected()
 	return n > 0, nil
@@ -149,7 +149,7 @@ func (r *SchemeRepository) ProjectOrg(ctx context.Context, projectID uuid.UUID) 
 		return uuid.Nil, nil
 	}
 	if err != nil {
-		return uuid.Nil, apperror.Wrap(apperror.KindInternal, "no se pudo leer el proyecto", err)
+		return uuid.Nil, apperror.Wrap(apperror.KindInternal, "could not read the project", err)
 	}
 	return org, nil
 }
