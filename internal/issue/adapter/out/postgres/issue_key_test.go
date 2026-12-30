@@ -49,7 +49,7 @@ func keyTestProject(t *testing.T, db *sqlx.DB, orgID, leadID uuid.UUID, key stri
 }
 
 func newKeyTestIssue(projectID, reporterID uuid.UUID, summary string) *domain.Issue {
-	issue, err := domain.NewIssue(summary, "descripcion", domain.PriorityLow, reporterID)
+	issue, err := domain.NewIssue(summary, "description", domain.PriorityLow, reporterID)
 	if err != nil {
 		panic(err)
 	}
