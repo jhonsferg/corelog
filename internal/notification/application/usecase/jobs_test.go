@@ -164,12 +164,12 @@ func TestFilterSubscriptionJobSendsResultsAndMarksDelivery(t *testing.T) {
 	f := newEngineFixture(t)
 	f.notes.prefs = map[uuid.UUID]domain.Preferences{f.watcher2: {InApp: true, Email: domain.EmailOff}}
 	subs := &fakeSubs{
-		rows: []port.FilterRow{{Key: "WEB-1", Summary: "One", Status: "Open"}},
+		rows: []port.FilterRow{{Key: "WEB-1", Summary: "Uno", Status: "Abierta"}},
 		due: []port.DueFilter{
-			{SubscriptionID: uuid.New(), UserID: f.reporter, FilterName: "My open ones", FilterID: uuid.New()},
+			{SubscriptionID: uuid.New(), UserID: f.reporter, FilterName: "Mis abiertas", FilterID: uuid.New()},
 			{SubscriptionID: uuid.New(), UserID: f.watcher2, FilterName: "Silenciada", FilterID: uuid.New()},
-			{SubscriptionID: uuid.New(), UserID: f.assignee, FilterName: "Broken", FilterID: uuid.New()},
-			{SubscriptionID: uuid.New(), UserID: f.watcher1, FilterName: "Other", FilterID: uuid.New()},
+			{SubscriptionID: uuid.New(), UserID: f.assignee, FilterName: "Rota", FilterID: uuid.New()},
+			{SubscriptionID: uuid.New(), UserID: f.watcher1, FilterName: "Otra", FilterID: uuid.New()},
 		},
 		runErr: map[uuid.UUID]error{},
 	}
@@ -223,7 +223,7 @@ func TestSchemeConsumerMapsEvents(t *testing.T) {
 	}
 	handle(1, "issue.created", issuePayload)
 	handle(2, "issue.updated", map[string]any{"issue_id": f.issue.String(), "changes": []any{map[string]any{"field": "summary"}, map[string]any{"field": "priority"}}})
-	handle(3, "issue.transitioned", map[string]any{"issue_id": f.issue.String(), "from_status": "Open", "to_status": "Done", "to_category": "done"})
+	handle(3, "issue.transitioned", map[string]any{"issue_id": f.issue.String(), "from_status": "Abierta", "to_status": "Hecha", "to_category": "done"})
 	handle(4, "version.released", map[string]any{"name": "2.0"})
 	handle(5, "sprint.started", map[string]any{"name": "Sprint 1"})
 	handle(6, "sprint.completed", map[string]any{"name": "Sprint 1"})
@@ -241,10 +241,10 @@ func TestSchemeConsumerMapsEvents(t *testing.T) {
 	if len(messages) != 4 {
 		t.Fatalf("%d notices: %v", len(messages), messages)
 	}
-	if want := "actor changed the status"; !contains(messages[2], "changed the status") || !contains(messages[2], "Open -> Done") {
+	if want := "actor cambio el estado"; !contains(messages[2], "cambio el estado") || !contains(messages[2], "Abierta -> Hecha") {
 		t.Fatalf("transition message %q, want %q", messages[2], want)
 	}
-	if !contains(messages[1], "fields: summary, priority") {
+	if !contains(messages[1], "campos: summary, priority") {
 		t.Fatalf("update message %q", messages[1])
 	}
 	// Redelivery of the same events does not duplicate.
