@@ -5,16 +5,16 @@ import { expect, test } from '../../fixtures/test.ts';
 const TEAMS_PATH = '/teams';
 
 test.describe('equipos', () => {
-  test('member crea un equipo desde la pantalla de equipos', async ({ as, api }) => {
+  test('member creates a team from the teams screen', async ({ as, api }) => {
     const member = await api('member');
     const acme = await orgIdBySlug(member, 'acme');
     const name = `e2e-team-${Math.random().toString(36).slice(2, 8)}`;
 
     const page = await as('member');
     await page.goto(appPath(TEAMS_PATH));
-    await page.getByRole('button', { name: 'Crear equipo' }).first().click();
-    await page.getByLabel('Nombre del equipo').fill(name);
-    await page.getByRole('dialog').getByRole('button', { name: 'Guardar' }).click();
+    await page.getByRole('button', { name: 'Create team' }).first().click();
+    await page.getByLabel('Team name').fill(name);
+    await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
     await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
 
     // Clean up through the API: the creator may delete the team.
@@ -28,13 +28,13 @@ test.describe('equipos', () => {
     if (created) await member.delete(`teams/${created.id}`);
   });
 
-  test('member agrega a una persona al equipo', async ({ as, api, data }) => {
+  test('member adds a person to the team', async ({ as, api, data }) => {
     const acme = await orgIdBySlug(await api('member'), 'acme');
     const team = await data.createTeam('member', acme, 'team');
     const page = await as('member');
     await page.goto(appPath(`/teams/${team.id}`));
     await page
-      .getByRole('group', { name: 'Agregar miembro' })
+      .getByRole('group', { name: 'Add member' })
       .getByRole('combobox')
       .first()
       .fill('Viewer');
@@ -43,41 +43,39 @@ test.describe('equipos', () => {
       .first()
       .click();
     await page
-      .getByRole('group', { name: 'Agregar miembro' })
-      .getByRole('button', { name: 'Agregar miembro' })
+      .getByRole('group', { name: 'Add member' })
+      .getByRole('button', { name: 'Add member' })
       .click();
-    await expect(
-      page.getByRole('button', { name: /Quitar a Viewer User del equipo/ }),
-    ).toBeVisible();
+    await expect(page.getByRole('button', { name: /Remove Viewer User/ })).toBeVisible();
   });
 
-  test('la pagina de equipo muestra la seccion de miembros', async ({ as, api, data }) => {
+  test('the team page shows the members section', async ({ as, api, data }) => {
     const acme = await orgIdBySlug(await api('member'), 'acme');
     const team = await data.createTeam('member', acme, 'tabs');
     const page = await as('member');
     await page.goto(appPath(`/teams/${team.id}`));
-    await expect(page.getByRole('heading', { name: 'Miembros' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Members' })).toBeVisible();
   });
 
-  test('guest ve los equipos en solo lectura', async ({ as }) => {
+  test('guest sees the teams read only', async ({ as }) => {
     const page = await as('guest');
     await page.goto(appPath(TEAMS_PATH));
-    await expect(page.getByRole('heading', { name: 'Equipos' }).first()).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Crear equipo' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Teams' }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Create team' })).toHaveCount(0);
   });
 
   // Team creation follows the organization policy (members by default), not the project role:
   // a viewer is an organization member and may create teams.
-  test('viewer, miembro de la organizacion, puede crear equipos segun la politica', async ({
+  test('viewer, a member of the organization, can create teams according to the policy', async ({
     as,
   }) => {
     const page = await as('viewer');
     await page.goto(appPath(TEAMS_PATH));
-    await expect(page.getByRole('heading', { name: 'Equipos' }).first()).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Crear equipo' }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Teams' }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Create team' }).first()).toBeVisible();
   });
 
-  test('guest no puede crear equipos por API', async ({ api }) => {
+  test('guest cannot create teams through the API', async ({ api }) => {
     const guest = await api('guest');
     const acme = await orgIdBySlug(guest, 'acme');
     const response = await guest.post('teams', {
