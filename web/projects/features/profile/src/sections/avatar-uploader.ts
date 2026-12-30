@@ -91,11 +91,9 @@ export class ProfileAvatarUploader implements OnDestroy {
       await firstValueFrom(this.avatars.uploadMyAvatar(current.file));
       await this.refreshUser();
       this.replacePreview(null);
-      this.notifications.success('Profile photo updated');
+      this.notifications.success('Foto de perfil actualizada');
     } catch (failure) {
-      this.error.set(
-        avatarErrorMessage(failure) ?? messageOr(failure, 'The photo could not be uploaded'),
-      );
+      this.error.set(avatarErrorMessage(failure) ?? messageOr(failure, 'No se pudo subir la foto'));
     } finally {
       this.busy.set(null);
     }
@@ -107,9 +105,9 @@ export class ProfileAvatarUploader implements OnDestroy {
       await firstValueFrom(this.avatars.deleteMyAvatar());
       await this.refreshUser();
       this.error.set(null);
-      this.notifications.success('Profile photo deleted');
+      this.notifications.success('Foto de perfil eliminada');
     } catch (failure) {
-      this.error.set(messageOr(failure, 'The photo could not be removed'));
+      this.error.set(messageOr(failure, 'No se pudo quitar la foto'));
     } finally {
       this.busy.set(null);
     }
