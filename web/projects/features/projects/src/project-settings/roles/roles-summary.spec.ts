@@ -9,7 +9,7 @@ describe('summarizeRole', () => {
   it('reads what each role can do from the scheme', () => {
     const viewer = summarizeRole(scheme, 'viewer');
     expect(viewer.total).toBe(1);
-    expect(viewer.groups[0].abilities[0].label).toBe('View the project');
+    expect(viewer.groups[0].abilities[0].label).toBe('Ver el proyecto');
     expect(summarizeRole(scheme, 'lead').total).toBe(6);
   });
 
@@ -21,6 +21,6 @@ describe('summarizeRole', () => {
     const labels = summarizeRole(custom, 'viewer').groups.flatMap((group) =>
       group.abilities.map((ability) => ability.label),
     );
-    expect(labels).toContain('Comment');
+    expect(labels).toContain('Comentar');
   });
 });
