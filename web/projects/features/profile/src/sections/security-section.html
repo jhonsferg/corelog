@@ -1,18 +1,21 @@
 <div class="security-section">
   <app-section
-    title="Password"
-    description="Change it if you think someone else knows it. The other sessions will stay open."
+    title="Contraseña"
+    description="Cámbiala si crees que otra persona la conoce. Las demás sesiones seguirán abiertas."
   >
     <app-profile-password-form [isSubmitting]="savingPassword()" [save]="changePassword" />
   </app-section>
 
   <app-profile-two-factor-section />
 
-  <app-section title="Sessions and access" description="Devices where your account is signed in.">
+  <app-section
+    title="Sesiones y accesos"
+    description="Dispositivos donde tu cuenta tiene la sesión abierta."
+  >
     @if (hasOtherSessions()) {
       <p-button
         appSectionActions
-        label="Close the other sessions"
+        label="Cerrar las demás sesiones"
         severity="secondary"
         [outlined]="true"
         [loading]="savingSessions()"
@@ -38,20 +41,20 @@
               <span class="security-section__agent">
                 {{ describeAgent(session.userAgent) }}
                 @if (session.current) {
-                  <app-tone-tag label="This session" tone="green" />
+                  <app-tone-tag label="Esta sesión" tone="green" />
                 }
               </span>
               <p class="security-section__hint">
-                Started {{ session.createdAt | date: 'MM/dd/yyyy HH:mm' }} · Last activity
-                {{ session.lastSeenAt | date: 'MM/dd/yyyy HH:mm' }}
+                Iniciada {{ session.createdAt | date: 'dd/MM/yyyy HH:mm' }} · Última actividad
+                {{ session.lastSeenAt | date: 'dd/MM/yyyy HH:mm' }}
               </p>
             </div>
             @if (!session.current) {
               <p-button
-                label="Close"
+                label="Cerrar"
                 severity="secondary"
                 [outlined]="true"
-                [ariaLabel]="'Close the session of ' + describeAgent(session.userAgent)"
+                [ariaLabel]="'Cerrar la sesión de ' + describeAgent(session.userAgent)"
                 [loading]="savingSessions()"
                 (onClick)="revokeSession(session.id)"
               />
@@ -72,17 +75,17 @@
     }
   </app-section>
 
-  <app-section title="Danger zone" description="Actions that cannot be undone.">
+  <app-section title="Zona de peligro" description="Acciones que no se pueden deshacer.">
     <div class="security-section__danger-row">
       <div class="security-section__session-text">
-        <span class="security-section__agent">Delete my account</span>
+        <span class="security-section__agent">Eliminar mi cuenta</span>
         <p class="security-section__hint">
-          Your account will be deactivated and you will not be able to sign in again. Your issues
-          are kept with your reporter name.
+          Tu cuenta quedará desactivada y no podrás volver a entrar. Tus incidencias se conservan
+          con tu nombre de solicitante.
         </p>
       </div>
       <p-button
-        label="Delete account"
+        label="Eliminar cuenta"
         icon="pi pi-trash"
         severity="danger"
         (onClick)="openDeactivate()"
@@ -92,9 +95,9 @@
 </div>
 
 <app-confirm-modal
-  title="Close the other sessions?"
-  description="You will have to sign in again on those devices."
-  confirmText="Yes, close"
+  title="¿Cerrar las demás sesiones?"
+  description="Tendrás que volver a iniciar sesión en esos dispositivos."
+  confirmText="Sí, cerrar"
   cancelText="No"
   [open]="confirmOthersOpen()"
   [loading]="savingSessions()"
@@ -104,15 +107,15 @@
 
 <app-dialog
   size="sm"
-  heading="Delete my account"
+  heading="Eliminar mi cuenta"
   [open]="deactivateOpen()"
   (closeRequested)="closeDeactivate()"
 >
   <p class="security-section__dialog-text">
-    All your sessions will be closed. To confirm, type your current password.
+    Se cerrarán todas tus sesiones. Para confirmar, escribe tu contraseña actual.
   </p>
 
-  <app-field-row #deactivateRow label="Current password">
+  <app-field-row #deactivateRow label="Contraseña actual">
     <app-password-input
       [inputId]="deactivateRow.controlId"
       autocomplete="current-password"
@@ -120,10 +123,10 @@
     />
   </app-field-row>
 
-  <p-button dialogFooter label="Cancel" severity="secondary" (onClick)="closeDeactivate()" />
+  <p-button dialogFooter label="Cancelar" severity="secondary" (onClick)="closeDeactivate()" />
   <p-button
     dialogFooter
-    label="Delete account"
+    label="Eliminar cuenta"
     severity="danger"
     [disabled]="!canDeactivate()"
     [loading]="deactivating()"
