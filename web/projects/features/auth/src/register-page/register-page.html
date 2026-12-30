@@ -1,10 +1,10 @@
 <app-auth-layout
   variant="register"
-  title="Create account"
+  title="Crear cuenta"
   [subtitle]="subtitle()"
   [fill]="true"
-  switchText="Already have an account?"
-  switchLabel="Sign in"
+  switchText="¿Ya tienes cuenta?"
+  switchLabel="Iniciar sesión"
   switchPath="/login"
   [switchQuery]="loginQuery"
 >
@@ -27,7 +27,7 @@
       <section class="register-page__step" data-testid="register-step-1" [hidden]="step() !== 0">
         <div class="register-page__names">
           <app-auth-field
-            label="First name"
+            label="Nombres"
             icon="pi-user"
             [required]="true"
             [control]="form.controls.firstName"
@@ -45,7 +45,7 @@
           </app-auth-field>
 
           <app-auth-field
-            label="Last name"
+            label="Apellidos"
             [required]="true"
             [control]="form.controls.lastName"
             [messages]="lastNameMessages"
@@ -63,7 +63,7 @@
         </div>
         <app-auth-field
           #phoneRow
-          label="Phone"
+          label="Teléfono"
           [inset]="true"
           [required]="true"
           [control]="form.controls.phone"
@@ -85,7 +85,7 @@
 
       <section class="register-page__step" data-testid="register-step-2" [hidden]="step() !== 1">
         <app-auth-field
-          label="Email"
+          label="Correo electrónico"
           icon="pi-envelope"
           [required]="true"
           [control]="form.controls.email"
@@ -106,7 +106,7 @@
         </app-auth-field>
         <app-auth-field
           #passwordRow
-          label="Password"
+          label="Contraseña"
           [required]="true"
           [helper]="passwordHelper"
           [control]="form.controls.password"
@@ -129,7 +129,7 @@
         </app-auth-field>
         <app-auth-field
           #confirmationRow
-          label="Confirm password"
+          label="Confirmar contraseña"
           [required]="true"
           [control]="form.controls.passwordConfirmation"
           [messages]="confirmationMessages"
@@ -162,7 +162,7 @@
         <p-button
           class="register-page__back"
           type="button"
-          label="Back"
+          label="Atrás"
           severity="secondary"
           [outlined]="true"
           data-testid="register-back"
@@ -174,7 +174,7 @@
           class="register-page__next"
           type="submit"
           [fluid]="true"
-          label="Next"
+          label="Siguiente"
           icon="pi pi-arrow-right"
           iconPos="right"
           data-testid="register-next"
@@ -184,7 +184,7 @@
           class="register-page__next"
           type="submit"
           [fluid]="true"
-          label="Create account"
+          label="Crear cuenta"
           data-testid="register-submit"
           [loading]="submitting()"
           [disabled]="form.invalid"
