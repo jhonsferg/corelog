@@ -32,36 +32,36 @@ function item(name: string, extra: Partial<CatalogItem> = {}): CatalogItem {
 
 describe('catalog refs', () => {
   it('shows legacy board keys with the palette of the default catalogs', () => {
-    expect(issueTypeRefFromKey('bug')).toMatchObject({ name: 'Bug', icon: 'bug', color: 'red' });
-    expect(priorityRefFromKey('critical')).toMatchObject({ name: 'Highest', icon: 'chevrons-up' });
+    expect(issueTypeRefFromKey('bug')).toMatchObject({ name: 'Error', icon: 'bug', color: 'red' });
+    expect(priorityRefFromKey('critical')).toMatchObject({ name: 'Máxima', icon: 'chevrons-up' });
     expect(issueTypeRefFromKey('other')).toBeUndefined();
     expect(priorityRefFromKey(undefined)).toBeUndefined();
   });
 
   it('falls back to a neutral entry, always the same object for the same key', () => {
-    const first = priorityDisplayOf('urgent');
-    expect(first).toMatchObject({ name: 'urgent', color: 'gray' });
-    expect(priorityDisplayOf('urgent')).toBe(first);
+    const first = priorityDisplayOf('urgente');
+    expect(first).toMatchObject({ name: 'urgente', color: 'gray' });
+    expect(priorityDisplayOf('urgente')).toBe(first);
     expect(issueTypeDisplayOf('raro').icon).toBe('circle');
-    expect(issueTypeDisplayOf('task').name).toBe('Task');
+    expect(issueTypeDisplayOf('task').name).toBe('Tarea');
   });
 
   it('maps a catalog item to the legacy filter key', () => {
-    expect(legacyTypeKeyOf(item('Anything', { hierarchyLevel: 1 }))).toBe('epic');
-    expect(legacyTypeKeyOf(item('Something', { hierarchyLevel: -1 }))).toBe('subtask');
+    expect(legacyTypeKeyOf(item('Cualquier cosa', { hierarchyLevel: 1 }))).toBe('epic');
+    expect(legacyTypeKeyOf(item('Algo', { hierarchyLevel: -1 }))).toBe('subtask');
     expect(legacyTypeKeyOf(item('Tarea'))).toBe('task');
-    expect(legacyTypeKeyOf(item('Epic', { hierarchyLevel: 0 }))).toBeUndefined();
+    expect(legacyTypeKeyOf(item('Épica', { hierarchyLevel: 0 }))).toBeUndefined();
     expect(legacyTypeKeyOf(item('Hotfix'))).toBeUndefined();
-    expect(legacyPriorityKeyOf(item('Critical'))).toBeUndefined();
-    expect(legacyPriorityKeyOf(item('Highest'))).toBe('critical');
-    expect(legacyPriorityKeyOf(item('Lowest'))).toBeUndefined();
+    expect(legacyPriorityKeyOf(item('Crítica'))).toBeUndefined();
+    expect(legacyPriorityKeyOf(item('Máxima'))).toBe('critical');
+    expect(legacyPriorityKeyOf(item('Mínima'))).toBeUndefined();
   });
 
   it('finds the item of a saved legacy key', () => {
-    const types = [item('Task'), item('Error')];
+    const types = [item('Tarea'), item('Error')];
     expect(findTypeByLegacyKey(types, 'bug')?.name).toBe('Error');
-    expect(findPriorityByLegacyKey([item('High'), item('Low')], 'low')?.name).toBe('Low');
-    expect(findPriorityByLegacyKey([item('High')], 'low')).toBeUndefined();
+    expect(findPriorityByLegacyKey([item('Alta'), item('Baja')], 'low')?.name).toBe('Baja');
+    expect(findPriorityByLegacyKey([item('Alta')], 'low')).toBeUndefined();
   });
 
   it('builds embedded refs and select options with palette defaults', () => {
