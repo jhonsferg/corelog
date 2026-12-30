@@ -5,12 +5,12 @@ import { isValidKey, projectColorCss, suggestKey } from './project-wizard.utils'
 
 describe('suggestKey', () => {
   it('uses the initials of several words', () => {
-    expect(suggestKey('Payments Platform')).toBe('PP');
+    expect(suggestKey('Plataforma de Pagos')).toBe('PDP');
   });
 
   it('uses the first letters of a single word and drops accents', () => {
-    expect(suggestKey('Security')).toBe('SECU');
-    expect(suggestKey('Agora')).toBe('AGOR');
+    expect(suggestKey('Seguridad')).toBe('SEGU');
+    expect(suggestKey('Ágora')).toBe('AGOR');
   });
 
   it('never starts with a digit and tolerates empty names', () => {
