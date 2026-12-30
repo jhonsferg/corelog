@@ -8,7 +8,7 @@ export interface StepperStep {
 /**
  * Progress indicator of a multi-step flow: numbered circles joined by a line (completed, current and pending).
  * Completed steps are buttons that go back; the current one carries `aria-current="step"`. On phones the circles
- * collapse into the text "Step N of M" over a progress bar.
+ * collapse into the text "Paso N de M" over a progress bar.
  */
 @Component({
   selector: 'app-stepper',
@@ -21,7 +21,7 @@ export class Stepper {
   /** Zero-based index of the step being filled. */
   readonly current = input(0);
   /** Name of the navigation landmark. */
-  readonly label = input('Progress');
+  readonly label = input('Progreso');
   /** When false, completed steps are not links back (a step that cannot be undone). */
   readonly backable = input(true);
   /** Emits the index of a completed step the person chose to go back to. */
