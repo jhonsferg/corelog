@@ -23,7 +23,7 @@ describe('RecurrenceEditor', () => {
   it('says that the event does not repeat by default', () => {
     const { el } = setup();
     expect(el.querySelector('[data-testid="recurrence-summary"]')?.textContent).toContain(
-      'No se repite',
+      'Does not repeat',
     );
     expect(el.querySelector('[data-testid="weekday-MO"]')).toBeNull();
   });
@@ -54,7 +54,7 @@ describe('RecurrenceEditor', () => {
     });
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="recurrence-summary"]')?.textContent).toContain(
-      'Cada semana los lunes y miércoles, 10 veces',
+      'Every week on Mondays and Wednesdays, 10 times',
     );
     const count = el.querySelector<HTMLInputElement>('[data-testid="recurrence-count"]');
     expect(count?.disabled).toBe(false);
@@ -70,7 +70,7 @@ describe('RecurrenceEditor', () => {
     const { fixture, host, el } = setup();
     host.spec.set({ freq: 'DAILY', interval: 1, weekdays: [], end: { kind: 'never' } });
     fixture.detectChanges();
-    const input = el.querySelector<HTMLInputElement>('input[aria-label="Intervalo de repetición"]');
+    const input = el.querySelector<HTMLInputElement>('input[aria-label="Repetition interval"]');
     if (input) {
       input.value = '500';
       input.dispatchEvent(new Event('change'));
