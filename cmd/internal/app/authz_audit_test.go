@@ -219,7 +219,7 @@ var archiveAllowed = map[string]bool{
 }
 
 // privateSecrets are strings that exist only inside the private project; nobody without access may see them.
-var privateSecrets = []string{"Zorbax Secreto", "ZQPRV", "Zorbax incidencia secreta", "Zorbax incidencia hermana", "Zorbax comentario", "Zorbax Sprint privado", "zorbax-1.0", "zorbax-label", "zorbax-comp", "Zorbax regla", "Zorbax filtro", "Zorbax panel", "Zorbax nota", "Zorbax evento", "Zorbax guardado"}
+var privateSecrets = []string{"Zorbax Secreto", "ZQPRV", "Zorbax secret issue", "Zorbax sibling issue", "Zorbax comment", "Zorbax Sprint privado", "zorbax-1.0", "zorbax-label", "zorbax-comp", "Zorbax rule", "Zorbax filter", "Zorbax dashboard", "Zorbax note", "Zorbax event", "Zorbax guardado"}
 
 // leaks returns the protected strings found in a response body.
 func (f *authzFixture) leaks(actor string, body []byte) []string {
