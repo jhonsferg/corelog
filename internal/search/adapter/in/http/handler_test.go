@@ -160,7 +160,7 @@ func sampleRecord() port.IssueRecord {
 	due := "2026-12-01"
 	parent := uuid.New()
 	return port.IssueRecord{
-		ID: uuid.New(), Key: "CORE-1", ProjectID: uuid.New(), ProjectKey: "CORE", Summary: "Summary", Description: "d", LegacyStatus: "open",
+		ID: uuid.New(), Key: "CORE-1", ProjectID: uuid.New(), ProjectKey: "CORE", Summary: "Resumen", Description: "d", LegacyStatus: "open",
 		Status:     &port.IssueRef{ID: uuid.New(), Name: "Por hacer", Category: "todo"},
 		IssueType:  &port.IssueRef{ID: uuid.New(), Name: "Error", Icon: "bug", Color: "red", HierarchyLevel: 0},
 		Priority:   &port.IssueRef{ID: uuid.New(), Name: "Alta", Icon: "arrow-up", Color: "orange"},
@@ -175,7 +175,7 @@ func newHandler() (*Handler, *fakeIssues, *fakeFilters, *fakeGlobal) {
 		search: func(port.SearchInput) (port.SearchOutput, error) {
 			return port.SearchOutput{
 				Page:       port.IssuePage{Items: []port.IssueRecord{sampleRecord()}, Total: 7, HasTotal: true},
-				PageNumber: 2, PageSize: 5, Normalized: "project = CORE", Warnings: []domain.Warning{{Code: "w", Message: "warning"}},
+				PageNumber: 2, PageSize: 5, Normalized: "project = CORE", Warnings: []domain.Warning{{Code: "w", Message: "aviso"}},
 			}, nil
 		},
 		validate: func(string) (port.ValidationReport, error) {
@@ -299,7 +299,7 @@ func TestSearchIssuesRejectsBadRequests(t *testing.T) {
 	}
 	// Located problems travel in details.
 	fi.search = func(port.SearchInput) (port.SearchOutput, error) {
-		return port.SearchOutput{}, domain.NewQueryError([]domain.Problem{{Pos: 4, Len: 3, Code: domain.CodeUnknownField, Message: "unknown field 'abc'", Suggestions: []string{"abd"}}})
+		return port.SearchOutput{}, domain.NewQueryError([]domain.Problem{{Pos: 4, Len: 3, Code: domain.CodeUnknownField, Message: "campo desconocido 'abc'", Suggestions: []string{"abd"}}})
 	}
 	rec := do(t, h, "POST", "/issues/search", `{"jql":"x abc"}`, tok)
 	body := decode(t, rec)["error"].(map[string]any)
@@ -309,11 +309,11 @@ func TestSearchIssuesRejectsBadRequests(t *testing.T) {
 	}
 	// A problem without suggestions still renders an array.
 	fi.search = func(port.SearchInput) (port.SearchOutput, error) {
-		return port.SearchOutput{}, domain.NewQueryError([]domain.Problem{{Code: domain.CodeSyntaxError, Message: "x", Expected: []string{"a field"}}})
+		return port.SearchOutput{}, domain.NewQueryError([]domain.Problem{{Code: domain.CodeSyntaxError, Message: "x", Expected: []string{"un campo"}}})
 	}
 	rec = do(t, h, "POST", "/issues/search", `{}`, tok)
 	d = decode(t, rec)["error"].(map[string]any)["details"].([]any)[0].(map[string]any)
-	if d["suggestions"] == nil || d["expected"].([]any)[0] != "a field" {
+	if d["suggestions"] == nil || d["expected"].([]any)[0] != "un campo" {
 		t.Fatalf("%s", rec.Body.String())
 	}
 	// Typed application errors keep their status and code.
@@ -371,7 +371,7 @@ func TestValidateAndSuggestEndpoints(t *testing.T) {
 		}
 	}
 	fi.suggest = func(port.SuggestInput) (port.SuggestOutput, error) {
-		return port.SuggestOutput{}, apperror.WithCode(apperror.KindValidation, domain.CodeUnknownField, "field")
+		return port.SuggestOutput{}, apperror.WithCode(apperror.KindValidation, domain.CodeUnknownField, "campo")
 	}
 	if rec := do(t, h, "GET", "/search/suggest?field=zz", "", tok); rec.Code != 422 || errCode(t, rec) != domain.CodeUnknownField {
 		t.Fatalf("unknown field: %d", rec.Code)
