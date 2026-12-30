@@ -38,7 +38,7 @@ export function projectOf(overrides: Partial<Project> = {}): Project {
     organizationId: ORG,
     key: 'CORE',
     name: 'CoreLog',
-    description: 'Plataforma de trabajo',
+    description: 'Work platform',
     type: 'kanban',
     leadId: ME,
     visibility: 'open',
@@ -203,7 +203,7 @@ export function settingsEnvironment(options: SettingsOptions = {}): SettingsEnvi
         of({
           projectId: PROJECT_ID,
           teamId: 't-1',
-          teamName: 'Soporte',
+          teamName: 'Support',
           role: 'contributor',
           createdAt: '',
         }),
@@ -212,8 +212,8 @@ export function settingsEnvironment(options: SettingsOptions = {}): SettingsEnvi
     (options.permissionsApi ?? {}) as Record<string, Stub>,
   );
   const directory = options.directory ?? [
-    orgMemberOf(ME, 'Ana Pérez'),
-    orgMemberOf('u-2', 'Luis Gómez'),
+    orgMemberOf(ME, 'Ana Perez'),
+    orgMemberOf('u-2', 'Luis Gomez'),
     orgMemberOf('u-3', 'Marta Ruiz'),
   ];
   const navigateByUrl = vi.fn(() => Promise.resolve(true));
