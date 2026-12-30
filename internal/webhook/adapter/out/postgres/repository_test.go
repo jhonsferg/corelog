@@ -197,12 +197,12 @@ func TestDescriberResolvesProjectIssueAndActor(t *testing.T) {
 	_ = db.Get(&prioID, `SELECT id FROM priorities WHERE organization_id = $1 AND legacy_key = 'high'`, org)
 	_ = db.Get(&statusID, `SELECT id FROM statuses WHERE organization_id = $1 ORDER BY position LIMIT 1`, org)
 	if _, err := db.Exec(`INSERT INTO issues (id, summary, description, status, priority, reporter_id, project_id, issue_type, rank, key_number, issue_type_id, priority_id, status_id)
-		VALUES ($1, 'Title', 'd', 'open', 'high', $2, $3, 'task', 'm', 1, $4, $5, $6)`, issue, user, project, typeID, prioID, statusID); err != nil {
+		VALUES ($1, 'Titulo', 'd', 'open', 'high', $2, $3, 'task', 'm', 1, $4, $5, $6)`, issue, user, project, typeID, prioID, statusID); err != nil {
 		t.Fatal(err)
 	}
 	d := NewDescriber(db)
 	info, ok, err := d.Describe(ctx, events.Event{ProjectID: &project, EntityID: &issue, EntityType: "issue", ActorID: &user, Type: "issue.created"})
-	if err != nil || !ok || info.OrgID != org || info.Project.Key != "DSC" || info.Issue == nil || info.Issue.Key != "DSC-1" || info.Issue.Summary != "Title" || info.ActorName != "Ana Perez" {
+	if err != nil || !ok || info.OrgID != org || info.Project.Key != "DSC" || info.Issue == nil || info.Issue.Key != "DSC-1" || info.Issue.Summary != "Titulo" || info.ActorName != "Ana Perez" {
 		t.Fatalf("issue event: %+v %v %v", info, ok, err)
 	}
 	// Comment events reference the issue in their payload.
