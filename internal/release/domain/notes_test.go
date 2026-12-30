@@ -21,14 +21,14 @@ func TestBuildReleaseNotesGroupsByType(t *testing.T) {
 	for _, g := range notes.Groups {
 		titles = append(titles, g.Title)
 	}
-	if strings.Join(titles, "|") != "Error|Historia|No type" {
+	if strings.Join(titles, "|") != "Error|Historia|Sin tipo" {
 		t.Fatalf("group order = %v", titles)
 	}
 	if len(notes.Groups[0].Issues) != 2 || notes.Groups[0].Issues[0].Key != "CORE-3" {
 		t.Fatalf("issues keep input order inside a group: %+v", notes.Groups[0].Issues)
 	}
 	for _, want := range []string{
-		"# Release notes 1.2.0\n", "Release date: 2026-11-27", "## Error\n\n- CORE-3 Fix login\n",
+		"# Notas de la versión 1.2.0\n", "Fecha de publicación: 2026-11-27", "## Error\n\n- CORE-3 Fix login\n",
 		"- CORE-9 Untyped \\*item\\*", "Crash on \\`save\\`",
 	} {
 		if !strings.Contains(notes.Markdown, want) {
@@ -43,7 +43,7 @@ func TestBuildReleaseNotesEmpty(t *testing.T) {
 	if notes.Groups == nil || len(notes.Groups) != 0 {
 		t.Fatalf("groups = %#v", notes.Groups)
 	}
-	if !strings.Contains(notes.Markdown, "There are no issues associated with this version.") {
+	if !strings.Contains(notes.Markdown, "No hay incidencias asociadas a esta versión.") {
 		t.Fatalf("markdown = %q", notes.Markdown)
 	}
 }
