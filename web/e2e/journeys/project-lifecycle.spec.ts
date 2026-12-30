@@ -76,7 +76,7 @@ async function editProject(client: APIRequestContext, project: ApiProject): Prom
   return client.patch(`projects/${project.id}`, {
     data: {
       name: project.name,
-      description: `Editado ${Math.random().toString(36).slice(2, 8)}`,
+      description: `Edited ${Math.random().toString(36).slice(2, 8)}`,
       type: 'kanban',
       lead_id: await userIdOf(client),
       visibility: 'open',
@@ -229,7 +229,7 @@ test.describe('life cycle of a project', () => {
       'This project is archived and read only',
     );
     await expect(page.getByText('project.archived')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: /^Mover .* a otra columna$/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Move .* to another column$/ })).toHaveCount(0);
 
     await page.goto(appPath(`/browse/${issueId}`));
     await expect(page.getByTestId('archived-notice')).toBeVisible();
