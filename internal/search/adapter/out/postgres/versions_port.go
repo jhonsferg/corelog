@@ -44,7 +44,7 @@ func (VersionTables) Condition(kind port.VersionKind, spec port.VersionSpec) (SQ
 	case spec.Function == "unreleasedversions":
 		return SQLFragment{SQL: base + " AND v.status = 'unreleased')"}, nil
 	case spec.Function != "":
-		return SQLFragment{}, errors.New("function not valid for versions")
+		return SQLFragment{}, errors.New("función no válida para versiones")
 	}
 	return SQLFragment{SQL: base + " AND (lower(v.name) = lower(?) OR v.id::text = lower(?)))", Args: []string{spec.Name, spec.Name}}, nil
 }
