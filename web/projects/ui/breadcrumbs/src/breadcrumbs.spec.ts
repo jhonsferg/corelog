@@ -21,37 +21,37 @@ function render(items: BreadcrumbItem[]): HTMLElement {
 }
 
 describe('Breadcrumbs', () => {
-  it('renders a navigation landmark named "Ruta de navegación" with an ordered list', () => {
-    const el = render([{ label: 'Proyectos', to: '/projects' }, { label: 'CoreLog' }]);
+  it('renders a navigation landmark named "Breadcrumb" with an ordered list', () => {
+    const el = render([{ label: 'Projects', to: '/projects' }, { label: 'CoreLog' }]);
     const nav = el.querySelector('nav');
-    expect(nav?.getAttribute('aria-label')).toBe('Ruta de navegación');
+    expect(nav?.getAttribute('aria-label')).toBe('Breadcrumb');
     expect(nav?.querySelectorAll('ol > li')).toHaveLength(2);
   });
 
   it('links every item with a route except the last one', () => {
     const el = render([
-      { label: 'Inicio', to: '/' },
-      { label: 'Proyectos', to: '/projects' },
+      { label: 'Home', to: '/' },
+      { label: 'Projects', to: '/projects' },
       { label: 'CoreLog' },
     ]);
     const links = Array.from(el.querySelectorAll('a'));
-    expect(links.map((a) => a.textContent?.trim())).toEqual(['Inicio', 'Proyectos']);
+    expect(links.map((a) => a.textContent?.trim())).toEqual(['Home', 'Projects']);
     expect(links[0].getAttribute('href')).toBe('/');
     expect(links[1].getAttribute('href')).toBe('/projects');
     expect(el.querySelectorAll('a')).toHaveLength(2);
   });
 
   it('marks the last item as the current page', () => {
-    const el = render([{ label: 'Proyectos', to: '/projects' }, { label: 'CoreLog' }]);
+    const el = render([{ label: 'Projects', to: '/projects' }, { label: 'CoreLog' }]);
     const current = el.querySelector('[aria-current="page"]');
     expect(current?.textContent?.trim()).toBe('CoreLog');
     expect(el.querySelector('a')?.hasAttribute('aria-current')).toBe(false);
   });
 
   it('renders an item without a route as plain text', () => {
-    const el = render([{ label: 'Ajustes' }, { label: 'Seguridad' }]);
+    const el = render([{ label: 'Settings' }, { label: 'Security' }]);
     const plain = el.querySelector('.breadcrumbs__plain');
-    expect(plain?.textContent?.trim()).toBe('Ajustes');
+    expect(plain?.textContent?.trim()).toBe('Settings');
     expect(plain?.tagName).not.toBe('A');
     expect(plain?.hasAttribute('href')).toBe(false);
   });
