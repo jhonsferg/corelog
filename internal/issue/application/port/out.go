@@ -22,7 +22,7 @@ type Repository interface {
 }
 
 type UserDirectory interface {
-	// SharesTeam indica si los dos usuarios pertenecen a al menos un mismo equipo.
+	// SharesTeam says whether the two users belong to at least one common team.
 	SharesTeam(ctx context.Context, userA, userB uuid.UUID) (bool, error)
 	NamesOf(ctx context.Context, userIDs []uuid.UUID) (map[uuid.UUID]string, error)
 }
@@ -34,10 +34,10 @@ type CollaborationRepository interface {
 	FindActivities(ctx context.Context, issueID uuid.UUID) ([]*domain.Activity, error)
 }
 
-// ActionManageWorkflow es la accion del autorizador para editar el flujo de un proyecto.
+// ActionManageWorkflow is the authorizer action to edit the workflow of a project.
 const ActionManageWorkflow = "manage_workflow"
 
-// ActionMoveCards es la accion del autorizador para mover incidencias (columnas y backlog).
+// ActionMoveCards is the authorizer action to move issues (columns and backlog).
 const ActionMoveCards = "move_cards"
 
 type IssueWatcherRepository interface {
@@ -74,8 +74,8 @@ type FileStorage interface {
 	Delete(context.Context, string) error
 }
 
-// ProjectAuthorizer decide si un actor puede ejecutar una accion sobre un proyecto. Las acciones
-// usan los nombres de la matriz de permisos (view_project, create_issue, edit_issue, comment).
+// ProjectAuthorizer decides whether an actor can run an action on a project. Actions
+// use the names of the permission matrix (view_project, create_issue, edit_issue, comment).
 type ProjectAuthorizer interface {
 	Authorize(ctx context.Context, action string, actorID uuid.UUID, globalRole string, projectID uuid.UUID) error
 }
@@ -85,13 +85,13 @@ type ProjectRoleResolver interface {
 	ListProjectIDs(ctx context.Context, userID uuid.UUID) ([]uuid.UUID, error)
 }
 
-// BacklogRepository ordena las incidencias de un proyecto por rank y guarda el nuevo orden.
+// BacklogRepository orders the issues of a project by rank and stores the new order.
 type BacklogRepository interface {
 	ListBacklog(ctx context.Context, projectID uuid.UUID) ([]*domain.Issue, error)
 	SaveRanks(ctx context.Context, projectID uuid.UUID, ranks map[uuid.UUID]string) error
 }
 
-// Notifier avisa a una persona de un evento del modulo issue. Lo implementa el modulo notification.
+// Notifier tells a person about an issue module event. The notification module implements it.
 type Notifier interface {
 	Notify(ctx context.Context, userID uuid.UUID, kind, message, link string) error
 }
