@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 
 import { IssueTypeIcon } from './issue-type-icon';
 
-const BUG = { name: 'Error', icon: 'bug', color: 'red' };
-const EPIC = { name: 'Épica', icon: 'epic', color: 'purple' };
+const BUG = { name: 'Bug', icon: 'bug', color: 'red' };
+const EPIC = { name: 'Epic', icon: 'epic', color: 'purple' };
 
 function create(type: typeof BUG, showLabel = false): HTMLElement {
   TestBed.configureTestingModule({});
@@ -18,14 +18,14 @@ function create(type: typeof BUG, showLabel = false): HTMLElement {
 describe('IssueTypeIcon', () => {
   it('exposes the type name to assistive technology', () => {
     const el = create(BUG);
-    expect(el.querySelector('[title="Error"]')).not.toBeNull();
-    expect(el.querySelector('.issue-type-icon__hidden-label')?.textContent).toBe('Error');
+    expect(el.querySelector('[title="Bug"]')).not.toBeNull();
+    expect(el.querySelector('.issue-type-icon__hidden-label')?.textContent).toBe('Bug');
   });
 
   it('shows the visible label when requested', () => {
     const el = create(EPIC, true);
     expect(el.querySelector('.issue-type-icon__hidden-label')).toBeNull();
-    expect(el.textContent).toContain('Épica');
+    expect(el.textContent).toContain('Epic');
   });
 
   it('draws the glyph in the color of the catalog entry', () => {
