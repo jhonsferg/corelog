@@ -17,7 +17,7 @@ export const REPORT_LOAD_FAILED =
   'The report could not be loaded. Check your connection and try again.';
 export const REPORT_EXPORT_FAILED = 'The report could not be exported to CSV. Try again.';
 
-/** Spanish text of a failed report request: the specific `report.*` code first, then a generic message. */
+/** Text of a failed report request: the specific `report.*` code first, then a generic message. */
 export function reportErrorMessage(
   error: { readonly code?: string } | null | undefined,
   fallback = REPORT_LOAD_FAILED,
