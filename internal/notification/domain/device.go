@@ -54,13 +54,13 @@ func ParseUserAgent(ua string) Device {
 func (d Device) Label() string {
 	switch {
 	case d.Browser != "" && d.OS != "":
-		return d.Browser + " on " + d.OS
+		return d.Browser + " en " + d.OS
 	case d.Browser != "":
 		return d.Browser
 	case d.OS != "":
-		return "a device with " + d.OS
+		return "un dispositivo con " + d.OS
 	default:
-		return "an unknown device"
+		return "un dispositivo desconocido"
 	}
 }
 
