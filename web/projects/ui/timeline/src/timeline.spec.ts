@@ -62,8 +62,8 @@ describe('Timeline', () => {
   it('draws the axis, a bar for each dated row and none for undated ones', () => {
     const { el } = render();
     expect([...el.querySelectorAll('.timeline__tick')].map((t) => t.textContent?.trim())).toEqual([
-      'nov 2026',
-      'dic 2026',
+      'Nov 2026',
+      'Dec 2026',
     ]);
     expect(el.querySelector('[data-testid="timeline-bar-a"]')).not.toBeNull();
     expect(el.querySelector('[data-testid="timeline-bar-b"]')).not.toBeNull();
