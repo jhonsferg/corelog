@@ -18,13 +18,13 @@ test.describe('organization invitations', () => {
       .context()
       .grantPermissions(['clipboard-read', 'clipboard-write'], { origin: readE2eEnv().baseURL });
     await page.goto(appPath(INVITATIONS_PATH));
-    await page.getByLabel('Email addresses').fill(email);
-    await page.getByRole('button', { name: 'Send invitations' }).click();
-    await expect(page.getByText('Invitation created')).toBeVisible();
+    await page.getByLabel('Correos electrónicos').fill(email);
+    await page.getByRole('button', { name: 'Enviar invitaciones' }).click();
+    await expect(page.getByText('Invitación creada')).toBeVisible();
     await expect(page.getByText(email).first()).toBeVisible();
 
-    await page.getByRole('button', { name: `Copy link of ${email}` }).click();
-    await expect(page.getByText('Link copied')).toBeVisible();
+    await page.getByRole('button', { name: `Copiar enlace de ${email}` }).click();
+    await expect(page.getByText('Enlace copiado')).toBeVisible();
 
     // The invitation is revoked when the test ends, so reruns never collide on the address.
     const owner = await api('owner');
@@ -51,11 +51,11 @@ test.describe('organization invitations', () => {
     await page
       .getByRole('row')
       .filter({ hasText: email })
-      .getByRole('button', { name: 'Row actions' })
+      .getByRole('button', { name: 'Acciones de la fila' })
       .click();
-    await page.getByRole('menuitem', { name: 'Resend (new link)' }).click();
+    await page.getByRole('menuitem', { name: 'Reenviar (nuevo enlace)' }).click();
     await expect(
-      page.getByText('New link generated. The previous one no longer works.'),
+      page.getByText('Nuevo enlace generado. El anterior ya no funciona.'),
     ).toBeVisible();
   });
 
@@ -73,11 +73,11 @@ test.describe('organization invitations', () => {
     await page
       .getByRole('row')
       .filter({ hasText: email })
-      .getByRole('button', { name: 'Row actions' })
+      .getByRole('button', { name: 'Acciones de la fila' })
       .click();
-    await page.getByRole('menuitem', { name: 'Revoke' }).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Revoke' }).click();
-    await expect(page.getByText('Invitation revoked')).toBeVisible();
+    await page.getByRole('menuitem', { name: 'Revocar' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Revocar' }).click();
+    await expect(page.getByText('Invitación revocada')).toBeVisible();
   });
 
   for (const role of ['member', 'guest'] as const) {
@@ -85,7 +85,7 @@ test.describe('organization invitations', () => {
       const page = await as(role);
       await page.goto(appPath(INVITATIONS_PATH));
       await expect(
-        page.getByRole('heading', { name: 'You do not have access to this page' }),
+        page.getByRole('heading', { name: 'No tienes acceso a esta página' }),
       ).toBeVisible();
     });
   }
