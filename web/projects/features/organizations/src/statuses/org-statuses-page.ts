@@ -93,7 +93,7 @@ export class OrgStatusesPage {
   protected readonly canManage = computed(() => canManageOrg(this.orgs.currentRole()));
   protected readonly subtitle = computed(() => {
     const org = this.orgs.currentOrg();
-    return org ? `Estados de ${org.name}` : undefined;
+    return org ? `Statuses of ${org.name}` : undefined;
   });
   protected readonly loading = computed(() => this.store.loading() && !this.store.loaded());
   protected readonly loadError = computed(() => (this.store.loaded() ? null : this.store.error()));
@@ -114,8 +114,8 @@ export class OrgStatusesPage {
     category: new FormControl<WorkflowCategory>('todo', { nonNullable: true }),
   });
   protected readonly nameMessages = {
-    required: 'Escribe un nombre.',
-    maxlength: 'El nombre es demasiado largo.',
+    required: 'Write a name.',
+    maxlength: 'The name is too long.',
   };
 
   protected readonly deleteOpen = signal(false);
@@ -174,13 +174,11 @@ export class OrgStatusesPage {
       next: (saved) => {
         this.busy.set(false);
         this.formOpen.set(false);
-        this.notify.success(
-          item ? `Se guardaron los cambios de ${saved.name}` : `Se creó ${saved.name}`,
-        );
+        this.notify.success(item ? `Saved the changes of ${saved.name}` : `Created ${saved.name}`);
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.formError.set(workflowErrorMessage(error, 'No se pudo guardar. Inténtalo de nuevo.'));
+        this.formError.set(workflowErrorMessage(error, 'Could not save. Try again.'));
       },
     });
   }
@@ -218,16 +216,14 @@ export class OrgStatusesPage {
       next: () => {
         this.busy.set(false);
         this.deleteOpen.set(false);
-        this.notify.success(`Se eliminó ${status.name}`);
+        this.notify.success(`Deleted ${status.name}`);
       },
       error: (error: unknown) => {
         this.busy.set(false);
         if (isApiError(error) && error.code === 'workflow.status_in_use') {
           this.deleteNeedsTarget.set(true);
         }
-        this.deleteError.set(
-          workflowErrorMessage(error, 'No se pudo eliminar. Inténtalo de nuevo.'),
-        );
+        this.deleteError.set(workflowErrorMessage(error, 'Could not delete. Try again.'));
       },
     });
   }
@@ -249,11 +245,11 @@ export class OrgStatusesPage {
     this.store.reorder(ids).subscribe({
       next: () => {
         this.busy.set(false);
-        this.announcement.set('Orden actualizado');
+        this.announcement.set('Order updated');
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.listError.set(workflowErrorMessage(error, 'No se pudo cambiar el orden.'));
+        this.listError.set(workflowErrorMessage(error, 'The order could not be changed.'));
       },
     });
   }
