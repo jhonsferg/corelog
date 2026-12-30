@@ -17,14 +17,14 @@ test.describe('organization members', () => {
     try {
       const page = await as('owner');
       await page.goto(appPath(MEMBERS_PATH));
-      await pickSelectOption(page, `Role of ${invitee.name}`, 'Guest');
+      await pickSelectOption(page, `Rol de ${invitee.name}`, 'Invitado');
 
       const dialog = page.getByRole('dialog');
       await expect(dialog).toContainText(
-        `Change the role of ${invitee.name} from Member to Guest?`,
+        `¿Cambiar el rol de ${invitee.name} de Miembro a Invitado?`,
       );
-      await dialog.getByRole('button', { name: 'Change role' }).click();
-      await expect(page.getByText(`Role of ${invitee.name} updated`)).toBeVisible();
+      await dialog.getByRole('button', { name: 'Cambiar rol' }).click();
+      await expect(page.getByText(`Rol de ${invitee.name} actualizado`)).toBeVisible();
 
       const listed = (await (await owner.get(`organizations/${acme}/members`)).json()) as {
         data: Array<{ user_id?: string; id?: string; role: string }>;
@@ -46,7 +46,7 @@ test.describe('organization members', () => {
     const created = await fetch(`${apiURL}/organizations`, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ name: data.uniqueName('owner-only') }),
+      body: JSON.stringify({ name: data.uniqueName('solo') }),
     });
     expect(created.status).toBe(201);
     const org = ((await created.json()) as { data: { id: string } }).data;
@@ -76,11 +76,11 @@ test.describe('organization members', () => {
 
     const page = await as('orgadmin');
     await page.goto(appPath(MEMBERS_PATH));
-    await expect(page.getByRole('heading', { name: 'Members' }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Miembros' }).first()).toBeVisible();
     // The table is replaced by cards on narrow viewports.
     test.skip((testInfo.project.use.viewport?.width ?? 0) < 1024, 'desktop table only');
     // An admin gets no role control on an owner's row: the role is shown as text only.
-    await expect(page.getByRole('combobox', { name: `Role of ${ownerMe.data.name}` })).toHaveCount(
+    await expect(page.getByRole('combobox', { name: `Rol de ${ownerMe.data.name}` })).toHaveCount(
       0,
     );
   });
@@ -90,7 +90,7 @@ test.describe('organization members', () => {
       const page = await as(role);
       await page.goto(appPath(MEMBERS_PATH));
       await expect(
-        page.getByRole('heading', { name: 'You do not have access to this page' }),
+        page.getByRole('heading', { name: 'No tienes acceso a esta página' }),
       ).toBeVisible();
     });
   }
