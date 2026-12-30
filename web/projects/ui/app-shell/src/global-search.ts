@@ -50,12 +50,12 @@ interface HitSection {
 }
 
 const SECTIONS: ReadonlyArray<{ kind: SearchHit['kind']; name: string }> = [
-  { kind: 'issue', name: 'Incidencias' },
-  { kind: 'project', name: 'Proyectos' },
-  { kind: 'person', name: 'Personas' },
-  { kind: 'team', name: 'Equipos' },
-  { kind: 'filter', name: 'Filtros' },
-  { kind: 'note', name: 'Notas' },
+  { kind: 'issue', name: 'Issues' },
+  { kind: 'project', name: 'Projects' },
+  { kind: 'person', name: 'People' },
+  { kind: 'team', name: 'Teams' },
+  { kind: 'filter', name: 'Filters' },
+  { kind: 'note', name: 'Notes' },
 ];
 
 /** Splits hits into one section per kind, keeping the server order inside each. */
@@ -110,9 +110,9 @@ export class GlobalSearch {
   protected readonly sections = computed(() => sectionsOf(this.hits()));
   protected readonly message = computed<string | null>(() => {
     if (this.store.results.loading()) return null;
-    if (this.store.results.error() !== null) return 'No se pudo buscar. Intenta de nuevo.';
+    if (this.store.results.error() !== null) return 'Could not search. Try again.';
     if (this.store.searchable() && this.store.results.hasValue() && this.hits().length === 0) {
-      return 'Sin resultados';
+      return 'No results';
     }
     return null;
   });
@@ -129,65 +129,65 @@ export class GlobalSearch {
       {
         keys: '/',
         group: 'General',
-        description: 'Abrir la paleta de comandos',
+        description: 'Open the command palette',
         run: () => this.openPalette(),
       },
     ]);
     const unregister = [
       this.commands.register({
         id: 'nav-dashboard',
-        title: 'Ir a Mi resumen',
+        title: 'Go to My summary',
         keywords: ['dashboard', 'inicio'],
-        group: 'Navegación',
+        group: 'Navigation',
         run: () => this.go('/dashboard'),
       }),
       this.commands.register({
         id: 'nav-issues',
-        title: 'Ir a Incidencias',
+        title: 'Go to Issues',
         keywords: ['issues', 'incidencias'],
-        group: 'Navegación',
+        group: 'Navigation',
         run: () => this.go('/issues'),
       }),
       this.commands.register({
         id: 'nav-projects',
-        title: 'Ir a Proyectos',
+        title: 'Go to Projects',
         keywords: ['projects'],
-        group: 'Navegación',
+        group: 'Navigation',
         run: () => this.go('/projects'),
       }),
       this.commands.register({
         id: 'nav-teams',
-        title: 'Ir a Equipos',
+        title: 'Go to Teams',
         keywords: ['teams'],
-        group: 'Navegación',
+        group: 'Navigation',
         run: () => this.go('/teams'),
       }),
       this.commands.register({
         id: 'nav-profile',
-        title: 'Ir a Perfil',
-        keywords: ['profile', 'cuenta'],
-        group: 'Navegación',
+        title: 'Go to Profile',
+        keywords: ['profile', 'account'],
+        group: 'Navigation',
         run: () => this.go('/profile'),
       }),
       this.commands.register({
         id: 'act-create-issue',
-        title: 'Crear incidencia',
+        title: 'Create issue',
         keywords: ['nueva', 'create', 'issue'],
-        group: 'Acciones',
+        group: 'Actions',
         run: () => this.go('/issues/new'),
       }),
       this.commands.register({
         id: 'act-theme',
-        title: 'Cambiar tema',
-        keywords: ['claro', 'oscuro', 'theme'],
-        group: 'Acciones',
+        title: 'Change theme',
+        keywords: ['light', 'dark', 'theme'],
+        group: 'Actions',
         run: () => this.theme.toggle(),
       }),
       this.commands.register({
         id: 'act-shortcuts',
-        title: 'Atajos de teclado',
-        keywords: ['teclas', 'shortcuts', 'ayuda'],
-        group: 'Acciones',
+        title: 'Keyboard shortcuts',
+        keywords: ['keys', 'shortcuts', 'help'],
+        group: 'Actions',
         // The shell listens for '?' on the window, so the command sends that key.
         run: () => window.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true })),
       }),
