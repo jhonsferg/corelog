@@ -58,11 +58,11 @@ func assertBoardsV2(t *testing.T, env *orgMigEnv) {
 	if err := exec(`INSERT INTO boards (project_id, name, type) VALUES ($1, 'soporte', 'kanban')`, orgMigProjectID); err == nil {
 		t.Error("duplicate board name accepted")
 	}
-	if err := exec(`INSERT INTO boards (project_id, name, type, swimlane_mode) VALUES ($1, 'Otro', 'kanban', 'diagonal')`, orgMigProjectID); err == nil {
+	if err := exec(`INSERT INTO boards (project_id, name, type, swimlane_mode) VALUES ($1, 'Other', 'kanban', 'diagonal')`, orgMigProjectID); err == nil {
 		t.Error("unknown swimlane mode accepted")
 	}
 	// Columns without a legacy status, limits and colors.
-	if err := exec(`INSERT INTO board_columns (board_id, name, position, min_issues, wip_limit, color) VALUES ($1, 'Nueva', 3, 1, 5, 'blue')`, boardsMigBoardID); err != nil {
+	if err := exec(`INSERT INTO board_columns (board_id, name, position, min_issues, wip_limit, color) VALUES ($1, 'New', 3, 1, 5, 'blue')`, boardsMigBoardID); err != nil {
 		t.Fatalf("v2 column: %v", err)
 	}
 	if err := exec(`INSERT INTO board_columns (board_id, name, position, min_issues, wip_limit) VALUES ($1, 'Mal', 4, 6, 5)`, boardsMigBoardID); err == nil {
@@ -76,7 +76,7 @@ func assertBoardsV2(t *testing.T, env *orgMigEnv) {
 		t.Errorf("swap positions: %v", err)
 	}
 	// Quick filters and swimlanes cascade with the board.
-	if err := exec(`INSERT INTO board_quick_filters (board_id, name, query_text, position) VALUES ($1, 'Mías', 'assignee = currentUser()', 0)`, boardsMigBoardID); err != nil {
+	if err := exec(`INSERT INTO board_quick_filters (board_id, name, query_text, position) VALUES ($1, 'Mine', 'assignee = currentUser()', 0)`, boardsMigBoardID); err != nil {
 		t.Fatalf("quick filter: %v", err)
 	}
 	if err := exec(`INSERT INTO board_swimlanes (board_id, name, query_text, position) VALUES ($1, 'Bugs', 'type = bug', 0)`, boardsMigBoardID); err != nil {
@@ -85,7 +85,7 @@ func assertBoardsV2(t *testing.T, env *orgMigEnv) {
 	// Clean the rows the next cycle must not see.
 	for _, stmt := range []string{
 		`DELETE FROM board_quick_filters`, `DELETE FROM board_swimlanes`,
-		`DELETE FROM board_columns WHERE name = 'Nueva'`, `DELETE FROM boards WHERE name = 'Soporte'`,
+		`DELETE FROM board_columns WHERE name = 'New'`, `DELETE FROM boards WHERE name = 'Soporte'`,
 	} {
 		if err := exec(stmt); err != nil {
 			t.Fatalf("%s: %v", stmt, err)
