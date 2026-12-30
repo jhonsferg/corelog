@@ -29,7 +29,7 @@ func viewerOf(r *http.Request) port.Viewer {
 }
 
 func invalidBody() error {
-	return apperror.WithCode(apperror.KindValidation, "validation.failed", "cuerpo de la petición no válido")
+	return apperror.WithCode(apperror.KindValidation, "validation.failed", "request body not valid")
 }
 
 // decodeStrict reads one JSON object, rejecting unknown fields and trailing data.
@@ -112,7 +112,7 @@ func readSearchRequest(w http.ResponseWriter, r *http.Request) (searchRequest, b
 		if raw := q.Get(name); raw != "" {
 			n, err := strconv.Atoi(raw)
 			if err != nil {
-				httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", name+" no es válido"))
+				httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", name+" is not valid"))
 				return req, false
 			}
 			*dst = n
@@ -141,7 +141,7 @@ func (h *Handler) SearchIssues(w http.ResponseWriter, r *http.Request) {
 	if req.ProjectID != nil && *req.ProjectID != "" {
 		id, err := uuid.Parse(*req.ProjectID)
 		if err != nil {
-			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "project_id no es válido"))
+			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "project_id is not valid"))
 			return
 		}
 		project = &id
@@ -228,7 +228,7 @@ func (h *Handler) Validate(w http.ResponseWriter, r *http.Request) {
 	if req.ProjectID != nil && *req.ProjectID != "" {
 		id, err := uuid.Parse(*req.ProjectID)
 		if err != nil {
-			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "project_id no es válido"))
+			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "project_id is not valid"))
 			return
 		}
 		project = &id
@@ -263,7 +263,7 @@ func (h *Handler) Suggest(w http.ResponseWriter, r *http.Request) {
 	if raw := q.Get("cursor"); raw != "" {
 		n, err := strconv.Atoi(raw)
 		if err != nil {
-			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "cursor no es válido"))
+			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "cursor is not valid"))
 			return
 		}
 		in.Cursor = n
@@ -271,7 +271,7 @@ func (h *Handler) Suggest(w http.ResponseWriter, r *http.Request) {
 	if raw := q.Get("limit"); raw != "" {
 		n, err := strconv.Atoi(raw)
 		if err != nil {
-			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "limit no es válido"))
+			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "limit is not valid"))
 			return
 		}
 		in.Limit = n
