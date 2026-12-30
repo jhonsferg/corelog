@@ -38,7 +38,7 @@ describe('ColorPicker', () => {
     expect(el.querySelectorAll('.pi-check')).toHaveLength(1);
   });
 
-  it('names every swatch with its Spanish color name', () => {
+  it('names every swatch with its color name', () => {
     const fixture = create({ label: 'Color', value: null });
     const names = Array.from(
       (fixture.nativeElement as HTMLElement).querySelectorAll('[role="radio"]'),
