@@ -89,7 +89,7 @@ describe('OrganizationStore', () => {
     });
     store.fetchOrgs();
     let created: Organization | undefined;
-    store.createOrg({ name: 'Nueva' }).subscribe((org) => (created = org));
+    store.createOrg({ name: 'New' }).subscribe((org) => (created = org));
     expect(created?.id).toBe('new');
     expect(store.orgs().map((org) => org.id)).toEqual(['a', 'new']);
     expect(store.currentOrgId()).toBe('new');
