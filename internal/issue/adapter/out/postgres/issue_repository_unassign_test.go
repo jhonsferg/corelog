@@ -12,7 +12,7 @@ import (
 	"github.com/jmoiron/sqlx"
 )
 
-// TestIssueRepositoryUnassignClearsAssigneePostgres comprueba que Update escribe NULL en assignee_id al desasignar.
+// TestIssueRepositoryUnassignClearsAssigneePostgres checks that Update writes NULL to assignee_id on unassign.
 func TestIssueRepositoryUnassignClearsAssigneePostgres(t *testing.T) {
 	dsn := os.Getenv("CORELOG_TEST_DATABASE_URL")
 	if dsn == "" {
