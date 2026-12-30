@@ -7,7 +7,7 @@
 } @else {
   <app-page-container variant="wide" pageName="sprint-report" [ready]="ready()">
     <div class="sprint-report">
-      <nav class="sprint-report__back" aria-label="Navegación del informe">
+      <nav class="sprint-report__back" aria-label="Report navigation">
         <a class="sprint-report__link" [routerLink]="sprintsPath()">
           <i class="pi pi-arrow-left" aria-hidden="true"></i>
           Sprints
@@ -18,7 +18,7 @@
         <app-error-state [message]="loadErrorMessage" [canRetry]="true" (retry)="retry()" />
       } @else if (sprint(); as current) {
         <app-page-header
-          [title]="'Informe de ' + current.name"
+          [title]="'Report of ' + current.name"
           [subtitle]="current.goal || undefined"
         />
 
@@ -30,17 +30,13 @@
         @if (isPlanned()) {
           <app-empty-state
             image="empty-issues"
-            title="Este sprint todavía no empezó"
-            description="El informe se llena cuando el sprint se inicia. Planifícalo desde el backlog."
+            title="This sprint has not started yet"
+            description="The report fills in when the sprint starts. Plan it from the backlog."
           >
-            <a action class="sprint-report__link" [routerLink]="backlogPath()">Ir al backlog</a>
+            <a action class="sprint-report__link" [routerLink]="backlogPath()">Go to the backlog</a>
           </app-empty-state>
         } @else {
-          <ul
-            class="sprint-report__tiles"
-            aria-label="Resumen del sprint"
-            data-testid="report-tiles"
-          >
+          <ul class="sprint-report__tiles" aria-label="Sprint summary" data-testid="report-tiles">
             @for (tile of tiles(); track tile.label) {
               <li class="sprint-report__tile">
                 <app-stat-tile [label]="tile.label" [value]="tile.value" [hint]="tile.hint" />
@@ -52,26 +48,26 @@
             <app-chart-card
               data-testid="report-burndown"
               title="Burndown"
-              description="Trabajo restante frente a la línea ideal y al alcance del sprint."
+              description="Remaining work against the ideal line and the sprint scope."
               chartType="line"
               [labels]="burndownLabels()"
               [series]="burndownSeries()"
               [table]="burndownTable()"
               [isEmpty]="burndownLabels().length === 0"
-              emptyText="Aún no hay datos de burndown"
-              emptyDescription="El burndown necesita que el sprint haya empezado."
+              emptyText="No burndown data yet"
+              emptyDescription="The burndown needs the sprint to have started."
             />
             <app-chart-card
               data-testid="report-velocity"
-              title="Velocidad"
-              description="Puntos completados por los últimos sprints cerrados."
+              title="Velocity"
+              description="Points completed by the last closed sprints."
               chartType="bar"
               [labels]="velocityLabels()"
               [series]="velocitySeries()"
               [table]="velocityTable()"
               [isEmpty]="velocityLabels().length === 0"
-              emptyText="Todavía no hay sprints cerrados"
-              emptyDescription="La velocidad aparece cuando se completa un sprint."
+              emptyText="No closed sprints yet"
+              emptyDescription="The velocity appears when a sprint is completed."
             />
           </div>
 
@@ -96,14 +92,14 @@
                     }
                   </ul>
                 } @else {
-                  <p class="sprint-report__none">Ninguna.</p>
+                  <p class="sprint-report__none">None.</p>
                 }
               </section>
             }
           </div>
         }
       } @else {
-        <div class="sprint-report__skeleton" aria-busy="true" aria-label="Cargando informe">
+        <div class="sprint-report__skeleton" aria-busy="true" aria-label="Loading report">
           <p-skeleton height="4rem" />
           <p-skeleton height="10rem" />
           <p-skeleton height="10rem" />
