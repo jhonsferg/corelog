@@ -81,7 +81,7 @@ func (h *LogoHandler) UploadLogo(w http.ResponseWriter, r *http.Request) {
 	}
 	data, status, err := readLogoUpload(w, r)
 	if status == http.StatusRequestEntityTooLarge {
-		logoWriteCodedError(w, status, logoCodeTooLarge, "La imagen supera el tamaño máximo de 2 MB")
+		logoWriteCodedError(w, status, logoCodeTooLarge, "The image exceeds the maximum size of 2 MB")
 		return
 	}
 	if err != nil {
@@ -145,7 +145,7 @@ func (h *LogoHandler) GetLogo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if key == nil {
-		logoWriteCodedError(w, http.StatusNotFound, logoCodeNotFound, "La organización no tiene logo")
+		logoWriteCodedError(w, http.StatusNotFound, logoCodeNotFound, "The organization has no logo")
 		return
 	}
 	logoServe(w, r, h.files, *key)
@@ -161,7 +161,7 @@ func (h *LogoHandler) authorize(w http.ResponseWriter, r *http.Request, minRole 
 	}
 	orgID, err := uuid.Parse(chi.URLParam(r, "org"))
 	if err != nil {
-		httpresponse.Error(w, apperror.New(apperror.KindValidation, "identificador de organización no válido"))
+		httpresponse.Error(w, apperror.New(apperror.KindValidation, "organization identifier not valid"))
 		return uuid.Nil, false
 	}
 	if err := h.roles.RequireRole(r.Context(), actorID, orgID, minRole); err != nil {
@@ -181,7 +181,7 @@ func readLogoUpload(w http.ResponseWriter, r *http.Request) ([]byte, int, error)
 			return nil, http.StatusRequestEntityTooLarge, nil
 		}
 		return nil, http.StatusUnprocessableEntity, apperror.WithCode(apperror.KindValidation, logoCodeInvalid,
-			"El formulario multipart no es válido")
+			"The multipart form is not valid")
 	}
 	defer func() {
 		if r.MultipartForm != nil {
@@ -191,7 +191,7 @@ func readLogoUpload(w http.ResponseWriter, r *http.Request) ([]byte, int, error)
 	f, _, err := r.FormFile("file")
 	if err != nil {
 		return nil, http.StatusUnprocessableEntity, apperror.WithCode(apperror.KindValidation, logoCodeInvalid,
-			"El campo file es obligatorio")
+			"The file field is required")
 	}
 	defer func() { _ = f.Close() }()
 
@@ -210,10 +210,10 @@ func readLogoUpload(w http.ResponseWriter, r *http.Request) ([]byte, int, error)
 func logoImageError(err error) error {
 	switch {
 	case errors.Is(err, imageproc.ErrTooLarge):
-		return apperror.WithCode(apperror.KindValidation, logoCodeTooLarge, "La imagen supera el tamaño máximo de 2 MB")
+		return apperror.WithCode(apperror.KindValidation, logoCodeTooLarge, "The image exceeds the maximum size of 2 MB")
 	case errors.Is(err, imageproc.ErrUnsupportedType), errors.Is(err, imageproc.ErrInvalid):
 		return apperror.WithCode(apperror.KindValidation, logoCodeInvalid,
-			"El archivo debe ser una imagen PNG, JPEG o WebP válida de hasta 4096 px por lado")
+			"The file must be a valid PNG, JPEG or WebP image of up to 4096 px per side")
 	default:
 		return apperror.Wrap(apperror.KindInternal, "failed to process logo", err)
 	}
@@ -235,7 +235,7 @@ func logoDiscard(ctx context.Context, files filestorage.Storage, key string) {
 func logoServe(w http.ResponseWriter, r *http.Request, files filestorage.Storage, key string) {
 	info, err := files.Stat(r.Context(), key)
 	if errors.Is(err, filestorage.ErrNotFound) {
-		logoWriteCodedError(w, http.StatusNotFound, logoCodeNotFound, "La imagen no existe")
+		logoWriteCodedError(w, http.StatusNotFound, logoCodeNotFound, "The image does not exist")
 		return
 	}
 	if err != nil {
@@ -252,7 +252,7 @@ func logoServe(w http.ResponseWriter, r *http.Request, files filestorage.Storage
 	}
 	file, err := files.Open(r.Context(), key)
 	if errors.Is(err, filestorage.ErrNotFound) {
-		logoWriteCodedError(w, http.StatusNotFound, logoCodeNotFound, "La imagen no existe")
+		logoWriteCodedError(w, http.StatusNotFound, logoCodeNotFound, "The image does not exist")
 		return
 	}
 	if err != nil {
