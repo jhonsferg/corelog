@@ -2,7 +2,7 @@ import { GADGET_TYPES } from '../models/dashboard-v2.model';
 import { GADGET_CATALOG, cleanGadgetConfig, gadgetDefinition } from './gadget-catalog';
 
 describe('gadget catalog', () => {
-  it('describes every gadget type once, with Spanish copy', () => {
+  it('describes every gadget type once, with copy', () => {
     expect(GADGET_CATALOG.map((d) => d.type).sort()).toEqual([...GADGET_TYPES].sort());
     for (const definition of GADGET_CATALOG) {
       expect(definition.label).not.toBe('');
