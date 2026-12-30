@@ -8,7 +8,7 @@ import { waitForImages } from '../../lib/wait.ts';
 import { expect, test, type OpenAsRole } from '../../fixtures/test.ts';
 
 /** Sidebar of a context with its own sections (the profile pages): the only one with an expandable side menu. */
-const sideMenu = (page: Page) => page.getByRole('navigation', { name: /^Navegación:/ });
+const sideMenu = (page: Page) => page.getByRole('navigation', { name: /^Navigation:/ });
 
 /** Opens the security section of the profile as the role and returns the page. */
 async function openProfileSection(as: OpenAsRole, role: 'admin' | 'owner'): Promise<Page> {
@@ -18,58 +18,55 @@ async function openProfileSection(as: OpenAsRole, role: 'admin' | 'owner'): Prom
   return page;
 }
 
-test.describe('navegacion superior y cuenta', () => {
-  test('la navegacion superior muestra las secciones del producto', async ({ as }) => {
+test.describe('top navigation and account', () => {
+  test('the top navigation shows the product sections', async ({ as }) => {
     const page = await as('owner');
     await page.goto(appPath('/issues'));
     test.skip(
-      await page.getByRole('navigation', { name: 'Principal' }).isHidden(),
+      await page.getByRole('navigation', { name: 'Main' }).isHidden(),
       'top menu is in the drawer on narrow viewports',
     );
-    const top = page.getByRole('navigation', { name: 'Principal' });
-    for (const label of ['Proyectos', 'Filtros', 'Paneles', 'Equipos']) {
+    const top = page.getByRole('navigation', { name: 'Main' });
+    for (const label of ['Projects', 'Filters', 'Dashboards', 'Teams']) {
       await expect(top.getByRole('button', { name: label })).toBeVisible();
     }
-    await expect(page.getByRole('button', { name: 'Crear' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Create' })).toBeVisible();
   });
 
-  test('el selector de organizacion muestra la organizacion activa', async ({ as }, testInfo) => {
+  test('the organization selector shows the active organization', async ({ as }, testInfo) => {
     test.skip(
       (testInfo.project.use.viewport?.width ?? 0) < 768,
       'the organization switcher is not in the top bar on phones',
     );
     const page = await as('owner');
     await page.goto(appPath('/issues'));
-    await expect(page.getByRole('button', { name: /^Organización actual/ })).toHaveAccessibleName(
+    await expect(page.getByRole('button', { name: /^Current organization/ })).toHaveAccessibleName(
       /Acme/,
     );
   });
 
-  test('cambiar de organizacion persiste la seleccion tras recargar', async ({ as }, testInfo) => {
+  test('switching organization persists the selection after reload', async ({ as }, testInfo) => {
     test.skip(
       (testInfo.project.use.viewport?.width ?? 0) < 768,
       'the organization switcher is not in the top bar on phones',
     );
     const page = await as('admin');
     await page.goto(appPath('/issues'));
-    await expect(page.getByRole('button', { name: /^Organización actual/ })).toHaveAccessibleName(
+    await expect(page.getByRole('button', { name: /^Current organization/ })).toHaveAccessibleName(
       /CoreLog/,
     );
-    await page.getByRole('button', { name: /^Organización actual/ }).click();
+    await page.getByRole('button', { name: /^Current organization/ }).click();
     await page.getByRole('menuitemradio', { name: /Acme/ }).click();
-    await expect(page.getByRole('button', { name: /^Organización actual/ })).toHaveAccessibleName(
+    await expect(page.getByRole('button', { name: /^Current organization/ })).toHaveAccessibleName(
       /Acme/,
     );
     await page.reload();
-    await expect(page.getByRole('button', { name: /^Organización actual/ })).toHaveAccessibleName(
+    await expect(page.getByRole('button', { name: /^Current organization/ })).toHaveAccessibleName(
       /Acme/,
     );
   });
 
-  test('menu de usuario: tema y densidad persisten tras recargar', async ({
-    browser,
-    data,
-  }, testInfo) => {
+  test('user menu: theme and density persist after reload', async ({ browser, data }, testInfo) => {
     // Preferences are per account: a private account keeps parallel viewport runs from toggling the shared ones.
     const user = await data.registerUser('prefs');
     const created = await fetch(`${readE2eEnv().apiURL}/organizations`, {
@@ -82,11 +79,11 @@ test.describe('navegacion superior y cuenta', () => {
     const page = await context.newPage();
     await loginViaUi(page, user.email, user.password);
     await page.goto(appPath('/issues'));
-    const menu = page.getByRole('button', { name: /^Menú de / });
+    const menu = page.getByRole('button', { name: /^Menu of / });
     const darkSelected = async () => {
       await menu.click();
       const checked = await page
-        .getByRole('menuitemradio', { name: 'Oscuro' })
+        .getByRole('menuitemradio', { name: 'Dark' })
         .getAttribute('aria-checked');
       await page.keyboard.press('Escape');
       return checked;
@@ -94,7 +91,7 @@ test.describe('navegacion superior y cuenta', () => {
     const compactSelected = async () => {
       await menu.click();
       const checked = await page
-        .getByRole('menuitemcheckbox', { name: /Densidad compacta/ })
+        .getByRole('menuitemcheckbox', { name: /Compact density/ })
         .getAttribute('aria-checked');
       await page.keyboard.press('Escape');
       return checked;
@@ -104,8 +101,8 @@ test.describe('navegacion superior y cuenta', () => {
     expect(await compactSelected()).toBe('false');
     try {
       await menu.click();
-      await page.getByRole('menuitemradio', { name: 'Oscuro' }).click();
-      await page.getByRole('menuitemcheckbox', { name: /Densidad compacta/ }).click();
+      await page.getByRole('menuitemradio', { name: 'Dark' }).click();
+      await page.getByRole('menuitemcheckbox', { name: /Compact density/ }).click();
       await page.keyboard.press('Escape');
 
       await page.reload();
@@ -120,46 +117,46 @@ test.describe('navegacion superior y cuenta', () => {
     }
   });
 
-  test('el enlace "Saltar al contenido" lleva el foco al contenido principal', async ({ as }) => {
+  test('the "Skip to content" link moves focus to the main content', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath('/issues'));
     // The skip link is the first focusable element of the shell; wait until the session check has finished.
-    await page.getByText('Saltar al contenido', { exact: true }).waitFor({ state: 'attached' });
+    await page.getByText('Skip to content', { exact: true }).waitFor({ state: 'attached' });
     await page.keyboard.press('Tab');
     const focused = await page.evaluate(() => document.activeElement?.textContent?.trim() ?? '');
-    expect(focused).toBe('Saltar al contenido');
+    expect(focused).toBe('Skip to content');
     await page.keyboard.press('Enter');
     await expect(page.locator('#main-content')).toBeVisible();
     await expect(page.getByRole('main')).toBeVisible();
   });
 });
 
-test.describe('barra lateral de contexto', () => {
+test.describe('context sidebar', () => {
   test.skip(
     ({ viewport }) => (viewport?.width ?? 0) < 1280,
     'the side menu is expanded only at desktop widths',
   );
 
-  test('el menu lateral se contrae y el estado persiste tras recargar', async ({ as }) => {
+  test('the side menu collapses and the state persists after reload', async ({ as }) => {
     const page = await openProfileSection(as, 'owner');
     const menu = sideMenu(page);
     await expect(menu).toBeVisible();
-    await page.getByRole('button', { name: 'Contraer menú lateral' }).click();
-    await expect(page.getByRole('button', { name: 'Expandir menú lateral' })).toBeVisible();
+    await page.getByRole('button', { name: 'Collapse side menu' }).click();
+    await expect(page.getByRole('button', { name: 'Expand side menu' })).toBeVisible();
 
     await page.reload();
-    await expect(page.getByRole('button', { name: 'Expandir menú lateral' })).toBeVisible();
-    await page.getByRole('button', { name: 'Expandir menú lateral' }).click();
-    await expect(page.getByRole('button', { name: 'Contraer menú lateral' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Expand side menu' })).toBeVisible();
+    await page.getByRole('button', { name: 'Expand side menu' }).click();
+    await expect(page.getByRole('button', { name: 'Collapse side menu' })).toBeVisible();
   });
 
-  test.describe('@visual encabezado de marca', () => {
+  test.describe('@visual brand header', () => {
     skipVisualOutsideLinux();
 
     // The brand lives in the top bar: a link named after the product whose image has no text of its own.
-    test('expandido: banner de marca', async ({ as }) => {
+    test('expanded: brand banner', async ({ as }) => {
       const page = await openProfileSection(as, 'owner');
-      await expect(page.getByRole('link', { name: 'CoreLog, ir a incidencias' })).toHaveScreenshot(
+      await expect(page.getByRole('link', { name: 'CoreLog, go to issues' })).toHaveScreenshot(
         'brand-banner.png',
         { maxDiffPixels: 100 },
       );
@@ -173,28 +170,28 @@ test.describe('navegacion movil', () => {
     'drawer navigation is for narrow viewports',
   );
 
-  test('el boton de menu abre el cajon de navegacion y se cierra', async ({ as }) => {
+  test('the menu button opens the navigation drawer and it closes', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath('/issues'));
-    await page.getByRole('button', { name: 'Abrir menú de navegación' }).click();
-    const drawer = page.getByRole('navigation', { name: 'Navegación móvil' });
+    await page.getByRole('button', { name: 'Open navigation menu' }).click();
+    const drawer = page.getByRole('navigation', { name: 'Mobile navigation' });
     await expect(drawer).toBeVisible();
     await expect(
       drawer
-        .getByRole('link', { name: 'Proyectos' })
-        .or(drawer.getByRole('button', { name: 'Proyectos' })),
+        .getByRole('link', { name: 'Projects' })
+        .or(drawer.getByRole('button', { name: 'Projects' })),
     ).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(drawer).toBeHidden();
   });
 });
 
-test.describe('busqueda y atajos de teclado', () => {
-  test('Ctrl+K abre la paleta, busca, navega y Esc la cierra', async ({ as }) => {
+test.describe('search and keyboard shortcuts', () => {
+  test('Ctrl+K opens the palette, searches, navigates and Esc closes it', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath('/dashboard'));
     await expect(page.getByRole('main')).toBeVisible();
-    const palette = page.getByRole('dialog', { name: 'Paleta de comandos' });
+    const palette = page.getByRole('dialog', { name: 'Command palette' });
     // The shell registers its shortcuts after the first render: press until it answers.
     await expect(async () => {
       await page.locator('body').click({ position: { x: 5, y: 5 } });
@@ -202,7 +199,7 @@ test.describe('busqueda y atajos de teclado', () => {
       await expect(palette).toBeVisible({ timeout: 1000 });
     }).toPass();
 
-    await palette.getByLabel('Buscar o escribir un comando').fill('Ir a Incidencias');
+    await palette.getByLabel('Search or type a command').fill('Go to Issues');
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/issues$/);
 
@@ -212,11 +209,11 @@ test.describe('busqueda y atajos de teclado', () => {
     await expect(palette).toBeHidden();
   });
 
-  test('el atajo ? muestra los atajos de teclado y Esc los cierra', async ({ as }) => {
+  test('the ? shortcut shows the keyboard shortcuts and Esc closes them', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath('/issues'));
     await expect(page.getByRole('main')).toBeVisible();
-    const dialog = page.getByRole('dialog', { name: 'Atajos de teclado' });
+    const dialog = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
     await expect(async () => {
       await page.locator('body').click({ position: { x: 5, y: 5 } });
       await page.keyboard.type('?');
@@ -226,7 +223,7 @@ test.describe('busqueda y atajos de teclado', () => {
     await expect(dialog).toBeHidden();
   });
 
-  test('las secuencias g i y g p navegan a incidencias y proyectos', async ({ as }) => {
+  test('the g i and g p sequences navigate to issues and projects', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath('/dashboard'));
     await expect(page.getByRole('main')).toBeVisible();
