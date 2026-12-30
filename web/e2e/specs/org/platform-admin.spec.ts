@@ -22,11 +22,9 @@ test.describe('platform administration: mail and jobs', () => {
   test('the administrator sees the scheduled jobs with their last run', async ({ as }) => {
     const page = await as('admin');
     await page.goto(appPath('/organization/jobs'));
-    await expect(
-      page.getByRole('heading', { name: 'Trabajos programados', exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Scheduled jobs', exact: true })).toBeVisible();
     await expect(page.getByText('email-outbox', { exact: true }).first()).toBeVisible();
-    await expect(page.getByText('Correcta').first()).toBeVisible();
+    await expect(page.getByText('Successful').first()).toBeVisible();
   });
 
   test('someone who does not administer the platform sees the access denied page', async ({
@@ -46,9 +44,7 @@ test.describe('platform administration: mail and jobs', () => {
     await expect(page.getByRole('heading', { name: 'Mail queue', exact: true })).toBeVisible();
     await audit(page, { template: 'wide', name: 'email-outbox' });
     await page.goto(appPath('/organization/jobs'));
-    await expect(
-      page.getByRole('heading', { name: 'Trabajos programados', exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Scheduled jobs', exact: true })).toBeVisible();
     await audit(page, { template: 'wide', name: 'scheduled-jobs' });
   });
 });
