@@ -8,7 +8,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/authorization/domain"
 )
 
-// Action es una operacion sensible sobre un proyecto o sus incidencias.
+// Action is a sensitive operation on a project or its issues.
 type Action string
 
 const (
@@ -28,7 +28,7 @@ const (
 	ActionRestoreProject Action = "restore_project"
 )
 
-// Actions lista todas las acciones de la matriz de permisos.
+// Actions lists all the actions of the permission matrix.
 var Actions = []Action{
 	ActionViewProject,
 	ActionEditProject,
@@ -46,22 +46,22 @@ var Actions = []Action{
 	ActionRestoreProject,
 }
 
-// RoleLookup es el puerto de salida que devuelve el rol de proyecto explicito de un usuario.
-// Devuelve nil si el usuario no es miembro del proyecto. Se conserva para los adaptadores que
-// solo conocen la membresia de proyecto; el caso de uso prefiere AccessLookup cuando existe.
+// RoleLookup is the output port that returns the explicit project role of a user.
+// It returns nil if the user is not a member of the project. It is kept for adapters that
+// only know project membership; the use case prefers AccessLookup when it exists.
 type RoleLookup interface {
 	FindRole(ctx context.Context, projectID, userID uuid.UUID) (*domain.ProjectRole, error)
 }
 
-// AccessLookup devuelve el contexto efectivo del usuario sobre un proyecto: membresia de proyecto,
-// rol en la organizacion propietaria (organizacion eliminada = sin rol) y visibilidad del proyecto.
-// Un proyecto inexistente devuelve un Access vacio sin error.
+// AccessLookup returns the effective context of the user on a project: project membership,
+// role in the owning organization (deleted organization = no role) and project visibility.
+// A missing project returns an empty Access without error.
 type AccessLookup interface {
 	FindAccess(ctx context.Context, projectID, userID uuid.UUID) (domain.Access, error)
 }
 
-// SchemeRepository almacena los esquemas de permisos editados por proyecto. Un proyecto sin filas
-// usa el esquema por defecto: Load devuelve nil en ese caso.
+// SchemeRepository stores the permission schemes edited per project. A project without rows
+// uses the default scheme: Load returns nil in that case.
 type SchemeRepository interface {
 	Load(ctx context.Context, projectID uuid.UUID) (*domain.Scheme, error)
 	Replace(ctx context.Context, projectID uuid.UUID, scheme domain.Scheme) error
