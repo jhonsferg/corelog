@@ -21,7 +21,7 @@ let nextFrameId = 0;
 export class GadgetFrame {
   readonly title = input.required<string>();
   readonly state = input<GadgetFrameState>('ready');
-  readonly errorMessage = input('This gadget could not be loaded.');
+  readonly errorMessage = input('No se pudo cargar este gadget.');
   /** Text under the title, for example the time of the last update. */
   readonly subtitle = input<string>();
   /** Shows the refresh button. */
