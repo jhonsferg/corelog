@@ -16,23 +16,23 @@ import { asApiError } from '../utils/api-error';
 import { AsyncState } from './async-state';
 import { resetOnLogout } from './session-scoped';
 
-/** Spanish message for a failed sprint action, by the code of the server answer. */
+/** Message for a failed sprint action, by the code of the server answer. */
 export function sprintErrorMessage(error: ApiError): string {
   switch (error.code) {
     case 'sprint.already_active':
-      return 'Ya hay un sprint activo en el proyecto. Complétalo antes de iniciar otro.';
+      return 'The project already has an active sprint. Complete it before starting another.';
     case 'sprint.empty':
-      return 'El sprint no tiene incidencias. Añade alguna o inícialo igualmente.';
+      return 'The sprint has no issues. Add some or start it anyway.';
     case 'sprint.closed':
-      return 'El sprint ya está cerrado y no admite cambios.';
+      return 'The sprint is already closed and accepts no changes.';
     case 'sprint.not_planned':
-      return 'Solo se pueden eliminar sprints planificados.';
+      return 'Only planned sprints can be deleted.';
     case 'project.archived':
-      return 'El proyecto está archivado y es de solo lectura.';
+      return 'The project is archived and read only.';
     default:
-      if (error.status === 403) return 'Solo quien gestiona los sprints puede hacer este cambio.';
+      if (error.status === 403) return 'Only sprint managers can make this change.';
       if (error.status === 422 && error.details[0]?.message) return error.details[0].message;
-      return 'No se pudo completar la acción. Intenta de nuevo.';
+      return 'The action could not be completed. Try again.';
   }
 }
 
