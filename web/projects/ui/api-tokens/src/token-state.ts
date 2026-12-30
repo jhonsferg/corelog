@@ -12,7 +12,7 @@ export function tokenState(token: ApiToken, now: Date = new Date()): TokenState 
 export const TOKEN_STATE_LABELS: Readonly<Record<TokenState, string>> = {
   active: 'Active',
   expired: 'Expired',
-  revoked: 'Revocado',
+  revoked: 'Revoked',
 };
 
 export const SCOPE_LABELS: Readonly<Record<ApiTokenScope, string>> = {
