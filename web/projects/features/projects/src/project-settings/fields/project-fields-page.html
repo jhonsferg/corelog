@@ -1,21 +1,21 @@
 <app-section
-  title="Fields"
-  description="Choose which fields issue creation asks for on each type, in what order and which are required."
-  ariaLabel="Project issue fields"
+  title="Campos"
+  description="Elige qué campos pide la creación de incidencias de cada tipo, en qué orden y cuáles son obligatorios."
+  ariaLabel="Campos de las incidencias del proyecto"
   class="project-fields"
 >
   @if (failed()) {
     <app-error-state
-      message="The fields could not be loaded."
+      message="No se pudieron cargar los campos."
       [canRetry]="true"
       (retry)="retry()"
     />
   } @else {
     <div class="project-fields__type">
-      <label class="project-fields__label" for="project-fields-type">Issue type</label>
+      <label class="project-fields__label" for="project-fields-type">Tipo de incidencia</label>
       <app-select-field
         inputId="project-fields-type"
-        ariaLabel="Issue type"
+        ariaLabel="Tipo de incidencia"
         [options]="typeOptions()"
         [ngModel]="typeId()"
         (ngModelChange)="typeId.set($event ?? '')"
@@ -46,7 +46,7 @@
             <span class="project-fields__name">
               {{ row.name }}
               @if (row.kind === 'custom') {
-                <span class="project-fields__muted">Custom field</span>
+                <span class="project-fields__muted">Campo personalizado</span>
               }
             </span>
             <label class="project-fields__required">
@@ -56,7 +56,7 @@
                 [disabled]="!canEdit() || isLocked(row)"
                 (change)="setRequired(i, $any($event.target).checked)"
               />
-              <span>Required</span>
+              <span>Obligatorio</span>
             </label>
             @if (canEdit()) {
               <div class="project-fields__actions">
@@ -65,7 +65,7 @@
                   severity="secondary"
                   [text]="true"
                   class="touch-target"
-                  [ariaLabel]="'Move up ' + row.name"
+                  [ariaLabel]="'Subir ' + row.name"
                   [disabled]="i === 0"
                   (onClick)="move(i, -1)"
                 />
@@ -74,7 +74,7 @@
                   severity="secondary"
                   [text]="true"
                   class="touch-target"
-                  [ariaLabel]="'Move down ' + row.name"
+                  [ariaLabel]="'Bajar ' + row.name"
                   [disabled]="i === rows().length - 1"
                   (onClick)="move(i, 1)"
                 />
@@ -84,7 +84,7 @@
                     severity="secondary"
                     [text]="true"
                     class="touch-target"
-                    [ariaLabel]="'Remove ' + row.name"
+                    [ariaLabel]="'Quitar ' + row.name"
                     (onClick)="remove(i)"
                   />
                 }
@@ -99,15 +99,15 @@
           @if (addable().length > 0) {
             <app-select-field
               class="project-fields__add"
-              ariaLabel="Add a field"
-              placeholder="Add a field"
+              ariaLabel="Añadir un campo"
+              placeholder="Añadir un campo"
               [options]="addable()"
               [ngModel]="addPick()"
               (ngModelChange)="add($event)"
             />
           }
           <p-button
-            label="Save fields"
+            label="Guardar campos"
             class="touch-target"
             data-testid="project-fields-save"
             [disabled]="!dirty()"
