@@ -5,7 +5,7 @@
       class="command-palette__dialog"
       role="dialog"
       aria-modal="true"
-      aria-label="Paleta de comandos"
+      aria-label="Command palette"
       (keydown)="onKeydown($event)"
     >
       <div class="command-palette__input-row">
@@ -23,12 +23,12 @@
           type="text"
           role="combobox"
           class="command-palette__input"
-          aria-label="Buscar o escribir un comando"
+          aria-label="Search or type a command"
           [attr.aria-expanded]="hasOptions() ? 'true' : 'false'"
           [attr.aria-controls]="listId"
           aria-autocomplete="list"
           [attr.aria-activedescendant]="activeId()"
-          placeholder="Buscar proyectos, incidencias o comandos…"
+          placeholder="Search projects, issues or commands…"
           autocomplete="off"
           [value]="query()"
           (input)="onInput(searchInput.value)"
@@ -40,32 +40,28 @@
         @if (loading()) {
           <span class="command-palette__loading">
             <span class="command-palette__spinner" aria-hidden="true"></span>
-            Buscando…
+            Searching…
           </span>
         }
         @if (hasError()) {
           <span class="command-palette__error">
-            No se pudo buscar. Intenta de nuevo.
-            <button type="button" class="command-palette__retry" (click)="retry()">
-              Reintentar
-            </button>
+            Could not search. Try again.
+            <button type="button" class="command-palette__retry" (click)="retry()">Retry</button>
           </span>
         }
         @if (!searchable()) {
-          <span
-            >Escribe al menos {{ minChars }} caracteres para buscar proyectos e incidencias.</span
-          >
+          <span>Type at least {{ minChars }} characters to search projects and issues.</span>
         }
         @if (showEmpty()) {
           <span class="command-palette__empty">
-            <strong class="command-palette__empty-title">Sin resultados</strong>
-            <span>No encontramos nada para «{{ typedTerm() }}». Prueba con otra palabra.</span>
+            <strong class="command-palette__empty-title">No results</strong>
+            <span>We found nothing for "{{ typedTerm() }}". Try another word.</span>
           </span>
         }
       </div>
 
       @if (hasOptions()) {
-        <div [id]="listId" role="listbox" aria-label="Resultados" class="command-palette__list">
+        <div [id]="listId" role="listbox" aria-label="Results" class="command-palette__list">
           @for (section of sections(); track section.name) {
             <div role="group" class="command-palette__group" [attr.aria-label]="section.name">
               <div class="command-palette__group-title" aria-hidden="true">{{ section.name }}</div>
@@ -111,11 +107,11 @@
       <footer class="command-palette__footer" aria-hidden="true">
         <span class="command-palette__hint">
           <kbd class="command-palette__kbd">↑</kbd><kbd class="command-palette__kbd">↓</kbd>
-          Navegar
+          Navigate
         </span>
-        <span class="command-palette__hint"> <kbd class="command-palette__kbd">⏎</kbd> Abrir </span>
+        <span class="command-palette__hint"> <kbd class="command-palette__kbd">⏎</kbd> Open </span>
         <span class="command-palette__hint">
-          <kbd class="command-palette__kbd">esc</kbd> Cerrar
+          <kbd class="command-palette__kbd">esc</kbd> Close
         </span>
       </footer>
     </div>
