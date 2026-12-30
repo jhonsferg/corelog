@@ -57,11 +57,11 @@ func decodeStrict(w http.ResponseWriter, r *http.Request, dst any, allowEmpty bo
 		if allowEmpty && err == io.EOF {
 			return true
 		}
-		httpresponse.Error(w, validationError("el cuerpo de la petición no es válido"))
+		httpresponse.Error(w, validationError("the request body is not valid"))
 		return false
 	}
 	if _, err := dec.Token(); err != io.EOF {
-		httpresponse.Error(w, validationError("el cuerpo de la petición no es válido"))
+		httpresponse.Error(w, validationError("the request body is not valid"))
 		return false
 	}
 	return true
@@ -215,7 +215,7 @@ func (h *Handler) CreateDashboard(w http.ResponseWriter, r *http.Request) {
 	if req.OrganizationID != nil && *req.OrganizationID != "" {
 		id, err := uuid.Parse(*req.OrganizationID)
 		if err != nil {
-			httpresponse.Error(w, validationError("organization_id no es válido"))
+			httpresponse.Error(w, validationError("organization_id is not valid"))
 			return
 		}
 		in.OrganizationID = id
@@ -321,7 +321,7 @@ func (h *Handler) ReplaceGadgets(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if req.Gadgets == nil {
-		httpresponse.Error(w, validationError("gadgets es obligatorio"))
+		httpresponse.Error(w, validationError("gadgets is required"))
 		return
 	}
 	inputs := make([]port.GadgetInput, 0, len(*req.Gadgets))
@@ -330,8 +330,8 @@ func (h *Handler) ReplaceGadgets(w http.ResponseWriter, r *http.Request) {
 		if g.ID != nil && *g.ID != "" {
 			gid, err := uuid.Parse(*g.ID)
 			if err != nil {
-				httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidGadget, "el id del gadget no es válido").
-					WithDetails(apperror.FieldError{Field: "gadgets[" + strconv.Itoa(i) + "].id", Message: "no es un id válido"}))
+				httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidGadget, "the gadget id is not valid").
+					WithDetails(apperror.FieldError{Field: "gadgets[" + strconv.Itoa(i) + "].id", Message: "is not a valid id"}))
 				return
 			}
 			in.ID = &gid
@@ -371,15 +371,15 @@ func (h *Handler) SetShares(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if req.Shares == nil {
-		httpresponse.Error(w, validationError("shares es obligatorio"))
+		httpresponse.Error(w, validationError("shares is required"))
 		return
 	}
 	shares := make([]domain.Share, 0, len(*req.Shares))
 	for i, s := range *req.Shares {
 		target, err := uuid.Parse(s.TargetID)
 		if err != nil {
-			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidShare, "el destino no es un id válido").
-				WithDetails(apperror.FieldError{Field: "shares[" + strconv.Itoa(i) + "].target_id", Message: "no es un id válido"}))
+			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidShare, "the target is not a valid id").
+				WithDetails(apperror.FieldError{Field: "shares[" + strconv.Itoa(i) + "].target_id", Message: "is not a valid id"}))
 			return
 		}
 		shares = append(shares, domain.Share{Type: domain.ShareType(s.Type), TargetID: target, Permission: domain.Permission(s.Permission)})
