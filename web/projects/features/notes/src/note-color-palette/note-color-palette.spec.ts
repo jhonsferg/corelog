@@ -22,17 +22,17 @@ function setup() {
 }
 
 describe('NoteColorPalette', () => {
-  it('offers the eight colors as a radio group with names', () => {
+  it('offers the eight colors as a radio group with Spanish names', () => {
     const { swatches } = setup();
     expect(swatches().map((s) => s.getAttribute('aria-label'))).toEqual([
-      'Yellow',
-      'Blue',
-      'Green',
-      'Pink',
-      'Purple',
-      'Orange',
-      'Red',
-      'Gray',
+      'Amarillo',
+      'Azul',
+      'Verde',
+      'Rosa',
+      'Morado',
+      'Naranja',
+      'Rojo',
+      'Gris',
     ]);
     expect(swatches()[0].getAttribute('aria-checked')).toBe('true');
   });
