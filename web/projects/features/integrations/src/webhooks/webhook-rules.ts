@@ -18,40 +18,40 @@ export const ALL_EVENTS = '*';
 export const EVENT_GROUPS: readonly EventGroup[] = [
   {
     key: 'issue',
-    label: 'Incidencias',
+    label: 'Issues',
     events: [
-      { value: 'issue.created', label: 'Se crea una incidencia' },
-      { value: 'issue.updated', label: 'Se modifica una incidencia' },
-      { value: 'issue.transitioned', label: 'Cambia de estado' },
-      { value: 'issue.deleted', label: 'Se elimina' },
-      { value: 'issue.restored', label: 'Se restaura' },
+      { value: 'issue.created', label: 'An issue is created' },
+      { value: 'issue.updated', label: 'An issue is modified' },
+      { value: 'issue.transitioned', label: 'Changes status' },
+      { value: 'issue.deleted', label: 'Is deleted' },
+      { value: 'issue.restored', label: 'Is restored' },
     ],
   },
   {
     key: 'comment',
-    label: 'Comentarios',
-    events: [{ value: 'comment.created', label: 'Se añade un comentario' }],
+    label: 'Comments',
+    events: [{ value: 'comment.created', label: 'A comment is added' }],
   },
   {
     key: 'sprint',
     label: 'Sprints',
     events: [
-      { value: 'sprint.started', label: 'Empieza un sprint' },
-      { value: 'sprint.completed', label: 'Termina un sprint' },
+      { value: 'sprint.started', label: 'A sprint starts' },
+      { value: 'sprint.completed', label: 'A sprint ends' },
     ],
   },
   {
     key: 'version',
-    label: 'Versiones',
-    events: [{ value: 'version.released', label: 'Se publica una versión' }],
+    label: 'Versions',
+    events: [{ value: 'version.released', label: 'A version is released' }],
   },
 ];
 
 const ALL_VALUES: readonly string[] = EVENT_GROUPS.flatMap((g) => g.events.map((e) => e.value));
 
 export function eventLabel(value: string): string {
-  if (value === ALL_EVENTS) return 'Todos los eventos';
-  if (value === 'ping') return 'Prueba (ping)';
+  if (value === ALL_EVENTS) return 'All events';
+  if (value === 'ping') return 'Test (ping)';
   for (const group of EVENT_GROUPS) {
     const found = group.events.find((e) => e.value === value);
     if (found) return found.label;
@@ -118,17 +118,17 @@ export function checkWebhookUrl(raw: string): UrlCheck {
   } catch {
     return {
       valid: false,
-      message: 'Escribe una dirección completa, como https://ejemplo.com/hook.',
+      message: 'Write a full address, such as https://example.com/hook.',
     };
   }
   if (url.protocol !== 'https:' && url.protocol !== 'http:')
-    return { valid: false, message: 'La dirección debe empezar por https:// o http://.' };
+    return { valid: false, message: 'The address must start with https:// or http://.' };
   if (url.username || url.password)
-    return { valid: false, message: 'La dirección no puede incluir usuario ni contraseña.' };
+    return { valid: false, message: 'The address cannot include a user or password.' };
   if (isPrivateHost(url.hostname))
     return {
       valid: false,
-      message: 'No se permiten direcciones privadas ni locales (localhost, 192.168.x.x, 10.x.x.x).',
+      message: 'Private or local addresses are not allowed (localhost, 192.168.x.x, 10.x.x.x).',
     };
   return { valid: true, message: null };
 }
@@ -143,10 +143,10 @@ export function hostOf(url: string): string {
 }
 
 export const DELIVERY_LABELS: Readonly<Record<WebhookDeliveryStatus, string>> = {
-  pending: 'Pendiente',
-  success: 'Correcta',
-  failed: 'Fallida',
-  dead: 'Agotada',
+  pending: 'Pending',
+  success: 'Successful',
+  failed: 'Failed',
+  dead: 'Exhausted',
 };
 
 export const DELIVERY_TONES: Readonly<Record<WebhookDeliveryStatus, Tone>> = {
