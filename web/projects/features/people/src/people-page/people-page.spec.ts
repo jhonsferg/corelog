@@ -103,7 +103,7 @@ function rowOf(fixture: ComponentFixture<PeoplePage>, name: string): HTMLElement
 
 function typeInSearch(fixture: ComponentFixture<PeoplePage>, value: string): void {
   const input = fixture.nativeElement.querySelector(
-    'input[aria-label="Search people"]',
+    'input[aria-label="Buscar personas"]',
   ) as HTMLInputElement;
   input.value = value;
   input.dispatchEvent(new Event('input'));
@@ -126,7 +126,7 @@ describe('PeoplePage', () => {
     const fixture = create();
 
     await expectText(fixture, 'Ana Torres');
-    expect(fixture.nativeElement.textContent).toContain('Owner');
+    expect(fixture.nativeElement.textContent).toContain('Propietario');
     expect(fixture.nativeElement.textContent).toContain('marta@corelog.test');
     // The directory fills the content column: the table takes the remaining height of the page.
     expect(
@@ -139,23 +139,23 @@ describe('PeoplePage', () => {
   });
 
   it('shows the job title of each member in the directory', async () => {
-    setup({ listMembers: () => of([{ ...members[1], jobTitle: 'Data analyst' }]) });
+    setup({ listMembers: () => of([{ ...members[1], jobTitle: 'Analista de datos' }]) });
     const fixture = create();
 
-    await expectText(fixture, 'Data analyst');
-    expect(headerTexts(fixture)).toContain('Job title');
+    await expectText(fixture, 'Analista de datos');
+    expect(headerTexts(fixture)).toContain('Cargo');
   });
 
   it('shows the avatar, job title and role in the mobile card list', async () => {
     const restoreViewport = installViewport(390);
     try {
-      setup({ listMembers: () => of([{ ...members[1], jobTitle: 'Data analyst' }]) });
+      setup({ listMembers: () => of([{ ...members[1], jobTitle: 'Analista de datos' }]) });
       const fixture = create();
 
-      await expectText(fixture, 'Data analyst');
-      expect(headerTexts(fixture)).not.toContain('Job title');
+      await expectText(fixture, 'Analista de datos');
+      expect(headerTexts(fixture)).not.toContain('Cargo');
       expect(fixture.nativeElement.querySelector('[data-initials="LP"]')).not.toBeNull();
-      expect(fixture.nativeElement.textContent).toContain('Member');
+      expect(fixture.nativeElement.textContent).toContain('Miembro');
     } finally {
       restoreViewport();
     }
@@ -182,14 +182,14 @@ describe('PeoplePage', () => {
 
     typeInSearch(fixture, 'zzz');
 
-    await expectText(fixture, 'No results');
+    await expectText(fixture, 'Sin resultados');
   });
 
   it('shows the empty state when the organization has no members', async () => {
     setup({ listMembers: () => of([]) });
     const fixture = create();
 
-    await expectText(fixture, 'No people yet');
+    await expectText(fixture, 'Aún no hay personas');
   });
 
   it('shows the forbidden message for guests and retries on request', async () => {
@@ -207,7 +207,7 @@ describe('PeoplePage', () => {
     await expectText(fixture, FORBIDDEN_DIRECTORY_MESSAGE);
     const alert = fixture.nativeElement.querySelector('[role="alert"]') as HTMLElement;
     const retry = Array.from(alert.querySelectorAll('button')).find((button) =>
-      button.textContent?.includes('Retry'),
+      button.textContent?.includes('Reintentar'),
     );
     retry?.click();
     fixture.detectChanges();
@@ -233,7 +233,7 @@ describe('PeoplePage', () => {
     const { listMembers } = setup({ org: null });
     const fixture = create();
 
-    await expectText(fixture, 'Choose an organization');
+    await expectText(fixture, 'Elige una organización');
     expect(listMembers).not.toHaveBeenCalled();
   });
 });
