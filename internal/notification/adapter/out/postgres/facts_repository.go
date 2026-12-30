@@ -64,7 +64,7 @@ func (r *FactsRepository) Issue(ctx context.Context, issueID uuid.UUID) (*port.I
 		return nil, nil
 	}
 	if err != nil {
-		return nil, internal("no se pudo leer la incidencia", err)
+		return nil, internal("could not read the issue", err)
 	}
 	facts := &port.IssueFacts{
 		IssueID: row.ID, OrgID: row.OrgID, ProjectID: row.ProjectID, Key: row.Key, Summary: row.Summary,
@@ -74,12 +74,12 @@ func (r *FactsRepository) Issue(ctx context.Context, issueID uuid.UUID) (*port.I
 		facts.AssigneeID = *row.AssigneeID
 	}
 	if err := sqlx.SelectContext(ctx, r.ext(ctx), &facts.WatcherIDs, `SELECT user_id FROM watchers WHERE issue_id = $1 ORDER BY user_id`, issueID); err != nil {
-		return nil, internal("no se pudieron leer los observadores", err)
+		return nil, internal("could not read the watchers", err)
 	}
 	if err := sqlx.SelectContext(ctx, r.ext(ctx), &facts.ComponentLeadIDs, `
 		SELECT DISTINCT c.lead_id FROM issue_components ic JOIN components c ON c.id = ic.component_id AND c.deleted_at IS NULL
 		WHERE ic.issue_id = $1 AND c.lead_id IS NOT NULL ORDER BY c.lead_id`, issueID); err != nil {
-		return nil, internal("no se pudieron leer los responsables de componente", err)
+		return nil, internal("could not read the component leads", err)
 	}
 	return facts, nil
 }
@@ -96,7 +96,7 @@ func (r *FactsRepository) Project(ctx context.Context, projectID uuid.UUID) (*po
 		return nil, nil
 	}
 	if err != nil {
-		return nil, internal("no se pudo leer el proyecto", err)
+		return nil, internal("could not read the project", err)
 	}
 	return &port.ProjectFacts{ProjectID: row.ID, OrgID: row.Org, Name: row.Name, LeadID: row.Lead}, nil
 }
@@ -109,7 +109,7 @@ func (r *FactsRepository) TeamMembers(ctx context.Context, teamIDs []uuid.UUID) 
 	if err := sqlx.SelectContext(ctx, r.ext(ctx), &rows, `
 		SELECT team_id, user_id FROM team_members
 		WHERE team_id IN (SELECT jsonb_array_elements_text($1::jsonb)::uuid) ORDER BY team_id, user_id`, jsonIDs(teamIDs)); err != nil {
-		return nil, internal("no se pudieron leer los miembros del equipo", err)
+		return nil, internal("could not read the team members", err)
 	}
 	out := map[uuid.UUID][]uuid.UUID{}
 	for _, row := range rows {
@@ -127,7 +127,7 @@ func (r *FactsRepository) RoleMembers(ctx context.Context, projectID uuid.UUID, 
 	if err := sqlx.SelectContext(ctx, r.ext(ctx), &rows, `
 		SELECT role, user_id FROM project_members
 		WHERE project_id = $1 AND role IN (SELECT jsonb_array_elements_text($2::jsonb)) ORDER BY role, user_id`, projectID, string(encoded)); err != nil {
-		return nil, internal("no se pudieron leer los miembros del proyecto", err)
+		return nil, internal("could not read the project members", err)
 	}
 	out := map[string][]uuid.UUID{}
 	for _, row := range rows {
@@ -147,7 +147,7 @@ func (r *FactsRepository) Contacts(ctx context.Context, ids []uuid.UUID) (map[uu
 	if err := sqlx.SelectContext(ctx, r.ext(ctx), &rows, `
 		SELECT id, display_name, name, email, deactivated_at IS NULL AS active FROM users
 		WHERE id IN (SELECT jsonb_array_elements_text($1::jsonb)::uuid)`, jsonIDs(ids)); err != nil {
-		return nil, internal("no se pudieron leer los usuarios", err)
+		return nil, internal("could not read the users", err)
 	}
 	out := make(map[uuid.UUID]port.Contact, len(rows))
 	for _, row := range rows {
