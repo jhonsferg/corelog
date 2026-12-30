@@ -6,23 +6,23 @@ const OWN_SECTIONS: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'details' },
   {
     path: 'details',
-    title: 'Detalles del proyecto',
+    title: 'Project details',
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./details/project-details-page').then((m) => m.ProjectDetailsPage),
   },
   {
     path: 'access',
-    title: 'Acceso al proyecto',
+    title: 'Project access',
     loadComponent: () => import('./access/project-access-page').then((m) => m.ProjectAccessPage),
   },
   {
     path: 'roles',
-    title: 'Roles del proyecto',
+    title: 'Project roles',
     loadComponent: () => import('./roles/project-roles-page').then((m) => m.ProjectRolesPage),
   },
   {
     path: 'permissions',
-    title: 'Permisos del proyecto',
+    title: 'Project permissions',
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
       import('./permissions/project-permissions-matrix-page').then(
@@ -31,32 +31,32 @@ const OWN_SECTIONS: Routes = [
   },
   {
     path: 'issue-types',
-    title: 'Tipos de incidencia',
+    title: 'Issue types',
     loadComponent: () =>
       import('./issue-types/project-issue-types-page').then((m) => m.ProjectIssueTypesPage),
   },
   {
     path: 'versions',
-    title: 'Versiones',
+    title: 'Versions',
     loadComponent: () =>
       import('./versions/project-versions-page').then((m) => m.ProjectVersionsPage),
   },
   {
     path: 'components',
-    title: 'Componentes',
+    title: 'Components',
     loadComponent: () =>
       import('./components/project-components-page').then((m) => m.ProjectComponentsPage),
   },
   {
     path: 'fields',
-    title: 'Campos',
+    title: 'Fields',
     loadComponent: () => import('./fields/project-fields-page').then((m) => m.ProjectFieldsPage),
   },
 ];
 
 const DANGER_SECTION: Route = {
   path: 'danger',
-  title: 'Zona de peligro',
+  title: 'Danger zone',
   loadComponent: () => import('./danger/project-danger-page').then((m) => m.ProjectDangerPage),
 };
 
@@ -68,7 +68,7 @@ const DANGER_SECTION: Route = {
 export function createProjectSettingsRoute(extraSections: Routes): Route {
   return {
     path: 'settings',
-    title: 'Configuración',
+    title: 'Settings',
     loadComponent: () => import('./project-settings-shell').then((m) => m.ProjectSettingsShell),
     children: [...OWN_SECTIONS, ...extraSections, DANGER_SECTION],
   };
