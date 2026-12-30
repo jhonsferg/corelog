@@ -9,15 +9,15 @@ import { apiOrigin, authorizeUrl } from './oidc-request';
 /** Spanish message for a failed POST /oidc/session. 401 is handled by the page (the session is ended there). */
 export function oidcSessionFailureMessage(status: number): string {
   if (status === 403) {
-    return 'No se pudo iniciar la sesión en la aplicación que lo solicitó. Inténtalo de nuevo o contacta con tu administrador.';
+    return 'Could not sign in to the application that asked for it. Try again or contact your administrator.';
   }
   if (status === 429) {
-    return 'Hay demasiados intentos seguidos. Espera un momento y vuelve a intentarlo.';
+    return 'There are too many attempts in a row. Wait a moment and try again.';
   }
   if (status === 0) {
-    return 'No hay conexión con el servidor. Comprueba tu conexión e inténtalo de nuevo.';
+    return 'There is no connection to the server. Check your connection and try again.';
   }
-  return 'No pudimos completar el inicio de sesión por un problema del servidor. Inténtalo de nuevo.';
+  return 'We could not complete the sign-in because of a server problem. Try again.';
 }
 
 /**
