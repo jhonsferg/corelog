@@ -41,19 +41,19 @@ import { relativeTime } from './relative-time';
 const NARROW_TABLE_QUERY = '(max-width: 1023.98px)';
 
 const ALL_COLUMNS: DataTableColumn[] = [
-  { key: 'key', title: 'Clave', hideable: true },
-  { key: 'summary', title: 'Resumen', field: 'summary', ellipsis: true },
-  { key: 'type', title: 'Tipo', hideable: true },
-  { key: 'status', title: 'Estado', hideable: true },
-  { key: 'priority', title: 'Prioridad', hideable: true },
-  { key: 'assignee', title: 'Responsable', hideable: true },
-  { key: 'reporter', title: 'Informante', hideable: true },
-  { key: 'project', title: 'Proyecto', hideable: true },
-  { key: 'labels', title: 'Etiquetas', hideable: true },
-  { key: 'points', title: 'Puntos', hideable: true, align: 'right' },
-  { key: 'due', title: 'Vencimiento', hideable: true },
-  { key: 'created', title: 'Creada', hideable: true },
-  { key: 'updated', title: 'Actualizado', hideable: true },
+  { key: 'key', title: 'Key', hideable: true },
+  { key: 'summary', title: 'Summary', field: 'summary', ellipsis: true },
+  { key: 'type', title: 'Type', hideable: true },
+  { key: 'status', title: 'Status', hideable: true },
+  { key: 'priority', title: 'Priority', hideable: true },
+  { key: 'assignee', title: 'Assignee', hideable: true },
+  { key: 'reporter', title: 'Reporter', hideable: true },
+  { key: 'project', title: 'Project', hideable: true },
+  { key: 'labels', title: 'Labels', hideable: true },
+  { key: 'points', title: 'Points', hideable: true, align: 'right' },
+  { key: 'due', title: 'Due date', hideable: true },
+  { key: 'created', title: 'Created', hideable: true },
+  { key: 'updated', title: 'Updated', hideable: true },
 ];
 
 /** The columns shown when the caller does not choose them. */
@@ -129,7 +129,7 @@ export class IssueList {
   protected updatedText(issue: Issue): string {
     return (
       relativeTime(issue.updatedAt) ??
-      this.datePipe.transform(issue.updatedAt, 'dd/MM/yyyy') ??
+      this.datePipe.transform(issue.updatedAt, 'MM/dd/yyyy') ??
       issue.updatedAt
     );
   }
@@ -147,7 +147,7 @@ export class IssueList {
   }
 
   protected dateText(value: string | null): string {
-    return value ? (this.datePipe.transform(value, 'dd/MM/yyyy') ?? value) : '';
+    return value ? (this.datePipe.transform(value, 'MM/dd/yyyy') ?? value) : '';
   }
 
   protected labelsText(issue: Issue): string {
