@@ -11,7 +11,7 @@ function withLanes(): BoardView {
     board: { ...base.board, swimlaneMode: 'assignee' },
     swimlanes: [
       { id: 'u1', name: 'Ada', kind: 'assignee', count: 2 },
-      { id: 'unassigned', name: 'Unassigned', kind: 'assignee', count: 1 },
+      { id: 'unassigned', name: 'Sin asignar', kind: 'assignee', count: 1 },
     ],
     columns: base.columns.map((column) => ({
       ...column,
@@ -26,7 +26,7 @@ function withLanes(): BoardView {
 describe('boardHeaders', () => {
   it('lists the columns with their WIP data and the estimate under the chosen estimation', () => {
     const headers = boardHeaders(boardViewOf(), 'story_points');
-    expect(headers.map((h) => h.name)).toEqual(['To Do', 'In Progress', 'Done']);
+    expect(headers.map((h) => h.name)).toEqual(['Por hacer', 'En curso', 'Hecho']);
     expect(headers[0].estimate).toBe(4);
     expect(headers[1]).toMatchObject({ max: 1, wipState: 'at_max' });
     expect(boardHeaders(boardViewOf(), 'issue_count')[0].estimate).toBe(2);
@@ -38,7 +38,7 @@ describe('boardHeaders', () => {
       ...base,
       unmappedColumn: {
         id: UNMAPPED_COLUMN_ID,
-        name: 'Unassigned',
+        name: 'Sin asignar',
         statusIds: ['x'],
         count: 1,
         total: 1,
@@ -68,7 +68,7 @@ describe('boardRows', () => {
 
   it('groups the cards by swimlane, one row per lane', () => {
     const rows = boardRows(withLanes());
-    expect(rows.map((row) => row.name)).toEqual(['Ada', 'Unassigned']);
+    expect(rows.map((row) => row.name)).toEqual(['Ada', 'Sin asignar']);
     expect(rows[0].hasHeader).toBe(true);
     expect(rows[0].cells[0].cards.map((card) => card.id)).toEqual(['1']);
     expect(rows[1].cells[0].cards.map((card) => card.id)).toEqual(['2']);
@@ -88,16 +88,16 @@ describe('boardRows', () => {
       ],
     };
     const rows = boardRows(stray);
-    expect(rows.at(-1)?.name).toBe('Others');
+    expect(rows.at(-1)?.name).toBe('Otras');
     expect(rows.at(-1)?.cells[0].cards.map((card) => card.id)).toEqual(['7']);
   });
 });
 
 describe('texts', () => {
-  it('writes the estimate and the announcement', () => {
+  it('writes the estimate and the announcement in Spanish', () => {
     expect(estimateText(8, 'story_points')).toBe('8 pts');
-    expect(estimateText(2.5, 'time')).toBe('2.5 h');
+    expect(estimateText(2.5, 'time')).toBe('2,5 h');
     expect(estimateText(3, 'issue_count')).toBe('');
-    expect(moveAnnouncement('CORE-1', 'In Progress')).toBe('CORE-1 moved to In Progress');
+    expect(moveAnnouncement('CORE-1', 'En curso')).toBe('CORE-1 movida a En curso');
   });
 });
