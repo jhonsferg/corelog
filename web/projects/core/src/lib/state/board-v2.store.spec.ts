@@ -14,7 +14,7 @@ import { viewOf } from './board-v2-fixtures';
 const SUMMARY: BoardSummary = {
   id: 'b1',
   projectId: 'p1',
-  name: 'Board',
+  name: 'Tablero',
   type: 'kanban',
   isDefault: true,
   columnCount: 3,
@@ -29,7 +29,7 @@ function resultOf(exceeded = false): BoardMoveResult {
   return {
     issueId: 'a',
     columnId: 'c2',
-    status: { id: 's-doing', name: 'In Progress', category: 'in_progress' },
+    status: { id: 's-doing', name: 'En curso', category: 'in_progress' },
     transitionId: 't',
     transitioned: true,
     rank: 'n',
@@ -107,7 +107,7 @@ describe('BoardViewStore', () => {
 
     answer.next(resultOf());
     answer.complete();
-    expect(store.announcement()).toContain('moved to c2');
+    expect(store.announcement()).toContain('movida a c2');
     expect(store.moveError()).toBeNull();
     expect(api.view).toHaveBeenCalledTimes(2);
   });
@@ -117,7 +117,7 @@ describe('BoardViewStore', () => {
     api.view.mockReturnValue(NEVER);
     api.moveCard.mockReturnValue(of(resultOf(true)));
     store.move('a', 'c2');
-    expect(store.wipWarning()).toContain('limit');
+    expect(store.wipWarning()).toContain('límite');
     expect(idsOf(store, 1)).toContain('a');
   });
 
@@ -127,7 +127,7 @@ describe('BoardViewStore', () => {
     store.move('a', 'c2');
     expect(idsOf(store, 0)).toEqual(['a', 'b', 'c']);
     expect(idsOf(store, 1)).toEqual(['d']);
-    expect(store.moveError()).toContain('transition');
+    expect(store.moveError()).toContain('transición');
   });
 
   it('asks which transition to use when several lead to the column', () => {
@@ -158,7 +158,7 @@ describe('BoardViewStore', () => {
       throwError(() =>
         errorOf(422, 'issue.required_field_missing', [
           { field: 'transition_id', message: 'finish' },
-          { field: 'comment', message: 'required' },
+          { field: 'comment', message: 'obligatorio' },
         ]),
       ),
     );
@@ -200,16 +200,16 @@ describe('BoardViewStore', () => {
 });
 
 describe('board error messages', () => {
-  it('maps the move codes to copy', () => {
-    expect(boardMoveErrorMessage(errorOf(409, 'project.archived'))).toContain('archived');
-    expect(boardMoveErrorMessage(errorOf(409, 'issue.status_conflict'))).toContain('Someone else');
-    expect(boardMoveErrorMessage(errorOf(403, 'forbidden'))).toContain('permission');
-    expect(boardMoveErrorMessage(errorOf(500, 'x'))).toContain('could not be moved');
+  it('maps the move codes to Spanish', () => {
+    expect(boardMoveErrorMessage(errorOf(409, 'project.archived'))).toContain('archivado');
+    expect(boardMoveErrorMessage(errorOf(409, 'issue.status_conflict'))).toContain('Otra persona');
+    expect(boardMoveErrorMessage(errorOf(403, 'forbidden'))).toContain('permiso');
+    expect(boardMoveErrorMessage(errorOf(500, 'x'))).toContain('No se pudo mover');
   });
 
-  it('maps the settings codes to copy', () => {
-    expect(boardSettingsErrorMessage(errorOf(409, 'board.name_taken'))).toContain('already exists');
-    expect(boardSettingsErrorMessage(errorOf(422, 'board.invalid_query'))).toContain('query');
-    expect(boardSettingsErrorMessage(errorOf(403, 'x'))).toContain('administrator');
+  it('maps the settings codes to Spanish', () => {
+    expect(boardSettingsErrorMessage(errorOf(409, 'board.name_taken'))).toContain('Ya existe');
+    expect(boardSettingsErrorMessage(errorOf(422, 'board.invalid_query'))).toContain('consulta');
+    expect(boardSettingsErrorMessage(errorOf(403, 'x'))).toContain('administra');
   });
 });
