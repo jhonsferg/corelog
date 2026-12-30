@@ -14,10 +14,10 @@
 
     @switch (kind()) {
       @case ('assign') {
-        <app-field-row label="Assignee" helper="Leave it empty to remove the assignee.">
+        <app-field-row label="Responsable" helper="Déjalo vacío para quitar el responsable.">
           <app-user-picker
-            ariaLabel="Assignee"
-            placeholder="Unassigned"
+            ariaLabel="Responsable"
+            placeholder="Sin asignar"
             [users]="users()"
             [value]="assignee()"
             (valueChange)="assignee.set($event)"
@@ -26,10 +26,10 @@
         </app-field-row>
       }
       @case ('set_priority') {
-        <app-field-row #prioRow label="Priority" [required]="true">
+        <app-field-row #prioRow label="Prioridad" [required]="true">
           <app-select-field
             [inputId]="prioRow.controlId"
-            ariaLabel="Priority"
+            ariaLabel="Prioridad"
             [options]="priorityOptions()"
             [ngModel]="priority()"
             [ngModelOptions]="{ standalone: true }"
@@ -38,10 +38,10 @@
         </app-field-row>
       }
       @case ('move') {
-        <app-field-row #projRow label="Target project" [required]="true">
+        <app-field-row #projRow label="Proyecto de destino" [required]="true">
           <app-select-field
             [inputId]="projRow.controlId"
-            ariaLabel="Target project"
+            ariaLabel="Proyecto de destino"
             [options]="projectOptions()"
             [ngModel]="project()"
             [ngModelOptions]="{ standalone: true }"
@@ -49,13 +49,13 @@
           />
         </app-field-row>
         <p class="issue-bulk__note">
-          If the target does not accept the type, priority or status of an issue, it is shown below
-          and that issue will not be moved.
+          Si el destino no admite el tipo, la prioridad o el estado de una incidencia, se indicará
+          abajo y esa incidencia no se moverá.
         </p>
       }
       @case ('delete') {
         <p class="issue-bulk__note">
-          The issues will no longer appear in lists, boards and searches.
+          Las incidencias dejarán de aparecer en listas, tableros y búsquedas.
         </p>
       }
     }
@@ -73,7 +73,7 @@
   </form>
   <p-button
     dialogFooter
-    [label]="failures().length > 0 ? 'Close' : 'Cancel'"
+    [label]="failures().length > 0 ? 'Cerrar' : 'Cancelar'"
     severity="secondary"
     [text]="true"
     class="touch-target"
