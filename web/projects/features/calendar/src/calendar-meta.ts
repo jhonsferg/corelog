@@ -11,21 +11,21 @@ export interface KindMeta {
 }
 
 export const KIND_META: Readonly<Record<CalendarItemKind, KindMeta>> = {
-  event: { label: 'Evento', icon: 'pi pi-calendar' },
-  issue_due: { label: 'Vence una incidencia', icon: 'pi pi-clock' },
-  issue_start: { label: 'Empieza una incidencia', icon: 'pi pi-play' },
-  sprint_start: { label: 'Inicio de sprint', icon: 'pi pi-play-circle' },
-  sprint_end: { label: 'Fin de sprint', icon: 'pi pi-flag' },
-  version_release: { label: 'Lanzamiento de versión', icon: 'pi pi-box' },
+  event: { label: 'Event', icon: 'pi pi-calendar' },
+  issue_due: { label: 'An issue is due', icon: 'pi pi-clock' },
+  issue_start: { label: 'An issue starts', icon: 'pi pi-play' },
+  sprint_start: { label: 'Sprint start', icon: 'pi pi-play-circle' },
+  sprint_end: { label: 'Sprint end', icon: 'pi pi-flag' },
+  version_release: { label: 'Version release', icon: 'pi pi-box' },
 };
 
 export const GROUP_META: Readonly<
   Record<CalendarKindGroup, { readonly label: string; readonly color: string }>
 > = {
-  events: { label: 'Eventos', color: 'var(--cl-chart-1)' },
-  issues: { label: 'Incidencias', color: 'var(--cl-chart-2)' },
+  events: { label: 'Events', color: 'var(--cl-chart-1)' },
+  issues: { label: 'Issues', color: 'var(--cl-chart-2)' },
   sprints: { label: 'Sprints', color: 'var(--cl-chart-4)' },
-  versions: { label: 'Versiones', color: 'var(--cl-chart-3)' },
+  versions: { label: 'Versions', color: 'var(--cl-chart-3)' },
 };
 
 /** Chart token of each event color key. Derived dates are colored by their kind. */
@@ -57,42 +57,42 @@ export function itemColor(item: Pick<CalendarItem, 'kind' | 'color'>): string {
 }
 
 export const COLOR_OPTIONS: readonly { readonly value: string; readonly label: string }[] = [
-  { value: 'blue', label: 'Azul' },
-  { value: 'indigo', label: 'Índigo' },
-  { value: 'purple', label: 'Morado' },
-  { value: 'pink', label: 'Rosa' },
-  { value: 'red', label: 'Rojo' },
-  { value: 'orange', label: 'Naranja' },
-  { value: 'amber', label: 'Ámbar' },
-  { value: 'green', label: 'Verde' },
-  { value: 'teal', label: 'Turquesa' },
-  { value: 'gray', label: 'Gris' },
+  { value: 'blue', label: 'Blue' },
+  { value: 'indigo', label: 'Indigo' },
+  { value: 'purple', label: 'Purple' },
+  { value: 'pink', label: 'Pink' },
+  { value: 'red', label: 'Red' },
+  { value: 'orange', label: 'Orange' },
+  { value: 'amber', label: 'Amber' },
+  { value: 'green', label: 'Green' },
+  { value: 'teal', label: 'Teal' },
+  { value: 'gray', label: 'Gray' },
 ];
 
 export const RSVP_LABEL: Readonly<Record<RsvpResponse, string>> = {
-  needs_action: 'Sin responder',
-  accepted: 'Asistiré',
-  declined: 'No asistiré',
-  tentative: 'Quizá',
+  needs_action: 'No answer',
+  accepted: 'Going',
+  declined: 'Not going',
+  tentative: 'Maybe',
 };
 
 export const VISIBILITY_LABEL = {
-  private: 'Solo yo y los invitados',
-  project: 'Miembros del proyecto',
-  organization: 'Toda la organización',
+  private: 'Only me and the guests',
+  project: 'Project members',
+  organization: 'The whole organization',
 } as const;
 
-/** Time range for an accessible name or a chip: "10:00 - 11:00", or "Todo el día". */
+/** Time range for an accessible name or a chip: "10:00 - 11:00", or "All day". */
 export function timeLabel(item: CalendarItem): string {
-  if (item.allDay) return 'Todo el día';
+  if (item.allDay) return 'All day';
   const format = (iso: string): string =>
-    new Date(iso).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+    new Date(iso).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
   return `${format(item.startsAt)} - ${format(item.endsAt)}`;
 }
 
 /** Name read by a screen reader for one item. */
 export function itemAriaLabel(item: CalendarItem): string {
   const kind = KIND_META[item.kind].label;
-  const project = item.projectKey ? `, proyecto ${item.projectKey}` : '';
+  const project = item.projectKey ? `, project ${item.projectKey}` : '';
   return `${kind}: ${item.title}, ${timeLabel(item)}${project}`;
 }
