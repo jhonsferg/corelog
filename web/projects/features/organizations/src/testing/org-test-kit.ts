@@ -22,7 +22,7 @@ export function orgOf(role: OrgRole, overrides: Partial<Organization> = {}): Org
     id: ORG_ID,
     slug: 'acme',
     name: 'Acme',
-    description: 'Test Team',
+    description: 'Equipo de pruebas',
     settings: {
       whoCanCreateProjects: 'members',
       whoCanCreateTeams: 'admins',
