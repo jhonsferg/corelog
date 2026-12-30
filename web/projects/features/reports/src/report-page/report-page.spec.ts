@@ -177,7 +177,7 @@ describe('ReportPage', () => {
     expect(click).toHaveBeenCalled();
   });
 
-  it('reports a failed export with a Spanish toast', async () => {
+  it('reports a failed export with a toast', async () => {
     const { fixture, env } = await open('/projects/SCRUM/reports/workload', {
       csv: () => throwError(() => ({ status: 500 })),
     });
