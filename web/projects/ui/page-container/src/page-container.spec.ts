@@ -35,10 +35,10 @@ function mockViewport(narrow: boolean): () => void {
       @if (fillChild()) {
         <section>x</section>
       } @else {
-        <p>Page content</p>
+        <p>Contenido de la página</p>
       }
       @if (withSidebar()) {
-        <p appPageSidebar>Detail</p>
+        <p appPageSidebar>Detalle</p>
       }
     </app-page-container>
   `,
@@ -72,7 +72,7 @@ describe('PageContainer', () => {
 
   it('renders the children inside the container', () => {
     const { el } = create();
-    expect(el.textContent).toContain('Page content');
+    expect(el.textContent).toContain('Contenido de la página');
   });
 
   it.each(['reading', 'wide', 'fluid'] as const)(
@@ -115,8 +115,8 @@ describe('PageContainer', () => {
     host.withSidebar.set(true);
     fixture.detectChanges();
     const aside = el.querySelector('aside');
-    expect(aside?.getAttribute('aria-label')).toBe('Side panel');
-    expect(aside?.textContent).toContain('Detail');
+    expect(aside?.getAttribute('aria-label')).toBe('Panel lateral');
+    expect(aside?.textContent).toContain('Detalle');
     const root = el.querySelector('.page-container');
     expect(root?.getAttribute('data-has-sidebar')).toBe('true');
     expect(root?.getAttribute('data-stacked')).toBe('false');
