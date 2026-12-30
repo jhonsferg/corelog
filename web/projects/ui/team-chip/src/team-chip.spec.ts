@@ -35,22 +35,22 @@ describe('TeamChip', () => {
   it('shows the name with the plural member count', () => {
     const el = create({ id: 't-1', name: 'Plataforma', memberCount: 4 });
     expect(findByText(el, 'Plataforma')).toBeDefined();
-    expect(findByText(el, '4 miembros')).toBeDefined();
+    expect(findByText(el, '4 members')).toBeDefined();
   });
 
   it('uses the singular for one member and hides the count when absent', () => {
     const single = create({ id: 't-2', name: 'Soporte', memberCount: 1 });
-    expect(findByText(single, '1 miembro')).toBeDefined();
+    expect(findByText(single, '1 member')).toBeDefined();
     TestBed.resetTestingModule();
     const none = create({ id: 't-3', name: 'Soporte' });
-    expect(none.textContent).not.toMatch(/miembro/);
+    expect(none.textContent).not.toMatch(/member/);
   });
 
   it('renders a link only when href is given', () => {
-    const el = create({ id: 't-4', name: 'Diseño', href: '/equipos/t-4' });
+    const el = create({ id: 't-4', name: 'Design', href: '/teams/t-4' });
     const link = el.querySelector('a');
-    expect(link?.getAttribute('href')).toBe('/equipos/t-4');
-    expect(link?.textContent).toContain('Diseño');
+    expect(link?.getAttribute('href')).toBe('/teams/t-4');
+    expect(link?.textContent).toContain('Design');
   });
 
   it('renders a hostile name as text', () => {
@@ -61,11 +61,11 @@ describe('TeamChip', () => {
 
 describe('TeamChip text wrapping', () => {
   it('exposes the full team name and member count as title so truncated text keeps a tooltip', () => {
-    const el = create({ id: 't-1', name: 'Plataforma de datos internos', memberCount: 3 });
-    expect(findByText(el, 'Plataforma de datos internos')?.getAttribute('title')).toBe(
-      'Plataforma de datos internos',
+    const el = create({ id: 't-1', name: 'Internal data platform', memberCount: 3 });
+    expect(findByText(el, 'Internal data platform')?.getAttribute('title')).toBe(
+      'Internal data platform',
     );
-    expect(findByText(el, '3 miembros')?.getAttribute('title')).toBe('3 miembros');
+    expect(findByText(el, '3 members')?.getAttribute('title')).toBe('3 members');
   });
 });
 
