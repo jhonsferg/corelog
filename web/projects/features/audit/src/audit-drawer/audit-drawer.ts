@@ -3,10 +3,10 @@ import { auditDiff, type AuditEntry } from '@corelog/core';
 import { SidePanel } from '@corelog/ui/side-panel';
 
 const CHANGE_LABEL = {
-  added: 'New',
-  removed: 'Deleted',
-  changed: 'Changed',
-  same: 'No changes',
+  added: 'Nuevo',
+  removed: 'Eliminado',
+  changed: 'Cambió',
+  same: 'Sin cambios',
 } as const;
 
 /** Detail of one audit entry: who, when, from where and what changed, shown as text only. */
@@ -34,7 +34,7 @@ export class AuditDrawer {
   );
 
   protected formatDate(iso: string): string {
-    return new Date(iso).toLocaleString('en-US', {
+    return new Date(iso).toLocaleString('es-ES', {
       dateStyle: 'full',
       timeStyle: 'medium',
     });
