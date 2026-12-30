@@ -14,17 +14,17 @@ function textFor(status: IssueStatus): string {
 
 describe('StatusTag', () => {
   it('renders the open status label', () => {
-    expect(textFor('open')).toBe('Open');
+    expect(textFor('open')).toBe('Abierto');
   });
 
   it('renders the in_progress status label', () => {
-    expect(textFor('in_progress')).toBe('In progress');
+    expect(textFor('in_progress')).toBe('En progreso');
   });
 
   it('renders the resolved and closed status labels', () => {
-    expect(textFor('resolved')).toBe('Resolved');
+    expect(textFor('resolved')).toBe('Resuelto');
     TestBed.resetTestingModule();
-    expect(textFor('closed')).toBe('Closed');
+    expect(textFor('closed')).toBe('Cerrado');
   });
 });
 
@@ -34,12 +34,12 @@ describe('StatusTag with a workflow status', () => {
     const fixture = TestBed.createComponent(StatusTag);
     fixture.componentRef.setInput('status', 'open');
     fixture.componentRef.setInput('workflowStatus', {
-      name: 'In Review',
+      name: 'En revisión',
       category: 'in_progress',
     });
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.textContent?.trim()).toBe('In Review');
+    expect(el.textContent?.trim()).toBe('En revisión');
     expect(el.querySelector('.tone-tag--blue')).not.toBeNull();
   });
 });
