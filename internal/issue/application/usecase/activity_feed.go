@@ -15,7 +15,7 @@ import (
 const (
 	deletedUserName    = "Deleted user"
 	deletedLabelName   = "Deleted label"
-	deletedCatalogName = "Elemento eliminado"
+	deletedCatalogName = "Deleted item"
 	unnamedCustomField = "Custom field"
 )
 
