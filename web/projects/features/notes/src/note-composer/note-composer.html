@@ -1,14 +1,12 @@
-<section class="note-composer" [attr.data-color]="color()" aria-label="Nueva nota">
+<section class="note-composer" [attr.data-color]="color()" aria-label="New note">
   @if (!expanded()) {
     <button type="button" class="note-composer__collapsed" (click)="expand()">
       <i class="pi pi-pencil" aria-hidden="true"></i>
-      <span>Escribe una nota…</span>
+      <span>Write a note…</span>
     </button>
   } @else {
     <form class="note-composer__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <label class="note-composer__sr" for="note-composer-title"
-        >Título de la nota (opcional)</label
-      >
+      <label class="note-composer__sr" for="note-composer-title">Note title (optional)</label>
       <input
         #titleField
         id="note-composer-title"
@@ -17,14 +15,14 @@
         class="note-composer__title"
         formControlName="title"
         autocomplete="off"
-        placeholder="Título (opcional)"
+        placeholder="Title (optional)"
         [attr.maxlength]="titleMax"
         (input)="onEdit()"
       />
 
       <app-rich-text-editor
-        ariaLabel="Texto de la nota"
-        placeholder="Escribe tu nota. Puedes usar Markdown."
+        ariaLabel="Note text"
+        placeholder="Write your note. You can use Markdown."
         formControlName="body"
         [minRows]="3"
         [maxRows]="10"
@@ -33,11 +31,11 @@
       />
 
       @if (showEmptyError()) {
-        <p class="note-composer__error" role="alert">Escribe un título o el texto de la nota.</p>
+        <p class="note-composer__error" role="alert">Write a title or the text of the note.</p>
       }
       @if (form.controls.body.errors?.['maxlength']) {
         <p class="note-composer__error" role="alert">
-          El texto admite hasta {{ bodyMax }} caracteres.
+          The text allows up to {{ bodyMax }} characters.
         </p>
       }
 
@@ -45,25 +43,25 @@
         <app-note-tags-input [(tags)]="tags" [suggestions]="suggestions()" />
         <div class="note-composer__color">
           <span class="note-composer__color-label">Color</span>
-          <app-note-color-palette [(value)]="color" label="Color de la nota" />
+          <app-note-color-palette [(value)]="color" label="Note color" />
         </div>
       </div>
 
       <div class="note-composer__footer">
         <span class="note-composer__privacy">
           <i class="pi pi-lock" aria-hidden="true"></i>
-          Solo tú puedes ver tus notas
+          Only you can see your notes
         </span>
         <div class="note-composer__buttons">
           <p-button
             type="button"
-            label="Cancelar"
+            label="Cancel"
             severity="secondary"
             [text]="true"
             [disabled]="saving()"
             (onClick)="cancel()"
           />
-          <p-button type="submit" label="Guardar nota" [loading]="saving()" />
+          <p-button type="submit" label="Save note" [loading]="saving()" />
         </div>
       </div>
     </form>
