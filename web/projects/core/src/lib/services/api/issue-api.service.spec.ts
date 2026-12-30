@@ -17,10 +17,10 @@ const issue = {
   project_id: '00000000-0000-4000-8000-000000000001',
   key: 'CORE-12',
   project_key: 'CORE',
-  summary: 'Error al exportar',
-  description: 'Detalle',
+  summary: 'Export failed',
+  description: 'Detail',
   status: 'open',
-  priority: { id: 'prio-high', name: 'Alta', icon: 'arrow-up', color: 'orange' },
+  priority: { id: 'prio-high', name: 'High', icon: 'arrow-up', color: 'orange' },
   issue_type: { id: 'type-bug', name: 'Error', icon: 'bug', color: 'red', hierarchy_level: 0 },
   resolution: null,
   resolved_at: null,
@@ -67,9 +67,9 @@ describe('IssueApiService', () => {
       expect(page?.items[0]).toMatchObject({
         id: ISSUE_ID,
         key: 'CORE-12',
-        summary: 'Error al exportar',
+        summary: 'Export failed',
         status: 'open',
-        priority: { id: 'prio-high', name: 'Alta', icon: 'arrow-up', color: 'orange' },
+        priority: { id: 'prio-high', name: 'High', icon: 'arrow-up', color: 'orange' },
         issueType: { id: 'type-bug', name: 'Error', icon: 'bug', color: 'red', hierarchyLevel: 0 },
         resolution: null,
         resolvedAt: null,
@@ -85,13 +85,13 @@ describe('IssueApiService', () => {
           data: [
             {
               ...issue,
-              resolution: { id: 'res-done', name: 'Hecho' },
+              resolution: { id: 'res-done', name: 'Done' },
               resolved_at: '2026-11-25T10:00:00Z',
             },
           ],
           meta: { page: 1, page_size: 20, total: 1 },
         });
-      expect(resolved?.resolution).toEqual({ id: 'res-done', name: 'Hecho' });
+      expect(resolved?.resolution).toEqual({ id: 'res-done', name: 'Done' });
       expect(resolved?.resolvedAt).toBe('2026-11-25T10:00:00Z');
     });
 
@@ -174,9 +174,9 @@ describe('IssueApiService', () => {
         data: [
           {
             id: 'close',
-            name: 'Cerrar',
+            name: 'Close',
             to_status: 'closed',
-            to: { id: 's-done', name: 'Hecho', category: 'done' },
+            to: { id: 's-done', name: 'Done', category: 'done' },
             required_fields: ['due_date'],
             requires_comment: true,
             requires_resolution: false,
@@ -188,9 +188,9 @@ describe('IssueApiService', () => {
 
       expect(first).toEqual({
         id: 'close',
-        name: 'Cerrar',
+        name: 'Close',
         toStatus: 'closed',
-        to: { id: 's-done', name: 'Hecho', category: 'done' },
+        to: { id: 's-done', name: 'Done', category: 'done' },
         requiredFields: ['due_date'],
         requiresComment: true,
         requiresResolution: false,
@@ -219,9 +219,9 @@ describe('IssueApiService', () => {
         expected_status_id: 's-open',
       });
       request.flush({
-        data: { ...issue, workflow_status: { id: 's-done', name: 'Hecho', category: 'done' } },
+        data: { ...issue, workflow_status: { id: 's-done', name: 'Done', category: 'done' } },
       });
-      expect(result?.workflowStatus).toEqual({ id: 's-done', name: 'Hecho', category: 'done' });
+      expect(result?.workflowStatus).toEqual({ id: 's-done', name: 'Done', category: 'done' });
     });
 
     it('sends exactly the selector of a bulk transition', () => {
@@ -258,7 +258,7 @@ describe('IssueApiService', () => {
     it('maps the camelCase details to the snake_case body', () => {
       service
         .updateDetails(ISSUE_ID, {
-          summary: 'Nuevo',
+          summary: 'New',
           description: 'Texto',
           priorityId: 'prio-low',
           issueTypeId: 'type-story',
@@ -268,7 +268,7 @@ describe('IssueApiService', () => {
 
       const request = httpMock.expectOne(`/api/v1/issues/${ISSUE_ID}/details`);
       expect(request.request.body).toEqual({
-        summary: 'Nuevo',
+        summary: 'New',
         description: 'Texto',
         priority_id: 'prio-low',
         issue_type_id: 'type-story',
@@ -293,7 +293,7 @@ describe('IssueApiService', () => {
       let created: { summary: string } | undefined;
       service
         .create({
-          summary: 'Nueva',
+          summary: 'New',
           description: '',
           priorityId: 'prio-medium',
           issueTypeId: 'type-task',
@@ -301,12 +301,12 @@ describe('IssueApiService', () => {
         .subscribe((issue) => (created = issue));
       const post = httpMock.expectOne('/api/v1/issues');
       expect(post.request.body).toMatchObject({
-        summary: 'Nueva',
+        summary: 'New',
         issue_type_id: 'type-task',
         priority_id: 'prio-medium',
       });
-      post.flush({ data: { ...issue, summary: 'Nueva' } });
-      expect(created?.summary).toBe('Nueva');
+      post.flush({ data: { ...issue, summary: 'New' } });
+      expect(created?.summary).toBe('New');
     });
   });
 
@@ -329,15 +329,15 @@ describe('IssueApiService', () => {
       });
       expect(comments).toEqual([expect.objectContaining({ body: 'Hola', deletedAt: null })]);
 
-      service.createComment(ISSUE_ID, 'Nuevo').subscribe();
+      service.createComment(ISSUE_ID, 'New').subscribe();
       const post = httpMock.expectOne(`/api/v1/issues/${ISSUE_ID}/comments`);
-      expect(post.request.body).toEqual({ body: 'Nuevo' });
+      expect(post.request.body).toEqual({ body: 'New' });
       post.flush({
         data: {
           id: 'c-2',
           issue_id: ISSUE_ID,
           author_id: 'u-1',
-          body: 'Nuevo',
+          body: 'New',
           created_at: 'a',
           updated_at: 'b',
           deleted_at: null,
@@ -345,22 +345,22 @@ describe('IssueApiService', () => {
       });
 
       let edited: { body: string; updatedAt: string } | undefined;
-      service.updateComment(ISSUE_ID, 'c-2', 'Corregido').subscribe((c) => (edited = c));
+      service.updateComment(ISSUE_ID, 'c-2', 'Fixed').subscribe((c) => (edited = c));
       const patch = httpMock.expectOne(`/api/v1/issues/${ISSUE_ID}/comments/c-2`);
       expect(patch.request.method).toBe('PATCH');
-      expect(patch.request.body).toEqual({ body: 'Corregido' });
+      expect(patch.request.body).toEqual({ body: 'Fixed' });
       patch.flush({
         data: {
           id: 'c-2',
           issue_id: ISSUE_ID,
           author_id: 'u-1',
-          body: 'Corregido',
+          body: 'Fixed',
           created_at: 'a',
           updated_at: 'c',
           deleted_at: null,
         },
       });
-      expect(edited).toEqual(expect.objectContaining({ body: 'Corregido', updatedAt: 'c' }));
+      expect(edited).toEqual(expect.objectContaining({ body: 'Fixed', updatedAt: 'c' }));
 
       service.deleteComment(ISSUE_ID, 'c-2').subscribe();
       httpMock.expectOne(`/api/v1/issues/${ISSUE_ID}/comments/c-2`).flush(null);
@@ -421,7 +421,7 @@ describe('IssueApiService', () => {
       httpMock
         .expectOne(`/api/v1/issues/${ISSUE_ID}/transitions`)
         .flush(
-          { error: { message: 'Transición no válida', code: 'workflow.transition_not_allowed' } },
+          { error: { message: 'Invalid transition', code: 'workflow.transition_not_allowed' } },
           { status: 409, statusText: 'Conflict' },
         );
 
