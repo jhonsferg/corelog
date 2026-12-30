@@ -151,13 +151,13 @@ func DefaultTitle(gadgetType string) string {
 	case GadgetSprintBurndown:
 		return "Sprint burndown"
 	case GadgetActivityStream:
-		return "Actividad reciente"
+		return "Recent activity"
 	case GadgetRecentProjects:
 		return "Recent projects"
 	case GadgetFavorites:
-		return "Favoritos"
+		return "Favorites"
 	case GadgetText:
-		return "Texto"
+		return "Text"
 	case GadgetCalendarUpcoming:
 		return "Upcoming events"
 	}
