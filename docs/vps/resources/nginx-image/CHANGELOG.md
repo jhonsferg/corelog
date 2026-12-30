@@ -2,7 +2,7 @@
 
 Each image is tagged `nginx-clang:<nginx version>-r<revision>`. The **revision** (`r1`, `r2`, …) goes up when something in the image changes with the same nginx version (dependencies, flags, Dockerfile) and returns to `r1` with each new nginx version. The `Dockerfile` in this folder is always the current one. Earlier revisions are recovered from the git history.
 
-How it is kept up to date: [16 · Image maintenance and versioning](../../16-mantenimiento-y-versionado-de-la-imagen.md).
+How it is kept up to date: [16 · Image maintenance and versioning](../../16-image-maintenance-and-versioning.md).
 
 Each entry is compared with the one immediately before it. Newest first.
 
@@ -23,13 +23,13 @@ File: [`Dockerfile`](Dockerfile). Changes from `1.31.9-r2`.
 
 **Operations and measurements**
 - **46.0 MB** image (previously 31.7 MB): +14 MB, of which 9.9 MB is the module (stripped of unused symbols and sections) and 0.24 MB libcares.
-- Rebuild with the LLVM and toolchain layer cache: **428 s** (the gRPC/OpenTelemetry dependency stage is the largest). For failed trial builds along the way see [16, section 9](../../16-mantenimiento-y-versionado-de-la-imagen.md).
-- Module overhead and memory use: see [tracing](../../../trazabilidad.md).
-- Site configuration does not change: the new directive is only active if the module is loaded with `load_module` and `snippets/otel.conf` is included (see [tracing](../../../trazabilidad.md)).
+- Rebuild with the LLVM and toolchain layer cache: **428 s** (the gRPC/OpenTelemetry dependency stage is the largest). For failed trial builds along the way see [16, section 9](../../16-image-maintenance-and-versioning.md).
+- Module overhead and memory use: see [tracing](../../../tracing.md).
+- Site configuration does not change: the new directive is only active if the module is loaded with `load_module` and `snippets/otel.conf` is included (see [tracing](../../../tracing.md)).
 
 **Tested**
 - `run.sh` in `deploy/vps/nginx/test` (production vhosts) passes with `r2` and with `r3` (with the `load_module` lines for the image's modules in the test `nginx.conf`, the same approach as the host).
-- Isolated end to end (collector and Jaeger 2.20.0 from `deploy/compose/observability.yml`, echo server, nginx with the snippet): `traceparent` propagation and traces in Jaeger verified; see [tracing](../../../trazabilidad.md).
+- Isolated end to end (collector and Jaeger 2.20.0 from `deploy/compose/observability.yml`, echo server, nginx with the snippet): `traceparent` propagation and traces in Jaeger verified; see [tracing](../../../tracing.md).
 
 ---
 
@@ -53,10 +53,10 @@ File: [`Dockerfile`](Dockerfile). Changes from `1.31.9-r1`.
 - OCI and `nginx-clang.*` labels with each component's version (`docker image inspect`).
 - **31.7 MB** image (previously 33.1 MB).
 - New: `build.sh` (builds, verifies, archives), `smoke-test.sh` (15 functional checks), `check-updates.sh` (versions against upstream), `check-docs.sh` (documentation against the Dockerfile) and `repro-clang.sh` (toolchain limitation, document 16).
-- Deployed with the "Nginx as a host service" scheme ([10](../../10-nginx-como-servicio-del-host.md)): systemd unit, `/usr/local/sbin/nginx` wrapper, `www-data` workers. Measured outage: 1.5 s.
+- Deployed with the "Nginx as a host service" scheme ([10](../../10-nginx-as-host-service.md)): systemd unit, `/usr/local/sbin/nginx` wrapper, `www-data` workers. Measured outage: 1.5 s.
 - **Also deployed on the reference server** (Debian 13, 19 site names) with `upgrade-nginx-image.sh`: the 19 sites, the listening ports, unknown SNI and the attack route answered as before; measured outage **2.4 s**; the real configuration validated with the new image without changes, because it used no directive from the removed modules; `certbot renew --dry-run` passed for the 12 certificates. `1.31.6-r1` remains loaded there for rollback.
 
-**Tested and not adopted:** OpenSSL 3.6.5, 4.0.3 and 4.1.0 compile with nginx 1.31.9 and pass the 15 checks (50–57 s rebuild). The 3.5 LTS branch is kept by policy ([16](../../16-mantenimiento-y-versionado-de-la-imagen.md)); changing it is one line (`OPENSSL_VERSION`).
+**Tested and not adopted:** OpenSSL 3.6.5, 4.0.3 and 4.1.0 compile with nginx 1.31.9 and pass the 15 checks (50–57 s rebuild). The 3.5 LTS branch is kept by policy ([16](../../16-image-maintenance-and-versioning.md)); changing it is one line (`OPENSSL_VERSION`).
 
 ---
 
