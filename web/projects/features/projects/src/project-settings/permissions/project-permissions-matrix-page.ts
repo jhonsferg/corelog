@@ -170,7 +170,7 @@ export class ProjectPermissionsMatrixPage implements UnsavedChangesAware {
         this.busy.set(false);
         this.pending.set(null);
         this.notify.success(
-          action === 'save' ? 'Permissions saved' : 'The standard permissions were restored',
+          action === 'save' ? 'Permisos guardados' : 'Se restauraron los permisos estándar',
         );
         // The caller's own rights may have moved with the new scheme.
         this.context.refreshOwnPermissions();
@@ -181,8 +181,8 @@ export class ProjectPermissionsMatrixPage implements UnsavedChangesAware {
         const apiError = asApiError(error);
         this.failure.set(
           apiError.code === 'authorization.invalid_scheme'
-            ? `The permissions are not valid: ${apiError.message}`
-            : settingsErrorMessage(error, 'The permissions could not be saved.'),
+            ? `Los permisos no son válidos: ${apiError.message}`
+            : settingsErrorMessage(error, 'No se pudieron guardar los permisos.'),
         );
       },
     });
