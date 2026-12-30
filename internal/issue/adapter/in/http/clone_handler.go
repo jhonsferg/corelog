@@ -54,7 +54,7 @@ func parseCloneBody(fields map[string]json.RawMessage) (port.CloneInput, error) 
 	}
 	if raw, ok := fields["project_id"]; ok && string(raw) != "null" {
 		if err := json.Unmarshal(raw, &in.ProjectID); err != nil || in.ProjectID == uuid.Nil {
-			return in, apperror.WithCode(apperror.KindValidation, "issue.project_invalid", "project_id must be a valid UUID")
+			return in, apperror.WithCode(apperror.KindValidation, "issue.project_invalid", "project_id debe ser un UUID valido")
 		}
 	}
 	if raw, ok := fields["include"]; ok && string(raw) != "null" {
