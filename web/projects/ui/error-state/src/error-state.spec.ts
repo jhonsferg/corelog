@@ -15,7 +15,7 @@ import { ErrorState } from './error-state';
   `,
 })
 class Host {
-  readonly message = signal('Revisa tu conexión');
+  readonly message = signal('Check your connection');
   readonly status = signal<number | null>(null);
   readonly canRetry = signal(false);
   retries = 0;
@@ -30,7 +30,7 @@ function create(): ComponentFixture<Host> {
 
 function retryButton(el: HTMLElement): HTMLButtonElement | undefined {
   return Array.from(el.querySelectorAll('button')).find(
-    (button) => button.textContent?.trim() === 'Reintentar',
+    (button) => button.textContent?.trim() === 'Retry',
   );
 }
 
@@ -41,8 +41,8 @@ describe('ErrorState', () => {
     const fixture = create();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('[role="alert"]')).not.toBeNull();
-    expect(el.textContent).toContain('No se pudo cargar la información');
-    expect(el.textContent).toContain('Revisa tu conexión');
+    expect(el.textContent).toContain('The information could not be loaded');
+    expect(el.textContent).toContain('Check your connection');
   });
 
   it('replaces a raw English API message with friendly Spanish copy', () => {
@@ -52,17 +52,17 @@ describe('ErrorState', () => {
     fixture.detectChanges();
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).not.toContain('Internal Server Error');
-    expect(text).toContain('Algo salió mal');
+    expect(text).toContain('Something went wrong');
   });
 
   it('shows the forbidden copy for a 403 and the connection copy for status 0', () => {
     const fixture = create();
     fixture.componentInstance.status.set(403);
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('No tienes acceso');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('You do not have access');
     fixture.componentInstance.status.set(0);
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Sin conexión');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('No connection');
   });
 
   it('calls retry when the retry button is pressed', () => {
