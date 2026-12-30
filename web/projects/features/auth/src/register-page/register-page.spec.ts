@@ -174,7 +174,7 @@ async function toLastStep(s: Setup): Promise<void> {
 }
 
 describe('RegisterPage', () => {
-  it('explains the rules of the names, the phone and the password in Spanish', async () => {
+  it('explains the rules of the names, the phone and the password', async () => {
     const s = await setup();
     type(s.el, 'First name', 'Ana1');
     type(s.el, 'Last name', '   ');
@@ -438,7 +438,7 @@ describe('RegisterPage steps', () => {
 });
 
 describe('RegisterPage errors and navigation', () => {
-  it('shows a Spanish alert when the email is already registered', async () => {
+  it('shows a alert when the email is already registered', async () => {
     const s = await setup();
     const taken: ApiError = {
       status: 409,
