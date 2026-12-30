@@ -5,12 +5,12 @@ import { FieldEditorOption } from '@corelog/ui/field-editor';
 /** Text shown for a field with no value. */
 export const FIELD_VIEW_EMPTY = 'No value';
 
-/** Formats an ISO date or datetime as dd/MM/yyyy (and HH:mm for datetimes). */
+/** Formats an ISO date or datetime as MM/dd/yyyy (and HH:mm for datetimes). */
 export function formatFieldDate(value: string, withTime: boolean): string {
   const date = new Date(value.length === 10 ? `${value}T00:00:00` : value);
   if (Number.isNaN(date.getTime())) return value;
   const pad = (n: number): string => String(n).padStart(2, '0');
-  const day = `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
+  const day = `${pad(date.getMonth() + 1)}/${pad(date.getDate())}/${date.getFullYear()}`;
   return withTime ? `${day} ${pad(date.getHours())}:${pad(date.getMinutes())}` : day;
 }
 
