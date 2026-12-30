@@ -17,12 +17,12 @@ type Claims struct {
 
 var ErrInvalidToken = errors.New("authtoken: invalid or expired token")
 
-// Generate emite un token sin sesion asociada. Los tokens de login usan GenerateWithSession.
+// Generate issues a token without an associated session. Login tokens use GenerateWithSession.
 func Generate(secret string, ttl time.Duration, userID uuid.UUID, role string) (string, error) {
 	return GenerateWithSession(secret, ttl, userID, role, uuid.Nil)
 }
 
-// GenerateWithSession emite un token ligado a una sesion (jti). El middleware puede revocarla.
+// GenerateWithSession issues a token tied to a session (jti). The middleware can revoke it.
 func GenerateWithSession(secret string, ttl time.Duration, userID uuid.UUID, role string, sessionID uuid.UUID) (string, error) {
 	claims := Claims{
 		UserID: userID,
@@ -39,7 +39,7 @@ func GenerateWithSession(secret string, ttl time.Duration, userID uuid.UUID, rol
 	return token.SignedString([]byte(secret))
 }
 
-// SessionID devuelve la sesion del token, o uuid.Nil si el token no tiene sesion.
+// SessionID returns the session of the token, or uuid.Nil if the token has no session.
 func (c *Claims) SessionID() uuid.UUID {
 	id, err := uuid.Parse(c.ID)
 	if err != nil {
