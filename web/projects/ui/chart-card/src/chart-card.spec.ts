@@ -5,10 +5,10 @@ import { Chart } from 'chart.js';
 import { ChartCard, type ChartCardSeries, type ChartTable } from './chart-card';
 
 const table: ChartTable = {
-  headers: ['Estado', 'Incidencias'],
+  headers: ['Status', 'Issues'],
   rows: [
-    ['Abiertas', 12],
-    ['Cerradas', 5],
+    ['Open', 12],
+    ['Closed', 5],
   ],
 };
 
@@ -26,11 +26,11 @@ const table: ChartTable = {
   `,
 })
 class Host {
-  readonly title = signal('Incidencias por estado');
+  readonly title = signal('Issues by status');
   readonly table = signal<ChartTable>(table);
   readonly isEmpty = signal(false);
-  readonly labels = signal<string[]>(['Abiertas', 'Cerradas']);
-  readonly series = signal<ChartCardSeries[]>([{ label: 'Incidencias', data: [12, 5] }]);
+  readonly labels = signal<string[]>(['Open', 'Closed']);
+  readonly series = signal<ChartCardSeries[]>([{ label: 'Issues', data: [12, 5] }]);
   readonly chartType = signal<'bar' | 'progress'>('bar');
 }
 
@@ -43,7 +43,7 @@ function create(): ComponentFixture<Host> {
 
 function toggleButton(el: HTMLElement): HTMLButtonElement | undefined {
   return Array.from(el.querySelectorAll('button')).find(
-    (button) => button.textContent?.trim() === 'Ver datos',
+    (button) => button.textContent?.trim() === 'View data',
   );
 }
 
@@ -64,17 +64,17 @@ describe('ChartCard', () => {
     const region = el.querySelector('section');
     const labelId = region?.getAttribute('aria-labelledby');
     expect(region?.getAttribute('aria-labelledby')).toBeTruthy();
-    expect(document.getElementById(labelId ?? '')?.textContent).toBe('Incidencias por estado');
+    expect(document.getElementById(labelId ?? '')?.textContent).toBe('Issues by status');
     expect(el.querySelector('canvas')).not.toBeNull();
   });
 
-  it('toggles the data table with the "Ver datos" button', () => {
+  it('toggles the data table with the "View data" button', () => {
     const fixture = create();
     const el = fixture.nativeElement as HTMLElement;
     const button = toggleButton(el);
     expect(button?.getAttribute('aria-expanded')).toBe('false');
     const tableEl = el.querySelector('table');
-    expect(tableEl?.getAttribute('aria-label')).toBe('Datos: Incidencias por estado');
+    expect(tableEl?.getAttribute('aria-label')).toBe('Data: Issues by status');
     expect(tableEl?.classList.contains('chart-card__table--hidden')).toBe(true);
 
     button?.click();
@@ -88,9 +88,9 @@ describe('ChartCard', () => {
     const columnHeaders = Array.from(el.querySelectorAll('th[scope="col"]')).map(
       (th) => th.textContent,
     );
-    expect(columnHeaders).toContain('Incidencias');
+    expect(columnHeaders).toContain('Issues');
     const rowHeader = el.querySelector('th[scope="row"]');
-    expect(rowHeader?.textContent).toBe('Abiertas');
+    expect(rowHeader?.textContent).toBe('Open');
     const cells = Array.from(el.querySelectorAll('td')).map((td) => td.textContent);
     expect(cells).toContain('12');
   });
@@ -98,10 +98,10 @@ describe('ChartCard', () => {
   it('shows the empty text instead of the chart and the data toggle', () => {
     const fixture = create();
     fixture.componentInstance.isEmpty.set(true);
-    fixture.componentInstance.title.set('Vacío');
+    fixture.componentInstance.title.set('Empty');
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.chart-card__empty')?.textContent).toContain('Sin datos para mostrar');
+    expect(el.querySelector('.chart-card__empty')?.textContent).toContain('No data to show');
     expect(el.querySelector('canvas')).toBeNull();
     expect(toggleButton(el)).toBeUndefined();
   });
@@ -119,13 +119,13 @@ describe('ChartCard', () => {
     expect(parseFloat(fills[1].style.getPropertyValue('--cl-progress'))).toBeCloseTo(41.6667, 3);
     expect(fills[0].getAttribute('style')).not.toMatch(/background-color|width:/);
     expect(el.querySelector('.chart-card__progress')?.getAttribute('aria-hidden')).toBe('true');
-    expect(el.querySelector('th[scope="row"]')?.textContent).toBe('Abiertas');
+    expect(el.querySelector('th[scope="row"]')?.textContent).toBe('Open');
   });
 
   it('shows zero-width bars when every value is zero', () => {
     const fixture = create();
     fixture.componentInstance.chartType.set('progress');
-    fixture.componentInstance.series.set([{ label: 'Incidencias', data: [0, 0] }]);
+    fixture.componentInstance.series.set([{ label: 'Issues', data: [0, 0] }]);
     fixture.detectChanges();
     const fills = Array.from(
       (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(
@@ -139,7 +139,7 @@ describe('ChartCard', () => {
     const fixture = create();
     fixture.componentInstance.chartType.set('progress');
     fixture.componentInstance.series.set([
-      { label: 'Incidencias', data: [12, 5], colors: ['var(--cl-cat-todo)', 'var(--cl-cat-done)'] },
+      { label: 'Issues', data: [12, 5], colors: ['var(--cl-cat-todo)', 'var(--cl-cat-done)'] },
     ]);
     fixture.detectChanges();
     const fills = Array.from(
@@ -185,12 +185,12 @@ describe('ChartCard', () => {
   imports: [ChartCard],
   template: `
     <app-chart-card
-      title="Informe"
+      title="Report"
       [table]="table"
       [labels]="labels"
       [series]="series"
       chartType="line"
-      ariaLabel="Resumen del informe"
+      ariaLabel="Report summary"
       [showDataToggle]="false"
       [stacked]="true"
       [horizontal]="true"
@@ -202,7 +202,7 @@ class ReportHost {
   readonly table: ChartTable = { headers: [], rows: [] };
   readonly labels = ['a', 'b'];
   readonly series: ChartCardSeries[] = [
-    { label: 'Restante', data: [3, 1], color: 'var(--cl-chart-1)', fill: true, stepped: true },
+    { label: 'Remaining', data: [3, 1], color: 'var(--cl-chart-1)', fill: true, stepped: true },
     { label: 'Ideal', data: [3, 0], dashed: true, type: 'line', pointsOnly: true },
   ];
 }
@@ -225,7 +225,7 @@ describe('ChartCard report options', () => {
     const el = fixture.nativeElement as HTMLElement;
     const body = el.querySelector('.chart-card__body');
     expect(body?.getAttribute('role')).toBe('img');
-    expect(body?.getAttribute('aria-label')).toBe('Resumen del informe');
+    expect(body?.getAttribute('aria-label')).toBe('Report summary');
     expect(body?.classList.contains('chart-card__body--lg')).toBe(true);
     expect(el.querySelector('table')).toBeNull();
     expect(toggleButton(el)).toBeUndefined();
