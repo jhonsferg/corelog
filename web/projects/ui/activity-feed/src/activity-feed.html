@@ -23,7 +23,7 @@
             }}</span>
             <time class="activity-feed__time" [title]="item.timeTitle">{{ item.timeText }}</time>
             @if (item.edited) {
-              <span class="activity-feed__time">(editado)</span>
+              <span class="activity-feed__time">(edited)</span>
             }
           </p>
           @if (item.kind === 'comment' && item.body) {
