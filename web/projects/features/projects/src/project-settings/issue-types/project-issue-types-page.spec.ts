@@ -107,7 +107,7 @@ describe('ProjectIssueTypesPage', () => {
     expect(saveButton()?.disabled).toBe(true);
   });
 
-  it('shows the Spanish message when the API refuses the choice', async () => {
+  it('shows the message when the API refuses the choice', async () => {
     const { store } = catalog(ORG_TYPES, false);
     store.saveProjectIssueTypes = vi.fn(() =>
       throwError(() => ({
