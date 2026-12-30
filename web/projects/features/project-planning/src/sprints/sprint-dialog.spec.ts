@@ -30,7 +30,7 @@ function submit(fixture: { componentInstance: SprintDialog }): void {
 describe('SprintDialog', () => {
   it('proposes the next name and two weeks of dates when creating', () => {
     const { fixture, emitted } = render('create');
-    expect(document.body.textContent).toContain('Create sprint');
+    expect(document.body.textContent).toContain('Crear sprint');
     submit(fixture);
     expect(emitted).toHaveLength(1);
     expect(emitted[0].name).toBe('Sprint 3');
@@ -54,7 +54,7 @@ describe('SprintDialog', () => {
 
   it('prefills the sprint when editing', () => {
     const { fixture, emitted } = render('edit');
-    expect(document.body.textContent).toContain('Edit sprint');
+    expect(document.body.textContent).toContain('Editar sprint');
     submit(fixture);
     expect(emitted[0]).toMatchObject({ name: 'Sprint 2', goal: 'Meta', startDate: '2026-12-01' });
   });
@@ -70,7 +70,7 @@ describe('SprintDialog', () => {
     submit(fixture);
     fixture.detectChanges();
     expect(emitted).toEqual([]);
-    expect(document.body.textContent).toContain('The end cannot be earlier than the start');
+    expect(document.body.textContent).toContain('El fin no puede ser anterior al inicio');
   });
 
   it('asks to confirm starting a sprint with no issues', () => {
