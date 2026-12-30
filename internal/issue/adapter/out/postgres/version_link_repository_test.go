@@ -47,7 +47,7 @@ func (e *linkEnv) issue(t *testing.T, project uuid.UUID, key int) uuid.UUID {
 	t.Helper()
 	id := uuid.New()
 	e.exec(t, `INSERT INTO issues (id, project_id, summary, description, status, priority, reporter_id, issue_type, key_number, rank, issue_type_id, priority_id)
-		VALUES ($1, $2, 'Issue', '', 'open', 'medium', $3, 'task', $4, $5,
+		VALUES ($1, $2, 'Incidencia', '', 'open', 'medium', $3, 'task', $4, $5,
 			(SELECT id FROM issue_types WHERE organization_id = $6 AND legacy_key = 'task'),
 			(SELECT id FROM priorities WHERE organization_id = $6 AND legacy_key = 'medium'))`,
 		id, project, e.reporter, key, "r"+string(rune('a'+key)), linkTestOrg)
