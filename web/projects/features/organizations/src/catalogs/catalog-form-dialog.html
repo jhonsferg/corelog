@@ -10,7 +10,7 @@
     }
 
     <app-field-row
-      label="Name"
+      label="Nombre"
       [required]="true"
       [control]="form.controls.name"
       [messages]="nameMessages"
@@ -28,7 +28,7 @@
       />
     </app-field-row>
 
-    <app-field-row label="Description" [optional]="true">
+    <app-field-row label="Descripción" [optional]="true">
       <textarea
         pTextarea
         appFieldControl
@@ -48,10 +48,10 @@
           (valueChange)="form.controls.color.setValue($event)"
         />
       </app-field-row>
-      <app-field-row label="Icon" [required]="true">
+      <app-field-row label="Icono" [required]="true">
         <app-palette-picker
           kind="icon"
-          label="Icon"
+          label="Icono"
           [tint]="color()"
           [value]="icon()"
           (valueChange)="form.controls.icon.setValue($event)"
@@ -61,17 +61,17 @@
 
     <label class="catalog-form-dialog__default">
       <input type="checkbox" formControlName="isDefault" />
-      <span>Use as default</span>
+      <span>Usar como predeterminado</span>
     </label>
   </form>
 
   <p-button
     dialogFooter
     type="button"
-    label="Cancel"
+    label="Cancelar"
     severity="secondary"
     [disabled]="saving()"
     (onClick)="closeRequested.emit()"
   />
-  <p-button dialogFooter type="button" label="Save" [loading]="saving()" (onClick)="submit()" />
+  <p-button dialogFooter type="button" label="Guardar" [loading]="saving()" (onClick)="submit()" />
 </app-dialog>
