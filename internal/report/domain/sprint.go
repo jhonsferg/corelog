@@ -218,8 +218,8 @@ func BuildBurn(s SprintInfo, events []ScopeEvent, issues []IssueRow, history []S
 
 // BuildVelocity compares committed and completed work across closed sprints, oldest first.
 func BuildVelocity(sprints []SprintInfo) *Report {
-	r := newReport(KindVelocity, col("sprint", "Sprint", "text"), col("committed", "Comprometido", "number"),
-		col("completed", "Completed", "number"), col("ratio", "Cumplimiento", "percent"))
+	r := newReport(KindVelocity, col("sprint", "Sprint", "text"), col("committed", "Committed", "number"),
+		col("completed", "Completed", "number"), col("ratio", "Completion", "percent"))
 	list := append([]SprintInfo(nil), sprints...)
 	sort.SliceStable(list, func(i, j int) bool {
 		a, b := list[i].CompletedAt, list[j].CompletedAt
@@ -251,7 +251,7 @@ func BuildVelocity(sprints []SprintInfo) *Report {
 	r.Summary["average_committed"], r.Summary["average_completed"] = 0.0, 0.0
 	r.Summary["commitment_ratio"] = nil
 	if len(list) > 0 {
-		r.Series = append(r.Series, Series{"Comprometido", com}, Series{"Completed", done})
+		r.Series = append(r.Series, Series{"Committed", com}, Series{"Completed", done})
 		r.Summary["average_committed"], r.Summary["average_completed"] = round2(sumC/n), round2(sumD/n)
 		if sumC > 0 {
 			r.Summary["commitment_ratio"] = round2(sumD / sumC * 100)
@@ -281,15 +281,15 @@ type SprintSummary struct {
 	Items      []SprintItem
 }
 
-var outcomeLabel = map[string]string{"completed": "Completada", "incomplete": "Incompleta", "removed": "Retirada"}
+var outcomeLabel = map[string]string{"completed": "Completed", "incomplete": "Incomplete", "removed": "Removed"}
 
 // BuildSprintSummary shapes the sprint report into the uniform payload.
 func BuildSprintSummary(s SprintSummary) *Report {
 	r := newReport(KindSprintReport, col("key", "Key", "text"), col("summary", "Summary", "text"),
-		col("outcome", "Resultado", "text"), col("points", "Points", "number"), col("added", "Added after start", "text"))
+		col("outcome", "Outcome", "text"), col("points", "Points", "number"), col("added", "Added after start", "text"))
 	r.Series = append(r.Series, Series{"Points", []Point{
-		{"Comprometido", s.Committed}, {"Completed", s.Completed}, {"Incompleto", s.Incomplete},
-		{"Added", s.Added}, {"Retirado", s.Removed},
+		{"Committed", s.Committed}, {"Completed", s.Completed}, {"Incomplete", s.Incomplete},
+		{"Added", s.Added}, {"Removed", s.Removed},
 	}})
 	for _, it := range s.Items {
 		var pts any
