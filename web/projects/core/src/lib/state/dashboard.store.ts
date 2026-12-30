@@ -6,13 +6,13 @@ import { AsyncState } from './async-state';
 import { resetOnLogout } from './session-scoped';
 
 const STATUS_LABELS: Readonly<Record<string, string>> = {
-  open: 'Abiertas',
-  in_progress: 'En curso',
-  resolved: 'Resueltas',
-  closed: 'Cerradas',
+  open: 'Open',
+  in_progress: 'In Progress',
+  resolved: 'Resolved',
+  closed: 'Closed',
 };
 
-const MESSAGE_LOAD_FAILED = 'No se pudo cargar tu resumen. Intenta de nuevo.';
+const MESSAGE_LOAD_FAILED = 'Your summary could not be loaded. Try again.';
 
 /** One bar of the "by status" chart. `percent` is the share of all assigned issues (0 when none). */
 export interface DashboardStatusRow {
