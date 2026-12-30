@@ -112,15 +112,15 @@ export function applyToolbarAction(
 ): TextEdit {
   switch (action) {
     case 'bold':
-      return wrapOrPlaceholder(value, selStart, selEnd, '**', '**', 'texto');
+      return wrapOrPlaceholder(value, selStart, selEnd, '**', '**', 'text');
     case 'italic':
-      return wrapOrPlaceholder(value, selStart, selEnd, '*', '*', 'texto');
+      return wrapOrPlaceholder(value, selStart, selEnd, '*', '*', 'text');
     case 'strikethrough':
-      return wrapOrPlaceholder(value, selStart, selEnd, '~~', '~~', 'texto');
+      return wrapOrPlaceholder(value, selStart, selEnd, '~~', '~~', 'text');
     case 'code':
       return wrapOrPlaceholder(value, selStart, selEnd, '`', '`', 'code');
     case 'link':
-      return wrapOrPlaceholder(value, selStart, selEnd, '[', '](https://)', 'texto');
+      return wrapOrPlaceholder(value, selStart, selEnd, '[', '](https://)', 'text');
     case 'bulletList':
       return prefixLines(value, selStart, selEnd, () => '- ');
     case 'numberedList':
