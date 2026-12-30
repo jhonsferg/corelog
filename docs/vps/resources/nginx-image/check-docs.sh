@@ -9,7 +9,7 @@ set -uo pipefail
 cd "$(dirname "$0")"
 DF="${1:-Dockerfile}"
 DOCS=../..
-DOC06="$DOCS/06-imagen-nginx-clang.md"
+DOC06="$DOCS/06-nginx-clang-image.md"
 arg() { grep -m1 -E "^ARG $1=" "$DF" | cut -d= -f2; }
 fail=0
 bad() { echo "  OUT OF DATE  $*"; fail=1; }
@@ -42,7 +42,7 @@ echo "== revision"
 TAG="$(arg NGINX_VERSION)-$(arg IMAGE_REVISION)"
 grep -q "^## $TAG " CHANGELOG.md && echo "  ok           CHANGELOG.md has an entry for $TAG" || bad "CHANGELOG.md has no '## $TAG' entry"
 grep -q "nginx-clang:$TAG" "$DOC06" && echo "  ok           chapter 06 mentions nginx-clang:$TAG" || bad "chapter 06 does not mention nginx-clang:$TAG"
-grep -q "nginx-clang:$TAG" "$DOCS/recursos/scripts/nginx-container" && echo "  ok           scripts/nginx-container defaults to $TAG" || bad "scripts/nginx-container default image is not $TAG"
+grep -q "nginx-clang:$TAG" "$DOCS/resources/scripts/nginx-container" && echo "  ok           scripts/nginx-container defaults to $TAG" || bad "scripts/nginx-container default image is not $TAG"
 
 [ "$fail" -eq 0 ] && echo "== docs match the Dockerfile" || echo "== update the documentation (see chapter 16, section 'Checklist')"
 exit "$fail"
