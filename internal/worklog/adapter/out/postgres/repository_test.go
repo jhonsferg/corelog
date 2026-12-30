@@ -50,7 +50,7 @@ func TestRepositoryWorklogLifecycle(t *testing.T) {
 		t.Fatalf("issue time = %+v", it)
 	}
 
-	w := domain.Worklog{IssueID: issue, AuthorID: author, StartedAt: time.Now().UTC().Truncate(time.Second), TimeSpentSeconds: 3600, Description: "primero", RemainingMode: domain.RemainingAuto, RemainingAdjustSeconds: 3600}
+	w := domain.Worklog{IssueID: issue, AuthorID: author, StartedAt: time.Now().UTC().Truncate(time.Second), TimeSpentSeconds: 3600, Description: "first", RemainingMode: domain.RemainingAuto, RemainingAdjustSeconds: 3600}
 	if err := repo.InsertWorklog(ctx, &w); err != nil {
 		t.Fatalf("InsertWorklog: %v", err)
 	}
@@ -64,7 +64,7 @@ func TestRepositoryWorklogLifecycle(t *testing.T) {
 		t.Fatal(err)
 	}
 	got, err := repo.Worklog(ctx, w.ID, false)
-	if err != nil || got.IssueKey != "WRK-1" || got.AuthorName != "Worker" || got.Description != "primero" {
+	if err != nil || got.IssueKey != "WRK-1" || got.AuthorName != "Worker" || got.Description != "first" {
 		t.Fatalf("Worklog = %+v %v", got, err)
 	}
 	list, err := repo.ListIssueWorklogs(ctx, issue)
