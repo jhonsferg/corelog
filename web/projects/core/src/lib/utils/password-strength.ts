@@ -20,7 +20,7 @@ export function scorePassword(password: string): PasswordLevel {
   return Math.min(4, points) as PasswordLevel;
 }
 
-/** Spanish label of a strength level; empty for level 0. */
+/** Label of a strength level; empty for level 0. */
 export function passwordLevelLabel(level: PasswordLevel): string {
   return LEVEL_LABELS[level];
 }
