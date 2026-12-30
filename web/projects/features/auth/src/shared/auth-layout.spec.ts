@@ -9,9 +9,7 @@ import { AuthLayout } from './auth-layout';
 
 @Component({
   imports: [AuthLayout],
-  template: `<app-auth-layout [variant]="variant()" title="Iniciar sesión"
-    ><p>Formulario</p></app-auth-layout
-  >`,
+  template: `<app-auth-layout [variant]="variant()" title="Sign in"><p>Form</p></app-auth-layout>`,
 })
 class Host {
   readonly variant = input<AuthHeroVariant>('login');
@@ -50,7 +48,7 @@ describe('AuthLayout', () => {
     const el = render('login');
     expect(el.querySelectorAll('.hero-carousel__image')).toHaveLength(4);
     expect(el.querySelectorAll('.auth-layout__headline-line')).toHaveLength(2);
-    expect(el.querySelector('.auth-layout__accent')?.textContent).toBe('claro');
+    expect(el.querySelector('.auth-layout__accent')?.textContent).toBe('light');
   });
 
   it('uses the matching single photograph for register and invite, without carousel controls', () => {
@@ -80,7 +78,7 @@ describe('AuthLayout', () => {
     const section = el.querySelector('section.auth-layout__panel');
     const heading = section?.querySelector('h1');
     expect(section?.getAttribute('aria-labelledby')).toBe(heading?.id);
-    expect(section?.textContent).toContain('Formulario');
+    expect(section?.textContent).toContain('Form');
   });
 
   it('has no floating shell: the hero and the form panel are direct children of the page', () => {
@@ -111,7 +109,7 @@ describe('AuthLayout', () => {
     localStorage.setItem(THEME_STORAGE_KEY, 'dark');
     const el = render();
     const button = el.querySelector<HTMLButtonElement>('[data-testid="theme-toggle"]');
-    expect(button?.getAttribute('aria-label')).toBe('Cambiar a tema claro');
+    expect(button?.getAttribute('aria-label')).toBe('Switch to light theme');
     button?.click();
     TestBed.tick();
     expect(el.querySelector('app-auth-layout')?.getAttribute('data-auth-theme')).toBe('light');
