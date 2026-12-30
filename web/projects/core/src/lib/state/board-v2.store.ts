@@ -28,15 +28,14 @@ import { resetOnLogout } from './session-scoped';
 const STORAGE_PREFIX = 'corelog.board.';
 
 const MESSAGES = {
-  forbidden: 'No tienes permiso para mover incidencias en este proyecto.',
+  forbidden: 'You do not have permission to move issues in this project.',
   unavailable:
-    'El flujo de trabajo no tiene una transición que lleve la incidencia a esa columna desde su estado actual.',
-  stale:
-    'Otra persona cambió el estado de la incidencia. El tablero se actualizó; inténtalo de nuevo.',
-  archived: 'El proyecto está archivado y es de solo lectura.',
-  invalid: 'No se puede soltar la incidencia ahí.',
-  failed: 'No se pudo mover la incidencia. Intenta de nuevo.',
-  wipOver: 'La columna superó su límite de trabajo en curso.',
+    'The workflow has no transition that takes the issue to that column from its current status.',
+  stale: 'Someone else changed the status of the issue. The board was refreshed; try again.',
+  archived: 'The project is archived and read only.',
+  invalid: 'The issue cannot be dropped there.',
+  failed: 'The issue could not be moved. Try again.',
+  wipOver: 'The column is over its work in progress limit.',
 } as const;
 
 /** Spanish message for a failed card move, by the code of the server answer. */
@@ -60,24 +59,24 @@ export function boardMoveErrorMessage(error: ApiError): string {
 export function boardSettingsErrorMessage(error: ApiError): string {
   switch (error.code) {
     case 'board.name_taken':
-      return 'Ya existe un tablero con ese nombre en el proyecto.';
+      return 'A board with that name already exists in the project.';
     case 'board.too_many':
-      return 'El proyecto alcanzó el máximo de 20 tableros.';
+      return 'The project reached the maximum of 20 boards.';
     case 'board.default_not_deletable':
-      return 'El tablero principal del proyecto no se puede eliminar.';
+      return 'The main board of the project cannot be deleted.';
     case 'board.invalid_columns':
       return (
         error.details[0]?.message ||
-        'Las columnas no son válidas. Revisa el nombre y los estados de cada una.'
+        'The columns are not valid. Check the name and statuses of each one.'
       );
     case 'board.invalid_query':
-      return 'La consulta no es válida. Usa la gramática de los ejemplos, por ejemplo: assignee = currentUser().';
+      return 'The query is not valid. Use the grammar of the examples, for instance: assignee = currentUser().';
     case 'project.archived':
       return MESSAGES.archived;
     default:
       return error.status === 403
-        ? 'Solo quien administra el tablero puede cambiar su configuración.'
-        : 'No se pudo guardar la configuración. Intenta de nuevo.';
+        ? 'Only the board administrator can change its settings.'
+        : 'The settings could not be saved. Try again.';
   }
 }
 
@@ -247,7 +246,7 @@ export class BoardViewStore {
   /** Name of a column, for announcements. */
   columnName(columnId: string): string {
     return (
-      this.view.value()?.columns.find((column) => column.id === columnId)?.name ?? 'otra columna'
+      this.view.value()?.columns.find((column) => column.id === columnId)?.name ?? 'another column'
     );
   }
 
@@ -292,9 +291,7 @@ export class BoardViewStore {
     this.api.moveCard(boardId, cardId, input).subscribe({
       next: (result) => {
         const card = this.findCard(cardId);
-        this.announcementState.set(
-          `${card?.key ?? 'Incidencia'} movida a ${this.columnName(columnId)}`,
-        );
+        this.announcementState.set(`${card?.key ?? 'Issue'} moved to ${this.columnName(columnId)}`);
         if (result.wip?.exceeded) this.wipWarningState.set(MESSAGES.wipOver);
         this.refresh();
       },
