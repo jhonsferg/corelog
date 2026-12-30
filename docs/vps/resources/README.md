@@ -30,7 +30,7 @@ Before using them: replace `example.com` / `app.example.com` / `api.example.com`
 | `nginx/sites-enabled/app.conf` | `/etc/nginx/sites-enabled/<app>.conf` | [07](../07-nginx-configuration.md) |
 | `modsecurity/modsecurity.conf` | `/etc/modsecurity/modsecurity.conf` | [08](../08-waf-modsecurity-crs.md) |
 | `anubis/docker-compose.yml` | `/opt/anubis/docker-compose.yml` | [09](../09-anubis.md) |
-| `anubis/politica.yaml` | `/opt/anubis/politica.yaml` (mode 644) | [09](../09-anubis.md) |
+| `anubis/policy.yaml` | `/opt/anubis/policy.yaml` (mode 644) | [09](../09-anubis.md) |
 | `anubis/env.example` | `/opt/anubis/.env` (mode 600, with your key) | [09](../09-anubis.md) |
 | `scripts/nginx-container`, `scripts/nginx-wrapper`, `systemd/nginx.service` | `/usr/local/sbin/nginx-container`, `/usr/local/sbin/nginx`, `/etc/systemd/system/nginx.service` (mode B, applied) | [10](../10-nginx-as-host-service.md) |
 | `scripts/upgrade-nginx-image.sh` | Moves a server already in mode B to a new image: baseline of every `server_name`, switch, comparison and automatic rollback (`NEW=nginx-clang:<tag> ./upgrade-nginx-image.sh`) | [16](../16-image-maintenance-and-versioning.md) |
