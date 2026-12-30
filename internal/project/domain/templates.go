@@ -27,7 +27,7 @@ const (
 )
 
 // ErrInvalidTemplate is returned for an unknown template name.
-var ErrInvalidTemplate = apperror.WithCode(apperror.KindValidation, "project.invalid_template", "plantilla de proyecto no valida")
+var ErrInvalidTemplate = apperror.WithCode(apperror.KindValidation, "project.invalid_template", "project template not valid")
 
 // StatusDefinition is one status of a template's default flow.
 type StatusDefinition struct {
@@ -63,7 +63,7 @@ var templateCatalog = []TemplateDefinition{
 	{
 		Template:       TemplateScrum,
 		Name:           "Scrum",
-		Description:    "Backlog, sprints y tablero para equipos que planifican por iteraciones.",
+		Description:    "Backlog, sprints and board for teams that plan in iterations.",
 		ProjectType:    ProjectTypeScrum,
 		SprintsEnabled: true,
 		BoardColumns:   standardColumns,
@@ -73,7 +73,7 @@ var templateCatalog = []TemplateDefinition{
 	{
 		Template:       TemplateKanban,
 		Name:           "Kanban",
-		Description:    "Tablero de flujo continuo, sin sprints.",
+		Description:    "Continuous flow board, without sprints.",
 		ProjectType:    ProjectTypeKanban,
 		SprintsEnabled: false,
 		BoardColumns:   standardColumns,
@@ -82,8 +82,8 @@ var templateCatalog = []TemplateDefinition{
 	},
 	{
 		Template:       TemplateTaskTracking,
-		Name:           "Seguimiento de tareas",
-		Description:    "Flujo simple de tres estados para listas de tareas, sin sprints.",
+		Name:           "Task tracking",
+		Description:    "Simple three-status flow for task lists, without sprints.",
 		ProjectType:    ProjectTypeKanban,
 		SprintsEnabled: false,
 		BoardColumns:   []string{"Por hacer", "En curso", "Hecho"},
@@ -96,17 +96,17 @@ var templateCatalog = []TemplateDefinition{
 	},
 	{
 		Template:       TemplateBugTracking,
-		Name:           "Seguimiento de errores",
-		Description:    "Tipos centrados en errores y un flujo de cinco estados.",
+		Name:           "Bug tracking",
+		Description:    "Bug-focused types and a five-status flow.",
 		ProjectType:    ProjectTypeKanban,
 		SprintsEnabled: false,
-		BoardColumns:   []string{"Nuevo", "Confirmado", "En curso", "Resuelto", "Cerrado"},
+		BoardColumns:   []string{"New", "Confirmado", "En curso", "Resuelto", "Closed"},
 		Statuses: []StatusDefinition{
-			{Name: "Nuevo", Category: StatusCategoryTodo},
+			{Name: "New", Category: StatusCategoryTodo},
 			{Name: "Confirmado", Category: StatusCategoryTodo},
 			{Name: "En curso", Category: StatusCategoryInProgress},
 			{Name: "Resuelto", Category: StatusCategoryDone},
-			{Name: "Cerrado", Category: StatusCategoryDone},
+			{Name: "Closed", Category: StatusCategoryDone},
 		},
 		IssueTypes: []string{"Error", "Regresión", "Incidencia", "Mejora"},
 	},
