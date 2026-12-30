@@ -1,6 +1,6 @@
 # 02 · Users, permissions and SSH
 
-← [01 First steps](01-requisitos-y-primeros-pasos.md) · [Index](README.md) · Next: [03 Firewall](03-firewall-ufw.md)
+← [01 First steps](01-requirements-and-first-steps.md) · [Index](README.md) · Next: [03 Firewall](03-firewall-ufw.md)
 
 **Goal:** only `root` has privileges, each person has their own account without `sudo`, and the only access method is an SSH key.
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | `root` | Full | Key only (`prohibit-password`) |
 | People (`admin1`, `admin2`…) | None: own group, no `sudo`, no `docker` | Key only |
-| `github` (CI/CD) | Only run Docker in `/opt/<app>` (see [13](13-usuario-de-despliegue-y-cicd.md)) | Dedicated key only, no forwarding |
+| `github` (CI/CD) | Only run Docker in `/opt/<app>` (see [13](13-deploy-user-and-cicd.md)) | Dedicated key only, no forwarding |
 | Provider account (`debian`) | None (neutralized) | Blocked |
 
 Principle: **a new user must look freshly created**: its own `uid`, a single group (its own), home at `700`, no ACLs, no SUID, no cron.
@@ -56,7 +56,7 @@ The private key never leaves its owner's machine and is never pasted into chats 
 
 ## 3. Harden `sshd`
 
-File: [`recursos/ssh/10-hardening.conf`](recursos/ssh/10-hardening.conf) → `/etc/ssh/sshd_config.d/10-hardening.conf`.
+File: [`resources/ssh/10-hardening.conf`](resources/ssh/10-hardening.conf) → `/etc/ssh/sshd_config.d/10-hardening.conf`.
 
 ```
 AuthenticationMethods publickey
@@ -101,7 +101,7 @@ sshd -T | grep -E '^(passwordauthentication|authenticationmethods|permitrootlogi
 
 ### Optional variant: restricted cryptography
 
-[`recursos/ssh/crypto-optional.conf`](recursos/ssh/crypto-optional.conf) pins modern key exchange, cipher and MAC algorithms (it comes from the reference server). Test with your real clients first: a very old OpenSSH could lose access. **It was not applied on the new server.**
+[`resources/ssh/crypto-optional.conf`](resources/ssh/crypto-optional.conf) pins modern key exchange, cipher and MAC algorithms (it comes from the reference server). Test with your real clients first: a very old OpenSSH could lose access. **It was not applied on the new server.**
 
 ## 4. The provider account
 
