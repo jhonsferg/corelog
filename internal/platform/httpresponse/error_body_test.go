@@ -26,7 +26,7 @@ func TestErrorBodyCodeAndDetails(t *testing.T) {
 	}{
 		{
 			name:        "code and details present",
-			err:         apperror.WithCode(apperror.KindValidation, "issue_invalid", "invalid data").WithDetails(details...),
+			err:         apperror.WithCode(apperror.KindValidation, "issue_invalid", "datos invalidos").WithDetails(details...),
 			wantStatus:  http.StatusUnprocessableEntity,
 			wantCode:    "issue_invalid",
 			wantDetails: details,
@@ -34,13 +34,13 @@ func TestErrorBodyCodeAndDetails(t *testing.T) {
 		},
 		{
 			name:       "code and details omitted when empty",
-			err:        apperror.New(apperror.KindNotFound, "not found"),
+			err:        apperror.New(apperror.KindNotFound, "no encontrado"),
 			wantStatus: http.StatusNotFound,
 			omitKeys:   []string{"code", "details"},
 		},
 		{
 			name:        "rate limited with code maps to 429",
-			err:         apperror.WithCode(apperror.KindRateLimited, "rate_limited", "too many requests"),
+			err:         apperror.WithCode(apperror.KindRateLimited, "rate_limited", "demasiadas peticiones"),
 			wantStatus:  http.StatusTooManyRequests,
 			wantCode:    "rate_limited",
 			wantRawKeys: []string{"code"},
