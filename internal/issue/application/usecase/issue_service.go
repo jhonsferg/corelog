@@ -651,5 +651,5 @@ func (s *IssueService) notifyAssignment(ctx context.Context, issue *domain.Issue
 	if s.notifier == nil || assignerID == assigneeID {
 		return
 	}
-	_ = s.notifier.Notify(ctx, assigneeID, "issue_assigned", "You were assigned the issue: "+issue.Summary, "/issues/"+issue.ID.String())
+	_ = s.notifier.Notify(ctx, assigneeID, "issue_assigned", "Te asignaron la incidencia: "+issue.Summary, "/issues/"+issue.ID.String())
 }
