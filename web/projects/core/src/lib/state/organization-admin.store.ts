@@ -250,7 +250,7 @@ export class OrganizationAdminStore {
     this.logoUrlState.set(next);
   }
 
-  /** Stores a read failure in its own signal (the AsyncState keeps it) with a Spanish fallback. */
+  /** Stores a read failure in its own signal (the AsyncState keeps it) with a fallback. */
   private readFailure(error: unknown, fallback: string): Observable<never> {
     return throwError(() => storeError(error, fallback));
   }
