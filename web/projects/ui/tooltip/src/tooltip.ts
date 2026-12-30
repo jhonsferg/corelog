@@ -21,7 +21,7 @@ let nextId = 0;
  * Escape, and linked to the host with `aria-describedby` while it is visible. On touch devices
  * (coarse pointer) it stays off, because a long press would compete with the control's own action.
  *
- * Usage: `<button appTooltip="Notificaciones" aria-label="Notificaciones">`.
+ * Usage: `<button appTooltip="Notifications" aria-label="Notifications">`.
  */
 @Directive({
   selector: '[appTooltip]',
