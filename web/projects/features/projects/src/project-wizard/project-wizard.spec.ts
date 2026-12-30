@@ -68,7 +68,7 @@ describe('ProjectWizard', () => {
 
   async function fillDetails(fixture: ComponentFixture<unknown>): Promise<void> {
     vi.useFakeTimers();
-    await type(fixture, 'input[formcontrolname="name"]', 'Payments Platform');
+    await type(fixture, 'input[formcontrolname="name"]', 'Plataforma de Pagos');
     await vi.advanceTimersByTimeAsync(KEY_DELAY);
     vi.useRealTimers();
     await settle(fixture);
@@ -80,8 +80,8 @@ describe('ProjectWizard', () => {
     expect(
       byTestId(root, 'template-scrum')?.querySelector<HTMLInputElement>('input')?.checked,
     ).toBe(true);
-    expect(root.textContent).toContain('Bug tracking');
-    expect(root.textContent).toContain('New');
+    expect(root.textContent).toContain('Seguimiento de errores');
+    expect(root.textContent).toContain('Nuevo');
   });
 
   it('shows the photograph of each template at the top of its card', async () => {
@@ -104,20 +104,20 @@ describe('ProjectWizard', () => {
 
     await fillDetails(fixture);
 
-    expect(root.querySelector<HTMLInputElement>('input[formcontrolname="key"]')?.value).toBe('PP');
-    expect(env.projectApi['keyAvailable']).toHaveBeenCalledWith('PP');
-    expect(root.textContent).toContain('Key available');
+    expect(root.querySelector<HTMLInputElement>('input[formcontrolname="key"]')?.value).toBe('PDP');
+    expect(env.projectApi['keyAvailable']).toHaveBeenCalledWith('PDP');
+    expect(root.textContent).toContain('Clave disponible');
   });
 
   it('blocks the step when the key is taken', async () => {
     const { fixture, root } = await render({
-      projectApi: { keyAvailable: () => of({ available: false, key: 'PP' }) },
+      projectApi: { keyAvailable: () => of({ available: false, key: 'PDP' }) },
     });
     clickTestId(root, 'wizard-next');
     await settle(fixture);
     await fillDetails(fixture);
 
-    expect(root.textContent).toContain('A project with this key already exists');
+    expect(root.textContent).toContain('Ya existe un proyecto con esta clave');
     clickTestId(root, 'wizard-next');
     await settle(fixture);
     expect(byTestId(root, 'wizard-step-details')?.getAttribute('aria-current')).toBe('step');
@@ -129,12 +129,14 @@ describe('ProjectWizard', () => {
     await settle(fixture);
     await type(fixture, 'input[formcontrolname="key"]', 'a');
 
-    expect(root.textContent).toContain('Use 2 to 10 characters');
+    expect(root.textContent).toContain('Usa de 2 a 10 caracteres');
     expect(env.projectApi['keyAvailable']).not.toHaveBeenCalled();
   });
 
   it('creates the project from the review step and opens it', async () => {
-    const create = vi.fn(() => of(projectOf({ id: 'p-9', key: 'PP', name: 'Payments Platform' })));
+    const create = vi.fn(() =>
+      of(projectOf({ id: 'p-9', key: 'PDP', name: 'Plataforma de Pagos' })),
+    );
     const { fixture, env, navigate, root } = await render({ projectApi: { create } });
     root
       .querySelector<HTMLInputElement>('[data-testid="template-bug_tracking"] input')
@@ -148,20 +150,20 @@ describe('ProjectWizard', () => {
     clickTestId(root, 'wizard-next');
     await settle(fixture);
 
-    expect(byTestId(root, 'wizard-summary')?.textContent).toContain('Payments Platform');
+    expect(byTestId(root, 'wizard-summary')?.textContent).toContain('Plataforma de Pagos');
     clickTestId(root, 'wizard-create');
     await settle(fixture);
 
     expect(env.projectApi['create']).toHaveBeenCalledWith(
       expect.objectContaining({
-        key: 'PP',
-        name: 'Payments Platform',
+        key: 'PDP',
+        name: 'Plataforma de Pagos',
         template: 'bug_tracking',
         type: 'kanban',
         visibility: 'open',
       }),
     );
-    expect(navigate).toHaveBeenCalledWith('/projects/PP');
+    expect(navigate).toHaveBeenCalledWith('/projects/PDP');
   });
 
   it('maps a key conflict from the server back to the details step', async () => {
@@ -169,7 +171,7 @@ describe('ProjectWizard', () => {
       throwError(() => ({
         status: 409,
         code: 'project.key_taken',
-        message: 'The key already exists',
+        message: 'La clave ya existe',
         details: [],
       })),
     );
@@ -186,7 +188,7 @@ describe('ProjectWizard', () => {
 
     expect(navigate).not.toHaveBeenCalled();
     expect(byTestId(root, 'wizard-step-details')?.getAttribute('aria-current')).toBe('step');
-    expect(root.textContent).toContain('A project with this key already exists');
+    expect(root.textContent).toContain('Ya existe un proyecto con esta clave');
   });
 
   it('shows a forbidden page to guests instead of the wizard', async () => {
