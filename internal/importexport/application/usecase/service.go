@@ -62,10 +62,10 @@ func (s *Service) Upload(ctx context.Context, actorID uuid.UUID, role string, pr
 	}
 	key, err := filestorage.NewKey()
 	if err != nil {
-		return port.Preview{}, apperror.Wrap(apperror.KindInternal, "could not save the file", err)
+		return port.Preview{}, apperror.Wrap(apperror.KindInternal, "no se pudo guardar el archivo", err)
 	}
 	if err := s.Files.Save(ctx, key, bytes.NewReader(data)); err != nil {
-		return port.Preview{}, apperror.Wrap(apperror.KindInternal, "could not save the file", err)
+		return port.Preview{}, apperror.Wrap(apperror.KindInternal, "no se pudo guardar el archivo", err)
 	}
 	suggested := domain.SuggestMapping(table.Header)
 	job := port.Job{ProjectID: projectID, UserID: actorID, Source: "csv", Status: domain.StatusValidating, TotalRows: len(table.Rows),
@@ -128,12 +128,12 @@ func (s *Service) Start(ctx context.Context, actorID uuid.UUID, role string, pro
 func (s *Service) load(ctx context.Context, job port.Job) (domain.Table, error) {
 	f, err := s.Files.Open(ctx, job.FileRef)
 	if err != nil {
-		return domain.Table{}, apperror.Wrap(apperror.KindInternal, "could not read the imported file", err)
+		return domain.Table{}, apperror.Wrap(apperror.KindInternal, "no se pudo leer el archivo importado", err)
 	}
 	defer func() { _ = f.Close() }()
 	data, err := io.ReadAll(io.LimitReader(f, domain.MaxFileBytes+1))
 	if err != nil {
-		return domain.Table{}, apperror.Wrap(apperror.KindInternal, "could not read the imported file", err)
+		return domain.Table{}, apperror.Wrap(apperror.KindInternal, "no se pudo leer el archivo importado", err)
 	}
 	return domain.ParseCSV(data)
 }
@@ -167,7 +167,7 @@ func (s *Service) ErrorReport(ctx context.Context, actorID uuid.UUID, role strin
 	for i, e := range job.Errors {
 		rows[i] = []string{strconv.Itoa(e.Row), strings.Join(e.Errors, "; ")}
 	}
-	return domain.WriteCSV(w, []string{"row", "errors"}, rows)
+	return domain.WriteCSV(w, []string{"fila", "errores"}, rows)
 }
 
 // RunQueued processes every queued job. It is called by the background loop and by tests.
@@ -206,7 +206,7 @@ func (s *Service) process(ctx context.Context, job port.Job) {
 	}
 	table, err := s.load(ctx, job)
 	if err != nil {
-		fail("could not read the file", port.Progress{})
+		fail("no se pudo leer el archivo", port.Progress{})
 		return
 	}
 	var p port.Progress
@@ -251,7 +251,7 @@ func publicMessage(err error) string {
 	if apperror.KindOf(err) != apperror.KindInternal {
 		return err.Error()
 	}
-	return "internal error while creating the issue"
+	return "error interno al crear la incidencia"
 }
 
 func (s *Service) publishDone(ctx context.Context, job port.Job, p port.Progress) {
@@ -265,8 +265,8 @@ func (s *Service) publishDone(ctx context.Context, job port.Job, p port.Progress
 }
 
 // exportHeader is the column list of the issue CSV.
-var exportHeader = []string{"Key", "Summary", "Description", "Type", "Priority", "Status", "Assignee", "Reporter",
-	"Labels", "Created", "Updated", "Due date", "Points"}
+var exportHeader = []string{"Clave", "Resumen", "Descripcion", "Tipo", "Prioridad", "Estado", "Responsable", "Informador",
+	"Etiquetas", "Creada", "Actualizada", "Vencimiento", "Puntos"}
 
 // ExportIssues writes the issues the filter matches, visible to the actor, as CSV with formula protection.
 func (s *Service) ExportIssues(ctx context.Context, actorID uuid.UUID, role string, projectID uuid.UUID, query string, w io.Writer) (string, error) {
