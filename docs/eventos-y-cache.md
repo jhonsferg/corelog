@@ -1,129 +1,129 @@
-# Eventos y cache
+# Events and cache
 
-CoreLog usa dos puertos independientes de la tecnologia: el bus de eventos
-(`internal/platform/eventbus`) y la cache (`internal/platform/cache`). El codigo de dominio
-depende solo de los puertos. Los adaptadores se eligen por configuracion, asi que cambiar de
-tecnologia no toca el dominio.
+CoreLog uses two technology-independent ports: the event bus
+(`internal/platform/eventbus`) and the cache (`internal/platform/cache`). Domain code
+depends only on the ports. Adapters are chosen by configuration, so changing
+technology does not touch the domain.
 
-## Puertos
+## Ports
 
 - `eventbus.Bus`: `Publish(ctx, Message) error`, `Subscribe(ctx, Subscription, Handler) (Subscriber, error)`,
-  `Close() error`. Un `Message` tiene `ID` (clave de idempotencia), `Type`, `Subject` (clave de orden),
-  `Headers`, `ContentType`, `Payload` y `OccurredAt`.
-- `cache.Cache`: `Get`, `Set` (con TTL y etiquetas), `Delete`, `GetOrLoad` (single-flight y cache negativa),
-  `Invalidate(namespace, name)` y `Close`.
+  `Close() error`. A `Message` has `ID` (idempotency key), `Type`, `Subject` (ordering key),
+  `Headers`, `ContentType`, `Payload` and `OccurredAt`.
+- `cache.Cache`: `Get`, `Set` (with TTL and tags), `Delete`, `GetOrLoad` (single-flight and negative caching),
+  `Invalidate(namespace, name)` and `Close`.
 
-## Drivers y configuracion
+## Drivers and configuration
 
-| Variable | Valores | Por defecto | Uso |
+| Variable | Values | Default | Use |
 | --- | --- | --- | --- |
-| `EVENTBUS_DRIVER` | `memory`, `postgres`, `nats` | `memory` | `memory` en un proceso; `postgres` usa la tabla `domain_events`; `nats` usa JetStream (ver la seccion NATS) |
-| `CACHE_DRIVER` | `none`, `memory` | `none` | `none` no guarda nada; `memory` es un LRU en proceso |
-| `CACHE_PREFIX` | texto | `corelog` | prefijo de claves del servicio |
-| `CACHE_MAX_ENTRIES` | entero positivo | `10000` | tamano maximo del LRU |
-| `CACHE_NEGATIVE_TTL` | duracion | `30s` | cuanto se recuerda un "no encontrado" |
+| `EVENTBUS_DRIVER` | `memory`, `postgres`, `nats` | `memory` | `memory` within one process; `postgres` uses the `domain_events` table; `nats` uses JetStream (see the NATS section) |
+| `CACHE_DRIVER` | `none`, `memory` | `none` | `none` stores nothing; `memory` is an in-process LRU |
+| `CACHE_PREFIX` | text | `corelog` | service key prefix |
+| `CACHE_MAX_ENTRIES` | positive integer | `10000` | maximum LRU size |
+| `CACHE_NEGATIVE_TTL` | duration | `30s` | how long a "not found" is remembered |
 
-Las fabricas `eventbus/selector.Open(driver, Settings)` y `cache/selector.Open(driver, Settings)` devuelven
-el adaptador correspondiente. Aun no estan conectadas al arranque de `cmd/api`.
+The factories `eventbus/selector.Open(driver, Settings)` and `cache/selector.Open(driver, Settings)` return
+the matching adapter. They are not yet wired into the startup of `cmd/api`.
 
-## Semantica
+## Semantics
 
-- **Al menos una vez.** Un mensaje queda pendiente hasta que el manejador responde `nil`, o hasta que
-  se descarta (`MaxDeliver` intentos, por defecto 5, o `eventbus.ErrPermanent`). Los manejadores deben ser idempotentes.
-- **Deduplicacion.** `Publish` ignora un `ID` ya aceptado en las ultimas 24 horas y devuelve `nil`.
-- **Orden.** Un nombre durable procesa los mensajes en orden de publicacion. Los miembros de un grupo
-  de colas pueden ejecutarse en paralelo solo si el adaptador mantiene el orden por `Subject`.
-- **Errores del manejador.** `nil` confirma; `ErrPermanent` descarta al instante; cualquier otro error
-  se reintenta tras `Backoff` (por defecto exponencial desde 100 ms, tope 30 s).
-- **Cache.** Las claves llevan el prefijo del servicio. `GetOrLoad` ejecuta una sola carga por clave
-  aunque haya llamadas concurrentes. Un `ErrNotFound` se guarda como resultado negativo. `Invalidate`
-  hace que las entradas con esa etiqueta fallen desde ese momento.
+- **At least once.** A message stays pending until the handler returns `nil`, or until it is
+  discarded (`MaxDeliver` attempts, 5 by default, or `eventbus.ErrPermanent`). Handlers must be idempotent.
+- **Deduplication.** `Publish` ignores an `ID` already accepted in the last 24 hours and returns `nil`.
+- **Order.** A durable name processes messages in publication order. Members of a queue group
+  may run in parallel only if the adapter keeps order per `Subject`.
+- **Handler errors.** `nil` acknowledges; `ErrPermanent` discards at once; any other error
+  is retried after `Backoff` (exponential from 100 ms by default, capped at 30 s).
+- **Cache.** Keys carry the service prefix. `GetOrLoad` runs a single load per key
+  even with concurrent calls. An `ErrNotFound` is stored as a negative result. `Invalidate`
+  makes entries with that tag miss from that moment on.
 
-### Limites de los adaptadores
+### Adapter limits
 
-- `memory` (bus): guarda todo el flujo en memoria, sin limite; procesa en serie por nombre durable.
-  Una posicion durable sobrevive mientras viva la misma instancia del bus.
-- `postgres` (bus): sondea `domain_events` con el mismo bloqueo advisory del despachador. Los reintentos
-  se cuentan en el proceso: tras un reinicio, un mensaje que fallaba empieza de nuevo. Un `Publish` no
-  participa en la transaccion del llamador. Los eventos sin orden de commit concurrente pueden
-  saltarse, igual que el despachador existente. Los mensajes del bus aparecen tambien ante los
-  consumidores de `events`, que ignoran los tipos que no conocen.
-- `memory` (cache): LRU acotado, valores copiados, etiquetas por version.
-- `noop` (cache): no guarda nada; es el valor por defecto.
+- `memory` (bus): keeps the whole stream in memory, without limit; processes serially per durable name.
+  A durable position survives as long as the same bus instance lives.
+- `postgres` (bus): polls `domain_events` with the same advisory lock as the dispatcher. Retries
+  are counted in the process: after a restart, a failing message starts over. A `Publish` does not
+  join the caller's transaction. Events without concurrent commit order may be
+  skipped, like the existing dispatcher. Bus messages are also visible to the
+  consumers of `events`, which ignore types they do not know.
+- `memory` (cache): bounded LRU, copied values, version-based tags.
+- `noop` (cache): stores nothing; it is the default.
 
-## Driver NATS (JetStream)
+## NATS driver (JetStream)
 
-Adaptador `internal/platform/eventbus/nats`. Requiere un servidor NATS con JetStream activo.
+Adapter `internal/platform/eventbus/nats`. It requires a NATS server with JetStream enabled.
 
-| Variable | Por defecto | Uso |
+| Variable | Default | Use |
 | --- | --- | --- |
-| `NATS_URL` | `nats://localhost:4222` | direccion del servidor. Dentro de la red de compose: `nats://nats:4222` |
-| `NATS_STREAM` | `COREDOMAIN` | stream de JetStream que guarda los eventos (letras, cifras, `-` y `_`) |
-| `NATS_DUPLICATE_WINDOW` | `2m` | ventana en la que el servidor descarta un `ID` repetido |
-| `NATS_USER` / `NATS_PASSWORD` | vacio | autenticacion por usuario y contrasena (juntos) |
-| `NATS_TOKEN` | vacio | autenticacion por token. No combinar con usuario y contrasena |
-| `NATS_CONNECT_TIMEOUT` | `5s` | tiempo maximo para conectar y preparar el stream |
+| `NATS_URL` | `nats://localhost:4222` | server address. Inside the compose network: `nats://nats:4222` |
+| `NATS_STREAM` | `COREDOMAIN` | JetStream stream that stores the events (letters, digits, `-` and `_`) |
+| `NATS_DUPLICATE_WINDOW` | `2m` | window in which the server discards a repeated `ID` |
+| `NATS_USER` / `NATS_PASSWORD` | empty | user and password authentication (together) |
+| `NATS_TOKEN` | empty | token authentication. Do not combine with user and password |
+| `NATS_CONNECT_TIMEOUT` | `5s` | maximum time to connect and prepare the stream |
 
-Las credenciales nunca se escriben en logs: `config.EventBusConfig` y `nats.Config` las ocultan en `String()`.
+Credentials are never written to logs: `config.EventBusConfig` and `nats.Config` hide them in `String()`.
 
-### Subjects y cabeceras
+### Subjects and headers
 
-- El stream captura `corelog.events.>`.
-- `Publish` envia cada mensaje a `corelog.events.<tipo>`. Los caracteres del tipo fuera de `[A-Za-z0-9_-]`
-  pasan a `_` (`issue.created` se publica como `corelog.events.issue_created`). El tipo exacto viaja en la cabecera
-  `Corelog-Type`, asi que el consumidor recibe siempre el tipo original.
-- Cabeceras: `Nats-Msg-Id` (el `ID` del mensaje, deduplicacion del servidor), `Corelog-Subject` (clave de orden),
-  `Corelog-Content-Type`, `Corelog-Occurred-At` (RFC 3339) y `Corelog-Headers` (cabeceras propias en JSON,
-  para conservar mayusculas).
+- The stream captures `corelog.events.>`.
+- `Publish` sends each message to `corelog.events.<type>`. Type characters outside `[A-Za-z0-9_-]`
+  become `_` (`issue.created` is published as `corelog.events.issue_created`). The exact type travels in the
+  `Corelog-Type` header, so the consumer always receives the original type.
+- Headers: `Nats-Msg-Id` (the message `ID`, server deduplication), `Corelog-Subject` (ordering key),
+  `Corelog-Content-Type`, `Corelog-Occurred-At` (RFC 3339) and `Corelog-Headers` (own headers as JSON,
+  to preserve letter case).
 
-### Semantica de entrega
+### Delivery semantics
 
-- **Consumidor durable por nombre.** Cada `Subscription.Name` es un consumidor pull durable con acuse explicito.
-  Varias suscripciones con el mismo nombre comparten el consumidor: es el grupo de colas. Un nombre distinto
-  recibe todos los mensajes por su cuenta.
-- **Una entrega pendiente cada vez.** El consumidor usa `MaxAckPending=1`: un solo mensaje sin acusar a la vez.
-  Los mensajes se procesan en el orden del stream, y los miembros de un grupo nunca se ejecutan en paralelo.
-  El precio es el rendimiento: un grupo procesa un mensaje por viaje de ida y vuelta al servidor.
-- **Orden.** El orden es estricto dentro de un nombre durable, para todos los subjects (es mas fuerte que
-  el orden por clave). El `Subject` no forma parte del subject de transporte: una suscripcion con filtro de
-  `Subject` consume todos los mensajes y acusa los que no le corresponden.
-- **Acuse y reintentos.** `nil` acusa. `ErrPermanent` termina el mensaje y llama a `OnDeadLetter`.
-  Cualquier otro error se reintenta con `NakWithDelay(Backoff(intento))`. Al llegar a `MaxDeliver` se termina
-  y se llama a `OnDeadLetter`. El `AckWait` del servidor es el de la suscripcion mas 5 segundos, para que el
-  adaptador agote el tiempo del manejador antes que el servidor.
-- **Reinicio.** Los consumidores son durables: JetStream guarda la posicion y los contadores de entrega. Una
-  suscripcion que vuelve con el mismo nombre continua tras el ultimo mensaje acusado.
-- **Cierre.** `Close` de la suscripcion detiene el consumidor y espera al manejador en curso. `Close` del bus
-  detiene las suscripciones y vacia la conexion (`Drain`). Una entrega interrumpida por el cierre se devuelve
-  al instante y cuenta como intento.
+- **Durable consumer per name.** Each `Subscription.Name` is a durable pull consumer with explicit ack.
+  Several subscriptions with the same name share the consumer: that is the queue group. A different name
+  receives every message on its own.
+- **One pending delivery at a time.** The consumer uses `MaxAckPending=1`: a single unacknowledged message at a time.
+  Messages are processed in stream order, and group members never run in parallel.
+  The price is throughput: a group processes one message per round trip to the server.
+- **Order.** Order is strict within a durable name, across all subjects (stronger than
+  per-key order). The `Subject` is not part of the transport subject: a subscription filtering by
+  `Subject` consumes all messages and acknowledges those that do not concern it.
+- **Ack and retries.** `nil` acknowledges. `ErrPermanent` terminates the message and calls `OnDeadLetter`.
+  Any other error is retried with `NakWithDelay(Backoff(attempt))`. On reaching `MaxDeliver` it is terminated
+  and `OnDeadLetter` is called. The server's `AckWait` is the subscription's plus 5 seconds, so the
+  adapter times the handler out before the server does.
+- **Restart.** Consumers are durable: JetStream keeps the position and delivery counters. A
+  subscription that returns with the same name continues after the last acknowledged message.
+- **Shutdown.** The subscription's `Close` stops the consumer and waits for the running handler. The bus `Close`
+  stops the subscriptions and drains the connection (`Drain`). A delivery interrupted by shutdown is returned
+  at once and counts as an attempt.
 
-### Limites
+### Limits
 
-- **Deduplicacion acotada.** El servidor recuerda los `ID` solo durante `NATS_DUPLICATE_WINDOW` (2 minutos
-  por defecto), no las 24 horas del puerto. Un `ID` repetido despues de esa ventana se guarda otra vez.
-- **Sin cola de mensajes muertos.** `OnDeadLetter` es la unica senal. El mensaje terminado sigue en el stream.
-- **Retencion.** El stream no tiene limite de edad: los limites son los del servidor
-  (`max_file_store` y `max_memory_store` en `deploy/nats/nats-server.conf`). Revisar el uso de disco.
-- **Rendimiento.** Un solo mensaje sin acusar por consumidor limita el caudal. Un grupo de colas no escala
-  con mas miembros mientras el mensaje en curso no termine.
-- **Orden por clave con paralelismo.** Si hiciera falta paralelismo con orden por clave, habria que repartir
-  las claves en varios consumidores (una particion por consumidor). El adaptador no lo hace hoy.
+- **Bounded deduplication.** The server remembers `ID`s only for `NATS_DUPLICATE_WINDOW` (2 minutes
+  by default), not the port's 24 hours. An `ID` repeated after that window is stored again.
+- **No dead letter queue.** `OnDeadLetter` is the only signal. The terminated message stays in the stream.
+- **Retention.** The stream has no age limit: the limits are the server's
+  (`max_file_store` and `max_memory_store` in `deploy/nats/nats-server.conf`). Watch disk usage.
+- **Throughput.** A single unacknowledged message per consumer limits the rate. A queue group does not scale
+  with more members while the current message is not finished.
+- **Per-key order with parallelism.** If parallelism with per-key order were needed, keys would have to be
+  spread over several consumers (one partition per consumer). The adapter does not do this today.
 
-### Despliegue opcional (compose)
+### Optional deployment (compose)
 
-`deploy/compose/nats.yml` es un overlay opcional: imagen `nats:2.15.3-alpine`, volumen con nombre para JetStream,
-limite de memoria de 256 MB, healthcheck en `/healthz` del puerto 8222 y el puerto 4222 solo dentro de la red de
-compose. El puerto de monitorizacion se publica en `127.0.0.1` (`NATS_MONITOR_PORT`, por defecto 8222). Ejecutarlo
-desde la raiz del repositorio, para que las rutas relativas resuelvan:
+`deploy/compose/nats.yml` is an optional overlay: image `nats:2.15.3-alpine`, named volume for JetStream,
+256 MB memory limit, healthcheck on `/healthz` of port 8222 and port 4222 only inside the compose
+network. The monitoring port is published on `127.0.0.1` (`NATS_MONITOR_PORT`, 8222 by default). Run it
+from the repository root, so the relative paths resolve:
 
 ```sh
 docker compose --project-directory . -f deploy/compose/nats.yml up -d
 ```
 
-### Ejecutar la suite de conformidad contra NATS
+### Running the conformance suite against NATS
 
-La suite de `bustest` corre contra un servidor real si se define `CORELOG_TEST_NATS_URL`; sin esa variable las
-pruebas se saltan con un aviso. Cada escenario usa su propio stream y su propio subject raiz, y borra el stream al terminar.
+The `bustest` suite runs against a real server if `CORELOG_TEST_NATS_URL` is set; without that variable the
+tests are skipped with a notice. Each scenario uses its own stream and root subject, and deletes the stream when done.
 
 ```sh
 docker run -d --name nats-test -p 127.0.0.1:4222:4222 nats:2.15.3-alpine -js
@@ -131,23 +131,23 @@ CORELOG_TEST_NATS_URL=nats://127.0.0.1:4222 go test ./internal/platform/eventbus
 docker rm -f nats-test
 ```
 
-Los 11 escenarios de `bustest` pasan contra NATS. Ninguno se omite.
+All 11 `bustest` scenarios pass against NATS. None is skipped.
 
-## Anadir un adaptador (RabbitMQ, Redis o Valkey)
+## Adding an adapter (RabbitMQ, Redis or Valkey)
 
-1. Crear el paquete `internal/platform/eventbus/<driver>` (o `cache/<driver>`) que implemente el puerto.
-   No importar nada del dominio.
-2. Escribir `<driver>_test.go` que llame a `bustest.Run` (o `cachetest.Run`) con una fabrica del adaptador.
-3. Anadir el caso al `switch` de `selector.Open` y el valor permitido en la validacion de `config/eventbus.go`
-   o `config/cache.go`.
-4. Anadir las variables nuevas a `.env.example` y a la tabla de este documento.
+1. Create the package `internal/platform/eventbus/<driver>` (or `cache/<driver>`) implementing the port.
+   Do not import anything from the domain.
+2. Write `<driver>_test.go` calling `bustest.Run` (or `cachetest.Run`) with a factory for the adapter.
+3. Add the case to the `switch` in `selector.Open` and the allowed value to the validation in `config/eventbus.go`
+   or `config/cache.go`.
+4. Add the new variables to `.env.example` and to the table in this document.
 
-## Ejecutar la suite de conformidad
+## Running the conformance suite
 
 ```sh
 go test ./internal/platform/eventbus/... ./internal/platform/cache/... -count=1 -p 2
 ```
 
-Los escenarios de `bustest` y `cachetest` estan numerados en la documentacion del paquete, para que
-otro lenguaje pueda reimplementarlos. Las pruebas de `postgres` se saltan sin
+The `bustest` and `cachetest` scenarios are numbered in the package documentation, so that
+another language can reimplement them. The `postgres` tests are skipped without
 `CORELOG_TEST_DATABASE_URL`.
