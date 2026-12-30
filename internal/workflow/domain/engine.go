@@ -99,17 +99,17 @@ func screenFields(t Transition) []string {
 func Evaluate(w Workflow, issue IssueSnapshot, actor ActorContext, transitionID string, input TransitionInput) (Result, error) {
 	t, ok := w.Transition(transitionID)
 	if !ok {
-		return Result{}, notAllowed("la transición no existe en este flujo de trabajo")
+		return Result{}, notAllowed("the transition does not exist in this workflow")
 	}
 	if _, ok := w.Status(issue.StatusID); !ok || !t.AppliesFrom(issue.StatusID) {
-		return Result{}, notAllowed("la transición no está disponible desde el estado actual")
+		return Result{}, notAllowed("the transition is not available from the current status")
 	}
 	if !conditionsAllow(t, actor, issue) {
-		return Result{}, notAllowed("no tienes permiso para ejecutar esta transición")
+		return Result{}, notAllowed("you do not have permission to run this transition")
 	}
 	target, ok := w.Status(t.To)
 	if !ok {
-		return Result{}, notAllowed("el estado de destino no existe en este flujo de trabajo")
+		return Result{}, notAllowed("the target status does not exist in this workflow")
 	}
 
 	var failures []apperror.FieldError
