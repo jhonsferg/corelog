@@ -5,7 +5,7 @@ import { StatTile } from './stat-tile';
 
 @Component({
   imports: [StatTile],
-  template: `<app-stat-tile label="Abiertas" [value]="value()" [hint]="hint()" />`,
+  template: `<app-stat-tile label="Open" [value]="value()" [hint]="hint()" />`,
 })
 class Host {
   readonly value = signal<string | number>(12);
@@ -21,20 +21,20 @@ describe('StatTile', () => {
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.stat-tile__label')?.textContent).toBe('Abiertas');
+    expect(el.querySelector('.stat-tile__label')?.textContent).toBe('Open');
     expect(el.querySelector('.stat-tile__value')?.textContent).toBe('12');
   });
 
   it('renders the hint only when provided', () => {
     const fixture = TestBed.createComponent(Host);
     fixture.componentInstance.value.set(3);
-    fixture.componentInstance.hint.set('+1 esta semana');
+    fixture.componentInstance.hint.set('+1 this week');
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.stat-tile__hint')?.textContent).toBe('+1 esta semana');
+    expect(el.querySelector('.stat-tile__hint')?.textContent).toBe('+1 this week');
 
     fixture.componentInstance.hint.set(undefined);
     fixture.detectChanges();
-    expect(el.textContent).not.toContain('+1 esta semana');
+    expect(el.textContent).not.toContain('+1 this week');
   });
 });
