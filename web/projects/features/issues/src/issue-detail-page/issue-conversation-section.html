@@ -1,5 +1,5 @@
-<app-section title="Actividad" class="issue-conversation" data-testid="issue-conversation">
-  <div class="issue-conversation__tabs" role="tablist" aria-label="Actividad de la incidencia">
+<app-section title="Activity" class="issue-conversation" data-testid="issue-conversation">
+  <div class="issue-conversation__tabs" role="tablist" aria-label="Issue activity">
     @for (item of tabs; track item.id) {
       <button
         type="button"
@@ -39,8 +39,8 @@
                 }}</p-message>
               }
               <app-rich-text-editor
-                ariaLabel="Nuevo comentario"
-                placeholder="Escribe un comentario. Usa @ para mencionar."
+                ariaLabel="New comment"
+                placeholder="Write a comment. Use @ to mention."
                 [formControl]="composer"
                 [minRows]="3"
                 [searchUsers]="searchUsers"
@@ -56,12 +56,12 @@
                     [checked]="internal()"
                     (change)="internal.set($any($event.target).checked)"
                   />
-                  <span>Comentario interno</span>
+                  <span>Internal comment</span>
                 </label>
                 @if (internal()) {
                   <app-select-field
                     class="issue-conversation__role"
-                    ariaLabel="Quién puede leerlo"
+                    ariaLabel="Who can read it"
                     [options]="roleOptions"
                     [ngModel]="internalRole()"
                     (ngModelChange)="internalRole.set($event)"
@@ -69,7 +69,7 @@
                 }
                 <span class="issue-conversation__spacer"></span>
                 <p-button
-                  label="Cancelar"
+                  label="Cancel"
                   severity="secondary"
                   [text]="true"
                   class="touch-target"
@@ -77,7 +77,7 @@
                   (onClick)="cancelComposer()"
                 />
                 <p-button
-                  label="Comentar"
+                  label="Comment"
                   class="touch-target"
                   data-testid="comment-submit"
                   [disabled]="!canSend()"
@@ -90,11 +90,11 @@
             <button
               type="button"
               class="issue-conversation__collapsed"
-              aria-label="Nuevo comentario"
+              aria-label="New comment"
               data-testid="comment-open"
               (click)="openComposer()"
             >
-              Escribe un comentario…
+              Write a comment…
             </button>
           }
         </div>
@@ -107,7 +107,7 @@
       @if (loading()) {
         <app-loading-skeleton variant="card" />
       } @else if (threadViews().length === 0) {
-        <p class="issue-conversation__empty">Aún no hay comentarios</p>
+        <p class="issue-conversation__empty">No comments yet</p>
       } @else {
         <div class="issue-conversation__threads">
           @for (thread of threadViews(); track thread.id) {
@@ -136,7 +136,7 @@
             [disabled]="loadingMore()"
             (click)="loadMore()"
           >
-            {{ loadingMore() ? 'Cargando…' : 'Cargar más comentarios' }}
+            {{ loadingMore() ? 'Loading…' : 'Load more comments' }}
           </button>
         }
       }
@@ -146,7 +146,7 @@
         [loading]="loading()"
         [loadingMore]="loadingMore()"
         [hasMore]="hasMore()"
-        [emptyText]="tab() === 'history' ? 'Aún no hay cambios' : 'Aún no hay actividad'"
+        [emptyText]="tab() === 'history' ? 'No changes yet' : 'No activity yet'"
         (loadMore)="loadMore()"
       />
     }
@@ -156,7 +156,7 @@
 <ng-template #editorTpl let-comment>
   <div class="issue-conversation__edit">
     <app-rich-text-editor
-      ariaLabel="Editar comentario"
+      ariaLabel="Edit comment"
       [formControl]="editControl"
       [minRows]="3"
       [searchUsers]="searchUsers"
@@ -167,14 +167,14 @@
     <div class="issue-conversation__composer-actions">
       <span class="issue-conversation__spacer"></span>
       <p-button
-        label="Cancelar"
+        label="Cancel"
         severity="secondary"
         [text]="true"
         class="touch-target"
         (onClick)="cancelEdit()"
       />
       <p-button
-        label="Guardar"
+        label="Save"
         class="touch-target"
         [loading]="busyId() === comment.id"
         (onClick)="saveEdit(comment.id)"
@@ -186,8 +186,8 @@
 <ng-template #replyTpl let-thread>
   <div class="issue-conversation__edit">
     <app-rich-text-editor
-      ariaLabel="Responder al comentario"
-      placeholder="Escribe una respuesta"
+      ariaLabel="Reply to the comment"
+      placeholder="Write a reply"
       [formControl]="replyControl"
       [minRows]="2"
       [searchUsers]="searchUsers"
@@ -197,14 +197,14 @@
     <div class="issue-conversation__composer-actions">
       <span class="issue-conversation__spacer"></span>
       <p-button
-        label="Cancelar"
+        label="Cancel"
         severity="secondary"
         [text]="true"
         class="touch-target"
         (onClick)="cancelReply()"
       />
       <p-button
-        label="Responder"
+        label="Reply"
         class="touch-target"
         [disabled]="replyControl.value.trim() === ''"
         [loading]="busyId() === thread.id"
@@ -216,9 +216,9 @@
 
 <app-confirm-modal
   [open]="deletingId() !== null"
-  title="Eliminar comentario"
-  description="El comentario se eliminará de la incidencia y no se podrá recuperar."
-  confirmText="Eliminar"
+  title="Delete comment"
+  description="The comment will be removed from the issue and cannot be recovered."
+  confirmText="Delete"
   [danger]="true"
   [loading]="busyId() !== null && busyId() === deletingId()"
   (confirmed)="confirmDelete()"
@@ -227,13 +227,13 @@
 
 <app-dialog
   size="md"
-  heading="Historial de ediciones"
+  heading="Edit history"
   [open]="revisionsFor() !== null"
   (closeRequested)="closeRevisions()"
 >
   @if (revisions(); as list) {
     @if (list.length === 0) {
-      <p class="issue-conversation__empty">No hay versiones anteriores.</p>
+      <p class="issue-conversation__empty">There are no previous versions.</p>
     } @else {
       <ol class="issue-conversation__revisions">
         @for (revision of list; track revision.id) {
@@ -249,7 +249,7 @@
   }
   <p-button
     dialogFooter
-    label="Cerrar"
+    label="Close"
     severity="secondary"
     class="touch-target"
     (onClick)="closeRevisions()"
