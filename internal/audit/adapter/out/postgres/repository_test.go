@@ -24,7 +24,7 @@ func entryAt(org uuid.UUID, actor uuid.UUID, action string, at time.Time, source
 		ActorID:        &actor,
 		Action:         action,
 		EntityType:     "member",
-		Summary:        "resumen " + action,
+		Summary:        "summary " + action,
 		Before:         map[string]any{"role": "viewer"},
 		After:          map[string]any{"role": "admin"},
 		IP:             "192.168.0.10",
@@ -62,7 +62,7 @@ func TestRepositorySaveRoundTripAndDuplicateSourceIgnored(t *testing.T) {
 		t.Fatalf("entries = %d, want 1", len(page.Entries))
 	}
 	got := page.Entries[0]
-	if got.Summary != "resumen member.role_changed" || got.IP != "192.168.0.10" || got.UserAgent != "test-agent" {
+	if got.Summary != "summary member.role_changed" || got.IP != "192.168.0.10" || got.UserAgent != "test-agent" {
 		t.Fatalf("round trip lost fields: %+v", got)
 	}
 	if got.Before["role"] != "viewer" || got.After["role"] != "admin" {
@@ -284,11 +284,11 @@ func TestDispatcherStoresAuditEntries(t *testing.T) {
 		byAction[e.Action] = e
 	}
 	created, ok := byAction["org.created"]
-	if !ok || created.Summary != "Ana creó la organización \"Acme\"" || created.IP != "10.0.0.0" || created.UserAgent != "ua" {
+	if !ok || created.Summary != "Ana created the organization \"Acme\"" || created.IP != "10.0.0.0" || created.UserAgent != "ua" {
 		t.Fatalf("org.created entry = %+v", created)
 	}
 	changed, ok := byAction["member.role_changed"]
-	if !ok || changed.Before["role"] != "viewer" || changed.After["role"] != "admin" || changed.Summary != "Un usuario cambió el rol de Luis a admin" {
+	if !ok || changed.Before["role"] != "viewer" || changed.After["role"] != "admin" || changed.Summary != "A user changed the role of Luis to admin" {
 		t.Fatalf("member.role_changed entry = %+v", changed)
 	}
 }
