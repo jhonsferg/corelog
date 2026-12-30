@@ -29,7 +29,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { ProjectSettingsContext } from '../project-settings-context';
 
-/** System fields a layout may list, with their Spanish names. The summary is always required. */
+/** System fields a layout may list, with their names. The summary is always required. */
 export const SYSTEM_FIELDS: readonly { key: string; label: string }[] = [
   { key: 'summary', label: 'Summary' },
   { key: 'description', label: 'Description' },
