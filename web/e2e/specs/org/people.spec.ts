@@ -5,7 +5,7 @@ import { expect, test } from '../../fixtures/test.ts';
 const PEOPLE_PATH = '/people';
 
 test.describe('personas', () => {
-  test('el directorio lista a los miembros y filtra por correo', async ({ as, api }) => {
+  test('the directory lists the members and filters by email', async ({ as, api }) => {
     const member = await api('member');
     const acme = await orgIdBySlug(member, 'acme');
     const listed = (await (await member.get(`organizations/${acme}/members`)).json()) as {
@@ -18,14 +18,14 @@ test.describe('personas', () => {
 
     const page = await as('member');
     await page.goto(appPath(PEOPLE_PATH));
-    await expect(page.getByRole('heading', { name: 'Personas' }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'People' }).first()).toBeVisible();
     await expect(page.getByText(target.name).first()).toBeVisible();
 
-    await page.getByPlaceholder('Buscar por nombre o correo').fill(target.email);
+    await page.getByPlaceholder('Search by name or email').fill(target.email);
     await expect(page.getByText(target.name).first()).toBeVisible();
   });
 
-  test('la ficha de una persona muestra su nombre', async ({ as, api }) => {
+  test('the profile of a person shows the name', async ({ as, api }) => {
     const member = await api('member');
     const acme = await orgIdBySlug(member, 'acme');
     const listed = (await (await member.get(`organizations/${acme}/members`)).json()) as {
@@ -38,6 +38,6 @@ test.describe('personas', () => {
     const page = await as('member');
     await page.goto(appPath(`${PEOPLE_PATH}/${userId}`));
     await expect(page.getByText(target?.name ?? '', { exact: false }).first()).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Persona no encontrada' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Person not found' })).toHaveCount(0);
   });
 });
