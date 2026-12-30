@@ -191,7 +191,7 @@ describe('BacklogViewStore', () => {
 });
 
 describe('backlogErrorMessage', () => {
-  it('maps archived and forbidden answers to Spanish', () => {
+  it('maps archived and forbidden answers to copy', () => {
     expect(backlogErrorMessage(errorOf(409, 'project.archived'))).toContain('archived');
     expect(backlogErrorMessage(errorOf(403, 'x'))).toContain('permission');
   });
