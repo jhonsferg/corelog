@@ -184,7 +184,7 @@ func (p webhookPoster) Post(ctx context.Context, url string, body []byte) error 
 		return fmt.Errorf("could not send the webhook: %w", res.Err)
 	}
 	if res.Status < http.StatusOK || res.Status >= http.StatusMultipleChoices {
-		return fmt.Errorf("the target answered %d", res.Status)
+		return fmt.Errorf("el destino respondio %d", res.Status)
 	}
 	return nil
 }
