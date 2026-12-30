@@ -96,7 +96,7 @@ describe('CurrentProjectStore', () => {
     backend
       .expectOne(`${BASE}/projects/NOPE?organization_id=${ORG_ID}`)
       .flush(
-        { error: { code: 'project.not_found', message: 'No existe' } },
+        { error: { code: 'project.not_found', message: 'Does not exist' } },
         { status: 404, statusText: 'Not Found' },
       );
 
@@ -170,7 +170,7 @@ describe('CurrentProjectStore', () => {
     store.setProject(archived);
     expect(store.isArchived()).toBe(true);
 
-    store.setProject({ ...archived, id: 'another', name: 'Otro' });
+    store.setProject({ ...archived, id: 'another', name: 'Other' });
     expect(store.project()?.name).toBe('CoreLog');
   });
 
