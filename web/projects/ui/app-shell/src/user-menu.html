@@ -1,11 +1,11 @@
 @if (user(); as current) {
-  <app-dropdown-menu [label]="'Account of ' + current.name" align="end">
+  <app-dropdown-menu [label]="'Cuenta de ' + current.name" align="end">
     <button
       appMenuTrigger
       type="button"
       class="user-menu__trigger"
-      [attr.aria-label]="current.name + ' menu'"
-      appTooltip="Your account"
+      [attr.aria-label]="'Menú de ' + current.name"
+      appTooltip="Tu cuenta"
     >
       <app-avatar
         [id]="current.id"
@@ -35,14 +35,14 @@
 
     <button type="button" class="user-menu__item" role="menuitem" (click)="goToProfile()">
       <app-shell-icon class="user-menu__icon" name="profile" />
-      <span class="user-menu__label">My profile</span>
+      <span class="user-menu__label">Mi perfil</span>
     </button>
 
     <div class="user-menu__separator" role="separator"></div>
 
     <div class="user-menu__row" role="presentation">
-      <span class="user-menu__row-label">Theme</span>
-      <div class="user-menu__segments" role="group" aria-label="Theme">
+      <span class="user-menu__row-label">Tema</span>
+      <div class="user-menu__segments" role="group" aria-label="Tema">
         @for (choice of themeChoices; track choice.mode) {
           <button
             type="button"
@@ -68,7 +68,7 @@
       (click)="toggleDensity()"
     >
       <app-shell-icon class="user-menu__icon" name="density" />
-      <span class="user-menu__label">Compact density</span>
+      <span class="user-menu__label">Densidad compacta</span>
       <span
         class="user-menu__switch"
         [class.user-menu__switch--on]="compact()"
@@ -78,7 +78,7 @@
 
     <button type="button" class="user-menu__item" role="menuitem" (click)="openShortcuts.emit()">
       <app-shell-icon class="user-menu__icon" name="keyboard" />
-      <span class="user-menu__label">Keyboard shortcuts</span>
+      <span class="user-menu__label">Atajos de teclado</span>
       <kbd class="user-menu__trail">?</kbd>
     </button>
 
@@ -91,7 +91,7 @@
       (click)="signOut()"
     >
       <app-shell-icon name="logout" />
-      <span class="user-menu__label">Sign out</span>
+      <span class="user-menu__label">Cerrar sesión</span>
     </button>
   </app-dropdown-menu>
 }
