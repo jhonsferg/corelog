@@ -1,11 +1,11 @@
 @if (org(); as current) {
-  <app-dropdown-menu label="Organizations">
+  <app-dropdown-menu label="Organizaciones">
     <button
       appMenuTrigger
       type="button"
       class="org-switcher__trigger"
-      [attr.aria-label]="'Current organization: ' + current.name"
-      appTooltip="Switch organization"
+      [attr.aria-label]="'Organización actual: ' + current.name"
+      appTooltip="Cambiar de organización"
     >
       <app-org-logo
         [orgId]="current.id"
@@ -17,7 +17,7 @@
       <app-shell-icon class="org-switcher__caret" name="caret" />
     </button>
 
-    <p class="org-switcher__heading">Your organizations</p>
+    <p class="org-switcher__heading">Tus organizaciones</p>
     @for (item of orgs(); track item.id) {
       <button
         type="button"
@@ -43,12 +43,12 @@
 
     <button type="button" class="org-switcher__item" role="menuitem" (click)="createOrganization()">
       <app-shell-icon class="org-switcher__icon" name="plus" />
-      <span class="org-switcher__label">Create organization</span>
+      <span class="org-switcher__label">Crear organización</span>
     </button>
     @if (canManage()) {
       <button type="button" class="org-switcher__item" role="menuitem" (click)="openSettings()">
         <app-shell-icon class="org-switcher__icon" name="settings" />
-        <span class="org-switcher__label">Organization settings</span>
+        <span class="org-switcher__label">Configuración de la organización</span>
       </button>
     }
   </app-dropdown-menu>
