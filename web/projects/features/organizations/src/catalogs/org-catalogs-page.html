@@ -1,7 +1,7 @@
 <app-page-container variant="wide" pageName="org-catalogs" [ready]="!loading()" [fill]="true">
   <app-page-header
     banner="settings"
-    title="Types, priorities and resolutions"
+    title="Tipos, prioridades y resoluciones"
     [subtitle]="subtitle()"
   >
     @if (canManage() && !loadError()) {
@@ -19,13 +19,16 @@
   @if (!canManage()) {
     <p-message severity="info" [closable]="false" class="org-catalogs-page__banner">
       <span class="org-catalogs-page__alert-body">
-        <strong>Read only</strong>
-        <span>You can view the organization's catalogs. Only administrators can change them.</span>
+        <strong>Solo lectura</strong>
+        <span
+          >Puedes ver los catálogos de la organización. Solo los administradores pueden
+          cambiarlos.</span
+        >
       </span>
     </p-message>
   }
 
-  <div class="org-catalogs-page__tabs" role="tablist" aria-label="Issue catalogs">
+  <div class="org-catalogs-page__tabs" role="tablist" aria-label="Catálogos de incidencias">
     @for (tab of tabs; track tab.kind; let index = $index) {
       <button
         type="button"
