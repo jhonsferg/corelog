@@ -2,7 +2,7 @@
   size="lg"
   [open]="note() !== null"
   [heading]="heading()"
-  subtitle="Solo tú puedes ver tus notas."
+  subtitle="Only you can see your notes."
   (closeRequested)="close()"
 >
   @if (note()) {
@@ -15,47 +15,47 @@
       >
         @switch (saveState()) {
           @case ('saving') {
-            <span><i class="pi pi-spin pi-spinner" aria-hidden="true"></i> Guardando…</span>
+            <span><i class="pi pi-spin pi-spinner" aria-hidden="true"></i> Saving…</span>
           }
           @case ('saved') {
             <span class="note-editor__saved"
-              ><i class="pi pi-check" aria-hidden="true"></i> Guardado</span
+              ><i class="pi pi-check" aria-hidden="true"></i> Saved</span
             >
           }
           @case ('error') {
             <span class="note-editor__failed">
               <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
-              No se pudo guardar. Vuelve a intentarlo al hacer otro cambio.
+              Could not save. It will be tried again when you make another change.
             </span>
           }
         }
       </div>
 
       <div class="note-editor__field">
-        <label class="note-editor__label" for="note-editor-title">Título</label>
+        <label class="note-editor__label" for="note-editor-title">Title</label>
         <input
           id="note-editor-title"
           pInputText
           type="text"
           formControlName="title"
           autocomplete="off"
-          placeholder="Sin título"
+          placeholder="Untitled"
           [attr.maxlength]="titleMax"
         />
       </div>
 
       <div class="note-editor__field">
-        <span class="note-editor__label" id="note-editor-body-label">Texto</span>
+        <span class="note-editor__label" id="note-editor-body-label">Text</span>
         <app-rich-text-editor
-          ariaLabel="Texto de la nota"
-          placeholder="Escribe tu nota. Puedes usar Markdown."
+          ariaLabel="Note text"
+          placeholder="Write your note. You can use Markdown."
           formControlName="body"
           [minRows]="8"
           [maxRows]="20"
         />
         @if (form.controls.body.errors?.['maxlength']) {
           <p class="note-editor__error" role="alert">
-            El texto admite hasta {{ bodyMax }} caracteres.
+            The text allows up to {{ bodyMax }} characters.
           </p>
         }
       </div>
@@ -77,7 +77,7 @@
 
   <ng-container panelFooter>
     <p-button
-      label="Eliminar"
+      label="Delete"
       icon="pi pi-trash"
       severity="danger"
       [text]="true"
@@ -85,12 +85,12 @@
     />
     <p-button
       type="button"
-      [label]="pinned() ? 'Quitar fijación' : 'Fijar'"
+      [label]="pinned() ? 'Unpin' : 'Pin'"
       icon="pi pi-bookmark"
       severity="secondary"
       [outlined]="true"
       (onClick)="togglePin()"
     />
-    <p-button label="Listo" icon="pi pi-check" (onClick)="close()" />
+    <p-button label="Done" icon="pi pi-check" (onClick)="close()" />
   </ng-container>
 </app-side-panel>
