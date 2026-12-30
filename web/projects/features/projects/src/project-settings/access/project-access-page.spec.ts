@@ -80,7 +80,7 @@ describe('ProjectAccessPage', () => {
     });
   });
 
-  it('explains the last lead rule in Spanish and keeps the previous role', async () => {
+  it('explains the last lead rule and keeps the previous role', async () => {
     const environment = settingsEnvironment({
       projectApi: { updateMember: () => throwError(() => LAST_LEAD) },
     });
