@@ -103,7 +103,7 @@ func (r *FilterRepository) OrganizationFor(ctx context.Context, userID, requeste
 		WHERE om.user_id = $1::uuid AND ($2::uuid IS NULL OR om.organization_id = $2::uuid)
 		ORDER BY om.joined_at, om.organization_id LIMIT 1`, userID, nullUUID(requested))
 	if errors.Is(err, sql.ErrNoRows) {
-		return uuid.Nil, apperror.WithCode(apperror.KindValidation, domain.CodeFilterInvalid, "no perteneces a ninguna organización")
+		return uuid.Nil, apperror.WithCode(apperror.KindValidation, domain.CodeFilterInvalid, "you do not belong to any organization")
 	}
 	if err != nil {
 		return uuid.Nil, apperror.Wrap(apperror.KindInternal, "failed to resolve the filter organization", err)
@@ -283,7 +283,7 @@ func (r *FilterRepository) ReplaceShares(ctx context.Context, id, orgID uuid.UUI
 		return apperror.Wrap(apperror.KindInternal, "failed to validate filter shares", err)
 	}
 	if valid != len(shares) {
-		return apperror.WithCode(apperror.KindValidation, domain.CodeShareInvalid, "algún destino no pertenece a la organización del filtro")
+		return apperror.WithCode(apperror.KindValidation, domain.CodeShareInvalid, "some target does not belong to the filter organization")
 	}
 	if _, err := tx.ExecContext(ctx, `DELETE FROM filter_shares WHERE filter_id = $1`, id); err != nil {
 		return apperror.Wrap(apperror.KindInternal, "failed to update filter shares", err)
