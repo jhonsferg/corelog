@@ -83,7 +83,7 @@ export class OrgDangerZone {
           this.busy.set(false);
           this.leaveOpen.set(false);
           this.orgs.fetchOrgs();
-          this.notify.success(`You left ${org.name}`);
+          this.notify.success(`Has salido de ${org.name}`);
           this.assign('/');
         },
         error: (error: unknown) => {
@@ -91,8 +91,8 @@ export class OrgDangerZone {
           this.leaveOpen.set(false);
           this.notify.error(
             isLastOwnerError(error)
-              ? 'You cannot leave: you are the last owner. Transfer ownership before leaving.'
-              : adminErrorMessage(error, 'Could not leave the organization.'),
+              ? 'No puedes salir: eres el último propietario. Transfiere la propiedad antes de salir.'
+              : adminErrorMessage(error, 'No se pudo salir de la organización.'),
           );
         },
       });
@@ -111,14 +111,12 @@ export class OrgDangerZone {
           this.transferOpen.set(false);
           this.transferTarget.set(null);
           this.orgs.fetchOrgs();
-          this.notify.success(
-            `Ownership transferred to ${target.name}. You are now an administrator.`,
-          );
+          this.notify.success(`Propiedad transferida a ${target.name}. Ahora eres administrador.`);
         },
         error: (error: unknown) => {
           this.busy.set(false);
           this.transferOpen.set(false);
-          this.notify.error(adminErrorMessage(error, 'Ownership could not be transferred.'));
+          this.notify.error(adminErrorMessage(error, 'No se pudo transferir la propiedad.'));
         },
       });
   }
@@ -134,13 +132,13 @@ export class OrgDangerZone {
           this.busy.set(false);
           this.deleteOpen.set(false);
           this.orgs.fetchOrgs();
-          this.notify.success('Organization deleted');
+          this.notify.success('Organización eliminada');
           this.assign('/');
         },
         error: (error: unknown) => {
           this.busy.set(false);
           this.deleteOpen.set(false);
-          this.notify.error(adminErrorMessage(error, 'The organization could not be deleted.'));
+          this.notify.error(adminErrorMessage(error, 'No se pudo eliminar la organización.'));
         },
       });
   }
