@@ -43,7 +43,7 @@ func run(args []string, out io.Writer) error {
 		return err
 	}
 	if fs.NArg() > 0 {
-		return fmt.Errorf("argumento no reconocido: %s", fs.Arg(0))
+		return fmt.Errorf("unrecognized argument: %s", fs.Arg(0))
 	}
 
 	password := os.Getenv(envSeedPassword)
