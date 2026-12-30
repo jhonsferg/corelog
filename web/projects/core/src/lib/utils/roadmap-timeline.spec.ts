@@ -16,12 +16,12 @@ describe('roadmap timeline', () => {
     expect(dayNumber('1970-01-02')).toBe(1);
     expect(isoOfDay(day('2026-11-27'))).toBe('2026-11-27');
     expect(dayNumber(null)).toBeNull();
-    expect(dayNumber('tomorrow')).toBeNull();
+    expect(dayNumber('mañana')).toBeNull();
   });
 
   it('builds a month scale from whole months with labels and positions', () => {
     const scale = buildScale(day('2026-11-15'), day('2027-01-10'), 'month', null);
-    expect(scale.ticks.map((t) => t.label)).toEqual(['Nov 2026', 'Dec 2026', 'Jan 2027']);
+    expect(scale.ticks.map((t) => t.label)).toEqual(['nov 2026', 'dic 2026', 'ene 2027']);
     expect(scale.startDay).toBe(day('2026-11-01'));
     expect(scale.endDay).toBe(day('2027-02-01'));
     expect(scale.ticks[1].x).toBe(30 * DAY_WIDTH.month);
@@ -32,9 +32,9 @@ describe('roadmap timeline', () => {
   it('starts week scales on Monday and quarter scales on the quarter', () => {
     const week = buildScale(day('2026-11-25'), day('2026-12-08'), 'week', null);
     expect(isoOfDay(week.startDay)).toBe('2026-11-23');
-    expect(week.ticks[0].label).toBe('Nov 23');
+    expect(week.ticks[0].label).toBe('23 nov');
     const quarter = buildScale(day('2026-11-25'), day('2027-02-08'), 'quarter', null);
-    expect(quarter.ticks.map((t) => t.label)).toEqual(['Q4 2026', 'Q1 2027']);
+    expect(quarter.ticks.map((t) => t.label)).toEqual(['T4 2026', 'T1 2027']);
   });
 
   it('places the today line only inside the range', () => {
