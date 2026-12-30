@@ -22,7 +22,7 @@
             <span data-testid="sidebar-project-key">{{ project.key }}</span>
             @if (project.archived) {
               <span class="context-sidebar__badge" data-testid="sidebar-project-archived"
-                >Archived</span
+                >Archivado</span
               >
             }
           </span>
@@ -33,9 +33,11 @@
           [class.context-sidebar__star--on]="starred()"
           [attr.aria-pressed]="starred()"
           [attr.aria-label]="
-            starred() ? 'Remove from favorites ' + project.name : 'Add to favorites ' + project.name
+            starred()
+              ? 'Quitar de favoritos ' + project.name
+              : 'Marcar como favorito ' + project.name
           "
-          [appTooltip]="starred() ? 'Remove from favorites' : 'Add to favorites'"
+          [appTooltip]="starred() ? 'Quitar de favoritos' : 'Marcar como favorito'"
           data-testid="sidebar-project-star"
           (click)="toggleStar(project)"
         >
@@ -47,7 +49,7 @@
     <div
       class="context-sidebar__project"
       role="status"
-      aria-label="Loading project"
+      aria-label="Cargando proyecto"
       data-testid="sidebar-loading"
     >
       <span class="context-sidebar__bone context-sidebar__bone--avatar"></span>
@@ -66,7 +68,7 @@
     </div>
   }
 
-  <nav class="context-sidebar__nav" [attr.aria-label]="'Navigation: ' + title()">
+  <nav class="context-sidebar__nav" [attr.aria-label]="'Navegación: ' + title()">
     <ul class="context-sidebar__list">
       @if (loading() && !project()) {
         @for (row of skeletonRows; track row) {
@@ -121,14 +123,14 @@
       type="button"
       class="context-sidebar__toggle"
       [attr.aria-expanded]="!collapsed()"
-      [attr.aria-label]="collapsed() ? 'Expand menu' : 'Collapse menu'"
-      [appTooltip]="collapsed() ? 'Expand menu' : ''"
+      [attr.aria-label]="collapsed() ? 'Expandir menú lateral' : 'Contraer menú lateral'"
+      [appTooltip]="collapsed() ? 'Expandir menú lateral' : ''"
       appTooltipPosition="right"
       (click)="toggle()"
     >
       <app-shell-icon [name]="collapsed() ? 'unfold' : 'fold'" />
       @if (!collapsed()) {
-        <span>Collapse menu</span>
+        <span>Contraer menú</span>
       }
     </button>
   </div>
