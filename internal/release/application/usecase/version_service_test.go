@@ -361,7 +361,7 @@ func TestReleaseMovesUnresolvedToNewVersion(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if res.NextVersion == nil || res.NextVersion.Name != "Siguiente a 2.0" || res.NextVersion.Status != domain.StatusUnreleased {
+	if res.NextVersion == nil || res.NextVersion.Name != "Follow-up to 2.0" || res.NextVersion.Status != domain.StatusUnreleased {
 		t.Fatalf("next version %+v", res.NextVersion)
 	}
 	if res.MovedIssues != 1 || res.UnresolvedIssues != 0 {
