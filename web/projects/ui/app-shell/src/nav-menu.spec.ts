@@ -16,12 +16,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { NavMenu } from './navigation';
 import { TopMenu } from './nav-menu';
 
-const projectsMenu: NavMenu = { key: 'projects', label: 'Proyectos', path: '/projects' };
+const projectsMenu: NavMenu = { key: 'projects', label: 'Projects', path: '/projects' };
 const teamsMenu: NavMenu = {
   key: 'teams',
-  label: 'Equipos',
+  label: 'Teams',
   path: '/teams',
-  extras: [{ key: 'people', label: 'Ver personas', path: '/people' }],
+  extras: [{ key: 'people', label: 'View people', path: '/people' }],
 };
 
 function projectItem(id: string, name: string, key: string): FavoriteItem & RecentProjectItem {
@@ -145,22 +145,22 @@ describe('TopMenu', () => {
     expect(document.querySelector('[role="menu"]')).toBeNull();
     expect(trigger(s.el).getAttribute('aria-expanded')).toBe('false');
     const menu = open(s);
-    expect(menu.getAttribute('aria-label')).toBe('Proyectos');
+    expect(menu.getAttribute('aria-label')).toBe('Projects');
     expect(trigger(s.el).getAttribute('aria-expanded')).toBe('true');
     expect(trigger(s.el).getAttribute('aria-controls')).toBe(menu.id);
   });
 
   it('lists the starred and the recent projects with avatar, name and key', () => {
     const s = setup(projectsMenu);
-    s.favorites.set([projectItem('p1', 'Proyecto demo', 'DEM')]);
-    s.recent.set([projectItem('p2', 'Otro proyecto', 'OTR')]);
+    s.favorites.set([projectItem('p1', 'Demo project', 'DEM')]);
+    s.recent.set([projectItem('p2', 'Another project', 'OTR')]);
     const menu = open(s);
-    expect(menu.textContent).toContain('Destacados');
-    expect(menu.textContent).toContain('Recientes');
-    expect(menu.textContent).toContain('Proyecto demo');
+    expect(menu.textContent).toContain('Starred');
+    expect(menu.textContent).toContain('Recent');
+    expect(menu.textContent).toContain('Demo project');
     expect(menu.textContent).toContain('OTR');
     expect(menu.querySelectorAll('app-project-avatar')).toHaveLength(2);
-    expect(menu.textContent).toContain('Ver todos los proyectos');
+    expect(menu.textContent).toContain('View all projects');
     const hrefs = rows(menu).map((row) => row.getAttribute('href'));
     expect(hrefs).toContain('/projects/DEM');
     expect(hrefs).toContain('/projects/OTR');
@@ -168,17 +168,17 @@ describe('TopMenu', () => {
 
   it('does not repeat a starred project among the recent ones', () => {
     const s = setup(projectsMenu);
-    s.favorites.set([projectItem('p1', 'Proyecto demo', 'DEM')]);
-    s.recent.set([projectItem('p1', 'Proyecto demo', 'DEM')]);
+    s.favorites.set([projectItem('p1', 'Demo project', 'DEM')]);
+    s.recent.set([projectItem('p1', 'Demo project', 'DEM')]);
     const menu = open(s);
     expect(menu.querySelectorAll('app-project-avatar')).toHaveLength(1);
-    expect(menu.textContent).not.toContain('Recientes');
+    expect(menu.textContent).not.toContain('Recent');
   });
 
   it('shows the empty text, the footer and no skeleton when nothing was visited', () => {
     const menu = open(setup(projectsMenu));
-    expect(menu.textContent).toContain('Aún no has visitado proyectos');
-    expect(menu.textContent).toContain('Ver todos los proyectos');
+    expect(menu.textContent).toContain('You have not visited any projects yet');
+    expect(menu.textContent).toContain('View all projects');
     expect(menu.querySelector('[data-testid="nav-menu-loading"]')).toBeNull();
   });
 
@@ -187,7 +187,7 @@ describe('TopMenu', () => {
     s.loading.set(true);
     const menu = open(s);
     expect(menu.querySelector('[data-testid="nav-menu-loading"]')).not.toBeNull();
-    expect(menu.textContent).not.toContain('Aún no has visitado proyectos');
+    expect(menu.textContent).not.toContain('You have not visited any projects yet');
   });
 
   it('shows an error line but keeps the footer actions when the lists fail', () => {
@@ -195,8 +195,8 @@ describe('TopMenu', () => {
     s.failed.set({ status: 500 });
     const menu = open(s);
     expect(menu.querySelector('[data-testid="nav-menu-error"]')).not.toBeNull();
-    expect(menu.textContent).toContain('Ver todos los proyectos');
-    expect(menu.textContent).toContain('Crear proyecto');
+    expect(menu.textContent).toContain('View all projects');
+    expect(menu.textContent).toContain('Create project');
   });
 
   it('links the create action to the new project page', () => {
@@ -206,30 +206,30 @@ describe('TopMenu', () => {
   });
 
   it('says so when there is nothing recent for the filters menu', () => {
-    const menu = open(setup({ key: 'filters', label: 'Filtros', path: '/issues' }));
-    expect(menu.textContent).toContain('Aún no has visitado incidencias.');
+    const menu = open(setup({ key: 'filters', label: 'Filters', path: '/issues' }));
+    expect(menu.textContent).toContain('You have not visited any issues yet.');
   });
 
   it('lists the teams of the user and the people link', () => {
     const s = setup(teamsMenu);
     const menu = open(s);
     expect(menu.textContent).toContain('Plataforma');
-    expect(menu.textContent).toContain('3 personas');
-    expect(menu.textContent).toContain('Ver personas');
+    expect(menu.textContent).toContain('3 people');
+    expect(menu.textContent).toContain('View people');
     expect(s.fetchTeams).not.toHaveBeenCalled();
   });
 
   it('offers the primary create action only when it is permitted', () => {
     expect(open(setup(projectsMenu, { user: platformAdmin })).textContent).toContain(
-      'Crear proyecto',
+      'Create project',
     );
     TestBed.resetTestingModule();
-    expect(open(setup(projectsMenu)).textContent).not.toContain('Crear proyecto');
+    expect(open(setup(projectsMenu)).textContent).not.toContain('Create project');
   });
 
   it('offers the create action to an organization member allowed by the policy', () => {
     const menu = open(setup(projectsMenu, { canCreateProject: true }));
-    expect(menu.textContent).toContain('Crear proyecto');
+    expect(menu.textContent).toContain('Create project');
   });
 
   it('marks the menu of the current area as active', () => {
@@ -283,7 +283,7 @@ describe('TopMenu', () => {
     const router = TestBed.inject(Router);
     const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     const menu = open(s);
-    const people = rows(menu).find((row) => (row.textContent ?? '').includes('Ver personas'));
+    const people = rows(menu).find((row) => (row.textContent ?? '').includes('View people'));
     people?.click();
     s.fixture.detectChanges();
     expect(navigate).toHaveBeenCalled();
