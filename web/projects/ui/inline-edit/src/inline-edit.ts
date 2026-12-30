@@ -36,8 +36,9 @@ export interface InlineEditOption {
   readonly label: string;
 }
 
-export const INLINE_EDIT_SAVE_ERROR = 'Could not save. Check your connection and try again.';
-const EMPTY_TEXT = 'No value';
+export const INLINE_EDIT_SAVE_ERROR =
+  'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.';
+const EMPTY_TEXT = 'Sin valor';
 
 /** Hint under the editor, or above it when there is no room below. */
 const HINT_POSITIONS: ConnectedPosition[] = [
@@ -45,7 +46,7 @@ const HINT_POSITIONS: ConnectedPosition[] = [
   { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -4 },
 ];
 
-/** `MM/dd/yyyy` text of an ISO date; the raw text when it is not a valid ISO date. */
+/** `dd/MM/yyyy` text of an ISO date; the raw text when it is not a valid ISO date. */
 function formatDisplayDate(iso: string): string {
   const date = parseIsoDate(iso);
   if (!date) {
@@ -53,7 +54,7 @@ function formatDisplayDate(iso: string): string {
   }
   const day = String(date.getDate()).padStart(2, '0');
   const month = String(date.getMonth() + 1).padStart(2, '0');
-  return `${month}/${day}/${date.getFullYear()}`;
+  return `${day}/${month}/${date.getFullYear()}`;
 }
 
 /** Message of the error thrown by the save, or the generic message when it carries none. */
@@ -83,7 +84,7 @@ function saveErrorMessage(error: unknown): string {
 })
 export class InlineEdit implements ControlValueAccessor {
   protected readonly hintPositions = HINT_POSITIONS;
-  /** Field name, for example "Title". Used as the accessible name of the editor. */
+  /** Field name, for example "Título". Used as the accessible name of the editor. */
   readonly label = input.required<string>();
   readonly type = input<InlineEditType>('text');
   /** Current value; `null` or an empty string means no value. Updated when a save succeeds. */
