@@ -33,7 +33,7 @@ func TestMigrationsCommentsV2RoundTrip(t *testing.T) {
 	exec(`INSERT INTO organization_members (organization_id, user_id, role) VALUES ($1, $2, 'member')`, org, owner)
 	exec(`INSERT INTO projects (id, organization_id, key, name, type, template, lead_id, visibility) VALUES ($1, $2, 'CMT', 'Comentarios', 'scrum', 'scrum', $3, 'open')`, project, org, owner)
 	exec(`INSERT INTO issues (id, project_id, summary, description, status, priority, reporter_id, issue_type, key_number, rank, issue_type_id, priority_id)
-		SELECT $3, p.id, 'With comment', 'd', 'open', 'medium', $1, 'task', 1, 'm',
+		SELECT $3, p.id, 'Con comentario', 'd', 'open', 'medium', $1, 'task', 1, 'm',
 		       (SELECT id FROM issue_types WHERE organization_id = p.organization_id AND legacy_key = 'task'),
 		       (SELECT id FROM priorities WHERE organization_id = p.organization_id AND legacy_key = 'medium')
 		FROM projects p WHERE p.id = $2`, owner, project, issue)
@@ -61,7 +61,7 @@ func TestMigrationsCommentsV2RoundTrip(t *testing.T) {
 	if _, err := env.pool.Exec(`INSERT INTO comment_reactions (comment_id, user_id, emoji) VALUES ($1, $2, 'laugh')`, legacy, bob); err == nil {
 		t.Fatal("unknown reaction emoji was accepted")
 	}
-	exec(`INSERT INTO comment_revisions (comment_id, body, edited_by) VALUES ($1, 'before', $2)`, legacy, owner)
+	exec(`INSERT INTO comment_revisions (comment_id, body, edited_by) VALUES ($1, 'antes', $2)`, legacy, owner)
 	exec(`INSERT INTO comment_notices (comment_id, user_id, kind) VALUES ($1, $2, 'mention')`, legacy, bob)
 	if _, err := env.pool.Exec(`INSERT INTO comment_notices (comment_id, user_id, kind) VALUES ($1, $2, 'bogus')`, legacy, bob); err == nil {
 		t.Fatal("unknown notice kind was accepted")
