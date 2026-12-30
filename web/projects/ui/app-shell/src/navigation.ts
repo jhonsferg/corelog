@@ -3,7 +3,7 @@ import { hasPermission, type OrgRole, type Permission } from '@corelog/core';
 import type { ShellIconName } from './shell-icon';
 
 /** Label of the "view all" entry at the end of each top menu. */
-export const VIEW_ALL_LABEL = 'Ver todos';
+export const VIEW_ALL_LABEL = 'View all';
 
 /** Sidebar contexts that have their own item list. The global context has no sidebar. */
 export type SidebarContextKind = 'project' | 'org-admin' | 'profile';
@@ -31,7 +31,7 @@ export interface NavItem {
   readonly external?: boolean;
 }
 
-/** Entry listed under a top menu, after "Ver todos". */
+/** Entry listed under a top menu, after "View all". */
 export interface NavLink {
   readonly key: string;
   readonly label: string;
@@ -40,12 +40,12 @@ export interface NavLink {
   readonly external?: boolean;
 }
 
-/** Top bar dropdown. `path` is the target of "Ver todos" and of the drawer link. */
+/** Top bar dropdown. `path` is the target of "View all" and of the drawer link. */
 export interface NavMenu {
   readonly key: string;
   readonly label: string;
   readonly path: string;
-  /** Another application of the origin: "Ver todos" opens it with a full-page navigation. */
+  /** Another application of the origin: "View all" opens it with a full-page navigation. */
   readonly external?: boolean;
   /** Prefix of the router paths stored in recent items, for a menu that lives in another application. */
   readonly linkBase?: string;
@@ -74,14 +74,14 @@ export interface TopNav {
 
 export const DEFAULT_SHELL_NAV_CONFIG: ShellNavConfig = {
   menus: [
-    { key: 'projects', label: 'Proyectos', path: '/projects' },
-    { key: 'filters', label: 'Filtros', path: '/issues' },
-    { key: 'dashboards', label: 'Paneles', path: '/dashboard' },
+    { key: 'projects', label: 'Projects', path: '/projects' },
+    { key: 'filters', label: 'Filters', path: '/issues' },
+    { key: 'dashboards', label: 'Dashboards', path: '/dashboard' },
     {
       key: 'teams',
-      label: 'Equipos',
+      label: 'Teams',
       path: '/teams',
-      extras: [{ key: 'people', label: 'Ver personas', path: '/people' }],
+      extras: [{ key: 'people', label: 'View people', path: '/people' }],
     },
   ],
   sidebars: {
@@ -90,42 +90,42 @@ export const DEFAULT_SHELL_NAV_CONFIG: ShellNavConfig = {
     'org-admin': [
       {
         key: 'org-settings',
-        label: 'Configuración',
+        label: 'Settings',
         path: '/organization/settings',
         icon: 'settings',
         permission: 'org.admin',
       },
       {
         key: 'org-members',
-        label: 'Miembros',
+        label: 'Members',
         path: '/organization/members',
         icon: 'members',
         permission: 'org.admin',
       },
       {
         key: 'org-catalogs',
-        label: 'Incidencias',
+        label: 'Issues',
         path: '/organization/catalogs',
         icon: 'issue',
         permission: 'org.admin',
       },
       {
         key: 'org-statuses',
-        label: 'Estados',
+        label: 'Statuses',
         path: '/organization/statuses',
         icon: 'workflow',
         permission: 'org.admin',
       },
       {
         key: 'org-invitations',
-        label: 'Invitaciones',
+        label: 'Invitations',
         path: '/organization/invitations',
         icon: 'invitations',
         permission: 'org.admin',
       },
       {
         key: 'org-legal',
-        label: 'Documentos legales',
+        label: 'Legal documents',
         path: '/organization/legal',
         icon: 'security',
         permission: 'platform.admin',
@@ -133,22 +133,22 @@ export const DEFAULT_SHELL_NAV_CONFIG: ShellNavConfig = {
     ],
     profile: [
       { key: 'profile', label: 'General', path: '/profile', icon: 'profile', exact: true },
-      { key: 'security', label: 'Seguridad', path: '/profile/security', icon: 'security' },
+      { key: 'security', label: 'Security', path: '/profile/security', icon: 'security' },
       {
         key: 'notifications',
-        label: 'Notificaciones',
+        label: 'Notifications',
         path: '/profile/notifications',
         icon: 'bell',
       },
-      { key: 'appearance', label: 'Apariencia', path: '/profile/appearance', icon: 'appearance' },
-      { key: 'tokens', label: 'Tokens de acceso', path: '/profile/tokens', icon: 'security' },
+      { key: 'appearance', label: 'Appearance', path: '/profile/appearance', icon: 'appearance' },
+      { key: 'tokens', label: 'Access tokens', path: '/profile/tokens', icon: 'security' },
       { key: 'privacy', label: 'Privacidad', path: '/profile/privacy', icon: 'security' },
     ],
   },
   sidebarTitles: {
-    project: 'Proyecto',
-    'org-admin': 'Organización',
-    profile: 'Mi cuenta',
+    project: 'Project',
+    'org-admin': 'Organization',
+    profile: 'My account',
   },
 };
 
