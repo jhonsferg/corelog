@@ -34,7 +34,7 @@ type roleAuthorizer struct {
 func (a roleAuthorizer) Authorize(_ context.Context, action string, actor uuid.UUID, _ string, _ uuid.UUID) error {
 	role, ok := a.roles[actor]
 	if !ok {
-		return apperror.WithCode(apperror.KindNotFound, "not_found", "No encontrado")
+		return apperror.WithCode(apperror.KindNotFound, "not_found", "Not found")
 	}
 	allowed := map[string][]string{
 		port.ActionViewProject:   {"viewer", "contributor", "lead"},
