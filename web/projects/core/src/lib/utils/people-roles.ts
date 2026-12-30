@@ -5,10 +5,10 @@ import type { PeopleMember } from '../models/people.model';
 export type OrgRoleTone = 'info' | 'success' | 'neutral' | 'warning';
 
 export const ORG_ROLE_LABELS: Readonly<Record<OrgRole, string>> = {
-  owner: 'Propietario',
-  admin: 'Administrador',
-  member: 'Miembro',
-  guest: 'Invitado',
+  owner: 'Owner',
+  admin: 'Administrator',
+  member: 'Member',
+  guest: 'Guest',
 };
 
 export const ORG_ROLE_TONES: Readonly<Record<OrgRole, OrgRoleTone>> = {
