@@ -14,7 +14,7 @@ func TestOperationsRelocateKeepsAliasAndDropsForeignLabels(t *testing.T) {
 	ctx := context.Background()
 	repo := NewOperationsRepository(e.db)
 	target := keyTestProject(t, e.db, e.org, e.lead, "DEST")
-	issue := e.newIssue(t, "Para mover")
+	issue := e.newIssue(t, "To move")
 
 	label := uuid.New()
 	if _, err := e.db.Exec(`INSERT INTO labels (id, project_id, name) VALUES ($1, $2, 'deuda')`, label, e.project); err != nil {
@@ -65,7 +65,7 @@ func TestOperationsLabelsAreProjectScopedAndIdempotent(t *testing.T) {
 	issue := e.newIssue(t, "Etiquetas")
 	mine, other := uuid.New(), uuid.New()
 	if _, err := e.db.Exec(`INSERT INTO labels (id, project_id, name) VALUES ($1, $2, 'backend'), ($3, $4, 'ajena')`,
-		mine, e.project, other, keyTestProject(t, e.db, e.org, e.lead, "OTRA")); err != nil {
+		mine, e.project, other, keyTestProject(t, e.db, e.org, e.lead, "OTHER")); err != nil {
 		t.Fatal(err)
 	}
 
