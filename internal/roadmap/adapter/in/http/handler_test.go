@@ -64,7 +64,7 @@ func setup(t *testing.T, edit bool, role string) (http.Handler, string, *repo, u
 		epics: []domain.EpicRow{
 			{ID: a, Key: "P-1", Title: "Plataforma", StatusCategory: "in_progress", Assignee: "Ana", Start: d(1, 1), Due: d(2, 1), Total: 4, Done: 1, Todo: 2, InProgress: 1, PointsTotal: 10, PointsDone: 2.5},
 			{ID: b, Key: "P-2", Title: "Pagos", ChildStart: d(3, 1), ChildDue: d(3, 31), Total: 1, Done: 1},
-			{ID: uuid.New(), Key: "P-3", Title: "No dates"},
+			{ID: uuid.New(), Key: "P-3", Title: "Sin fechas"},
 		},
 		deps: []domain.Dependency{{From: a, To: b, Kind: "blocks"}},
 	}
