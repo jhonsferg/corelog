@@ -119,7 +119,7 @@ func TestAPITokensThroughTheRealRouter(t *testing.T) {
 	if status, body = env.client.do(http.MethodGet, "/issues/"+issue, plaintext, nil); status != http.StatusOK {
 		t.Fatalf("read with read token: %d %v", status, body)
 	}
-	comment := map[string]any{"body": "hello"}
+	comment := map[string]any{"body": "hola"}
 	if status, body = env.client.do(http.MethodPost, "/issues/"+issue+"/comments", plaintext, comment); status != http.StatusForbidden || tfErrorCode(t, body) != "api_token.scope_insufficient" {
 		t.Fatalf("write with read token: %d %v", status, body)
 	}
@@ -311,11 +311,11 @@ func TestAutomationThroughTheRealRouter(t *testing.T) {
 	project := env.project.String()
 	path := "/projects/" + project + "/automation-rules"
 	rule := map[string]any{
-		"name":    "Label on creation",
+		"name":    "Etiquetar al crear",
 		"trigger": map[string]any{"type": "issue_created"},
 		"actions": []any{
 			map[string]any{"type": "add_label", "label": "auto"},
-			map[string]any{"type": "add_comment", "text": "Hello {{actor.name}}, you created {{issue.key}}: {{issue.summary}}"},
+			map[string]any{"type": "add_comment", "text": "Hola {{actor.name}}, creaste {{issue.key}}: {{issue.summary}}"},
 		},
 	}
 
@@ -373,7 +373,7 @@ func TestAutomationThroughTheRealRouter(t *testing.T) {
 		t.Fatalf("labels = %v, %v; runs = %v", labels, err, details)
 	}
 	var comment string
-	if err := env.db.Get(&comment, `SELECT body FROM comments WHERE issue_id = $1`, issueID); err != nil || !strings.Contains(comment, "Label on creation") || !strings.Contains(comment, "Test issue") {
+	if err := env.db.Get(&comment, `SELECT body FROM comments WHERE issue_id = $1`, issueID); err != nil || !strings.Contains(comment, "Etiquetar al crear") || !strings.Contains(comment, "Incidencia de prueba") {
 		t.Fatalf("comment = %q, %v", comment, err)
 	}
 	status, body = env.client.do(http.MethodGet, "/automation-rules/"+ruleID+"/runs", env.lead, nil)
@@ -461,11 +461,11 @@ func TestCSVImportAndExportThroughTheRealRouter(t *testing.T) {
 	project := env.project.String()
 	upload := "/projects/" + project + "/import/csv"
 	csvText := "\xEF\xBB\xBFSummary;Description;Issue Type;Priority;Assignee;Labels;Due date;Story Points\n" +
-		"=cmd|' /C calc'!A0;Formula as text;Task;High;lead@example.test;a,b;2026-12-01;3\n" +
-		"Second row;\"With\nline break\";Bug;Low;;;;\n" +
-		"Without valid type;x;Missing;;;;;\n" +
-		";no summary;Task;;;;;\n" +
-		"Bad date;x;Task;;;;31-31-2026;\n"
+		"=cmd|' /C calc'!A0;Formula como texto;Task;High;lead@example.test;a,b;2026-12-01;3\n" +
+		"Segunda fila;\"Con\nsalto de linea\";Bug;Low;;;;\n" +
+		"Sin tipo valido;x;Inexistente;;;;;\n" +
+		";sin resumen;Task;;;;;\n" +
+		"Fecha mala;x;Task;;;;31-31-2026;\n"
 
 	if status, _ := multipartCSV(t, env, upload, env.contrib, "a.csv", csvText); status != http.StatusForbidden {
 		t.Fatalf("contributor upload: %d", status)
@@ -550,7 +550,7 @@ func TestCSVImportAndExportThroughTheRealRouter(t *testing.T) {
 		t.Fatalf("summaries = %v, %v", summaries, err)
 	}
 	code, report, headers := rawGet(env, "/projects/"+project+"/import/jobs/"+jobID+"/errors.csv", env.lead)
-	if code != http.StatusOK || !strings.HasPrefix(headers.Get("Content-Type"), "text/csv") || !strings.Contains(report, "Missing") || !strings.Contains(report, "row") {
+	if code != http.StatusOK || !strings.HasPrefix(headers.Get("Content-Type"), "text/csv") || !strings.Contains(report, "Inexistente") || !strings.Contains(report, "fila") {
 		t.Fatalf("error report: %d %q", code, report)
 	}
 	if code, _, _ = rawGet(env, "/projects/"+project+"/import/jobs", env.contrib); code != http.StatusForbidden {
@@ -565,8 +565,8 @@ func TestCSVImportAndExportThroughTheRealRouter(t *testing.T) {
 	if code, _, _ = rawGet(env, "/projects/"+project+"/export/issues.csv", env.outside); code != http.StatusForbidden && code != http.StatusNotFound {
 		t.Fatalf("outsider export: %d", code)
 	}
-	code, filtered, _ := rawGet(env, "/projects/"+project+"/export/issues.csv?filter="+"summary%20~%20%22Second%22", env.lead)
-	if code != http.StatusOK || !strings.Contains(filtered, "Second row") || strings.Contains(filtered, "cmd") {
+	code, filtered, _ := rawGet(env, "/projects/"+project+"/export/issues.csv?filter="+"summary%20~%20%22Segunda%22", env.lead)
+	if code != http.StatusOK || !strings.Contains(filtered, "Segunda fila") || strings.Contains(filtered, "cmd") {
 		t.Fatalf("filtered export: %d %q", code, filtered)
 	}
 	code, dump, _ := rawGet(env, "/projects/"+project+"/export/project.json", env.lead)
