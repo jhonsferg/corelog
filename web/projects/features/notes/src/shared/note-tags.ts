@@ -7,8 +7,8 @@ export interface TagAddResult {
   readonly error: string | null;
 }
 
-export const TAG_TOO_LONG = `Cada etiqueta puede tener hasta ${NOTE_TAG_MAX} caracteres.`;
-export const TOO_MANY_TAGS = `Una nota admite hasta ${NOTE_TAGS_MAX} etiquetas.`;
+export const TAG_TOO_LONG = `Each label can have up to ${NOTE_TAG_MAX} characters.`;
+export const TOO_MANY_TAGS = `A note allows up to ${NOTE_TAGS_MAX} labels.`;
 
 /**
  * Adds the tags typed in a field (separated by commas) to the current ones. Tags are trimmed,
