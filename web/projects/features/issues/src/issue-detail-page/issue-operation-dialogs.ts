@@ -34,10 +34,10 @@ import { IssuePicker } from '../issue-picker/issue-picker';
 export type IssueOperation = 'clone' | 'move' | 'convert';
 
 const CLONE_OPTIONS: readonly { value: CloneInclude; label: string }[] = [
-  { value: 'subtasks', label: 'Subtasks' },
-  { value: 'links', label: 'Links' },
-  { value: 'attachments', label: 'Attachments' },
-  { value: 'watchers', label: 'Followers' },
+  { value: 'subtasks', label: 'Subtareas' },
+  { value: 'links', label: 'Vínculos' },
+  { value: 'attachments', label: 'Archivos adjuntos' },
+  { value: 'watchers', label: 'Seguidores' },
 ];
 
 const MAPPING_CODE = 'issue.move_mapping_required';
@@ -115,11 +115,11 @@ export class IssueOperationDialogs {
   protected readonly heading = computed(() => {
     switch (this.kind()) {
       case 'clone':
-        return 'Clone issue';
+        return 'Clonar incidencia';
       case 'move':
-        return 'Move issue';
+        return 'Mover incidencia';
       case 'convert':
-        return 'Convert type';
+        return 'Convertir tipo';
       default:
         return '';
     }
@@ -174,7 +174,7 @@ export class IssueOperationDialogs {
         include: this.cloneInclude(),
       }),
     );
-    this.notify.success(`Issue ${created.key} created`);
+    this.notify.success(`Incidencia ${created.key} creada`);
     this.completed.emit('clone');
     this.closed.emit();
     await this.router.navigateByUrl(issuePath(created.key));
@@ -183,7 +183,7 @@ export class IssueOperationDialogs {
   private async move(): Promise<void> {
     const issue = this.issue();
     if (!this.moveProject()) {
-      this.error.set('Choose the target project.');
+      this.error.set('Elige el proyecto de destino.');
       return;
     }
     const mapping = this.needsMapping()
@@ -202,7 +202,7 @@ export class IssueOperationDialogs {
     if (result.warnings.length > 0) {
       this.notify.info(result.warnings.join(' '));
     }
-    this.notify.success(`Issue moved to ${result.issue.key}`);
+    this.notify.success(`Incidencia movida a ${result.issue.key}`);
     this.completed.emit('move');
     this.closed.emit();
     await this.router.navigateByUrl(issuePath(result.issue.key));
@@ -211,11 +211,11 @@ export class IssueOperationDialogs {
   private async convert(): Promise<void> {
     const issue = this.issue();
     if (!this.convertType()) {
-      this.error.set('Choose the new type.');
+      this.error.set('Elige el nuevo tipo.');
       return;
     }
     if (this.convertNeedsParent() && !this.convertParent()) {
-      this.error.set('A subtask needs a parent issue.');
+      this.error.set('Una subtarea necesita una incidencia padre.');
       return;
     }
     await firstValueFrom(
@@ -224,7 +224,7 @@ export class IssueOperationDialogs {
         parentId: this.convertNeedsParent() ? this.convertParent() : undefined,
       }),
     );
-    this.notify.success('Type updated');
+    this.notify.success('Tipo actualizado');
     this.completed.emit('convert');
     this.closed.emit();
   }
@@ -235,7 +235,7 @@ export class IssueOperationDialogs {
       this.needsMapping.set(true);
       this.mappingMessages.set(apiError.details.map((detail) => detail.message));
       this.error.set(
-        'The target project does not accept all the values. Indicate their equivalents.',
+        'El proyecto de destino no admite todos los valores. Indica sus equivalentes.',
       );
       return;
     }
@@ -248,7 +248,7 @@ export class IssueOperationDialogs {
     this.warnings.set([]);
     this.saving.set(false);
     if (kind === 'clone') {
-      this.cloneSummary.set(`Copy of ${issue.summary}`.slice(0, 255));
+      this.cloneSummary.set(`Copia de ${issue.summary}`.slice(0, 255));
       this.cloneProject.set(issue.projectId);
       this.cloneInclude.set([]);
     } else if (kind === 'move') {
