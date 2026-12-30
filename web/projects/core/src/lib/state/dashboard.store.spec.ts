@@ -38,14 +38,14 @@ function setup(): {
 describe('DashboardStore', () => {
   beforeEach(() => localStorage.clear());
 
-  it('builds the status rows with labels and shares of the total', () => {
+  it('builds the status rows with Spanish labels and shares of the total', () => {
     const { store, backend } = setup();
     store.load();
     backend.expectOne(ME_URL).flush({ data: summary() });
 
     expect(store.statusRows()).toEqual([
-      { status: 'open', label: 'Open', count: 1, percent: 25 },
-      { status: 'in_progress', label: 'In Progress', count: 2, percent: 50 },
+      { status: 'open', label: 'Abiertas', count: 1, percent: 25 },
+      { status: 'in_progress', label: 'En curso', count: 2, percent: 50 },
       { status: 'custom', label: 'custom', count: 1, percent: 25 },
     ]);
     expect(store.hasWork()).toBe(true);
@@ -61,7 +61,7 @@ describe('DashboardStore', () => {
     });
 
     expect(store.statusRows()).toEqual([
-      { status: 'closed', label: 'Closed', count: 0, percent: 0 },
+      { status: 'closed', label: 'Cerradas', count: 0, percent: 0 },
     ]);
     expect(store.hasWork()).toBe(false);
     backend.verify();
@@ -83,12 +83,12 @@ describe('DashboardStore', () => {
     backend.verify();
   });
 
-  it('reports a failed load and retries', () => {
+  it('reports a failed load in Spanish and retries', () => {
     const { store, backend } = setup();
     store.load();
     backend.expectOne(ME_URL).flush({}, { status: 500, statusText: 'Server Error' });
 
-    expect(store.errorMessage()).toBe('Your summary could not be loaded. Try again.');
+    expect(store.errorMessage()).toBe('No se pudo cargar tu resumen. Intenta de nuevo.');
 
     store.retry();
     backend.expectOne(ME_URL).flush({ data: summary() });
