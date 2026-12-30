@@ -4,7 +4,7 @@ import { Routes } from '@angular/router';
 export const ORG_OVERVIEW_ROUTES: Routes = [
   {
     path: 'overview',
-    title: 'Organization overview',
+    title: 'Resumen de la organización',
     loadComponent: () => import('./overview/org-overview-page').then((m) => m.OrgOverviewPage),
   },
 ];
