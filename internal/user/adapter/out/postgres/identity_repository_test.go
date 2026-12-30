@@ -106,8 +106,8 @@ func TestUserRepositoryVerifiedPhoneIsUnique(t *testing.T) {
 	db := testdb.New(t)
 	ctx := context.Background()
 	repo := NewUserRepository(db)
-	a := newIdentityUser(t, repo, "Ana", "One", "a@corelog.test")
-	b := newIdentityUser(t, repo, "Beto", "Two", "b@corelog.test")
+	a := newIdentityUser(t, repo, "Ana", "Uno", "a@corelog.test")
+	b := newIdentityUser(t, repo, "Beto", "Dos", "b@corelog.test")
 	p, _ := domain.NewPhone("PE", "912345678")
 	for _, u := range []*domain.User{a, b} {
 		pp := *p
@@ -131,8 +131,8 @@ func TestPhoneVerificationRepository(t *testing.T) {
 	ctx := context.Background()
 	users := NewUserRepository(db)
 	repo := NewPhoneVerificationRepository(db)
-	u := newIdentityUser(t, users, "Ana", "One", "a@corelog.test")
-	other := newIdentityUser(t, users, "Beto", "Two", "b@corelog.test")
+	u := newIdentityUser(t, users, "Ana", "Uno", "a@corelog.test")
+	other := newIdentityUser(t, users, "Beto", "Dos", "b@corelog.test")
 	now := time.Date(2026, 11, 27, 12, 0, 0, 0, time.UTC)
 
 	mk := func(user *domain.User, code string, at time.Time) *domain.PhoneVerification {
