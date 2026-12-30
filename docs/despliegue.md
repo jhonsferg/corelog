@@ -6,7 +6,7 @@ Guía operativa del despliegue continuo de Corelog en el VPS. No contiene secret
 
 - Un servidor Linux con Docker Engine y el plugin Docker Compose v2, y nginx en el host como única entrada pública.
 - Un dominio para el frontend y otro para la API (o el mismo, ver más abajo) con certificado TLS vigente.
-- Acceso a GHCR (`ghcr.io/utp-devs/corelog-api` y `corelog-ui`) desde el servidor.
+- Acceso a GHCR (`ghcr.io/jhonsferg/corelog-api` y `corelog-ui`) desde el servidor.
 - Un servidor SMTP para correo saliente (recuperación de contraseña, verificación, resumen y alertas).
 - El archivo `/opt/corelog/.env` con los valores de la sección *Variables de entorno de la API*. Las obligatorias hacen que `docker compose` se niegue a arrancar si faltan: `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `JWT_SECRET`, `TWO_FACTOR_ENCRYPTION_KEY`, `APP_ENCRYPTION_KEY`, `APP_PUBLIC_URL` y `CORS_ALLOWED_ORIGINS` (o la variable anterior `CORS_ALLOWED_ORIGIN`).
 
@@ -38,7 +38,7 @@ Internet ─► nginx (host, TLS wildcard) ─┬─► frontend  127.0.0.1:1808
 
 - Frontend: `https://corelog.utpdevs.dev` · API: `https://api.corelog.utpdevs.dev`.
 - `api` y `ui` solo escuchan en `127.0.0.1`; nginx es la única entrada pública. PostgreSQL no publica puertos.
-- Las imágenes se publican en GHCR: `ghcr.io/utp-devs/corelog-api` y `ghcr.io/utp-devs/corelog-ui`.
+- Las imágenes se publican en GHCR: `ghcr.io/jhonsferg/corelog-api` y `ghcr.io/jhonsferg/corelog-ui`.
 
 ## Flujo de despliegue
 
