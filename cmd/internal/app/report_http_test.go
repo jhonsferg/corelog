@@ -220,11 +220,11 @@ func TestProjectReportsThroughTheRealRouter(t *testing.T) {
 	}
 	rec = env.rawGet(base+"/workload.csv", env.lead)
 	if rec.Code != http.StatusOK || !strings.HasPrefix(rec.Header().Get("Content-Type"), "text/csv") ||
-		!strings.Contains(rec.Header().Get("Content-Disposition"), "report-workload-") {
+		!strings.Contains(rec.Header().Get("Content-Disposition"), "informe-workload-") {
 		t.Fatalf("csv: %d %v", rec.Code, rec.Header())
 	}
 	csvBody := rec.Body.String()
-	if !strings.HasPrefix(csvBody, "\xEF\xBB\xBF") || !strings.Contains(csvBody, "Person,Open,In Progress,Points") {
+	if !strings.HasPrefix(csvBody, "\xEF\xBB\xBF") || !strings.Contains(csvBody, "Persona,Abiertas,En curso,Puntos") {
 		t.Fatalf("csv body = %q", csvBody)
 	}
 	if rec = env.rawGet(base+"/workload.csv", ""); rec.Code != http.StatusUnauthorized {
