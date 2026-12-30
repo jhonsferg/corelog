@@ -9,7 +9,7 @@ import { parseIsoDate, toIsoDate } from './date-value';
   imports: [DateField, ReactiveFormsModule],
   template: `<app-date-field
     inputId="due"
-    ariaLabel="Start date"
+    ariaLabel="Fecha de inicio"
     [formControl]="control"
     [min]="min()"
     [max]="max()"
@@ -46,15 +46,15 @@ describe('date helpers', () => {
 });
 
 describe('DateField', () => {
-  it('shows the value as MM/dd/yyyy with the accessible name and input id', async () => {
+  it('shows the value as dd/MM/yyyy with the accessible name and input id', async () => {
     const { fixture, el } = setup();
     await fixture.whenStable();
     fixture.detectChanges();
     const input = el.querySelector('input') as HTMLInputElement;
-    expect(input.value).toBe('12/01/2026');
+    expect(input.value).toBe('01/12/2026');
     expect(input.id).toBe('due');
-    expect(input.getAttribute('aria-label')).toBe('Start date');
-    expect(input.placeholder).toBe('mm/dd/yyyy');
+    expect(input.getAttribute('aria-label')).toBe('Fecha de inicio');
+    expect(input.placeholder).toBe('dd/mm/aaaa');
   });
 
   it('writes an ISO value to the form control when the date changes', () => {
@@ -76,7 +76,7 @@ describe('DateField', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect((el.querySelector('input') as HTMLInputElement).value).toBe('12/20/2026');
+    expect((el.querySelector('input') as HTMLInputElement).value).toBe('20/12/2026');
     host.control.disable();
     fixture.detectChanges();
     expect((el.querySelector('input') as HTMLInputElement).disabled).toBe(true);
