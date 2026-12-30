@@ -50,7 +50,7 @@ func BodyLimit(maxBytes int64) func(http.Handler) http.Handler {
 			if r.ContentLength > maxBytes {
 				w.Header().Set("Content-Type", "application/json; charset=utf-8")
 				w.WriteHeader(http.StatusRequestEntityTooLarge)
-				_, _ = w.Write([]byte(`{"error":{"message":"La solicitud supera el tamaño máximo permitido","code":"request.too_large"}}`))
+				_, _ = w.Write([]byte(`{"error":{"message":"The request exceeds the maximum allowed size","code":"request.too_large"}}`))
 				return
 			}
 			r.Body = http.MaxBytesReader(w, r.Body, maxBytes)
