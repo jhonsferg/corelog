@@ -22,7 +22,7 @@ describe('checkWebhookUrl', () => {
 
   it('rejects other protocols, bad text and credentials', () => {
     expect(checkWebhookUrl('ftp://example.com').valid).toBe(false);
-    expect(checkWebhookUrl('example.com/hook').message).toContain('dirección completa');
+    expect(checkWebhookUrl('example.com/hook').message).toContain('full address');
     expect(checkWebhookUrl('https://user:pw@example.com').valid).toBe(false);
   });
 
@@ -36,14 +36,14 @@ describe('checkWebhookUrl', () => {
       'db.internal',
       '[::1]',
     ]) {
-      expect(checkWebhookUrl(`http://${host}/x`).message).toContain('privadas');
+      expect(checkWebhookUrl(`http://${host}/x`).message).toContain('Private');
     }
     expect(checkWebhookUrl('http://172.32.0.1/x').valid).toBe(true);
   });
 
   it('extracts the host', () => {
     expect(hostOf('https://example.com:8443/a')).toBe('example.com:8443');
-    expect(hostOf('no es')).toBe('no es');
+    expect(hostOf('is not')).toBe('is not');
   });
 });
 
