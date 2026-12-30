@@ -16,7 +16,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/user/domain"
 )
 
-// team_id se deriva de team_members (fuente de verdad, ADR-002). La columna users.team_id se eliminó en la migracion 000019.
+// team_id is derived from team_members (source of truth, ADR-002). The users.team_id column was removed in migration 000019.
 // job_title and department are nullable in the schema; COALESCE maps NULL to an empty string for the domain.
 const selectColumns = `id, name, first_name, last_name, locale, phone_country, phone_number, phone_e164, phone_verified_at, email, password_hash, role, display_name, COALESCE(job_title, '') AS job_title, COALESCE(department, '') AS department, avatar_key, timezone, (SELECT tm.team_id FROM team_members tm WHERE tm.user_id = users.id ORDER BY tm.created_at LIMIT 1) AS team_id, created_at, updated_at, last_login_at, email_verified_at, deactivated_at`
 
