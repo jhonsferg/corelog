@@ -19,9 +19,9 @@ test.describe('organization overview', () => {
     ).toBeVisible();
 
     const shortcuts = page.getByTestId('overview-shortcuts');
-    await expect(shortcuts.getByRole('link', { name: /Notificaciones/ })).toBeVisible();
+    await expect(shortcuts.getByRole('link', { name: /Notifications/ })).toBeVisible();
     // Platform-only pages are not offered to an organization administrator.
-    await expect(shortcuts.getByRole('link', { name: /Cola de correo/ })).toHaveCount(0);
+    await expect(shortcuts.getByRole('link', { name: /Mail queue/ })).toHaveCount(0);
 
     await shortcuts.getByRole('link', { name: /Members/ }).click();
     await expect(page).toHaveURL(/\/organization\/members$/);
@@ -31,8 +31,8 @@ test.describe('organization overview', () => {
     const page = await as('admin');
     await page.goto(appPath('/organization/overview'));
     const shortcuts = page.getByTestId('overview-shortcuts');
-    await expect(shortcuts.getByRole('link', { name: /Cola de correo/ })).toBeVisible();
-    await expect(shortcuts.getByRole('link', { name: /Trabajos programados/ })).toBeVisible();
+    await expect(shortcuts.getByRole('link', { name: /Mail queue/ })).toBeVisible();
+    await expect(shortcuts.getByRole('link', { name: /Scheduled jobs/ })).toBeVisible();
   });
 
   test('a member without permissions cannot enter the overview', async ({ as }) => {
