@@ -15,7 +15,7 @@
       >
     }
 
-    <app-field-row label="Nombre" [required]="true" [error]="nameError()">
+    <app-field-row label="Name" [required]="true" [error]="nameError()">
       <input
         pInputText
         appFieldControl
@@ -29,7 +29,7 @@
       />
     </app-field-row>
 
-    <app-field-row label="Descripción" [optional]="true">
+    <app-field-row label="Description" [optional]="true">
       <textarea
         pTextarea
         appFieldControl
@@ -42,7 +42,7 @@
     </app-field-row>
 
     @if (mode() === 'create') {
-      <app-field-row #layoutRow label="Columnas">
+      <app-field-row #layoutRow label="Columns">
         <app-select-field
           [inputId]="layoutRow.controlId"
           [options]="layoutOptions"
@@ -56,7 +56,7 @@
   <p-button
     dialogFooter
     type="button"
-    label="Cancelar"
+    label="Cancel"
     severity="secondary"
     [disabled]="busy()"
     (onClick)="closeRequested.emit()"
@@ -64,7 +64,7 @@
   <p-button
     dialogFooter
     type="button"
-    [label]="mode() === 'create' ? 'Crear panel' : 'Guardar'"
+    [label]="mode() === 'create' ? 'Create dashboard' : 'Save'"
     data-testid="dashboard-form-confirm"
     [loading]="busy()"
     (onClick)="submit()"
