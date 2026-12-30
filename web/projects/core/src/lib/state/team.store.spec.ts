@@ -87,7 +87,7 @@ describe('TeamStore', () => {
       backend.expectOne(`${BASE}/teams?organization_id=${ORG_ID}`),
       404,
       'team.organization_not_found',
-      'no existe',
+      'does not exist',
     );
     expect(store.status()).toBe('error');
     expect(store.error()?.code).toBe('team.organization_not_found');
@@ -118,7 +118,7 @@ describe('TeamStore', () => {
 
   it('surfaces a duplicate name code from create', async () => {
     const result = firstValueFrom(store.createTeam({ name: 'Beta' })).catch((e: unknown) => e);
-    flushApiError(backend.expectOne(`${BASE}/teams`), 409, 'team.name_taken', 'ya existe');
+    flushApiError(backend.expectOne(`${BASE}/teams`), 409, 'team.name_taken', 'already exists');
 
     const error = await result;
 
@@ -186,7 +186,7 @@ describe('TeamStore', () => {
     });
     expect(members[1]).toMatchObject({
       userId: 'u2',
-      name: 'Miembro de la organización',
+      name: 'Organization member',
       email: '',
     });
     expect(store.membersStatus()).toBe('idle');
@@ -205,7 +205,7 @@ describe('TeamStore', () => {
     );
 
     expect(store.members()).toHaveLength(1);
-    expect(store.members()[0].name).toBe('Miembro de la organización');
+    expect(store.members()[0].name).toBe('Organization member');
     expect(store.membersStatus()).toBe('idle');
   });
 
@@ -235,7 +235,7 @@ describe('TeamStore', () => {
       backend.expectOne(`${BASE}/teams/t1/members`),
       422,
       'team.user_not_in_org',
-      'no pertenece',
+      'does not belong',
     );
 
     expect(await result).toMatchObject({ code: 'team.user_not_in_org' });
