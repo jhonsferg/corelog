@@ -9,7 +9,7 @@ export function canManageOrg(role: OrgRole | null | undefined): boolean {
   return role === 'owner' || role === 'admin';
 }
 
-/** Spanish message for a logo file that the API would reject, or null when the file is acceptable. */
+/** Message for a logo file that the API would reject, or null when the file is acceptable. */
 export function validateLogoFile(file: {
   readonly type: string;
   readonly size: number;
@@ -84,7 +84,7 @@ export function invitableRoles(actor: OrgRole | null | undefined): OrgRole[] {
 
 export interface CreateProjectRights {
   readonly allowed: boolean;
-  /** Spanish explanation shown when creation is not allowed. */
+  /** Explanation shown when creation is not allowed. */
   readonly reason: string | null;
 }
 
