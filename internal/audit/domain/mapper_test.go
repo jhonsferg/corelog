@@ -21,26 +21,26 @@ func TestMapperRulesTable(t *testing.T) {
 		wantSummary string
 		wantEntity  string
 	}{
-		{"org created with actor", "org.created", map[string]any{"actor_name": "Ana", "name": "Acme"}, "Ana creó la organización \"Acme\"", "organization"},
-		{"org created without actor", "org.created", map[string]any{"name": "Acme"}, "Un usuario creó la organización \"Acme\"", "organization"},
-		{"org updated", "org.updated", map[string]any{"actor_name": "Ana", "name": "Acme 2"}, "Ana actualizó la organización \"Acme 2\"", "organization"},
-		{"org deleted", "org.deleted", map[string]any{"actor_name": "Ana"}, "Ana eliminó la organización", "organization"},
-		{"member added", "member.added", map[string]any{"actor_name": "Ana", "email": "luis@example.com"}, "Ana añadió a luis@example.com a la organización", "member"},
-		{"member removed", "member.removed", map[string]any{"actor_name": "Ana", "member_name": "Luis"}, "Ana quitó a Luis de la organización", "member"},
-		{"member role changed", "member.role_changed", map[string]any{"actor_name": "Ana", "member_name": "Luis", "role": "admin"}, "Ana cambió el rol de Luis a admin", "member"},
-		{"member role changed without role", "member.role_changed", map[string]any{"member_name": "Luis"}, "Un usuario cambió el rol de Luis", "member"},
-		{"invitation created", "invitation.created", map[string]any{"actor_name": "Ana", "email": "x@example.com"}, "Ana invitó a x@example.com a la organización", "invitation"},
-		{"invitation accepted", "invitation.accepted", map[string]any{}, "Un usuario aceptó la invitación a la organización", "invitation"},
-		{"project created", "project.created", map[string]any{"actor_name": "Ana", "name": "Web"}, "Ana creó el proyecto \"Web\"", "project"},
-		{"project updated", "project.updated", map[string]any{"actor_name": "Ana", "name": "Web"}, "Ana actualizó el proyecto \"Web\"", "project"},
-		{"project archived", "project.archived", map[string]any{"actor_name": "Ana", "name": "Web"}, "Ana archivó el proyecto \"Web\"", "project"},
-		{"project deleted", "project.deleted", map[string]any{"actor_name": "Ana", "name": "Web"}, "Ana eliminó el proyecto \"Web\"", "project"},
-		{"project member added", "project.member_added", map[string]any{"actor_name": "Ana", "member_name": "Luis", "name": "Web"}, "Ana añadió a Luis al proyecto \"Web\"", "project"},
-		{"project role changed", "project.role_changed", map[string]any{"actor_name": "Ana", "member_name": "Luis", "role": "lead"}, "Ana cambió el rol de Luis en el proyecto a lead", "project"},
-		{"login", "auth.login", map[string]any{"actor_name": "Ana"}, "Ana inició sesión", "user"},
-		{"login failed", "auth.login_failed", map[string]any{}, "Un usuario no pudo iniciar sesión", "user"},
-		{"2fa enabled", "user.two_factor_enabled", map[string]any{"actor_name": "Ana"}, "Ana activó la autenticación en dos pasos", "user"},
-		{"token created", "auth.token_created", map[string]any{"actor_name": "Ana"}, "Ana creó un token de acceso", "api_token"},
+		{"org created with actor", "org.created", map[string]any{"actor_name": "Ana", "name": "Acme"}, "Ana created the organization \"Acme\"", "organization"},
+		{"org created without actor", "org.created", map[string]any{"name": "Acme"}, "A user created the organization \"Acme\"", "organization"},
+		{"org updated", "org.updated", map[string]any{"actor_name": "Ana", "name": "Acme 2"}, "Ana updated the organization \"Acme 2\"", "organization"},
+		{"org deleted", "org.deleted", map[string]any{"actor_name": "Ana"}, "Ana deleted the organization", "organization"},
+		{"member added", "member.added", map[string]any{"actor_name": "Ana", "email": "luis@example.com"}, "Ana added luis@example.com to the organization", "member"},
+		{"member removed", "member.removed", map[string]any{"actor_name": "Ana", "member_name": "Luis"}, "Ana removed Luis from the organization", "member"},
+		{"member role changed", "member.role_changed", map[string]any{"actor_name": "Ana", "member_name": "Luis", "role": "admin"}, "Ana changed the role of Luis to admin", "member"},
+		{"member role changed without role", "member.role_changed", map[string]any{"member_name": "Luis"}, "A user changed the role of Luis", "member"},
+		{"invitation created", "invitation.created", map[string]any{"actor_name": "Ana", "email": "x@example.com"}, "Ana invited x@example.com to the organization", "invitation"},
+		{"invitation accepted", "invitation.accepted", map[string]any{}, "A user accepted the invitation to the organization", "invitation"},
+		{"project created", "project.created", map[string]any{"actor_name": "Ana", "name": "Web"}, "Ana created the project \"Web\"", "project"},
+		{"project updated", "project.updated", map[string]any{"actor_name": "Ana", "name": "Web"}, "Ana updated the project \"Web\"", "project"},
+		{"project archived", "project.archived", map[string]any{"actor_name": "Ana", "name": "Web"}, "Ana archived the project \"Web\"", "project"},
+		{"project deleted", "project.deleted", map[string]any{"actor_name": "Ana", "name": "Web"}, "Ana deleted the project \"Web\"", "project"},
+		{"project member added", "project.member_added", map[string]any{"actor_name": "Ana", "member_name": "Luis", "name": "Web"}, "Ana added Luis to the project \"Web\"", "project"},
+		{"project role changed", "project.role_changed", map[string]any{"actor_name": "Ana", "member_name": "Luis", "role": "lead"}, "Ana changed the role of Luis in the project to lead", "project"},
+		{"login", "auth.login", map[string]any{"actor_name": "Ana"}, "Ana signed in", "user"},
+		{"login failed", "auth.login_failed", map[string]any{}, "A user failed to sign in", "user"},
+		{"2fa enabled", "user.two_factor_enabled", map[string]any{"actor_name": "Ana"}, "Ana enabled two-step authentication", "user"},
+		{"token created", "auth.token_created", map[string]any{"actor_name": "Ana"}, "Ana created an access token", "api_token"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -167,7 +167,7 @@ func TestMapperKeepsRequestIDAndMapsNewEvents(t *testing.T) {
 	t.Parallel()
 	m := NewMapper(DefaultRules)
 	entry, ok := m.Map(SourceEvent{ID: 9, Type: "issue.created", Payload: map[string]any{"actor_name": "Ana", "key": "WEB-1", "request_id": "req-7"}})
-	if !ok || entry.Summary != "Ana creó la incidencia WEB-1" || entry.RequestID != "req-7" || entry.EntityType != "issue" {
+	if !ok || entry.Summary != "Ana created the issue WEB-1" || entry.RequestID != "req-7" || entry.EntityType != "issue" {
 		t.Fatalf("entry = %+v ok=%v", entry, ok)
 	}
 	for _, typ := range []string{"auth.password_reset", "auth.password_reset_requested", "auth.email_verified", "auth.account_locked", "auth.login_failed", "user.two_factor_enabled", "legal.consent_recorded", "version.released", "comment.created"} {
