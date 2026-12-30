@@ -7,7 +7,7 @@ import { Routes } from '@angular/router';
 export const NOTES_ROUTES: Routes = [
   {
     path: '',
-    title: 'My notes',
+    title: 'Mis apuntes',
     loadComponent: () => import('./notes-page/notes-page').then((m) => m.NotesPage),
   },
 ];
