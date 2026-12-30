@@ -22,12 +22,12 @@ const (
 )
 
 var (
-	ErrInvalidIssueLink  = apperror.WithCode(apperror.KindValidation, "issue.invalid_link", "el enlace no es valido")
-	ErrUnknownLinkKind   = apperror.WithCode(apperror.KindValidation, "issue.link_kind_invalid", "el tipo de enlace no es valido")
-	ErrSelfLink          = apperror.WithCode(apperror.KindValidation, "issue.link_self", "una incidencia no puede enlazarse consigo misma")
-	ErrDuplicateLink     = apperror.WithCode(apperror.KindConflict, "issue.link_duplicate", "las incidencias ya estan enlazadas con ese tipo de enlace")
-	ErrLinkCycle         = apperror.WithCode(apperror.KindConflict, "issue.link_cycle", "el enlace crearia un ciclo de bloqueos")
-	ErrIssueLinkNotFound = apperror.WithCode(apperror.KindNotFound, "issue.link_not_found", "el enlace no existe")
+	ErrInvalidIssueLink  = apperror.WithCode(apperror.KindValidation, "issue.invalid_link", "the link is not valid")
+	ErrUnknownLinkKind   = apperror.WithCode(apperror.KindValidation, "issue.link_kind_invalid", "the link type is not valid")
+	ErrSelfLink          = apperror.WithCode(apperror.KindValidation, "issue.link_self", "an issue cannot be linked to itself")
+	ErrDuplicateLink     = apperror.WithCode(apperror.KindConflict, "issue.link_duplicate", "the issues are already linked with that link type")
+	ErrLinkCycle         = apperror.WithCode(apperror.KindConflict, "issue.link_cycle", "the link would create a blocking cycle")
+	ErrIssueLinkNotFound = apperror.WithCode(apperror.KindNotFound, "issue.link_not_found", "the link does not exist")
 )
 
 // IssueLink is one directed link between two issues.
