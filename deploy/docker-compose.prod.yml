@@ -1,7 +1,7 @@
 # Production compose for the VPS (/opt/corelog). Secrets live in /opt/corelog/.env (not in git).
 # Variables written as ${VAR:?message} are mandatory: compose refuses to start without them.
 # Variables written as ${VAR:-default} are optional and fall back to the value shown.
-# Reference of every variable: docs/despliegue.md.
+# Reference of every variable: docs/deployment.md.
 services:
   # PostgreSQL 18. The image keeps its data under /var/lib/postgresql/18/docker, so the volume is mounted at
   # /var/lib/postgresql (not .../data as in PostgreSQL 17). The volume is new: the PostgreSQL 17 data stays in
@@ -24,7 +24,7 @@ services:
 
   # One-shot job: applies the pending migrations and exits. "up" is idempotent, so running it on every
   # deploy is safe: with nothing pending it does nothing. The API starts only if it ends successfully.
-  # Take a database dump before upgrading (see docs/despliegue.md).
+  # Take a database dump before upgrading (see docs/deployment.md).
   migrate:
     image: migrate/migrate:v4.17.1
     restart: "no"
