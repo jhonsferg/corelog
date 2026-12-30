@@ -37,11 +37,11 @@ func LegacyStatusOfCategory(category string) Status {
 // Typed errors of the transition use case. Messages are Spanish because they reach the user.
 var (
 	// ErrStatusConflict: the issue changed status after the client read it.
-	ErrStatusConflict = apperror.WithCode(apperror.KindConflict, "issue.status_conflict", "el estado de la incidencia cambió; actualiza e inténtalo de nuevo")
+	ErrStatusConflict = apperror.WithCode(apperror.KindConflict, "issue.status_conflict", "the issue status changed; refresh and try again")
 	// ErrTransitionUnavailable: no transition leads from the current status to the requested place.
-	ErrTransitionUnavailable = apperror.WithCode(apperror.KindConflict, "issue.transition_unavailable", "no hay una transición disponible hacia ese estado")
+	ErrTransitionUnavailable = apperror.WithCode(apperror.KindConflict, "issue.transition_unavailable", "there is no transition available to that status")
 	// ErrResolutionNotFound: the resolution chosen for the transition does not exist in the organization.
-	ErrResolutionNotFound = apperror.WithCode(apperror.KindValidation, "issue.resolution_not_found", "la resolución indicada no existe")
+	ErrResolutionNotFound = apperror.WithCode(apperror.KindValidation, "issue.resolution_not_found", "the given resolution does not exist")
 	// ErrTransitionUnsupported: the transition service is not wired.
-	ErrTransitionUnsupported = apperror.WithCode(apperror.KindInternal, "issue.transition_unsupported", "las transiciones no están disponibles")
+	ErrTransitionUnsupported = apperror.WithCode(apperror.KindInternal, "issue.transition_unsupported", "transitions are not available")
 )
