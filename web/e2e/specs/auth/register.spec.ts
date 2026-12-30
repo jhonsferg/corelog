@@ -10,14 +10,14 @@ import {
   type RegisterData,
 } from '../../lib/register.ts';
 
-const REQUIRED = [/Privacy policy/, /processing of my personal data/, /Terms of use/];
+const REQUIRED = [/Política de privacidad/, /tratamiento de mis datos/, /Términos de uso/];
 
 function uniqueEmail(): string {
   return `reg-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}@corelog.test`;
 }
 
 const IDENTITY = {
-  firstName: 'Ana  Maria',
+  firstName: 'Ana  María',
   lastName: "Torres O'Brien",
   phone: '+51 912 345 678',
 };
@@ -41,25 +41,25 @@ test.describe('account registration (/register)', () => {
     page,
   }) => {
     await page.goto(appPath('/register'));
-    await expect(page.getByRole('heading', { name: 'Create account' })).toBeVisible();
-    const data = account(uniqueEmail(), 'Secretive-12345');
+    await expect(page.getByRole('heading', { name: 'Crear cuenta' })).toBeVisible();
+    const data = account(uniqueEmail(), 'Secreta-12345');
     await fillRegisterStep1(page, data);
     await page.getByTestId('register-next').click();
-    await fillRegisterStep2(page, { ...data, confirmation: 'Secretive-1234' });
-    await expect(page.getByText('The passwords do not match')).toBeVisible();
+    await fillRegisterStep2(page, { ...data, confirmation: 'Secreta-1234' });
+    await expect(page.getByText('Las contraseñas no coinciden')).toBeVisible();
 
     // Fixing the first field re-evaluates the confirmation; changing it again breaks it again.
-    await page.getByLabel(/^Password/).fill('Secretive-1234');
-    await expect(page.getByText('The passwords do not match')).toBeHidden();
-    await page.getByLabel(/^Password/).fill('Secretive-12345');
-    await expect(page.getByText('The passwords do not match')).toBeVisible();
-    await page.getByLabel(/^Confirm password/).fill('Secretive-12345');
-    await expect(page.getByText('The passwords do not match')).toBeHidden();
+    await page.getByLabel(/^Contraseña/).fill('Secreta-1234');
+    await expect(page.getByText('Las contraseñas no coinciden')).toBeHidden();
+    await page.getByLabel(/^Contraseña/).fill('Secreta-12345');
+    await expect(page.getByText('Las contraseñas no coinciden')).toBeVisible();
+    await page.getByLabel(/^Confirmar contraseña/).fill('Secreta-12345');
+    await expect(page.getByText('Las contraseñas no coinciden')).toBeHidden();
 
     // The last step is reached only with a valid account step.
     await page.getByTestId('register-next').click();
     await expect(page.getByTestId('register-step-3')).toBeVisible();
-    const submit = page.getByRole('button', { name: 'Create account' });
+    const submit = page.getByRole('button', { name: 'Crear cuenta' });
     // Valid data alone is not enough: the three documents must be accepted.
     await expect(submit).toBeDisabled();
     await page.getByRole('checkbox', { name: REQUIRED[0] }).check();
@@ -67,36 +67,34 @@ test.describe('account registration (/register)', () => {
     await expect(submit).toBeDisabled();
     await page.getByRole('checkbox', { name: REQUIRED[2] }).check();
     await expect(submit).toBeEnabled();
-    await expect(page.getByRole('checkbox', { name: /communications/ })).not.toBeChecked();
+    await expect(page.getByRole('checkbox', { name: /comunicaciones/ })).not.toBeChecked();
   });
 
   test('names and phone show their rules', async ({ page }) => {
     await page.goto(appPath('/register'));
-    await page.getByLabel(/^First name/).fill('Ana1');
-    await page.getByLabel(/^Last name/).fill('  ');
-    await page.getByLabel(/^Phone/).fill('12');
+    await page.getByLabel(/^Nombres/).fill('Ana1');
+    await page.getByLabel(/^Apellidos/).fill('  ');
+    await page.getByLabel(/^Teléfono/).fill('12');
     await page.getByTestId('register-next').click();
     await expect(page.getByTestId('register-step-1')).toBeVisible();
-    await expect(page.getByText('Use only letters, spaces, hyphens and apostrophes')).toBeVisible();
-    await expect(page.getByText('Enter your last name')).toBeVisible();
-    await expect(
-      page.getByText('The phone number is not valid for the chosen country'),
-    ).toBeVisible();
+    await expect(page.getByText('Usa solo letras, espacios, guiones y apóstrofes')).toBeVisible();
+    await expect(page.getByText('Escribe tus apellidos')).toBeVisible();
+    await expect(page.getByText('El teléfono no es válido para el país elegido')).toBeVisible();
   });
 
   test('a pasted international number changes the country and is formatted while typing', async ({
     page,
   }) => {
     await page.goto(appPath('/register'));
-    const phone = page.getByLabel(/^Phone/);
+    const phone = page.getByLabel(/^Teléfono/);
     await phone.fill('+57 321 123 4567');
-    await expect(page.getByRole('button', { name: /Country: Colombia/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /País: Colombia/ })).toBeVisible();
     await expect(phone).toHaveValue('321 123 4567');
 
-    await page.getByRole('button', { name: /Country:/ }).click();
-    await page.getByRole('combobox', { name: /Search country/ }).fill('peru');
-    await page.getByRole('option', { name: /Peru/ }).click();
-    await expect(page.getByRole('button', { name: /Country: Peru/ })).toBeVisible();
+    await page.getByRole('button', { name: /País:/ }).click();
+    await page.getByRole('combobox', { name: /Buscar país/ }).fill('peru');
+    await page.getByRole('option', { name: /Perú/ }).click();
+    await expect(page.getByRole('button', { name: /País: Perú/ })).toBeVisible();
     await expect(phone).toBeFocused();
   });
 
@@ -104,14 +102,14 @@ test.describe('account registration (/register)', () => {
     page,
   }) => {
     await page.goto(appPath('/register'));
-    await fillRegisterSteps(page, account(uniqueEmail(), 'Secretive-12345'));
+    await fillRegisterSteps(page, account(uniqueEmail(), 'Secreta-12345'));
     const box = page.getByRole('checkbox', { name: REQUIRED[0] });
     await expect(box).not.toBeChecked();
 
-    await page.getByRole('button', { name: 'Privacy policy', exact: true }).first().click();
+    await page.getByRole('button', { name: 'Política de privacidad', exact: true }).first().click();
     const dialog = page.getByRole('dialog', { name: 'Política de privacidad' });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText(/Version \d+/)).toBeVisible();
+    await expect(dialog.getByText(/Versión \d+/)).toBeVisible();
     await expect(dialog.getByText(/Borrador de plantilla/)).toBeVisible();
 
     // Escape closes without ticking and returns focus to the link.
@@ -119,29 +117,29 @@ test.describe('account registration (/register)', () => {
     await expect(dialog).toBeHidden();
     await expect(box).not.toBeChecked();
     await expect(
-      page.getByRole('button', { name: 'Privacy policy', exact: true }).first(),
+      page.getByRole('button', { name: 'Política de privacidad', exact: true }).first(),
     ).toBeFocused();
 
-    await page.getByRole('button', { name: 'Privacy policy', exact: true }).first().click();
-    await page.getByRole('button', { name: 'Accept and close' }).click();
+    await page.getByRole('button', { name: 'Política de privacidad', exact: true }).first().click();
+    await page.getByRole('button', { name: 'Aceptar y cerrar' }).click();
     await expect(dialog).toBeHidden();
     await expect(box).toBeChecked();
   });
 
   test('the footer links open the document without ticking anything', async ({ page }) => {
     await page.goto(appPath('/register'));
-    const footer = page.getByRole('navigation', { name: 'Legal documents' });
+    const footer = page.getByRole('navigation', { name: 'Documentos legales' });
     for (const [link, title] of [
-      ['Privacy', 'Política de privacidad'],
-      ['Personal data', 'Política de tratamiento de datos personales'],
-      ['Terms', 'Términos de uso'],
+      ['Privacidad', 'Política de privacidad'],
+      ['Datos personales', 'Política de tratamiento de datos personales'],
+      ['Términos', 'Términos de uso'],
       ['Cookies', 'Política de cookies'],
     ] as const) {
       await footer.getByRole('button', { name: link }).click();
       const dialog = page.getByRole('dialog', { name: title });
       await expect(dialog).toBeVisible();
-      await expect(dialog.getByRole('button', { name: 'Accept and close' })).toHaveCount(0);
-      await dialog.getByRole('button', { name: 'Close', exact: true }).last().click();
+      await expect(dialog.getByRole('button', { name: 'Aceptar y cerrar' })).toHaveCount(0);
+      await dialog.getByRole('button', { name: 'Cerrar', exact: true }).last().click();
       await expect(dialog).toBeHidden();
     }
     await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(0);
@@ -159,8 +157,8 @@ test.describe('account registration (/register)', () => {
       await page.goto(appPath('/register'));
       await fillRegisterSteps(page, account(email, password ?? ''));
       for (const name of REQUIRED) await page.getByRole('checkbox', { name }).check();
-      await page.getByRole('checkbox', { name: /communications/ }).check();
-      await page.getByRole('button', { name: 'Create account' }).click();
+      await page.getByRole('checkbox', { name: /comunicaciones/ }).check();
+      await page.getByRole('button', { name: 'Crear cuenta' }).click();
       await expect(page).toHaveURL(/\/onboarding/);
 
       const token = await page.evaluate(() => window.localStorage.getItem('corelog.auth.token'));
@@ -175,7 +173,7 @@ test.describe('account registration (/register)', () => {
         };
       };
       // Names are trimmed and their inner spaces collapsed before they are sent.
-      expect(user.first_name).toBe('Ana Maria');
+      expect(user.first_name).toBe('Ana María');
       expect(user.last_name).toBe("Torres O'Brien");
       expect(user.phone).toMatchObject({ country: 'PE', number: '912345678', verified: false });
       expect(user.pending_consents).toEqual([]);
@@ -206,10 +204,8 @@ test.describe('account registration (/register)', () => {
       await page.goto(appPath('/register'));
       await fillRegisterSteps(page, account(existing.email, password ?? ''));
       for (const name of REQUIRED) await page.getByRole('checkbox', { name }).check();
-      await page.getByRole('button', { name: 'Create account' }).click();
-      await expect(
-        page.getByText(/An account with this email already exists/).first(),
-      ).toBeVisible();
+      await page.getByRole('button', { name: 'Crear cuenta' }).click();
+      await expect(page.getByText(/Ya existe una cuenta con este correo/).first()).toBeVisible();
       // The error sends the person back to the step that holds the email.
       await expect(page.getByTestId('register-step-2')).toBeVisible();
       await expect(page).toHaveURL(/\/register/);
@@ -220,12 +216,12 @@ test.describe('account registration (/register)', () => {
 
   test('the filled registration screen passes the layout audit', async ({ page, audit }) => {
     await page.goto(appPath('/register'));
-    await expect(page.getByRole('heading', { name: 'Create account' })).toBeVisible();
-    await fillRegisterStep1(page, account(uniqueEmail(), 'Secretive-12345'));
+    await expect(page.getByRole('heading', { name: 'Crear cuenta' })).toBeVisible();
+    await fillRegisterStep1(page, account(uniqueEmail(), 'Secreta-12345'));
     await page.getByTestId('register-next').click();
-    await page.getByLabel(/^Password/).fill('Secretive-12345');
-    await page.getByLabel(/^Confirm password/).fill('other');
-    await expect(page.getByText('The passwords do not match')).toBeVisible();
+    await page.getByLabel(/^Contraseña/).fill('Secreta-12345');
+    await page.getByLabel(/^Confirmar contraseña/).fill('otra');
+    await expect(page.getByText('Las contraseñas no coinciden')).toBeVisible();
     await audit(page, { template: 'split', name: 'register-errors' });
   });
 });
