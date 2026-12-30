@@ -103,7 +103,7 @@ func TestNotificationServiceMarkReadIsScopedToTheOwner(t *testing.T) {
 	repo := &memoryRepo{}
 	svc := NewNotificationService(repo)
 	ana, luis := uuid.New(), uuid.New()
-	_ = svc.Notify(ctx, ana, "issue_assigned", "For Ana", "")
+	_ = svc.Notify(ctx, ana, "issue_assigned", "Para Ana", "")
 	id := repo.items[0].ID
 
 	if err := svc.MarkRead(ctx, luis, id); !errors.Is(err, domain.ErrNotificationNotFound) {
@@ -122,8 +122,8 @@ func TestNotificationServiceMarkAllRead(t *testing.T) {
 	repo := &memoryRepo{}
 	svc := NewNotificationService(repo)
 	ana := uuid.New()
-	_ = svc.Notify(ctx, ana, "issue_assigned", "One", "")
-	_ = svc.Notify(ctx, ana, "issue_assigned", "Two", "")
+	_ = svc.Notify(ctx, ana, "issue_assigned", "Uno", "")
+	_ = svc.Notify(ctx, ana, "issue_assigned", "Dos", "")
 
 	if err := svc.MarkAllRead(ctx, ana); err != nil {
 		t.Fatalf("MarkAllRead: %v", err)
