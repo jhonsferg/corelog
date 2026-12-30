@@ -95,7 +95,7 @@ describe('OrgSwitcher', () => {
     const trigger = fixture.nativeElement.querySelector(
       'button.org-switcher__trigger',
     ) as HTMLButtonElement;
-    expect(trigger.getAttribute('aria-label')).toBe('Current organization: Acme');
+    expect(trigger.getAttribute('aria-label')).toBe('Organización actual: Acme');
     expect(trigger.textContent).toContain('Acme');
   });
 
@@ -104,7 +104,7 @@ describe('OrgSwitcher', () => {
     const menu = openMenu(fixture);
     expect(menuItem(menu, /Acme/).getAttribute('aria-checked')).toBe('true');
     expect(menuItem(menu, /Beta/).getAttribute('aria-checked')).toBe('false');
-    expect(menu.textContent).toContain('Your organizations');
+    expect(menu.textContent).toContain('Tus organizaciones');
   });
 
   it('switches the organization and goes to projects', () => {
@@ -116,17 +116,17 @@ describe('OrgSwitcher', () => {
     expect(assign).toHaveBeenCalledWith('/workspace/projects');
   });
 
-  it('opens the wizard at the organization step from "Create organization"', () => {
+  it('opens the wizard at the organization step from "Crear organización"', () => {
     const { fixture, assign } = setup('a');
     const menu = openMenu(fixture);
-    clickItem(menuItem(menu, /Create organization/));
+    clickItem(menuItem(menu, /Crear organización/));
     expect(assign).toHaveBeenCalledWith('/onboarding?new=1');
   });
 
   it('shows organization settings to an owner or admin', () => {
     const { fixture, assign } = setup('a');
     const menu = openMenu(fixture);
-    clickItem(menuItem(menu, /Organization settings/));
+    clickItem(menuItem(menu, /Configuración de la organización/));
     expect(assign).toHaveBeenCalledWith('/admin/organization/settings');
   });
 
@@ -136,7 +136,7 @@ describe('OrgSwitcher', () => {
     const menu = openMenu(fixture);
     expect(menu.querySelectorAll('[role="menuitemradio"]')).toHaveLength(1);
     expect(menuItem(menu, /Acme/).getAttribute('aria-checked')).toBe('true');
-    expect(menuItem(menu, /Create organization/)).toBeTruthy();
+    expect(menuItem(menu, /Crear organización/)).toBeTruthy();
   });
 
   it('closes on Escape and returns focus to the trigger', () => {
@@ -155,9 +155,9 @@ describe('OrgSwitcher', () => {
     const menu = openMenu(fixture);
     expect(
       Array.from(menu.querySelectorAll('[role="menuitem"]')).some((el) =>
-        /Organization settings/.test(el.textContent ?? ''),
+        /Configuración de la organización/.test(el.textContent ?? ''),
       ),
     ).toBe(false);
-    expect(menuItem(menu, /Create organization/)).toBeTruthy();
+    expect(menuItem(menu, /Crear organización/)).toBeTruthy();
   });
 });
