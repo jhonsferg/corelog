@@ -1,6 +1,6 @@
 # Changelog de la imagen `nginx-clang`
 
-Cada imagen se etiqueta `nginx-clang:<versión de nginx>-r<revisión>`. La **revisión** (`r1`, `r2`, …) sube cuando cambia algo de la imagen con la misma versión de nginx (dependencias, banderas, Dockerfile) y vuelve a `r1` con cada versión nueva de nginx. El `Dockerfile` de esta carpeta es siempre el vigente. **Cada** revisión publicada queda archivada, sin modificar, en [`releases/`](releases/) (la vigente es idéntica al `Dockerfile`), para poder reconstruir cualquier etiqueta.
+Cada imagen se etiqueta `nginx-clang:<versión de nginx>-r<revisión>`. La **revisión** (`r1`, `r2`, …) sube cuando cambia algo de la imagen con la misma versión de nginx (dependencias, banderas, Dockerfile) y vuelve a `r1` con cada versión nueva de nginx. El `Dockerfile` de esta carpeta es siempre el vigente. Las revisiones anteriores se recuperan del historial de git.
 
 Cómo se mantiene al día: [16 · Mantenimiento y versionado de la imagen](../../16-mantenimiento-y-versionado-de-la-imagen.md).
 
@@ -10,7 +10,7 @@ Cada entrada se compara con la inmediatamente anterior. Las más recientes van p
 
 ## 1.31.9-r3 · 2026-11-28 · vigente (pendiente de despliegue)
 
-Archivo: [`Dockerfile`](Dockerfile) y [`releases/Dockerfile.1.31.9-r3`](releases/Dockerfile.1.31.9-r3). Cambios respecto de `1.31.9-r2`.
+Archivo: [`Dockerfile`](Dockerfile). Cambios respecto de `1.31.9-r2`.
 
 **Funcionalidad nueva**
 - **ngx_otel_module 0.1.2** (OpenTelemetry, solo trazas, OTLP/gRPC), compilado como módulo dinámico `/usr/lib/nginx/modules/ngx_otel_module.so` contra las fuentes y `objs/` del mismo build de nginx (mismas banderas de configure). Fuente fijada por etiqueta y SHA-256 del archivo. Sus dependencias (gRPC 1.49.4, protobuf, abseil, re2, OpenTelemetry C++ 1.11.0) se descargan y compilan con su CMake en una etapa propia (`otel-grpc`), así que subir nginx no las recompila.
@@ -35,7 +35,7 @@ Archivo: [`Dockerfile`](Dockerfile) y [`releases/Dockerfile.1.31.9-r3`](releases
 
 ## 1.31.9-r2 · 2026-11-21 · anterior (en producción en el servidor nuevo)
 
-Archivo: [`Dockerfile`](Dockerfile) y [`releases/Dockerfile.1.31.9-r2`](releases/Dockerfile.1.31.9-r2). Cambios respecto de `1.31.9-r1`.
+Archivo: [`Dockerfile`](Dockerfile). Cambios respecto de `1.31.9-r1`.
 
 **Seguridad**
 - **zlib 1.3.2 → 1.4.** Corrige un desbordamiento en `gzwrite()` no bloqueante (CVE-2026-85091) y dos escrituras fuera de rango en `inflateGetDictionary()` e `inflateSync()`. Es un salto de versión menor con cambios incompatibles que no afectan a nginx (CMake/Windows, tipo `z_off_t`, `deflateReset()`); se comprobó con la prueba funcional (`gzip`, `gunzip`).
@@ -62,7 +62,7 @@ Archivo: [`Dockerfile`](Dockerfile) y [`releases/Dockerfile.1.31.9-r2`](releases
 
 ## 1.31.9-r1 · 2026-11-21
 
-Archivo: [`releases/Dockerfile.1.31.9-r1`](releases/Dockerfile.1.31.9-r1). Cambios respecto de `1.31.6-r1`. Primera reconstrucción en el servidor nuevo; ya reemplazada.
+Cambios respecto de `1.31.6-r1`. Primera reconstrucción en el servidor nuevo; ya reemplazada.
 
 **Seguridad**
 - **nginx 1.31.6 → 1.31.9.** La 1.31.9 (18-nov-2026) corrige varias vulnerabilidades: desbordamiento de búfer en un worker (CVE-2026-125283), desbordamiento de la ventana de control de flujo de HTTP/2 (CVE-2026-123007), *use-after-free* en HTTP/2 y HTTP/3 con pocas `worker_connections` (CVE-2026-123633, CVE-2026-121810), en `resolver` (CVE-2026-123634), en el proxy de correo (CVE-2026-113425) y en `stream`.
@@ -78,7 +78,7 @@ Archivo: [`releases/Dockerfile.1.31.9-r1`](releases/Dockerfile.1.31.9-r1). Cambi
 
 ## 1.31.6-r1 · octubre de 2026
 
-Archivo: [`releases/Dockerfile.1.31.6-r1`](releases/Dockerfile.1.31.6-r1), tal como estaba en el servidor de referencia (proyecto `warlay`), sin modificar.
+
 
 - nginx 1.31.6 sobre Debian 12, LLVM 23.1.3, OpenSSL 3.5.9, ModSecurity 3.0.17. 46,3 MB.
 - Compilación en serie, con OpenSSL, PCRE2 y zlib dentro del propio build de nginx.
