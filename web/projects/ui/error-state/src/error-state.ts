@@ -10,41 +10,41 @@ interface StateCopy {
 
 const NETWORK_COPY: StateCopy = {
   icon: 'pi pi-wifi',
-  title: 'No connection',
-  description: 'We could not reach the server. Check your connection and try again.',
+  title: 'Sin conexión',
+  description: 'No pudimos comunicarnos con el servidor. Revisa tu conexión e inténtalo de nuevo.',
 };
 
 const FORBIDDEN_COPY: StateCopy = {
   icon: 'pi pi-lock',
-  title: 'You do not have access to this content',
-  description: 'Your account does not have permission to see it. Ask an administrator for access.',
+  title: 'No tienes acceso a este contenido',
+  description: 'Tu cuenta no tiene permiso para verlo. Pide acceso a un administrador.',
 };
 
 const NOT_FOUND_COPY: StateCopy = {
   icon: 'pi pi-search',
-  title: 'We could not find what you are looking for',
-  description: 'It may have been moved or deleted.',
+  title: 'No encontramos lo que buscas',
+  description: 'Puede que se haya movido o eliminado.',
 };
 
 const SERVER_COPY: StateCopy = {
   icon: 'pi pi-exclamation-triangle',
-  title: 'Something went wrong',
-  description: 'We had a problem loading the information. Try again in a few minutes.',
+  title: 'Algo salió mal',
+  description: 'Tuvimos un problema al cargar la información. Inténtalo de nuevo en unos minutos.',
 };
 
 const DEFAULT_COPY: StateCopy = {
   icon: 'pi pi-exclamation-circle',
-  title: 'The information could not be loaded',
-  description: 'Try again. If the problem continues, tell an administrator.',
+  title: 'No se pudo cargar la información',
+  description: 'Inténtalo de nuevo. Si el problema continúa, avisa a un administrador.',
 };
 
-/** Wording of transport and runtime failures, which means nothing to a person. */
-const TECHNICAL_MESSAGE =
-  /\b(internal server error|bad gateway|service unavailable|gateway timeout|http failure|request failed|failed to fetch|unknown error|unexpected token)\b/i;
+/** Words that give away an untranslated API error message. */
+const RAW_ENGLISH =
+  /\b(the|failed|failure|error|not found|forbidden|unauthorized|internal|invalid|request|timeout|server|network|unable|cannot|could not|bad gateway|service)\b/i;
 
-/** True when the text is a technical failure message, so it must not reach users. */
-export function isTechnicalMessage(text: string): boolean {
-  return TECHNICAL_MESSAGE.test(text);
+/** True when the text is plain ASCII with common English error words, so it must not reach users. */
+export function isRawEnglishMessage(text: string): boolean {
+  return /^[\x20-\x7E]+$/.test(text) && RAW_ENGLISH.test(text);
 }
 
 function copyForStatus(status: number | null | undefined): StateCopy | null {
@@ -65,8 +65,8 @@ function copyForStatus(status: number | null | undefined): StateCopy | null {
 
 /**
  * Load error with a retry action. The host uses role alert so screen readers announce it.
- * The copy depends on the HTTP `status` (0 means no connection). A `message` from the caller is shown
- * as helper text; technical failure messages are replaced by friendly copy.
+ * The copy depends on the HTTP `status` (0 means no connection). A `message` written in Spanish by
+ * the caller is shown as helper text; raw English API messages are replaced by friendly copy.
  * The retry button is shown only when `canRetry` is true and the `retry` output is bound.
  */
 @Component({
@@ -93,7 +93,7 @@ export class ErrorState {
   protected readonly heading = computed(() => this.title() ?? this.copy().title);
   protected readonly helper = computed(() => {
     const message = this.message()?.trim();
-    if (message && !isTechnicalMessage(message)) {
+    if (message && !isRawEnglishMessage(message)) {
       return message;
     }
     return this.copy().description;
