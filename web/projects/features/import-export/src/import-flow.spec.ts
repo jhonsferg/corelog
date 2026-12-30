@@ -15,7 +15,7 @@ describe('checkImportFile', () => {
 
   it('rejects other extensions, empty files and files over 10 MiB', () => {
     expect(checkImportFile({ name: 'datos.xlsx', size: 100 })).toContain('CSV');
-    expect(checkImportFile({ name: 'a.csv', size: 0 })).toContain('vacío');
+    expect(checkImportFile({ name: 'a.csv', size: 0 })).toContain('empty');
     expect(checkImportFile({ name: 'a.csv', size: MAX_IMPORT_BYTES + 1 })).toContain('10 MiB');
     expect(checkImportFile({ name: 'a.csv', size: MAX_IMPORT_BYTES })).toBeNull();
   });
