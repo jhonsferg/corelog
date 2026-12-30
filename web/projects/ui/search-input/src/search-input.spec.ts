@@ -28,7 +28,7 @@ describe('SearchInput', () => {
 
   it('notifies only the final value after the debounce delay', () => {
     const { fixture, input } = create('');
-    expect(input.getAttribute('aria-label')).toBe('Buscar');
+    expect(input.getAttribute('aria-label')).toBe('Search');
 
     type(fixture, input, 'ab');
     type(fixture, input, 'abc');
@@ -41,7 +41,7 @@ describe('SearchInput', () => {
 
   it('notifies an empty value when cleared', () => {
     const { fixture, el } = create('login');
-    const clear = el.querySelector('button[aria-label="Limpiar búsqueda"]') as HTMLButtonElement;
+    const clear = el.querySelector('button[aria-label="Clear search"]') as HTMLButtonElement;
     expect(clear).not.toBeNull();
     clear.click();
     fixture.detectChanges();
@@ -96,7 +96,7 @@ describe('SearchInput keyboard', () => {
     expect(el.querySelector('.search-input__clear')).toBeNull();
     type(fixture, el.querySelector('input') as HTMLInputElement, 'x');
     expect(el.querySelector('.search-input__clear')?.getAttribute('aria-label')).toBe(
-      'Limpiar búsqueda',
+      'Clear search',
     );
   });
 });
