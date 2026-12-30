@@ -89,7 +89,7 @@ function byTestId<T extends HTMLElement = HTMLElement>(id: string): T | null {
 
 function showEpics(harness: RouterTestingHarness): void {
   const toggle = Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find((el) =>
-    el.textContent?.includes('Show epics'),
+    el.textContent?.includes('Mostrar épicas'),
   );
   toggle?.click();
   harness.fixture.detectChanges();
@@ -118,9 +118,9 @@ describe('ProjectBacklogPage', () => {
       el.textContent?.trim(),
     );
     expect(titles).toEqual(['Sprint 1', 'Sprint 2', 'Backlog']);
-    expect(byTestId('backlog-section-1')?.textContent).toContain('2 issues');
-    expect(byTestId('backlog-section-1')?.textContent).toContain('Close payments');
-    expect(byTestId('backlog-section-backlog')?.textContent).toContain('3 issues');
+    expect(byTestId('backlog-section-1')?.textContent).toContain('2 incidencias');
+    expect(byTestId('backlog-section-1')?.textContent).toContain('Cerrar pagos');
+    expect(byTestId('backlog-section-backlog')?.textContent).toContain('3 incidencias');
     showEpics(harness);
     expect(byTestId('epics-panel')?.textContent).toContain('Pagos');
     consoleGuard.expectNoConsoleOutput();
@@ -129,7 +129,7 @@ describe('ProjectBacklogPage', () => {
 
   it('moves an issue to a sprint with the row menu', async () => {
     const { backlogApi, harness } = await renderPage();
-    document.querySelector<HTMLButtonElement>('[aria-label="Move CORE-3"]')?.click();
+    document.querySelector<HTMLButtonElement>('[aria-label="Mover CORE-3"]')?.click();
     harness.fixture.detectChanges();
     menuItem('Sprint 2')?.click();
     await settle(harness);
@@ -149,9 +149,9 @@ describe('ProjectBacklogPage', () => {
     row('CORE-3').dispatchEvent(new MouseEvent('click', { bubbles: true }));
     row('CORE-5').dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: true }));
     harness.fixture.detectChanges();
-    expect(byTestId('selection-count')?.textContent).toContain('2 selected');
+    expect(byTestId('selection-count')?.textContent).toContain('2 seleccionadas');
 
-    document.querySelector<HTMLButtonElement>('[aria-label="Move CORE-3"]')?.click();
+    document.querySelector<HTMLButtonElement>('[aria-label="Mover CORE-3"]')?.click();
     harness.fixture.detectChanges();
     menuItem('Sprint 2')?.click();
     await settle(harness);
@@ -166,7 +166,7 @@ describe('ProjectBacklogPage', () => {
     );
     await settle(harness);
     const panel = byTestId('backlog-issue-panel');
-    expect(panel?.textContent).toContain('Story 4');
+    expect(panel?.textContent).toContain('Historia 4');
     expect(byTestId('backlog-open-issue')?.getAttribute('href')).toBe('/browse/CORE-4');
     harness.fixture.destroy();
   });
@@ -191,7 +191,7 @@ describe('ProjectBacklogPage', () => {
     const { sprintApi, harness } = await renderPage();
     byTestId('create-sprint')?.querySelector('button')?.click();
     await settle(harness);
-    expect(document.body.textContent).toContain('Create sprint');
+    expect(document.body.textContent).toContain('Crear sprint');
     const name = byTestId<HTMLInputElement>('sprint-name');
     expect(name?.value).toBe('Sprint 3');
     byTestId('sprint-confirm')?.querySelector('button')?.click();
@@ -222,8 +222,8 @@ describe('ProjectBacklogPage', () => {
       ?.querySelector<HTMLElement>('[data-testid="complete-sprint"] button')
       ?.click();
     harness.fixture.detectChanges();
-    expect(byTestId('complete-done')?.textContent).toContain('1 issue finished (3 pts)');
-    expect(byTestId('complete-open')?.textContent).toContain('1 issue unfinished (3 pts)');
+    expect(byTestId('complete-done')?.textContent).toContain('1 incidencia terminada (3 pts)');
+    expect(byTestId('complete-open')?.textContent).toContain('1 incidencia sin terminar (3 pts)');
     harness.fixture.destroy();
   });
 
@@ -232,7 +232,7 @@ describe('ProjectBacklogPage', () => {
       backlog: of(backlogViewOf({ canMove: false, canManage: false })),
     });
     expect(byTestId('create-sprint')).toBeNull();
-    expect(document.querySelector('[aria-label="Move CORE-3"]')).toBeNull();
+    expect(document.querySelector('[aria-label="Mover CORE-3"]')).toBeNull();
     expect(byTestId('backlog-create-open')).toBeNull();
     expect(byTestId('points-CORE-3')?.hasAttribute('disabled')).toBe(true);
     harness.fixture.destroy();
@@ -245,7 +245,7 @@ describe('ProjectBacklogPage', () => {
       epics: [],
     };
     const first = await renderPage({ backlog: of(empty) });
-    expect(document.body.textContent).toContain('No issues yet');
+    expect(document.body.textContent).toContain('Todavía no hay incidencias');
     first.harness.fixture.destroy();
 
     const failed = await renderPage({ backlog: failWith(500) });
@@ -255,7 +255,7 @@ describe('ProjectBacklogPage', () => {
 
   it('shows a skeleton while loading and reads archived projects as read-only', async () => {
     const loading = await renderPage({ backlog: NEVER });
-    expect(document.querySelector('[aria-label="Loading backlog"]')).not.toBeNull();
+    expect(document.querySelector('[aria-label="Cargando backlog"]')).not.toBeNull();
     loading.harness.fixture.destroy();
 
     const archived = await renderPage({
