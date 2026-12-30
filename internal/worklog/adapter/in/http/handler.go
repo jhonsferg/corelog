@@ -61,7 +61,7 @@ func (h *Handler) RegisterRoutes(r chi.Router) {
 func requestActor(w http.ResponseWriter, r *http.Request) (uuid.UUID, string, bool) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "No autenticado"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "Not authenticated"))
 		return uuid.Nil, "", false
 	}
 	globalRole, _ := appmw.RoleFromContext(r.Context())
