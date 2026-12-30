@@ -35,7 +35,7 @@ test.describe('email verification notice', () => {
       route.fulfill({
         status: 429,
         headers: { 'Retry-After': '30' },
-        json: { error: { code: 'rate_limited', message: 'Demasiadas solicitudes' } },
+        json: { error: { code: 'rate_limited', message: 'Too many requests' } },
       }),
     );
     await showBanner(page);
