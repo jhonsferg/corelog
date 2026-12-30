@@ -63,7 +63,7 @@ func TestTemplateCatalogMatchesDesign(t *testing.T) {
 		t.Fatalf("task tracking statuses = %d, want 3", got)
 	}
 	bug := byName[TemplateBugTracking]
-	if len(bug.Statuses) != 5 || bug.Statuses[0].Name != "Nuevo" || bug.Statuses[4].Name != "Cerrado" {
+	if len(bug.Statuses) != 5 || bug.Statuses[0].Name != "New" || bug.Statuses[4].Name != "Closed" {
 		t.Fatalf("bug tracking statuses = %+v", bug.Statuses)
 	}
 	for _, definition := range templates {
