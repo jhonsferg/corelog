@@ -68,7 +68,7 @@ import { BoardSprintChip, BoardToolbar } from './board-toolbar';
 
 const MIN_SUMMARY = 3;
 const LOAD_ERROR_MESSAGE =
-  'No se pudo cargar el tablero. Verifica que tengas acceso al proyecto e intenta de nuevo.';
+  'The board could not be loaded. Check that you have access to the project and try again.';
 
 const EMPTY_SUMMARY: CompleteSprintSummary = {
   doneIssues: 0,
@@ -79,7 +79,7 @@ const EMPTY_SUMMARY: CompleteSprintSummary = {
 
 /**
  * Board of the project: columns with sticky headers and WIP indicators, optional swimlanes, cards that move by
- * drag and drop, by their "Mover a" menu or with Alt+Arrow keys. A move shows at once and goes back if the
+ * drag and drop, by their "Move to" menu or with Alt+Arrow keys. A move shows at once and goes back if the
  * server refuses it. Settings, sprint completion and board creation live in drawers and dialogs from here.
  */
 @Component({
@@ -355,7 +355,7 @@ export class ProjectBoardPage {
   protected submitCreate(): void {
     const summary = this.draft().trim();
     if (summary.length < MIN_SUMMARY) {
-      this.createError.set('Escribe al menos 3 caracteres.');
+      this.createError.set('Type at least 3 characters.');
       return;
     }
     this.store.createCard(summary).subscribe({
@@ -363,7 +363,7 @@ export class ProjectBoardPage {
         this.draft.set('');
         this.createError.set(null);
       },
-      error: () => this.createError.set('No se pudo crear la incidencia. Intenta de nuevo.'),
+      error: () => this.createError.set('The issue could not be created. Try again.'),
     });
   }
 
@@ -381,12 +381,12 @@ export class ProjectBoardPage {
           this.runner()?.run(match);
         } else {
           this.store.clearInputRequest();
-          this.notify.error('El flujo no tiene una transición disponible para ese movimiento.');
+          this.notify.error('The workflow has no transition available for that move.');
         }
       },
       error: () => {
         this.store.clearInputRequest();
-        this.notify.error('No se pudo mover la incidencia. Intenta de nuevo.');
+        this.notify.error('The issue could not be moved. Try again.');
       },
     });
   }
@@ -419,7 +419,7 @@ export class ProjectBoardPage {
         });
         this.completeOpen.set(true);
       },
-      error: () => this.notify.error('No se pudo leer el sprint. Intenta de nuevo.'),
+      error: () => this.notify.error('The sprint could not be read. Try again.'),
     });
   }
 
@@ -432,7 +432,7 @@ export class ProjectBoardPage {
       next: (result) => {
         this.completeBusy.set(false);
         this.completeOpen.set(false);
-        this.notify.success(`Sprint «${result.sprint.name}» completado`);
+        this.notify.success(`Sprint "${result.sprint.name}" completed`);
         this.sprintPlan.loadSprints(project.id);
         void this.router.navigateByUrl(projectPath(project, `sprints/${sprint.id}/report`));
       },
@@ -454,7 +454,7 @@ export class ProjectBoardPage {
   protected submitCreateBoard(): void {
     const name = this.newBoardName().trim();
     if (!name) {
-      this.createBoardError.set('Escribe un nombre.');
+      this.createBoardError.set('Write a name.');
       return;
     }
     this.store.createBoard({ name }).subscribe({
@@ -470,7 +470,7 @@ export class ProjectBoardPage {
       next: () => {
         this.deleteBoardBusy.set(false);
         this.deleteBoardOpen.set(false);
-        this.notify.success('Tablero eliminado');
+        this.notify.success('Board deleted');
       },
       error: (error: unknown) => {
         this.deleteBoardBusy.set(false);
