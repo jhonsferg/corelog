@@ -152,6 +152,6 @@ server.listen(port, () => {
   const names =
     builtApps()
       .map((app) => app.name)
-      .join(', ') || 'sin aplicaciones todavía';
+      .join(', ') || 'no applications yet';
   console.log(`CoreLog sirviendo ${names} en http://localhost:${port}`);
 });
