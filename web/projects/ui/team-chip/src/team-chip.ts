@@ -33,6 +33,6 @@ export class TeamChip {
     if (count === undefined) {
       return null;
     }
-    return count === 1 ? '1 miembro' : `${count} miembros`;
+    return count === 1 ? '1 member' : `${count} members`;
   });
 }
