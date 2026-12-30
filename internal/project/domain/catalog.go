@@ -14,7 +14,7 @@ var ErrInvalidCatalogItem = apperror.WithCode(apperror.KindValidation, "project.
 
 // ErrInvalidLabelColor reports a label color outside the palette.
 var ErrInvalidLabelColor = apperror.WithCode(apperror.KindValidation, "project.label_color_invalid",
-	"el color de la etiqueta no pertenece a la paleta")
+	"the label color does not belong to the palette")
 
 type Label struct {
 	ID        uuid.UUID
