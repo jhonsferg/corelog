@@ -47,7 +47,7 @@ func Register(s Scenario) {
 func lookupScenario(name string) (Scenario, error) {
 	s, ok := registry[name]
 	if !ok {
-		return nil, fmt.Errorf("escenario desconocido %q (disponibles: %s)", name, strings.Join(scenarioNames(), ", "))
+		return nil, fmt.Errorf("unknown scenario %q (available: %s)", name, strings.Join(scenarioNames(), ", "))
 	}
 	return s, nil
 }
@@ -96,14 +96,14 @@ func Execute(ctx context.Context, db *sqlx.DB, sc Scenario, opts Options) error 
 	if err := seedLegalDocuments(ctx, db); err != nil {
 		return err
 	}
-	_, _ = fmt.Fprintf(opts.Out, "Sembrando escenario %q...\n", sc.Name())
+	_, _ = fmt.Fprintf(opts.Out, "Seeding scenario %q...\n", sc.Name())
 	if err := sc.Run(ctx, db, opts); err != nil {
 		return fmt.Errorf("escenario %q: %w", sc.Name(), err)
 	}
 	if err := seedLegalConsents(ctx, db); err != nil {
 		return err
 	}
-	_, _ = fmt.Fprintf(opts.Out, "Escenario %q sembrado correctamente.\n", sc.Name())
+	_, _ = fmt.Fprintf(opts.Out, "Scenario %q seeded successfully.\n", sc.Name())
 	return nil
 }
 
@@ -116,7 +116,7 @@ func prepareDatabase(ctx context.Context, db *sqlx.DB, forceReset bool) error {
 			return err
 		}
 		if _, err := db.ExecContext(ctx, "TRUNCATE TABLE "+strings.Join(appTables, ", ")+" RESTART IDENTITY CASCADE"); err != nil {
-			return fmt.Errorf("vaciar tablas: %w", err)
+			return fmt.Errorf("empty tables: %w", err)
 		}
 		return nil
 	}
@@ -141,7 +141,7 @@ func guardRealAccounts(ctx context.Context, db *sqlx.DB) error {
 	}
 	var real int
 	if err := db.GetContext(ctx, &real, `SELECT count(*) FROM users WHERE email NOT LIKE '%@corelog.test' AND email NOT LIKE '%@corelog.local'`); err != nil {
-		return fmt.Errorf("comprobar cuentas reales: %w", err)
+		return fmt.Errorf("check real accounts: %w", err)
 	}
 	if real > 0 {
 		return errRealAccounts
