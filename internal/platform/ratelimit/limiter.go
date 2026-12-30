@@ -114,7 +114,7 @@ func Write(w http.ResponseWriter, code, message string, retryAfter time.Duration
 
 // WriteLimited answers the standard rate limited response.
 func WriteLimited(w http.ResponseWriter, retryAfter time.Duration) {
-	Write(w, CodeRateLimited, "Demasiadas solicitudes: espera un momento antes de intentarlo de nuevo", retryAfter)
+	Write(w, CodeRateLimited, "Too many requests: wait a moment before trying again", retryAfter)
 }
 
 // Check takes a token and writes the 429 response when the key is over its limit. It returns true when the
