@@ -7,35 +7,35 @@ import { Routes } from '@angular/router';
 export const AUTH_ROUTES: Routes = [
   {
     path: 'login',
-    title: 'Iniciar sesión',
+    title: 'Sign in',
     loadComponent: () => import('./login-page/login-page').then((m) => m.LoginPage),
   },
   {
     path: 'register',
-    title: 'Crear cuenta',
+    title: 'Create account',
     loadComponent: () => import('./register-page/register-page').then((m) => m.RegisterPage),
   },
   {
     path: 'forgot-password',
-    title: 'Recuperar contraseña',
+    title: 'Recover password',
     loadComponent: () =>
       import('./forgot-password-page/forgot-password-page').then((m) => m.ForgotPasswordPage),
   },
   {
     path: 'reset-password',
-    title: 'Nueva contraseña',
+    title: 'New password',
     loadComponent: () =>
       import('./reset-password-page/reset-password-page').then((m) => m.ResetPasswordPage),
   },
   {
     path: 'verify-email',
-    title: 'Verificar correo',
+    title: 'Verify email',
     loadComponent: () =>
       import('./verify-email-page/verify-email-page').then((m) => m.VerifyEmailPage),
   },
   {
     path: 'invite/:token',
-    title: 'Invitación',
+    title: 'Invitation',
     loadComponent: () =>
       import('./invite-accept-page/invite-accept-page').then((m) => m.InviteAcceptPage),
   },
