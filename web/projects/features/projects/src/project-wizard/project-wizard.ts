@@ -63,10 +63,10 @@ export interface WizardStep {
 }
 
 export const WIZARD_STEPS: readonly WizardStep[] = [
-  { id: 'template', label: 'Plantilla' },
-  { id: 'details', label: 'Detalles' },
-  { id: 'access', label: 'Acceso' },
-  { id: 'review', label: 'Revisión' },
+  { id: 'template', label: 'Template' },
+  { id: 'details', label: 'Details' },
+  { id: 'access', label: 'Access' },
+  { id: 'review', label: 'Review' },
 ];
 
 interface ChoiceOption<T extends string> {
@@ -79,21 +79,21 @@ interface ChoiceOption<T extends string> {
 const VISIBILITY_CHOICES: readonly ChoiceOption<ProjectVisibility>[] = [
   {
     value: 'open',
-    label: 'Abierto',
-    description: 'Cualquier persona de la organización puede verlo.',
+    label: 'Open',
+    description: 'Anyone in the organization can see it.',
     icon: 'pi pi-globe',
   },
   {
     value: 'private',
-    label: 'Privado',
-    description: 'Solo lo ven las personas y equipos que agregues.',
+    label: 'Private',
+    description: 'Only the people and teams you add can see it.',
     icon: 'pi pi-lock',
   },
 ];
 
-const KEY_TAKEN_MESSAGE = 'Ya existe un proyecto con esta clave. Prueba con otra.';
+const KEY_TAKEN_MESSAGE = 'A project with this key already exists. Try another.';
 const KEY_INVALID_MESSAGE =
-  'Usa de 2 a 10 caracteres: una letra mayúscula y después letras o números.';
+  'Use 2 to 10 characters: an uppercase letter and then letters or numbers.';
 const KEY_CHECK_DELAY_MS = 350;
 const NAME_MIN = 2;
 const NAME_MAX = 120;
@@ -209,7 +209,7 @@ export class ProjectWizard {
   protected readonly leadName = computed(() => {
     const id = this.leadId();
     if (!id || id === this.auth.user()?.id) return this.selfName();
-    return this.people().find((person) => person.id === id)?.name ?? 'Responsable elegido';
+    return this.people().find((person) => person.id === id)?.name ?? 'Chosen owner';
   });
   protected readonly selectedTeams = computed(() =>
     this.teams().filter((team) => this.teamIds().includes(team.id)),
@@ -246,11 +246,10 @@ export class ProjectWizard {
     if (!this.nameTouched() && !this.detailsSubmitted()) return undefined;
     const control = this.form.controls.name;
     this.nameStatus();
-    if (control.hasError('required')) return 'Escribe un nombre';
-    if (control.hasError('minlength'))
-      return `El nombre debe tener al menos ${NAME_MIN} caracteres`;
+    if (control.hasError('required')) return 'Write a name';
+    if (control.hasError('minlength')) return `The name must have at least ${NAME_MIN} characters`;
     if (control.hasError('maxlength')) {
-      return `El nombre no puede tener más de ${NAME_MAX} caracteres`;
+      return `The name cannot have more than ${NAME_MAX} characters`;
     }
     return undefined;
   });
@@ -260,17 +259,17 @@ export class ProjectWizard {
     const status = this.keyStatus();
     if (status === 'taken') return KEY_TAKEN_MESSAGE;
     if (status === 'invalid') return KEY_INVALID_MESSAGE;
-    if (this.detailsSubmitted() && this.displayKey() === '') return 'Escribe una clave';
+    if (this.detailsSubmitted() && this.displayKey() === '') return 'Write a key';
     return undefined;
   });
   protected readonly keyHelper = computed(() => {
     switch (this.keyStatus()) {
       case 'checking':
-        return 'Comprobando disponibilidad...';
+        return 'Checking availability...';
       case 'available':
-        return 'Clave disponible.';
+        return 'Key available.';
       default:
-        return 'Prefijo de las incidencias, por ejemplo CORE-12. Se sugiere a partir del nombre.';
+        return 'Prefix of the issues, for example CORE-12. It is suggested from the name.';
     }
   });
 
@@ -289,11 +288,11 @@ export class ProjectWizard {
   protected readonly blocker = computed<string | null>(() => {
     if (this.current().id !== 'details') return null;
     this.nameStatus();
-    if (this.form.controls.name.invalid) return 'Escribe un nombre de al menos 2 caracteres.';
+    if (this.form.controls.name.invalid) return 'Write a name of at least 2 characters.';
     const status = this.keyStatus();
-    if (this.displayKey() === '' || status === 'invalid') return 'Escribe una clave válida.';
-    if (status === 'taken') return 'La clave ya está en uso.';
-    if (status === 'checking') return 'Espera a que termine la comprobación de la clave.';
+    if (this.displayKey() === '' || status === 'invalid') return 'Write a valid key.';
+    if (status === 'taken') return 'The key is already in use.';
+    if (status === 'checking') return 'Wait for the key check to finish.';
     return null;
   });
   protected readonly canAdvance = computed(() => this.blocker() === null);
@@ -449,7 +448,7 @@ export class ProjectWizard {
         next: (project) => {
           this.submitting.set(false);
           this.created.set(true);
-          this.notify.success('Proyecto creado');
+          this.notify.success('Project created');
           void this.router.navigateByUrl(projectPath(project));
         },
         error: (error: unknown) => this.onCreateFailed(error),
@@ -478,18 +477,18 @@ export class ProjectWizard {
       this.step.set(DETAILS_STEP);
       return;
     }
-    this.notify.error(apiError.message || 'No se pudo crear el proyecto');
+    this.notify.error(apiError.message || 'The project could not be created');
   }
 
   /** The project exists but the chosen lead could not be set: say so and keep the creator as lead. */
   private leadNotAssigned(project: Project): Observable<Project> {
-    this.notify.info('El proyecto se creó, pero no se pudo asignar a la persona responsable.');
+    this.notify.info('The project was created, but the owner could not be assigned.');
     return of(project);
   }
 
   private selfName(): string {
     const user = this.auth.user();
-    return user ? user.displayName || user.name : 'Tú';
+    return user ? user.displayName || user.name : 'You';
   }
 
   private checkKey(key: string): void {
