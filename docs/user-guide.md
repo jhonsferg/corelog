@@ -276,7 +276,7 @@ In the list, press **Export** to download the issues of the current search as CS
 
 ### Deleting and restoring
 
-Deleting an issue is a soft delete: it disappears from every view. The lead can restore it (API `POST /issues/{id}/restore`). With purging enabled (see `docs/despliegue.md`), after 30 days it is permanently removed.
+Deleting an issue is a soft delete: it disappears from every view. The lead can restore it (API `POST /issues/{id}/restore`). With purging enabled (see `docs/deployment.md`), after 30 days it is permanently removed.
 
 ## Workflows
 
