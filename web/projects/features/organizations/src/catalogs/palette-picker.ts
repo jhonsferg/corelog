@@ -13,41 +13,41 @@ import { CatalogIcon } from '@corelog/ui/catalog-icon';
 export type PaletteKind = 'icon' | 'color';
 
 const COLOR_NAMES: Readonly<Record<string, string>> = {
-  gray: 'Gray',
-  red: 'Red',
-  orange: 'Orange',
-  amber: 'Amber',
-  green: 'Green',
-  teal: 'Teal',
-  blue: 'Blue',
-  indigo: 'Indigo',
-  purple: 'Purple',
-  pink: 'Pink',
+  gray: 'Gris',
+  red: 'Rojo',
+  orange: 'Naranja',
+  amber: 'Ámbar',
+  green: 'Verde',
+  teal: 'Turquesa',
+  blue: 'Azul',
+  indigo: 'Índigo',
+  purple: 'Morado',
+  pink: 'Rosa',
 };
 
 const ICON_NAMES: Readonly<Record<string, string>> = {
-  task: 'Task',
+  task: 'Tarea',
   bug: 'Error',
-  story: 'Story',
-  epic: 'Epic',
-  subtask: 'Subtask',
-  star: 'Star',
-  flag: 'Flag',
-  bolt: 'Bolt',
-  alert: 'Alert',
-  check: 'Check mark',
-  layers: 'Layers',
-  tag: 'Label',
-  book: 'Book',
-  rocket: 'Rocket',
-  shield: 'Shield',
-  clock: 'Clock',
-  circle: 'Circle',
-  'arrow-up': 'Up arrow',
-  'arrow-down': 'Down arrow',
+  story: 'Historia',
+  epic: 'Épica',
+  subtask: 'Subtarea',
+  star: 'Estrella',
+  flag: 'Bandera',
+  bolt: 'Rayo',
+  alert: 'Alerta',
+  check: 'Visto bueno',
+  layers: 'Capas',
+  tag: 'Etiqueta',
+  book: 'Libro',
+  rocket: 'Cohete',
+  shield: 'Escudo',
+  clock: 'Reloj',
+  circle: 'Círculo',
+  'arrow-up': 'Flecha hacia arriba',
+  'arrow-down': 'Flecha hacia abajo',
   minus: 'Guion',
-  'chevrons-up': 'Double up arrow',
-  'chevrons-down': 'Double down arrow',
+  'chevrons-up': 'Doble flecha hacia arriba',
+  'chevrons-down': 'Doble flecha hacia abajo',
 };
 
 interface PaletteOption {
@@ -68,7 +68,7 @@ interface PaletteOption {
 })
 export class PalettePicker {
   readonly kind = input.required<PaletteKind>();
-  /** Accessible name of the group ("Icon", "Color"). */
+  /** Accessible name of the group ("Icono", "Color"). */
   readonly label = input.required<string>();
   /** Color key used to draw the icons of an icon picker. */
   readonly tint = input<string | null>(null);
