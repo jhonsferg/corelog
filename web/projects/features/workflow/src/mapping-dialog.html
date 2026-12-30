@@ -1,13 +1,12 @@
 <app-dialog
   size="md"
-  heading="Move the issues of the removed statuses"
+  heading="Mover las incidencias de los estados que se quitan"
   [open]="open()"
   (closeRequested)="closeRequested.emit()"
 >
   <div class="mapping-dialog" data-testid="workflow-mapping-dialog">
     <p class="mapping-dialog__text">
-      There are issues in statuses that will no longer be in the workflow. Choose which status each
-      group moves to.
+      Hay incidencias en estados que ya no estarán en el flujo. Elige a qué estado pasa cada grupo.
     </p>
     @for (item of requirements(); track item.statusId) {
       <div class="mapping-dialog__row">
@@ -15,7 +14,7 @@
           <strong>{{ item.name }}</strong> · {{ countText(item.issueCount) }}
         </span>
         <app-select-field
-          placeholder="Choose a status"
+          placeholder="Elige un estado"
           [ariaLabelledBy]="'mapping-' + item.statusId"
           [options]="targets()"
           [ngModel]="choiceOf(item.statusId)"
@@ -28,7 +27,7 @@
   <p-button
     dialogFooter
     type="button"
-    label="Cancel"
+    label="Cancelar"
     severity="secondary"
     [disabled]="busy()"
     (onClick)="closeRequested.emit()"
