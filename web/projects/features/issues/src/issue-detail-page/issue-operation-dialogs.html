@@ -8,7 +8,7 @@
 
     @switch (kind()) {
       @case ('clone') {
-        <app-field-row #titleRow label="Resumen" [required]="true">
+        <app-field-row #titleRow label="Summary" [required]="true">
           <input
             data-autofocus
             class="issue-operations__input"
@@ -20,10 +20,10 @@
             (ngModelChange)="cloneSummary.set($event)"
           />
         </app-field-row>
-        <app-field-row #projectRow label="Proyecto de destino">
+        <app-field-row #projectRow label="Target project">
           <app-select-field
             [inputId]="projectRow.controlId"
-            ariaLabel="Proyecto de destino"
+            ariaLabel="Target project"
             [options]="projectOptions()"
             [ngModel]="cloneProject()"
             [ngModelOptions]="{ standalone: true }"
@@ -31,7 +31,7 @@
           />
         </app-field-row>
         <fieldset class="issue-operations__group">
-          <legend class="issue-operations__legend">Copiar también</legend>
+          <legend class="issue-operations__legend">Also copy</legend>
           @for (option of cloneOptions; track option.value) {
             <label class="issue-operations__check">
               <input
@@ -44,15 +44,15 @@
           }
         </fieldset>
         <p class="issue-operations__note">
-          La copia queda vinculada a la original con el vínculo «clona».
+          The copy is linked to the original with the "clones" link.
         </p>
       }
       @case ('move') {
-        <app-field-row #moveRow label="Proyecto de destino" [required]="true">
+        <app-field-row #moveRow label="Target project" [required]="true">
           <app-select-field
             data-autofocus
             [inputId]="moveRow.controlId"
-            ariaLabel="Proyecto de destino"
+            ariaLabel="Target project"
             [options]="otherProjectOptions()"
             [ngModel]="moveProject()"
             [ngModelOptions]="{ standalone: true }"
@@ -60,10 +60,10 @@
           />
         </app-field-row>
         @if (moveProject()) {
-          <app-field-row #typeRow label="Tipo en el destino" [optional]="true">
+          <app-field-row #typeRow label="Type in the target" [optional]="true">
             <app-select-field
               [inputId]="typeRow.controlId"
-              ariaLabel="Tipo en el destino"
+              ariaLabel="Type in the target"
               [showClear]="true"
               [options]="targetTypeOptions()"
               [ngModel]="moveType()"
@@ -80,10 +80,10 @@
               }
             </ul>
           }
-          <app-field-row #prioRow label="Prioridad equivalente">
+          <app-field-row #prioRow label="Equivalent priority">
             <app-select-field
               [inputId]="prioRow.controlId"
-              ariaLabel="Prioridad equivalente"
+              ariaLabel="Equivalent priority"
               [showClear]="true"
               [options]="priorityOptions()"
               [ngModel]="priorityMap()"
@@ -93,16 +93,16 @@
           </app-field-row>
         }
         <p class="issue-operations__note">
-          Recibirá una clave nueva del proyecto de destino y la anterior seguirá funcionando. Las
-          etiquetas, los componentes y los campos que el destino no tenga se quitarán.
+          It will get a new key from the target project and the old one will keep working. The
+          labels, components and fields the target does not have will be removed.
         </p>
       }
       @case ('convert') {
-        <app-field-row #convRow label="Nuevo tipo" [required]="true">
+        <app-field-row #convRow label="New type" [required]="true">
           <app-select-field
             data-autofocus
             [inputId]="convRow.controlId"
-            ariaLabel="Nuevo tipo"
+            ariaLabel="New type"
             [options]="typeOptions()"
             [ngModel]="convertType()"
             [ngModelOptions]="{ standalone: true }"
@@ -110,7 +110,7 @@
           />
         </app-field-row>
         @if (convertNeedsParent()) {
-          <app-field-row label="Incidencia padre" [required]="true">
+          <app-field-row label="Parent issue" [required]="true">
             <app-issue-picker [excludeId]="issue().id" [(value)]="convertParent" />
           </app-field-row>
         }
@@ -119,7 +119,7 @@
   </form>
   <p-button
     dialogFooter
-    label="Cancelar"
+    label="Cancel"
     severity="secondary"
     [text]="true"
     class="touch-target"
@@ -128,7 +128,7 @@
   />
   <p-button
     dialogFooter
-    [label]="kind() === 'clone' ? 'Clonar' : kind() === 'move' ? 'Mover' : 'Convertir'"
+    [label]="kind() === 'clone' ? 'Clone' : kind() === 'move' ? 'Move' : 'Convert'"
     class="touch-target"
     data-testid="operation-submit"
     [loading]="saving()"
