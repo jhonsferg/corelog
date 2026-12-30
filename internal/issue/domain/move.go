@@ -17,9 +17,9 @@ const (
 )
 
 var (
-	ErrMoveSameProject    = apperror.WithCode(apperror.KindValidation, "issue.move_same_project", "la incidencia ya pertenece a ese proyecto")
-	ErrMoveMappingInvalid = apperror.WithCode(apperror.KindValidation, "issue.move_mapping_invalid", "el valor del mapeo no existe en el proyecto destino")
-	ErrMoveMappingField   = apperror.WithCode(apperror.KindValidation, "issue.move_mapping_field", "el campo del mapeo no es valido: usa issue_type, priority o status")
+	ErrMoveSameProject    = apperror.WithCode(apperror.KindValidation, "issue.move_same_project", "the issue already belongs to that project")
+	ErrMoveMappingInvalid = apperror.WithCode(apperror.KindValidation, "issue.move_mapping_invalid", "the mapping value does not exist in the target project")
+	ErrMoveMappingField   = apperror.WithCode(apperror.KindValidation, "issue.move_mapping_field", "the mapping field is not valid: use issue_type, priority or status")
 )
 
 // MoveMapping maps the values of the source issue to values of the target project. Missing entries mean the
@@ -45,11 +45,11 @@ func MoveMappingRequiredError(required []RequiredMapping) error {
 	for _, item := range required {
 		details = append(details, apperror.FieldError{
 			Field:   fmt.Sprintf("field_mapping.%s.%s", item.Field, item.From),
-			Message: "elija un valor del proyecto destino: " + strings.Join(item.Options, ", "),
+			Message: "choose a value of the target project: " + strings.Join(item.Options, ", "),
 		})
 	}
 	return apperror.WithCode(apperror.KindValidation, "issue.move_mapping_required",
-		"el proyecto destino no admite algunos valores de la incidencia; indica el mapeo").WithDetails(details...)
+		"the target project does not support some values of the issue; give the mapping").WithDetails(details...)
 }
 
 // ValidMappingField reports whether a mapping names one of the mappable fields.
