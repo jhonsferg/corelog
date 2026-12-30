@@ -7,12 +7,12 @@ import { LegalDocumentDialog } from './legal-document-dialog';
 
 const DOC: LegalDocument = {
   slug: 'privacy_policy',
-  title: 'Privacy policy',
+  title: 'Política de privacidad',
   version: 3,
   summary: '',
   required: true,
   effectiveFrom: '2026-02-03T12:00:00Z',
-  bodyMarkdown: '# Body\n\n**Important** text.',
+  bodyMarkdown: '# Cuerpo\n\nTexto **importante**.',
   publishedAt: null,
 };
 
@@ -74,14 +74,14 @@ describe('LegalDocumentDialog', () => {
     fixture.detectChanges();
     await Promise.resolve();
     fixture.detectChanges();
-    expect(el.querySelector('[role="status"]')?.textContent).toContain('Loading');
+    expect(el.querySelector('[role="status"]')?.textContent).toContain('Cargando');
 
     release({ ...DOC, bodyMarkdown: 'Hola <script>alert(1)</script> **mundo**' });
     await settle(fixture);
     expect(el.querySelector('[role="dialog"]')?.getAttribute('aria-labelledby')).toBeTruthy();
-    expect(el.textContent).toContain('Privacy policy');
-    expect(el.textContent).toContain('Version 3');
-    expect(el.textContent).toContain('02/03/2026');
+    expect(el.textContent).toContain('Política de privacidad');
+    expect(el.textContent).toContain('Versión 3');
+    expect(el.textContent).toContain('03/02/2026');
     expect(el.querySelector('strong')?.textContent).toBe('mundo');
     expect(el.querySelector('script')).toBeNull();
   });
@@ -95,30 +95,30 @@ describe('LegalDocumentDialog', () => {
     const { fixture, host, el } = setup(read);
     host.slug.set('privacy_policy');
     await settle(fixture);
-    expect(el.querySelector('[role="alert"]')?.textContent).toContain('could not be loaded');
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('No se pudo cargar');
 
     fail = false;
-    button(el, 'Retry')?.click();
+    button(el, 'Reintentar')?.click();
     await settle(fixture);
     expect(el.querySelector('[role="alert"]')).toBeNull();
-    expect(el.textContent).toContain('Version 3');
+    expect(el.textContent).toContain('Versión 3');
   });
 
-  it('emits the shown version when "Accept and close" is pressed', async () => {
+  it('emits the shown version when "Aceptar y cerrar" is pressed', async () => {
     const { fixture, host, el } = setup(() => Promise.resolve(DOC));
     host.slug.set('privacy_policy');
     await settle(fixture);
-    button(el, 'Accept and close')?.click();
+    button(el, 'Aceptar y cerrar')?.click();
     expect(host.accepted).toEqual({ slug: 'privacy_policy', version: 3 });
   });
 
-  it('offers only "Close" when it is read only, and closing emits closed', async () => {
+  it('offers only "Cerrar" when it is read only, and closing emits closed', async () => {
     const { fixture, host, el } = setup(() => Promise.resolve(DOC));
     host.acceptable.set(false);
     host.slug.set('privacy_policy');
     await settle(fixture);
-    expect(button(el, 'Accept and close')).toBeUndefined();
-    button(el, 'Close')?.click();
+    expect(button(el, 'Aceptar y cerrar')).toBeUndefined();
+    button(el, 'Cerrar')?.click();
     expect(host.closes).toBe(1);
   });
 
