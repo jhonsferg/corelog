@@ -79,7 +79,7 @@ type createSprintRequest struct {
 	EndDate   *string `json:"end_date"`
 }
 
-// optionalDate distingue un campo ausente, null (borrar) y una fecha.
+// optionalDate distinguishes an absent field, null (clear) and a date.
 type optionalDate struct {
 	set   bool
 	value *string
@@ -269,7 +269,7 @@ func (h *Handler) Start(w http.ResponseWriter, r *http.Request) {
 	httpresponse.JSON(w, http.StatusOK, toSprintResponse(sprint))
 }
 
-// Close cierra el sprint con la forma antigua (unfinished/target_sprint_id) y devuelve solo el sprint.
+// Close closes the sprint the old way (unfinished/target_sprint_id) and returns only the sprint.
 func (h *Handler) Close(w http.ResponseWriter, r *http.Request) {
 	result, ok := h.completeSprint(w, r)
 	if !ok {
@@ -287,7 +287,7 @@ type completeResponse struct {
 	CommittedPoints float64         `json:"committed_points"`
 }
 
-// Complete cierra el sprint y devuelve el resumen del cierre.
+// Complete closes the sprint and returns the closing summary.
 func (h *Handler) Complete(w http.ResponseWriter, r *http.Request) {
 	result, ok := h.completeSprint(w, r)
 	if !ok {
@@ -429,7 +429,7 @@ func (h *Handler) AssignIssue(w http.ResponseWriter, r *http.Request) {
 	}
 	issueID, err := uuid.Parse(chi.URLParam(r, "issue_id"))
 	if err != nil {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "Identificador de incidencia no valido"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "Issue identifier not valid"))
 		return
 	}
 	if err := h.service.AssignIssue(r.Context(), actorID, globalRole, projectID, sprintID, issueID); err != nil {
@@ -446,7 +446,7 @@ func (h *Handler) RemoveIssue(w http.ResponseWriter, r *http.Request) {
 	}
 	issueID, err := uuid.Parse(chi.URLParam(r, "issue_id"))
 	if err != nil {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "Identificador de incidencia no valido"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "Issue identifier not valid"))
 		return
 	}
 	if err := h.service.RemoveIssue(r.Context(), actorID, globalRole, projectID, sprintID, issueID); err != nil {
@@ -482,7 +482,7 @@ func (h *Handler) Velocity(w http.ResponseWriter, r *http.Request) {
 	if raw := r.URL.Query().Get("limit"); raw != "" {
 		parsed, err := strconv.Atoi(raw)
 		if err != nil {
-			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "El limite no es valido"))
+			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "The limit is not valid"))
 			return
 		}
 		limit = parsed
@@ -499,7 +499,7 @@ func (h *Handler) Velocity(w http.ResponseWriter, r *http.Request) {
 	httpresponse.JSON(w, http.StatusOK, response)
 }
 
-// requestContext lee el actor, su rol global y el proyecto indicado en project_id.
+// requestContext reads the actor, its global role and the project given in project_id.
 func (h *Handler) requestContext(w http.ResponseWriter, r *http.Request) (uuid.UUID, string, uuid.UUID, bool) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
@@ -509,14 +509,14 @@ func (h *Handler) requestContext(w http.ResponseWriter, r *http.Request) (uuid.U
 	globalRole, _ := appmw.RoleFromContext(r.Context())
 	projectID, err := uuid.Parse(r.URL.Query().Get("project_id"))
 	if err != nil {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "El identificador de proyecto no es valido"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "The project identifier is not valid"))
 		return uuid.Nil, "", uuid.Nil, false
 	}
 	return actorID, globalRole, projectID, true
 }
 
-// sprintContext lee el sprint de la ruta y su proyecto: el de project_id si viene y, si no, el del propio
-// sprint. Un sprint inexistente responde 404 igual que uno de otro proyecto.
+// sprintContext reads the sprint of the route and its project: the one in project_id if present, otherwise the
+// sprint's own. A missing sprint answers 404 just like one of another project.
 func (h *Handler) sprintContext(w http.ResponseWriter, r *http.Request) (uuid.UUID, string, uuid.UUID, uuid.UUID, bool) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
@@ -526,13 +526,13 @@ func (h *Handler) sprintContext(w http.ResponseWriter, r *http.Request) (uuid.UU
 	globalRole, _ := appmw.RoleFromContext(r.Context())
 	sprintID, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "El identificador de sprint no es valido"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "The sprint identifier is not valid"))
 		return uuid.Nil, "", uuid.Nil, uuid.Nil, false
 	}
 	var projectID uuid.UUID
 	if raw := r.URL.Query().Get("project_id"); raw != "" {
 		if projectID, err = uuid.Parse(raw); err != nil {
-			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "El identificador de proyecto no es valido"))
+			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "The project identifier is not valid"))
 			return uuid.Nil, "", uuid.Nil, uuid.Nil, false
 		}
 	} else if projectID, err = h.service.ResolveSprintProject(r.Context(), sprintID); err != nil {
@@ -542,11 +542,11 @@ func (h *Handler) sprintContext(w http.ResponseWriter, r *http.Request) (uuid.UU
 	return actorID, globalRole, projectID, sprintID, true
 }
 
-// decodeStrict lee el cuerpo rechazando campos desconocidos. Con optional, un cuerpo vacio es valido.
+// decodeStrict reads the body rejecting unknown fields. With optional, an empty body is valid.
 func decodeStrict(r *http.Request, into any, optional bool) error {
 	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 	if err != nil {
-		return apperror.WithCode(apperror.KindValidation, "validation.failed", "No se pudo leer el cuerpo de la peticion")
+		return apperror.WithCode(apperror.KindValidation, "validation.failed", "The request body could not be read")
 	}
 	if optional && len(bytes.TrimSpace(raw)) == 0 {
 		return nil
@@ -555,7 +555,7 @@ func decodeStrict(r *http.Request, into any, optional bool) error {
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(into); err != nil {
 		_ = err
-		return apperror.WithCode(apperror.KindValidation, "validation.failed", "El cuerpo de la peticion no es valido")
+		return apperror.WithCode(apperror.KindValidation, "validation.failed", "The request body is not valid")
 	}
 	return nil
 }
@@ -566,12 +566,12 @@ func parseDate(raw *string) (*time.Time, error) {
 	}
 	parsed, err := time.Parse(dateLayout, *raw)
 	if err != nil {
-		return nil, apperror.WithCode(apperror.KindValidation, "validation.failed", "Las fechas deben tener el formato AAAA-MM-DD")
+		return nil, apperror.WithCode(apperror.KindValidation, "validation.failed", "Dates must use the format YYYY-MM-DD")
 	}
 	return &parsed, nil
 }
 
-// patchDate traduce un campo de fecha del PATCH: ausente = sin cambio (nil), null = borrar (fecha cero).
+// patchDate translates a date field of the PATCH: absent = no change (nil), null = clear (zero date).
 func patchDate(o optionalDate) (*time.Time, error) {
 	if !o.set {
 		return nil, nil
