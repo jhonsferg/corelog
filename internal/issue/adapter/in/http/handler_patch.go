@@ -60,7 +60,7 @@ func decodeField[T any](sent map[string]json.RawMessage, key string, problems *[
 	}
 	var value T
 	if err := json.Unmarshal(raw, &value); err != nil {
-		*problems = append(*problems, apperror.FieldError{Field: key, Message: "el valor no tiene el tipo esperado"})
+		*problems = append(*problems, apperror.FieldError{Field: key, Message: "the value does not have the expected type"})
 		return port.Field[T]{}
 	}
 	return port.Some(value)
@@ -83,7 +83,7 @@ func parsePatch(raw []byte) (port.PatchInput, error) {
 	var problems []apperror.FieldError
 	for key := range sent {
 		if !patchableFields[key] {
-			problems = append(problems, apperror.FieldError{Field: key, Message: "campo desconocido"})
+			problems = append(problems, apperror.FieldError{Field: key, Message: "unknown field"})
 		}
 	}
 	in := port.PatchInput{
@@ -114,7 +114,7 @@ func parsePatch(raw []byte) (port.PatchInput, error) {
 	}
 	if raw, ok := sent["custom"]; ok && string(bytes.TrimSpace(raw)) != "null" {
 		if err := json.Unmarshal(raw, &in.Custom); err != nil {
-			problems = append(problems, apperror.FieldError{Field: "custom", Message: "debe ser un objeto"})
+			problems = append(problems, apperror.FieldError{Field: "custom", Message: "must be an object"})
 		}
 	}
 	if len(problems) > 0 {
