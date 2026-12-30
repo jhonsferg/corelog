@@ -36,7 +36,7 @@ import { injectMemberNames } from '../hooks/member-names';
 import { MentionSearch } from '../shared/mention-search';
 import { IssueForm } from '../issue-form/issue-form';
 
-const CREATE_FAILED = 'No se pudo crear la incidencia';
+const CREATE_FAILED = 'The issue could not be created';
 
 /** Storage key of the project an issue was last created in (shared with the quick create dialog). */
 const LAST_PROJECT_KEY = 'corelog.create-issue.project';
@@ -144,7 +144,7 @@ export class NewIssuePage {
         next: (issue) => {
           this.isSubmitting.set(false);
           this.storage.setItem(LAST_PROJECT_KEY, values.projectId);
-          this.notify.success(`Incidencia ${issueKeyOf(issue)} creada`);
+          this.notify.success(`Issue ${issueKeyOf(issue)} created`);
           // Reset first so the unsaved-changes guard sees a clean form when the navigation starts.
           this.form.reset({
             projectId: values.projectId,
@@ -171,7 +171,7 @@ export class NewIssuePage {
   private assign(issue: Issue, assigneeId: string): Observable<Issue> {
     return this.store.assign(issue.id, assigneeId).pipe(
       catchError(() => {
-        this.notify.info('La incidencia se creó, pero no se pudo asignar.');
+        this.notify.info('The issue was created, but it could not be assigned.');
         return of(issue);
       }),
     );
