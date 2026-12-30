@@ -83,7 +83,7 @@ func (f *fixture) issue(project uuid.UUID, category string) uuid.UUID {
 	id := uuid.New()
 	f.exec(`INSERT INTO issues (id, project_id, summary, description, status, priority, reporter_id, key_number, issue_type_id, priority_id, status_id,
 			sprint_id, story_points, original_estimate_seconds, assignee_id, created_at)
-		SELECT $1, $2, 'Issue', '', 'open', 'medium', $3,
+		SELECT $1, $2, 'Incidencia', '', 'open', 'medium', $3,
 		       (SELECT COALESCE(max(key_number), 0) + 1 FROM issues WHERE project_id = $2),
 		       (SELECT it.id FROM issue_types it WHERE it.organization_id = $4 AND it.is_default),
 		       (SELECT pr.id FROM priorities pr WHERE pr.organization_id = $4 AND pr.is_default),
