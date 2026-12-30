@@ -34,11 +34,11 @@ const (
 
 // Typed errors with stable codes and Spanish messages.
 var (
-	ErrTransitionNotAllowed = apperror.WithCode(apperror.KindForbidden, CodeTransitionNotAllowed, "la transición no está permitida")
-	ErrValidationFailed     = apperror.WithCode(apperror.KindValidation, CodeValidationFailed, "la transición no cumple los requisitos")
-	ErrMalformed            = apperror.WithCode(apperror.KindValidation, CodeMalformed, "la definición del flujo de trabajo está mal formada")
-	ErrUnsupportedVersion   = apperror.WithCode(apperror.KindValidation, CodeUnsupportedVersion, "versión de definición de flujo no soportada")
-	ErrUnknownTemplate      = apperror.WithCode(apperror.KindValidation, CodeUnknownTemplate, "plantilla de flujo desconocida")
+	ErrTransitionNotAllowed = apperror.WithCode(apperror.KindForbidden, CodeTransitionNotAllowed, "the transition is not allowed")
+	ErrValidationFailed     = apperror.WithCode(apperror.KindValidation, CodeValidationFailed, "the transition does not meet the requirements")
+	ErrMalformed            = apperror.WithCode(apperror.KindValidation, CodeMalformed, "the workflow definition is malformed")
+	ErrUnsupportedVersion   = apperror.WithCode(apperror.KindValidation, CodeUnsupportedVersion, "unsupported workflow definition version")
+	ErrUnknownTemplate      = apperror.WithCode(apperror.KindValidation, CodeUnknownTemplate, "unknown workflow template")
 )
 
 // Issue is one problem found while validating a workflow. Path is JSON-path style, for
@@ -55,7 +55,7 @@ func IssuesError(issues []Issue) error {
 	if len(issues) == 0 {
 		return nil
 	}
-	err := apperror.WithCode(apperror.KindValidation, CodeInvalidWorkflow, "el flujo de trabajo no es válido")
+	err := apperror.WithCode(apperror.KindValidation, CodeInvalidWorkflow, "the workflow is not valid")
 	for _, issue := range issues {
 		_ = err.WithDetails(apperror.FieldError{Field: issue.Path, Message: issue.Message})
 	}
