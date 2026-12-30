@@ -48,7 +48,7 @@ function buttonNamed(name: string, root: ParentNode = document): HTMLButtonEleme
 }
 
 function copyButton(email: string): HTMLButtonElement | null {
-  return document.querySelector(`button[aria-label="Copiar enlace de ${email}"]`);
+  return document.querySelector(`button[aria-label="Copy link of ${email}"]`);
 }
 
 function fieldLabelled(label: RegExp): HTMLElement {
@@ -61,7 +61,7 @@ function fieldLabelled(label: RegExp): HTMLElement {
 }
 
 function typeEmails(fixture: ComponentFixture<unknown>, text: string): void {
-  const field = fieldLabelled(/Correos electrónicos/) as HTMLInputElement;
+  const field = fieldLabelled(/Email addresses/) as HTMLInputElement;
   field.value = text;
   field.dispatchEvent(new Event('input'));
   fixture.detectChanges();
@@ -111,15 +111,15 @@ describe('OrgInvitationsPage', () => {
 
   it('shows the read-only banner and the forbidden state to a member without loading anything', () => {
     const { api } = create('member');
-    expect(document.body.textContent).toContain('Solo lectura');
-    expect(document.body.textContent).toContain('No tienes permiso para ver esto');
+    expect(document.body.textContent).toContain('Read only');
+    expect(document.body.textContent).toContain('You do not have permission to view this');
     expect(api.listInvitations).not.toHaveBeenCalled();
   });
 
   it('shows the empty state without repeating the invite button when nothing is pending', () => {
     const { fixture } = create('owner');
-    expect(document.body.textContent).toContain('No hay invitaciones pendientes');
-    expect(buttonNamed('Invitar personas', fixture.nativeElement)).toBeUndefined();
+    expect(document.body.textContent).toContain('No pending invitations');
+    expect(buttonNamed('Invite people', fixture.nativeElement)).toBeUndefined();
     expect(document.querySelector('[data-page="org-invitations"]')?.getAttribute('data-fill')).toBe(
       'true',
     );
@@ -127,10 +127,10 @@ describe('OrgInvitationsPage', () => {
 
   it('rejects an invalid email before calling the API', () => {
     const { api, fixture } = create('owner');
-    typeEmails(fixture, 'ana@acme.test, no-es-correo');
-    buttonNamed('Enviar invitaciones')?.click();
+    typeEmails(fixture, 'ana@acme.test, not-an-email');
+    buttonNamed('Send invitations')?.click();
     fixture.detectChanges();
-    expect(document.body.textContent).toContain('No válidos: no-es-correo');
+    expect(document.body.textContent).toContain('Not valid: not-an-email');
     expect(api.createInvitations).not.toHaveBeenCalled();
   });
 
@@ -140,15 +140,15 @@ describe('OrgInvitationsPage', () => {
         of([createdOf('i-1', 'ana@acme.test'), createdOf('i-2', 'luis@acme.test')]),
     });
     typeEmails(fixture, 'ana@acme.test; luis@acme.test');
-    buttonNamed('Enviar invitaciones')?.click();
+    buttonNamed('Send invitations')?.click();
     fixture.detectChanges();
 
     expect(api.createInvitations).toHaveBeenCalledWith(ORG_ID, [
       { email: 'ana@acme.test', role: 'member' },
       { email: 'luis@acme.test', role: 'member' },
     ]);
-    expect(document.body.textContent).toContain('Enlaces de invitación');
-    expect(document.body.textContent).toContain('Este enlace solo se muestra una vez');
+    expect(document.body.textContent).toContain('Invitation links');
+    expect(document.body.textContent).toContain('This link is only shown once');
 
     copyButton('ana@acme.test')?.click();
     await vi.waitFor(() =>
@@ -156,7 +156,7 @@ describe('OrgInvitationsPage', () => {
         createdOf('i-1', 'ana@acme.test').acceptUrl,
       ),
     );
-    await vi.waitFor(() => expect(notifySuccess).toHaveBeenCalledWith('Enlace copiado'));
+    await vi.waitFor(() => expect(notifySuccess).toHaveBeenCalledWith('Link copied'));
   });
 
   it('reports a clipboard failure instead of failing silently', async () => {
@@ -168,11 +168,11 @@ describe('OrgInvitationsPage', () => {
       createInvitations: () => of([createdOf('i-1', 'ana@acme.test')]),
     });
     typeEmails(fixture, 'ana@acme.test');
-    buttonNamed('Enviar invitaciones')?.click();
+    buttonNamed('Send invitations')?.click();
     fixture.detectChanges();
     copyButton('ana@acme.test')?.click();
     await vi.waitFor(() => expect(notifyError).toHaveBeenCalled());
-    expect(String(notifyError.mock.calls[0][0])).toContain('No se pudo copiar');
+    expect(String(notifyError.mock.calls[0][0])).toContain('Could not copy');
   });
 
   it('switches between pending and all invitations', () => {
@@ -182,7 +182,7 @@ describe('OrgInvitationsPage', () => {
     expect(document.body.textContent).toContain('ana@acme.test');
     const todas = Array.from(
       document.querySelectorAll<HTMLElement>('[role="button"], button'),
-    ).find((el) => el.textContent?.trim() === 'Todas');
+    ).find((el) => el.textContent?.trim() === 'All');
     todas?.click();
     fixture.detectChanges();
     expect(api.listInvitations).toHaveBeenLastCalledWith(ORG_ID, 'all');
@@ -193,12 +193,10 @@ describe('OrgInvitationsPage', () => {
       listInvitations: () => of([invitationOf('i-1', 'ana@acme.test')]),
     });
     (
-      rowOf('ana@acme.test').querySelector(
-        '[aria-label="Acciones de la fila"]',
-      ) as HTMLButtonElement
+      rowOf('ana@acme.test').querySelector('[aria-label="Row actions"]') as HTMLButtonElement
     ).click();
     fixture.detectChanges();
-    rowActionItem(fixture, 'Reenviar (nuevo enlace)');
+    rowActionItem(fixture, 'Resend (new link)');
     expect(api.resendInvitation).toHaveBeenCalledWith(ORG_ID, 'i-1');
     fixture.detectChanges();
     expect(copyButton('ana@acme.test')).toBeDefined();
@@ -209,14 +207,12 @@ describe('OrgInvitationsPage', () => {
       listInvitations: () => of([invitationOf('i-1', 'ana@acme.test')]),
     });
     (
-      rowOf('ana@acme.test').querySelector(
-        '[aria-label="Acciones de la fila"]',
-      ) as HTMLButtonElement
+      rowOf('ana@acme.test').querySelector('[aria-label="Row actions"]') as HTMLButtonElement
     ).click();
     fixture.detectChanges();
-    rowActionItem(fixture, 'Revocar');
+    rowActionItem(fixture, 'Revoke');
     const dialog = document.querySelector('[role="dialog"]') as HTMLElement;
-    buttonNamed('Revocar', dialog)?.click();
+    buttonNamed('Revoke', dialog)?.click();
     fixture.detectChanges();
     expect(api.revokeInvitation).toHaveBeenCalledWith(ORG_ID, 'i-1');
   });
@@ -226,43 +222,43 @@ describe('OrgInvitationsPage', () => {
       listInvitations: () => of([invitationOf('i-2', 'marta@acme.test', 'accepted')]),
     });
     expect(document.body.textContent).toContain('marta@acme.test');
-    expect(document.body.textContent).toContain('Aceptada');
-    expect(document.querySelector('[aria-label="Acciones de la fila"]')).toBeNull();
-    expect(document.body.textContent).not.toContain('Reenviar (nuevo enlace)');
+    expect(document.body.textContent).toContain('Accepted');
+    expect(document.querySelector('[aria-label="Row actions"]')).toBeNull();
+    expect(document.body.textContent).not.toContain('Resend (new link)');
   });
 
   it('limits the admin role choices to member and guest', () => {
     const { fixture } = create('admin');
-    fieldLabelled(/Rol para todos/).click();
+    fieldLabelled(/Role for all/).click();
     fixture.detectChanges();
     const options = Array.from(document.querySelectorAll('[role="option"]')).map((el) =>
       el.textContent?.trim(),
     );
-    expect(options).toContain('Invitado');
-    expect(options).not.toContain('Administrador');
+    expect(options).toContain('Guest');
+    expect(options).not.toContain('Administrator');
   });
 
   it('invites with the chosen role', () => {
     const { api, fixture } = create('owner');
-    pickOption(fieldLabelled(/Rol para todos/), 'Invitado', fixture);
+    pickOption(fieldLabelled(/Role for all/), 'Guest', fixture);
     typeEmails(fixture, 'marta@acme.test');
-    buttonNamed('Enviar invitaciones')?.click();
+    buttonNamed('Send invitations')?.click();
     fixture.detectChanges();
     expect(api.createInvitations).toHaveBeenCalledWith(ORG_ID, [
       { email: 'marta@acme.test', role: 'guest' },
     ]);
   });
 
-  it('counts the ready emails with the right plural and never uses "correo(s)"', () => {
+  it('counts the ready emails with the right plural and never uses "email(s)"', () => {
     const { fixture } = create('owner');
-    expect(document.body.textContent).toContain('Aún no hay correos listos para invitar');
+    expect(document.body.textContent).toContain('No emails ready to invite yet');
 
     typeEmails(fixture, 'ana@acme.test');
-    expect(document.body.textContent).toContain('1 correo listo para invitar');
+    expect(document.body.textContent).toContain('1 email ready to invite');
 
     typeEmails(fixture, 'ana@acme.test, luis@acme.test');
-    expect(document.body.textContent).toContain('2 correos listos para invitar');
-    expect(document.body.textContent).not.toContain('correo(s)');
+    expect(document.body.textContent).toContain('2 emails ready to invite');
+    expect(document.body.textContent).not.toContain('email(s)');
   });
 
   it('turns completed addresses into chips that can be removed', () => {
@@ -274,15 +270,15 @@ describe('OrgInvitationsPage', () => {
       'luis@acme.test',
     ]);
 
-    (document.querySelector('[aria-label="Quitar ana@acme.test"]') as HTMLButtonElement).click();
+    (document.querySelector('[aria-label="Remove ana@acme.test"]') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(document.querySelectorAll('.invite-emails-input__chip').length).toBe(1);
-    expect(document.body.textContent).toContain('1 correo listo para invitar');
+    expect(document.body.textContent).toContain('1 email ready to invite');
   });
 
   it('marks an address without a valid format in its chip', () => {
     const { fixture } = create('owner');
-    typeEmails(fixture, 'ana@acme.test, no-es-correo, ');
+    typeEmails(fixture, 'ana@acme.test, not-an-email, ');
     expect(document.querySelectorAll('.invite-emails-input__chip--invalid').length).toBe(1);
   });
 });
