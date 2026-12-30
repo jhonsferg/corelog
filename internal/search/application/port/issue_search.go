@@ -38,8 +38,10 @@ func (e *BuildError) Error() string { return fmt.Sprintf("coreql: %s", e.Message
 
 // IssueQuery is a validated query plus everything needed to run it.
 type IssueQuery struct {
-	Viewer Viewer
-	Query  *coreql.Query
+	// OrganizationID narrows the results to one organization. It is set from the request scope.
+	OrganizationID *uuid.UUID
+	Viewer         Viewer
+	Query          *coreql.Query
 	// Custom maps the lower-cased spelling of a custom field reference ("cf[story points]" or a bare name) to
 	// its definition.
 	Custom map[string]CustomFieldDef

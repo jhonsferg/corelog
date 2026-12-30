@@ -13,6 +13,7 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/platform/config"
 	appmw "github.com/jhonsferg/corelog/internal/platform/middleware"
+	"github.com/jhonsferg/corelog/internal/platform/orgscope"
 )
 
 type RouteRegistrar interface {
@@ -69,6 +70,7 @@ func NewRouterWith(cfg config.ServerConfig, opts RouterOptions) *chi.Mux {
 	r.Use(appmw.EchoRequestID)
 	r.Use(appmw.SecurityHeaders(opts.HSTS))
 	r.Use(appmw.RequestMeta(opts.TrustedProxies))
+	r.Use(orgscope.Middleware)
 	if opts.Telemetry {
 		r.Use(appmw.Telemetry(appmw.TelemetryOptions{}))
 	}
@@ -81,7 +83,7 @@ func NewRouterWith(cfg config.ServerConfig, opts RouterOptions) *chi.Mux {
 		r.Use(cors.Handler(cors.Options{
 			AllowedOrigins:   origins,
 			AllowedMethods:   []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
-			AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "X-Request-ID"},
+			AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "X-Request-ID", "X-Organization-ID"},
 			AllowCredentials: true,
 			MaxAge:           300,
 		}))

@@ -1,7 +1,11 @@
 openapi: 3.0.3
 info:
   title: CoreLog API
-  description: Incident and issue management API for CoreLog.
+  description: >-
+    Incident and issue management API for CoreLog. A client may send the active organization in the
+    X-Organization-ID header; the cross-project lists (issues, search, favorites, recents, home summary,
+    dashboard data, calendar and timesheet) then return only data of that organization. The header never
+    grants access: the permissions of the caller still apply.
   version: 1.0.0
 servers:
   - url: http://localhost:8080/api/v1

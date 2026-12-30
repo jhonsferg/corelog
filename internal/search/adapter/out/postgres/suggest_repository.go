@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/internal/platform/orgscope"
 	"github.com/jhonsferg/corelog/internal/search/application/port"
 )
 
@@ -73,6 +74,21 @@ const versionSuggestSQL = `SELECT DISTINCT ON (lower(v.name)) v.name AS value, v
 	WHERE ` + `%VISIBLE%` + ` AND v.name ILIKE $3 ESCAPE '\'
 	ORDER BY lower(v.name) LIMIT $4`
 
+// scopeSuggestions narrows a suggestion query to the organization of the request: its projects, its
+// catalogs, its teams and its people.
+func scopeSuggestions(ctx context.Context, query string) string {
+	if _, ok := orgscope.From(ctx); !ok {
+		return query
+	}
+	visible := visibleProjectSQL("p", "$1::uuid", "$2::boolean")
+	orgs := strings.TrimSuffix(viewerOrgsSQL, ")") + orgscope.And(ctx, "o.id") + ")"
+	return strings.NewReplacer(
+		visible, visible+orgscope.And(ctx, "p.organization_id"),
+		viewerOrgsSQL, orgs,
+		"b.user_id = $1::uuid))", "b.user_id = $1::uuid"+orgscope.And(ctx, "a.organization_id")+"))",
+	).Replace(query)
+}
+
 var staticSuggestions = map[string][]port.ValueSuggestion{
 	"statuscategory": {
 		{Value: "todo", Label: "Por hacer"},
@@ -102,7 +118,7 @@ func (r *IssueSearchRepository) SuggestValues(ctx context.Context, viewer port.V
 	if (field == "fixversion" || field == "affectedversion") && r.versions == nil {
 		return []port.ValueSuggestion{}, nil
 	}
-	query = strings.ReplaceAll(query, "%VISIBLE%", visibleProjectSQL("p", "$1::uuid", "$2::boolean"))
+	query = scopeSuggestions(ctx, strings.ReplaceAll(query, "%VISIBLE%", visibleProjectSQL("p", "$1::uuid", "$2::boolean")))
 	var rows []struct {
 		Value  string `db:"value"`
 		Label  string `db:"label"`

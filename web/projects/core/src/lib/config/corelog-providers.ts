@@ -29,6 +29,7 @@ import { MEMBER_NAMES_SOURCE } from '../state/issue.store';
 import { ORGANIZATION_ID_PROVIDER } from '../utils/org-id-provider';
 import { getOrgId } from '../utils/org-context';
 import { authInterceptor } from '../interceptors/auth.interceptor';
+import { orgScopeInterceptor } from '../interceptors/org-scope.interceptor';
 import { errorInterceptor } from '../interceptors/error.interceptor';
 import { loadingInterceptor } from '../interceptors/loading.interceptor';
 import { API_URL, CORELOG_APP } from './api.config';
@@ -94,7 +95,12 @@ export function provideCorelog(options: CorelogOptions): EnvironmentProviders {
     { provide: CORELOG_APP, useValue: options.app },
     provideHttpClient(
       withFetch(),
-      withInterceptors([loadingInterceptor, errorInterceptor, authInterceptor]),
+      withInterceptors([
+        loadingInterceptor,
+        errorInterceptor,
+        authInterceptor,
+        orgScopeInterceptor,
+      ]),
     ),
     providePrimeNG({
       ripple: true,
