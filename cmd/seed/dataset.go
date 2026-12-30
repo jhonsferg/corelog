@@ -136,11 +136,11 @@ func persist(ctx context.Context, db *sqlx.DB, ds *dataset) error {
 	}
 	for _, statement := range ds.finally {
 		if _, err := tx.ExecContext(ctx, statement); err != nil {
-			return fmt.Errorf("cerrar la siembra: %w", err)
+			return fmt.Errorf("close the seeding: %w", err)
 		}
 	}
 	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("confirmar siembra: %w", err)
+		return fmt.Errorf("confirm seeding: %w", err)
 	}
 	return nil
 }
