@@ -177,7 +177,7 @@ func (s *UserService) Authenticate(ctx context.Context, in port.AuthenticateInpu
 		return nil, domain.ErrInvalidCredentials
 	}
 
-	// Una cuenta desactivada responde igual que una contrasena incorrecta: no revela que existio.
+	// A deactivated account answers like a wrong password: it does not reveal that it existed.
 	if !user.IsActive() {
 		return nil, domain.ErrInvalidCredentials
 	}
@@ -410,7 +410,7 @@ func (s *UserService) RevokeOtherSessions(ctx context.Context, userID, currentSe
 	return s.sessions.RevokeExcept(ctx, userID, &currentSessionID, time.Now().UTC())
 }
 
-// DeactivateAccount cierra la cuenta tras confirmar la contrasena y revoca todas sus sesiones.
+// DeactivateAccount closes the account after confirming the password and revokes all its sessions.
 func (s *UserService) DeactivateAccount(ctx context.Context, userID uuid.UUID, password string) error {
 	user, err := s.repo.FindByID(ctx, userID)
 	if err != nil {
