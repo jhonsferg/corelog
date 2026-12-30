@@ -35,11 +35,11 @@ func (l NewLogin) Fingerprint() string {
 }
 
 // NewLoginAlert builds the in-app notification of a login. Its data carries what the interface shows and the
-// two actions it offers: revoke the new session ("No fui yo") and open the session list.
+// two actions it offers: revoke the new session ("It was not me") and open the session list.
 func NewLoginAlert(l NewLogin) (*Notification, error) {
 	device := ParseUserAgent(l.UserAgent)
 	ip := MaskIP(l.IP)
-	ipText := "IP desconocida"
+	ipText := "unknown IP"
 	if ip != "" {
 		ipText = "IP " + ip
 	}
@@ -59,7 +59,7 @@ func NewLoginAlert(l NewLogin) (*Notification, error) {
 		"ip":         ip,
 		"at":         at.Format(time.RFC3339),
 		"actions": []map[string]string{
-			{"id": "revoke_session", "label": "No fui yo", "method": "DELETE", "path": "/users/me/sessions/" + l.SessionID.String()},
+			{"id": "revoke_session", "label": "It was not me", "method": "DELETE", "path": "/users/me/sessions/" + l.SessionID.String()},
 			{"id": "view_sessions", "label": "View my sessions", "link": SecurityLink},
 		},
 	}
