@@ -4,7 +4,7 @@ import { Routes } from '@angular/router';
 export const IMPORT_ROUTES: Routes = [
   {
     path: '',
-    title: 'Importar incidencias',
+    title: 'Import issues',
     loadComponent: () => import('./import-page/import-page').then((m) => m.ImportPage),
   },
 ];
@@ -13,7 +13,7 @@ export const IMPORT_ROUTES: Routes = [
 export const EXPORT_ROUTES: Routes = [
   {
     path: '',
-    title: 'Exportar',
+    title: 'Export',
     loadComponent: () => import('./export-page/export-page').then((m) => m.ExportPage),
   },
 ];
