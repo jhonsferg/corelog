@@ -1,22 +1,22 @@
 @if (created(); as list) {
   <div class="invite-step">
     <p class="invite-step__intro">
-      Hemos creado {{ list.length === 1 ? 'una invitación' : list.length + ' invitaciones' }}. No
-      enviamos correos: comparte cada enlace con la persona invitada. Caduca en 7 días.
+      We have created {{ list.length === 1 ? 'one invitation' : list.length + ' invitations' }}. We
+      do not send emails: share each link with the invited person. It expires in 7 days.
     </p>
-    <ul aria-label="Enlaces de invitación" class="invite-step__list">
+    <ul aria-label="Invitation links" class="invite-step__list">
       @for (invitation of list; track invitation.id) {
         <li class="invite-step__item">
           <span class="invite-step__email">{{ invitation.email }}</span>
           <span class="invite-step__role">{{ roleLabel(invitation.role) }}</span>
           <p-button
-            label="Copiar enlace"
+            label="Copy link"
             icon="pi pi-copy"
             size="small"
             severity="secondary"
             [outlined]="true"
             type="button"
-            [ariaLabel]="'Copiar enlace de ' + invitation.email"
+            [ariaLabel]="'Copy link of ' + invitation.email"
             (onClick)="copyLink(invitation.acceptUrl)"
           />
         </li>
@@ -24,7 +24,7 @@
     </ul>
     <div class="invite-step__actions invite-step__actions--end">
       <p-button
-        label="Continuar"
+        label="Continue"
         size="large"
         type="button"
         (onClick)="continued.emit()"
@@ -34,21 +34,21 @@
   </div>
 } @else {
   <form
-    aria-label="Invitar a tu equipo"
+    aria-label="Invite your team"
     class="invite-step invite-step__form"
     novalidate
     (submit)="onSubmit($event)"
   >
     <p class="invite-step__intro">
-      Añade los correos de tu equipo. Es opcional: puedes omitir este paso e invitar a más personas
-      después desde la configuración.
+      Add the emails of your team. It is optional: you can skip this step and invite more people
+      later from the settings.
     </p>
 
     @for (row of rows(); track row.id; let index = $index) {
       <div class="invite-step__row">
         <app-field-row
           class="invite-step__email-field"
-          [label]="'Correo ' + (index + 1)"
+          [label]="'Email ' + (index + 1)"
           [error]="rowErrors()[row.id]"
         >
           <input
@@ -57,14 +57,14 @@
             type="text"
             inputmode="email"
             autocomplete="off"
-            placeholder="persona@empresa.com"
+            placeholder="person@company.com"
             [fluid]="true"
             [value]="row.email"
-            [attr.aria-label]="'Correo del invitado ' + (index + 1)"
+            [attr.aria-label]="'Email of guest ' + (index + 1)"
             (input)="onEmailInput(row.id, $event)"
           />
         </app-field-row>
-        <app-field-row class="invite-step__role-field" label="Rol">
+        <app-field-row class="invite-step__role-field" label="Role">
           <p-select
             appendTo="body"
             [ngModel]="row.role"
@@ -74,7 +74,7 @@
             optionLabel="label"
             optionValue="value"
             [fluid]="true"
-            [ariaLabel]="'Rol del invitado ' + (index + 1)"
+            [ariaLabel]="'Role of guest ' + (index + 1)"
           />
         </app-field-row>
         <p-button
@@ -83,8 +83,8 @@
           severity="secondary"
           [text]="true"
           type="button"
-          appTooltip="Quitar invitado"
-          [ariaLabel]="'Quitar invitado ' + (index + 1)"
+          appTooltip="Remove guest"
+          [ariaLabel]="'Remove guest ' + (index + 1)"
           [disabled]="rows().length === 1"
           (onClick)="removeRow(row.id)"
         />
@@ -93,7 +93,7 @@
 
     <div>
       <p-button
-        label="Añadir otro correo"
+        label="Add another email"
         icon="pi pi-plus"
         severity="secondary"
         [text]="true"
@@ -111,7 +111,7 @@
     <div class="invite-step__actions">
       @if (showBack()) {
         <p-button
-          label="Atrás"
+          label="Back"
           severity="secondary"
           [outlined]="true"
           size="large"
@@ -121,7 +121,7 @@
         />
       }
       <p-button
-        label="Omitir este paso"
+        label="Skip this step"
         severity="secondary"
         [outlined]="true"
         size="large"
@@ -130,7 +130,7 @@
         [fluid]="true"
       />
       <p-button
-        label="Crear invitaciones"
+        label="Create invitations"
         size="large"
         type="submit"
         [loading]="submitting()"
