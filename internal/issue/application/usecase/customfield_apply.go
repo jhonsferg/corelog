@@ -64,7 +64,7 @@ func (s *IssueService) applyCustom(ctx context.Context, issue *domain.Issue, cre
 			return err
 		}
 		if !visible {
-			problems = append(problems, domain.FieldProblem{FieldID: key, Message: "the person cannot see the project"})
+			problems = append(problems, domain.FieldProblem{FieldID: key, Message: "la persona no puede ver el proyecto"})
 		}
 	}
 	if len(problems) > 0 {
