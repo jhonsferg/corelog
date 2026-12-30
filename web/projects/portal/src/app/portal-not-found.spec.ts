@@ -10,7 +10,7 @@ describe('PortalNotFound', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('img[src*="/brand/corelog-banner"]')).not.toBeNull();
-    expect(el.querySelector('h1')?.textContent).toContain('Página no encontrada');
+    expect(el.querySelector('h1')?.textContent).toContain('Page not found');
     const home = Array.from(el.querySelectorAll('a')).filter((a) => a.getAttribute('href') === '/');
     expect(home.length).toBeGreaterThanOrEqual(2);
   });
