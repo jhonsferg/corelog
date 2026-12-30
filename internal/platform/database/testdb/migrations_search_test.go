@@ -61,7 +61,7 @@ func TestMigrationsSearchRoundTrip(t *testing.T) {
 		t.Fatal("the legacy table must be left in place")
 	}
 	// The generated document is populated and indexed.
-	if got := scalar(`SELECT count(*)::text FROM issues WHERE search_vector @@ websearch_to_tsquery('spanish', 'busqueda')`); got != "1" {
+	if got := scalar(`SELECT count(*)::text FROM issues WHERE search_vector @@ websearch_to_tsquery('spanish', 'search')`); got != "1" {
 		t.Fatalf("search_vector backfill = %s", got)
 	}
 	for _, idx := range []string{"idx_issues_search_vector", "idx_comments_fts", "uq_filters_owner_name", "idx_filter_shares_target", "idx_filter_subscriptions_user"} {
