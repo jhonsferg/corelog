@@ -63,7 +63,7 @@ func (r *Repository) Create(ctx context.Context, w *port.Stored) error {
 		w.OrgID, w.ProjectID, w.Name, w.URL, w.SecretEncrypted, database.TextList(w.Events), w.FilterQuery, w.Enabled,
 		w.CreatedBy, w.CreatedAt)
 	if err != nil {
-		return internal("no se pudo guardar el webhook", err)
+		return internal("could not save the webhook", err)
 	}
 	return nil
 }
@@ -77,7 +77,7 @@ func (r *Repository) Get(ctx context.Context, orgID, id uuid.UUID) (port.Stored,
 		return port.Stored{}, domain.ErrNotFound
 	}
 	if err != nil {
-		return port.Stored{}, internal("no se pudo leer el webhook", err)
+		return port.Stored{}, internal("could not read the webhook", err)
 	}
 	return row.stored(), nil
 }
@@ -90,7 +90,7 @@ func (r *Repository) StoredByID(ctx context.Context, id uuid.UUID) (port.Stored,
 		return port.Stored{}, domain.ErrNotFound
 	}
 	if err != nil {
-		return port.Stored{}, internal("no se pudo leer el webhook", err)
+		return port.Stored{}, internal("could not read the webhook", err)
 	}
 	return row.stored(), nil
 }
@@ -101,7 +101,7 @@ func (r *Repository) List(ctx context.Context, orgID uuid.UUID, projectID *uuid.
 	err := sqlx.SelectContext(ctx, r.ext(ctx), &rows, `SELECT `+webhookColumns+` FROM webhooks
 		WHERE organization_id = $1 AND deleted_at IS NULL AND ($2::uuid IS NULL OR project_id = $2) ORDER BY created_at, id`, orgID, projectID)
 	if err != nil {
-		return nil, internal("no se pudieron listar los webhooks", err)
+		return nil, internal("could not list the webhooks", err)
 	}
 	out := make([]domain.Webhook, len(rows))
 	for i, row := range rows {
@@ -117,14 +117,14 @@ func (r *Repository) Update(ctx context.Context, w domain.Webhook) error {
 		       filter_query = $6, enabled = $7, updated_at = $8
 		WHERE id = $1 AND organization_id = $2 AND deleted_at IS NULL`,
 		w.ID, w.OrgID, w.Name, w.URL, database.TextList(w.Events), w.FilterQuery, w.Enabled, w.UpdatedAt)
-	return affected(res, err, "no se pudo actualizar el webhook")
+	return affected(res, err, "could not update the webhook")
 }
 
 // UpdateSecret replaces the sealed secret.
 func (r *Repository) UpdateSecret(ctx context.Context, orgID, id uuid.UUID, sealed []byte, at time.Time) error {
 	res, err := r.ext(ctx).ExecContext(ctx,
 		`UPDATE webhooks SET secret_encrypted = $3, updated_at = $4 WHERE id = $1 AND organization_id = $2 AND deleted_at IS NULL`, id, orgID, sealed, at)
-	return affected(res, err, "no se pudo rotar el secreto")
+	return affected(res, err, "could not rotate the secret")
 }
 
 // Delete logically deletes a webhook; it and its deliveries stay stored for history and statistics, and no
@@ -132,7 +132,7 @@ func (r *Repository) UpdateSecret(ctx context.Context, orgID, id uuid.UUID, seal
 func (r *Repository) Delete(ctx context.Context, orgID, id uuid.UUID) error {
 	res, err := r.ext(ctx).ExecContext(ctx,
 		`UPDATE webhooks SET deleted_at = now(), enabled = FALSE WHERE id = $1 AND organization_id = $2 AND deleted_at IS NULL`, id, orgID)
-	return affected(res, err, "no se pudo eliminar el webhook")
+	return affected(res, err, "could not delete the webhook")
 }
 
 func affected(res sql.Result, err error, msg string) error {
@@ -151,7 +151,7 @@ func (r *Repository) ProjectInOrg(ctx context.Context, orgID, projectID uuid.UUI
 	err := sqlx.GetContext(ctx, r.ext(ctx), &ok, `SELECT EXISTS (
 		SELECT 1 FROM projects WHERE id = $1 AND organization_id = $2 AND deleted_at IS NULL)`, projectID, orgID)
 	if err != nil {
-		return false, internal("no se pudo comprobar el proyecto", err)
+		return false, internal("could not check the project", err)
 	}
 	return ok, nil
 }
@@ -165,7 +165,7 @@ func (r *Repository) Matching(ctx context.Context, orgID uuid.UUID, projectID *u
 		  AND ('*' = ANY(events) OR $3 = ANY(events))
 		ORDER BY created_at, id`, orgID, projectID, eventType)
 	if err != nil {
-		return nil, internal("no se pudieron buscar los webhooks", err)
+		return nil, internal("could not look up the webhooks", err)
 	}
 	out := make([]domain.Webhook, len(rows))
 	for i, row := range rows {
@@ -210,7 +210,7 @@ func (r *Repository) InsertDelivery(ctx context.Context, d *domain.Delivery) (bo
 		return false, nil
 	}
 	if err != nil {
-		return false, internal("no se pudo guardar la entrega", err)
+		return false, internal("could not save the delivery", err)
 	}
 	return true, nil
 }
@@ -221,7 +221,7 @@ func (r *Repository) ListDeliveries(ctx context.Context, webhookID uuid.UUID, li
 	err := sqlx.SelectContext(ctx, r.ext(ctx), &rows, `SELECT `+deliveryColumns+` FROM webhook_deliveries
 		WHERE webhook_id = $1 ORDER BY created_at DESC, id LIMIT $2`, webhookID, limit)
 	if err != nil {
-		return nil, internal("no se pudieron listar las entregas", err)
+		return nil, internal("could not list the deliveries", err)
 	}
 	out := make([]domain.Delivery, len(rows))
 	for i, row := range rows {
@@ -239,7 +239,7 @@ func (r *Repository) GetDelivery(ctx context.Context, webhookID, id uuid.UUID) (
 		return domain.Delivery{}, domain.ErrDeliveryNotFound
 	}
 	if err != nil {
-		return domain.Delivery{}, internal("no se pudo leer la entrega", err)
+		return domain.Delivery{}, internal("could not read the delivery", err)
 	}
 	return row.delivery(), nil
 }
@@ -265,7 +265,7 @@ func (r *Repository) ClaimDue(ctx context.Context, now time.Time, limit int, lea
 		SELECT c.*, w.url, w.secret_encrypted FROM claimed c JOIN webhooks w ON w.id = c.webhook_id ORDER BY c.created_at`,
 		now, limit, now.Add(lease))
 	if err != nil {
-		return nil, internal("no se pudieron reservar las entregas", err)
+		return nil, internal("could not reserve the deliveries", err)
 	}
 	out := make([]port.DueDelivery, len(rows))
 	for i, row := range rows {
@@ -281,7 +281,7 @@ func (r *Repository) RecordResult(ctx context.Context, id uuid.UUID, res port.Re
 		       response_excerpt = $6, duration_ms = $7 WHERE id = $1`,
 		id, string(res.Status), res.Attempts, res.NextAttemptAt, res.ResponseStatus, res.Excerpt, res.DurationMS)
 	if err != nil {
-		return internal("no se pudo registrar la entrega", err)
+		return internal("could not record the delivery", err)
 	}
 	return nil
 }
