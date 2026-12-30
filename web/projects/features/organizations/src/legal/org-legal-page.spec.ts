@@ -16,7 +16,7 @@ function doc(slug: string, title: string, version: number, required: boolean): L
     slug,
     title,
     version,
-    summary: 'Summary',
+    summary: 'Resumen',
     required,
     effectiveFrom: '2026-03-04T12:00:00Z',
     bodyMarkdown: '',
@@ -25,9 +25,9 @@ function doc(slug: string, title: string, version: number, required: boolean): L
 }
 
 const VERSIONS: LegalDocument[] = [
-  doc('privacy_policy', 'Privacy policy', 1, true),
-  doc('privacy_policy', 'Privacy policy', 2, true),
-  doc('communications', 'Communications', 1, false),
+  doc('privacy_policy', 'Política de privacidad', 1, true),
+  doc('privacy_policy', 'Política de privacidad', 2, true),
+  doc('communications', 'Comunicaciones', 1, false),
 ];
 
 const RECORDS: ConsentRecord[] = [
@@ -43,7 +43,7 @@ const RECORDS: ConsentRecord[] = [
 ];
 
 function setup() {
-  const adminPublish = vi.fn(() => of(doc('privacy_policy', 'New', 3, true)));
+  const adminPublish = vi.fn(() => of(doc('privacy_policy', 'Nueva', 3, true)));
   const adminConsents = vi.fn(() => of(RECORDS));
   const success = vi.fn();
   const load = vi.fn().mockResolvedValue(undefined);
@@ -62,8 +62,8 @@ function setup() {
           read: () =>
             Promise.resolve({
               ...VERSIONS[1],
-              summary: 'Current summary',
-              bodyMarkdown: '# Current text',
+              summary: 'Resumen vigente',
+              bodyMarkdown: '# Texto vigente',
             }),
         },
       },
@@ -105,10 +105,10 @@ describe('OrgLegalPage', () => {
     const { fixture, el } = setup();
     await settle(fixture);
     const text = el.textContent ?? '';
-    expect(text).toContain('Privacy policy');
-    expect(text).toContain('Communications');
+    expect(text).toContain('Política de privacidad');
+    expect(text).toContain('Comunicaciones');
     const rows = Array.from(el.querySelectorAll('tbody tr')).map((r) => r.textContent ?? '');
-    expect(rows[0]).toMatch(/Privacy policy\s*2\s/);
+    expect(rows[0]).toMatch(/Política de privacidad\s*2\s/);
     expect(rows[0]).toContain('2');
   });
 
@@ -116,14 +116,14 @@ describe('OrgLegalPage', () => {
     const { fixture, el, adminConsents } = setup();
     await settle(fixture);
     expect(el.textContent).toContain('user-1');
-    expect(el.textContent).toContain('New version');
+    expect(el.textContent).toContain('Nueva versión');
 
     const input = el.querySelector<HTMLInputElement>(
       'input[placeholder^="0000"]',
     ) as HTMLInputElement;
     input.value = ' user-1 ';
     input.dispatchEvent(new Event('input'));
-    button(el, 'Filter')?.click();
+    button(el, 'Filtrar')?.click();
     await settle(fixture);
     expect(adminConsents).toHaveBeenLastCalledWith('user-1');
   });
@@ -131,60 +131,60 @@ describe('OrgLegalPage', () => {
   it('opens the publisher with the current text and asks for confirmation before publishing', async () => {
     const { fixture, el, adminPublish, success, load } = setup();
     await settle(fixture);
-    button(el, 'Publish new version')?.click();
+    button(el, 'Publicar nueva versión')?.click();
     await settle(fixture);
     const dialog = el.querySelector('[role="dialog"]');
-    expect(dialog?.textContent).toContain('It will be version 3');
+    expect(dialog?.textContent).toContain('Será la versión 3');
     const textarea = el.querySelector<HTMLTextAreaElement>('textarea') as HTMLTextAreaElement;
-    expect(textarea.value).toBe('# Current text');
+    expect(textarea.value).toBe('# Texto vigente');
 
     // Edit title and body, then publish.
     const title = Array.from(
       el.querySelectorAll<HTMLInputElement>('[role="dialog"] input[type="text"]'),
     )[0];
-    title.value = 'New title';
+    title.value = 'Nuevo título';
     title.dispatchEvent(new Event('input'));
-    textarea.value = '# New text';
+    textarea.value = '# Texto nuevo';
     textarea.dispatchEvent(new Event('input'));
     await settle(fixture);
     Array.from(el.querySelectorAll<HTMLButtonElement>('button'))
-      .find((b) => b.textContent?.trim() === 'Publish')
+      .find((b) => b.textContent?.trim() === 'Publicar')
       ?.click();
     await settle(fixture);
     expect(adminPublish).not.toHaveBeenCalled();
-    expect(el.textContent).toContain('Everyone will have to accept it again');
+    expect(el.textContent).toContain('Todas las personas tendrán que aceptarla de nuevo');
 
     const confirm = Array.from(el.querySelectorAll<HTMLButtonElement>('button')).filter(
-      (b) => b.textContent?.trim() === 'Publish',
+      (b) => b.textContent?.trim() === 'Publicar',
     );
     confirm[confirm.length - 1].click();
     await settle(fixture);
     expect(adminPublish).toHaveBeenCalledWith({
       slug: 'privacy_policy',
-      title: 'New title',
-      summary: 'Current summary',
-      bodyMarkdown: '# New text',
+      title: 'Nuevo título',
+      summary: 'Resumen vigente',
+      bodyMarkdown: '# Texto nuevo',
       required: true,
     });
-    expect(success).toHaveBeenCalledWith('Version 3 published');
+    expect(success).toHaveBeenCalledWith('Versión 3 publicada');
     expect(load).toHaveBeenCalledWith(true);
   });
 
   it('renders the Markdown in the preview tab', async () => {
     const { fixture, el } = setup();
     await settle(fixture);
-    button(el, 'Publish new version')?.click();
+    button(el, 'Publicar nueva versión')?.click();
     await settle(fixture);
     const textarea = el.querySelector<HTMLTextAreaElement>('textarea') as HTMLTextAreaElement;
-    textarea.value = '## Subtitle\n\n**Strong** text';
+    textarea.value = '## Subtítulo\n\nTexto **fuerte**';
     textarea.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     Array.from(el.querySelectorAll<HTMLElement>('[role="radio"], .p-togglebutton, button'))
-      .find((b) => b.textContent?.trim() === 'Preview')
+      .find((b) => b.textContent?.trim() === 'Vista previa')
       ?.click();
     await settle(fixture);
     const preview = el.querySelector('[data-testid="legal-preview"]');
-    expect(preview?.querySelector('h2')?.textContent).toBe('Subtitle');
-    expect(preview?.querySelector('strong')?.textContent).toBe('Strong');
+    expect(preview?.querySelector('h2')?.textContent).toBe('Subtítulo');
+    expect(preview?.querySelector('strong')?.textContent).toBe('fuerte');
   });
 });
