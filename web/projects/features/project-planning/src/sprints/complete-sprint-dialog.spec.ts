@@ -33,10 +33,10 @@ describe('CompleteSprintDialog', () => {
   it('summarises what is finished and what is not', () => {
     render();
     expect(document.querySelector('[data-testid="complete-done"]')?.textContent).toContain(
-      '2 incidencias terminadas (5 pts)',
+      '2 issues finished (5 pts)',
     );
     expect(document.querySelector('[data-testid="complete-open"]')?.textContent).toContain(
-      '3 incidencias sin terminar (8 pts)',
+      '3 issues unfinished (8 pts)',
     );
   });
 
