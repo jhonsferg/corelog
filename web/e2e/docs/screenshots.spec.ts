@@ -19,7 +19,7 @@ import { appPath } from '../lib/paths.ts';
 import { THEME_STORAGE_KEY, buildStorageState } from '../lib/storage-state.ts';
 import { waitForImages, waitForReady } from '../lib/wait.ts';
 
-// Documentation screenshots for docs/guia-usuario.md. Run with `npm run docs:screenshots` (see the guide).
+// Documentation screenshots for docs/user-guide.md. Run with `npm run docs:screenshots` (see the guide).
 // Not part of the regression suite: it has its own config and writes PNG files into docs/assets/guia.
 // Data comes from the seeded demo organization "acme" (seed scenario e2e). Whatever a capture needs to create
 // (webhook, rule, event) is created through the API and deleted again before the test ends.
