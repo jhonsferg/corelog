@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 
-/** Sections of the command list. Search hits use their own sections (Proyectos, Incidencias). */
-export type CommandGroup = 'Acciones' | 'Navegación';
+/** Sections of the command list. Search hits use their own sections (Projects, Issues). */
+export type CommandGroup = 'Actions' | 'Navigation';
 
 export interface Command {
   readonly id: string;
