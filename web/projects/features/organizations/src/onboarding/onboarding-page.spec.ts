@@ -208,7 +208,7 @@ describe('OnboardingPage', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('labels the steps in Spanish, highlights the current one and marks the team step optional', () => {
+  it('labels the steps, highlights the current one and marks the team step optional', () => {
     create({ new: true });
     const steps = Array.from(document.querySelectorAll('.onboarding__step'));
     expect(steps.map((s) => s.querySelector('.onboarding__step-title')?.textContent)).toEqual([
