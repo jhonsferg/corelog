@@ -41,7 +41,7 @@ func (s *IssueService) setVote(ctx context.Context, issueID, actorID uuid.UUID, 
 		}
 	}
 	if s.votes == nil {
-		return apperror.New(apperror.KindInternal, "vote storage is not available")
+		return apperror.New(apperror.KindInternal, "el almacenamiento de votos no esta disponible")
 	}
 	return s.tx.InTx(ctx, func(ctx context.Context) error {
 		var err error
