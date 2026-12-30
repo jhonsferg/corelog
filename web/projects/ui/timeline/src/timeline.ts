@@ -89,9 +89,9 @@ export class Timeline {
   readonly dependencies = input<readonly TimelineDependency[]>([]);
   readonly reorderable = input(false);
   /** Accessible name of the scrollable region. */
-  readonly label = input('Línea de tiempo');
+  readonly label = input('Timeline');
   /** Title of the first column. */
-  readonly columnTitle = input('Épicas');
+  readonly columnTitle = input('Epics');
 
   /** A row or bar was chosen (click, Enter or Space). */
   readonly rowActivated = output<string>();
