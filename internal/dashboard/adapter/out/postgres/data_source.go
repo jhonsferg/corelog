@@ -53,7 +53,7 @@ func axis(field, suffix string) axisSQL {
 		return axisSQL{
 			joins: ` LEFT JOIN users au` + suffix + ` ON au` + suffix + `.id = i.assignee_id`,
 			key:   `COALESCE(i.assignee_id::text, 'unassigned')`,
-			label: `COALESCE(au` + suffix + `.display_name, 'Sin asignar')`,
+			label: `COALESCE(au` + suffix + `.display_name, 'Unassigned')`,
 		}
 	case "priority":
 		return axisSQL{
@@ -70,8 +70,8 @@ func axis(field, suffix string) axisSQL {
 	case "label":
 		return axisSQL{
 			joins: ` LEFT JOIN issue_labels il` + suffix + ` ON il` + suffix + `.issue_id = i.id LEFT JOIN labels lb` + suffix + ` ON lb` + suffix + `.id = il` + suffix + `.label_id  AND lb` + suffix + `.deleted_at IS NULL`,
-			key:   `COALESCE(lb` + suffix + `.name, 'Sin etiqueta')`,
-			label: `COALESCE(lb` + suffix + `.name, 'Sin etiqueta')`,
+			key:   `COALESCE(lb` + suffix + `.name, 'No label')`,
+			label: `COALESCE(lb` + suffix + `.name, 'No label')`,
 		}
 	case "project":
 		return axisSQL{key: `p.key`, label: `p.key`}
