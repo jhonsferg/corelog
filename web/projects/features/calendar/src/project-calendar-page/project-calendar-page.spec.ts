@@ -42,7 +42,7 @@ describe('ProjectCalendarPage', () => {
     expect(calls[calls.length - 1][1].projects).toEqual(['p-1']);
     expect(el.querySelector('[data-testid="calendar-view"]')).not.toBeNull();
     expect(el.querySelector('p-multiselect')).toBeNull();
-    expect(el.textContent).toContain('Calendar');
+    expect(el.textContent).toContain('Calendario');
   });
 
   it('waits for the project before drawing the calendar', () => {
