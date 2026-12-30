@@ -234,7 +234,7 @@ func newEnv(t *testing.T) *env {
 		Repo: e.repo, Access: fakeAccess{admins: map[uuid.UUID]bool{e.admin: true}}, Box: fakeBox{}, Sender: e.sender,
 		Describer: fakeDescriber{ok: true, info: port.EventInfo{OrgID: e.org, ActorName: "Ana",
 			Project: &port.ProjectInfo{ID: project, Key: "CORE", Name: "Core"},
-			Issue:   &port.IssueInfo{ID: uuid.New(), Key: "CORE-1", Summary: "Summary", Status: "Open", Priority: "High", IssueType: "Task", ReporterID: uuid.New()}}},
+			Issue:   &port.IssueInfo{ID: uuid.New(), Key: "CORE-1", Summary: "Resumen", Status: "Open", Priority: "High", IssueType: "Task", ReporterID: uuid.New()}}},
 		Matcher: fakeMatcher{match: true}, Tx: &database.FakeTxManager{}, Publisher: e.pub, Clock: e.clk,
 	})
 	return e
@@ -541,12 +541,12 @@ func TestDeliverySuccessAndNetworkError(t *testing.T) {
 		t.Fatalf("success: %+v", d)
 	}
 	_ = e.svc.Capture(ctx, event(2))
-	e.sender.err = errors.New("target blocked: address not allowed")
+	e.sender.err = errors.New("destino bloqueado: direccion no permitida")
 	if _, err := e.svc.RunDue(ctx); err != nil {
 		t.Fatal(err)
 	}
 	d := e.repo.deliveries[1]
-	if d.Status != domain.StatusFailed || d.ResponseStatus != nil || !strings.Contains(d.ResponseExcerpt, "blocked") {
+	if d.Status != domain.StatusFailed || d.ResponseStatus != nil || !strings.Contains(d.ResponseExcerpt, "bloqueado") {
 		t.Fatalf("network error: %+v", d)
 	}
 	// A redirect (3xx) is a failed delivery.
