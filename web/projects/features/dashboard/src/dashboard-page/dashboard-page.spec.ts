@@ -12,8 +12,8 @@ import { DashboardPage } from './dashboard-page';
 function dashboardDto(overrides: Record<string, unknown> = {}) {
   return {
     id: 'd-1',
-    name: 'Equipo',
-    description: 'Panel del equipo',
+    name: 'Team',
+    description: 'Team dashboard',
     layout: '2',
     is_default: false,
     owner: { id: 'u-1', name: 'Ana' },
@@ -28,16 +28,16 @@ function dashboardDto(overrides: Record<string, unknown> = {}) {
       {
         id: 'g-1',
         type: 'text',
-        title: 'Aviso',
-        config: { markdown: 'Hola' },
+        title: 'Notice',
+        config: { markdown: 'Hello' },
         position: 0,
         column_index: 0,
       },
       {
         id: 'g-2',
         type: 'text',
-        title: 'Notas',
-        config: { markdown: 'Notas' },
+        title: 'Notes',
+        config: { markdown: 'Notes' },
         position: 0,
         column_index: 1,
       },
@@ -91,19 +91,22 @@ const page = (fixture: ComponentFixture<DashboardPage>) =>
 describe('DashboardPage', () => {
   it('shows the gadgets of a dashboard in the columns of its layout', async () => {
     const { el } = await setup();
-    expect(el.querySelector('h1')?.textContent).toContain('Equipo');
+    expect(el.querySelector('h1')?.textContent).toContain('Team');
     const columns = el.querySelectorAll('.dashboard-page__column');
     expect(columns).toHaveLength(2);
-    expect(columns[0].textContent).toContain('Aviso');
-    expect(columns[1].textContent).toContain('Notas');
+    expect(columns[0].textContent).toContain('Notice');
+    expect(columns[1].textContent).toContain('Notes');
     expect(el.querySelector('.dashboard-welcome')).toBeNull();
   });
 
   it('shows the greeting banner and the personal title on the home dashboard', async () => {
-    const { el, backend } = await setup({}, dashboardDto({ is_default: true, name: 'Mi panel' }));
+    const { el, backend } = await setup(
+      {},
+      dashboardDto({ is_default: true, name: 'My dashboard' }),
+    );
     backend.verify();
-    expect(el.querySelector('h1')?.textContent).toContain('Mi resumen');
-    expect(el.querySelector('.dashboard-welcome__greeting')?.textContent).toContain('Hola, Ana');
+    expect(el.querySelector('h1')?.textContent).toContain('My summary');
+    expect(el.querySelector('.dashboard-welcome__greeting')?.textContent).toContain('Hello, Ana');
   });
 
   it('is read-only for a viewer: no edit, no share, and a notice', async () => {
@@ -135,7 +138,7 @@ describe('DashboardPage', () => {
       .flush({ error: { message: 'no' } }, { status: 404, statusText: 'Not Found' });
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain(
-      'Este panel no está disponible',
+      'This dashboard is not available',
     );
   });
 
@@ -187,7 +190,7 @@ describe('DashboardPage', () => {
       fixture.componentInstance as unknown as {
         removeGadget(id: string, title: string): void;
       }
-    ).removeGadget('g-1', 'Aviso');
+    ).removeGadget('g-1', 'Notice');
     fixture.detectChanges();
     expect(fixture.componentInstance.dirty()).toBe(true);
     expect(el.querySelectorAll('.dashboard-page__gadget')).toHaveLength(1);
@@ -208,7 +211,7 @@ describe('DashboardPage', () => {
       fixture.componentInstance as unknown as {
         moveToColumn(id: string, title: string, column: number): void;
       }
-    ).moveToColumn('g-1', 'Aviso', 1);
+    ).moveToColumn('g-1', 'Notice', 1);
     fixture.detectChanges();
     const columns = el.querySelectorAll('.dashboard-page__column');
     expect(columns[0].querySelectorAll('.dashboard-page__gadget')).toHaveLength(0);
