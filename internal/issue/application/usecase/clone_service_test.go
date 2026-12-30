@@ -23,7 +23,7 @@ func TestCloneCopiesFieldsAndLinksBackToOriginal(t *testing.T) {
 	if clone.ID == original.ID || clone.Key() == original.Key() {
 		t.Fatalf("clone reuses the original identity: %s", clone.Key())
 	}
-	if clone.Summary != "Copia de Original" || clone.ReporterID != f.other || clone.Status != domain.StatusOpen {
+	if clone.Summary != "Copy of Original" || clone.ReporterID != f.other || clone.Status != domain.StatusOpen {
 		t.Fatalf("clone = %+v, want default summary, caller as reporter, open", clone)
 	}
 	if len(f.links.links) != 1 || f.links.links[0].Kind != domain.LinkKindClones ||
@@ -38,12 +38,12 @@ func TestCloneCopiesFieldsAndLinksBackToOriginal(t *testing.T) {
 func TestCloneOptionsAndSummary(t *testing.T) {
 	f := newOpsFixture(t)
 	ctx := context.Background()
-	original := f.issue(t, f.projA, f.owner, "Con opciones")
+	original := f.issue(t, f.projA, f.owner, "With options")
 
 	clone, err := f.svc.CloneIssue(ctx, original.ID, f.lead, "user", port.CloneInput{
-		Summary: "Nueva", Include: []string{domain.CloneIncludeLinks, domain.CloneIncludeWatchers},
+		Summary: "New", Include: []string{domain.CloneIncludeLinks, domain.CloneIncludeWatchers},
 	})
-	if err != nil || clone.Summary != "Nueva" {
+	if err != nil || clone.Summary != "New" {
 		t.Fatalf("clone with summary = %+v, err %v", clone, err)
 	}
 	if f.ops.copies != 3 {
@@ -58,7 +58,7 @@ func TestCloneOptionsAndSummary(t *testing.T) {
 
 func TestCloneToAnotherProjectNeedsCreatePermission(t *testing.T) {
 	f := newOpsFixture(t)
-	original := f.issue(t, f.projA, f.owner, "Del origen")
+	original := f.issue(t, f.projA, f.owner, "From the source")
 
 	_, err := f.svc.CloneIssue(context.Background(), original.ID, f.viewer, "user", port.CloneInput{ProjectID: f.projB})
 	if apperror.KindOf(err) != apperror.KindForbidden {
