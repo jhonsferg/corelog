@@ -8,7 +8,7 @@
     [class.board-column-header__count--warn]="wipState() === 'at_max' || wipState() === 'below_min'"
     [class.board-column-header__count--over]="wipState() === 'over_max'"
     [appTooltip]="tooltip()"
-    [attr.aria-label]="count() + ' issues. ' + (hasLimit() ? tooltip() : '')"
+    [attr.aria-label]="count() + ' incidencias. ' + (hasLimit() ? tooltip() : '')"
     data-testid="column-count"
   >
     @if (wipState() === 'over_max') {
