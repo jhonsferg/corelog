@@ -401,7 +401,7 @@ func (h *Handler) projectContext(w http.ResponseWriter, r *http.Request) (uuid.U
 	if raw := r.URL.Query().Get("organization_id"); raw != "" {
 		parsed, err := uuid.Parse(raw)
 		if err != nil {
-			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "El identificador de organización no es valido"))
+			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "The organization identifier is not valid"))
 			return uuid.Nil, "", uuid.Nil, false
 		}
 		orgID = parsed
@@ -434,7 +434,7 @@ func versionContext(w http.ResponseWriter, r *http.Request) (uuid.UUID, string, 
 func decodeStrict(r *http.Request, into any, optional bool) error {
 	raw, err := io.ReadAll(io.LimitReader(r.Body, maxBody))
 	if err != nil {
-		return apperror.WithCode(apperror.KindValidation, "validation.failed", "No se pudo leer el cuerpo de la peticion")
+		return apperror.WithCode(apperror.KindValidation, "validation.failed", "The request body could not be read")
 	}
 	if optional && len(bytes.TrimSpace(raw)) == 0 {
 		return nil
@@ -442,7 +442,7 @@ func decodeStrict(r *http.Request, into any, optional bool) error {
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(into); err != nil {
-		return apperror.WithCode(apperror.KindValidation, "validation.failed", "El cuerpo de la peticion no es valido")
+		return apperror.WithCode(apperror.KindValidation, "validation.failed", "The request body is not valid")
 	}
 	return nil
 }
@@ -453,7 +453,7 @@ func parseDate(raw *string) (*time.Time, error) {
 	}
 	parsed, err := time.Parse(domain.DateLayout, *raw)
 	if err != nil {
-		return nil, apperror.WithCode(apperror.KindValidation, "validation.failed", "Las fechas deben tener el formato AAAA-MM-DD")
+		return nil, apperror.WithCode(apperror.KindValidation, "validation.failed", "Dates must use the format YYYY-MM-DD")
 	}
 	return &parsed, nil
 }
