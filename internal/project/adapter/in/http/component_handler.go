@@ -71,7 +71,7 @@ func toComponentResponses(components []domain.Component) []componentResponse {
 func (h *Handler) ListComponents(w http.ResponseWriter, r *http.Request) {
 	actorID, globalRole, ok := actorFromRequest(r)
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authorized"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autorizado"))
 		return
 	}
 	projectID, ok := h.projectIDFromPath(w, r, actorID, globalRole)
@@ -98,7 +98,7 @@ func (h *Handler) CreateComponent(w http.ResponseWriter, r *http.Request) {
 	}
 	actorID, globalRole, ok := actorFromRequest(r)
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authorized"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autorizado"))
 		return
 	}
 	projectID, ok := h.projectIDFromPath(w, r, actorID, globalRole)
@@ -148,7 +148,7 @@ func (h *Handler) UpdateComponent(w http.ResponseWriter, r *http.Request) {
 	}
 	actorID, globalRole, ok := actorFromRequest(r)
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authorized"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autorizado"))
 		return
 	}
 	projectID, ok := h.projectIDFromPath(w, r, actorID, globalRole)
@@ -180,7 +180,7 @@ func (h *Handler) DeleteComponent(w http.ResponseWriter, r *http.Request) {
 	}
 	actorID, globalRole, ok := actorFromRequest(r)
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authorized"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autorizado"))
 		return
 	}
 	projectID, ok := h.projectIDFromPath(w, r, actorID, globalRole)
@@ -201,7 +201,7 @@ func optionalUUIDString(raw *string) (*uuid.UUID, error) {
 	}
 	id, err := uuid.Parse(*raw)
 	if err != nil {
-		return nil, apperror.WithCode(apperror.KindValidation, "validation.failed", "The assignee identifier is not valid")
+		return nil, apperror.WithCode(apperror.KindValidation, "validation.failed", "El identificador del responsable no es valido")
 	}
 	return &id, nil
 }
@@ -213,7 +213,7 @@ func optionalUUIDRaw(raw json.RawMessage) (*uuid.UUID, error) {
 	}
 	var text string
 	if err := json.Unmarshal(raw, &text); err != nil {
-		return nil, apperror.WithCode(apperror.KindValidation, "validation.failed", "The assignee identifier is not valid")
+		return nil, apperror.WithCode(apperror.KindValidation, "validation.failed", "El identificador del responsable no es valido")
 	}
 	return optionalUUIDString(&text)
 }
