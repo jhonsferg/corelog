@@ -218,7 +218,7 @@ func newAuthzFixture(t *testing.T, opts ...func(*fixtureOptions)) *authzFixture 
 		return id
 	}
 	prv := project(f.ids, "ZQPRV", "Zorbax Secreto", "private", actOrgOwner)
-	opn := project(f.open, "ZQOPN", "Zorbax Open", "open", actOrgOwner)
+	opn := project(f.open, "ZQOPN", "Zorbax Abierto", "open", actOrgOwner)
 	arc := project(f.archived, "ZQARC", "Zorbax Archivado", "private", actOrgOwner)
 	for _, p := range []string{prv, opn, arc} {
 		for name, role := range map[string]string{actLead: "lead", actContributor: "contributor", actViewer: "viewer"} {
@@ -238,11 +238,11 @@ func newAuthzFixture(t *testing.T, opts ...func(*fixtureOptions)) *authzFixture 
 	f.seedProject(f.other, f.other["project"], actOutsider, "Quimera")
 	f.seedOrg(f.ids, f.orgA, actOrgAdmin, "Zorbax")
 	f.seedOrg(f.other, f.orgB, actOutsider, "Quimera")
-	f.set(f.open, "issue", f.create("issue", actLead, http.MethodPost, "/issues", issueBody(opn, "Zorbax open issue")))
-	f.set(f.open, "sprint", f.create("sprint", actLead, http.MethodPost, "/sprints?project_id="+opn, map[string]any{"name": "Zorbax open Sprint"}))
-	f.set(f.archived, "issue", f.create("issue", actLead, http.MethodPost, "/issues", issueBody(arc, "Zorbax archived issue")))
+	f.set(f.open, "issue", f.create("issue", actLead, http.MethodPost, "/issues", issueBody(opn, "Zorbax incidencia abierta")))
+	f.set(f.open, "sprint", f.create("sprint", actLead, http.MethodPost, "/sprints?project_id="+opn, map[string]any{"name": "Zorbax Sprint abierto"}))
+	f.set(f.archived, "issue", f.create("issue", actLead, http.MethodPost, "/issues", issueBody(arc, "Zorbax incidencia archivada")))
 	f.open["org"], f.archived["org"] = f.orgA, f.orgA
-	f.secrets = append(f.secrets, "Zorbax issue", "Quimera")
+	f.secrets = append(f.secrets, "Zorbax incidencia", "Quimera")
 	// A spare member the destructive member routes can act on without disturbing the actors of the audit.
 	spare := uuid.New()
 	f.exec(`INSERT INTO users (id, name, display_name, email, password_hash, role) VALUES ($1, 'Zq spare', 'Zq spare', 'zq-spare@authz.test', 'x', 'user')`, spare)
@@ -252,8 +252,8 @@ func newAuthzFixture(t *testing.T, opts ...func(*fixtureOptions)) *authzFixture 
 	f.set(f.ids, "member", spare.String())
 	f.set(f.other, "user", f.users[actOutsider].String())
 	f.set(f.other, "member", f.users[actOutsider].String())
-	f.set(f.ids, "team", f.create("team", actOrgAdmin, http.MethodPost, "/teams", map[string]any{"organization_id": f.orgA, "name": "Zorbax Team"}))
-	f.set(f.other, "team", f.create("team", actOutsider, http.MethodPost, "/teams", map[string]any{"organization_id": f.orgB, "name": "Quimera Team"}))
+	f.set(f.ids, "team", f.create("team", actOrgAdmin, http.MethodPost, "/teams", map[string]any{"organization_id": f.orgA, "name": "Zorbax Equipo"}))
+	f.set(f.other, "team", f.create("team", actOutsider, http.MethodPost, "/teams", map[string]any{"organization_id": f.orgB, "name": "Quimera Equipo"}))
 	delete(f.unseeded, "watcher")
 
 	// Archive the third project last, once its issue exists.
@@ -279,11 +279,11 @@ func issueBody(project, summary string) map[string]any {
 
 // seedProject creates the resources that live inside one project, as the given actor (its lead).
 func (f *authzFixture) seedProject(m map[string]string, prj, actor, word string) {
-	f.set(m, "issue", f.create("issue", actor, http.MethodPost, "/issues", issueBody(prj, word+" secret issue")))
-	f.set(m, "issue2", f.create("issue", actor, http.MethodPost, "/issues", issueBody(prj, word+" sibling issue")))
+	f.set(m, "issue", f.create("issue", actor, http.MethodPost, "/issues", issueBody(prj, word+" incidencia secreta")))
+	f.set(m, "issue2", f.create("issue", actor, http.MethodPost, "/issues", issueBody(prj, word+" incidencia hermana")))
 	issue := m["issue"]
 	if issue != "" {
-		f.set(m, "comment", f.create("comment", actor, http.MethodPost, "/issues/"+issue+"/comments", map[string]any{"body": word + " comment"}))
+		f.set(m, "comment", f.create("comment", actor, http.MethodPost, "/issues/"+issue+"/comments", map[string]any{"body": word + " comentario"}))
 		f.create("worklog", actor, http.MethodPost, "/issues/"+issue+"/worklogs", map[string]any{"time_spent": "1h"})
 		delete(f.unseeded, "worklog")
 		f.set(m, "worklog", f.firstID("SELECT id::text FROM worklogs WHERE issue_id = $1 LIMIT 1", issue))
@@ -295,14 +295,14 @@ func (f *authzFixture) seedProject(m map[string]string, prj, actor, word string)
 	f.set(m, "label", f.create("label", actor, http.MethodPost, "/projects/"+prj+"/labels", map[string]any{"name": strings.ToLower(word) + "-label", "color": "blue"}))
 	f.set(m, "component", f.create("component", actor, http.MethodPost, "/projects/"+prj+"/components", map[string]any{"name": strings.ToLower(word) + "-comp"}))
 	f.set(m, "rule", f.create("rule", actor, http.MethodPost, "/projects/"+prj+"/automation-rules", map[string]any{
-		"name": word + " rule", "trigger": map[string]any{"type": "issue_created"}, "actions": []any{map[string]any{"type": "add_label", "label": "auto"}},
+		"name": word + " regla", "trigger": map[string]any{"type": "issue_created"}, "actions": []any{map[string]any{"type": "add_label", "label": "auto"}},
 	}))
 	f.set(m, "board", f.firstID("SELECT id::text FROM boards WHERE project_id = $1 ORDER BY is_default DESC LIMIT 1", prj))
-	f.set(m, "filter", f.create("filter", actor, http.MethodPost, "/filters", map[string]any{"name": word + " filter", "query": "statusCategory != done"}))
+	f.set(m, "filter", f.create("filter", actor, http.MethodPost, "/filters", map[string]any{"name": word + " filtro", "query": "statusCategory != done"}))
 	f.set(m, "savedfilter", f.create("savedfilter", actor, http.MethodPost, "/saved-filters", map[string]any{"name": word + " guardado", "filters": map[string]any{"query": strings.ToLower(word)}}))
-	f.set(m, "dashboard", f.create("dashboard", actor, http.MethodPost, "/dashboards", map[string]any{"name": word + " dashboard"}))
-	f.set(m, "note", f.create("note", actor, http.MethodPost, "/notes", map[string]any{"title": word + " note", "body": "privada"}))
-	f.set(m, "event", f.create("event", actor, http.MethodPost, "/calendar/events", map[string]any{"title": word + " event", "starts_at": "2026-12-09T10:00:00Z", "ends_at": "2026-12-09T11:00:00Z", "visibility": "private"}))
+	f.set(m, "dashboard", f.create("dashboard", actor, http.MethodPost, "/dashboards", map[string]any{"name": word + " panel"}))
+	f.set(m, "note", f.create("note", actor, http.MethodPost, "/notes", map[string]any{"title": word + " nota", "body": "privada"}))
+	f.set(m, "event", f.create("event", actor, http.MethodPost, "/calendar/events", map[string]any{"title": word + " evento", "starts_at": "2026-12-09T10:00:00Z", "ends_at": "2026-12-09T11:00:00Z", "visibility": "private"}))
 	f.set(m, "apitoken", f.create("apitoken", actor, http.MethodPost, "/me/api-tokens", map[string]any{"name": strings.ToLower(word) + " token", "scopes": []string{"read"}}))
 }
 
@@ -310,9 +310,9 @@ func (f *authzFixture) seedProject(m map[string]string, prj, actor, word string)
 func (f *authzFixture) seedOrg(m map[string]string, org, actor, word string) {
 	base := "/organizations/" + org
 	f.set(m, "webhook", f.create("webhook", actor, http.MethodPost, base+"/webhooks", map[string]any{"name": word + " hook", "url": "https://example.com/hook", "events": []string{"issue.created"}}))
-	f.set(m, "priority", f.create("priority", actor, http.MethodPost, base+"/priorities", map[string]any{"name": word + " priority", "icon": "flag", "color": "red"}))
+	f.set(m, "priority", f.create("priority", actor, http.MethodPost, base+"/priorities", map[string]any{"name": word + " prioridad", "icon": "flag", "color": "red"}))
 	f.set(m, "resolution", f.create("resolution", actor, http.MethodPost, base+"/resolutions", map[string]any{"name": word + " resolucion"}))
-	f.set(m, "status", f.create("status", actor, http.MethodPost, base+"/statuses", map[string]any{"name": word + " status", "category": "todo"}))
-	f.set(m, "issuetype", f.create("issuetype", actor, http.MethodPost, base+"/issue-types", map[string]any{"name": word + " type", "icon": "task", "color": "blue"}))
-	f.set(m, "customfield", f.create("customfield", actor, http.MethodPost, base+"/custom-fields", map[string]any{"name": word + " field", "type": "text"}))
+	f.set(m, "status", f.create("status", actor, http.MethodPost, base+"/statuses", map[string]any{"name": word + " estado", "category": "todo"}))
+	f.set(m, "issuetype", f.create("issuetype", actor, http.MethodPost, base+"/issue-types", map[string]any{"name": word + " tipo", "icon": "task", "color": "blue"}))
+	f.set(m, "customfield", f.create("customfield", actor, http.MethodPost, base+"/custom-fields", map[string]any{"name": word + " campo", "type": "text"}))
 }
