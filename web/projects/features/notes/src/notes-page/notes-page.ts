@@ -32,7 +32,7 @@ import { NoteCard } from '../note-card/note-card';
 import { NoteComposer } from '../note-composer/note-composer';
 import { NoteEditor } from '../note-editor/note-editor';
 
-/** How long the "Note deleted" bar offers to undo. */
+/** How long the "Nota eliminada" bar offers to undo. */
 export const UNDO_BAR_MS = 5000;
 const SKELETON_CARDS = 6;
 
@@ -46,22 +46,22 @@ interface ExampleNote {
 /** Notes offered to a user who has none yet. */
 export const EXAMPLE_NOTES: readonly ExampleNote[] = [
   {
-    title: 'Ideas for the next meeting',
-    body: '- Review the open issues\n- Prepare the demo\n- Ask for feedback',
+    title: 'Ideas para la próxima reunión',
+    body: '- Revisar las incidencias abiertas\n- Preparar la demo\n- Pedir feedback',
     color: 'yellow',
-    tags: ['meetings'],
+    tags: ['reuniones'],
   },
   {
-    title: 'To-dos of the week',
-    body: '- Reply to support\n- Update the board\n- Close the sprint',
+    title: 'Pendientes de la semana',
+    body: '- Responder a soporte\n- Actualizar el tablero\n- Cerrar el sprint',
     color: 'green',
-    tags: ['to-dos'],
+    tags: ['pendientes'],
   },
   {
-    title: 'Useful links',
-    body: 'Keep here **links**, commands or snippets you do not want to lose.',
+    title: 'Enlaces útiles',
+    body: 'Guarda aquí **enlaces**, comandos o fragmentos que no quieres perder.',
     color: 'blue',
-    tags: ['resources'],
+    tags: ['recursos'],
   },
 ];
 
@@ -120,7 +120,7 @@ export class NotesPage {
     () => this.store.error() !== null && !this.store.loaded() && !this.store.loading(),
   );
   protected readonly errorMessage = computed(
-    () => this.store.error()?.message ?? 'Your notes could not be loaded.',
+    () => this.store.error()?.message ?? 'No se pudieron cargar tus notas.',
   );
   protected readonly ready = computed(() => this.store.loaded() || this.failed());
   protected readonly isEmpty = computed(
