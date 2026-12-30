@@ -41,9 +41,9 @@ describe('FilterStore', () => {
     store.load('all');
     http
       .expectOne((r) => r.url === '/api/v1/filters' && r.params.get('scope') === 'all')
-      .flush({ data: [dto('1', 'Mine'), dto('2', 'Team', 'view')] });
-    expect(store.mine().map((f) => f.name)).toEqual(['Mine']);
-    expect(store.shared().map((f) => f.name)).toEqual(['Team']);
+      .flush({ data: [dto('1', 'Mío'), dto('2', 'Del equipo', 'view')] });
+    expect(store.mine().map((f) => f.name)).toEqual(['Mío']);
+    expect(store.shared().map((f) => f.name)).toEqual(['Del equipo']);
     expect(store.find('2')?.access).toBe('view');
   });
 
@@ -57,7 +57,7 @@ describe('FilterStore', () => {
     http
       .expectOne('/api/v1/filters')
       .flush(
-        { error: { code: 'filter.name_taken', message: 'name in use' } },
+        { error: { code: 'filter.name_taken', message: 'nombre en uso' } },
         { status: 409, statusText: 'Conflict' },
       );
     await expect(duplicate).rejects.toMatchObject({ code: 'filter.name_taken' });
@@ -65,7 +65,7 @@ describe('FilterStore', () => {
 
   it('shares and subscribes, updating the list in place', async () => {
     store.load('all');
-    http.expectOne((r) => r.url === '/api/v1/filters').flush({ data: [dto('1', 'Mine')] });
+    http.expectOne((r) => r.url === '/api/v1/filters').flush({ data: [dto('1', 'Mío')] });
 
     const share = store.share('1', [{ type: 'organization', targetId: 'o1', permission: 'view' }]);
     const request = http.expectOne('/api/v1/filters/1/shares');
@@ -99,7 +99,7 @@ describe('FilterStore', () => {
 
   it('removes a deleted filter', async () => {
     store.load('all');
-    http.expectOne((r) => r.url === '/api/v1/filters').flush({ data: [dto('1', 'Mine')] });
+    http.expectOne((r) => r.url === '/api/v1/filters').flush({ data: [dto('1', 'Mío')] });
     const gone = store.remove('1');
     http.expectOne('/api/v1/filters/1').flush(null, { status: 204, statusText: 'No Content' });
     await gone;
