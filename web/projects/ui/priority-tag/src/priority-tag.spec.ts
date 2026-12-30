@@ -13,17 +13,17 @@ function render(priority: { name: string; icon: string; color: string }): HTMLEl
 
 describe('PriorityTag', () => {
   it('renders the name of the catalog priority', () => {
-    const el = render({ name: 'Máxima', icon: 'chevrons-up', color: 'red' });
-    expect(el.textContent?.trim()).toBe('Máxima');
+    const el = render({ name: 'Highest', icon: 'chevrons-up', color: 'red' });
+    expect(el.textContent?.trim()).toBe('Highest');
   });
 
   it('renders custom priority names', () => {
-    const el = render({ name: 'Bloqueante', icon: 'alert', color: 'pink' });
-    expect(el.textContent?.trim()).toBe('Bloqueante');
+    const el = render({ name: 'Blocker', icon: 'alert', color: 'pink' });
+    expect(el.textContent?.trim()).toBe('Blocker');
   });
 
   it('draws the icon in the color of the entry and hides it from assistive technology', () => {
-    const el = render({ name: 'Alta', icon: 'arrow-up', color: 'orange' });
+    const el = render({ name: 'High', icon: 'arrow-up', color: 'orange' });
     const icon = el.querySelector('app-catalog-icon');
     expect(icon?.getAttribute('data-color')).toBe('orange');
     expect(icon?.getAttribute('aria-hidden')).toBe('true');
