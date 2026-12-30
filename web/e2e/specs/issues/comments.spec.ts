@@ -45,7 +45,7 @@ test.describe('issue comments', () => {
     // Edit leaves the marker.
     await comment.getByRole('button', { name: 'Edit' }).first().click();
     await page.getByRole('textbox', { name: 'Edit comment' }).click();
-    await page.keyboard.type(' (editado)');
+    await page.keyboard.type(' (edited)');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(comment.getByRole('button', { name: 'View the edit history' })).toBeVisible();
   });
