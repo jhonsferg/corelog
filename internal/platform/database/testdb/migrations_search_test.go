@@ -33,12 +33,12 @@ func TestMigrationsSearchRoundTrip(t *testing.T) {
 	exec(`INSERT INTO users (id, name, display_name, email, password_hash, role) VALUES ($1, 'o', 'o', 'o@example.test', 'x', 'user'), ($2, 'l', 'l', 'l@example.test', 'x', 'user')`, owner, loner)
 	exec(`INSERT INTO organization_members (organization_id, user_id, role) VALUES ($1, $2, 'member')`, org, owner)
 	exec(`INSERT INTO saved_filters (id, owner_id, name, filters) VALUES
-		($1, $4, 'Open high', '{"status":"open","priority":"high","issue_type":"bug"}'),
-		($2, $4, 'Text and dates', '{"query":"say \"hello\"","due_from":"2026-01-01T00:00:00Z","due_to":"2026-02-01T00:00:00Z"}'),
-		($3, $5, 'Without organization', '{"status":"closed"}')`, f1, f2, f3, owner, loner)
+		($1, $4, 'Abiertas altas', '{"status":"open","priority":"high","issue_type":"bug"}'),
+		($2, $4, 'Texto y fechas', '{"query":"say \"hola\"","due_from":"2026-01-01T00:00:00Z","due_to":"2026-02-01T00:00:00Z"}'),
+		($3, $5, 'Sin organizacion', '{"status":"closed"}')`, f1, f2, f3, owner, loner)
 	exec(`INSERT INTO projects (id, organization_id, key, name, type, template, lead_id, visibility) VALUES ($1, $2, 'SRCH', 'Search', 'scrum', 'scrum', $3, 'open')`, project, org, owner)
 	exec(`INSERT INTO issues (id, project_id, summary, description, status, priority, reporter_id, issue_type, key_number, rank, issue_type_id, priority_id)
-		SELECT gen_random_uuid(), p.id, 'Example search', 'long description text', 'open', 'medium', $1, 'task', 9999, 'm',
+		SELECT gen_random_uuid(), p.id, 'Búsqueda de ejemplo', 'texto largo de descripción', 'open', 'medium', $1, 'task', 9999, 'm',
 		       (SELECT id FROM issue_types WHERE organization_id = p.organization_id AND legacy_key = 'task'),
 		       (SELECT id FROM priorities WHERE organization_id = p.organization_id AND legacy_key = 'medium')
 		FROM projects p WHERE p.id = $2`, owner, project)
@@ -48,7 +48,7 @@ func TestMigrationsSearchRoundTrip(t *testing.T) {
 	if got := scalar(`SELECT query_text FROM filters WHERE id = '` + f1 + `'`); got != `statusCategory = todo AND priority = "Alta" AND type = "Error"` {
 		t.Fatalf("converted filter 1 = %q", got)
 	}
-	if got := scalar(`SELECT query_text FROM filters WHERE id = '` + f2 + `'`); got != `text ~ "say \"hello\"" AND due >= "2026-01-01" AND due <= "2026-02-01"` {
+	if got := scalar(`SELECT query_text FROM filters WHERE id = '` + f2 + `'`); got != `text ~ "say \"hola\"" AND due >= "2026-01-01" AND due <= "2026-02-01"` {
 		t.Fatalf("converted filter 2 = %q", got)
 	}
 	if got := scalar(`SELECT count(*)::text FROM filters WHERE id = '` + f3 + `'`); got != "0" {
@@ -61,7 +61,7 @@ func TestMigrationsSearchRoundTrip(t *testing.T) {
 		t.Fatal("the legacy table must be left in place")
 	}
 	// The generated document is populated and indexed.
-	if got := scalar(`SELECT count(*)::text FROM issues WHERE search_vector @@ websearch_to_tsquery('spanish', 'search')`); got != "1" {
+	if got := scalar(`SELECT count(*)::text FROM issues WHERE search_vector @@ websearch_to_tsquery('spanish', 'busqueda')`); got != "1" {
 		t.Fatalf("search_vector backfill = %s", got)
 	}
 	for _, idx := range []string{"idx_issues_search_vector", "idx_comments_fts", "uq_filters_owner_name", "idx_filter_shares_target", "idx_filter_subscriptions_user"} {
