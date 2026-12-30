@@ -53,22 +53,22 @@ const ENTITY_TYPES = [
 ];
 
 const ENTITY_LABELS: Readonly<Record<string, string>> = {
-  issue: 'Incidencia',
-  project: 'Proyecto',
-  organization: 'Organización',
-  user: 'Usuario',
-  team: 'Equipo',
+  issue: 'Issue',
+  project: 'Project',
+  organization: 'Organization',
+  user: 'User',
+  team: 'Team',
   sprint: 'Sprint',
-  version: 'Versión',
-  comment: 'Comentario',
-  board: 'Tablero',
-  workflow: 'Flujo de trabajo',
-  filter: 'Filtro',
-  dashboard: 'Panel',
-  calendar_event: 'Evento',
+  version: 'Version',
+  comment: 'Comment',
+  board: 'Board',
+  workflow: 'Workflow',
+  filter: 'Filter',
+  dashboard: 'Dashboard',
+  calendar_event: 'Event',
   webhook: 'Webhook',
-  api_token: 'Token de API',
-  automation: 'Automatización',
+  api_token: 'API token',
+  automation: 'Automation',
 };
 
 const ALL = '';
@@ -103,13 +103,13 @@ export class AuditPage {
   private readonly directory = inject(UserDirectoryApiService);
   private readonly platform = inject(ActivatedRoute).snapshot.data['scope'] === 'platform';
 
-  protected readonly title = this.platform ? 'Auditoría de la plataforma' : 'Auditoría';
+  protected readonly title = this.platform ? 'Platform audit' : 'Audit';
   protected readonly subtitle = this.platform
-    ? 'Registro de lo que ocurre en toda la plataforma. Solo lectura.'
-    : 'Registro de lo que ocurre en tu organización: quién hizo qué y cuándo. Solo lectura.';
+    ? 'Record of what happens across the whole platform. Read only.'
+    : 'Record of what happens in your organization: who did what and when. Read only.';
 
   protected readonly entityOptions: readonly SelectFieldOption[] = [
-    { value: ALL, label: 'Todos los tipos' },
+    { value: ALL, label: 'All types' },
     ...ENTITY_TYPES.map((value) => ({ value, label: ENTITY_LABELS[value] ?? value })),
   ];
 
@@ -122,7 +122,7 @@ export class AuditPage {
   protected readonly selected = signal<AuditEntry | null>(null);
   protected readonly exporting = signal(false);
   protected readonly exportError = signal<string | null>(null);
-  protected readonly loadFailed = 'No se pudo cargar el registro de auditoría. Inténtalo de nuevo.';
+  protected readonly loadFailed = 'The audit log could not be loaded. Try again.';
 
   protected readonly rangeInvalid = computed(() => {
     const from = this.from();
@@ -218,7 +218,7 @@ export class AuditPage {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `auditoria-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.download = `audit-${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.append(link);
       link.click();
       link.remove();
@@ -231,7 +231,7 @@ export class AuditPage {
   }
 
   protected formatDate(iso: string): string {
-    return new Date(iso).toLocaleString('es-ES', {
+    return new Date(iso).toLocaleString('en-US', {
       day: '2-digit',
       month: 'short',
       year: 'numeric',
