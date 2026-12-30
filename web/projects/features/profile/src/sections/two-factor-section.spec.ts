@@ -75,7 +75,7 @@ function fillRegenerate(password: string, code: string): void {
 
 function clickGenerate(): void {
   const button = Array.from(document.querySelectorAll('button')).find(
-    (item) => item.textContent?.trim() === 'Generar',
+    (item) => item.textContent?.trim() === 'Generate',
   );
   button?.click();
 }
@@ -89,7 +89,7 @@ describe('ProfileTwoFactorSection', () => {
     await settle(fixture);
     const qr = document.querySelector('[data-testid="two-factor-qr"]');
     expect(qr?.getAttribute('role')).toBe('img');
-    expect(qr?.getAttribute('aria-label')).toContain('Código QR');
+    expect(qr?.getAttribute('aria-label')).toContain('QR code');
     expect(document.querySelector('[data-testid="two-factor-secret"]')?.textContent).toContain(
       'JBSW Y3DP EHPK 3PXP',
     );
@@ -148,7 +148,7 @@ describe('ProfileTwoFactorSection', () => {
     clickGenerate();
     await settle(fixture);
     expect(document.querySelector('[role="alert"]')?.textContent).toContain(
-      'La contraseña no es correcta.',
+      'The password is not correct.',
     );
     expect(document.querySelector<HTMLInputElement>('app-password-input input')?.value).toBe('');
   });
@@ -169,15 +169,15 @@ describe('ProfileTwoFactorSection', () => {
     clickGenerate();
     await settle(fixture);
     expect(document.querySelector('[role="alert"]')?.textContent).toContain(
-      'Inténtalo de nuevo en 2 minutos.',
+      'Try again in 2 minutes.',
     );
   });
 
   it('lists the actions for an account that already has it', async () => {
     const { fixture, root } = setup(ON);
     await settle(fixture);
-    expect(root.textContent).toContain('Activada');
-    expect(root.textContent).toContain('8 códigos de recuperación');
+    expect(root.textContent).toContain('On');
+    expect(root.textContent).toContain('8 unused recovery codes');
     expect(root.querySelector('[data-testid="two-factor-disable"]')).not.toBeNull();
   });
 });
