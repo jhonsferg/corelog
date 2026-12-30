@@ -19,7 +19,7 @@
           <p class="activity-feed__head">
             <span class="activity-feed__actor">{{ item.actorName }}</span>
             <span class="activity-feed__verb">{{
-              item.kind === 'comment' ? 'comentó' : 'actualizó la incidencia'
+              item.kind === 'comment' ? 'commented' : 'updated the issue'
             }}</span>
             <time class="activity-feed__time" [title]="item.timeTitle">{{ item.timeText }}</time>
             @if (item.edited) {
@@ -40,10 +40,10 @@
                     @if (line.from) {
                       <span class="activity-feed__from">{{ line.from }}</span>
                     } @else {
-                      <span class="activity-feed__from">vacío</span>
+                      <span class="activity-feed__from">empty</span>
                     }
-                    <i class="pi pi-arrow-right activity-feed__arrow" aria-label="cambió a"></i>
-                    <span class="activity-feed__to">{{ line.to ?? 'vacío' }}</span>
+                    <i class="pi pi-arrow-right activity-feed__arrow" aria-label="changed to"></i>
+                    <span class="activity-feed__to">{{ line.to ?? 'empty' }}</span>
                   }
                 </li>
               }
@@ -61,7 +61,7 @@
       [disabled]="loadingMore()"
       (click)="loadMore.emit()"
     >
-      {{ loadingMore() ? 'Cargando…' : 'Cargar más' }}
+      {{ loadingMore() ? 'Loading…' : 'Load more' }}
     </button>
   }
 }
