@@ -45,7 +45,7 @@ function frame(id: string, extra: Record<string, unknown> = {}): string {
   const dto = {
     id,
     kind: 'issue.assigned',
-    message: `Notice ${id}`,
+    message: `Aviso ${id}`,
     link: '/x',
     read: false,
     created_at: '2026-11-28T10:00:00Z',
@@ -232,13 +232,13 @@ describe('NotificationStream', () => {
         type: 'new_login',
         session_id: 'other',
         notification_id: 'n9',
-        message: 'Signed in from Chrome',
-        data: { title: 'New sign-in', session_id: 'other', actions: [] },
+        message: 'Se inició sesión desde Chrome',
+        data: { title: 'Nuevo inicio de sesión', session_id: 'other', actions: [] },
       }),
     );
     await flush();
     expect(stream.securityAlert()).toEqual(
-      expect.objectContaining({ sessionId: 'other', message: 'Signed in from Chrome' }),
+      expect.objectContaining({ sessionId: 'other', message: 'Se inició sesión desde Chrome' }),
     );
     await vi.advanceTimersByTimeAsync(SECURITY_ALERT_LIFE_MS);
     expect(stream.securityAlert()).toBeNull();
