@@ -23,7 +23,7 @@ func TestSMTPSendBuildsMessage(t *testing.T) {
 		gotFrom, gotTo, gotMsg = from, to, string(msg)
 		return nil
 	}
-	err := s.Send(context.Background(), Message{To: "ana@example.com", Subject: "Recuperación", Text: "hello", HTML: "<p>hello</p>"})
+	err := s.Send(context.Background(), Message{To: "ana@example.com", Subject: "Recuperación", Text: "hola", HTML: "<p>hola</p>"})
 	if err != nil {
 		t.Fatal(err)
 	}
