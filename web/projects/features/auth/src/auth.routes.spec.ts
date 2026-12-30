@@ -11,12 +11,12 @@ describe('AUTH_ROUTES', () => {
       'invite/:token',
     ]);
     expect(AUTH_ROUTES.map((route) => route.title)).toEqual([
-      'Iniciar sesión',
-      'Crear cuenta',
-      'Recuperar contraseña',
-      'Nueva contraseña',
-      'Verificar correo',
-      'Invitación',
+      'Sign in',
+      'Create account',
+      'Recover password',
+      'New password',
+      'Verify email',
+      'Invitation',
     ]);
   });
 
