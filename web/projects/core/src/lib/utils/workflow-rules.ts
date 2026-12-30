@@ -46,7 +46,7 @@ export const PERMISSION_OPTIONS: readonly RuleOption[] = [
   { value: 'transition_issue', label: 'Change status' },
   { value: 'comment_issue', label: 'Comment' },
   { value: 'move_cards', label: 'Move cards' },
-  { value: 'manage_sprints', label: 'Gestionar sprints' },
+  { value: 'manage_sprints', label: 'Manage sprints' },
   { value: 'manage_workflow', label: 'Manage the workflow' },
   { value: 'manage_members', label: 'Manage members' },
   { value: 'edit_project', label: 'Edit the project' },
@@ -161,7 +161,7 @@ export const RULE_SPECS: readonly RuleSpec[] = [
     kind: 'postFunction',
     label: 'Assign the issue',
     description: 'Changes the assignee when the transition runs.',
-    params: [{ key: 'to', label: 'Asignar a', control: 'assignTarget' }],
+    params: [{ key: 'to', label: 'Assign to', control: 'assignTarget' }],
   },
   {
     type: 'set_field',
