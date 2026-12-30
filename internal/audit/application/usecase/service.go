@@ -54,7 +54,7 @@ func (s *Service) ExportOrganization(ctx context.Context, actorID, orgID uuid.UU
 	return s.export(ctx, f, w)
 }
 
-var csvHeader = []string{"id", "date", "actor", "action", "entity", "entity_id", "summary", "ip", "request_id"}
+var csvHeader = []string{"id", "fecha", "actor", "accion", "entidad", "id_entidad", "resumen", "ip", "id_peticion"}
 
 func (s *Service) export(ctx context.Context, f port.ListFilter, w io.Writer) error {
 	cw := csv.NewWriter(w)
