@@ -43,7 +43,7 @@ func (b *builder) orderExpr(f resolved, span coreql.Span) (string, bool) {
 			return val, true
 		}
 	}
-	b.fail(span, domain.CodeInvalidQuery, "cannot sort by field %s", f.name)
+	b.fail(span, domain.CodeInvalidQuery, "no se puede ordenar por el campo %s", f.name)
 	return "", false
 }
 
