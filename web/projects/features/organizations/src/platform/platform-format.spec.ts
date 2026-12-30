@@ -8,7 +8,7 @@ import {
 const NOW = new Date('2026-11-27T12:00:00Z');
 
 describe('platform format', () => {
-  it('words past and future times in Spanish', () => {
+  it('words past and future times', () => {
     expect(relativeTimeLabel('2026-11-27T11:55:00Z', NOW)).toBe('5 minutes ago');
     expect(relativeTimeLabel('2026-11-27T10:00:00Z', NOW)).toBe('2 hours ago');
     expect(relativeTimeLabel('2026-11-27T12:00:30Z', NOW)).toBe('in 30 seconds');
