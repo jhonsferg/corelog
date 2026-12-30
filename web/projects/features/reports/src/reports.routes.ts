@@ -7,13 +7,13 @@ import { Routes } from '@angular/router';
 export const REPORTS_ROUTES: Routes = [
   {
     path: '',
-    title: 'Reportes',
+    title: 'Reports',
     loadComponent: () =>
       import('./reports-hub-page/reports-hub-page').then((m) => m.ReportsHubPage),
   },
   {
     path: ':kind',
-    title: 'Reporte',
+    title: 'Report',
     loadComponent: () => import('./report-page/report-page').then((m) => m.ReportPage),
   },
 ];
