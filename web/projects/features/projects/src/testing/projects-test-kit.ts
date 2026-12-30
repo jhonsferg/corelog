@@ -41,7 +41,7 @@ function spies(
 export function userOf(role: AppRole, id = ME_ID): User {
   return {
     id,
-    name: 'Ana Pérez',
+    name: 'Ana Perez',
     email: 'ana@example.com',
     role,
     teamId: null,
@@ -62,7 +62,7 @@ export function projectOf(overrides: Partial<Project> = {}): Project {
     organizationId: ORG_ID,
     key: 'CORE',
     name: 'CoreLog',
-    description: 'Plataforma de trabajo',
+    description: 'Work platform',
     type: 'kanban',
     leadId: ME_ID,
     visibility: 'open',
