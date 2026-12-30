@@ -38,8 +38,8 @@ export const NAME_MAX = 120;
 export const DESCRIPTION_MAX = 2000;
 
 export const ASSIGNEE_OPTIONS: readonly SelectFieldOption[] = [
-  { value: 'unassigned', label: 'Sin asignar' },
-  { value: 'lead', label: 'Asignar al líder del proyecto' },
+  { value: 'unassigned', label: 'Unassigned' },
+  { value: 'lead', label: 'Assign to the project lead' },
 ];
 
 interface DetailsValues {
@@ -128,7 +128,7 @@ export class ProjectDetailsPage implements UnsavedChangesAware {
     if (leadId) ids.add(leadId);
     return [...ids]
       .map((id) => ({ value: id, label: this.context.personOf(id).name }))
-      .sort((a, b) => a.label.localeCompare(b.label, 'es'));
+      .sort((a, b) => a.label.localeCompare(b.label, 'en'));
   });
 
   private readonly versionKey = computed(() => {
@@ -190,7 +190,7 @@ export class ProjectDetailsPage implements UnsavedChangesAware {
           // A lead transfer changes who can do what, for the caller included.
           this.context.reloadProjectData(updated.id);
           this.current.reloadPermissions();
-          this.notify.success('Detalles del proyecto guardados');
+          this.notify.success('Project details saved');
         },
         error: (error: unknown) => {
           this.saving.set(false);
@@ -218,8 +218,7 @@ export class ProjectDetailsPage implements UnsavedChangesAware {
         mapped = true;
       }
     }
-    if (!mapped)
-      this.failure.set(settingsErrorMessage(error, 'No se pudieron guardar los cambios.'));
+    if (!mapped) this.failure.set(settingsErrorMessage(error, 'The changes could not be saved.'));
   }
 
   protected errorOf(name: 'name' | 'description' | 'leadId'): string | undefined {
@@ -227,9 +226,9 @@ export class ProjectDetailsPage implements UnsavedChangesAware {
     if (!(control.touched || this.submitted()) || !control.errors) return undefined;
     if (control.errors['server']) return String(control.errors['server']);
     if (control.errors['required']) {
-      return name === 'name' ? 'Escribe el nombre del proyecto.' : 'Elige a la persona que lidera.';
+      return name === 'name' ? 'Write the project name.' : 'Choose the person who leads.';
     }
-    if (control.errors['maxlength']) return 'El texto es demasiado largo.';
+    if (control.errors['maxlength']) return 'The text is too long.';
     return undefined;
   }
 }
