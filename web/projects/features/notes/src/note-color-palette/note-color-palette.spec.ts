@@ -22,7 +22,7 @@ function setup() {
 }
 
 describe('NoteColorPalette', () => {
-  it('offers the eight colors as a radio group with Spanish names', () => {
+  it('offers the eight colors as a radio group with names', () => {
     const { swatches } = setup();
     expect(swatches().map((s) => s.getAttribute('aria-label'))).toEqual([
       'Yellow',
