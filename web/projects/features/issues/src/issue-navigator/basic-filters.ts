@@ -27,14 +27,14 @@ export interface FilterOptionItem {
 }
 
 const STATUS_CATEGORY_OPTIONS: FilterOptionItem[] = [
-  { value: 'todo', label: 'Por hacer' },
-  { value: 'in_progress', label: 'En curso' },
-  { value: 'done', label: 'Hecho' },
+  { value: 'todo', label: 'To Do' },
+  { value: 'in_progress', label: 'In Progress' },
+  { value: 'done', label: 'Done' },
 ];
 
 const PEOPLE_EXTRAS: FilterOptionItem[] = [
   { value: ASSIGNED_TO_ME, label: 'Yo' },
-  { value: UNASSIGNED, label: 'Sin asignar' },
+  { value: UNASSIGNED, label: 'Unassigned' },
 ];
 
 /** Delay before typed text becomes a filter, in milliseconds. */
