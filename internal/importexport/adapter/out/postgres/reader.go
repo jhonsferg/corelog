@@ -37,10 +37,10 @@ func (r *Reader) ProjectKey(ctx context.Context, projectID uuid.UUID) (string, e
 	var key string
 	err := sqlx.GetContext(ctx, r.ext(ctx), &key, `SELECT key FROM projects WHERE id = $1 AND deleted_at IS NULL`, projectID)
 	if errors.Is(err, sql.ErrNoRows) {
-		return "", apperror.WithCode(apperror.KindNotFound, "project.not_found", "Project not found")
+		return "", apperror.WithCode(apperror.KindNotFound, "project.not_found", "Proyecto no encontrado")
 	}
 	if err != nil {
-		return "", internal("could not read the project", err)
+		return "", internal("no se pudo leer el proyecto", err)
 	}
 	return key, nil
 }
@@ -65,7 +65,7 @@ func (r *Reader) Rows(ctx context.Context, projectID uuid.UUID, ids []uuid.UUID)
 		LEFT JOIN users rp ON rp.id = i.reporter_id
 		WHERE i.project_id = ? AND i.deleted_at IS NULL AND i.id IN (?)`, projectID, ids)
 	if err != nil {
-		return nil, internal("could not prepare the export", err)
+		return nil, internal("no se pudo preparar la exportacion", err)
 	}
 	var rows []struct {
 		ID          uuid.UUID         `db:"id"`
@@ -84,7 +84,7 @@ func (r *Reader) Rows(ctx context.Context, projectID uuid.UUID, ids []uuid.UUID)
 		Labels      database.TextList `db:"labels"`
 	}
 	if err := sqlx.SelectContext(ctx, r.ext(ctx), &rows, r.db.Rebind(query), args...); err != nil {
-		return nil, internal("could not read the issues", err)
+		return nil, internal("no se pudo leer las incidencias", err)
 	}
 	byID := make(map[uuid.UUID]port.ExportRow, len(rows))
 	for _, row := range rows {
@@ -117,10 +117,10 @@ func (r *Reader) Dump(ctx context.Context, projectID uuid.UUID, now time.Time) (
 	err := sqlx.GetContext(ctx, ex, &project, `SELECT id, key, name, description, type, visibility, created_at
 		FROM projects WHERE id = $1 AND deleted_at IS NULL`, projectID)
 	if errors.Is(err, sql.ErrNoRows) {
-		return dump, apperror.WithCode(apperror.KindNotFound, "project.not_found", "Project not found")
+		return dump, apperror.WithCode(apperror.KindNotFound, "project.not_found", "Proyecto no encontrado")
 	}
 	if err != nil {
-		return dump, internal("could not read the project", err)
+		return dump, internal("no se pudo leer el proyecto", err)
 	}
 	dump.Project = map[string]any{"id": project.ID, "key": project.Key, "name": project.Name, "description": project.Description,
 		"type": project.Type, "visibility": project.Visibility, "created_at": project.CreatedAt}
@@ -151,7 +151,7 @@ func (r *Reader) Dump(ctx context.Context, projectID uuid.UUID, now time.Time) (
 		LEFT JOIN statuses s ON s.id = i.status_id LEFT JOIN users a ON a.id = i.assignee_id
 		JOIN users rp ON rp.id = i.reporter_id
 		WHERE i.project_id = $1 AND i.deleted_at IS NULL ORDER BY i.key_number LIMIT $2`, projectID, dumpMaxIssues+1); err != nil {
-		return dump, internal("could not read the issues", err)
+		return dump, internal("no se pudieron leer las incidencias", err)
 	}
 	if len(issues) > dumpMaxIssues {
 		issues, dump.Truncated = issues[:dumpMaxIssues], true
@@ -177,7 +177,7 @@ func (r *Reader) Dump(ctx context.Context, projectID uuid.UUID, now time.Time) (
 		JOIN issues i ON i.id = c.issue_id JOIN users u ON u.id = c.author_id
 		WHERE i.project_id = $1 AND i.deleted_at IS NULL AND c.deleted_at IS NULL ORDER BY c.created_at LIMIT $2`,
 		projectID, dumpMaxComments+1); err != nil {
-		return dump, internal("could not read the comments", err)
+		return dump, internal("no se pudieron leer los comentarios", err)
 	}
 	if len(comments) > dumpMaxComments {
 		comments, dump.Truncated = comments[:dumpMaxComments], true
@@ -200,7 +200,7 @@ func (r *Reader) Dump(ctx context.Context, projectID uuid.UUID, now time.Time) (
 		JOIN issues i ON i.id = w.issue_id JOIN users u ON u.id = w.author_id
 		WHERE i.project_id = $1 AND i.deleted_at IS NULL AND w.deleted_at IS NULL ORDER BY w.started_at LIMIT $2`,
 		projectID, dumpMaxWorklogs+1); err != nil {
-		return dump, internal("could not read the worklogs", err)
+		return dump, internal("no se pudieron leer los registros de trabajo", err)
 	}
 	if len(logs) > dumpMaxWorklogs {
 		logs, dump.Truncated = logs[:dumpMaxWorklogs], true
@@ -223,7 +223,7 @@ func (r *Reader) Dump(ctx context.Context, projectID uuid.UUID, now time.Time) (
 		JOIN projects tp ON tp.id = ti.project_id
 		WHERE si.project_id = $1 AND si.deleted_at IS NULL AND ti.deleted_at IS NULL AND l.deleted_at IS NULL ORDER BY l.created_at LIMIT $2`,
 		projectID, dumpMaxLinks+1); err != nil {
-		return dump, internal("could not read the links", err)
+		return dump, internal("no se pudieron leer los vinculos", err)
 	}
 	if len(links) > dumpMaxLinks {
 		links, dump.Truncated = links[:dumpMaxLinks], true
