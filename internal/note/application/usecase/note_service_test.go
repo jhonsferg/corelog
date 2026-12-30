@@ -381,14 +381,14 @@ func TestSearchOwnRules(t *testing.T) {
 	svc, _, _, _ := newTestService()
 	ctx := context.Background()
 	user := uuid.New()
-	if _, err := svc.Create(ctx, user, domain.Fields{Title: "Plan de compras"}); err != nil {
+	if _, err := svc.Create(ctx, user, domain.Fields{Title: "Shopping plan"}); err != nil {
 		t.Fatal(err)
 	}
 	hits, err := svc.SearchOwn(ctx, user, "   ", 10)
 	if err != nil || len(hits) != 0 {
 		t.Fatalf("blank query must return no hits: %v %d", err, len(hits))
 	}
-	hits, err = svc.SearchOwn(ctx, user, "compras", 0)
+	hits, err = svc.SearchOwn(ctx, user, "plan", 0)
 	if err != nil || len(hits) != 1 {
 		t.Fatalf("expected one hit with default limit: %v %d", err, len(hits))
 	}
