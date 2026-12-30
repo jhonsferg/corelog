@@ -324,7 +324,7 @@ func decodeStrict(r *http.Request, into any) error {
 	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(into); err != nil {
-		return apperror.New(apperror.KindValidation, "cuerpo de la petición no válido")
+		return apperror.New(apperror.KindValidation, "request body not valid")
 	}
 	return nil
 }
@@ -347,7 +347,7 @@ func callerOf(w http.ResponseWriter, r *http.Request) (caller, bool) {
 func pathID(w http.ResponseWriter, r *http.Request, name string) (uuid.UUID, bool) {
 	id, err := uuid.Parse(chi.URLParam(r, name))
 	if err != nil {
-		httpresponse.Error(w, apperror.New(apperror.KindValidation, "identificador no válido"))
+		httpresponse.Error(w, apperror.New(apperror.KindValidation, "identifier not valid"))
 		return uuid.Nil, false
 	}
 	return id, true
@@ -456,7 +456,7 @@ func (h *Handler) updateBoard(w http.ResponseWriter, r *http.Request) {
 		if string(body.DoneRetentionDays) != "null" {
 			var days int
 			if err := json.Unmarshal(body.DoneRetentionDays, &days); err != nil {
-				httpresponse.Error(w, apperror.New(apperror.KindValidation, "cuerpo de la petición no válido"))
+				httpresponse.Error(w, apperror.New(apperror.KindValidation, "request body not valid"))
 				return
 			}
 			in.DoneRetentionDays = &days
@@ -529,12 +529,12 @@ func (h *Handler) replaceQueries(w http.ResponseWriter, r *http.Request, call fu
 	}
 	var raw map[string]json.RawMessage
 	if err := decodeStrict(r, &raw); err != nil || len(raw) != 1 || raw[key] == nil {
-		httpresponse.Error(w, apperror.New(apperror.KindValidation, "cuerpo de la petición no válido"))
+		httpresponse.Error(w, apperror.New(apperror.KindValidation, "request body not valid"))
 		return
 	}
 	var items []queryInput
 	if err := json.Unmarshal(raw[key], &items); err != nil {
-		httpresponse.Error(w, apperror.New(apperror.KindValidation, "cuerpo de la petición no válido"))
+		httpresponse.Error(w, apperror.New(apperror.KindValidation, "request body not valid"))
 		return
 	}
 	in := make([]port.QueryInput, 0, len(items))
@@ -559,7 +559,7 @@ func (h *Handler) viewBoard(w http.ResponseWriter, r *http.Request) {
 		for _, part := range strings.Split(raw, ",") {
 			id, err := uuid.Parse(strings.TrimSpace(part))
 			if err != nil {
-				httpresponse.Error(w, apperror.New(apperror.KindValidation, "el filtro rápido no es válido"))
+				httpresponse.Error(w, apperror.New(apperror.KindValidation, "the quick filter is not valid"))
 				return
 			}
 			query.QuickFilterIDs = append(query.QuickFilterIDs, id)
@@ -572,7 +572,7 @@ func (h *Handler) viewBoard(w http.ResponseWriter, r *http.Request) {
 	default:
 		id, err := uuid.Parse(sprint)
 		if err != nil {
-			httpresponse.Error(w, apperror.New(apperror.KindValidation, "sprint debe ser active, all, none o un identificador"))
+			httpresponse.Error(w, apperror.New(apperror.KindValidation, "sprint must be active, all, none or an identifier"))
 			return
 		}
 		query.Sprint = port.SprintSelector{Mode: "id", ID: id}
@@ -633,7 +633,7 @@ func (h *Handler) moveBoardCard(w http.ResponseWriter, r *http.Request) {
 	}
 	var body moveBoardRequest
 	if err := decodeStrict(r, &body); err != nil || body.ColumnID == uuid.Nil {
-		httpresponse.Error(w, apperror.New(apperror.KindValidation, "cuerpo de la petición no válido"))
+		httpresponse.Error(w, apperror.New(apperror.KindValidation, "request body not valid"))
 		return
 	}
 	result, err := h.boards.MoveCard(r.Context(), boardID, c.actorID, c.role, port.MoveInput{
