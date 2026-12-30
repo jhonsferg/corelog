@@ -1,28 +1,22 @@
 <div class="transition-table">
   @if (rows().length === 0) {
     <p class="transition-table__empty" data-testid="workflow-no-transitions">
-      Este flujo todavía no tiene transiciones. Sin ellas nadie puede cambiar el estado de una
-      incidencia.
+      This workflow has no transitions yet. Without them nobody can change the status of an issue.
     </p>
   } @else {
-    <div
-      class="transition-table__scroll"
-      role="region"
-      aria-label="Tabla de transiciones"
-      tabindex="0"
-    >
+    <div class="transition-table__scroll" role="region" aria-label="Transition table" tabindex="0">
       <table class="transition-table__table" data-testid="workflow-transitions">
         <caption class="transition-table__caption">
-          Transiciones del flujo de trabajo
+          Workflow transitions
         </caption>
         <thead>
           <tr>
-            <th scope="col">Nombre</th>
-            <th scope="col">Desde</th>
-            <th scope="col">Hasta</th>
-            <th scope="col">Reglas</th>
+            <th scope="col">Name</th>
+            <th scope="col">From</th>
+            <th scope="col">To</th>
+            <th scope="col">Rules</th>
             @if (canEdit()) {
-              <th scope="col"><span class="transition-table__sr">Acciones</span></th>
+              <th scope="col"><span class="transition-table__sr">Actions</span></th>
             }
           </tr>
         </thead>
@@ -44,9 +38,9 @@
                   {{ row.transition.name }}
                 </button>
               </th>
-              <td data-label="Desde">
+              <td data-label="From">
                 @if (row.transition.from.length === 0) {
-                  <span class="transition-table__any">Cualquiera</span>
+                  <span class="transition-table__any">Any</span>
                 } @else {
                   <span class="transition-table__statuses">
                     @for (status of row.from; track status.ref) {
@@ -63,7 +57,7 @@
                   </span>
                 }
               </td>
-              <td data-label="Hasta">
+              <td data-label="To">
                 @if (row.to; as to) {
                   <span
                     class="transition-table__status"
@@ -74,27 +68,27 @@
                   >
                 }
               </td>
-              <td data-label="Reglas">
+              <td data-label="Rules">
                 <span class="transition-table__badges">
                   @if (row.counts.conditions > 0) {
                     <span class="transition-table__badge">{{
-                      badge(row.counts.conditions, 'condición', 'condiciones')
+                      badge(row.counts.conditions, 'condition', 'conditions')
                     }}</span>
                   }
                   @if (row.counts.validators > 0) {
                     <span class="transition-table__badge">{{
-                      badge(row.counts.validators, 'validación', 'validaciones')
+                      badge(row.counts.validators, 'validation', 'validations')
                     }}</span>
                   }
                   @if (row.counts.postFunctions > 0) {
                     <span class="transition-table__badge">{{
-                      badge(row.counts.postFunctions, 'acción posterior', 'acciones posteriores')
+                      badge(row.counts.postFunctions, 'later action', 'later actions')
                     }}</span>
                   }
                   @if (
                     row.counts.conditions + row.counts.validators + row.counts.postFunctions === 0
                   ) {
-                    <span class="transition-table__none">Sin reglas</span>
+                    <span class="transition-table__none">No rules</span>
                   }
                 </span>
               </td>
@@ -105,8 +99,8 @@
                     severity="secondary"
                     [text]="true"
                     class="touch-target"
-                    [ariaLabel]="'Duplicar ' + row.transition.name"
-                    appTooltip="Duplicar"
+                    [ariaLabel]="'Duplicate ' + row.transition.name"
+                    appTooltip="Duplicate"
                     (onClick)="duplicated.emit(row.transition.id)"
                   />
                   <p-button
@@ -114,8 +108,8 @@
                     severity="danger"
                     [text]="true"
                     class="touch-target"
-                    [ariaLabel]="'Eliminar ' + row.transition.name"
-                    appTooltip="Eliminar"
+                    [ariaLabel]="'Delete ' + row.transition.name"
+                    appTooltip="Delete"
                     (onClick)="removed.emit(row.transition.id)"
                   />
                 </td>
@@ -131,7 +125,7 @@
     <div class="transition-table__footer">
       <p-button
         icon="pi pi-plus"
-        label="Añadir transición"
+        label="Add transition"
         severity="secondary"
         [outlined]="true"
         size="small"
