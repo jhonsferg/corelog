@@ -12,7 +12,7 @@ const maxMessageRunes = 300
 func Describe(event Event, key, summary, actor, detail string) string {
 	who := strings.TrimSpace(actor)
 	if who == "" {
-		who = "Someone"
+		who = "Alguien"
 	}
 	target := strings.TrimSpace(key)
 	if s := strings.TrimSpace(summary); s != "" {
@@ -23,38 +23,38 @@ func Describe(event Event, key, summary, actor, detail string) string {
 		}
 	}
 	if target == "" {
-		target = "an issue"
+		target = "una incidencia"
 	}
 	var text string
 	switch event {
 	case EventIssueCreated:
-		text = who + " created " + target
+		text = who + " creo " + target
 	case EventIssueAssigned:
-		text = "You were assigned the issue: " + target
+		text = "Te asignaron la incidencia: " + target
 	case EventIssueCommented:
-		text = who + " commented on " + target
+		text = who + " comento en " + target
 	case EventIssueMentioned:
-		text = who + " mentioned you in " + target
+		text = who + " te menciono en " + target
 	case EventIssueTransitioned:
-		text = who + " changed the status of " + target
+		text = who + " cambio el estado de " + target
 	case EventIssueResolved:
-		text = who + " resolved " + target
+		text = who + " resolvio " + target
 	case EventIssueUpdated:
-		text = who + " updated " + target
+		text = who + " actualizo " + target
 	case EventCommentEdited:
-		text = who + " edited a comment on " + target
+		text = who + " edito un comentario en " + target
 	case EventWorklogLogged:
-		text = who + " logged time on " + target
+		text = who + " registro tiempo en " + target
 	case EventVersionReleased:
-		text = who + " released the version"
+		text = who + " publico la version"
 	case EventSprintStarted:
-		text = who + " started the sprint"
+		text = who + " inicio el sprint"
 	case EventSprintCompleted:
-		text = who + " completed the sprint"
+		text = who + " completo el sprint"
 	case EventFilterSubscription:
-		text = "Results of your subscribed filter"
+		text = "Resultados de tu filtro suscrito"
 	default:
-		text = who + " made a change in " + target
+		text = who + " hizo un cambio en " + target
 	}
 	if d := strings.TrimSpace(detail); d != "" {
 		text += " (" + d + ")"
