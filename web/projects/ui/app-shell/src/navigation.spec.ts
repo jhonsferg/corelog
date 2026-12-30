@@ -22,7 +22,7 @@ describe('buildTopNav', () => {
     expect(nav.orgName).toBeNull();
   });
 
-  it('offers Teams to every role and shows the organization name', () => {
+  it('offers Equipos to every role and shows the organization name', () => {
     const nav = buildTopNav(org);
     expect(nav.menus.find((m) => m.key === 'teams')?.path).toBe('/teams');
     expect(nav.orgName).toBe('Acme');
@@ -37,9 +37,9 @@ describe('buildTopNav', () => {
     expect(buildTopNav(org).menus).toEqual(buildTopNav(null).menus);
   });
 
-  it('lists View people under Teams, pointing at /people', () => {
+  it('lists Ver personas under Equipos, pointing at /people', () => {
     const teams = buildTopNav(org).menus.find((m) => m.key === 'teams');
-    expect(teams?.extras).toEqual([{ key: 'people', label: 'View people', path: '/people' }]);
+    expect(teams?.extras).toEqual([{ key: 'people', label: 'Ver personas', path: '/people' }]);
     expect(buildTopNav(org).menus.find((m) => m.key === 'projects')?.extras).toBeUndefined();
   });
 
@@ -117,7 +117,7 @@ describe('buildSidebar', () => {
       '/profile/privacy',
     ]);
     expect(sidebarTitleOf({ kind: 'project', projectId: 'p1' }, DEFAULT_SHELL_NAV_CONFIG)).toBe(
-      'Project',
+      'Proyecto',
     );
     expect(sidebarTitleOf({ kind: 'global' }, DEFAULT_SHELL_NAV_CONFIG)).toBe('');
   });
