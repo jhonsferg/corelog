@@ -85,7 +85,7 @@ func (h *Handler) projectID(r *http.Request, actorID uuid.UUID, globalRole strin
 	if value := r.URL.Query().Get("organization_id"); value != "" {
 		parsed, err := uuid.Parse(value)
 		if err != nil {
-			return uuid.Nil, apperror.WithCode(apperror.KindValidation, "validation.failed", "organization_id debe ser un UUID válido")
+			return uuid.Nil, apperror.WithCode(apperror.KindValidation, "validation.failed", "organization_id must be a valid UUID")
 		}
 		orgID = parsed
 	}
@@ -96,7 +96,7 @@ func (h *Handler) projectID(r *http.Request, actorID uuid.UUID, globalRole strin
 func pathUUID(r *http.Request, name string) (uuid.UUID, error) {
 	id, err := uuid.Parse(chi.URLParam(r, name))
 	if err != nil {
-		return uuid.Nil, apperror.WithCode(apperror.KindValidation, "validation.failed", "el identificador no es un UUID válido")
+		return uuid.Nil, apperror.WithCode(apperror.KindValidation, "validation.failed", "the identifier is not a valid UUID")
 	}
 	return id, nil
 }
@@ -389,7 +389,7 @@ func (h *Handler) DeleteStatus(w http.ResponseWriter, r *http.Request) {
 	if value := r.URL.Query().Get("reassign_to"); value != "" {
 		parsed, err := uuid.Parse(value)
 		if err != nil {
-			writeError(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "reassign_to debe ser un UUID válido"))
+			writeError(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "reassign_to must be a valid UUID"))
 			return
 		}
 		reassignTo = parsed
@@ -423,7 +423,7 @@ func (h *Handler) ReorderStatuses(w http.ResponseWriter, r *http.Request) {
 	for _, text := range body.StatusIDs {
 		id, err := uuid.Parse(text)
 		if err != nil {
-			writeError(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "status_ids debe contener UUID válidos"))
+			writeError(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "status_ids must contain valid UUIDs"))
 			return
 		}
 		ids = append(ids, id)
