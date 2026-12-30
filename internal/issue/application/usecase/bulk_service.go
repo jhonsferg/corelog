@@ -329,7 +329,7 @@ func (s *IssueService) bulkTransition(ctx context.Context, id, actorID uuid.UUID
 func bulkFailure(ref string, err error) port.BulkFailure {
 	var appErr *apperror.Error
 	if !errors.As(err, &appErr) || appErr.Kind == apperror.KindInternal {
-		return port.BulkFailure{Ref: ref, Code: "issue.internal_error", Message: "the change could not be applied to the issue"}
+		return port.BulkFailure{Ref: ref, Code: "issue.internal_error", Message: "no se pudo aplicar el cambio a la incidencia"}
 	}
 	code := appErr.Code
 	if code == "" {
