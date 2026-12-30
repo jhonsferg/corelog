@@ -36,9 +36,8 @@ export interface InlineEditOption {
   readonly label: string;
 }
 
-export const INLINE_EDIT_SAVE_ERROR =
-  'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.';
-const EMPTY_TEXT = 'Sin valor';
+export const INLINE_EDIT_SAVE_ERROR = 'Could not save. Check your connection and try again.';
+const EMPTY_TEXT = 'No value';
 
 /** Hint under the editor, or above it when there is no room below. */
 const HINT_POSITIONS: ConnectedPosition[] = [
@@ -84,7 +83,7 @@ function saveErrorMessage(error: unknown): string {
 })
 export class InlineEdit implements ControlValueAccessor {
   protected readonly hintPositions = HINT_POSITIONS;
-  /** Field name, for example "Título". Used as the accessible name of the editor. */
+  /** Field name, for example "Title". Used as the accessible name of the editor. */
   readonly label = input.required<string>();
   readonly type = input<InlineEditType>('text');
   /** Current value; `null` or an empty string means no value. Updated when a save succeeds. */
