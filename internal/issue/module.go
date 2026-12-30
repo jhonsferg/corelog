@@ -33,8 +33,8 @@ func NewModule(repo port.Repository, directory port.UserDirectory, collaboration
 	}
 }
 
-// WithTxManager fija el gestor de transacciones que agrupa asignar y desasignar con su historial.
-// Sin esta llamada las escrituras se ejecutan sin transaccion.
+// WithTxManager sets the transaction manager that groups assign and unassign with their history.
+// Without this call the writes run without a transaction.
 func (m *Module) WithTxManager(tx database.TxManager) *Module {
 	m.service.WithTxManager(tx)
 	return m
