@@ -185,7 +185,7 @@ export class ApiTokensSection {
           ? list.map((t) => (t.id === token.id ? { ...t, revokedAt: new Date().toISOString() } : t))
           : list.filter((t) => t.id !== token.id),
       );
-      this.notifications.success(`The token "${token.name}" was revoked.`);
+      this.notifications.success(`El token «${token.name}» quedó revocado.`);
       this.revoking.set(null);
     } catch (error) {
       this.notifications.error(error);
