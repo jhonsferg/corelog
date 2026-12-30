@@ -182,7 +182,7 @@ describe('LoginPage with an identity provider request', () => {
     await settle(fixture);
 
     expect(el.querySelector('[data-testid="oidc-status"]')?.textContent).toContain(
-      'Acepta los documentos pendientes',
+      'Accept the pending documents',
     );
     http.expectNone(SESSION_URL);
 
@@ -194,9 +194,9 @@ describe('LoginPage with an identity provider request', () => {
   });
 
   it.each([
-    [403, 'No se pudo iniciar la sesión'],
-    [429, 'demasiados intentos'],
-    [500, 'problema del servidor'],
+    [403, 'Could not sign in'],
+    [429, 'too many attempts'],
+    [500, 'server problem'],
   ])(
     'shows a Spanish message with a retry for status %i and retries the session',
     async (status, text) => {
@@ -231,7 +231,7 @@ describe('LoginPage with an identity provider request', () => {
     expect(auth.logout).toHaveBeenCalledOnce();
     expect(assign).not.toHaveBeenCalled();
     expect(el.querySelector('input[formControlName="email"]')).not.toBeNull();
-    expect(el.textContent).toContain('Tu sesión ha caducado');
+    expect(el.textContent).toContain('Your session has expired');
   });
 });
 
