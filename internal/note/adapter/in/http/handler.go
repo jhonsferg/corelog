@@ -275,35 +275,35 @@ func parseListQuery(r *http.Request) (port.ListQuery, error) {
 	if raw := q.Get("pinned"); raw != "" {
 		pinned, err := strconv.ParseBool(raw)
 		if err != nil {
-			return port.ListQuery{}, invalidParam("pinned", "must be true or false")
+			return port.ListQuery{}, invalidParam("pinned", "debe ser true o false")
 		}
 		query.Pinned = &pinned
 	}
 	if raw := q.Get("issue"); raw != "" {
 		id, err := uuid.Parse(raw)
 		if err != nil {
-			return port.ListQuery{}, invalidParam("issue", "identifier not valid")
+			return port.ListQuery{}, invalidParam("issue", "identificador no valido")
 		}
 		query.IssueID = &id
 	}
 	if raw := q.Get("project"); raw != "" {
 		id, err := uuid.Parse(raw)
 		if err != nil {
-			return port.ListQuery{}, invalidParam("project", "identifier not valid")
+			return port.ListQuery{}, invalidParam("project", "identificador no valido")
 		}
 		query.ProjectID = &id
 	}
 	if raw := q.Get("limit"); raw != "" {
 		n, err := strconv.Atoi(raw)
 		if err != nil {
-			return port.ListQuery{}, invalidParam("limit", "must be an integer")
+			return port.ListQuery{}, invalidParam("limit", "debe ser un entero")
 		}
 		query.Limit = n
 	}
 	if raw := q.Get("cursor"); raw != "" {
 		var pos port.Position
 		if err := pagination.DecodeCursor(raw, &pos); err != nil {
-			return port.ListQuery{}, invalidParam("cursor", "cursor not valid")
+			return port.ListQuery{}, invalidParam("cursor", "cursor no valido")
 		}
 		query.After = &pos
 	}
@@ -322,7 +322,7 @@ func writeList(w http.ResponseWriter, data []noteResponse, meta listMeta) {
 func currentUser(w http.ResponseWriter, r *http.Request) (uuid.UUID, bool) {
 	userID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authenticated"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autenticado"))
 		return uuid.Nil, false
 	}
 	return userID, true
@@ -348,11 +348,11 @@ func decodeStrict(w http.ResponseWriter, r *http.Request, dst any) bool {
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBodyBytes))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(dst); err != nil {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "note.invalid", "request body not valid"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "note.invalid", "cuerpo de la peticion no valido"))
 		return false
 	}
 	if _, err := dec.Token(); err != io.EOF {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "note.invalid", "request body not valid"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "note.invalid", "cuerpo de la peticion no valido"))
 		return false
 	}
 	return true
@@ -365,13 +365,13 @@ func parseOptionalID(field string, raw *string) (*uuid.UUID, error) {
 	}
 	id, err := uuid.Parse(*raw)
 	if err != nil {
-		return nil, invalidParam(field, "identifier not valid")
+		return nil, invalidParam(field, "identificador no valido")
 	}
 	return &id, nil
 }
 
 func invalidParam(field, message string) error {
-	return apperror.WithCode(apperror.KindValidation, "note.invalid", "note data not valid").
+	return apperror.WithCode(apperror.KindValidation, "note.invalid", "datos de la nota no validos").
 		WithDetails(apperror.FieldError{Field: field, Message: message})
 }
 
