@@ -24,8 +24,8 @@ test.describe('email verification notice', () => {
     await showBanner(page);
     const banner = page.getByTestId(BANNER);
     await expect(banner).toContainText('member@corelog.test');
-    await banner.getByRole('button', { name: 'Resend email' }).click();
-    await expect(page.getByTestId('verify-email-feedback')).toContainText('We sent you an email');
+    await banner.getByRole('button', { name: 'Reenviar correo' }).click();
+    await expect(page.getByTestId('verify-email-feedback')).toContainText('Te enviamos un correo');
     await audit(page, { template: 'wide', name: 'verify-banner' });
   });
 
@@ -35,14 +35,14 @@ test.describe('email verification notice', () => {
       route.fulfill({
         status: 429,
         headers: { 'Retry-After': '30' },
-        json: { error: { code: 'rate_limited', message: 'Too many requests' } },
+        json: { error: { code: 'rate_limited', message: 'Demasiadas solicitudes' } },
       }),
     );
     await showBanner(page);
-    await page.getByRole('button', { name: 'Resend email' }).click();
-    await expect(page.getByTestId('verify-email-feedback')).toContainText('too many emails');
+    await page.getByRole('button', { name: 'Reenviar correo' }).click();
+    await expect(page.getByTestId('verify-email-feedback')).toContainText('demasiados correos');
 
-    await page.getByRole('button', { name: 'Close the verification notice' }).click();
+    await page.getByRole('button', { name: 'Cerrar el aviso de verificación' }).click();
     await expect(page.getByTestId(BANNER)).toHaveCount(0);
   });
 });
