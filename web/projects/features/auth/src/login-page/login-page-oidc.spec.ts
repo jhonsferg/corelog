@@ -182,7 +182,7 @@ describe('LoginPage with an identity provider request', () => {
     await settle(fixture);
 
     expect(el.querySelector('[data-testid="oidc-status"]')?.textContent).toContain(
-      'Accept the pending documents',
+      'Acepta los documentos pendientes',
     );
     http.expectNone(SESSION_URL);
 
@@ -194,27 +194,30 @@ describe('LoginPage with an identity provider request', () => {
   });
 
   it.each([
-    [403, 'Could not sign in'],
-    [429, 'too many attempts'],
-    [500, 'server problem'],
-  ])('shows a message with a retry for status %i and retries the session', async (status, text) => {
-    const { fixture, el, http, assign } = setup({ request: REQUEST, signedIn: true });
-    await settle(fixture);
+    [403, 'No se pudo iniciar la sesión'],
+    [429, 'demasiados intentos'],
+    [500, 'problema del servidor'],
+  ])(
+    'shows a Spanish message with a retry for status %i and retries the session',
+    async (status, text) => {
+      const { fixture, el, http, assign } = setup({ request: REQUEST, signedIn: true });
+      await settle(fixture);
 
-    http.expectOne(SESSION_URL).flush({ error: 'refused' }, { status, statusText: 'Error' });
-    fixture.detectChanges();
+      http.expectOne(SESSION_URL).flush({ error: 'refused' }, { status, statusText: 'Error' });
+      fixture.detectChanges();
 
-    const alert = el.querySelector('[data-testid="oidc-error"]');
-    expect(alert?.textContent).toContain(text);
-    expect(alert?.querySelector('[role="alert"]')).not.toBeNull();
-    const retry = el.querySelector<HTMLElement>('[data-testid="oidc-retry"]');
-    expect(retry).not.toBeNull();
+      const alert = el.querySelector('[data-testid="oidc-error"]');
+      expect(alert?.textContent).toContain(text);
+      expect(alert?.querySelector('[role="alert"]')).not.toBeNull();
+      const retry = el.querySelector<HTMLElement>('[data-testid="oidc-retry"]');
+      expect(retry).not.toBeNull();
 
-    retry?.click();
-    fixture.detectChanges();
-    http.expectOne(SESSION_URL).flush(null, { status: 204, statusText: 'No Content' });
-    expect(assign).toHaveBeenCalledExactlyOnceWith(AUTHORIZE_URL);
-  });
+      retry?.click();
+      fixture.detectChanges();
+      http.expectOne(SESSION_URL).flush(null, { status: 204, statusText: 'No Content' });
+      expect(assign).toHaveBeenCalledExactlyOnceWith(AUTHORIZE_URL);
+    },
+  );
 
   it('ends the stored session and asks for the credentials again when the token is refused', async () => {
     const { fixture, el, http, assign, auth } = setup({ request: REQUEST, signedIn: true });
@@ -228,7 +231,7 @@ describe('LoginPage with an identity provider request', () => {
     expect(auth.logout).toHaveBeenCalledOnce();
     expect(assign).not.toHaveBeenCalled();
     expect(el.querySelector('input[formControlName="email"]')).not.toBeNull();
-    expect(el.textContent).toContain('Your session has expired');
+    expect(el.textContent).toContain('Tu sesión ha caducado');
   });
 });
 
