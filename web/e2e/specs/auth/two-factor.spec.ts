@@ -85,6 +85,7 @@ test.describe('two-step verification', () => {
 
       // A recovery code also works, once.
       await loginPage.getByTestId('two-factor-toggle').click();
+      await expect(loginPage.getByTestId('two-factor-code')).toHaveAttribute('maxlength', '32');
       await loginPage.getByTestId('two-factor-code').fill(recovery);
       await loginPage.getByRole('button', { name: 'Verify' }).click();
       await expect(loginPage).not.toHaveURL(/\/login/);
