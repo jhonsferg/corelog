@@ -66,7 +66,7 @@ CoreLog is a work management platform in the spirit of Jira: it organizes people
 | Automation and integrations | Rules with a visual builder, signed webhooks, API tokens, CSV import wizard and CSV and JSON export |
 | Audit and security | Two-step verification, revocable sessions, attempt lockout and rate limits, legal consents at registration, phone with country code, exportable audit log and soft delete |
 
-The usage guide for each feature is in [`docs/guia-usuario.md`](docs/guia-usuario.md). The list of changes is in [`CHANGELOG.md`](CHANGELOG.md).
+The usage guide for each feature is in [`docs/user-guide.md`](docs/user-guide.md). The list of changes is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Architecture
 
@@ -259,7 +259,7 @@ They all live in `.env` (a copy of `.env.example`) or in the process environment
 | `ATTACHMENTS_DIR`, `IMPORTS_DIR`, `AVATARS_DIR`, `LOGOS_DIR` | `data/...` | File folders |
 | `JOBS_ENABLED`, `PURGE_ENABLED`, `PURGE_DRY_RUN`, `AUDIT_RETENTION_DAYS` | see `.env.example` | Background jobs and retention |
 
-The full table with the recommended production values is in [`docs/despliegue.md`](docs/despliegue.md).
+The full table with the recommended production values is in [`docs/deployment.md`](docs/deployment.md).
 
 ## Testing
 
@@ -295,7 +295,7 @@ The `main` branch is protected: it requires a pull request, an approval and gree
 
 ## Deployment
 
-Production deployment (compose, variables, upgrading from the previous version, reverse proxy with SSE, TLS, backups) is covered in [`docs/despliegue.md`](docs/despliegue.md) and the files [`deploy/docker-compose.prod.yml`](deploy/docker-compose.prod.yml) and [`docker/Dockerfile.api`](docker/Dockerfile.api). Server preparation is in [`docs/vps/`](docs/vps/README.md).
+Production deployment (compose, variables, upgrading from the previous version, reverse proxy with SSE, TLS, backups) is covered in [`docs/deployment.md`](docs/deployment.md) and the files [`deploy/docker-compose.prod.yml`](deploy/docker-compose.prod.yml) and [`docker/Dockerfile.api`](docker/Dockerfile.api). Server preparation is in [`docs/vps/`](docs/vps/README.md).
 
 ## Troubleshooting
 
@@ -306,7 +306,7 @@ Production deployment (compose, variables, upgrading from the previous version, 
 - **Stuck migration (`Dirty database version N`):** a migration failed halfway. Restore a backup, or fix the state with `migrate ... force <version>` only after checking what was applied.
 - **CORS errors:** `CORS_ALLOWED_ORIGINS` must match the exact frontend origin (`http://localhost:5173` by default).
 - **`401 Unauthorized`:** protected routes require `Authorization: Bearer <token>` from `POST /api/v1/auth/login`, or a personal API token.
-- **Real-time notifications are slow or drop behind a proxy:** disable buffering and raise the read timeout for `/api/v1/notifications/stream` (see `docs/despliegue.md`).
+- **Real-time notifications are slow or drop behind a proxy:** disable buffering and raise the read timeout for `/api/v1/notifications/stream` (see `docs/deployment.md`).
 - **`seed` refuses to run:** the database already has users or real accounts; read the `--force-reset` warning above.
 - **Locked accounts during manual testing:** failed-attempt lockout is disabled locally with `RATE_LIMIT_DISABLED=true` (the local compose already does this; it is ignored in production).
 
@@ -314,8 +314,8 @@ Production deployment (compose, variables, upgrading from the previous version, 
 
 | Document | Contents |
 |---|---|
-| [`docs/guia-usuario.md`](docs/guia-usuario.md) | User guide for every feature |
-| [`docs/despliegue.md`](docs/despliegue.md) | Deployment, environment variables, upgrades and operations |
+| [`docs/user-guide.md`](docs/user-guide.md) | User guide for every feature |
+| [`docs/deployment.md`](docs/deployment.md) | Deployment, environment variables, upgrades and operations |
 | [`docs/api-standards.md`](docs/api-standards.md) | API conventions (format, errors, pagination, authentication) |
 | [`openapi.yaml`](openapi.yaml) | Full API contract |
 | [`web/README.md`](web/README.md) | Frontend structure and commands |
