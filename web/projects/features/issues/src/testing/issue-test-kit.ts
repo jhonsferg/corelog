@@ -62,13 +62,13 @@ export const TYPE_BUG: IssueTypeRef = {
 };
 export const PRIORITY_MEDIUM: PriorityRef = {
   id: 'prio-medium',
-  name: 'Medium',
+  name: 'Media',
   icon: 'minus',
   color: 'amber',
 };
 export const PRIORITY_HIGH: PriorityRef = {
   id: 'prio-high',
-  name: 'High',
+  name: 'Alta',
   icon: 'arrow-up',
   color: 'orange',
 };
@@ -95,14 +95,14 @@ export function catalogItemOf(
 }
 
 export const TEST_TYPES: CatalogItem[] = [
-  catalogItemOf('type-task', 'Task', { isDefault: true }),
+  catalogItemOf('type-task', 'Tarea', { isDefault: true }),
   catalogItemOf('type-bug', 'Error', { icon: 'bug', color: 'red' }),
-  catalogItemOf('type-epic', 'Epic', { hierarchyLevel: 1, icon: 'epic' }),
-  catalogItemOf('type-sub', 'Subtask', { hierarchyLevel: -1, icon: 'subtask' }),
+  catalogItemOf('type-epic', 'Épica', { hierarchyLevel: 1, icon: 'epic' }),
+  catalogItemOf('type-sub', 'Subtarea', { hierarchyLevel: -1, icon: 'subtask' }),
 ];
 export const TEST_PRIORITIES: CatalogItem[] = [
-  catalogItemOf('prio-high', 'High', { icon: 'arrow-up', color: 'orange' }),
-  catalogItemOf('prio-medium', 'Medium', { icon: 'minus', color: 'amber', isDefault: true }),
+  catalogItemOf('prio-high', 'Alta', { icon: 'arrow-up', color: 'orange' }),
+  catalogItemOf('prio-medium', 'Media', { icon: 'minus', color: 'amber', isDefault: true }),
 ];
 
 /** Catalog store with the default catalogs already loaded, for pages that read the catalogs. */
@@ -124,8 +124,8 @@ export function issueOf(overrides: Partial<Issue> = {}): Issue {
     id: ISSUE_ID,
     key: ISSUE_KEY,
     projectKey: 'CORE',
-    summary: 'Test error',
-    description: 'Issue description',
+    summary: 'Error de prueba',
+    description: 'Descripción de la incidencia',
     status: 'open',
     priority: PRIORITY_MEDIUM,
     projectId: PROJECT_ID,
@@ -167,7 +167,7 @@ export function projectOf(overrides: Partial<Project> = {}): Project {
     id: PROJECT_ID,
     organizationId: ORG_ID,
     key: 'DEM',
-    name: 'Demo project',
+    name: 'Proyecto demo',
     description: '',
     type: 'scrum',
     leadId: ME_ID,
