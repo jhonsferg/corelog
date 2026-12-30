@@ -6,7 +6,7 @@ import { RoadmapApiService } from '../services/api/roadmap-api.service';
 import { AsyncState } from './async-state';
 import { resetOnLogout } from './session-scoped';
 
-const MESSAGE_FAILED = 'The roadmap could not be loaded. Try again.';
+const MESSAGE_FAILED = 'No se pudo cargar la hoja de ruta. Intenta de nuevo.';
 
 /** Roadmap of the project in view, with the grouping, filter and search the person chose. */
 @Injectable({ providedIn: 'root' })
