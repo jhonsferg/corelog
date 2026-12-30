@@ -9,7 +9,7 @@ const sidebarOf = (page: Page, projectName: string) =>
   page.getByRole('complementary', { name: projectName });
 
 const projectsMenu = (page: Page) =>
-  page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Projects' });
+  page.getByRole('navigation', { name: 'Principal' }).getByRole('button', { name: 'Proyectos' });
 
 interface Pair {
   readonly scrum: { id: string; key: string; name: string };
@@ -58,10 +58,10 @@ test.describe('project context in the navigation', () => {
     const scrumSidebar = sidebarOf(page, scrum.name);
     await expect(scrumSidebar.getByTestId('sidebar-project-name')).toHaveText(scrum.name);
     await expect(scrumSidebar.getByTestId('sidebar-project-key')).toHaveText(scrum.key);
-    for (const label of ['Board', 'Backlog', 'Sprints', 'Calendar']) {
+    for (const label of ['Tablero', 'Backlog', 'Sprints', 'Calendario']) {
       await expect(scrumSidebar.getByRole('link', { name: label })).toBeVisible();
     }
-    await expect(scrumSidebar.getByRole('link', { name: 'Board' })).toHaveAttribute(
+    await expect(scrumSidebar.getByRole('link', { name: 'Tablero' })).toHaveAttribute(
       'aria-current',
       'page',
     );
@@ -70,7 +70,7 @@ test.describe('project context in the navigation', () => {
     const kanbanSidebar = sidebarOf(page, kanban.name);
     await expect(kanbanSidebar.getByTestId('sidebar-project-name')).toHaveText(kanban.name);
     await expect(kanbanSidebar.getByTestId('sidebar-project-key')).toHaveText(kanban.key);
-    await expect(kanbanSidebar.getByRole('link', { name: 'Board' })).toBeVisible();
+    await expect(kanbanSidebar.getByRole('link', { name: 'Tablero' })).toBeVisible();
     await expect(kanbanSidebar.getByRole('link', { name: 'Backlog' })).toHaveCount(0);
     await expect(kanbanSidebar.getByRole('link', { name: 'Sprints' })).toHaveCount(0);
   });
@@ -81,13 +81,13 @@ test.describe('project context in the navigation', () => {
     const page = await as('owner');
     await page.goto(appPath(`/projects/${scrum.key}/board`));
     const sidebar = sidebarOf(page, scrum.name);
-    await sidebar.getByRole('link', { name: 'Calendar' }).click();
+    await sidebar.getByRole('link', { name: 'Calendario' }).click();
     await expect(page).toHaveURL(new RegExp(`/projects/${scrum.key}/calendar`));
-    await expect(sidebar.getByRole('link', { name: 'Calendar' })).toHaveAttribute(
+    await expect(sidebar.getByRole('link', { name: 'Calendario' })).toHaveAttribute(
       'aria-current',
       'page',
     );
-    await expect(sidebar.getByRole('link', { name: 'Board' })).not.toHaveAttribute(
+    await expect(sidebar.getByRole('link', { name: 'Tablero' })).not.toHaveAttribute(
       'aria-current',
       'page',
     );
@@ -116,14 +116,14 @@ test.describe('project context in the navigation', () => {
     );
 
     await projectsMenu(page).click();
-    const menu = page.getByRole('menu', { name: 'Projects' });
-    const starred = menu.getByRole('group', { name: 'Starred' });
-    const recent = menu.getByRole('group', { name: 'Recent' });
+    const menu = page.getByRole('menu', { name: 'Proyectos' });
+    const starred = menu.getByRole('group', { name: 'Destacados' });
+    const recent = menu.getByRole('group', { name: 'Recientes' });
     await expect(starred.getByRole('menuitem', { name: new RegExp(scrum.name) })).toBeVisible();
     await expect(recent.getByRole('menuitem', { name: new RegExp(kanban.name) })).toBeVisible();
     // A starred project is not repeated among the recent ones.
     await expect(recent.getByRole('menuitem', { name: new RegExp(scrum.name) })).toHaveCount(0);
-    await expect(menu.getByRole('menuitem', { name: 'View all projects' })).toBeVisible();
+    await expect(menu.getByRole('menuitem', { name: 'Ver todos los proyectos' })).toBeVisible();
 
     // Opening an item goes to the project.
     await recent.getByRole('menuitem', { name: new RegExp(kanban.name) }).click();
@@ -135,8 +135,8 @@ test.describe('project context in the navigation', () => {
     await projectsMenu(page).click();
     await expect(
       page
-        .getByRole('menu', { name: 'Projects' })
-        .getByRole('group', { name: 'Starred' })
+        .getByRole('menu', { name: 'Proyectos' })
+        .getByRole('group', { name: 'Destacados' })
         .getByRole('menuitem', { name: new RegExp(scrum.name) }),
     ).toHaveCount(0);
   });
@@ -148,17 +148,17 @@ test.describe('project context in the navigation', () => {
     await admin.goto(appPath('/issues'));
     await projectsMenu(admin).click();
     await expect(
-      admin.getByRole('menu', { name: 'Projects' }).getByRole('menuitem', {
-        name: 'Create project',
+      admin.getByRole('menu', { name: 'Proyectos' }).getByRole('menuitem', {
+        name: 'Crear proyecto',
       }),
     ).toBeVisible();
 
     const guest = await as('guest');
     await guest.goto(appPath('/issues'));
     await projectsMenu(guest).click();
-    const menu = guest.getByRole('menu', { name: 'Projects' });
-    await expect(menu.getByRole('menuitem', { name: 'View all projects' })).toBeVisible();
-    await expect(menu.getByRole('menuitem', { name: 'Create project' })).toHaveCount(0);
+    const menu = guest.getByRole('menu', { name: 'Proyectos' });
+    await expect(menu.getByRole('menuitem', { name: 'Ver todos los proyectos' })).toBeVisible();
+    await expect(menu.getByRole('menuitem', { name: 'Crear proyecto' })).toHaveCount(0);
   });
 
   test('a viewer sees only the sections the role allows', async ({ as, api, data }) => {
@@ -167,8 +167,8 @@ test.describe('project context in the navigation', () => {
     const page = await as('viewer');
     await page.goto(appPath(`/projects/${scrum.key}/board`));
     const sidebar = sidebarOf(page, scrum.name);
-    await expect(sidebar.getByRole('link', { name: 'Board' })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: 'Tablero' })).toBeVisible();
     // Project settings are for people who can administer the project.
-    await expect(sidebar.getByRole('link', { name: 'Settings', exact: true })).toHaveCount(0);
+    await expect(sidebar.getByRole('link', { name: 'Configuración' })).toHaveCount(0);
   });
 });
