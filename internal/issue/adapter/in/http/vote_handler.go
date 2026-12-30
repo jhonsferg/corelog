@@ -21,7 +21,7 @@ func (h *Handler) UnvoteIssue(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) changeVote(w http.ResponseWriter, r *http.Request, cast bool) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autenticado"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authenticated"))
 		return
 	}
 	globalRole, _ := appmw.RoleFromContext(r.Context())
