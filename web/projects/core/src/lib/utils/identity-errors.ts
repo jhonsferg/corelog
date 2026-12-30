@@ -16,21 +16,18 @@ const FIELD_BY_API_NAME: Readonly<Record<string, IdentityField>> = {
 const FIELD_BY_CODE: Readonly<Record<string, { field: IdentityField; message: string }>> = {
   'user.invalid_name': {
     field: 'firstName',
-    message: 'The name only allows letters, spaces, hyphens and apostrophes.',
+    message: 'El nombre solo admite letras, espacios, guiones y apóstrofes.',
   },
   'user.invalid_phone': {
     field: 'phone',
-    message: 'The phone number is not valid for the chosen country.',
+    message: 'El teléfono no es válido para el país elegido.',
   },
-  'user.phone_taken': {
-    field: 'phone',
-    message: 'This phone number is already used by another account.',
-  },
+  'user.phone_taken': { field: 'phone', message: 'Este teléfono ya está en uso en otra cuenta.' },
   'user.password_mismatch': {
     field: 'passwordConfirmation',
-    message: 'The passwords do not match',
+    message: 'Las contraseñas no coinciden',
   },
-  'auth.email_taken': { field: 'email', message: 'An account with this email already exists.' },
+  'auth.email_taken': { field: 'email', message: 'Ya existe una cuenta con este correo.' },
 };
 
 /**
