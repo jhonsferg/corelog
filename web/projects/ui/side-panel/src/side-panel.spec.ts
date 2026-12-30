@@ -6,14 +6,14 @@ import { SidePanel } from './side-panel';
 @Component({
   imports: [SidePanel],
   template: `
-    <button id="opener" type="button">Abrir</button>
+    <button id="opener" type="button">Open</button>
     <app-side-panel
       [open]="open()"
-      heading="Panel de prueba"
+      heading="Test panel"
       (closeRequested)="closeCount = closeCount + 1"
     >
-      <input id="field" type="text" aria-label="Campo" />
-      <button panelFooter id="save" type="button">Guardar</button>
+      <input id="field" type="text" aria-label="Field" />
+      <button panelFooter id="save" type="button">Save</button>
     </app-side-panel>
   `,
 })
@@ -46,7 +46,7 @@ describe('SidePanel', () => {
     const dialog = el.querySelector('[role="dialog"]');
     expect(dialog?.getAttribute('aria-modal')).toBe('true');
     const label = dialog?.getAttribute('aria-labelledby') ?? '';
-    expect(el.querySelector(`#${label}`)?.textContent).toContain('Panel de prueba');
+    expect(el.querySelector(`#${label}`)?.textContent).toContain('Test panel');
 
     host.open.set(false);
     fixture.detectChanges();
