@@ -49,10 +49,10 @@ import {
 } from './invite-form';
 
 const STATUS_LABELS: Record<InvitationStatus, string> = {
-  pending: 'Pendiente',
-  accepted: 'Aceptada',
-  revoked: 'Revocada',
-  expired: 'Caducada',
+  pending: 'Pending',
+  accepted: 'Accepted',
+  revoked: 'Revoked',
+  expired: 'Expired',
 };
 
 const STATUS_TONES: Record<InvitationStatus, LozengeTone> = {
@@ -63,16 +63,16 @@ const STATUS_TONES: Record<InvitationStatus, LozengeTone> = {
 };
 
 const SCOPE_OPTIONS: { label: string; value: InvitationScope }[] = [
-  { label: 'Pendientes', value: 'pending' },
-  { label: 'Todas', value: 'all' },
+  { label: 'Pending', value: 'pending' },
+  { label: 'All', value: 'all' },
 ];
 
 const COLUMNS: DataTableColumn[] = [
-  { key: 'email', title: 'Correo', mobilePrimary: true },
-  { key: 'role', title: 'Rol' },
-  { key: 'status', title: 'Estado', mobilePrimary: true },
-  { key: 'expiresAt', title: 'Caduca' },
-  { key: 'invitedBy', title: 'Invitada por' },
+  { key: 'email', title: 'Email', mobilePrimary: true },
+  { key: 'role', title: 'Role' },
+  { key: 'status', title: 'Status', mobilePrimary: true },
+  { key: 'expiresAt', title: 'Expires' },
+  { key: 'invitedBy', title: 'Invited by' },
 ];
 
 /** Invitations of the active organization. The plain link is shown once, right after creation or resend. */
@@ -113,7 +113,7 @@ export class OrgInvitationsPage {
   protected readonly canManage = computed(() => canManageOrg(this.role()));
   protected readonly subtitle = computed(() => {
     const current = this.org();
-    return current ? `Personas invitadas a ${current.name}` : undefined;
+    return current ? `People invited to ${current.name}` : undefined;
   });
 
   protected readonly invitations = this.admin.invitations;
@@ -156,7 +156,7 @@ export class OrgInvitationsPage {
   protected readonly error = computed(() => {
     const failure = this.loadError();
     return this.orgId() && this.status() === 'error'
-      ? (failure?.message ?? 'No se pudieron cargar las invitaciones.')
+      ? (failure?.message ?? 'The invitations could not be loaded.')
       : null;
   });
 
@@ -171,18 +171,18 @@ export class OrgInvitationsPage {
   /** Field error: the invalid entries first (live), then the rule message after a submit. */
   protected emailsError(): string | undefined {
     const parsed = this.parsed();
-    if (parsed.invalid.length > 0) return `No válidos: ${parsed.invalid.join(', ')}`;
+    if (parsed.invalid.length > 0) return `Not valid: ${parsed.invalid.join(', ')}`;
     return this.submitted() ? (fieldMessage(this.form.controls.emails) ?? undefined) : undefined;
   }
 
   protected emailsHelper(): string {
     const parsed = this.parsed();
     if (parsed.duplicates.length > 0) {
-      return `Se omitirán los repetidos: ${parsed.duplicates.join(', ')}`;
+      return `Duplicates will be skipped: ${parsed.duplicates.join(', ')}`;
     }
     const count = parsed.emails.length;
-    if (count === 0) return 'Aún no hay correos listos para invitar';
-    return count === 1 ? '1 correo listo para invitar' : `${count} correos listos para invitar`;
+    if (count === 0) return 'No emails ready to invite yet';
+    return count === 1 ? '1 email ready to invite' : `${count} emails ready to invite`;
   }
 
   protected load(next?: InvitationScope): void {
@@ -213,11 +213,11 @@ export class OrgInvitationsPage {
           this.form.reset({ emails: '', role: values.role });
           this.submitted.set(false);
           this.notify.success(
-            items.length === 1 ? 'Invitación creada' : `${items.length} invitaciones creadas`,
+            items.length === 1 ? 'Invitation created' : `${items.length} invitations created`,
           );
         },
         error: (error: unknown) => {
-          this.submitError.set(adminErrorMessage(error, 'No se pudieron enviar las invitaciones.'));
+          this.submitError.set(adminErrorMessage(error, 'The invitations could not be sent.'));
         },
       });
   }
@@ -229,9 +229,9 @@ export class OrgInvitationsPage {
       .resendInvitation(id, invitation.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => this.notify.success('Nuevo enlace generado. El anterior ya no funciona.'),
+        next: () => this.notify.success('New link generated. The previous one no longer works.'),
         error: (error: unknown) =>
-          this.notify.error(adminErrorMessage(error, 'No se pudo reenviar la invitación.')),
+          this.notify.error(adminErrorMessage(error, 'The invitation could not be resent.')),
       });
   }
 
@@ -247,12 +247,12 @@ export class OrgInvitationsPage {
         next: () => {
           this.busy.set(false);
           this.revoking.set(null);
-          this.notify.success('Invitación revocada');
+          this.notify.success('Invitation revoked');
         },
         error: (error: unknown) => {
           this.busy.set(false);
           this.revoking.set(null);
-          this.notify.error(adminErrorMessage(error, 'No se pudo revocar la invitación.'));
+          this.notify.error(adminErrorMessage(error, 'The invitation could not be revoked.'));
         },
       });
   }
@@ -260,10 +260,10 @@ export class OrgInvitationsPage {
   protected rowActionsFor = (invitation: Invitation): RowMenuItem[] => {
     if (invitation.status !== 'pending') return [];
     return [
-      { key: 'resend', label: 'Reenviar (nuevo enlace)', onClick: () => this.resend(invitation) },
+      { key: 'resend', label: 'Resend (new link)', onClick: () => this.resend(invitation) },
       {
         key: 'revoke',
-        label: 'Revocar',
+        label: 'Revoke',
         danger: true,
         onClick: () => this.revoking.set(invitation),
       },
