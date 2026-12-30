@@ -260,7 +260,7 @@ export function describeRule(rule: WorkflowRule): string {
   }
 }
 
-/** Client-side check of a rule form: a Spanish message for the first missing parameter, or null. */
+/** Client-side check of a rule form: a message for the first missing parameter, or null. */
 export function ruleFieldError(rule: WorkflowRule): string | null {
   const spec = ruleSpec(rule.type);
   if (!spec) return 'Unknown rule type.';
