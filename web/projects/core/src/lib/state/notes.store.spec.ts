@@ -16,7 +16,7 @@ const BASE = '/api/v1/notes';
 function dto(id: string, extra: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     id,
-    title: `Nota ${id}`,
+    title: `Note ${id}`,
     body: '',
     color: 'yellow',
     pinned: false,
@@ -83,10 +83,10 @@ describe('NotesStore', () => {
     store.load();
     backend
       .expectOne((r) => r.url === BASE)
-      .flush({ error: { code: 'x', message: 'Fallo' } }, { status: 500, statusText: 'Err' });
+      .flush({ error: { code: 'x', message: 'Failure' } }, { status: 500, statusText: 'Err' });
     backend.expectOne(`${BASE}/tags`).flush({ data: [] });
     expect(store.loading()).toBe(false);
-    expect(store.error()?.message).toBe('Fallo');
+    expect(store.error()?.message).toBe('Failure');
   });
 
   it('appends the next page with the cursor and never repeats a note', () => {
@@ -131,7 +131,7 @@ describe('NotesStore', () => {
     context.backend
       .expectOne(`${BASE}/a/pin`)
       .flush(
-        { error: { code: 'note.not_found', message: 'No existe' } },
+        { error: { code: 'note.not_found', message: 'Does not exist' } },
         { status: 404, statusText: 'NF' },
       );
     expect(context.store.items()[0].pinned).toBe(false);
@@ -178,26 +178,26 @@ describe('NotesStore', () => {
   it('merges quick edits into one request after the quiet period and reports the state', () => {
     const context = setup();
     loadTwo(context);
-    context.store.autosave('a', { title: 'Uno' });
+    context.store.autosave('a', { title: 'One' });
     vi.advanceTimersByTime(NOTE_AUTOSAVE_DELAY_MS - 100);
     context.store.autosave('a', { body: 'Texto' });
     expect(context.store.saveState()).toBe('saving');
-    expect(context.store.items().find((n) => n.id === 'a')?.title).toBe('Uno');
+    expect(context.store.items().find((n) => n.id === 'a')?.title).toBe('One');
 
     vi.advanceTimersByTime(NOTE_AUTOSAVE_DELAY_MS - 1);
     context.backend.expectNone(`${BASE}/a`);
     vi.advanceTimersByTime(1);
     const request = context.backend.expectOne(`${BASE}/a`);
     expect(request.request.method).toBe('PATCH');
-    expect(request.request.body).toEqual({ title: 'Uno', body: 'Texto' });
-    request.flush({ data: dto('a', { title: 'Uno', body: 'Texto' }) });
+    expect(request.request.body).toEqual({ title: 'One', body: 'Texto' });
+    request.flush({ data: dto('a', { title: 'One', body: 'Texto' }) });
     expect(context.store.saveState()).toBe('saved');
   });
 
   it('flags a failed autosave and sends the edit again with the next change', () => {
     const context = setup();
     loadTwo(context);
-    context.store.autosave('a', { title: 'Uno' });
+    context.store.autosave('a', { title: 'One' });
     vi.advanceTimersByTime(NOTE_AUTOSAVE_DELAY_MS);
     context.backend.expectOne(`${BASE}/a`).flush(null, { status: 500, statusText: 'Err' });
     expect(context.store.saveState()).toBe('error');
@@ -205,7 +205,7 @@ describe('NotesStore', () => {
     context.store.autosave('a', { body: 'x' });
     vi.advanceTimersByTime(NOTE_AUTOSAVE_DELAY_MS);
     const retry = context.backend.expectOne(`${BASE}/a`);
-    expect(retry.request.body).toEqual({ title: 'Uno', body: 'x' });
+    expect(retry.request.body).toEqual({ title: 'One', body: 'x' });
     retry.flush({ data: dto('a') });
     expect(context.store.saveState()).toBe('saved');
   });
@@ -227,7 +227,7 @@ describe('NotesStore', () => {
       .flush({ data: [], meta: { limit: 24, next_cursor: null } });
     context.backend.expectOne(`${BASE}/tags`).flush({ data: [] });
 
-    context.store.create({ title: 'Otra', tags: ['home'] }).subscribe();
+    context.store.create({ title: 'Other', tags: ['home'] }).subscribe();
     context.backend.expectOne(BASE).flush({ data: dto('n1', { tags: ['home'] }) });
     context.backend.expectOne(`${BASE}/tags`).flush({ data: [] });
     expect(context.store.items()).toHaveLength(0);
@@ -264,7 +264,7 @@ describe('NotesStore', () => {
     });
     expect(store.issueNotes()).toHaveLength(1);
 
-    store.create({ title: 'Nueva', issueId: 'issue-1' }).subscribe();
+    store.create({ title: 'New', issueId: 'issue-1' }).subscribe();
     backend.expectOne(BASE).flush({ data: dto('z', { issue_id: 'issue-1' }) });
     expect(store.issueNotes().map((n) => n.id)).toContain('z');
   });
