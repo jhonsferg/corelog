@@ -1,10 +1,10 @@
-<div class="basic-filters" role="group" aria-label="Filtros básicos">
+<div class="basic-filters" role="group" aria-label="Basic filters">
   <p-multiselect
     appendTo="body"
     class="basic-filters__field"
     inputId="nav-project"
-    ariaLabel="Proyecto"
-    placeholder="Proyecto"
+    ariaLabel="Project"
+    placeholder="Project"
     optionLabel="label"
     optionValue="value"
     display="comma"
@@ -12,45 +12,45 @@
     [filter]="true"
     [showClear]="true"
     [maxSelectedLabels]="2"
-    selectedItemsLabel="{0} proyectos"
+    selectedItemsLabel="{0} projects"
     [ngModel]="filters().projects"
     (ngModelChange)="setList('projects', $event)"
   />
   <p-multiselect
     appendTo="body"
     class="basic-filters__field"
-    ariaLabel="Tipo"
-    placeholder="Tipo"
+    ariaLabel="Type"
+    placeholder="Type"
     optionLabel="label"
     optionValue="value"
     display="comma"
     [options]="types()"
     [showClear]="true"
     [maxSelectedLabels]="2"
-    selectedItemsLabel="{0} tipos"
+    selectedItemsLabel="{0} types"
     [ngModel]="filters().types"
     (ngModelChange)="setList('types', $event)"
   />
   <p-multiselect
     appendTo="body"
     class="basic-filters__field"
-    ariaLabel="Estado"
-    placeholder="Estado"
+    ariaLabel="Status"
+    placeholder="Status"
     optionLabel="label"
     optionValue="value"
     display="comma"
     [options]="statusCategories"
     [showClear]="true"
     [maxSelectedLabels]="2"
-    selectedItemsLabel="{0} estados"
+    selectedItemsLabel="{0} statuses"
     [ngModel]="filters().statusCategories"
     (ngModelChange)="setList('statusCategories', $event)"
   />
   <p-multiselect
     appendTo="body"
     class="basic-filters__field"
-    ariaLabel="Responsable"
-    placeholder="Responsable"
+    ariaLabel="Assignee"
+    placeholder="Assignee"
     optionLabel="label"
     optionValue="value"
     display="comma"
@@ -58,15 +58,15 @@
     [filter]="true"
     [showClear]="true"
     [maxSelectedLabels]="2"
-    selectedItemsLabel="{0} personas"
+    selectedItemsLabel="{0} people"
     [ngModel]="filters().assignees"
     (ngModelChange)="setList('assignees', $event)"
   />
   <p-multiselect
     appendTo="body"
     class="basic-filters__field"
-    ariaLabel="Informante"
-    placeholder="Informante"
+    ariaLabel="Reporter"
+    placeholder="Reporter"
     optionLabel="label"
     optionValue="value"
     display="comma"
@@ -74,15 +74,15 @@
     [filter]="true"
     [showClear]="true"
     [maxSelectedLabels]="2"
-    selectedItemsLabel="{0} personas"
+    selectedItemsLabel="{0} people"
     [ngModel]="filters().reporters"
     (ngModelChange)="setList('reporters', $event)"
   />
   <p-multiselect
     appendTo="body"
     class="basic-filters__field"
-    ariaLabel="Etiqueta"
-    placeholder="Etiqueta"
+    ariaLabel="Label"
+    placeholder="Label"
     optionLabel="label"
     optionValue="value"
     display="comma"
@@ -90,15 +90,15 @@
     [filter]="true"
     [showClear]="true"
     [maxSelectedLabels]="2"
-    selectedItemsLabel="{0} etiquetas"
+    selectedItemsLabel="{0} labels"
     [ngModel]="filters().labels"
     (ngModelChange)="setList('labels', $event)"
   />
   <p-multiselect
     appendTo="body"
     class="basic-filters__field"
-    ariaLabel="Componente"
-    placeholder="Componente"
+    ariaLabel="Component"
+    placeholder="Component"
     optionLabel="label"
     optionValue="value"
     display="comma"
@@ -106,15 +106,15 @@
     [filter]="true"
     [showClear]="true"
     [maxSelectedLabels]="2"
-    selectedItemsLabel="{0} componentes"
+    selectedItemsLabel="{0} components"
     [ngModel]="filters().components"
     (ngModelChange)="setList('components', $event)"
   />
   <p-multiselect
     appendTo="body"
     class="basic-filters__field"
-    ariaLabel="Versión de corrección"
-    placeholder="Versión"
+    ariaLabel="Fix version"
+    placeholder="Version"
     optionLabel="label"
     optionValue="value"
     display="comma"
@@ -122,7 +122,7 @@
     [filter]="true"
     [showClear]="true"
     [maxSelectedLabels]="2"
-    selectedItemsLabel="{0} versiones"
+    selectedItemsLabel="{0} versions"
     [ngModel]="filters().fixVersions"
     (ngModelChange)="setList('fixVersions', $event)"
   />
@@ -131,20 +131,20 @@
     pInputText
     class="basic-filters__text"
     type="search"
-    aria-label="Buscar texto"
-    placeholder="Buscar en el título y la descripción"
+    aria-label="Search text"
+    placeholder="Search in the title and description"
     data-testid="navigator-text"
     [ngModel]="filters().text"
     (ngModelChange)="onText($event)"
     (keydown.enter)="commitText($any($event.target).value)"
   />
 
-  <div class="basic-filters__range" role="group" aria-label="Creada">
-    <span class="basic-filters__legend" aria-hidden="true">Creada</span>
+  <div class="basic-filters__range" role="group" aria-label="Created">
+    <span class="basic-filters__legend" aria-hidden="true">Created</span>
     <input
       pInputText
       type="date"
-      aria-label="Creada desde"
+      aria-label="Created from"
       [ngModel]="filters().createdFrom"
       (ngModelChange)="setDate('createdFrom', $event)"
     />
@@ -152,18 +152,18 @@
     <input
       pInputText
       type="date"
-      aria-label="Creada hasta"
+      aria-label="Created to"
       [ngModel]="filters().createdTo"
       (ngModelChange)="setDate('createdTo', $event)"
     />
   </div>
 
-  <div class="basic-filters__range" role="group" aria-label="Actualizada">
-    <span class="basic-filters__legend" aria-hidden="true">Actualizada</span>
+  <div class="basic-filters__range" role="group" aria-label="Updated">
+    <span class="basic-filters__legend" aria-hidden="true">Updated</span>
     <input
       pInputText
       type="date"
-      aria-label="Actualizada desde"
+      aria-label="Updated from"
       [ngModel]="filters().updatedFrom"
       (ngModelChange)="setDate('updatedFrom', $event)"
     />
@@ -171,7 +171,7 @@
     <input
       pInputText
       type="date"
-      aria-label="Actualizada hasta"
+      aria-label="Updated to"
       [ngModel]="filters().updatedTo"
       (ngModelChange)="setDate('updatedTo', $event)"
     />
