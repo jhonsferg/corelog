@@ -15,11 +15,11 @@ func TestBuildScopeResolvesContextsByProjectAndType(t *testing.T) {
 	projectA, projectB := uuid.New(), uuid.New()
 	taskType, bugType := uuid.New(), uuid.New()
 
-	onlyA := &CustomField{ID: uuid.New(), Name: "solo A", Type: FieldText, Position: 1,
+	onlyA := &CustomField{ID: uuid.New(), Name: "only A", Type: FieldText, Position: 1,
 		Contexts: []FieldContext{ctxFor(&projectA, nil, false, nil)}}
-	taskOnly := &CustomField{ID: uuid.New(), Name: "solo tarea", Type: FieldText, Position: 0,
+	taskOnly := &CustomField{ID: uuid.New(), Name: "task only", Type: FieldText, Position: 0,
 		Contexts: []FieldContext{ctxFor(nil, &taskType, true, nil)}}
-	orphan := &CustomField{ID: uuid.New(), Name: "sin contexto", Type: FieldText, Position: 2}
+	orphan := &CustomField{ID: uuid.New(), Name: "without context", Type: FieldText, Position: 2}
 	allWithDefault := &CustomField{ID: uuid.New(), Name: "todo", Type: FieldNumber, Position: 3,
 		Contexts: []FieldContext{
 			ctxFor(nil, nil, false, 1.0),
@@ -31,7 +31,7 @@ func TestBuildScopeResolvesContextsByProjectAndType(t *testing.T) {
 		t.Fatalf("scope has %d fields, want 3 (orphan excluded): %+v", len(scope), scope)
 	}
 	if scope[0].Field != taskOnly || !scope[0].Required {
-		t.Errorf("first field = %s required %v, want solo tarea required", scope[0].Field.Name, scope[0].Required)
+		t.Errorf("first field = %s required %v, want task only required", scope[0].Field.Name, scope[0].Required)
 	}
 	if scope[2].Field != allWithDefault || scope[2].DefaultValue != 7.0 {
 		t.Errorf("most specific context must give the default, got %v", scope[2].DefaultValue)
@@ -53,8 +53,8 @@ func TestBuildScopeLayoutRequiredMakesFieldRequired(t *testing.T) {
 }
 
 func TestApplyCustomValuesRequiredAndDefaults(t *testing.T) {
-	required := &CustomField{ID: uuid.New(), Name: "obligatorio", Type: FieldText}
-	withDefault := &CustomField{ID: uuid.New(), Name: "con defecto", Type: FieldNumber}
+	required := &CustomField{ID: uuid.New(), Name: "required", Type: FieldText}
+	withDefault := &CustomField{ID: uuid.New(), Name: "with default", Type: FieldNumber}
 	scope := []ScopedField{
 		{Field: required, Required: true},
 		{Field: withDefault, DefaultValue: 3.0},
@@ -92,12 +92,12 @@ func TestApplyCustomValuesRequiredAndDefaults(t *testing.T) {
 }
 
 func TestApplyCustomValuesRejectsOutOfScopeAndKeepsOthers(t *testing.T) {
-	inScope := &CustomField{ID: uuid.New(), Name: "en alcance", Type: FieldCheckbox}
+	inScope := &CustomField{ID: uuid.New(), Name: "in scope", Type: FieldCheckbox}
 	scope := []ScopedField{{Field: inScope}}
 	stranger := uuid.NewString()
 	current := map[string]any{stranger: "previo", inScope.ID.String(): true}
 
-	res := ApplyCustomValues(CustomWrite{Scope: scope, Current: current, Input: map[string]json.RawMessage{stranger: json.RawMessage(`"nuevo"`)}})
+	res := ApplyCustomValues(CustomWrite{Scope: scope, Current: current, Input: map[string]json.RawMessage{stranger: json.RawMessage(`"new"`)}})
 	if len(res.Problems) != 1 {
 		t.Fatalf("out of scope value must be a problem, got %+v", res.Problems)
 	}
