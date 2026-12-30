@@ -18,10 +18,10 @@ test.describe('people', () => {
 
     const page = await as('member');
     await page.goto(appPath(PEOPLE_PATH));
-    await expect(page.getByRole('heading', { name: 'People' }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Personas' }).first()).toBeVisible();
     await expect(page.getByText(target.name).first()).toBeVisible();
 
-    await page.getByPlaceholder('Search by name or email').fill(target.email);
+    await page.getByPlaceholder('Buscar por nombre o correo').fill(target.email);
     await expect(page.getByText(target.name).first()).toBeVisible();
   });
 
@@ -38,6 +38,6 @@ test.describe('people', () => {
     const page = await as('member');
     await page.goto(appPath(`${PEOPLE_PATH}/${userId}`));
     await expect(page.getByText(target?.name ?? '', { exact: false }).first()).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Person not found' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Persona no encontrada' })).toHaveCount(0);
   });
 });
