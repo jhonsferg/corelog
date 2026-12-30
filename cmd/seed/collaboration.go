@@ -33,20 +33,20 @@ func addCommentThread(rec *issueRec, p threadPeople) {
 	rec.comments = append(rec.comments,
 		commentRec{
 			author: p.author, at: at(0),
-			body: "I suggest reviewing the case with the client first. Here are the steps to reproduce it:\n\n1. Open the issue from the portal.\n2. Repeat the action with a large attachment.",
+			body: "Propongo revisar primero el caso con el cliente. Dejo aquí los pasos para reproducirlo:\n\n1. Abrir la incidencia desde el portal.\n2. Repetir la acción con un adjunto grande.",
 			reactions: []reactionRec{
 				{user: p.replier, emoji: "thumbs_up"}, {user: p.reactor, emoji: "eyes"}, {user: p.reactor, emoji: "rocket"},
 			},
 		},
 		commentRec{
 			author: p.replier, at: at(2), parent: ptr(first),
-			body:      mentionToken(p.authorName, p.author) + " agreed, I will reproduce it today and answer here.",
+			body:      mentionToken(p.authorName, p.author) + " de acuerdo, lo reproduzco hoy y respondo aquí.",
 			mentions:  []uuid.UUID{p.author},
 			reactions: []reactionRec{{user: p.author, emoji: "check"}},
 		},
 		commentRec{
 			author: p.author, at: at(4), internalRole: "contributor",
-			body:      "Internal note: the client asked not to share the contract details. " + mentionToken(p.replierName, p.replier) + " keep it in mind.",
+			body:      "Nota interna: el cliente pidió no compartir los detalles del contrato. " + mentionToken(p.replierName, p.replier) + " tenlo en cuenta.",
 			mentions:  []uuid.UUID{p.replier},
 			reactions: []reactionRec{{user: p.replier, emoji: "heart"}},
 		},
@@ -96,9 +96,9 @@ func addVersions(ds *dataset, org orgModel, recs []issueRec) {
 		released := idFor("version", proj.key, "1.0")
 		next := idFor("version", proj.key, "1.1")
 		releaseDay := daysFromBase(-14)
-		versions.add(released, proj.id, "1.0", "First stable release of the project.", daysFromBase(-60).Format(time.DateOnly),
+		versions.add(released, proj.id, "1.0", "Primera versión estable del proyecto.", daysFromBase(-60).Format(time.DateOnly),
 			releaseDay.Format(time.DateOnly), "released", releaseDay, catalogCreated, releaseDay)
-		versions.add(next, proj.id, "1.1", "Fixes and improvements of release 1.0.", daysFromBase(-14).Format(time.DateOnly),
+		versions.add(next, proj.id, "1.1", "Correcciones y mejoras de la versión 1.0.", daysFromBase(-14).Format(time.DateOnly),
 			daysFromBase(21).Format(time.DateOnly), "unreleased", nil, catalogCreated, catalogCreated)
 
 		done, open, bugSeen := 0, 0, false
@@ -154,18 +154,18 @@ func addDemoNotificationScheme(ds *dataset, org orgModel, project projectModel) 
 // reviews and enables it.
 func demoAutomationRule() automationdomain.Rule {
 	return automationdomain.Rule{
-		Name:    "Notify the reporter when an issue is finished",
+		Name:    "Avisar al reportero cuando se termina una incidencia",
 		Trigger: automationdomain.Trigger{Type: automationdomain.TriggerIssueTransitioned, To: "Hecho"},
 		Actions: []automationdomain.Action{
-			{Type: automationdomain.ActionSendNotification, Who: automationdomain.WhoReporter, Text: "{{issue.key}} moved to {{trigger.to}}: {{issue.summary}}"},
-			{Type: automationdomain.ActionAddComment, Text: "Rule {{rule.name}}: the issue moved from {{trigger.from}} to {{trigger.to}}."},
+			{Type: automationdomain.ActionSendNotification, Who: automationdomain.WhoReporter, Text: "{{issue.key}} pasó a {{trigger.to}}: {{issue.summary}}"},
+			{Type: automationdomain.ActionAddComment, Text: "Regla {{rule.name}}: la incidencia pasó de {{trigger.from}} a {{trigger.to}}."},
 		},
 	}
 }
 
 const (
 	demoWebhookURL    = "https://example.com/hooks/corelog"
-	demoWebhookSecret = "seeded: rotate the secret before enabling the webhook"
+	demoWebhookSecret = "sembrado: rota el secreto antes de activar el webhook"
 )
 
 // demoWebhookEvents are the events of the sample webhook.
@@ -187,7 +187,7 @@ func addDemoIntegrations(ds *dataset, org orgModel, project projectModel) {
 
 	ds.ignoreDuplicates("webhooks", "id", "organization_id", "project_id", "name", "url", "secret_encrypted", "events",
 		"filter_query", "enabled", "created_by", "created_at", "updated_at").
-		add(idFor("webhook", org.orgID.String(), "Integration example"), org.orgID, nil, "Integration example",
+		add(idFor("webhook", org.orgID.String(), "Ejemplo de integración"), org.orgID, nil, "Ejemplo de integración",
 			demoWebhookURL, []byte(demoWebhookSecret), "{"+strings.Join(demoWebhookEvents, ",")+"}",
 			"project = "+strings.ToUpper(project.key), false, org.users[0], at, at)
 }
