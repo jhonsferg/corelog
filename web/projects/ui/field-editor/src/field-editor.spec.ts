@@ -42,7 +42,7 @@ describe('FieldEditor', () => {
   });
 
   it('commits numbers as numbers', () => {
-    const { el, emitted } = mount({ type: 'number', label: 'Horas', value: null });
+    const { el, emitted } = mount({ type: 'number', label: 'Hours', value: null });
     const input = el.querySelector('input') as HTMLInputElement;
     blur(input, '2.5');
     expect(emitted).toEqual([2.5]);
@@ -55,15 +55,15 @@ describe('FieldEditor', () => {
   });
 
   it('splits labels by commas and drops empty parts', () => {
-    const { el, emitted } = mount({ type: 'labels', label: 'Etiquetas', value: ['uno'] });
+    const { el, emitted } = mount({ type: 'labels', label: 'Labels', value: ['uno'] });
     blur(el.querySelector('input') as HTMLInputElement, 'uno, dos,, tres ');
     expect(emitted).toEqual([['uno', 'dos', 'tres']]);
   });
 
   it('uses a textarea for paragraphs and an accessible name on every control', () => {
-    const { el } = mount({ type: 'paragraph', label: 'Notas', value: 'x' });
+    const { el } = mount({ type: 'paragraph', label: 'Notes', value: 'x' });
     const area = el.querySelector('textarea') as HTMLTextAreaElement;
-    expect(area.getAttribute('aria-label')).toBe('Notas');
+    expect(area.getAttribute('aria-label')).toBe('Notes');
   });
 
   it('disables the control when it is read-only', () => {
