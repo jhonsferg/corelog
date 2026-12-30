@@ -24,7 +24,7 @@ describe('IssuePicker', () => {
           of(
             pageOf([
               issueOf({ id: ISSUE_ID, summary: 'Actual' }),
-              issueOf({ id: 'other-1', summary: 'Otra incidencia' }),
+              issueOf({ id: 'other-1', summary: 'Another issue' }),
             ]),
           ),
       },
@@ -36,16 +36,14 @@ describe('IssuePicker', () => {
     fixture.detectChanges();
 
     expect(setup.issueApi.list).toHaveBeenCalledWith({ page: 1, pageSize: 20, query: undefined });
-    expect(
-      fixture.nativeElement.querySelector('[aria-label="Incidencia a vincular"]'),
-    ).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[aria-label="Issue to link"]')).not.toBeNull();
     guard.expectNoConsoleOutput();
   });
 
   it('shows the server results as returned, even when the title does not contain the query', () => {
     setupIssues({
       issueApi: {
-        list: () => of(pageOf([issueOf({ id: 'desc-1', summary: 'Sin relación en el título' })])),
+        list: () => of(pageOf([issueOf({ id: 'desc-1', summary: 'Not related by title' })])),
       },
     });
     const fixture: ComponentFixture<IssuePicker> = TestBed.createComponent(IssuePicker);
@@ -53,12 +51,12 @@ describe('IssuePicker', () => {
     fixture.detectChanges();
     vi.advanceTimersByTime(300);
 
-    fixture.componentInstance['search']('texto de la descripción');
+    fixture.componentInstance['search']('description text');
     vi.advanceTimersByTime(300);
     fixture.detectChanges();
 
     const labels = fixture.componentInstance['options']().map((option) => option.label);
-    expect(labels).toEqual(expect.arrayContaining([expect.stringContaining('Sin relación')]));
+    expect(labels).toEqual(expect.arrayContaining([expect.stringContaining('Not related')]));
     guard.expectNoConsoleOutput();
   });
 });
