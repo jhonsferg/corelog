@@ -28,10 +28,10 @@ export class FiltersSidebar {
   protected readonly groups = computed<FilterGroup[]>(() => {
     const all = this.filters();
     const groups: FilterGroup[] = [
-      { key: 'mine', title: 'Mis filtros', filters: all.filter((f) => f.access === 'owner') },
+      { key: 'mine', title: 'My filters', filters: all.filter((f) => f.access === 'owner') },
       {
         key: 'shared',
-        title: 'Compartidos conmigo',
+        title: 'Shared with me',
         filters: all.filter((f) => f.access !== 'owner'),
       },
     ];
