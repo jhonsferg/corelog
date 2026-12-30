@@ -67,22 +67,22 @@ type SessionView struct {
 }
 
 type Service interface {
-	// OpenSession registra una sesion nueva al iniciar sesion y devuelve su id.
+	// OpenSession records a new session on sign-in and returns its id.
 	OpenSession(ctx context.Context, userID uuid.UUID, userAgent string, expiresAt time.Time) (uuid.UUID, error)
 	ListSessions(ctx context.Context, userID, currentSessionID uuid.UUID) ([]SessionView, error)
 	RevokeSession(ctx context.Context, userID, sessionID uuid.UUID) error
 	RevokeOtherSessions(ctx context.Context, userID, currentSessionID uuid.UUID) error
 	DeactivateAccount(ctx context.Context, userID uuid.UUID, password string) error
 	Register(ctx context.Context, in RegisterInput) (*domain.User, error)
-	// Authenticate valida las credenciales y registra last_login_at en un inicio de sesion correcto.
+	// Authenticate validates the credentials and records last_login_at on a successful sign-in.
 	Authenticate(ctx context.Context, in AuthenticateInput) (*domain.User, error)
 	GetByID(ctx context.Context, id uuid.UUID) (*domain.User, error)
 	UpdateProfile(ctx context.Context, userID uuid.UUID, in UpdateProfileInput) (*domain.User, error)
 	ChangePassword(ctx context.Context, userID uuid.UUID, in ChangePasswordInput) error
 	SetTeam(ctx context.Context, userID uuid.UUID, teamID *uuid.UUID) (*domain.User, error)
 	SearchTeammates(ctx context.Context, actorID uuid.UUID, query string) ([]*domain.User, error)
-	// SearchInOrganization devuelve los miembros de la organizacion visibles para el actor.
-	// Si el actor no es miembro devuelve domain.ErrNotOrganizationMember.
+	// SearchInOrganization returns the organization members visible to the actor.
+	// If the actor is not a member it returns domain.ErrNotOrganizationMember.
 	SearchInOrganization(ctx context.Context, actorID, orgID uuid.UUID, query string) ([]*domain.User, error)
 	Search(ctx context.Context, filter SearchFilter) ([]*domain.User, error)
 	// CanViewMemberPhones reports whether the actor is an owner or admin of the organization, who may see
