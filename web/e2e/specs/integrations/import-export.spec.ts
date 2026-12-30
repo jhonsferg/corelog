@@ -20,12 +20,12 @@ test.describe('import and export', () => {
     const project = await data.createProject('owner', orgId, 'imp');
     const tag = data.uniqueName('imp');
     const csv = [
-      'Title,Priority,Labels',
-      `${tag} one,High,a;b`,
-      `${tag} two,Low,c`,
-      ',Medium,no-title',
+      'Titulo,Prioridad,Etiquetas',
+      `${tag} uno,High,a;b`,
+      `${tag} dos,Low,c`,
+      ',Medium,sin-titulo',
     ].join('\n');
-    const file = testInfo.outputPath('issues.csv');
+    const file = testInfo.outputPath('incidencias.csv');
     await writeFile(file, csv, 'utf8');
 
     const page = await as('owner');
@@ -34,7 +34,7 @@ test.describe('import and export', () => {
 
     // Files over the limit or of another kind are refused before any request.
     await page.getByTestId('import-file').setInputFiles({
-      name: 'data.xlsx',
+      name: 'datos.xlsx',
       mimeType: 'application/octet-stream',
       buffer: Buffer.from('x'),
     });
@@ -43,7 +43,7 @@ test.describe('import and export', () => {
     await page.getByTestId('import-file').setInputFiles(file);
     await expect(page.getByTestId('import-step-map')).toBeVisible();
     const mapping = page.getByTestId('mapping-table');
-    await expect(mapping).toContainText('Title');
+    await expect(mapping).toContainText('Titulo');
 
     // The summary is mandatory: map it and review.
     const review = page.getByTestId('import-review').getByRole('button');
@@ -86,7 +86,7 @@ test.describe('import and export', () => {
     const owner = await api('owner');
     const orgId = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', orgId, 'exp');
-    const summary = data.uniqueName('exported');
+    const summary = data.uniqueName('exportada');
     const created = await owner.post('issues', {
       data: { project_id: project.id, summary, description: 'e2e' },
     });
@@ -119,7 +119,9 @@ test.describe('import and export', () => {
     const project = await data.createProject('owner', orgId, 'exp');
     const page = await as('owner');
     await page.goto(appPath(`/projects/${project.key}/settings/export`));
-    await page.getByRole('textbox', { name: 'CoreQL filter of the export' }).fill('this is not ((');
+    await page
+      .getByRole('textbox', { name: 'Filtro CoreQL de la exportación' })
+      .fill('esto no es ((');
     await page.getByTestId('export-csv').getByRole('button').click();
     await expect(page.getByTestId('export-csv-error')).toBeVisible();
   });
