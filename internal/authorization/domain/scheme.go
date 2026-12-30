@@ -74,16 +74,16 @@ func NewScheme(grants []Grant) (Scheme, error) {
 	holders := make(map[Permission][]Holder, len(grants))
 	for _, g := range grants {
 		if !g.Permission.Valid() {
-			return Scheme{}, invalidScheme(fmt.Sprintf("el permiso %q no existe", g.Permission))
+			return Scheme{}, invalidScheme(fmt.Sprintf("the permission %q does not exist", g.Permission))
 		}
 		if _, dup := holders[g.Permission]; dup {
-			return Scheme{}, invalidScheme(fmt.Sprintf("el permiso %q aparece mas de una vez", g.Permission))
+			return Scheme{}, invalidScheme(fmt.Sprintf("the permission %q appears more than once", g.Permission))
 		}
 		seen := make(map[Holder]bool, len(g.Holders))
 		list := make([]Holder, 0, len(g.Holders))
 		for _, h := range g.Holders {
 			if !h.Valid() {
-				return Scheme{}, invalidScheme(fmt.Sprintf("el titular %q no existe", h))
+				return Scheme{}, invalidScheme(fmt.Sprintf("the holder %q does not exist", h))
 			}
 			if seen[h] {
 				continue
@@ -106,18 +106,18 @@ func NewScheme(grants []Grant) (Scheme, error) {
 //   - browse_project is held by viewer, contributor or lead.
 func (s Scheme) Validate() error {
 	if !s.has(PermissionManageMembers, HolderLead) {
-		return invalidScheme("el rol lead debe conservar manage_members")
+		return invalidScheme("the lead role must keep manage_members")
 	}
 	if !s.has(PermissionEditProject, HolderLead) {
-		return invalidScheme("el rol lead debe conservar edit_project")
+		return invalidScheme("the lead role must keep edit_project")
 	}
 	if !s.has(PermissionDeleteProject, HolderLead) && !s.has(PermissionDeleteProject, HolderOrgAdmin) {
-		return invalidScheme("delete_project debe estar asignado a lead u org_admin")
+		return invalidScheme("delete_project must be assigned to lead or org_admin")
 	}
 	if !s.has(PermissionBrowseProject, HolderViewer) &&
 		!s.has(PermissionBrowseProject, HolderContributor) &&
 		!s.has(PermissionBrowseProject, HolderLead) {
-		return invalidScheme("browse_project debe incluir viewer o contributor")
+		return invalidScheme("browse_project must include viewer or contributor")
 	}
 	return nil
 }
@@ -169,5 +169,5 @@ func Decide(scheme Scheme, permission Permission, access Access) bool {
 }
 
 func invalidScheme(message string) error {
-	return apperror.WithCode(apperror.KindValidation, CodeInvalidScheme, "el esquema de permisos no es valido: "+message)
+	return apperror.WithCode(apperror.KindValidation, CodeInvalidScheme, "the permission scheme is not valid: "+message)
 }
