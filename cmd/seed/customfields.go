@@ -20,11 +20,11 @@ type seedOption struct {
 
 var e2eCustomFields = []seedCustomField{
 	{
-		key: "severidad", name: "Severidad", description: "Impact of the problem on the business", fieldType: "select",
+		key: "severidad", name: "Severidad", description: "Impacto del problema para el negocio", fieldType: "select",
 		options: []seedOption{{id: "alta", label: "Alta", color: "red"}, {id: "media", label: "Media", color: "amber"}, {id: "baja", label: "Baja", color: "blue"}},
 	},
-	{key: "client-deadline", name: "Client deadline", description: "Date committed with the client", fieldType: "date"},
-	{key: "reference-link", name: "Reference link", description: "Related documentation or external ticket", fieldType: "url"},
+	{key: "fecha-limite-cliente", name: "Fecha límite cliente", description: "Fecha comprometida con el cliente", fieldType: "date"},
+	{key: "enlace-referencia", name: "Enlace de referencia", description: "Documentación o ticket externo relacionado", fieldType: "url"},
 }
 
 // addE2ECustomFields adds the e2e custom fields with their contexts and sets values on some issues. Only fields
@@ -58,9 +58,9 @@ func addE2ECustomFields(ds *dataset, org orgModel, recs []issueRec) {
 			false, nil, position, orgCreated, orgCreated)
 	}
 	contextRow("severidad", org0, 0)
-	contextRow("client-deadline", org0, 1)
-	contextRow("reference-link", org0, 2)
-	contextRow("reference-link", org1, 2)
+	contextRow("fecha-limite-cliente", org0, 1)
+	contextRow("enlace-referencia", org0, 2)
+	contextRow("enlace-referencia", org1, 2)
 
 	severities := []string{"alta", "media", "baja"}
 	for i := range recs {
@@ -71,11 +71,11 @@ func addE2ECustomFields(ds *dataset, org orgModel, recs []issueRec) {
 			}
 			if i%4 == 0 {
 				due := rec.created.AddDate(0, 0, 14).Format(time.DateOnly)
-				rec.custom = setValue(rec.custom, ids["client-deadline"].String(), due)
+				rec.custom = setValue(rec.custom, ids["fecha-limite-cliente"].String(), due)
 			}
 		}
 		if i%5 == 0 {
-			rec.custom = setValue(rec.custom, ids["reference-link"].String(), "https://example.com/referencias/"+rec.id.String())
+			rec.custom = setValue(rec.custom, ids["enlace-referencia"].String(), "https://example.com/referencias/"+rec.id.String())
 		}
 	}
 }
