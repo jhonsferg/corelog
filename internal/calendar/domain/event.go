@@ -153,7 +153,7 @@ func (e *Event) Normalize() error {
 		e.RecurrenceRule = &canonical
 	}
 	if len(e.Exceptions) > MaxExceptions {
-		return invalidEvent("recurrence_exceptions", "demasiadas excepciones")
+		return invalidEvent("recurrence_exceptions", "too many exceptions")
 	}
 	if len(e.Attendees) > MaxAttendees {
 		return invalidEvent("attendees", "an event allows at most 100 guests")
@@ -208,7 +208,7 @@ func (e *Event) SetException(x Exception) error {
 		return nil
 	}
 	if len(e.Exceptions) >= MaxExceptions {
-		return invalidEvent("recurrence_exceptions", "demasiadas excepciones")
+		return invalidEvent("recurrence_exceptions", "too many exceptions")
 	}
 	e.Exceptions = append(e.Exceptions, x)
 	return nil
