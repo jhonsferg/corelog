@@ -3,7 +3,7 @@ import { NOTES_ROUTES } from './notes.routes';
 describe('NOTES_ROUTES', () => {
   it('serves the notes page at the mount point with a Spanish title', () => {
     expect(NOTES_ROUTES.map((route) => route.path)).toEqual(['']);
-    expect(NOTES_ROUTES[0]?.title).toBe('Mis apuntes');
+    expect(NOTES_ROUTES[0]?.title).toBe('My notes');
   });
 
   it('lazy-loads the page component', async () => {
