@@ -94,14 +94,14 @@ func (h *Handler) Backlog(w http.ResponseWriter, r *http.Request) {
 	globalRole, _ := appmw.RoleFromContext(r.Context())
 	projectID, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "El identificador de proyecto no es valido"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "The project identifier is not valid"))
 		return
 	}
 	filter := port.BacklogFilter{Version: r.URL.Query().Get("version"), Query: r.URL.Query().Get("q")}
 	if raw := r.URL.Query().Get("epic"); raw != "" {
 		epic, err := uuid.Parse(raw)
 		if err != nil {
-			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "El identificador de epica no es valido"))
+			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "The epic identifier is not valid"))
 			return
 		}
 		filter.EpicID = &epic
@@ -188,7 +188,7 @@ type rankResponse struct {
 	SprintID  *string  `json:"sprint_id"`
 }
 
-// Rank responde PUT /backlog/rank: mueve varias incidencias a una seccion junto a un ancla.
+// Rank handles PUT /backlog/rank: moves several issues to a section next to an anchor.
 func (h *Handler) Rank(w http.ResponseWriter, r *http.Request) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
@@ -202,14 +202,14 @@ func (h *Handler) Rank(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if body.Target == nil {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "Indica el destino (target) del movimiento"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "Give the target of the move"))
 		return
 	}
 	projectID := body.ProjectID
 	if raw := r.URL.Query().Get("project_id"); raw != "" && projectID == nil {
 		parsed, err := uuid.Parse(raw)
 		if err != nil {
-			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "El identificador de proyecto no es valido"))
+			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "The project identifier is not valid"))
 			return
 		}
 		projectID = &parsed
