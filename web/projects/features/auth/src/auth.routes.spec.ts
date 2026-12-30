@@ -1,7 +1,7 @@
 import { AUTH_ROUTES } from './auth.routes';
 
 describe('AUTH_ROUTES', () => {
-  it('declares sign-in, registration and invitation routes with Spanish titles', () => {
+  it('declares sign-in, registration and invitation routes with titles', () => {
     expect(AUTH_ROUTES.map((route) => route.path)).toEqual([
       'login',
       'register',
