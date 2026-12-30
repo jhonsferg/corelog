@@ -27,13 +27,13 @@ import { Button } from 'primeng/button';
 const MIN_NEW_PASSWORD_LENGTH = 8;
 
 function requiredCurrent(control: AbstractControl<string>): ValidationErrors | null {
-  return control.value ? null : { invalid: 'La contraseña actual es obligatoria' };
+  return control.value ? null : { invalid: 'The current password is required' };
 }
 
 function minimumNew(control: AbstractControl<string>): ValidationErrors | null {
   return control.value.length >= MIN_NEW_PASSWORD_LENGTH
     ? null
-    : { invalid: 'La nueva contraseña debe tener al menos 8 caracteres' };
+    : { invalid: 'The new password must have at least 8 characters' };
 }
 
 /** Password change form. The form is cleared after a successful change and keeps its values after a failure. */
@@ -59,8 +59,8 @@ export class ProfilePasswordForm {
   });
 
   protected readonly confirmationMessages = {
-    required: 'Confirma la nueva contraseña',
-    mismatch: 'Las contraseñas no coinciden',
+    required: 'Confirm the new password',
+    mismatch: 'The passwords do not match',
   };
 
   constructor() {
