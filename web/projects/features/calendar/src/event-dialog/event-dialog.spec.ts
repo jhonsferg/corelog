@@ -32,18 +32,18 @@ describe('EventDialog', () => {
     el.querySelector<HTMLButtonElement>('[data-testid="event-save"] button')?.click();
     fixture.detectChanges();
     expect(saved).not.toHaveBeenCalled();
-    expect(el.textContent).toContain('Write a title.');
+    expect(el.textContent).toContain('Escribe un título.');
   });
 
   it('saves a new timed event in the chosen time zone', () => {
     const { fixture, el, saved } = setup();
-    type(el, '[data-testid="event-title"]', '  Planning  ');
+    type(el, '[data-testid="event-title"]', '  Planificación  ');
     fixture.detectChanges();
     el.querySelector<HTMLButtonElement>('[data-testid="event-save"] button')?.click();
     expect(saved).toHaveBeenCalledTimes(1);
     const { input, scope } = saved.mock.calls[0][0];
     expect(scope).toBe('series');
-    expect(input.title).toBe('Planning');
+    expect(input.title).toBe('Planificación');
     expect(input.startsAt).toBe('2026-11-25T09:00:00Z');
     expect(input.endsAt).toBe('2026-11-25T10:00:00Z');
     expect(input.recurrenceRule).toBeNull();
@@ -73,7 +73,7 @@ describe('EventDialog', () => {
     const { fixture, el, saved } = setup({
       start: { date: '2026-11-25', time: '09:00', allDay: true },
     });
-    type(el, '[data-testid="event-title"]', 'Holiday');
+    type(el, '[data-testid="event-title"]', 'Feriado');
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="event-start-time"]')).toBeNull();
     el.querySelector<HTMLButtonElement>('[data-testid="event-save"] button')?.click();
