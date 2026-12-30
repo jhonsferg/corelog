@@ -22,13 +22,13 @@ const (
 )
 
 var (
-	ErrFilterNotFound  = apperror.WithCode(apperror.KindNotFound, CodeFilterNotFound, "filter not found")
+	ErrFilterNotFound  = apperror.WithCode(apperror.KindNotFound, CodeFilterNotFound, "filtro no encontrado")
 	ErrFilterNameTaken = apperror.WithCode(apperror.KindConflict, CodeFilterNameTaken,
-		"you already have a filter with that name")
+		"ya tienes un filtro con ese nombre")
 	ErrFilterForbidden = apperror.WithCode(apperror.KindForbidden, CodeFilterForbidden,
-		"you do not have permission to modify this filter")
+		"no tienes permiso para modificar este filtro")
 	ErrSubscriptionNotFound = apperror.WithCode(apperror.KindNotFound, CodeSubscriptionNotFound,
-		"you do not have a subscription to this filter")
+		"no tienes una suscripción a este filtro")
 )
 
 // Permission is what a share allows.
@@ -132,23 +132,23 @@ func (f FilterFields) Normalize() (FilterFields, error) {
 	f.Sort = strings.TrimSpace(f.Sort)
 	var details []apperror.FieldError
 	if f.Name == "" || utf8.RuneCountInString(f.Name) > MaxFilterNameLength {
-		details = append(details, apperror.FieldError{Field: "name", Message: "the name is required and allows up to 120 characters"})
+		details = append(details, apperror.FieldError{Field: "name", Message: "el nombre es obligatorio y admite hasta 120 caracteres"})
 	}
 	if utf8.RuneCountInString(f.Description) > MaxFilterDescriptionLength {
-		details = append(details, apperror.FieldError{Field: "description", Message: "the description allows up to 500 characters"})
+		details = append(details, apperror.FieldError{Field: "description", Message: "la descripción admite hasta 500 caracteres"})
 	}
 	if utf8.RuneCountInString(f.QueryText) > MaxFilterQueryLength {
-		details = append(details, apperror.FieldError{Field: "query", Message: "the query allows up to 4000 characters"})
+		details = append(details, apperror.FieldError{Field: "query", Message: "la consulta admite hasta 4000 caracteres"})
 	}
 	if utf8.RuneCountInString(f.Sort) > MaxFilterSortLength {
-		details = append(details, apperror.FieldError{Field: "sort", Message: "the order allows up to 200 characters"})
+		details = append(details, apperror.FieldError{Field: "sort", Message: "el orden admite hasta 200 caracteres"})
 	}
 	cols := make([]string, 0, len(f.Columns))
 	seen := map[string]bool{}
 	for _, c := range f.Columns {
 		c = strings.TrimSpace(c)
 		if c == "" || utf8.RuneCountInString(c) > MaxColumnNameLength {
-			details = append(details, apperror.FieldError{Field: "columns", Message: "each column must have between 1 and 80 characters"})
+			details = append(details, apperror.FieldError{Field: "columns", Message: "cada columna debe tener entre 1 y 80 caracteres"})
 			break
 		}
 		if !seen[strings.ToLower(c)] {
@@ -157,11 +157,11 @@ func (f FilterFields) Normalize() (FilterFields, error) {
 		}
 	}
 	if len(cols) > MaxFilterColumns {
-		details = append(details, apperror.FieldError{Field: "columns", Message: "up to 30 columns are allowed"})
+		details = append(details, apperror.FieldError{Field: "columns", Message: "se admiten hasta 30 columnas"})
 	}
 	f.Columns = cols
 	if len(details) > 0 {
-		return f, apperror.WithCode(apperror.KindValidation, CodeFilterInvalid, "the filter is not valid").WithDetails(details...)
+		return f, apperror.WithCode(apperror.KindValidation, CodeFilterInvalid, "el filtro no es válido").WithDetails(details...)
 	}
 	return f, nil
 }
@@ -169,19 +169,19 @@ func (f FilterFields) Normalize() (FilterFields, error) {
 // NormalizeShares validates a share list: known types and permissions, non-nil targets, no duplicates.
 func NormalizeShares(shares []Share) ([]Share, error) {
 	if len(shares) > MaxFilterShares {
-		return nil, apperror.WithCode(apperror.KindValidation, CodeShareInvalid, "up to 100 share targets are allowed")
+		return nil, apperror.WithCode(apperror.KindValidation, CodeShareInvalid, "se admiten hasta 100 destinos de uso compartido")
 	}
 	seen := map[string]bool{}
 	out := make([]Share, 0, len(shares))
 	for _, s := range shares {
 		if !s.Type.IsValid() || s.TargetID == uuid.Nil {
-			return nil, apperror.WithCode(apperror.KindValidation, CodeShareInvalid, "share target not valid")
+			return nil, apperror.WithCode(apperror.KindValidation, CodeShareInvalid, "destino de uso compartido no válido")
 		}
 		if s.Permission == "" {
 			s.Permission = PermissionView
 		}
 		if !s.Permission.IsValid() {
-			return nil, apperror.WithCode(apperror.KindValidation, CodeShareInvalid, "share permission not valid")
+			return nil, apperror.WithCode(apperror.KindValidation, CodeShareInvalid, "permiso de uso compartido no válido")
 		}
 		key := string(s.Type) + ":" + s.TargetID.String()
 		if seen[key] {
@@ -216,13 +216,13 @@ func (s Schedule) Validate() (Schedule, error) {
 		return apperror.WithCode(apperror.KindValidation, CodeSubscriptionInvalid, msg)
 	}
 	if s.Frequency != FrequencyDaily && s.Frequency != FrequencyWeekly {
-		return s, invalid("the frequency must be daily or weekly")
+		return s, invalid("la frecuencia debe ser daily o weekly")
 	}
 	if s.Hour < 0 || s.Hour > 23 {
-		return s, invalid("the hour must be between 0 and 23")
+		return s, invalid("la hora debe estar entre 0 y 23")
 	}
 	if s.Frequency == FrequencyWeekly && (s.Weekday < 0 || s.Weekday > 6) {
-		return s, invalid("the weekday must be between 0 (Sunday) and 6 (Saturday)")
+		return s, invalid("el día de la semana debe estar entre 0 (domingo) y 6 (sábado)")
 	}
 	if s.Frequency == FrequencyDaily {
 		s.Weekday = 0
@@ -231,7 +231,7 @@ func (s Schedule) Validate() (Schedule, error) {
 		s.Timezone = "UTC"
 	}
 	if _, err := time.LoadLocation(s.Timezone); err != nil {
-		return s, invalid("the time zone is not valid")
+		return s, invalid("la zona horaria no es válida")
 	}
 	return s, nil
 }
