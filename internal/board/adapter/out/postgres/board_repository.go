@@ -105,7 +105,7 @@ func (r *BoardRepository) FindDefaultByProject(ctx context.Context, projectID uu
 	return board, nil
 }
 
-// UpdateWIPLimit fija o quita (nil) el limite WIP de una columna.
+// UpdateWIPLimit sets or clears (nil) the WIP limit of a column.
 func (r *BoardRepository) UpdateWIPLimit(ctx context.Context, columnID uuid.UUID, limit *int) error {
 	result, err := r.db.ExecContext(ctx, `UPDATE board_columns SET wip_limit = $2, updated_at = now() WHERE id = $1`, columnID, limit)
 	if err != nil {
