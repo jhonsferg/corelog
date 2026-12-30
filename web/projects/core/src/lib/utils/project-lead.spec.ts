@@ -1,13 +1,13 @@
 import { LEAD_LOADING_LABEL, NO_LEAD_LABEL, ProjectLeadMembers, leadNameOf } from './project-lead';
 
 const members: ProjectLeadMembers = new Map([
-  ['u1', { name: 'Ana Perez' }],
+  ['u1', { name: 'Ana Pérez' }],
   ['u2', { name: '   ' }],
 ]);
 
 describe('leadNameOf', () => {
   it('returns the name of the lead found in the organization members', () => {
-    expect(leadNameOf('u1', members, 'ready')).toBe('Ana Perez');
+    expect(leadNameOf('u1', members, 'ready')).toBe('Ana Pérez');
   });
 
   it('falls back when the project has no lead', () => {
