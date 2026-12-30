@@ -82,7 +82,7 @@ type createRequest struct {
 func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	userID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "No autenticado"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "Not authenticated"))
 		return
 	}
 	tokens, err := h.service.List(r.Context(), userID, r.URL.Query().Get("include_revoked") == "true")
@@ -101,7 +101,7 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	userID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "No autenticado"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "Not authenticated"))
 		return
 	}
 	var req createRequest
@@ -125,7 +125,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) Revoke(w http.ResponseWriter, r *http.Request) {
 	userID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "No autenticado"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "Not authenticated"))
 		return
 	}
 	id, err := uuid.Parse(chi.URLParam(r, "id"))
