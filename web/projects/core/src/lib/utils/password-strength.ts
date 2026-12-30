@@ -3,10 +3,10 @@ export type PasswordLevel = 0 | 1 | 2 | 3 | 4;
 
 const LEVEL_LABELS: Readonly<Record<PasswordLevel, string>> = {
   0: '',
-  1: 'Weak',
-  2: 'Acceptable',
-  3: 'Good',
-  4: 'Strong',
+  1: 'Débil',
+  2: 'Aceptable',
+  3: 'Buena',
+  4: 'Fuerte',
 };
 
 /** Scores a password from length, letter case, digits and symbols. Passwords under 8 characters are never above weak. */
@@ -20,7 +20,7 @@ export function scorePassword(password: string): PasswordLevel {
   return Math.min(4, points) as PasswordLevel;
 }
 
-/** Label of a strength level; empty for level 0. */
+/** Spanish label of a strength level; empty for level 0. */
 export function passwordLevelLabel(level: PasswordLevel): string {
   return LEVEL_LABELS[level];
 }
