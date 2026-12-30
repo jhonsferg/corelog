@@ -59,6 +59,10 @@ func (s *Service) Create(ctx context.Context, userID uuid.UUID, in port.CreateIn
 	}
 	tok.Prefix = domain.DisplayPrefix(plaintext)
 	err = s.tx.InTx(ctx, func(ctx context.Context) error {
+		// The count and the insert of one user run one at a time, so the limit holds under concurrent requests.
+		if err := s.repo.LockUser(ctx, userID); err != nil {
+			return err
+		}
 		active, err := s.repo.CountActive(ctx, userID, now)
 		if err != nil {
 			return err
