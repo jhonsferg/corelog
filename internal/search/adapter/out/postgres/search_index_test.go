@@ -46,8 +46,8 @@ func newSearchTestDB(t *testing.T) *sqlx.DB {
 	return db
 }
 
-// TestSearchIndexVisibilityAndLiteralPatternsPostgres comprueba que un miembro solo ve sus proyectos y
-// sus incidencias, que el admin ve todo, y que "%" y "_" se buscan literalmente.
+// TestSearchIndexVisibilityAndLiteralPatternsPostgres checks that a member only sees their projects and
+// their issues, that the admin sees everything, and that "%" and "_" are searched literally.
 func TestSearchIndexVisibilityAndLiteralPatternsPostgres(t *testing.T) {
 	db := newSearchTestDB(t)
 
