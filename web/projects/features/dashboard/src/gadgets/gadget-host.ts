@@ -94,12 +94,12 @@ export class GadgetHost {
   protected readonly refreshing = computed(() => this.read.loading() && this.read.hasValue());
   protected readonly errorMessage = computed(() =>
     this.read.error()?.status === 403
-      ? 'No tienes acceso a los datos de este gadget.'
-      : 'No se pudo cargar este gadget. Intenta de nuevo.',
+      ? 'You do not have access to the data of this gadget.'
+      : 'This gadget could not be loaded. Try again.',
   );
   protected readonly subtitle = computed(() => {
     const at = this.read.value()?.generatedAt;
-    return at && !this.editing() ? `Actualizado a las ${formatClock(at)}` : undefined;
+    return at && !this.editing() ? `Updated at ${formatClock(at)}` : undefined;
   });
 
   /** Chart cards take over the frame once their data is ready. */
@@ -109,25 +109,29 @@ export class GadgetHost {
 
   protected readonly menuItems = computed<MenuItem[]>(() => {
     const items: MenuItem[] = [
-      { label: 'Configurar', icon: 'pi pi-cog', command: () => this.configure.emit() },
+      { label: 'Configure', icon: 'pi pi-cog', command: () => this.configure.emit() },
     ];
     if (this.index() > 0) {
-      items.push({ label: 'Subir', icon: 'pi pi-arrow-up', command: () => this.nudge.emit(-1) });
+      items.push({ label: 'Move up', icon: 'pi pi-arrow-up', command: () => this.nudge.emit(-1) });
     }
     if (this.index() < this.count() - 1) {
-      items.push({ label: 'Bajar', icon: 'pi pi-arrow-down', command: () => this.nudge.emit(1) });
+      items.push({
+        label: 'Move down',
+        icon: 'pi pi-arrow-down',
+        command: () => this.nudge.emit(1),
+      });
     }
     for (let target = 0; target < this.columnCount(); target += 1) {
       if (target === this.column()) continue;
       items.push({
-        label: `Mover a la columna ${target + 1}`,
+        label: `Move to column ${target + 1}`,
         icon: 'pi pi-arrow-right-arrow-left',
         command: () => this.moveTo.emit(target),
       });
     }
     items.push({ separator: true });
     items.push({
-      label: 'Quitar del panel',
+      label: 'Remove from the dashboard',
       icon: 'pi pi-trash',
       command: () => this.remove.emit(),
     });
