@@ -19,13 +19,13 @@
         >
       }
       @if (scale().todayX !== null) {
-        <span class="timeline__today-flag" [style.--timeline-x.px]="scale().todayX">Hoy</span>
+        <span class="timeline__today-flag" [style.--timeline-x.px]="scale().todayX">Today</span>
       }
     </div>
 
     <div class="timeline__labels">
       @if (bandsHeight() > 0) {
-        <div class="timeline__bands-label">Versiones y sprints</div>
+        <div class="timeline__bands-label">Versions and sprints</div>
       }
       <div
         class="timeline__rows"
@@ -42,7 +42,7 @@
                 class="timeline__handle"
                 cdkDragHandle
                 aria-hidden="true"
-                appTooltip="Arrastra para reordenar"
+                appTooltip="Drag to reorder"
               >
                 <i class="pi pi-bars"></i>
               </span>
@@ -65,8 +65,8 @@
                   type="button"
                   class="timeline__move-button"
                   [disabled]="first"
-                  [attr.aria-label]="'Subir ' + row.title"
-                  appTooltip="Subir"
+                  [attr.aria-label]="'Move up ' + row.title"
+                  appTooltip="Move up"
                   (click)="move(i, -1)"
                 >
                   <i class="pi pi-chevron-up" aria-hidden="true"></i>
@@ -75,8 +75,8 @@
                   type="button"
                   class="timeline__move-button"
                   [disabled]="last"
-                  [attr.aria-label]="'Bajar ' + row.title"
-                  appTooltip="Bajar"
+                  [attr.aria-label]="'Move down ' + row.title"
+                  appTooltip="Move down"
                   (click)="move(i, 1)"
                 >
                   <i class="pi pi-chevron-down" aria-hidden="true"></i>
