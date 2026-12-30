@@ -16,7 +16,7 @@ import (
 func TestActivityRecordsCustomFieldTransitionName(t *testing.T) {
 	e := newV2Env(t)
 	ctx := context.Background()
-	issue := e.newIssue(t, "Custom field")
+	issue := e.newIssue(t, "Campo personalizado")
 
 	fieldID := uuid.New()
 	name := "custom." + usecase.CustomFieldKey(fieldID)
