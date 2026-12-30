@@ -8,7 +8,7 @@ import (
 	"github.com/google/uuid"
 )
 
-// EventKind es el tipo de un evento del historial de alcance de un sprint.
+// EventKind is the type of an event of a sprint's scope history.
 type EventKind string
 
 const (
@@ -20,15 +20,15 @@ const (
 	EventPointsChanged EventKind = "points_changed"
 )
 
-// Categorias de estado de una incidencia (las del workflow).
+// Status categories of an issue (the workflow ones).
 const (
 	CategoryTodo       = "todo"
 	CategoryInProgress = "in_progress"
 	CategoryDone       = "done"
 )
 
-// Event es una fila del historial de alcance: que paso con una incidencia en el sprint y con cuantos puntos.
-// Key y Summary se rellenan al leer, para el informe.
+// Event is a row of the scope history: what happened to an issue in the sprint and with how many points.
+// Key and Summary are filled on read, for the report.
 type Event struct {
 	ID         int64
 	SprintID   uuid.UUID
@@ -43,14 +43,14 @@ type Event struct {
 	Summary    string
 }
 
-// Member es una incidencia viva del sprint con sus puntos y su categoria de estado actuales.
+// Member is a live issue of the sprint with its current points and status category.
 type Member struct {
 	IssueID  uuid.UUID
 	Points   *float64
 	Category string
 }
 
-// Snapshot genera los eventos "added" del alcance comprometido al iniciar el sprint.
+// Snapshot generates the "added" events of the committed scope when starting the sprint.
 func Snapshot(sprintID uuid.UUID, actor *uuid.UUID, at time.Time, members []Member) ([]Event, float64) {
 	events := make([]Event, 0, len(members))
 	committed := 0.0
@@ -64,7 +64,7 @@ func Snapshot(sprintID uuid.UUID, actor *uuid.UUID, at time.Time, members []Memb
 	return events, committed
 }
 
-// Completion es el resultado de completar un sprint: eventos, puntos completados e incidencias a mover.
+// Completion is the result of completing a sprint: events, completed points and issues to move.
 type Completion struct {
 	Events           []Event
 	CompletedPoints  float64
@@ -73,8 +73,8 @@ type Completion struct {
 	Incomplete       []uuid.UUID
 }
 
-// PlanCompletion clasifica las incidencias del sprint por su categoria de estado: las "done" se completan
-// y el resto queda incompleto y debe moverse al destino.
+// PlanCompletion classifies the sprint issues by status category: the "done" ones are completed
+// and the rest remain incomplete and must move to the destination.
 func PlanCompletion(sprintID uuid.UUID, actor *uuid.UUID, at time.Time, members []Member) Completion {
 	var c Completion
 	for _, m := range members {
@@ -95,10 +95,10 @@ func PlanCompletion(sprintID uuid.UUID, actor *uuid.UUID, at time.Time, members 
 	return c
 }
 
-// MoveEvents genera los eventos de alcance al mover una incidencia entre contenedores. Solo los sprints
-// activos tienen historial de cambios: los planificados aun no tienen alcance comprometido. fromActive y
-// toActive son el sprint de origen y de destino cuando estan activos (nil en otro caso); leaving es el
-// evento de salida (removed si va al backlog, moved_out si va a otro sprint).
+// MoveEvents generates the scope events when moving an issue between containers. Only active
+// sprints have a change history: planned ones have no committed scope yet. fromActive and
+// toActive are the source and destination sprint when they are active (nil otherwise); leaving is the
+// exit event (removed if it goes to the backlog, moved_out if it goes to another sprint).
 func MoveEvents(issueID uuid.UUID, points *float64, category string, actor *uuid.UUID, at time.Time,
 	fromActive, toActive *uuid.UUID, leaving EventKind) []Event {
 	var events []Event
@@ -113,7 +113,7 @@ func MoveEvents(issueID uuid.UUID, points *float64, category string, actor *uuid
 	return events
 }
 
-// DestinationKind es el destino de las incidencias no terminadas al completar un sprint.
+// DestinationKind is the destination of the unfinished issues when completing a sprint.
 type DestinationKind string
 
 const (
@@ -122,13 +122,13 @@ const (
 	DestinationNew     DestinationKind = "new"
 )
 
-// Destination es el destino ya interpretado: backlog, un sprint planificado o un sprint nuevo.
+// Destination is the already interpreted destination: backlog, a planned sprint or a new sprint.
 type Destination struct {
 	Kind     DestinationKind
 	SprintID uuid.UUID
 }
 
-// ParseDestination interpreta "backlog", "new" o "sprint:<uuid>". Vacio equivale a backlog.
+// ParseDestination interprets "backlog", "new" or "sprint:<uuid>". Empty equals backlog.
 func ParseDestination(raw string) (Destination, error) {
 	raw = strings.TrimSpace(raw)
 	switch {
@@ -146,8 +146,8 @@ func ParseDestination(raw string) (Destination, error) {
 	return Destination{}, ErrInvalidCloseOption
 }
 
-// NextSprintName propone el nombre del sprint siguiente: incrementa el numero final ("Sprint 12" pasa a
-// "Sprint 13") o añade " 2" si el nombre no termina en numero.
+// NextSprintName proposes the name of the next sprint: it increments the trailing number ("Sprint 12" becomes
+// "Sprint 13") or appends " 2" if the name does not end in a number.
 func NextSprintName(name string) string {
 	name = strings.TrimSpace(name)
 	end := len(name)
