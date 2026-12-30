@@ -32,7 +32,7 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    title: 'Página no encontrada',
+    title: 'Page not found',
     loadComponent: () => import('./portal-not-found').then((m) => m.PortalNotFound),
   },
 ];
