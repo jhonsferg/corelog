@@ -50,12 +50,12 @@ func (h *Handler) RegisterRoutes(r chi.Router) {
 	})
 }
 
-var errProject = apperror.WithCode(apperror.KindNotFound, "project.not_found", "Project not found")
+var errProject = apperror.WithCode(apperror.KindNotFound, "project.not_found", "Proyecto no encontrado")
 
 func caller(w http.ResponseWriter, r *http.Request) (uuid.UUID, string, uuid.UUID, bool) {
 	actor, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "Not authenticated"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "No autenticado"))
 		return uuid.Nil, "", uuid.Nil, false
 	}
 	role, _ := appmw.RoleFromContext(r.Context())
@@ -116,7 +116,7 @@ func (h *Handler) Upload(w http.ResponseWriter, r *http.Request) {
 			httpresponse.Error(w, domain.ErrFileTooLarge)
 			return
 		}
-		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "import.file_required", "Attach a CSV file in the \"file\" field"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "import.file_required", "Adjunta un archivo CSV en el campo \"file\""))
 		return
 	}
 	defer func() { _ = file.Close() }()
@@ -226,7 +226,7 @@ func (h *Handler) Errors(w http.ResponseWriter, r *http.Request) {
 		httpresponse.Error(w, err)
 		return
 	}
-	writeCSV(w, "import-errors.csv", buf.Bytes())
+	writeCSV(w, "errores-importacion.csv", buf.Bytes())
 }
 
 // ExportIssues downloads the issues of the project as CSV (?filter= CoreQL).
@@ -241,7 +241,7 @@ func (h *Handler) ExportIssues(w http.ResponseWriter, r *http.Request) {
 		httpresponse.Error(w, err)
 		return
 	}
-	writeCSV(w, key+"-issues.csv", buf.Bytes())
+	writeCSV(w, key+"-incidencias.csv", buf.Bytes())
 }
 
 // ExportProject downloads the full backup of the project as JSON.
@@ -257,11 +257,11 @@ func (h *Handler) ExportProject(w http.ResponseWriter, r *http.Request) {
 	}
 	raw, err := json.Marshal(dump)
 	if err != nil {
-		httpresponse.Error(w, apperror.Wrap(apperror.KindInternal, "could not encode the backup", err))
+		httpresponse.Error(w, apperror.Wrap(apperror.KindInternal, "no se pudo codificar la copia", err))
 		return
 	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Content-Disposition", `attachment; filename="`+key+`-project.json"`)
+	w.Header().Set("Content-Disposition", `attachment; filename="`+key+`-proyecto.json"`)
 	w.Header().Set("Cache-Control", "no-store")
 	_, _ = w.Write(raw)
 }
@@ -277,12 +277,12 @@ func writeCSV(w http.ResponseWriter, name string, body []byte) {
 func decodeStrict(r *http.Request, into any) error {
 	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 	if err != nil {
-		return apperror.WithCode(apperror.KindValidation, "validation.failed", "The request body could not be read")
+		return apperror.WithCode(apperror.KindValidation, "validation.failed", "No se pudo leer el cuerpo de la peticion")
 	}
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(into); err != nil || dec.More() {
-		return apperror.WithCode(apperror.KindValidation, "validation.failed", "The request body is not valid")
+		return apperror.WithCode(apperror.KindValidation, "validation.failed", "El cuerpo de la peticion no es valido")
 	}
 	return nil
 }
