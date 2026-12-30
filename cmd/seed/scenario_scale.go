@@ -19,7 +19,7 @@ func (scaleScenario) Name() string { return "scale" }
 
 func (scaleScenario) Run(ctx context.Context, db *sqlx.DB, opts Options) error {
 	if opts.Issues <= 0 {
-		return errors.New("--issues debe ser mayor que 0")
+		return errors.New("--issues must be greater than 0")
 	}
 	return persist(ctx, db, buildScale(opts.PasswordHash, opts.Issues))
 }
@@ -35,7 +35,7 @@ func buildScale(passwordHash string, issues int) *dataset {
 			orgRole = "member"
 		}
 		entries = append(entries, demoEntry{
-			name:    fmt.Sprintf("Usuario de escala %03d", k),
+			name:    fmt.Sprintf("Scale user %03d", k),
 			email:   fmt.Sprintf("escala%03d@corelog.test", k),
 			orgRole: orgRole,
 			team:    1 + k%len(demoTeams),
