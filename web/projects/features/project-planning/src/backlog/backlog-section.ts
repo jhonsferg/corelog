@@ -66,9 +66,9 @@ const CATEGORY_LOZENGE: Readonly<Record<string, LozengeCategory>> = {
 };
 
 const CATEGORY_NAMES: Readonly<Record<string, string>> = {
-  todo: 'Por hacer',
-  in_progress: 'En curso',
-  done: 'Hecho',
+  todo: 'To Do',
+  in_progress: 'In Progress',
+  done: 'Done',
 };
 
 const MAX_LABELS = 2;
@@ -77,7 +77,7 @@ const MIN_SUMMARY = 3;
 /**
  * One section of the backlog (the active sprint, a planned sprint or the backlog): a header with the sprint
  * data and totals, and the ranked list of issues. Rows select with click, Ctrl and Shift, move by dragging
- * (all selected rows go together) or with the "Mover a" menu and Alt+Arrow keys, and edit points in place.
+ * (all selected rows go together) or with the "Move to" menu and Alt+Arrow keys, and edit points in place.
  */
 @Component({
   selector: 'app-backlog-section',
@@ -324,7 +324,7 @@ export class BacklogSectionView {
   protected submitCreate(): void {
     const summary = this.draft().trim();
     if (summary.length < MIN_SUMMARY) {
-      this.createError.set('Escribe al menos 3 caracteres.');
+      this.createError.set('Type at least 3 characters.');
       return;
     }
     this.createError.set(null);
