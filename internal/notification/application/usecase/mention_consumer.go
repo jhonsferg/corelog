@@ -112,13 +112,13 @@ func (c *MentionConsumer) deliver(ctx context.Context, e events.Event, commentID
 	}
 	issueID, _ := payloadString(e.Payload, "issue_id")
 	issueKey, _ := payloadString(e.Payload, "issue_key")
-	subject := "an issue"
+	subject := "una incidencia"
 	if issueKey != "" {
 		subject = issueKey
 	}
-	message := fmt.Sprintf("You were mentioned in a comment on %s", subject)
+	message := fmt.Sprintf("Te mencionaron en un comentario de %s", subject)
 	if noticeKind == noticeReply {
-		message = fmt.Sprintf("Someone replied to your comment on %s", subject)
+		message = fmt.Sprintf("Respondieron a tu comentario en %s", subject)
 	}
 	link := "/issues/" + issueID + "#comment-" + commentID.String()
 	if err := c.notifications.Notify(ctx, userID, kind, message, link); err != nil {
