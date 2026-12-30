@@ -62,11 +62,11 @@ func TestServiceLifecycleThroughPostgres(t *testing.T) {
 	member := newUser(t, db)
 
 	// Create: org.created and member.added are written to the outbox.
-	org, err := svc.CreateOrganization(ctx, owner, port.CreateInput{Name: "Example Team"})
+	org, err := svc.CreateOrganization(ctx, owner, port.CreateInput{Name: "Equipo Ejemplo"})
 	if err != nil {
 		t.Fatalf("create: %v", err)
 	}
-	if org.Slug != "example-team" || org.ID == uuid.Nil {
+	if org.Slug != "equipo-ejemplo" || org.ID == uuid.Nil {
 		t.Fatalf("unexpected org: %+v", org)
 	}
 	if n := countEvents(t, db, org.ID, usecase.EventOrgCreated); n != 1 {
@@ -112,7 +112,7 @@ func TestServiceLifecycleThroughPostgres(t *testing.T) {
 	requireAppErr(t, svc.LeaveOrganization(ctx, member, org.ID), apperror.KindConflict, "org.last_owner")
 
 	// Delete needs the typed slug.
-	requireAppErr(t, svc.DeleteOrganization(ctx, member, org.ID, "other-slug"), apperror.KindValidation, "org.confirmation_mismatch")
+	requireAppErr(t, svc.DeleteOrganization(ctx, member, org.ID, "otro-slug"), apperror.KindValidation, "org.confirmation_mismatch")
 	if err := svc.DeleteOrganization(ctx, member, org.ID, org.Slug); err != nil {
 		t.Fatalf("delete: %v", err)
 	}
@@ -123,6 +123,6 @@ func TestServiceLifecycleThroughPostgres(t *testing.T) {
 	requireAppErr(t, err, apperror.KindNotFound, "org.not_found")
 
 	// The slug stays reserved after deletion.
-	_, err = svc.CreateOrganization(ctx, owner, port.CreateInput{Name: "Example Team"})
+	_, err = svc.CreateOrganization(ctx, owner, port.CreateInput{Name: "Equipo Ejemplo"})
 	requireAppErr(t, err, apperror.KindConflict, "org.slug_taken")
 }
