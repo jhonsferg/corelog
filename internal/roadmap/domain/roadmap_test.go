@@ -71,7 +71,7 @@ func TestPeriodBar(t *testing.T) {
 	if s.Complete || s.Progress.Percent != 25 || s.StartSource != SourceOwn {
 		t.Fatalf("sprint: %+v", s)
 	}
-	u := PeriodBar(PeriodRow{Kind: "version", Name: "sin fecha", Status: "unreleased"})
+	u := PeriodBar(PeriodRow{Kind: "version", Name: "no date", Status: "unreleased"})
 	if u.Dated || u.Start != nil {
 		t.Fatalf("undated: %+v", u)
 	}
@@ -86,7 +86,7 @@ func TestFilterBars(t *testing.T) {
 	bars := []Bar{
 		mk("A-1", "Plataforma", d(2026, 1, 1), d(2026, 1, 31), false),
 		mk("A-2", "Pagos", d(2026, 2, 1), d(2026, 2, 28), true),
-		mk("A-3", "Sin fechas", nil, nil, false),
+		mk("A-3", "No dates", nil, nil, false),
 		mk("A-4", "Largo", d(2025, 12, 1), d(2026, 3, 1), false),
 	}
 	titles := func(q Query) []string {
