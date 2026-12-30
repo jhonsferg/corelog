@@ -44,7 +44,7 @@ describe('ForgotPasswordPage', () => {
 
   it('does not call the API with an invalid address', async () => {
     const { fixture, el, forgot } = setup(() => of(undefined));
-    await submitWith(fixture, 'not-an-email');
+    await submitWith(fixture, 'no-es-un-correo');
     expect(forgot).not.toHaveBeenCalled();
     expect(el.querySelector('[data-testid="forgot-sent"]')).toBeNull();
   });
@@ -54,16 +54,16 @@ describe('ForgotPasswordPage', () => {
     await submitWith(fixture, 'ana@example.com');
     expect(forgot).toHaveBeenCalledWith('ana@example.com');
     const sent = el.querySelector('[data-testid="forgot-sent"]');
-    expect(sent?.textContent).toContain('If the email is registered');
+    expect(sent?.textContent).toContain('Si el correo está registrado');
     const resend = el.querySelector<HTMLElement>('[data-testid="forgot-resend"]');
-    expect(resend?.textContent).toContain('Resend in');
+    expect(resend?.textContent).toContain('Reenviar en');
   });
 
   it('reads the same for an unknown address answered with an error', async () => {
     const { fixture, el } = setup(() => throwError(() => apiError({ status: 404 })));
     await submitWith(fixture, 'nadie@example.com');
     expect(el.querySelector('[data-testid="forgot-sent"]')?.textContent).toContain(
-      'If the email is registered',
+      'Si el correo está registrado',
     );
   });
 
@@ -74,7 +74,7 @@ describe('ForgotPasswordPage', () => {
       ),
     );
     await submitWith(fixture, 'ana@example.com');
-    expect(el.querySelector('[role="alert"]')?.textContent).toContain('2 minutes');
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('2 minutos');
     expect(el.querySelector('[data-testid="forgot-sent"]')).toBeNull();
   });
 
@@ -85,7 +85,7 @@ describe('ForgotPasswordPage', () => {
     vi.advanceTimersByTime(61_000);
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="forgot-resend"]')?.textContent).toContain(
-      'Resend the email',
+      'Reenviar el correo',
     );
   });
 });
