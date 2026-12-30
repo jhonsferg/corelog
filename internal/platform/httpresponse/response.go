@@ -33,14 +33,14 @@ func JSON(w http.ResponseWriter, status int, data any) {
 	}
 }
 
-// PageMeta describe una pagina de resultados en las respuestas de listado.
+// PageMeta describes a page of results in list responses.
 type PageMeta struct {
 	Page     int `json:"page"`
 	PageSize int `json:"page_size"`
 	Total    int `json:"total"`
 }
 
-// Paginated escribe {data, meta} para listados paginados.
+// Paginated writes {data, meta} for paginated lists.
 func Paginated(w http.ResponseWriter, status int, data any, meta PageMeta) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(status)
