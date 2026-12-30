@@ -28,7 +28,7 @@ const [projectList, projectNew, projectDetail] = createProjectsRoutes({
   children: [
     {
       path: 'calendar',
-      title: 'Calendario',
+      title: 'Calendar',
       loadComponent: () => import('@corelog/features/calendar').then((m) => m.ProjectCalendarPage),
     },
     {
@@ -39,13 +39,13 @@ const [projectList, projectNew, projectDetail] = createProjectsRoutes({
   settingsSections: [
     {
       path: 'workflow',
-      title: 'Flujo de trabajo',
+      title: 'Workflow',
       canDeactivate: [unsavedChangesGuard],
       loadComponent: () => import('@corelog/features/workflow').then((m) => m.WorkflowEditorPage),
     },
     {
       path: 'notifications',
-      title: 'Notificaciones del proyecto',
+      title: 'Project notifications',
       loadComponent: () =>
         import('@corelog/features/notification-settings').then((m) => m.ProjectNotificationsPage),
     },
@@ -108,7 +108,7 @@ export const routes: Routes = [
       { path: 'calendar', children: CALENDAR_ROUTES },
       {
         path: '**',
-        title: 'Página no encontrada',
+        title: 'Page not found',
         loadComponent: () => import('@corelog/ui/not-found').then((m) => m.NotFound),
       },
     ],
