@@ -8,6 +8,7 @@ import (
 	"github.com/jmoiron/sqlx"
 
 	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/internal/platform/orgscope"
 	"github.com/jhonsferg/corelog/internal/search/application/port"
 	"github.com/jhonsferg/corelog/internal/search/domain"
 )
@@ -90,7 +91,7 @@ func (g *GlobalIndex) issues(ctx context.Context, req port.GlobalRequest, terms 
 		JOIN issues i ON i.id = cand.id
 		JOIN projects p ON p.id = i.project_id AND p.deleted_at IS NULL
 		CROSS JOIN q
-		WHERE `+visibleProjectSQL("p", "$1::uuid", "$2::boolean")+`
+		WHERE `+visibleProjectSQL("p", "$1::uuid", "$2::boolean")+orgscope.And(ctx, "p.organization_id")+`
 		ORDER BY (lower(p.key || '-' || i.key_number::text) = lower($3::text)) DESC,
 		         ts_rank_cd(i.search_vector, q.tsq) DESC,
 		         (i.summary ILIKE $5::text ESCAPE '\') DESC,
@@ -120,7 +121,7 @@ func (g *GlobalIndex) projects(ctx context.Context, req port.GlobalRequest, term
 	}
 	err := g.db.SelectContext(ctx, &rows, `
 		SELECT p.id, p.key, p.name FROM projects p
-		WHERE p.deleted_at IS NULL AND `+visibleProjectSQL("p", "$1::uuid", "$2::boolean")+`
+		WHERE p.deleted_at IS NULL AND `+visibleProjectSQL("p", "$1::uuid", "$2::boolean")+orgscope.And(ctx, "p.organization_id")+`
 		  AND (p.name ILIKE $4::text ESCAPE '\' OR p.key ILIKE $4::text ESCAPE '\')
 		ORDER BY (lower(p.key) = lower($3::text)) DESC, (p.key ILIKE $5::text ESCAPE '\') DESC,
 		         (p.name ILIKE $5::text ESCAPE '\') DESC, lower(p.name), p.id
@@ -151,7 +152,7 @@ func (g *GlobalIndex) people(ctx context.Context, req port.GlobalRequest, terms 
 		WHERE u.deactivated_at IS NULL
 		  AND ($2::boolean OR EXISTS (
 		        SELECT 1 FROM organization_members a JOIN organization_members b ON b.organization_id = a.organization_id
-		        WHERE a.user_id = u.id AND b.user_id = $1::uuid))
+		        WHERE a.user_id = u.id AND b.user_id = $1::uuid`+orgscope.And(ctx, "a.organization_id")+`))
 		  AND (u.display_name ILIKE $4::text ESCAPE '\' OR u.name ILIKE $4::text ESCAPE '\' OR u.email ILIKE $4::text ESCAPE '\')
 		ORDER BY (lower(u.email) = lower($3::text)) DESC, (u.display_name ILIKE $5::text ESCAPE '\') DESC,
 		         lower(u.display_name), u.id
@@ -177,7 +178,7 @@ func (g *GlobalIndex) teams(ctx context.Context, req port.GlobalRequest, terms [
 	}
 	err := g.db.SelectContext(ctx, &rows, `
 		SELECT t.id, t.name FROM teams t
-		WHERE t.deleted_at IS NULL AND t.organization_id IN `+viewerOrgsSQL+` AND t.name ILIKE $4::text ESCAPE '\'
+		WHERE t.deleted_at IS NULL AND t.organization_id IN `+viewerOrgsSQL+` AND t.name ILIKE $4::text ESCAPE '\'`+orgscope.And(ctx, "t.organization_id")+`
 		ORDER BY (lower(t.name) = lower($3::text)) DESC, (t.name ILIKE $5::text ESCAPE '\') DESC, lower(t.name), t.id
 		LIMIT $6::int`,
 		req.Viewer.UserID, req.Viewer.PlatformAdmin, req.Query, likePattern(req.Query), prefixPattern(req.Query), req.Limit)
@@ -202,7 +203,7 @@ func (g *GlobalIndex) filters(ctx context.Context, req port.GlobalRequest, terms
 	}
 	err := g.db.SelectContext(ctx, &rows, `
 		SELECT x.id, x.name, x.query_text FROM (`+viewSQL()+`) x
-		WHERE (x.is_owner OR x.shared_permission <> '') AND (x.name ILIKE $2::text ESCAPE '\' OR x.description ILIKE $2::text ESCAPE '\')
+		WHERE (x.is_owner OR x.shared_permission <> '') AND (x.name ILIKE $2::text ESCAPE '\' OR x.description ILIKE $2::text ESCAPE '\')`+orgscope.And(ctx, "x.organization_id")+`
 		ORDER BY (lower(x.name) = lower($3::text)) DESC, (x.name ILIKE $4::text ESCAPE '\') DESC, lower(x.name), x.id
 		LIMIT $5::int`,
 		req.Viewer.UserID, likePattern(req.Query), req.Query, prefixPattern(req.Query), req.Limit)
