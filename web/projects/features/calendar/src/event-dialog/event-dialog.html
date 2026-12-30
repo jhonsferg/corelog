@@ -8,7 +8,7 @@
   <form class="event-dialog" novalidate [formGroup]="form" (ngSubmit)="submit()">
     @if (isRecurring()) {
       <fieldset class="event-dialog__scope" data-testid="event-scope">
-        <legend class="event-dialog__legend">Qué quieres editar</legend>
+        <legend class="event-dialog__legend">What do you want to edit</legend>
         <label class="event-dialog__choice">
           <input
             type="radio"
@@ -17,7 +17,7 @@
             [disabled]="!occurrence()"
             (change)="setScope('occurrence')"
           />
-          Solo esta ocurrencia
+          Only this occurrence
         </label>
         <label class="event-dialog__choice">
           <input
@@ -26,14 +26,14 @@
             [checked]="scope() === 'series'"
             (change)="setScope('series')"
           />
-          Toda la serie
+          The whole series
         </label>
       </fieldset>
     }
 
     <app-field-row
       #titleRow
-      label="Título"
+      label="Title"
       [required]="true"
       [control]="form.controls.title"
       [messages]="messages.title"
@@ -52,11 +52,11 @@
 
     <label class="event-dialog__check">
       <input type="checkbox" formControlName="allDay" data-testid="event-all-day" />
-      Todo el día
+      All day
     </label>
 
     <div class="event-dialog__when">
-      <app-field-row #startRow label="Inicio" [required]="true">
+      <app-field-row #startRow label="Start" [required]="true">
         <div class="event-dialog__pair">
           <app-date-field
             class="event-dialog__date"
@@ -69,13 +69,13 @@
               class="event-dialog__time"
               type="time"
               formControlName="startTime"
-              aria-label="Hora de inicio"
+              aria-label="Start time"
               data-testid="event-start-time"
             />
           }
         </div>
       </app-field-row>
-      <app-field-row #endRow label="Fin" [required]="true">
+      <app-field-row #endRow label="End" [required]="true">
         <div class="event-dialog__pair">
           <app-date-field
             class="event-dialog__date"
@@ -88,7 +88,7 @@
               class="event-dialog__time"
               type="time"
               formControlName="endTime"
-              aria-label="Hora de fin"
+              aria-label="End time"
               data-testid="event-end-time"
             />
           }
@@ -96,11 +96,11 @@
       </app-field-row>
     </div>
     @if (form.errors?.['endBeforeStart']) {
-      <p class="event-dialog__error" role="alert">El fin debe ser posterior al inicio.</p>
+      <p class="event-dialog__error" role="alert">The end must be after the start.</p>
     }
 
     @if (!occurrenceOnly()) {
-      <app-field-row #zoneRow label="Zona horaria">
+      <app-field-row #zoneRow label="Time zone">
         <app-select-field
           formControlName="timezone"
           [inputId]="zoneRow.controlId"
@@ -109,12 +109,12 @@
         />
       </app-field-row>
 
-      <app-field-row label="Repetición">
+      <app-field-row label="Repeat">
         <app-recurrence-editor [(value)]="recurrence" [startDate]="startDay()" />
       </app-field-row>
     }
 
-    <app-field-row label="Lugar" [optional]="true">
+    <app-field-row label="Location" [optional]="true">
       <input
         pInputText
         appFieldControl
@@ -124,7 +124,7 @@
       />
     </app-field-row>
 
-    <app-field-row label="Descripción" [optional]="true">
+    <app-field-row label="Description" [optional]="true">
       <textarea
         pTextarea
         appFieldControl
@@ -135,7 +135,7 @@
     </app-field-row>
 
     <app-field-row label="Color">
-      <div class="event-dialog__colors" role="radiogroup" aria-label="Color del evento">
+      <div class="event-dialog__colors" role="radiogroup" aria-label="Event color">
         @for (color of colors; track color.value) {
           <button
             type="button"
@@ -156,7 +156,7 @@
     </app-field-row>
 
     @if (!occurrenceOnly()) {
-      <app-field-row #visibilityRow label="Quién puede verlo">
+      <app-field-row #visibilityRow label="Who can see it">
         <app-select-field
           formControlName="visibility"
           [inputId]="visibilityRow.controlId"
@@ -165,33 +165,33 @@
       </app-field-row>
 
       @if (needsProject()) {
-        <app-field-row #projectRow label="Proyecto" [required]="true">
+        <app-field-row #projectRow label="Project" [required]="true">
           <app-select-field
             formControlName="projectId"
-            placeholder="Elige un proyecto"
+            placeholder="Choose a project"
             [inputId]="projectRow.controlId"
             [options]="projects()"
           />
         </app-field-row>
       }
 
-      <app-field-row label="Invitados" [optional]="true">
+      <app-field-row label="Guests" [optional]="true">
         <app-user-picker
-          ariaLabel="Invitar a una persona"
-          placeholder="Buscar y añadir personas"
+          ariaLabel="Invite a person"
+          placeholder="Search and add people"
           [allowClear]="false"
           [users]="people().slice()"
           [(value)]="pickerValue"
         />
         @if (attendees().length > 0) {
-          <ul class="event-dialog__guests" aria-label="Personas invitadas">
+          <ul class="event-dialog__guests" aria-label="Invited people">
             @for (person of attendees(); track person.id) {
               <li class="event-dialog__guest">
                 {{ person.name }}
                 <button
                   type="button"
                   class="event-dialog__remove"
-                  [attr.aria-label]="'Quitar a ' + person.name"
+                  [attr.aria-label]="'Remove ' + person.name"
                   (click)="removeAttendee(person.id)"
                 >
                   <i class="pi pi-times" aria-hidden="true"></i>
@@ -208,10 +208,10 @@
     }
   </form>
 
-  <p-button dialogFooter label="Cancelar" severity="secondary" (onClick)="closeRequested.emit()" />
+  <p-button dialogFooter label="Cancel" severity="secondary" (onClick)="closeRequested.emit()" />
   <p-button
     dialogFooter
-    label="Guardar"
+    label="Save"
     data-testid="event-save"
     [loading]="busy()"
     [disabled]="invalid() && submitted()"
