@@ -22,12 +22,12 @@ test.describe('onboarding of new accounts', () => {
       await page.goto(appPath('/register'));
       await fillRegisterSteps(page, {
         firstName: 'Registration',
-        lastName: 'Interfaz',
+        lastName: 'Interface',
         phone: '+51 912 345 678',
         email,
         password: password ?? '',
       });
-      for (const name of [/Privacy policy/, /processing of my data/, /Terms of use/]) {
+      for (const name of [/Privacy policy/, /processing of my personal data/, /Terms of use/]) {
         await page.getByRole('checkbox', { name }).check();
       }
       await page.getByRole('button', { name: 'Create account' }).click();
