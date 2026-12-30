@@ -144,7 +144,7 @@ export class PhoneInput implements ControlValueAccessor, Validator {
   protected readonly maxLength = computed(() => maxNationalDigits(this.country()) * 2 + 2);
   protected readonly triggerLabel = computed(() => {
     const country = this.country();
-    return country ? `País: ${country.name} ${country.dialCode}` : 'Elegir país';
+    return country ? `Country: ${country.name} ${country.dialCode}` : 'Choose country';
   });
 
   protected readonly filtered = computed<readonly Country[]>(() => {
