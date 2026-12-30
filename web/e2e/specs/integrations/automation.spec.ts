@@ -26,7 +26,7 @@ test.describe('automation', () => {
     const owner = await api('owner');
     const orgId = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', orgId, 'auto');
-    const ruleName = data.uniqueName('regla');
+    const ruleName = data.uniqueName('rule');
     const page = await as('owner');
 
     await page.goto(appPath(`/projects/${project.key}/settings/automation`));
@@ -35,9 +35,9 @@ test.describe('automation', () => {
     // Builder: the default trigger is "an issue is created"; the action is a comment with a smart value.
     await page.getByTestId('rule-new').click();
     await page.getByTestId('rule-name').fill(ruleName);
-    await page.getByTestId('rule-action-text').fill('Bienvenida a ');
+    await page.getByTestId('rule-action-text').fill('Welcome to ');
     await page.getByTestId('rule-smart-issue.key').click();
-    await expect(page.getByTestId('rule-action-text')).toHaveValue('Bienvenida a {{issue.key}}');
+    await expect(page.getByTestId('rule-action-text')).toHaveValue('Welcome to {{issue.key}}');
     await expect(page.getByTestId('rule-summary')).toContainText(
       'When an issue is created, then add the comment "Welcome to {{issue.key}}"',
     );
@@ -70,7 +70,7 @@ test.describe('automation', () => {
     expect(rule).toBeTruthy();
 
     // A new issue fires the rule: the run succeeds and the comment appears.
-    const issue = await createIssueViaApi(owner, project.id, data.uniqueName('disparo'));
+    const issue = await createIssueViaApi(owner, project.id, data.uniqueName('trigger'));
     await expect
       .poll(
         async () => {
@@ -83,9 +83,9 @@ test.describe('automation', () => {
       .toBe(true);
     const comments = await owner.get(`issues/${issue.id}/comments`);
     const rows = ((await comments.json()) as { data: CommentRow[] }).data;
-    expect(
-      rows.some((c) => (c.body ?? c.content ?? '').includes(`Bienvenida a ${issue.key}`)),
-    ).toBe(true);
+    expect(rows.some((c) => (c.body ?? c.content ?? '').includes(`Welcome to ${issue.key}`))).toBe(
+      true,
+    );
 
     // The history drawer shows the run.
     await page.reload();
@@ -93,7 +93,7 @@ test.describe('automation', () => {
     await expect(again.getByTestId('rule-run-count')).not.toHaveText('0');
     await again.getByTestId('rule-runs').getByRole('button').click();
     const drawer = page.getByRole('dialog', { name: new RegExp(`History of ${ruleName}`) });
-    await expect(drawer.getByTestId('run-item').first()).toContainText('Correcta');
+    await expect(drawer.getByTestId('run-item').first()).toContainText('Successful');
     await drawer.getByRole('button', { name: 'Close', exact: true }).last().click();
 
     // Delete the rule after confirming.
