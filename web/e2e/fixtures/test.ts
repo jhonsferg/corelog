@@ -260,7 +260,7 @@ export const test = base.extend<E2eFixtures>({
         const surname = randomSuffix(6).replace(/[0-9]/g, (digit) =>
           String.fromCharCode(97 + Number(digit)),
         );
-        const name = `User ${surname}`;
+        const name = `Usuario ${surname}`;
         const password = readE2eEnv().password ?? '';
         const anonymous = await playwright.request.newContext({ baseURL: `${env.apiURL}/` });
         try {
@@ -270,7 +270,7 @@ export const test = base.extend<E2eFixtures>({
           };
           const registered = await anonymous.post('auth/register', {
             data: {
-              first_name: 'User',
+              first_name: 'Usuario',
               last_name: surname,
               email,
               password,
