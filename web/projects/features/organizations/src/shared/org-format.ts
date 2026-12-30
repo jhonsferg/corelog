@@ -15,7 +15,7 @@ const dateFormatter = new Intl.DateTimeFormat('en-US', {
   year: 'numeric',
 });
 
-/** Date-only label in Spanish; missing or invalid input shows a dash instead of "Invalid Date". */
+/** Date-only label; missing or invalid input shows a dash instead of "Invalid Date". */
 export function formatOrgDate(iso: string | null | undefined): string {
   if (!iso) return '—';
   const date = new Date(iso);
