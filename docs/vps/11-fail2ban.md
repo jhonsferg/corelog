@@ -1,6 +1,6 @@
 # 11 · fail2ban and permanent bans
 
-← [10 Nginx as a host service](10-nginx-como-servicio-del-host.md) · [Index](README.md) · Next: [12 DNS and certificates](12-dns-y-certificados-tls.md)
+← [10 Nginx as a host service](10-nginx-as-host-service.md) · [Index](README.md) · Next: [12 DNS and certificates](12-dns-and-tls-certificates.md)
 
 **Goal:** attackers are blocked automatically: temporarily for a mistake or an excess, and **permanently** if they access private resources, use attack tools or reoffend.
 
@@ -28,7 +28,7 @@ The `sshd` jail with `backend = systemd` needs `python3-systemd` (installed as a
 
 ## 3. Configuration
 
-Files: [`recursos/fail2ban/jail.local`](recursos/fail2ban/jail.local) → `/etc/fail2ban/jail.local` and [`recursos/fail2ban/filter.d/`](recursos/fail2ban/filter.d/) → `/etc/fail2ban/filter.d/`.
+Files: [`resources/fail2ban/jail.local`](resources/fail2ban/jail.local) → `/etc/fail2ban/jail.local` and [`resources/fail2ban/filter.d/`](resources/fail2ban/filter.d/) → `/etc/fail2ban/filter.d/`.
 
 ### Default values
 
@@ -61,7 +61,7 @@ backend  = auto
 
 ### Custom filters
 
-`nginx-attack.conf` — by construction, every line in `attacks.log` is already an attack attempt (the `map` in [07](07-nginx-configuracion.md) only writes matches there):
+`nginx-attack.conf` — by construction, every line in `attacks.log` is already an attack attempt (the `map` in [07](07-nginx-configuration.md) only writes matches there):
 
 ```ini
 [Definition]
@@ -99,7 +99,7 @@ ignoreregex = ^<HOST> [] "[A-Z]+ /(?:favicon.ico|robots.txt|apple-touch-icon[^ ]
 
 ### References from the previous server
 
-[`filter.d/api-attacks-reference.conf`](recursos/fail2ban/filter.d/api-attacks-reference.conf) and [`modsecurity-reference.conf`](recursos/fail2ban/filter.d/modsecurity-reference.conf) are the variants used by the reference server (expressions over `error.log` for `/.env`, `phpunit`, `eval-stdin.php`, `owa/auth`…). It also has the jails `nginx-403` (more than 2 403 responses on sensitive paths in 5 min → 12 h), `nginx-4xx` (more than 20 4xx errors in 3 min → 30 min) and `global-attacks` (3 attacks in 5 min → 48 h). **They are not active on the new server**, which gets the same effect with the Nginx `map` and a single permanent jail.
+[`filter.d/api-attacks-reference.conf`](resources/fail2ban/filter.d/api-attacks-reference.conf) and [`modsecurity-reference.conf`](resources/fail2ban/filter.d/modsecurity-reference.conf) are the variants used by the reference server (expressions over `error.log` for `/.env`, `phpunit`, `eval-stdin.php`, `owa/auth`…). It also has the jails `nginx-403` (more than 2 403 responses on sensitive paths in 5 min → 12 h), `nginx-4xx` (more than 20 4xx errors in 3 min → 30 min) and `global-attacks` (3 attacks in 5 min → 48 h). **They are not active on the new server**, which gets the same effect with the Nginx `map` and a single permanent jail.
 
 ## 4. Why a permanent ban
 
@@ -171,7 +171,7 @@ Verified on the documented server: the three requests were cut, the jail banned 
 
 - **Stricter**: lower the `maxretry` of `nginx-attack` to 1–2 if the application has no ambiguous paths.
 - **More lenient**: raise `findtime`, or change `bantime = -1` to `7d`.
-- **New paths to block**: add them to the Nginx `map` ([07](07-nginx-configuracion.md)); fail2ban counts them automatically because it reads `attacks.log`.
+- **New paths to block**: add them to the Nginx `map` ([07](07-nginx-configuration.md)); fail2ban counts them automatically because it reads `attacks.log`.
 - **Notifications**: the `%(action_mwl)s` action sends an email with logs; for webhooks, use a custom action that calls `curl`.
 
 ## 8. Verification
@@ -184,4 +184,4 @@ Verified on the documented server: the three requests were cut, the jail banned 
 | `fail2ban-client get sshd ignoreip` | Includes your IP |
 | Test in section 6 | Ban and ufw rule; then lifted |
 
-Continue with [12 · DNS and certificates](12-dns-y-certificados-tls.md).
+Continue with [12 · DNS and certificates](12-dns-and-tls-certificates.md).
