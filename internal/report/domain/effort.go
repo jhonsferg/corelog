@@ -43,10 +43,10 @@ func BuildTimeTracking(p Params, rows []WorklogRow) *Report {
 	var r *Report
 	if byUser {
 		r = newReport(KindTimeTracking, col("user", "Person", "text"), col("issues", "Issues", "number"),
-			col("entries", "Registros", "number"), col("spent_hours", "Dedicado (h)", "number"))
+			col("entries", "Entries", "number"), col("spent_hours", "Spent (h)", "number"))
 	} else {
 		r = newReport(KindTimeTracking, col("key", "Key", "text"), col("summary", "Summary", "text"),
-			col("estimate_hours", "Estimado (h)", "number"), col("spent_hours", "Dedicado (h)", "number"),
+			col("estimate_hours", "Estimated (h)", "number"), col("spent_hours", "Spent (h)", "number"),
 			col("remaining_hours", "Remaining (h)", "number"), col("accuracy", "Accuracy", "percent"))
 	}
 	groups := map[string]*effortGroup{}
@@ -105,9 +105,9 @@ func BuildTimeTracking(p Params, rows []WorklogRow) *Report {
 	}
 	if len(order) > 0 {
 		if byUser {
-			r.Series = append(r.Series, Series{"Dedicado (h)", spentS})
+			r.Series = append(r.Series, Series{"Spent (h)", spentS})
 		} else {
-			r.Series = append(r.Series, Series{"Estimado (h)", estS}, Series{"Dedicado (h)", spentS})
+			r.Series = append(r.Series, Series{"Estimated (h)", estS}, Series{"Spent (h)", spentS})
 		}
 	}
 	r.Summary["spent_hours"], r.Summary["estimate_hours"] = hours(totalSpent), hours(totalEst)
