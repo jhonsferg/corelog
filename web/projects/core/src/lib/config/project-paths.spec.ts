@@ -62,7 +62,7 @@ describe('buildProjectNav', () => {
       '/projects/CORE/reports',
       '/projects/CORE/settings',
     ]);
-    expect(items[0].label).toBe('Tablero');
+    expect(items[0].label).toBe('Board');
   });
 
   it('hides backlog and sprints for non scrum templates', () => {
