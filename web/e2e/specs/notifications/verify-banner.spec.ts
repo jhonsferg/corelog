@@ -15,11 +15,8 @@ async function showBanner(page: Page): Promise<void> {
   await page.reload();
 }
 
-test.describe('aviso de verificación del correo', () => {
-  test('aparece con el correo sin verificar, reenvía el enlace y confirma', async ({
-    as,
-    audit,
-  }) => {
+test.describe('email verification notice', () => {
+  test('appears with an unverified email, resends the link and confirms', async ({ as, audit }) => {
     const page = await as('member');
     await page.route('**/auth/email/verify/request', (route) =>
       route.fulfill({ status: 202, json: { data: { message: 'ok' } } }),
@@ -27,12 +24,12 @@ test.describe('aviso de verificación del correo', () => {
     await showBanner(page);
     const banner = page.getByTestId(BANNER);
     await expect(banner).toContainText('member@corelog.test');
-    await banner.getByRole('button', { name: 'Reenviar correo' }).click();
-    await expect(page.getByTestId('verify-email-feedback')).toContainText('Te enviamos un correo');
+    await banner.getByRole('button', { name: 'Resend email' }).click();
+    await expect(page.getByTestId('verify-email-feedback')).toContainText('We sent you an email');
     await audit(page, { template: 'wide', name: 'verify-banner' });
   });
 
-  test('explica el límite de envíos y se puede cerrar durante la sesión', async ({ as }) => {
+  test('explains the sending limit and can be closed for the session', async ({ as }) => {
     const page = await as('member');
     await page.route('**/auth/email/verify/request', (route) =>
       route.fulfill({
@@ -42,10 +39,10 @@ test.describe('aviso de verificación del correo', () => {
       }),
     );
     await showBanner(page);
-    await page.getByRole('button', { name: 'Reenviar correo' }).click();
-    await expect(page.getByTestId('verify-email-feedback')).toContainText('demasiados correos');
+    await page.getByRole('button', { name: 'Resend email' }).click();
+    await expect(page.getByTestId('verify-email-feedback')).toContainText('too many emails');
 
-    await page.getByRole('button', { name: 'Cerrar el aviso de verificación' }).click();
+    await page.getByRole('button', { name: 'Close the verification notice' }).click();
     await expect(page.getByTestId(BANNER)).toHaveCount(0);
   });
 });
