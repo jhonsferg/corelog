@@ -69,18 +69,18 @@ export function describeSeries(report: Report): string {
     .map((series) => {
       const ys = values(series);
       const last = ys[ys.length - 1];
-      return `${series.name}: ${ys.length} ${ys.length === 1 ? 'value' : 'values'}, from ${formatNumber(Math.min(...ys))} to ${formatNumber(Math.max(...ys))}, last ${formatNumber(last)}`;
+      return `${series.name}: ${ys.length} ${ys.length === 1 ? 'valor' : 'valores'}, de ${formatNumber(Math.min(...ys))} a ${formatNumber(Math.max(...ys))}, último ${formatNumber(last)}`;
     });
-  if (parts.length === 0) return `${report.title}. No data.`;
-  return `${report.title}. ${parts.join('. ')}. The complete data is in the following table.`;
+  if (parts.length === 0) return `${report.title}. Sin datos.`;
+  return `${report.title}. ${parts.join('. ')}. Los datos completos están en la tabla siguiente.`;
 }
 
 const SPRINT_POINT_COLORS: Readonly<Record<string, string>> = {
-  Committed: C1,
-  Completed: C3,
-  Incomplete: C2,
-  Added: C4,
-  Removed: C6,
+  Comprometido: C1,
+  Completado: C3,
+  Incompleto: C2,
+  Añadido: C4,
+  Retirado: C6,
 };
 
 /** Chart of a report, or null when the report has no series to draw. */
@@ -106,30 +106,30 @@ export function buildReportChart(
             ? { color: NEUTRAL, dashed: true, pointRadius: 0 }
             : { color: C1, fill: true, pointRadius: 2 },
         ),
-        yTitle: 'Remaining work',
+        yTitle: 'Trabajo restante',
       };
     case 'burnup':
       return {
         ...base,
         chartType: 'line',
         series: mapSeries(report, (series) =>
-          series.name === 'Scope'
+          series.name === 'Alcance'
             ? { color: C2, dashed: true, pointRadius: 0 }
             : { color: C3, fill: true, pointRadius: 2 },
         ),
-        yTitle: 'Cumulative work',
+        yTitle: 'Trabajo acumulado',
       };
     case 'velocity':
       return {
         ...base,
         chartType: 'bar',
         series: mapSeries(report, (series) => ({
-          color: series.name === 'Committed' ? C1 : C3,
+          color: series.name === 'Comprometido' ? C1 : C3,
         })),
-        yTitle: 'Points',
+        yTitle: 'Puntos',
       };
     case 'cumulative-flow': {
-      const color: Record<string, string> = { 'To Do': C6, 'In Progress': C1, Done: C3 };
+      const color: Record<string, string> = { 'Por hacer': C6, 'En curso': C1, Hecho: C3 };
       return {
         ...base,
         chartType: 'line',
@@ -140,7 +140,7 @@ export function buildReportChart(
           fill: true,
           pointRadius: 0,
         })).reverse(),
-        yTitle: 'Issues',
+        yTitle: 'Incidencias',
       };
     }
     case 'control': {
@@ -148,38 +148,38 @@ export function buildReportChart(
         ...base,
         chartType: 'line',
         series: mapSeries(report, (series) => {
-          if (series.name.startsWith('Cycle time')) {
+          if (series.name.startsWith('Tiempo de ciclo')) {
             return { color: C1, pointsOnly: true, pointRadius: 4 };
           }
-          if (series.name === 'Moving average') return { color: C2, pointRadius: 0 };
+          if (series.name === 'Media móvil') return { color: C2, pointRadius: 0 };
           return { color: C6, dashed: true, pointRadius: 0 };
         }),
-        yTitle: 'Days',
+        yTitle: 'Días',
       };
     }
     case 'created-vs-resolved': {
       const series = mapSeries(report, (entry) => {
-        if (entry.name === 'Created') return { type: 'bar' as const, color: C2 };
-        if (entry.name === 'Resolved') return { type: 'bar' as const, color: C3 };
+        if (entry.name === 'Creadas') return { type: 'bar' as const, color: C2 };
+        if (entry.name === 'Resueltas') return { type: 'bar' as const, color: C3 };
         return { type: 'line' as const, color: C1, pointRadius: 2 };
       }).filter((entry) => options.cumulative !== false || entry.type === 'bar');
-      return { ...base, chartType: 'bar', series, yTitle: 'Issues' };
+      return { ...base, chartType: 'bar', series, yTitle: 'Incidencias' };
     }
     case 'resolution-time':
       return {
         ...base,
         chartType: 'bar',
         series: mapSeries(report, (_, index) => ({ color: index === 0 ? C1 : C3 })),
-        yTitle: 'Days',
+        yTitle: 'Días',
       };
     case 'time-tracking':
       return {
         ...base,
         chartType: 'bar',
         series: mapSeries(report, (series) => ({
-          color: series.name.startsWith('Estimated') ? C1 : C2,
+          color: series.name.startsWith('Estimado') ? C1 : C2,
         })),
-        yTitle: 'Hours',
+        yTitle: 'Horas',
       };
     case 'workload':
       return {
@@ -187,14 +187,14 @@ export function buildReportChart(
         chartType: 'bar',
         horizontal: true,
         series: mapSeries(report, (_, index) => ({ color: index === 0 ? C1 : C2 })),
-        xTitle: 'Issues and hours',
+        xTitle: 'Incidencias y horas',
       };
     case 'version':
       return {
         ...base,
         chartType: 'bar',
         series: mapSeries(report, (_, index) => ({ color: index === 0 ? C1 : C2 })),
-        yTitle: 'Amount',
+        yTitle: 'Cantidad',
       };
     case 'sprint-report':
       return {
@@ -203,7 +203,7 @@ export function buildReportChart(
         series: mapSeries(report, (series) => ({
           colors: series.points.map((point) => SPRINT_POINT_COLORS[point.x] ?? C1),
         })),
-        yTitle: 'Points',
+        yTitle: 'Puntos',
       };
     default:
       return {
