@@ -4919,7 +4919,7 @@ paths:
         - {name: columns, in: query, description: "Comma-separated columns, in output order", schema: {type: string}}
       responses:
         '200':
-          description: CSV file (text/csv) with Content-Disposition attachment and name incidencias-YYYY-MM-DD.csv
+          description: CSV file (text/csv) with Content-Disposition attachment and name issues-YYYY-MM-DD.csv
           content:
             text/csv:
               schema:
@@ -5996,7 +5996,7 @@ paths:
       summary: List the links of an issue
       description: >-
         Returns the issue links in both directions. Each item gives the link type, the direction
-        (outward if the issue is the source, inward if it is the target), the label in Spanish and the issue at the other end.
+        (outward if the issue is the source, inward if it is the target), the label in English and the issue at the other end.
         Links whose other end is not visible to the viewer are omitted.
       security:
         - bearerAuth: []
@@ -11138,7 +11138,7 @@ components:
       properties:
         path: {type: string, example: 'transitions[3].to'}
         code: {type: string, example: workflow.unknown_status}
-        message: {type: string, description: Message in Spanish.}
+        message: {type: string, description: Message in English.}
     WorkflowMappingRequirement:
       type: object
       properties:
@@ -11867,7 +11867,7 @@ components:
                 description: Internal field name.
               label:
                 type: string
-                description: Field name in Spanish.
+                description: Field name in English.
               from:
                 type: string
                 nullable: true
@@ -12843,7 +12843,7 @@ components:
           description: outward if the consulted issue is the source of the link.
         label:
           type: string
-          description: Label in Spanish from the consulted side (for example "bloquea" or "bloqueada por").
+          description: Label in English from the consulted side (for example "blocks" or "blocked by").
         issue:
           $ref: '#/components/schemas/IssueLinkTarget'
     IssueLinkTarget:
@@ -13539,7 +13539,7 @@ components:
           properties:
             message:
               type: string
-              description: Readable message in Spanish.
+              description: Readable message in English.
               example: a valid email is required
             code:
               type: string
