@@ -38,77 +38,77 @@ interface Shortcut {
 const SHORTCUTS: readonly Shortcut[] = [
   {
     path: '/organization/settings',
-    label: 'Settings',
-    hint: 'Name, logo, policies and time zone.',
+    label: 'Configuración',
+    hint: 'Nombre, logo, políticas y zona horaria.',
     icon: 'pi pi-cog',
   },
   {
     path: '/organization/members',
-    label: 'Members',
-    hint: 'Roles and access of people.',
+    label: 'Miembros',
+    hint: 'Roles y accesos de las personas.',
     icon: 'pi pi-users',
   },
   {
     path: '/organization/invitations',
-    label: 'Invitations',
-    hint: 'Invite more people and review the pending ones.',
+    label: 'Invitaciones',
+    hint: 'Invita a más personas y revisa las pendientes.',
     icon: 'pi pi-envelope',
   },
   {
     path: '/organization/catalogs',
-    label: 'Types, priorities and resolutions',
-    hint: 'Issue catalogs.',
+    label: 'Tipos, prioridades y resoluciones',
+    hint: 'Catálogos de las incidencias.',
     icon: 'pi pi-tags',
   },
   {
     path: '/organization/custom-fields',
-    label: 'Custom fields',
-    hint: 'Extra data for your issues.',
+    label: 'Campos personalizados',
+    hint: 'Datos extra para tus incidencias.',
     icon: 'pi pi-list',
   },
   {
     path: '/organization/statuses',
-    label: 'Statuses',
-    hint: 'Statuses available in the workflows.',
+    label: 'Estados',
+    hint: 'Estados disponibles en los flujos de trabajo.',
     icon: 'pi pi-sitemap',
   },
   {
     path: '/organization/notifications',
-    label: 'Notifications',
-    hint: 'Default notices of the projects.',
+    label: 'Notificaciones',
+    hint: 'Avisos por defecto de los proyectos.',
     icon: 'pi pi-bell',
   },
   {
     path: '/organization/audit',
-    label: 'Audit',
-    hint: 'Who did what and when.',
+    label: 'Auditoría',
+    hint: 'Quién hizo qué y cuándo.',
     icon: 'pi pi-shield',
   },
   {
     path: '/organization/legal',
-    label: 'Legal documents',
-    hint: 'Policies and terms people accept.',
+    label: 'Documentos legales',
+    hint: 'Políticas y términos que aceptan las personas.',
     icon: 'pi pi-file',
     platform: true,
   },
   {
     path: '/organization/platform-audit',
-    label: 'Platform audit',
-    hint: 'Record of the whole platform.',
+    label: 'Auditoría de la plataforma',
+    hint: 'Registro de toda la plataforma.',
     icon: 'pi pi-shield',
     platform: true,
   },
   {
     path: '/organization/email-outbox',
-    label: 'Mail queue',
-    hint: 'Outgoing emails and retries.',
+    label: 'Cola de correo',
+    hint: 'Correos salientes y reintentos.',
     icon: 'pi pi-send',
     platform: true,
   },
   {
     path: '/organization/jobs',
-    label: 'Scheduled jobs',
-    hint: 'Automatic tasks and their last run.',
+    label: 'Trabajos programados',
+    hint: 'Tareas automáticas y su última ejecución.',
     icon: 'pi pi-clock',
     platform: true,
   },
@@ -141,7 +141,7 @@ export class OrgOverviewPage {
   protected readonly recent = signal<readonly AuditEntry[] | null | undefined>(undefined);
   protected readonly now = signal(new Date());
 
-  protected readonly name = computed(() => this.organizations.currentOrg()?.name ?? 'Organization');
+  protected readonly name = computed(() => this.organizations.currentOrg()?.name ?? 'Organización');
   protected readonly ready = computed(
     () =>
       this.members() !== undefined && this.projects() !== undefined && this.recent() !== undefined,
