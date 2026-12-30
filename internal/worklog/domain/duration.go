@@ -31,10 +31,10 @@ const (
 
 // Errors returned by the duration and worklog rules. Messages are shown to people, so they are Spanish.
 var (
-	ErrDurationInvalid    = apperror.WithCode(apperror.KindValidation, CodeDurationInvalid, "La duracion no es valida. Usa unidades w, d, h y m, por ejemplo 1d 2h 30m")
-	ErrDurationRange      = apperror.WithCode(apperror.KindValidation, CodeDurationRange, "La duracion esta fuera del rango permitido")
-	ErrStartedInFuture    = apperror.WithCode(apperror.KindValidation, CodeStartedInFuture, "La fecha de inicio no puede estar mas de un dia en el futuro")
-	ErrDescriptionTooLong = apperror.WithCode(apperror.KindValidation, CodeDescriptionTooLong, "La descripcion no puede superar 5000 caracteres")
+	ErrDurationInvalid    = apperror.WithCode(apperror.KindValidation, CodeDurationInvalid, "The duration is not valid. Use units w, d, h and m, for example 1d 2h 30m")
+	ErrDurationRange      = apperror.WithCode(apperror.KindValidation, CodeDurationRange, "The duration is out of the allowed range")
+	ErrStartedInFuture    = apperror.WithCode(apperror.KindValidation, CodeStartedInFuture, "The start date cannot be more than one day in the future")
+	ErrDescriptionTooLong = apperror.WithCode(apperror.KindValidation, CodeDescriptionTooLong, "The description cannot exceed 5000 characters")
 )
 
 // Config converts working time into seconds. A working day is HoursPerDay hours and a working week is
