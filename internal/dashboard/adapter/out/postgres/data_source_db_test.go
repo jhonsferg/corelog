@@ -60,18 +60,18 @@ func TestStatisticsRespectViewerVisibilityPostgres(t *testing.T) {
 
 	// The owner is a member of both projects and sees every live, open issue.
 	got, err := f.data.Statistics(ctx, v(f.owner), cfg)
-	if err != nil || got.Total != 4 || groupCounts(got.Groups)["To Do"] != 4 || got.GroupBy != "status" {
+	if err != nil || got.Total != 4 || groupCounts(got.Groups)["Por hacer"] != 4 || got.GroupBy != "status" {
 		t.Fatalf("owner: %+v %v", got, err)
 	}
 	cfg.IncludeDone = true
-	if got, _ := f.data.Statistics(ctx, v(f.owner), cfg); got.Total != 5 || groupCounts(got.Groups)["Done"] != 1 {
+	if got, _ := f.data.Statistics(ctx, v(f.owner), cfg); got.Total != 5 || groupCounts(got.Groups)["Hecho"] != 1 {
 		t.Fatalf("include done: %+v", got)
 	}
 	cfg.IncludeDone = false
 
 	// A plain member sees the open project only: the private one never leaks through a shared dashboard.
 	got, _ = f.data.Statistics(ctx, v(f.member), cfg)
-	if got.Total != 2 || groupCounts(got.Groups)["To Do"] != 2 {
+	if got.Total != 2 || groupCounts(got.Groups)["Por hacer"] != 2 {
 		t.Fatalf("member: %+v", got)
 	}
 	// The organization admin sees everything; the other organization nothing; a team grant is enough.
@@ -113,7 +113,7 @@ func TestStatisticsGroupingsPostgres(t *testing.T) {
 	f.exec(`INSERT INTO issue_labels (issue_id, label_id) SELECT i.id, l.id FROM issues i, labels l WHERE i.summary = '1' AND l.name = 'front'`)
 
 	cases := map[string]map[string]int{
-		"status":   {"To Do": 3, "In Progress": 2},
+		"status":   {"Por hacer": 3, "En curso": 2},
 		"assignee": {"ana": 2, "beto": 2, "Unassigned": 1},
 		"priority": {},
 		"type":     {},
@@ -156,7 +156,7 @@ func TestStatisticsGroupingsPostgres(t *testing.T) {
 	for _, c := range m.Cells {
 		cell[[2]string{c.X, c.Y}] = c.Count
 	}
-	if cell[[2]string{"To Do", f.owner.String()}] != 2 || cell[[2]string{"In Progress", "unassigned"}] != 1 || cell[[2]string{"In Progress", f.member.String()}] != 1 {
+	if cell[[2]string{"Por hacer", f.owner.String()}] != 2 || cell[[2]string{"En curso", "unassigned"}] != 1 || cell[[2]string{"En curso", f.member.String()}] != 1 {
 		t.Fatalf("cells: %+v", m.Cells)
 	}
 	m, _ = f.data.TwoDimensional(ctx, v(f.owner), domain.TwoDimensionalConfig{XAxis: "project", YAxis: "label", Limit: 2})
