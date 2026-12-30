@@ -1,6 +1,6 @@
 import { ApiError, ProjectMemberRole, asApiError } from '@corelog/core';
 
-/** Spanish name of each project role. */
+/** Name of each project role. */
 export const ROLE_LABELS: Record<ProjectMemberRole, string> = {
   lead: 'Lead',
   contributor: 'Contributor',
@@ -18,7 +18,7 @@ export const ROLE_ORDER: readonly ProjectMemberRole[] = ['lead', 'contributor', 
 
 export const ROLE_OPTIONS = ROLE_ORDER.map((role) => ({ value: role, label: ROLE_LABELS[role] }));
 
-/** Spanish copy of the errors that the project settings endpoints answer with a stable code. */
+/** Copy of the errors that the project settings endpoints answer with a stable code. */
 const MESSAGES_BY_CODE: Readonly<Record<string, string>> = {
   'project.last_lead':
     'The project must keep at least one lead. Name another lead before changing or removing this person.',
