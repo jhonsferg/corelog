@@ -42,7 +42,7 @@ describe('ArchivedNotice', () => {
 
   it('says the project is archived and read-only', () => {
     const { root } = render();
-    expect(root.textContent).toContain('Este proyecto está archivado y es de solo lectura');
+    expect(root.textContent).toContain('This project is archived and read only');
   });
 
   it('renders nothing when the project is not archived', () => {
@@ -52,7 +52,7 @@ describe('ArchivedNotice', () => {
     expect(root.querySelector('[data-testid="archived-notice"]')).toBeNull();
   });
 
-  it('offers Restaurar to managers only and restores the project', () => {
+  it('offers Restore to managers only and restores the project', () => {
     const { fixture, restore, root } = render();
     const button = root.querySelector<HTMLElement>(
       '[data-testid="archived-notice-restore"] button',
