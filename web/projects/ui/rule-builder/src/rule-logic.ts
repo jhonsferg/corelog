@@ -14,99 +14,99 @@ export interface Choice<T extends string = string> {
 }
 
 export const TRIGGER_CHOICES: readonly Choice<AutomationTriggerType>[] = [
-  { value: 'issue_created', label: 'Se crea una incidencia' },
-  { value: 'issue_updated', label: 'Se actualiza una incidencia' },
-  { value: 'issue_transitioned', label: 'Una incidencia cambia de estado' },
-  { value: 'comment_added', label: 'Se añade un comentario' },
-  { value: 'sprint_started', label: 'Empieza un sprint' },
-  { value: 'sprint_completed', label: 'Termina un sprint' },
-  { value: 'scheduled', label: 'Cada cierto tiempo' },
+  { value: 'issue_created', label: 'An issue is created' },
+  { value: 'issue_updated', label: 'An issue is updated' },
+  { value: 'issue_transitioned', label: 'An issue changes status' },
+  { value: 'comment_added', label: 'A comment is added' },
+  { value: 'sprint_started', label: 'A sprint starts' },
+  { value: 'sprint_completed', label: 'A sprint ends' },
+  { value: 'scheduled', label: 'Every so often' },
 ];
 
 export const CONDITION_CHOICES: readonly Choice<AutomationConditionType>[] = [
-  { value: 'field_equals', label: 'Un campo tiene un valor' },
-  { value: 'field_in', label: 'Un campo es uno de varios valores' },
-  { value: 'issue_type', label: 'La incidencia es de ciertos tipos' },
-  { value: 'actor_role', label: 'Quien actúa tiene un rol' },
-  { value: 'query', label: 'Cumple una consulta CoreQL' },
+  { value: 'field_equals', label: 'A field has a value' },
+  { value: 'field_in', label: 'A field is one of several values' },
+  { value: 'issue_type', label: 'The issue is of certain types' },
+  { value: 'actor_role', label: 'The actor has a role' },
+  { value: 'query', label: 'Matches a CoreQL query' },
 ];
 
 export const ACTION_CHOICES: readonly Choice<AutomationActionType>[] = [
-  { value: 'add_comment', label: 'Añadir un comentario' },
-  { value: 'transition_issue', label: 'Cambiar de estado' },
-  { value: 'assign_issue', label: 'Asignar la incidencia' },
-  { value: 'set_field', label: 'Cambiar un campo' },
-  { value: 'add_label', label: 'Añadir una etiqueta' },
-  { value: 'remove_label', label: 'Quitar una etiqueta' },
-  { value: 'create_subtask', label: 'Crear una subtarea' },
-  { value: 'send_webhook', label: 'Enviar un webhook' },
-  { value: 'send_notification', label: 'Enviar un aviso' },
+  { value: 'add_comment', label: 'Add a comment' },
+  { value: 'transition_issue', label: 'Change status' },
+  { value: 'assign_issue', label: 'Assign the issue' },
+  { value: 'set_field', label: 'Change a field' },
+  { value: 'add_label', label: 'Add a label' },
+  { value: 'remove_label', label: 'Remove a label' },
+  { value: 'create_subtask', label: 'Create a subtask' },
+  { value: 'send_webhook', label: 'Send a webhook' },
+  { value: 'send_notification', label: 'Send a notice' },
 ];
 
 /** Fields of an issue a condition can compare. */
 export const COMPARABLE_FIELDS: readonly Choice[] = [
-  { value: 'status', label: 'Estado' },
-  { value: 'status_category', label: 'Categoría del estado' },
-  { value: 'priority', label: 'Prioridad' },
-  { value: 'type', label: 'Tipo' },
-  { value: 'summary', label: 'Resumen' },
-  { value: 'assignee', label: 'Responsable' },
-  { value: 'reporter', label: 'Informador' },
+  { value: 'status', label: 'Status' },
+  { value: 'status_category', label: 'Status category' },
+  { value: 'priority', label: 'Priority' },
+  { value: 'type', label: 'Type' },
+  { value: 'summary', label: 'Summary' },
+  { value: 'assignee', label: 'Assignee' },
+  { value: 'reporter', label: 'Reporter' },
 ];
 
 /** Fields an action can write. */
 export const SETTABLE_FIELDS: readonly Choice[] = [
-  { value: 'summary', label: 'Resumen' },
-  { value: 'description', label: 'Descripción' },
-  { value: 'priority', label: 'Prioridad' },
-  { value: 'story_points', label: 'Puntos de historia' },
-  { value: 'due_date', label: 'Fecha de vencimiento' },
+  { value: 'summary', label: 'Summary' },
+  { value: 'description', label: 'Description' },
+  { value: 'priority', label: 'Priority' },
+  { value: 'story_points', label: 'Story points' },
+  { value: 'due_date', label: 'Due date' },
 ];
 
 /** Fields whose change can fire an update trigger. */
 export const UPDATED_FIELDS: readonly Choice[] = [
-  { value: '', label: 'Cualquier campo' },
-  { value: 'summary', label: 'Resumen' },
-  { value: 'description', label: 'Descripción' },
-  { value: 'priority', label: 'Prioridad' },
-  { value: 'assignee', label: 'Responsable' },
-  { value: 'labels', label: 'Etiquetas' },
+  { value: '', label: 'Any field' },
+  { value: 'summary', label: 'Summary' },
+  { value: 'description', label: 'Description' },
+  { value: 'priority', label: 'Priority' },
+  { value: 'assignee', label: 'Assignee' },
+  { value: 'labels', label: 'Labels' },
 ];
 
 export const ROLE_CHOICES: readonly Choice[] = [
-  { value: 'lead', label: 'Líder del proyecto' },
-  { value: 'contributor', label: 'Colaborador' },
-  { value: 'viewer', label: 'Observador' },
-  { value: 'org_admin', label: 'Administrador de la organización' },
+  { value: 'lead', label: 'Project lead' },
+  { value: 'contributor', label: 'Contributor' },
+  { value: 'viewer', label: 'Viewer' },
+  { value: 'org_admin', label: 'Organization administrator' },
 ];
 
 export const ASSIGN_CHOICES: readonly Choice[] = [
-  { value: 'reporter', label: 'Quien informó la incidencia' },
-  { value: 'lead', label: 'Líder del proyecto' },
-  { value: 'user', label: 'Una persona concreta' },
-  { value: 'round_robin', label: 'Reparto por turnos en un equipo' },
+  { value: 'reporter', label: 'Whoever reported the issue' },
+  { value: 'lead', label: 'Project lead' },
+  { value: 'user', label: 'A specific person' },
+  { value: 'round_robin', label: 'Round robin in a team' },
 ];
 
 export const NOTIFY_CHOICES: readonly Choice[] = [
-  { value: 'assignee', label: 'Responsable' },
-  { value: 'reporter', label: 'Informador' },
-  { value: 'lead', label: 'Líder del proyecto' },
-  { value: 'user', label: 'Una persona concreta' },
+  { value: 'assignee', label: 'Assignee' },
+  { value: 'reporter', label: 'Reporter' },
+  { value: 'lead', label: 'Project lead' },
+  { value: 'user', label: 'A specific person' },
 ];
 
 /** Closed list of placeholders the server accepts inside texts. */
 export const SMART_VALUES: readonly Choice[] = [
-  { value: 'issue.key', label: 'Clave' },
-  { value: 'issue.summary', label: 'Resumen' },
-  { value: 'issue.status', label: 'Estado' },
-  { value: 'issue.priority', label: 'Prioridad' },
-  { value: 'issue.type', label: 'Tipo' },
-  { value: 'actor.name', label: 'Quien actúa' },
-  { value: 'project.key', label: 'Clave del proyecto' },
-  { value: 'project.name', label: 'Proyecto' },
-  { value: 'trigger.from', label: 'Estado anterior' },
-  { value: 'trigger.to', label: 'Estado nuevo' },
-  { value: 'rule.name', label: 'Nombre de la regla' },
+  { value: 'issue.key', label: 'Key' },
+  { value: 'issue.summary', label: 'Summary' },
+  { value: 'issue.status', label: 'Status' },
+  { value: 'issue.priority', label: 'Priority' },
+  { value: 'issue.type', label: 'Type' },
+  { value: 'actor.name', label: 'The actor' },
+  { value: 'project.key', label: 'Project key' },
+  { value: 'project.name', label: 'Project' },
+  { value: 'trigger.from', label: 'Previous status' },
+  { value: 'trigger.to', label: 'New status' },
+  { value: 'rule.name', label: 'Rule name' },
 ];
 
 export const MAX_ACTIONS = 10;
@@ -198,10 +198,10 @@ export function moveItem<T>(list: readonly T[], index: number, delta: -1 | 1): r
   return next;
 }
 
-/** Duplicate of a rule for "Duplicar": same definition, new name, disabled. */
+/** Duplicate of a rule for "Duplicate": same definition, new name, disabled. */
 export function duplicateDraft(rule: AutomationRuleDraft): AutomationRuleDraft {
   return {
-    name: `${rule.name} (copia)`.slice(0, MAX_NAME_LENGTH),
+    name: `${rule.name} (copy)`.slice(0, MAX_NAME_LENGTH),
     enabled: false,
     trigger: { ...rule.trigger },
     conditions: rule.conditions.map((c) => ({
@@ -222,59 +222,59 @@ export function parseList(text: string): readonly string[] {
 
 // Summary sentence.
 
-const q = (text: string | undefined): string => (text?.trim() ? `«${text.trim()}»` : '…');
+const q = (text: string | undefined): string => (text?.trim() ? `"${text.trim()}"` : '…');
 const listOf = (values: readonly string[] | undefined): string =>
-  values && values.length > 0 ? values.map((v) => `«${v}»`).join(' o ') : '…';
+  values && values.length > 0 ? values.map((v) => `"${v}"`).join(' or ') : '…';
 
 export function summarizeTrigger(t: AutomationTrigger): string {
   switch (t.type) {
     case 'issue_created':
-      return 'cuando se cree una incidencia';
+      return 'when an issue is created';
     case 'issue_updated':
       return t.field
-        ? `cuando cambie ${labelOf(UPDATED_FIELDS, t.field).toLowerCase()} de una incidencia`
-        : 'cuando se actualice una incidencia';
+        ? `when the ${labelOf(UPDATED_FIELDS, t.field).toLowerCase()} of an issue changes`
+        : 'when an issue is updated';
     case 'issue_transitioned':
-      if (t.from && t.to) return `cuando una incidencia pase de ${q(t.from)} a ${q(t.to)}`;
-      if (t.to) return `cuando una incidencia pase a ${q(t.to)}`;
-      if (t.from) return `cuando una incidencia salga de ${q(t.from)}`;
-      return 'cuando una incidencia cambie de estado';
+      if (t.from && t.to) return `when an issue moves from ${q(t.from)} to ${q(t.to)}`;
+      if (t.to) return `when an issue moves to ${q(t.to)}`;
+      if (t.from) return `when an issue leaves ${q(t.from)}`;
+      return 'when an issue changes status';
     case 'comment_added':
-      return 'cuando se añada un comentario';
+      return 'when a comment is added';
     case 'sprint_started':
-      return 'cuando empiece un sprint';
+      return 'when a sprint starts';
     case 'sprint_completed':
-      return 'cuando termine un sprint';
+      return 'when a sprint ends';
     case 'scheduled':
-      return `cada ${t.everyMinutes ?? '…'} minutos, para las incidencias que cumplan ${q(t.query)}`;
+      return `every ${t.everyMinutes ?? '…'} minutes, for the issues matching ${q(t.query)}`;
   }
 }
 
 export function summarizeCondition(c: AutomationCondition): string {
   switch (c.type) {
     case 'query':
-      return `cumple ${q(c.query)}`;
+      return `it matches ${q(c.query)}`;
     case 'field_equals':
-      return `${labelOf(COMPARABLE_FIELDS, c.field).toLowerCase()} es ${q(c.value)}`;
+      return `${labelOf(COMPARABLE_FIELDS, c.field).toLowerCase()} is ${q(c.value)}`;
     case 'field_in':
-      return `${labelOf(COMPARABLE_FIELDS, c.field).toLowerCase()} es ${listOf(c.values)}`;
+      return `${labelOf(COMPARABLE_FIELDS, c.field).toLowerCase()} is ${listOf(c.values)}`;
     case 'actor_role':
-      return `quien actúa es ${labelOf(ROLE_CHOICES, c.role).toLowerCase()}`;
+      return `the actor is ${labelOf(ROLE_CHOICES, c.role).toLowerCase()}`;
     case 'issue_type':
-      return `el tipo es ${listOf(c.values)}`;
+      return `the type is ${listOf(c.values)}`;
   }
 }
 
 function whoText(a: AutomationAction, names: (id: string) => string): string {
   switch (a.who) {
     case 'reporter':
-      return 'quien la informó';
+      return 'its reporter';
     case 'assignee':
-      return 'su responsable';
+      return 'its assignee';
     case 'lead':
-      return 'la persona líder del proyecto';
+      return 'the project lead';
     case 'round_robin':
-      return 'un equipo por turnos';
+      return 'a team in turns';
     case 'user':
       return a.userId ? names(a.userId) : '…';
     default:
@@ -288,47 +288,47 @@ export function summarizeAction(
 ): string {
   switch (a.type) {
     case 'transition_issue':
-      return `pasar la incidencia a ${q(a.status)}`;
+      return `move the issue to ${q(a.status)}`;
     case 'assign_issue':
-      return `asignarla a ${whoText(a, names)}`;
+      return `assign it to ${whoText(a, names)}`;
     case 'set_field':
-      return `cambiar ${labelOf(SETTABLE_FIELDS, a.field).toLowerCase()} a ${q(a.value)}`;
+      return `change ${labelOf(SETTABLE_FIELDS, a.field).toLowerCase()} to ${q(a.value)}`;
     case 'add_comment':
-      return `añadir el comentario ${q(a.text)}`;
+      return `add the comment ${q(a.text)}`;
     case 'add_label':
-      return `añadir la etiqueta ${q(a.label)}`;
+      return `add the label ${q(a.label)}`;
     case 'remove_label':
-      return `quitar la etiqueta ${q(a.label)}`;
+      return `remove the label ${q(a.label)}`;
     case 'create_subtask':
-      return `crear la subtarea ${q(a.text)}`;
+      return `create the subtask ${q(a.text)}`;
     case 'send_webhook':
-      return `enviar un webhook a ${q(a.url)}`;
+      return `send a webhook to ${q(a.url)}`;
     case 'send_notification':
-      return `avisar a ${whoText(a, names)}: ${q(a.text)}`;
+      return `notify ${whoText(a, names)}: ${q(a.text)}`;
   }
 }
 
 function joinAnd(parts: readonly string[]): string {
   if (parts.length <= 1) return parts[0] ?? '';
-  return `${parts.slice(0, -1).join(', ')} y ${parts[parts.length - 1]}`;
+  return `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
 }
 
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** The rule as one Spanish sentence: "Cuando ..., si ..., entonces ...". */
+/** The rule as one sentence: "When ..., if ..., then ...". */
 export function summarizeRule(
   rule: Pick<AutomationRuleDraft, 'trigger' | 'conditions' | 'actions'>,
   names?: (id: string) => string,
 ): string {
   const parts = [capitalize(summarizeTrigger(rule.trigger))];
   if (rule.conditions.length > 0) {
-    parts.push(`si ${joinAnd(rule.conditions.map(summarizeCondition))}`);
+    parts.push(`if ${joinAnd(rule.conditions.map(summarizeCondition))}`);
   }
   const actions =
     rule.actions.length > 0 ? joinAnd(rule.actions.map((a) => summarizeAction(a, names))) : '…';
-  parts.push(`entonces ${actions}`);
+  parts.push(`then ${actions}`);
   return `${parts.join(', ')}.`;
 }
 
@@ -348,23 +348,24 @@ export function smartValueProblem(text: string | undefined): string | null {
   const stripped = text.replace(/\{\{\s*([^{}]*?)\s*\}\}/g, (_, key: string) =>
     SMART_KEYS.has(key) ? '' : '\u0000',
   );
-  if (stripped.includes('\u0000')) return 'Hay un valor inteligente que no existe.';
-  if (stripped.includes('{{') || stripped.includes('}}')) return 'Hay llaves dobles sin cerrar.';
+  if (stripped.includes('\u0000')) return 'There is a smart value that does not exist.';
+  if (stripped.includes('{{') || stripped.includes('}}'))
+    return 'There are unclosed double braces.';
   return null;
 }
 
 function textProblem(text: string | undefined, required: boolean): string | null {
-  if (required && !text?.trim()) return 'El texto es obligatorio.';
-  if ((text?.length ?? 0) > MAX_TEXT_LENGTH) return `Admite hasta ${MAX_TEXT_LENGTH} caracteres.`;
+  if (required && !text?.trim()) return 'The text is required.';
+  if ((text?.length ?? 0) > MAX_TEXT_LENGTH) return `Allows up to ${MAX_TEXT_LENGTH} characters.`;
   return smartValueProblem(text);
 }
 
 export function validateRule(rule: AutomationRuleDraft): readonly RuleProblem[] {
   const out: RuleProblem[] = [];
   const name = rule.name.trim();
-  if (!name) out.push({ path: 'name', message: 'Escribe un nombre para la regla.' });
+  if (!name) out.push({ path: 'name', message: 'Write a name for the rule.' });
   else if (name.length > MAX_NAME_LENGTH)
-    out.push({ path: 'name', message: `El nombre admite hasta ${MAX_NAME_LENGTH} caracteres.` });
+    out.push({ path: 'name', message: `The name allows up to ${MAX_NAME_LENGTH} characters.` });
 
   const t = rule.trigger;
   if (t.type === 'scheduled') {
@@ -372,30 +373,29 @@ export function validateRule(rule: AutomationRuleDraft): readonly RuleProblem[] 
     if (!Number.isInteger(every) || every < MIN_EVERY_MINUTES || every > MAX_EVERY_MINUTES)
       out.push({
         path: 'trigger',
-        message: `El intervalo va de ${MIN_EVERY_MINUTES} minutos a ${MAX_EVERY_MINUTES} (una semana).`,
+        message: `The interval goes from ${MIN_EVERY_MINUTES} minutes to ${MAX_EVERY_MINUTES} (one week).`,
       });
     if (!t.query?.trim())
-      out.push({ path: 'trigger', message: 'Indica la consulta de las incidencias a revisar.' });
+      out.push({ path: 'trigger', message: 'Indicate the query of the issues to check.' });
   }
 
   if (rule.conditions.length > MAX_CONDITIONS)
-    out.push({ path: 'conditions', message: `Máximo ${MAX_CONDITIONS} condiciones.` });
+    out.push({ path: 'conditions', message: `At most ${MAX_CONDITIONS} conditions.` });
   rule.conditions.forEach((c, i) => {
     const path = `conditions[${i}]`;
     if (c.type === 'query' && !c.query?.trim())
-      out.push({ path, message: 'Escribe la consulta CoreQL.' });
+      out.push({ path, message: 'Write the CoreQL query.' });
     if (c.type === 'field_equals' && !c.value?.trim())
-      out.push({ path, message: 'Indica el valor a comparar.' });
+      out.push({ path, message: 'Indicate the value to compare.' });
     if (c.type === 'field_in' && (c.values?.length ?? 0) === 0)
-      out.push({ path, message: 'Indica al menos un valor.' });
+      out.push({ path, message: 'Indicate at least one value.' });
     if (c.type === 'issue_type' && (c.values?.length ?? 0) === 0)
-      out.push({ path, message: 'Indica al menos un tipo de incidencia.' });
+      out.push({ path, message: 'Indicate at least one issue type.' });
   });
 
-  if (rule.actions.length === 0)
-    out.push({ path: 'actions', message: 'Añade al menos una acción.' });
+  if (rule.actions.length === 0) out.push({ path: 'actions', message: 'Add at least one action.' });
   if (rule.actions.length > MAX_ACTIONS)
-    out.push({ path: 'actions', message: `Máximo ${MAX_ACTIONS} acciones.` });
+    out.push({ path: 'actions', message: `At most ${MAX_ACTIONS} actions.` });
   rule.actions.forEach((a, i) => {
     const path = `actions[${i}]`;
     const fail = (message: string | null): void => {
@@ -403,11 +403,11 @@ export function validateRule(rule: AutomationRuleDraft): readonly RuleProblem[] 
     };
     switch (a.type) {
       case 'transition_issue':
-        if (!a.status?.trim()) fail('Indica el estado de destino.');
+        if (!a.status?.trim()) fail('Indicate the target status.');
         break;
       case 'assign_issue':
-        if (a.who === 'user' && !a.userId) fail('Elige la persona.');
-        if (a.who === 'round_robin' && !a.teamId) fail('Elige el equipo.');
+        if (a.who === 'user' && !a.userId) fail('Choose the person.');
+        if (a.who === 'round_robin' && !a.teamId) fail('Choose the team.');
         break;
       case 'set_field':
         fail(textProblem(a.value, false));
@@ -418,15 +418,15 @@ export function validateRule(rule: AutomationRuleDraft): readonly RuleProblem[] 
         break;
       case 'add_label':
       case 'remove_label':
-        if (!a.label?.trim()) fail('Escribe la etiqueta.');
-        else if (a.label.length > 50) fail('La etiqueta admite hasta 50 caracteres.');
+        if (!a.label?.trim()) fail('Write the label.');
+        else if (a.label.length > 50) fail('The label allows up to 50 characters.');
         break;
       case 'send_webhook':
         if (!/^https?:\/\/\S+$/i.test(a.url ?? ''))
-          fail('La dirección debe empezar por http o https.');
+          fail('The address must start with http or https.');
         break;
       case 'send_notification':
-        if (a.who === 'user' && !a.userId) fail('Elige la persona.');
+        if (a.who === 'user' && !a.userId) fail('Choose the person.');
         else fail(textProblem(a.text, true));
         break;
     }
