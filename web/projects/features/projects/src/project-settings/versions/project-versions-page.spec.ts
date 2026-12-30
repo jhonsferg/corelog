@@ -25,7 +25,7 @@ function version(overrides: Partial<ReleaseVersion> = {}): ReleaseVersion {
 function api(versions: ReleaseVersion[]) {
   return {
     list: vi.fn(() => of(versions)),
-    create: vi.fn(() => of(version({ id: 'v9', name: 'nueva' }))),
+    create: vi.fn(() => of(version({ id: 'v9', name: 'new' }))),
     update: vi.fn(() => of(version())),
     delete: vi.fn(() => of(undefined)),
     archive: vi.fn(() => of(version({ status: 'archived' }))),
@@ -53,9 +53,9 @@ describe('ProjectVersionsPage', () => {
     ]);
     const items = document.querySelectorAll('[data-testid="version-item"]');
     expect(items).toHaveLength(2);
-    expect(items[0].textContent).toContain('1 de 4 incidencias terminadas');
-    expect(items[0].textContent).toContain('Sin publicar');
-    expect(items[1].textContent).toContain('Publicada');
+    expect(items[0].textContent).toContain('1 of 4 issues finished');
+    expect(items[0].textContent).toContain('Unreleased');
+    expect(items[1].textContent).toContain('Released');
   });
 
   it('releases moving the unfinished issues to a new version', async () => {
@@ -63,10 +63,10 @@ describe('ProjectVersionsPage', () => {
     const fixture = await mountSettingsPage(ProjectVersionsPage, settingsEnvironment(MANAGER), [
       { provide: VersionApiService, useValue: stub },
     ]);
-    buttonNamed('Publicar')?.click();
+    buttonNamed('Publish')?.click();
     fixture.detectChanges();
     // Three issues are still open: the dialog asks what to do with them.
-    expect(document.body.textContent).toContain('Quedan 3 incidencias sin terminar');
+    expect(document.body.textContent).toContain('3 issues remain unfinished');
     document.querySelector<HTMLInputElement>('[data-testid="move-new"]')?.click();
     fixture.detectChanges();
     document.querySelector<HTMLButtonElement>('[data-testid="release-confirm"] button')?.click();
@@ -83,6 +83,6 @@ describe('ProjectVersionsPage', () => {
     );
     expect(document.querySelector('[data-testid="version-new"]')).toBeNull();
     expect(document.querySelector('[data-testid="version-release"]')).toBeNull();
-    expect(buttonNamed('Notas de la versión')).toBeDefined();
+    expect(buttonNamed('Release notes')).toBeDefined();
   });
 });
