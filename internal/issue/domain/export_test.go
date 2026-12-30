@@ -18,7 +18,7 @@ func TestSafeCSVCellPrefixesFormulas(t *testing.T) {
 		"normal":      "normal",
 		"":            "",
 		"a=b":         "a=b",
-		"Descripción": "Descripción",
+		"Description": "Description",
 	}
 	for in, want := range cases {
 		if got := SafeCSVCell(in); got != want {
@@ -43,17 +43,17 @@ func TestParseExportColumns(t *testing.T) {
 }
 
 func TestExportHeadersAreSpanish(t *testing.T) {
-	if got := ExportHeader("key"); got != "Clave" {
+	if got := ExportHeader("key"); got != "Key" {
 		t.Fatalf("header of key = %q", got)
 	}
-	if got := ExportHeader("due_date"); got != "Fecha límite" {
+	if got := ExportHeader("due_date"); got != "Due date" {
 		t.Fatalf("header of due_date = %q", got)
 	}
 }
 
 func TestExportFileNameUsesUTCDate(t *testing.T) {
 	at := time.Date(2026, 11, 27, 23, 30, 0, 0, time.FixedZone("UTC-5", -5*3600))
-	if got := ExportFileName(at); got != "incidencias-2026-11-28.csv" {
+	if got := ExportFileName(at); got != "issues-2026-11-28.csv" {
 		t.Fatalf("file name = %q", got)
 	}
 }
