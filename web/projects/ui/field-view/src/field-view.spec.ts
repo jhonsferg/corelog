@@ -35,7 +35,7 @@ describe('FieldView', () => {
   });
 
   it('formats dates and resolves users by name', () => {
-    expect(render({ type: 'date', value: '2026-11-27' }).textContent).toContain('27/11/2026');
+    expect(render({ type: 'date', value: '2026-11-27' }).textContent).toContain('11/27/2026');
     const el = render({ type: 'user', value: 'u1', userName: () => 'Ana Torres' });
     expect(el.textContent).toContain('Ana Torres');
   });
@@ -47,9 +47,9 @@ describe('FieldView', () => {
 });
 
 describe('formatFieldDate', () => {
-  it('writes day first, with the time for datetimes', () => {
-    expect(formatFieldDate('2026-01-05', false)).toBe('05/01/2026');
-    expect(formatFieldDate('2026-01-05T08:09:00', true)).toBe('05/01/2026 08:09');
+  it('writes month first, with the time for datetimes', () => {
+    expect(formatFieldDate('2026-01-05', false)).toBe('01/05/2026');
+    expect(formatFieldDate('2026-01-05T08:09:00', true)).toBe('01/05/2026 08:09');
   });
 
   it('returns unreadable text unchanged', () => {
