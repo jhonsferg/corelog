@@ -35,12 +35,12 @@ export function createProjectsRoutes(extensions: ProjectWorkspaceExtensions): Ro
   return [
     {
       path: '',
-      title: 'Projects',
+      title: 'Proyectos',
       loadComponent: () => import('./projects-page/projects-page').then((m) => m.ProjectsPage),
     },
     {
       path: 'new',
-      title: 'New project',
+      title: 'Nuevo proyecto',
       canDeactivate: [unsavedChangesGuard],
       loadComponent: () => import('./project-wizard/project-wizard').then((m) => m.ProjectWizard),
     },
