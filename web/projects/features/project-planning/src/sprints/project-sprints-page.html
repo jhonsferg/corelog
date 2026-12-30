@@ -6,7 +6,7 @@
   <app-page-container variant="wide" pageName="sprints" [ready]="ready()" [fill]="isEmpty()">
     <app-page-header
       title="Sprints"
-      subtitle="See the sprints of the project and their reports. They are planned from the backlog."
+      subtitle="Consulta los sprints del proyecto y sus informes. Se planifican desde el backlog."
     />
     <app-archived-notice />
 
@@ -18,10 +18,10 @@
       <div class="project-sprints__empty">
         <app-empty-state
           image="empty-issues"
-          title="No sprints yet"
-          description="Create the first one from the backlog and plan its work."
+          title="Aún no hay sprints"
+          description="Crea el primero desde el backlog y planifica su trabajo."
         >
-          <a action class="project-sprints__link" [routerLink]="backlogPath()">Go to the backlog</a>
+          <a action class="project-sprints__link" [routerLink]="backlogPath()">Ir al backlog</a>
         </app-empty-state>
       </div>
     } @else {
@@ -51,17 +51,17 @@
                   </div>
                   <div class="project-sprints__links">
                     @if (sprint.status === 'planned') {
-                      <a class="project-sprints__link" [routerLink]="backlogPath()">Plan</a>
+                      <a class="project-sprints__link" [routerLink]="backlogPath()">Planificar</a>
                     } @else {
                       @if (sprint.status === 'active') {
-                        <a class="project-sprints__link" [routerLink]="boardPath()">View board</a>
+                        <a class="project-sprints__link" [routerLink]="boardPath()">Ver tablero</a>
                       }
                       <a
                         class="project-sprints__link"
                         [routerLink]="reportPath(sprint)"
                         [attr.data-testid]="'sprint-report-link-' + sprint.id"
                       >
-                        View report
+                        Ver informe
                       </a>
                     }
                   </div>
@@ -73,8 +73,8 @@
 
         @if (velocityLabels().length > 0) {
           <app-chart-card
-            title="Velocity"
-            description="Points completed by the last closed sprints."
+            title="Velocidad"
+            description="Puntos completados por los últimos sprints cerrados."
             chartType="bar"
             [labels]="velocityLabels()"
             [series]="velocitySeries()"
