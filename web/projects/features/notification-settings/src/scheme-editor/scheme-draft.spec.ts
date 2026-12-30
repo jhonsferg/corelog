@@ -97,27 +97,27 @@ describe('scheme draft', () => {
     const failure: ApiError = {
       status: 422,
       code: 'notification.scheme_invalid',
-      message: 'Invalid scheme',
-      details: [{ field: 'rules[1].recipients', message: 'Too many recipients' }],
+      message: 'Esquema inválido',
+      details: [{ field: 'rules[1].recipients', message: 'Demasiados destinatarios' }],
     };
     const mapped = rowErrors(failure, sent);
-    expect(mapped.byEvent.get('issue_updated')).toBe('Too many recipients');
+    expect(mapped.byEvent.get('issue_updated')).toBe('Demasiados destinatarios');
     expect(mapped.general).toBeNull();
   });
 
   it('keeps a general message when no detail points at a row', () => {
     const mapped = rowErrors(
-      { status: 422, code: 'x', message: 'Invalid scheme', details: [] },
+      { status: 422, code: 'x', message: 'Esquema inválido', details: [] },
       [],
     );
-    expect(mapped.general).toBe('Invalid scheme');
+    expect(mapped.general).toBe('Esquema inválido');
   });
 
-  it('labels recipients in plain words', () => {
-    const names = { person: () => 'Ana', team: () => 'Support' };
-    expect(recipientLabel({ type: 'assignee' }, names)).toBe('Assignee');
+  it('labels recipients in plain Spanish', () => {
+    const names = { person: () => 'Ana', team: () => 'Soporte' };
+    expect(recipientLabel({ type: 'assignee' }, names)).toBe('Responsable');
     expect(recipientLabel({ type: 'user', id: 'u' }, names)).toBe('Ana');
-    expect(recipientLabel({ type: 'team', id: 't' }, names)).toBe('Team Support');
-    expect(recipientLabel({ type: 'role', role: 'lead' }, names)).toBe('Project leads');
+    expect(recipientLabel({ type: 'team', id: 't' }, names)).toBe('Equipo Soporte');
+    expect(recipientLabel({ type: 'role', role: 'lead' }, names)).toBe('Líderes del proyecto');
   });
 });
