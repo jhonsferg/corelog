@@ -121,5 +121,5 @@ func schemeView(projectID uuid.UUID, scheme domain.Scheme, isDefault bool) Schem
 
 // projectNotFound uses the same code as the project module so clients handle both alike.
 func projectNotFound() error {
-	return apperror.WithCode(apperror.KindNotFound, "project.not_found", "project not found")
+	return apperror.WithCode(apperror.KindNotFound, "project.not_found", "proyecto no encontrado")
 }
