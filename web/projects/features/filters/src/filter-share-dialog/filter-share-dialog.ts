@@ -44,15 +44,15 @@ const KIND_TO_TYPE: Readonly<Partial<Record<SearchKind, FilterShareType>>> = {
 };
 
 const TYPE_LABELS: Readonly<Record<FilterShareType, string>> = {
-  user: 'Persona',
-  team: 'Equipo',
-  project: 'Proyecto',
-  organization: 'Organización',
+  user: 'Person',
+  team: 'Team',
+  project: 'Project',
+  organization: 'Organization',
 };
 
 const PERMISSIONS: Array<{ value: FilterSharePermission; label: string }> = [
-  { value: 'view', label: 'Puede ver' },
-  { value: 'edit', label: 'Puede editar' },
+  { value: 'view', label: 'Can view' },
+  { value: 'edit', label: 'Can edit' },
 ];
 
 /** Who a filter is shared with: people, teams, projects or the whole organization, with view or edit access. */
@@ -197,7 +197,7 @@ export class FilterShareDialog {
           permission: s.permission,
         })),
       );
-      this.notify.success('Filtro compartido');
+      this.notify.success('Shared filter');
       this.changed.emit();
       this.closeRequested.emit();
     } catch (error) {
