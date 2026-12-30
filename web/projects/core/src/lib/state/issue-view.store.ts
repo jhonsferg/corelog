@@ -91,7 +91,7 @@ export class IssueViewStore {
    */
   async patch(input: PatchIssueInput, preview: Partial<IssueView> = {}): Promise<IssueView> {
     const before = this.viewState();
-    if (!before) throw new Error('No hay una incidencia abierta');
+    if (!before) throw new Error('No issue is open');
     this.viewState.set({ ...before, ...preview });
     this.savingState.update((count) => count + 1);
     try {
