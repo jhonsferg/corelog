@@ -79,7 +79,7 @@ describe('HTTP interceptors', () => {
     backend
       .expectOne('/api/v1/users/me')
       .flush(
-        { error: { message: 'Tu sesión ha expirado.', code: 'auth.unauthorized' } },
+        { error: { message: 'Your session has expired.', code: 'auth.unauthorized' } },
         { status: 401, statusText: 'Unauthorized' },
       );
     expect(received?.status).toBe(401);
@@ -94,9 +94,9 @@ describe('HTTP interceptors', () => {
     http.get('/api/v1/fallo').subscribe({ error: () => undefined });
     backend
       .expectOne('/api/v1/fallo')
-      .flush({ error: { message: 'Algo salió mal.' } }, { status: 500, statusText: 'Error' });
+      .flush({ error: { message: 'Something went wrong.' } }, { status: 500, statusText: 'Error' });
     expect(add).toHaveBeenCalledWith(
-      expect.objectContaining({ severity: 'error', detail: 'Algo salió mal.' }),
+      expect.objectContaining({ severity: 'error', detail: 'Something went wrong.' }),
     );
   });
 
