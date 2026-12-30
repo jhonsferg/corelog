@@ -21,13 +21,13 @@ func TestMigrationsLegalConsentsRoundTrip(t *testing.T) {
 	if err := exec(`INSERT INTO legal_documents (slug, version, title, body_markdown, effective_from) VALUES ('privacy_policy', 1, 'Politica', 'texto', now())`); err != nil {
 		t.Fatalf("insert document: %v", err)
 	}
-	if err := exec(`INSERT INTO legal_documents (slug, version, title, body_markdown, effective_from) VALUES ('privacy_policy', 1, 'Other', 'text', now())`); err == nil {
+	if err := exec(`INSERT INTO legal_documents (slug, version, title, body_markdown, effective_from) VALUES ('privacy_policy', 1, 'Otra', 'texto', now())`); err == nil {
 		t.Error("duplicate (slug, version) accepted")
 	}
 	if err := exec(`INSERT INTO legal_documents (slug, version, title, body_markdown, effective_from) VALUES ('unknown', 1, 'X', 'x', now())`); err == nil {
 		t.Error("unknown slug accepted")
 	}
-	if err := exec(`INSERT INTO legal_documents (slug, version, title, body_markdown, required, effective_from) VALUES ('communications', 1, 'Notices', 'x', true, now())`); err == nil {
+	if err := exec(`INSERT INTO legal_documents (slug, version, title, body_markdown, required, effective_from) VALUES ('communications', 1, 'Avisos', 'x', true, now())`); err == nil {
 		t.Error("required communications accepted")
 	}
 
