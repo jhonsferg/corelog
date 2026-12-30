@@ -216,7 +216,7 @@ describe('TeamApiService', () => {
     backend
       .expectOne(`${BASE}/teams/team-1/members`)
       .flush(
-        { error: { code: 'team.member_exists', message: 'ya es miembro' } },
+        { error: { code: 'team.member_exists', message: 'is already a member' } },
         { status: 409, statusText: 'Conflict' },
       );
 
