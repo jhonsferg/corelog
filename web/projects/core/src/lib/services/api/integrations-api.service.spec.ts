@@ -141,7 +141,7 @@ describe('AutomationApiService', () => {
     TestBed.inject(AutomationApiService)
       .update('r1', 4, {
         name: 'R',
-        trigger: { type: 'issue_transitioned', to: 'Done', from: '' },
+        trigger: { type: 'issue_transitioned', to: 'Hecho', from: '' },
         conditions: [{ type: 'field_in', field: 'status', values: ['a'] }],
         actions: [{ type: 'assign_issue', who: 'user', userId: 'u1', text: '' }],
       })
@@ -149,7 +149,7 @@ describe('AutomationApiService', () => {
     const request = http.expectOne({ method: 'PATCH', url: '/api/v1/automation-rules/r1' });
     expect(request.request.body).toEqual({
       name: 'R',
-      trigger: { type: 'issue_transitioned', to: 'Done' },
+      trigger: { type: 'issue_transitioned', to: 'Hecho' },
       conditions: [{ type: 'field_in', field: 'status', values: ['a'] }],
       actions: [{ type: 'assign_issue', who: 'user', user_id: 'u1' }],
       version: 4,
@@ -199,8 +199,8 @@ describe('AutomationApiService', () => {
     const request = http.expectOne('/api/v1/automation-rules/validate');
     expect(request.request.body.project_id).toBe('p1');
     expect(request.request.body.enabled).toBeUndefined();
-    request.flush({ data: { valid: true, planned_actions: ['Add label x'] } });
-    expect(planned).toEqual(['Add label x']);
+    request.flush({ data: { valid: true, planned_actions: ['Añadir etiqueta x'] } });
+    expect(planned).toEqual(['Añadir etiqueta x']);
   });
 });
 
@@ -265,12 +265,12 @@ describe('ImportExportApiService', () => {
       });
     http
       .expectOne('/api/v1/projects/p1/export/project.json')
-      .flush(new Blob([JSON.stringify({ error: { message: 'Too large' } })]), {
+      .flush(new Blob([JSON.stringify({ error: { message: 'Demasiado grande' } })]), {
         status: 422,
         statusText: 'Unprocessable',
       });
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(status).toBe(422);
-    expect(message).toBe('Too large');
+    expect(message).toBe('Demasiado grande');
   });
 });
