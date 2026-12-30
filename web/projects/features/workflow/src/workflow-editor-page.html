@@ -10,15 +10,16 @@
   } @else if (draft()) {
     <header class="workflow-page__intro">
       <div>
-        <h2 class="workflow-page__title">Workflow</h2>
+        <h2 class="workflow-page__title">Flujo de trabajo</h2>
         <p class="workflow-page__lead">
-          Define the statuses an issue goes through and the allowed transitions between them.
+          Define los estados por los que pasa una incidencia y las transiciones permitidas entre
+          ellos.
         </p>
       </div>
       @if (canEdit()) {
         <p-button
           icon="pi pi-refresh"
-          label="Restore template"
+          label="Restaurar plantilla"
           severity="secondary"
           [outlined]="true"
           data-testid="workflow-templates"
@@ -31,8 +32,8 @@
     @if (!canEdit()) {
       <p-message severity="info" [closable]="false" data-testid="workflow-readonly">
         <span class="workflow-page__notice">
-          <strong>Read only</strong>
-          <span>Only those who manage the workflow can change it.</span>
+          <strong>Solo lectura</strong>
+          <span>Solo quienes gestionan el flujo de trabajo pueden cambiarlo.</span>
         </span>
       </p-message>
     }
@@ -40,13 +41,13 @@
     @if (conflict()) {
       <p-message severity="warn" [closable]="false" role="alert" data-testid="workflow-conflict">
         <span class="workflow-page__notice">
-          <strong>The workflow changed while you were editing it</strong>
+          <strong>El flujo cambió mientras lo editabas</strong>
           <span
-            >Someone saved a new version. Reload to see their changes; yours will be
-            discarded.</span
+            >Alguien guardó una versión nueva. Recarga para ver sus cambios; los tuyos se
+            descartarán.</span
           >
           <p-button
-            label="Reload"
+            label="Recargar"
             size="small"
             severity="secondary"
             [outlined]="true"
@@ -66,26 +67,26 @@
       <div class="workflow-page__dirty" role="status" data-testid="workflow-dirty">
         <span class="workflow-page__dirty-text">
           @if (store.dirty()) {
-            <i class="pi pi-pencil" aria-hidden="true"></i> You have unsaved changes.
+            <i class="pi pi-pencil" aria-hidden="true"></i> Tienes cambios sin guardar.
           } @else {
-            <i class="pi pi-check" aria-hidden="true"></i> No pending changes.
+            <i class="pi pi-check" aria-hidden="true"></i> Sin cambios pendientes.
           }
           @if (validated() === 'valid') {
             <strong class="workflow-page__ok" data-testid="workflow-valid"
-              >The workflow is valid.</strong
+              >El flujo es válido.</strong
             >
           }
         </span>
         <span class="workflow-page__dirty-actions">
           <p-button
-            label="Discard"
+            label="Descartar"
             severity="secondary"
             [text]="true"
             [disabled]="busy() || !store.dirty()"
             (onClick)="discard()"
           />
           <p-button
-            label="Validate"
+            label="Validar"
             severity="secondary"
             [outlined]="true"
             data-testid="workflow-validate"
@@ -94,7 +95,7 @@
             (onClick)="validate()"
           />
           <p-button
-            label="Save"
+            label="Guardar"
             data-testid="workflow-save"
             [loading]="store.saving()"
             [disabled]="busy() || !store.dirty()"
@@ -126,7 +127,7 @@
     }
 
     <div class="workflow-page__layout" [class.workflow-page__layout--diagram]="tab() === 'diagram'">
-      <app-section title="Statuses" class="workflow-page__statuses" [fill]="false">
+      <app-section title="Estados" class="workflow-page__statuses" [fill]="false">
         <app-workflow-status-list
           [statuses]="statuses()"
           [initialRef]="draft()?.initialRef ?? ''"
@@ -144,8 +145,8 @@
         />
       </app-section>
 
-      <app-section title="Transitions" class="workflow-page__main">
-        <div class="workflow-page__tabs" role="tablist" aria-label="Workflow view">
+      <app-section title="Transiciones" class="workflow-page__main">
+        <div class="workflow-page__tabs" role="tablist" aria-label="Vista del flujo">
           <button
             type="button"
             role="tab"
@@ -159,7 +160,7 @@
             (click)="setTab('table')"
             (keydown)="onTabKeydown($event)"
           >
-            Table
+            Tabla
           </button>
           <button
             type="button"
@@ -174,7 +175,7 @@
             (click)="setTab('diagram')"
             (keydown)="onTabKeydown($event)"
           >
-            Diagram
+            Diagrama
           </button>
         </div>
 
@@ -228,7 +229,7 @@
       [requirements]="pending.requirements"
       [targets]="mappingTargets()"
       [busy]="busy()"
-      [confirmLabel]="pending.purpose === 'remove' ? 'Remove the status' : 'Continue'"
+      [confirmLabel]="pending.purpose === 'remove' ? 'Quitar el estado' : 'Continuar'"
       (confirmed)="confirmMapping($event)"
       (closeRequested)="closeMapping()"
     />
