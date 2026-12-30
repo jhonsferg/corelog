@@ -3,10 +3,10 @@ const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
 const WEEK_MS = 7 * DAY_MS;
 
-const FORMATTER = new Intl.RelativeTimeFormat('es', { numeric: 'auto' });
+const FORMATTER = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' });
 
 /**
- * Short relative time in Spanish ("hace 3 horas", "ayer") for dates up to four weeks old. Older
+ * Short relative time ("3 hours ago", "yesterday") for dates up to four weeks old. Older
  * dates, future dates and invalid input return null, so the caller shows the absolute date.
  */
 export function relativeTime(iso: string, now: Date = new Date()): string | null {
@@ -19,7 +19,7 @@ export function relativeTime(iso: string, now: Date = new Date()): string | null
     return null;
   }
   if (elapsed < MINUTE_MS) {
-    return 'hace un momento';
+    return 'just now';
   }
   if (elapsed < HOUR_MS) {
     return FORMATTER.format(-Math.floor(elapsed / MINUTE_MS), 'minute');
