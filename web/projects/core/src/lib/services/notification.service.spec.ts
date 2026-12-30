@@ -98,7 +98,7 @@ describe('toastCopyOf', () => {
     details: [],
   });
 
-  it('maps forbidden, not found, network, validation and rate limit to Spanish copy', () => {
+  it('maps forbidden, not found, network, validation and rate limit to copy', () => {
     expect(toastCopyOf(api(403, 'http.403')).summary).toBe('No permission');
     expect(toastCopyOf(api(404, 'http.404')).summary).toBe('Not found');
     expect(toastCopyOf(api(0, 'network.unreachable')).summary).toBe('No connection');
@@ -106,7 +106,7 @@ describe('toastCopyOf', () => {
     expect(toastCopyOf(api(422, 'issue.validation_failed')).summary).toBe('Check the data');
   });
 
-  it('explains in Spanish that an archived project is read-only', () => {
+  it('explains that an archived project is read-only', () => {
     const copy = toastCopyOf(api(409, 'project.archived', 'the project is archived'));
     expect(copy.summary).toBe('Project archived');
     expect(copy.detail).toContain('read only');
