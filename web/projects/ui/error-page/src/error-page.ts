@@ -44,9 +44,9 @@ const COPY: Record<ErrorPageVariant, VariantCopy> = {
 })
 export class ErrorPage {
   readonly variant = input.required<ErrorPageVariant>();
-  /** Replaces the default Spanish title for the variant. */
+  /** Replaces the default title for the variant. */
   readonly title = input<string>();
-  /** Replaces the default Spanish description for the variant. */
+  /** Replaces the default description for the variant. */
   readonly description = input<string>();
   /** Enables the "Retry" action, which exists on the 500 variant only. */
   readonly canRetry = input(false);
