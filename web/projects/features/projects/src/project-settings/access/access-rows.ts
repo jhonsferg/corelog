@@ -45,12 +45,12 @@ export function accessRowsOf(
     .sort(
       (a, b) =>
         ROLE_ORDER.indexOf(a.effectiveRole) - ROLE_ORDER.indexOf(b.effectiveRole) ||
-        a.name.localeCompare(b.name, 'en'),
+        a.name.localeCompare(b.name, 'es'),
     );
 }
 
 export function teamRowsOf(teamRoles: readonly ProjectTeamRole[]): TeamAccessRow[] {
   return teamRoles
     .map((item) => ({ teamId: item.teamId, name: item.teamName, role: item.role }))
-    .sort((a, b) => a.name.localeCompare(b.name, 'en'));
+    .sort((a, b) => a.name.localeCompare(b.name, 'es'));
 }
