@@ -150,14 +150,14 @@ export class ImportExportApiService {
   errorsCsv(project: string, jobId: string): Observable<DownloadedFile> {
     return this.download(
       `${this.path(project)}/import/jobs/${encodeURIComponent(jobId)}/errors.csv`,
-      'errores-importacion.csv',
+      'import-errors.csv',
     );
   }
 
   exportIssues(project: string, filter: string): Observable<DownloadedFile> {
     let params = new HttpParams();
     if (filter.trim()) params = params.set('filter', filter.trim());
-    return this.download(`${this.path(project)}/export/issues.csv`, 'incidencias.csv', params);
+    return this.download(`${this.path(project)}/export/issues.csv`, 'issues.csv', params);
   }
 
   exportProject(project: string): Observable<DownloadedFile> {
