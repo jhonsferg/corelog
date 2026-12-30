@@ -96,12 +96,12 @@ func TestDescribeAndTruncate(t *testing.T) {
 		key, summary, actor, detail string
 		want                        string
 	}{
-		{EventIssueCreated, "WEB-1", "Broken", "Ana", "", "Ana created WEB-1: Broken"},
-		{EventIssueAssigned, "WEB-1", "Broken", "", "", "You were assigned the issue: WEB-1: Broken"},
-		{EventIssueTransitioned, "WEB-1", "", "Ana", "A -> B", "Ana changed the status of WEB-1 (A -> B)"},
-		{EventSprintStarted, "", "", "", "Sprint 3", "Someone started the sprint (Sprint 3)"},
-		{EventVersionReleased, "", "", "Ana", "1.0", "Ana released the version (1.0)"},
-		{EventIssueCommented, "", "", "Ana", "", "Ana commented on an issue"},
+		{EventIssueCreated, "WEB-1", "Rota", "Ana", "", "Ana creo WEB-1: Rota"},
+		{EventIssueAssigned, "WEB-1", "Rota", "", "", "Te asignaron la incidencia: WEB-1: Rota"},
+		{EventIssueTransitioned, "WEB-1", "", "Ana", "A -> B", "Ana cambio el estado de WEB-1 (A -> B)"},
+		{EventSprintStarted, "", "", "", "Sprint 3", "Alguien inicio el sprint (Sprint 3)"},
+		{EventVersionReleased, "", "", "Ana", "1.0", "Ana publico la version (1.0)"},
+		{EventIssueCommented, "", "", "Ana", "", "Ana comento en una incidencia"},
 	}
 	for _, c := range cases {
 		if got := Describe(c.event, c.key, c.summary, c.actor, c.detail); got != c.want {
