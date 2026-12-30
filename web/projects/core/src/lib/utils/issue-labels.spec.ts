@@ -7,17 +7,17 @@ import {
 } from './issue-labels';
 
 describe('issue labels', () => {
-  it('maps every status to a label and a category', () => {
-    expect(ISSUE_STATUS_META.open).toEqual({ label: 'Open', category: 'todo' });
-    expect(ISSUE_STATUS_META.in_progress).toEqual({ label: 'In progress', category: 'progress' });
-    expect(ISSUE_STATUS_META.resolved).toEqual({ label: 'Resolved', category: 'done' });
-    expect(ISSUE_STATUS_META.closed).toEqual({ label: 'Closed', category: 'done' });
+  it('maps every status to a Spanish label and a category', () => {
+    expect(ISSUE_STATUS_META.open).toEqual({ label: 'Abierto', category: 'todo' });
+    expect(ISSUE_STATUS_META.in_progress).toEqual({ label: 'En progreso', category: 'progress' });
+    expect(ISSUE_STATUS_META.resolved).toEqual({ label: 'Resuelto', category: 'done' });
+    expect(ISSUE_STATUS_META.closed).toEqual({ label: 'Cerrado', category: 'done' });
   });
 
-  it('maps priorities and issue types to labels', () => {
-    expect(ISSUE_PRIORITY_LABELS.critical).toBe('Critical');
-    expect(ISSUE_TYPE_LABELS.epic).toBe('Epic');
-    expect(ISSUE_TYPE_LABELS.subtask).toBe('Subtask');
+  it('maps priorities and issue types to Spanish labels', () => {
+    expect(ISSUE_PRIORITY_LABELS.critical).toBe('Crítica');
+    expect(ISSUE_TYPE_LABELS.epic).toBe('Épica');
+    expect(ISSUE_TYPE_LABELS.subtask).toBe('Subtarea');
   });
 
   it('uses the server key when the payload carries one', () => {
