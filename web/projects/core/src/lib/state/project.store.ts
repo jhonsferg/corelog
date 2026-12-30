@@ -84,9 +84,7 @@ export class ProjectStore {
     this.projectsRead.load(
       this.api
         .list()
-        .pipe(
-          catchError((error: unknown) => this.fail(error, 'No se pudieron cargar los proyectos')),
-        ),
+        .pipe(catchError((error: unknown) => this.fail(error, 'The projects could not be loaded'))),
     );
   }
 
@@ -104,14 +102,14 @@ export class ProjectStore {
   archiveProject(id: string): Observable<Project> {
     return this.api.archive(id).pipe(
       tap((project) => this.replaceProject(project)),
-      catchError((error: unknown) => this.fail(error, 'No se pudo archivar el proyecto')),
+      catchError((error: unknown) => this.fail(error, 'The project could not be archived')),
     );
   }
 
   restoreProject(id: string): Observable<Project> {
     return this.api.restore(id).pipe(
       tap((project) => this.replaceProject(project)),
-      catchError((error: unknown) => this.fail(error, 'No se pudo restaurar el proyecto')),
+      catchError((error: unknown) => this.fail(error, 'The project could not be restored')),
     );
   }
 
@@ -131,7 +129,7 @@ export class ProjectStore {
         );
         this.error.set(null);
       }),
-      catchError((error: unknown) => this.fail(error, 'No se pudo eliminar el proyecto')),
+      catchError((error: unknown) => this.fail(error, 'The project could not be deleted')),
     );
   }
 
@@ -141,7 +139,7 @@ export class ProjectStore {
       const error: ApiError = {
         status: 422,
         code: 'project.organization_required',
-        message: 'Selecciona una organización antes de crear un proyecto.',
+        message: 'Select an organization before creating a project.',
         details: [],
       };
       this.error.set(error);
@@ -152,7 +150,7 @@ export class ProjectStore {
         this.projectsRead.update((items) => sortByName([...(items ?? []), project]));
         this.error.set(null);
       }),
-      catchError((error: unknown) => this.fail(error, 'No se pudo crear el proyecto')),
+      catchError((error: unknown) => this.fail(error, 'The project could not be created')),
     );
   }
 
@@ -164,7 +162,7 @@ export class ProjectStore {
         );
         this.error.set(null);
       }),
-      catchError((error: unknown) => this.fail(error, 'No se pudo actualizar el proyecto')),
+      catchError((error: unknown) => this.fail(error, 'The project could not be updated')),
     );
   }
 
@@ -179,9 +177,7 @@ export class ProjectStore {
     this.membersRead.load(
       this.api
         .listMembers(projectId)
-        .pipe(
-          catchError((error: unknown) => this.fail(error, 'No se pudieron cargar los miembros')),
-        ),
+        .pipe(catchError((error: unknown) => this.fail(error, 'The members could not be loaded'))),
     );
   }
 
@@ -196,7 +192,7 @@ export class ProjectStore {
         this.error.set(null);
       }),
       map(() => undefined),
-      catchError((error: unknown) => this.fail(error, 'No se pudo agregar el miembro')),
+      catchError((error: unknown) => this.fail(error, 'The member could not be added')),
     );
   }
 
