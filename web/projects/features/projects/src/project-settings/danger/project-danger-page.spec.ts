@@ -70,7 +70,7 @@ describe('ProjectDangerPage', () => {
     expect(environment.navigateByUrl).toHaveBeenCalledWith('/projects');
   });
 
-  it('shows a failure in Spanish', async () => {
+  it('shows a failure', async () => {
     const { mounted } = mount({
       projectApi: {
         archive: () =>
