@@ -3,19 +3,24 @@ import { asApiError, isRateLimited, rateLimitMessage, toastCopyOf } from '@corel
 export type AuthContext = 'login' | 'register';
 
 const FALLBACKS: Readonly<Record<AuthContext, string>> = {
-  login: 'Sign-in failed. Check your data and try again.',
-  register: 'The account could not be created. Try again in a few minutes.',
+  login: 'No se pudo iniciar sesión. Revisa tus datos e inténtalo de nuevo.',
+  register: 'No se pudo crear la cuenta. Inténtalo de nuevo en unos minutos.',
 };
 
-const BAD_CREDENTIALS = 'The email or password is incorrect. Check them and try again.';
-const CODE_INVALID = 'The code is not valid or was already used. Check it and try again.';
-const CHALLENGE_EXPIRED = 'The verification expired. Sign in again.';
-const EMAIL_TAKEN = 'An account with this email already exists. Sign in or use another email.';
+const BAD_CREDENTIALS =
+  'El correo o la contraseña no son correctos. Revísalos e inténtalo de nuevo.';
+const CODE_INVALID = 'El código no es válido o ya se usó. Revísalo e inténtalo de nuevo.';
+const CHALLENGE_EXPIRED = 'La verificación caducó. Inicia sesión de nuevo.';
+const EMAIL_TAKEN = 'Ya existe una cuenta con este correo. Inicia sesión o usa otro correo.';
 const ACCOUNT_DISABLED =
-  'Your account is deactivated. Ask an administrator of your organization to reactivate it.';
-const WEAK_PASSWORD = 'The password is too weak. Use at least 8 characters.';
+  'Tu cuenta está desactivada. Pide a un administrador de tu organización que la reactive.';
+const WEAK_PASSWORD = 'La contraseña es demasiado débil. Usa al menos 8 caracteres.';
 const EMAIL_NOT_VERIFIED =
-  'Your email is not verified yet. Open the link in the message we sent you and sign in again.';
+  'Tu correo todavía no está verificado. Abre el enlace del mensaje que te enviamos y vuelve a iniciar sesión.';
+
+/** Words and characters that only appear in Spanish text: such a message is already friendly. */
+const SPANISH_HINT =
+  /[áéíóúñ¿¡]|\b(el|la|los|las|de|del|no|se|un|una|que|por|para|con|tu|tus|correo|contraseña)\b/i;
 
 function capitalized(text: string): string {
   const trimmed = text.trim();
@@ -23,8 +28,8 @@ function capitalized(text: string): string {
 }
 
 /**
- * The single place that turns a sign-in or sign-up failure into copy for the error banner.
- * It maps API codes first, then the wording the server sends; only client errors show that wording.
+ * The single place that turns a sign-in or sign-up failure into Spanish copy for the error banner.
+ * It maps API codes first, then the English wording the server sends, and never returns raw English.
  */
 export function authErrorMessage(error: unknown, context: AuthContext): string {
   const api = asApiError(error);
@@ -49,9 +54,10 @@ export function authErrorMessage(error: unknown, context: AuthContext): string {
   if (api.status === 401 && context === 'login') return BAD_CREDENTIALS;
   if (api.status === 409 && context === 'register') return EMAIL_TAKEN;
 
+  if (message && SPANISH_HINT.test(message)) return capitalized(message);
+
   if (api.status === 0 || api.status === 403 || api.status === 404) {
     return toastCopyOf(api, FALLBACKS[context]).detail;
   }
-  if (message && api.status >= 400 && api.status < 500) return capitalized(message);
   return FALLBACKS[context];
 }
