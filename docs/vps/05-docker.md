@@ -1,6 +1,6 @@
 # 05 · Docker from the official repository
 
-← [04 Hardening](04-endurecimiento-del-sistema.md) · [Index](README.md) · Next: [06 Nginx image](06-imagen-nginx-clang.md)
+← [04 Hardening](04-system-hardening.md) · [Index](README.md) · Next: [06 Nginx image](06-nginx-clang-image.md)
 
 **Goal:** Docker CE installed **only** from `download.docker.com`, without mixing in Debian packages, with bounded logs and without exposing ports by accident.
 
@@ -67,7 +67,7 @@ With `live-restore` (next section) a daemon restart does not stop the containers
 
 ## 4. Daemon configuration
 
-File: [`recursos/docker/daemon.json`](recursos/docker/daemon.json) → `/etc/docker/daemon.json`.
+File: [`resources/docker/daemon.json`](resources/docker/daemon.json) → `/etc/docker/daemon.json`.
 
 ```json
 {
@@ -92,12 +92,12 @@ docker inspect <container> --format '{{.HostConfig.LogConfig}}'
 
 ### Hardened variant (reference server)
 
-[`recursos/docker/daemon-hardened.json`](recursos/docker/daemon-hardened.json) adds:
+[`resources/docker/daemon-hardened.json`](resources/docker/daemon-hardened.json) adds:
 
 | Option | Effect | Cost |
 |---|---|---|
 | `"icc": false` | Containers on the default `bridge` network cannot talk to each other | You must use Compose-defined networks |
-| `"userns-remap": "default"` | `root` inside the container is an unprivileged uid on the host | Data moves to `/var/lib/docker/<uid>.<gid>/`; *bind mounts* must be readable by the remapped uid; a container on the `host` network or one that reads root's TLS keys needs `--userns host` (see [10](10-nginx-como-servicio-del-host.md)) |
+| `"userns-remap": "default"` | `root` inside the container is an unprivileged uid on the host | Data moves to `/var/lib/docker/<uid>.<gid>/`; *bind mounts* must be readable by the remapped uid; a container on the `host` network or one that reads root's TLS keys needs `--userns host` (see [10](10-nginx-as-host-service.md)) |
 
 `userns-remap` was not enabled on the new server to avoid complicating the Nginx *bind mounts*; it is the recommended improvement if there is time to test it.
 
@@ -106,7 +106,7 @@ docker inspect <container> --format '{{.HostConfig.LogConfig}}'
 Whoever can talk to `/var/run/docker.sock` can mount `/` inside a container and read or modify everything. Therefore:
 
 - No person belongs to the `docker` group; administration is done as `root`.
-- The only exception is the CI/CD account ([13](13-usuario-de-despliegue-y-cicd.md)), with a dedicated key, no forwarding and used only by the pipeline.
+- The only exception is the CI/CD account ([13](13-deploy-user-and-cicd.md)), with a dedicated key, no forwarding and used only by the pipeline.
 - Stricter alternatives: *rootless* Docker for the CI user, or *pull*-based deployment (a service on the server that polls the registry and updates itself) instead of SSH.
 
 ```bash
@@ -145,4 +145,4 @@ docker image ls                  # review old tags
 | `getent group docker` | Only the CI account |
 | `ss -tlnp \| grep docker-proxy` | Everything on `127.0.0.1` |
 
-Continue with [06 · Compiled Nginx image](06-imagen-nginx-clang.md).
+Continue with [06 · Compiled Nginx image](06-nginx-clang-image.md).
