@@ -144,19 +144,19 @@ func TestCustomFieldUpdateDeleteAndContextsMapErrors(t *testing.T) {
 	field := uuid.NewString()
 	base := "/organizations/" + org + "/custom-fields/" + field
 
-	rec := catalogRequest(t, newCustomFieldRouter(&fakeCustomFieldService{}), http.MethodPatch, base, `{"name":"New"}`, true)
+	rec := catalogRequest(t, newCustomFieldRouter(&fakeCustomFieldService{}), http.MethodPatch, base, `{"name":"Nuevo"}`, true)
 	if rec.Code != http.StatusOK {
 		t.Errorf("patch = %d, want 200", rec.Code)
 	}
-	rec = catalogRequest(t, newCustomFieldRouter(&fakeCustomFieldService{err: domain.ErrCustomFieldNotFound}), http.MethodPatch, base, `{"name":"New"}`, true)
+	rec = catalogRequest(t, newCustomFieldRouter(&fakeCustomFieldService{err: domain.ErrCustomFieldNotFound}), http.MethodPatch, base, `{"name":"Nuevo"}`, true)
 	if rec.Code != http.StatusNotFound || errorCode(t, rec) != "custom_field.not_found" {
 		t.Errorf("patch missing = %d %s, want 404 custom_field.not_found", rec.Code, errorCode(t, rec))
 	}
-	rec = catalogRequest(t, newCustomFieldRouter(&fakeCustomFieldService{err: domain.ErrCustomFieldNameTaken}), http.MethodPatch, base, `{"name":"New"}`, true)
+	rec = catalogRequest(t, newCustomFieldRouter(&fakeCustomFieldService{err: domain.ErrCustomFieldNameTaken}), http.MethodPatch, base, `{"name":"Nuevo"}`, true)
 	if rec.Code != http.StatusConflict {
 		t.Errorf("patch taken name = %d, want 409", rec.Code)
 	}
-	rec = catalogRequest(t, newCustomFieldRouter(&fakeCustomFieldService{}), http.MethodPatch, base, `{"name":"New","id":"x"}`, true)
+	rec = catalogRequest(t, newCustomFieldRouter(&fakeCustomFieldService{}), http.MethodPatch, base, `{"name":"Nuevo","id":"x"}`, true)
 	if rec.Code != http.StatusUnprocessableEntity {
 		t.Errorf("patch unknown field = %d, want 422", rec.Code)
 	}
@@ -216,7 +216,7 @@ func TestProjectLayoutRoutesValidateAndMapErrors(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Errorf("layout put = %d, want 200: %s", rec.Code, rec.Body.String())
 	}
-	rec = catalogRequest(t, newCustomFieldRouter(&fakeCustomFieldService{err: apperror.WithCode(apperror.KindValidation, "project.field_layout_invalid", "the field layout is not valid")}),
+	rec = catalogRequest(t, newCustomFieldRouter(&fakeCustomFieldService{err: apperror.WithCode(apperror.KindValidation, "project.field_layout_invalid", "la disposicion de campos no es valida")}),
 		http.MethodPut, path+"?issue_type_id="+issueType, body, true)
 	if rec.Code != http.StatusUnprocessableEntity || errorCode(t, rec) != "project.field_layout_invalid" {
 		t.Errorf("layout invalid = %d %s", rec.Code, errorCode(t, rec))
