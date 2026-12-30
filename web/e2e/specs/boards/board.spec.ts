@@ -67,8 +67,8 @@ test.describe('kanban board', () => {
     const project = await kanbanProject(api, data);
     const owner = await api('owner');
     const first = await createIssueViaApi(owner, project.id, 'First card');
-    const second = await createIssueViaApi(owner, project.id, 'Segunda tarjeta');
-    const third = await createIssueViaApi(owner, project.id, 'Tercera tarjeta');
+    const second = await createIssueViaApi(owner, project.id, 'Second card');
+    const third = await createIssueViaApi(owner, project.id, 'Third card');
     const boardId = await mainBoardId(owner, project.id);
 
     const page = await as('owner');
@@ -192,7 +192,7 @@ test.describe('kanban board', () => {
     const page = await as('viewer');
     await openBoard(page, project);
     await expect(card(page, issue.key)).toBeVisible();
-    await expect(page.getByRole('button', { name: /^Mover .* a otra columna$/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Move .* to another column$/ })).toHaveCount(0);
     await expect(page.getByTestId('board-create-open')).toHaveCount(0);
     await expect(page.getByTestId('swimlane-select')).toHaveCount(0);
     await expect(page.locator('.board-cell__item--draggable')).toHaveCount(0);
@@ -219,10 +219,10 @@ test.describe('kanban board', () => {
 
     await drawer.getByRole('tab', { name: 'Quick filters' }).click();
     await drawer.getByTestId('add-filter').click();
-    await drawer.getByTestId('filter-name-0').fill('Urgentes');
+    await drawer.getByTestId('filter-name-0').fill('Urgent');
     await drawer.getByTestId('filter-query-0').fill('priority in (High, Highest)');
     await drawer.getByTestId('save-filters').click();
-    await expect(page.getByTestId('quick-filter-Urgentes')).toBeVisible();
+    await expect(page.getByTestId('quick-filter-Urgent')).toBeVisible();
   });
 });
 
@@ -230,8 +230,8 @@ test.describe('board layout', () => {
   test('the columns fill the width and no dead space is left', async ({ as, api, data, audit }) => {
     const project = await kanbanProject(api, data);
     const owner = await api('owner');
-    for (const summary of ['One', 'Dos', 'Tres']) {
-      await createIssueViaApi(owner, project.id, `Tarjeta ${summary}`);
+    for (const summary of ['One', 'Two', 'Three']) {
+      await createIssueViaApi(owner, project.id, `Card ${summary}`);
     }
 
     const page = await as('owner');
