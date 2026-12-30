@@ -194,7 +194,7 @@ func validateRecipient(r Recipient) error {
 		}
 	default:
 		if r.ID != uuid.Nil || r.Role != "" {
-			return ErrSchemeInvalid("The recipient " + string(r.Type) + " no admite parametros")
+			return ErrSchemeInvalid("The recipient " + string(r.Type) + " does not accept parameters")
 		}
 	}
 	return nil
