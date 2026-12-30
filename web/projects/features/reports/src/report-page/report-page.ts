@@ -109,7 +109,7 @@ export class ReportPage {
     isReportKind(this.kind()) ? REPORT_META[this.kind() as keyof typeof REPORT_META] : null,
   );
   protected readonly title = computed(
-    () => this.descriptor()?.title ?? this.meta()?.title ?? 'Reporte',
+    () => this.descriptor()?.title ?? this.meta()?.title ?? 'Report',
   );
   protected readonly description = computed(
     () => this.descriptor()?.description ?? this.meta()?.description ?? '',
@@ -248,7 +248,7 @@ export class ReportPage {
         next: (blob) => {
           this.download(
             blob,
-            `${this.current.key() ?? 'proyecto'}-${this.kind()}-${this.today}.csv`,
+            `${this.current.key() ?? 'project'}-${this.kind()}-${this.today}.csv`,
           );
           this.exporting.set(false);
         },
@@ -295,7 +295,7 @@ export class ReportPage {
             this.sprints.set(
               [...sprints].reverse().map((sprint) => ({
                 value: sprint.id,
-                label: `${sprint.name}${sprint.status === 'active' ? ' (activo)' : ''}`,
+                label: `${sprint.name}${sprint.status === 'active' ? ' (active)' : ''}`,
               })),
             ),
           error: () => this.sprints.set([]),
