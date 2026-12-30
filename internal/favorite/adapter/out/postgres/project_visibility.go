@@ -37,6 +37,7 @@ func (v *ProjectVisibility) CanView(ctx context.Context, userID, projectID uuid.
 		    SELECT 1 FROM projects p
 		    WHERE p.id = $2
 		      AND p.deleted_at IS NULL
+		      AND EXISTS (SELECT 1 FROM organizations o WHERE o.id = p.organization_id AND o.deleted_at IS NULL)
 		      AND (
 		          EXISTS (SELECT 1 FROM users u WHERE u.id = $1 AND u.role = 'admin')
 		       OR EXISTS (SELECT 1 FROM organization_members om
