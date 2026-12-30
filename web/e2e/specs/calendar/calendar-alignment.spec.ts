@@ -46,7 +46,7 @@ test.describe('calendar alignment', () => {
     const owner = await api('owner');
     const project = await data.createProject('owner', await orgIdBySlug(owner, 'acme'));
     const page = await as('owner');
-    await openCalendar(page, project.key, 'Week');
+    await openCalendar(page, project.key, 'Semana');
     const grid = page.getByTestId('calendar-week');
     await expect(grid).toBeVisible();
 
@@ -69,7 +69,7 @@ test.describe('calendar alignment', () => {
     const owner = await api('owner');
     const project = await data.createProject('owner', await orgIdBySlug(owner, 'acme'));
     const page = await as('owner');
-    await openCalendar(page, project.key, 'Month');
+    await openCalendar(page, project.key, 'Mes');
     const month = page.getByTestId('calendar-month');
     await expect(month).toBeVisible();
     const cells = month.locator('.calendar-month__week').first().locator('.calendar-month__day');
@@ -84,7 +84,7 @@ test.describe('calendar alignment', () => {
     const owner = await api('owner');
     const project = await data.createProject('owner', await orgIdBySlug(owner, 'acme'));
     const page = await as('owner');
-    await openCalendar(page, project.key, 'Day');
+    await openCalendar(page, project.key, 'Día');
     const grid = page.getByTestId('calendar-day');
     await expect(grid).toBeVisible();
     expectAligned(
