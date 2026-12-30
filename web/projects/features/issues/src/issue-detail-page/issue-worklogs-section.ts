@@ -39,10 +39,10 @@ import { firstValueFrom } from 'rxjs';
 import { exactDate } from '../shared/time';
 
 const MODE_OPTIONS: readonly { value: RemainingMode; label: string }[] = [
-  { value: 'auto', label: 'Reduce automatically' },
-  { value: 'set', label: 'Set a new value' },
-  { value: 'reduce', label: 'Reduce by an amount' },
-  { value: 'leave', label: 'Do not change' },
+  { value: 'auto', label: 'Reducir automáticamente' },
+  { value: 'set', label: 'Fijar un valor nuevo' },
+  { value: 'reduce', label: 'Reducir en una cantidad' },
+  { value: 'leave', label: 'No cambiar' },
 ];
 
 function todayIso(): string {
@@ -59,7 +59,7 @@ function nowTime(): string {
 
 /**
  * Time tracking of one issue: estimates (editable inline), the time already logged with a progress
- * bar, the list of worklogs and the "Log time" dialog (also used to edit a worklog).
+ * bar, the list of worklogs and the "Registrar tiempo" dialog (also used to edit a worklog).
  */
 @Component({
   selector: 'app-issue-worklogs-section',
@@ -191,16 +191,16 @@ export class IssueWorklogsSection {
     const value = this.form.getRawValue();
     const seconds = parseDuration(value.timeSpent);
     if (seconds === null || seconds <= 0 || seconds > MAX_DURATION_SECONDS) {
-      this.formError.set('Indicate the time spent, for example 1h 30m (at most 3 days).');
+      this.formError.set('Indica el tiempo dedicado, por ejemplo 1h 30m (máximo 3 días).');
       return;
     }
     if (this.showRemainingValue() && !this.editing() && parseDuration(value.value) === null) {
-      this.formError.set('Indicate the amount for the remaining estimate.');
+      this.formError.set('Indica la cantidad para la estimación restante.');
       return;
     }
     const startedAt = new Date(`${value.date}T${value.time || '00:00'}`);
     if (Number.isNaN(startedAt.getTime())) {
-      this.formError.set('The date and time are not valid.');
+      this.formError.set('La fecha y la hora no son válidas.');
       return;
     }
     this.formError.set(null);
@@ -229,7 +229,7 @@ export class IssueWorklogsSection {
         );
       }
       this.dialogOpen.set(false);
-      this.notify.success(editing ? 'Entry updated' : 'Time logged');
+      this.notify.success(editing ? 'Registro actualizado' : 'Tiempo registrado');
       await this.afterChange();
     } catch (error) {
       this.formError.set(asApiError(error).message);
@@ -245,7 +245,7 @@ export class IssueWorklogsSection {
     try {
       await firstValueFrom(this.api.remove(worklog.id));
       this.deleting.set(null);
-      this.notify.success('Entry deleted');
+      this.notify.success('Registro eliminado');
       await this.afterChange();
     } catch (error) {
       this.deleting.set(null);
@@ -258,7 +258,7 @@ export class IssueWorklogsSection {
   private async saveEstimate(which: 'original' | 'remaining', next: string | null): Promise<void> {
     const text = next?.trim() ?? '';
     if (text !== '' && parseDuration(text) === null) {
-      throw new Error('Use weeks, days, hours and minutes, for example 1d 2h 30m.');
+      throw new Error('Usa semanas, días, horas y minutos, por ejemplo 1d 2h 30m.');
     }
     try {
       const totals = await firstValueFrom(
@@ -266,7 +266,7 @@ export class IssueWorklogsSection {
       );
       this.totals.set(totals);
       void this.viewStore.refresh();
-      this.notify.success('Estimate updated');
+      this.notify.success('Estimación actualizada');
     } catch (error) {
       throw new Error(asApiError(error).message);
     }
