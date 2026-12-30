@@ -9,7 +9,7 @@ import { CommandRegistry } from './command-registry';
 const PALETTE_DEBOUNCE_MS = 150;
 
 const hits: SearchHit[] = [
-  { kind: 'project', id: 'p-1', title: 'Proyecto Core', subtitle: 'CORE', link: '/projects/p-1' },
+  { kind: 'project', id: 'p-1', title: 'Core Project', subtitle: 'CORE', link: '/projects/p-1' },
   { kind: 'issue', id: 'i-1', title: 'Exportar datos', subtitle: 'CORE-12', link: '/browse/i-1' },
 ];
 
@@ -89,15 +89,15 @@ describe('CommandPalette', () => {
     const registry = TestBed.inject(CommandRegistry);
     registry.register({
       id: 'nav-issues',
-      title: 'Ir a Incidencias',
-      group: 'Navegación',
+      title: 'Go to Issues',
+      group: 'Navigation',
       run: vi.fn(),
     });
     registry.register({
       id: 'act-theme',
-      title: 'Cambiar tema',
+      title: 'Change theme',
       keywords: ['oscuro'],
-      group: 'Acciones',
+      group: 'Actions',
       run: vi.fn(),
     });
   });
@@ -118,10 +118,10 @@ describe('CommandPalette', () => {
     const { el } = setup();
     const listbox = el.querySelector<HTMLElement>('[role="listbox"]');
     expect(listbox).not.toBeNull();
-    const acciones = el.querySelector<HTMLElement>('[role="group"][aria-label="Acciones"]');
-    const navegacion = el.querySelector<HTMLElement>('[role="group"][aria-label="Navegación"]');
-    expect(acciones?.textContent).toContain('Cambiar tema');
-    expect(navegacion?.textContent).toContain('Ir a Incidencias');
+    const acciones = el.querySelector<HTMLElement>('[role="group"][aria-label="Actions"]');
+    const navegacion = el.querySelector<HTMLElement>('[role="group"][aria-label="Navigation"]');
+    expect(acciones?.textContent).toContain('Change theme');
+    expect(navegacion?.textContent).toContain('Go to Issues');
     const options = optionsOf(el);
     expect(options[0].getAttribute('aria-selected')).toBe('true');
   });
@@ -141,7 +141,7 @@ describe('CommandPalette', () => {
     const registry = TestBed.inject(CommandRegistry);
     registry.clear();
     const run = vi.fn();
-    registry.register({ id: 'only', title: 'Solo comando', group: 'Acciones', run });
+    registry.register({ id: 'only', title: 'Command only', group: 'Actions', run });
     const { fixture, el } = setup();
     keyDown(fixture, dialogOf(el), 'Enter');
     expect(fixture.componentInstance.open()).toBe(false);
@@ -157,10 +157,8 @@ describe('CommandPalette', () => {
   it('filters commands by title and keywords', () => {
     const { fixture, el, input } = setup();
     type(fixture, input, 'oscuro');
-    expect(findOption(el, /Cambiar tema/)).toBeTruthy();
-    expect(optionsOf(el).some((item) => /Ir a Incidencias/.test(item.textContent ?? ''))).toBe(
-      false,
-    );
+    expect(findOption(el, /Change theme/)).toBeTruthy();
+    expect(optionsOf(el).some((item) => /Go to Issues/.test(item.textContent ?? ''))).toBe(false);
   });
 
   it('shows the hint for a single character and does not search', async () => {
@@ -168,7 +166,7 @@ describe('CommandPalette', () => {
     type(fixture, input, 'e');
     await settle(fixture, PALETTE_DEBOUNCE_MS * 2);
     expect(search).not.toHaveBeenCalled();
-    expect(el.textContent).toContain('Escribe al menos 2 caracteres');
+    expect(el.textContent).toContain('Type at least 2 characters');
   });
 
   it('debounces the remote search by 150 ms and shows grouped hits', async () => {
@@ -183,10 +181,10 @@ describe('CommandPalette', () => {
     expect(search).toHaveBeenCalledTimes(1);
     expect(search).toHaveBeenCalledWith('expo');
     await settle(fixture);
-    expect(el.querySelector('[role="group"][aria-label="Proyectos"]')?.textContent).toContain(
-      'Proyecto Core',
+    expect(el.querySelector('[role="group"][aria-label="Projects"]')?.textContent).toContain(
+      'Core Project',
     );
-    expect(el.querySelector('[role="group"][aria-label="Incidencias"]')?.textContent).toContain(
+    expect(el.querySelector('[role="group"][aria-label="Issues"]')?.textContent).toContain(
       'Exportar datos',
     );
   });
@@ -197,14 +195,14 @@ describe('CommandPalette', () => {
     });
     type(fixture, input, 'ex');
     await settle(fixture, PALETTE_DEBOUNCE_MS);
-    expect(el.querySelector('[role="status"]')?.textContent).toContain('Buscando…');
+    expect(el.querySelector('[role="status"]')?.textContent).toContain('Searching…');
   });
 
   it('shows the empty state when nothing matches', async () => {
     const { fixture, el, input } = setup({ search: vi.fn<PaletteSearch>().mockResolvedValue([]) });
     type(fixture, input, 'zzz');
     await settle(fixture, PALETTE_DEBOUNCE_MS);
-    expect(el.textContent).toContain('Sin resultados');
+    expect(el.textContent).toContain('No results');
   });
 
   it('shows the error state with a retry that searches again', async () => {
@@ -215,9 +213,9 @@ describe('CommandPalette', () => {
     const { fixture, el, input } = setup({ search });
     type(fixture, input, 'ex');
     await settle(fixture, PALETTE_DEBOUNCE_MS);
-    expect(el.textContent).toContain('No se pudo buscar');
+    expect(el.textContent).toContain('Could not search');
     const retry = Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find(
-      (button) => button.textContent?.trim() === 'Reintentar',
+      (button) => button.textContent?.trim() === 'Retry',
     );
     retry?.click();
     fixture.detectChanges();
@@ -234,7 +232,7 @@ describe('CommandPalette', () => {
       ]),
     );
     const { fixture, el, openHit } = setup();
-    expect(el.querySelector('[role="group"][aria-label="Recientes"]')?.textContent).toContain(
+    expect(el.querySelector('[role="group"][aria-label="Recent"]')?.textContent).toContain(
       'Reciente X',
     );
     const recentOption = findOption(el, /Reciente X/);
@@ -247,7 +245,7 @@ describe('CommandPalette', () => {
 
   it('moves focus into the input on open and restores the previous element on close', async () => {
     const trigger = document.createElement('button');
-    trigger.textContent = 'Abrir';
+    trigger.textContent = 'Open';
     document.body.appendChild(trigger);
     trigger.focus();
 
@@ -272,7 +270,7 @@ describe('CommandPalette', () => {
     type(fixture, input, 'ex');
     await settle(fixture, PALETTE_DEBOUNCE_MS);
     const retry = Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find(
-      (button) => button.textContent?.trim() === 'Reintentar',
+      (button) => button.textContent?.trim() === 'Retry',
     );
     if (!retry) {
       throw new Error('retry button not rendered');
@@ -318,8 +316,8 @@ describe('CommandPalette', () => {
   it('lists the keyboard hints in a footer', () => {
     const { el } = setup();
     const footer = el.querySelector('.command-palette__footer');
-    expect(footer?.textContent).toContain('Navegar');
-    expect(footer?.textContent).toContain('Abrir');
-    expect(footer?.textContent).toContain('Cerrar');
+    expect(footer?.textContent).toContain('Navigate');
+    expect(footer?.textContent).toContain('Open');
+    expect(footer?.textContent).toContain('Close');
   });
 });
