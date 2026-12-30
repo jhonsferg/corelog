@@ -14,7 +14,7 @@ function bar(id: string, overrides: Record<string, unknown> = {}) {
     id,
     kind: 'epic',
     key: id.toUpperCase(),
-    title: `Epica ${id}`,
+    title: `Epic ${id}`,
     status: 'todo',
     status_category: 'in_progress',
     start: '2026-11-03',
@@ -109,8 +109,8 @@ describe('RoadmapPage', () => {
     const { fixture, backend } = setup();
     respond(fixture, backend, [bar('a'), UNDATED]);
     const section = root(fixture).querySelector('[data-testid="roadmap-undated"]');
-    expect(section?.textContent).toContain('Sin fechas (1)');
-    expect(section?.textContent).toContain('Epica c');
+    expect(section?.textContent).toContain('No dates (1)');
+    expect(section?.textContent).toContain('Epic c');
   });
 
   it('shows a note when no item has dates but still lists them', () => {
@@ -124,7 +124,7 @@ describe('RoadmapPage', () => {
     const { fixture, backend } = setup();
     respond(fixture, backend, []);
     const el = root(fixture);
-    expect(el.textContent).toContain('Aún no hay épicas');
+    expect(el.textContent).toContain('No epics yet');
     expect(el.querySelector('img')?.getAttribute('src')).toBe(
       '/images/modules/module-roadmap.webp',
     );
@@ -166,7 +166,7 @@ describe('RoadmapPage', () => {
       },
     });
     fixture.detectChanges();
-    expect(el.textContent).toContain('Nada coincide con los filtros');
+    expect(el.textContent).toContain('Nothing matches the filters');
   });
 
   it('switches to the accessible table view with every item', () => {
@@ -179,7 +179,7 @@ describe('RoadmapPage', () => {
     const table = el.querySelector('[data-testid="roadmap-table"]') as HTMLTableElement;
     expect(table.querySelectorAll('tbody tr')).toHaveLength(2);
     expect(table.querySelectorAll('th[scope="col"]')).toHaveLength(5);
-    expect(table.textContent).toContain('Sin fecha');
+    expect(table.textContent).toContain('No date');
     expect(el.querySelector('app-timeline')).toBeNull();
   });
 
@@ -187,7 +187,7 @@ describe('RoadmapPage', () => {
     const { fixture, backend } = setup();
     respond(fixture, backend, [bar('a'), bar('b')]);
     const el = root(fixture);
-    (el.querySelector('[aria-label="Bajar Epica a"]') as HTMLElement).click();
+    (el.querySelector('[aria-label="Move down Epic a"]') as HTMLElement).click();
     const rank = backend.expectOne(`${URL}/rank`);
     expect(rank.request.body).toEqual({ epic_ids: ['b', 'a'] });
     rank.flush(null, { status: 204, statusText: 'No Content' });
