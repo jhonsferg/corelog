@@ -15,7 +15,7 @@ describe('LoadingSkeleton', () => {
   it('announces the loading state to assistive technology', () => {
     const el = render('table');
     const status = el.querySelector('[role="status"]');
-    expect(status?.getAttribute('aria-label')).toBe('Cargando');
+    expect(status?.getAttribute('aria-label')).toBe('Loading');
     expect(status?.getAttribute('aria-busy')).toBe('true');
   });
 
