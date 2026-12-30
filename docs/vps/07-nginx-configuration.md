@@ -1,12 +1,12 @@
 # 07 · Nginx configuration
 
-← [06 Nginx image](06-imagen-nginx-clang.md) · [Index](README.md) · Next: [08 WAF](08-waf-modsecurity-crs.md)
+← [06 Nginx image](06-nginx-clang-image.md) · [Index](README.md) · Next: [08 WAF](08-waf-modsecurity-crs.md)
 
 **Goal:** leave Nginx (in a container, `nginx-clang` image, host service) serving the applications with TLS, security headers, rate limits, geographic and private path blocking, and **logs both in files and on the console**.
 
 ## 1. Layout on the server
 
-System layout (the server's, mode B of [10](10-nginx-como-servicio-del-host.md)):
+System layout (the server's, mode B of [10](10-nginx-as-host-service.md)):
 
 ```
 /etc/nginx/
@@ -29,11 +29,11 @@ System layout (the server's, mode B of [10](10-nginx-como-servicio-del-host.md))
 /var/log/nginx/  /var/log/modsecurity/  /var/log/modsec_audit.log
 ```
 
-Ready-made files in [`recursos/nginx/`](recursos/nginx/). Copy them to `/etc/nginx/` and replace `example.com` with the real domain. (The simpler Compose mode uses `/opt/nginx/` with the same structure; see section 2.)
+Ready-made files in [`resources/nginx/`](resources/nginx/). Copy them to `/etc/nginx/` and replace `example.com` with the real domain. (The simpler Compose mode uses `/opt/nginx/` with the same structure; see section 2.)
 
 ## 2. The container
 
-The container is started by the `nginx.service` unit through [`nginx-container`](recursos/scripts/nginx-container) ([10](10-nginx-como-servicio-del-host.md)). These are the mounts it defines:
+The container is started by the `nginx.service` unit through [`nginx-container`](resources/scripts/nginx-container) ([10](10-nginx-as-host-service.md)). These are the mounts it defines:
 
 | Mount (host → container) | Mode | Purpose |
 |---|---|---|
@@ -43,7 +43,7 @@ The container is started by the `nginx.service` unit through [`nginx-container`]
 | `/usr/share/modsecurity-crs` → same | `ro` | OWASP CRS rules |
 | `/var/www` → `/var/www` | `ro` | ACME challenge and default page |
 | `/var/log/nginx`, `/var/log/modsecurity`, `/var/log/modsec_audit.log` | read-write | The only things Nginx and ModSecurity need to write |
-| `/etc/localtime`, `/etc/timezone` → same | `ro` | The image has no `tzdata` ([06](06-imagen-nginx-clang.md)) |
+| `/etc/localtime`, `/etc/timezone` → same | `ro` | The image has no `tzdata` ([06](06-nginx-clang-image.md)) |
 
 And the `docker run` options: `--network host` (Nginx sees the client's real IP, without Docker NAT, listens on 80/443 directly and reaches the other containers at `127.0.0.1`), `--rm --init`, `--pull never` and `--userns host`.
 
@@ -64,7 +64,7 @@ chown -R www-data:www-data /var/log/modsec_audit.log /var/log/modsecurity ; chmo
 
 ### Alternative: Docker Compose (mode A)
 
-If system integration is not needed, a `docker-compose.yml` is simpler ([`recursos/nginx/docker-compose.yml`](recursos/nginx/docker-compose.yml)). It mounts the same, but with the configuration in `/opt/nginx/`:
+If system integration is not needed, a `docker-compose.yml` is simpler ([`resources/nginx/docker-compose.yml`](resources/nginx/docker-compose.yml)). It mounts the same, but with the configuration in `/opt/nginx/`:
 
 ```yaml
 services:
@@ -95,7 +95,7 @@ With Compose, `nginx.conf` and `mime.types` are mounted as **single files** and 
 
 ## 3. `nginx.conf` explained
 
-File: [`recursos/nginx/nginx.conf`](recursos/nginx/nginx.conf).
+File: [`resources/nginx/nginx.conf`](resources/nginx/nginx.conf).
 
 ```nginx
 user www-data;                             # unprivileged workers (the master stays root)
@@ -135,11 +135,11 @@ map $geoip2_country_code $is_blocked_country {
 
 Change `PE` to the country or countries you need (one line per country). The `GeoLite2-Country.mmdb` database is MaxMind's (free account, own license); it must be updated periodically. The reference server uses its own service (`geoip-updater`) with a daily timer.
 
-> **Important side effect.** GitHub Actions *runners* are outside the allowed country: deployment verification **cannot** query the public URL. It must be done from inside the server (see [13](13-usuario-de-despliegue-y-cicd.md)).
+> **Important side effect.** GitHub Actions *runners* are outside the allowed country: deployment verification **cannot** query the public URL. It must be done from inside the server (see [13](13-deploy-user-and-cicd.md)).
 
 ## 4. Blocking private paths and scanners
 
-Files: [`conf.d/security-maps.conf`](recursos/nginx/conf.d/security-maps.conf) and [`snippets/block-attacks.conf`](recursos/nginx/snippets/block-attacks.conf).
+Files: [`conf.d/security-maps.conf`](resources/nginx/conf.d/security-maps.conf) and [`snippets/block-attacks.conf`](resources/nginx/snippets/block-attacks.conf).
 
 Three `map` blocks classify each request:
 
@@ -191,7 +191,7 @@ tail -f /var/log/nginx/attacks.log         # attack attempts
 
 ### Rotation
 
-[`recursos/logrotate/nginx-docker`](recursos/logrotate/nginx-docker) → `/etc/logrotate.d/nginx-docker`:
+[`resources/logrotate/nginx-docker`](resources/logrotate/nginx-docker) → `/etc/logrotate.d/nginx-docker`:
 
 ```
 /var/log/nginx/*.log {
@@ -253,7 +253,7 @@ Verified: 25 sign-in attempts in a row give 401 for the first ones and **429** o
 
 ## 7. Vhosts
 
-[`recursos/nginx/sites-enabled/app.conf`](recursos/nginx/sites-enabled/app.conf) defines three blocks:
+[`resources/nginx/sites-enabled/app.conf`](resources/nginx/sites-enabled/app.conf) defines three blocks:
 
 1. **Port 80:** applies the blocks, serves `/.well-known/acme-challenge/` and redirects everything else to HTTPS (301).
 2. **Frontend** (`app.example.com`): TLS, country and attack blocking, **Anubis** ([09](09-anubis.md)), CSP and proxy to `127.0.0.1:18081`.
@@ -263,7 +263,7 @@ The order inside each `server` matters: first country blocking, then attack bloc
 
 ### Default server
 
-[`sites-enabled/00-default.conf`](recursos/nginx/sites-enabled/00-default.conf):
+[`sites-enabled/00-default.conf`](resources/nginx/sites-enabled/00-default.conf):
 
 ```nginx
 server {                                   # direct IP or unknown host on port 80
@@ -286,9 +286,9 @@ Without this second block, an HTTPS request to a subdomain without a vhost falls
 
 ### Security headers
 
-[`snippets/ssl-params.conf`](recursos/nginx/snippets/ssl-params.conf) (every vhost): TLS 1.2/1.3, ECDHE suites with AES-GCM and ChaCha20, HSTS, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`. It has no `ssl_stapling`: Let's Encrypt retired OCSP and Nginx would only emit warnings.
+[`snippets/ssl-params.conf`](resources/nginx/snippets/ssl-params.conf) (every vhost): TLS 1.2/1.3, ECDHE suites with AES-GCM and ChaCha20, HSTS, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`. It has no `ssl_stapling`: Let's Encrypt retired OCSP and Nginx would only emit warnings.
 
-[`snippets/security-headers-app.conf`](recursos/nginx/snippets/security-headers-app.conf) (frontend only):
+[`snippets/security-headers-app.conf`](resources/nginx/snippets/security-headers-app.conf) (frontend only):
 
 ```nginx
 add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.example.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
