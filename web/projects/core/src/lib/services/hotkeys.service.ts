@@ -7,11 +7,11 @@ export const SEQUENCE_TIMEOUT_MS = 1000;
 export type HotkeyBinding = {
   /** A single key ('c', '/', '?') or a two-key sequence separated by one space ('g b'). */
   keys: string;
-  /** Text shown in the shortcuts dialog. */
+  /** Spanish text shown in the shortcuts dialog. */
   description: string;
   /** Heading of the shortcuts dialog section. */
   group: string;
-  /** Listed in the dialog as "Coming soon" and never fired. */
+  /** Listed in the dialog as "Próximamente" and never fired. */
   comingSoon?: boolean;
   run?: (event: KeyboardEvent) => void;
 };
@@ -94,29 +94,31 @@ export class HotkeysService {
       {
         keys: 'c',
         group: 'General',
-        description: 'Create issue',
+        description: 'Crear incidencia',
         run: onCreate ? () => onCreate() : go('/issues/new'),
       },
       {
         keys: '?',
         group: 'General',
-        description: 'Show keyboard shortcuts',
+        description: 'Mostrar atajos de teclado',
         run: () => onHelp?.(),
       },
       {
         keys: 'n',
         group: 'General',
-        description: 'Quick notes',
+        description: 'Notas rápidas',
         comingSoon: !onNotes,
         run: onNotes ? () => onNotes() : undefined,
       },
-      { keys: 'g i', group: 'Navigation', description: 'Go to Issues', run: go('/issues') },
-      { keys: 'g d', group: 'Navigation', description: 'Go to My summary', run: go('/dashboard') },
-      { keys: 'g p', group: 'Navigation', description: 'Go to Projects', run: go('/projects') },
+      { keys: 'g i', group: 'Navegación', description: 'Ir a Incidencias', run: go('/issues') },
+      { keys: 'g d', group: 'Navegación', description: 'Ir a Mi resumen', run: go('/dashboard') },
+      { keys: 'g p', group: 'Navegación', description: 'Ir a Proyectos', run: go('/projects') },
       {
         keys: 'g b',
-        group: 'Navigation',
-        description: projectId ? 'Go to the project board' : 'Go to Projects (no project is open)',
+        group: 'Navegación',
+        description: projectId
+          ? 'Ir al tablero del proyecto'
+          : 'Ir a Proyectos (no hay proyecto abierto)',
         run: go(boardPath),
       },
     ];
