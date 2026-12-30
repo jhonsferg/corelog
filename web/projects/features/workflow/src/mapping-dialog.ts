@@ -31,7 +31,7 @@ export class WorkflowMappingDialog {
   /** Saved statuses that stay in the workflow and can receive issues. */
   readonly targets = input.required<readonly SelectFieldOption[]>();
   readonly busy = input(false);
-  readonly confirmLabel = input('Continue');
+  readonly confirmLabel = input('Continuar');
 
   readonly confirmed = output<Record<string, string>>();
   readonly closeRequested = output<void>();
@@ -61,7 +61,7 @@ export class WorkflowMappingDialog {
   }
 
   protected countText(count: number): string {
-    return count === 1 ? '1 issue' : `${count} issues`;
+    return count === 1 ? '1 incidencia' : `${count} incidencias`;
   }
 
   protected confirm(): void {
