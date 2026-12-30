@@ -10,7 +10,7 @@ test.describe('project list', () => {
     const member = await api('member');
     const acme = await orgIdBySlug(member, 'acme');
     const token = data.uniqueName('lst');
-    const starred = await createProjectViaApi(member, acme, `${token} alfa`);
+    const starred = await createProjectViaApi(member, acme, `${token} alpha`);
     data.trackProject('member', starred);
     const other = await createProjectViaApi(member, acme, `${token} beta`);
     data.trackProject('member', other);
