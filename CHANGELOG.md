@@ -4,7 +4,7 @@ All notable changes to CoreLog are documented here. The format follows [Keep a C
 
 ## [Unreleased] - 1.0
 
-Version 1.0 turns CoreLog, a single-space issue tracker, into a complete work management platform: organizations, projects, workflows, boards, search, reports, automation and integrations, with a new Angular interface. To upgrade an earlier installation, follow the guide in `docs/despliegue.md` and take a backup first.
+Version 1.0 turns CoreLog, a single-space issue tracker, into a complete work management platform: organizations, projects, workflows, boards, search, reports, automation and integrations, with a new Angular interface. To upgrade an earlier installation, follow the guide in `docs/deployment.md` and take a backup first.
 
 ### Added
 
@@ -21,7 +21,7 @@ Version 1.0 turns CoreLog, a single-space issue tracker, into a complete work ma
 - **Automation:** rules with triggers, conditions and actions, a builder in the UI, loop protection and execution limits.
 - **Integrations:** signed webhooks with retries and queryable deliveries, personal API tokens with scopes and expiry, CSV issue import with a wizard, and JSON project export.
 - **Security and compliance:** two-step verification with recovery codes, revocable sessions, lockout after failed attempts, rate limits, email verification, password policy, audit log with export and configurable retention, legal consents at registration with versioned documents, phone with country code and account deactivation.
-- **Deployment:** production compose with every configuration variable, volumes for attachments, avatars, logos and imports, *healthchecks*, backup before each deployment and an upgrade, reverse proxy and TLS guide in `docs/despliegue.md`.
+- **Deployment:** production compose with every configuration variable, volumes for attachments, avatars, logos and imports, *healthchecks*, backup before each deployment and an upgrade, reverse proxy and TLS guide in `docs/deployment.md`.
 - **Quality:** authorization audit of every route, performance tests with 20,000 issues, Playwright suite in three sizes and two themes, accessibility scan and backend coverage threshold.
 
 ### Changed
