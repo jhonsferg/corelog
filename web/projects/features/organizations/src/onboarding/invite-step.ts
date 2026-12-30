@@ -48,7 +48,7 @@ export class InviteStep {
   private nextId = 2;
 
   readonly orgId = input.required<string>();
-  /** Shows the "Atrás" action; the wizard passes it only when there is a previous step. */
+  /** Shows the "Back" action; the wizard passes it only when there is a previous step. */
   readonly showBack = input(false);
   readonly back = output<void>();
   readonly continued = output<void>();
@@ -112,9 +112,7 @@ export class InviteStep {
         error: (error: unknown) => {
           this.submitting.set(false);
           this.serverError.set(
-            isApiError(error)
-              ? error.message
-              : 'No se pudieron crear las invitaciones. Inténtalo de nuevo.',
+            isApiError(error) ? error.message : 'The invitations could not be created. Try again.',
           );
         },
       });
@@ -122,9 +120,9 @@ export class InviteStep {
 
   protected async copyLink(url: string): Promise<void> {
     if (await copyText(url)) {
-      this.notify.success('Enlace copiado');
+      this.notify.success('Link copied');
     } else {
-      this.notify.error('No se pudo copiar el enlace. Selecciónalo y cópialo manualmente.');
+      this.notify.error('Could not copy the link. Select it and copy it manually.');
     }
   }
 }
