@@ -9,16 +9,16 @@ export function canManageOrg(role: OrgRole | null | undefined): boolean {
   return role === 'owner' || role === 'admin';
 }
 
-/** Message for a logo file that the API would reject, or null when the file is acceptable. */
+/** Spanish message for a logo file that the API would reject, or null when the file is acceptable. */
 export function validateLogoFile(file: {
   readonly type: string;
   readonly size: number;
 }): string | null {
   if (!LOGO_MIME_TYPES.includes(file.type)) {
-    return 'Unsupported format. Use a PNG, JPEG or WebP image.';
+    return 'Formato no admitido. Usa una imagen PNG, JPEG o WebP.';
   }
   if (file.size > LOGO_MAX_BYTES) {
-    return 'The image is larger than the 2 MB maximum.';
+    return 'La imagen supera el tamaño máximo de 2 MB.';
   }
   return null;
 }
@@ -84,7 +84,7 @@ export function invitableRoles(actor: OrgRole | null | undefined): OrgRole[] {
 
 export interface CreateProjectRights {
   readonly allowed: boolean;
-  /** Explanation shown when creation is not allowed. */
+  /** Spanish explanation shown when creation is not allowed. */
   readonly reason: string | null;
 }
 
@@ -102,10 +102,10 @@ export function createProjectRights(
   }
   if (orgRole === 'member' && policy === 'members') return { allowed: true, reason: null };
   if (orgRole === 'guest') {
-    return { allowed: false, reason: 'Guests cannot create projects.' };
+    return { allowed: false, reason: 'Los invitados no pueden crear proyectos.' };
   }
   return {
     allowed: false,
-    reason: 'Only organization administrators can create projects.',
+    reason: 'Solo los administradores de la organización pueden crear proyectos.',
   };
 }
