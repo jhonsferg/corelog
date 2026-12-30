@@ -16,7 +16,7 @@ async function loaded(route: Route): Promise<unknown> {
 }
 
 describe('ORG_ADMIN_ROUTES', () => {
-  it('mounts settings, members, catalogs and invitations with Spanish titles', () => {
+  it('mounts settings, members, catalogs and invitations with titles', () => {
     expect(ORG_ADMIN_ROUTES.map((route) => route.path)).toEqual([
       'settings',
       'members',
