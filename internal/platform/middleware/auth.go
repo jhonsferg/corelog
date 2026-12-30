@@ -14,14 +14,14 @@ import (
 	"github.com/jhonsferg/corelog/internal/platform/httpresponse"
 )
 
-// SessionValidator confirma que la sesion sigue activa para el usuario: no revocada, no vencida
-// y con la cuenta sin desactivar. Devuelve error si no lo está.
+// SessionValidator confirms that the session is still active for the user: not revoked, not expired
+// and with the account not deactivated. It returns an error otherwise.
 type SessionValidator func(ctx context.Context, sessionID, userID uuid.UUID) error
 
 var sessionValidator atomic.Pointer[SessionValidator]
 
-// SetSessionValidator registra el validador de sesiones para todo el proceso. Se llama una vez en el
-// arranque (composition root). Sin validador, el middleware acepta cualquier JWT firmado (modo sin estado).
+// SetSessionValidator registers the session validator for the whole process. It is called once at
+// startup (composition root). Without a validator, the middleware accepts any signed JWT (stateless mode).
 func SetSessionValidator(v SessionValidator) {
 	if v == nil {
 		sessionValidator.Store(nil)
