@@ -376,7 +376,7 @@ describe('AppShell', () => {
   it('collapses below 1280 px by default and persists a manual choice', async () => {
     const { root } = await render('/profile/security', { width: 1100 });
     expect(root.querySelector('aside')?.getAttribute('data-collapsed')).toBe('true');
-    byLabel(root, 'button', 'Expand side menu')?.click();
+    byLabel(root, 'button', 'Expand menu')?.click();
     expect(window.localStorage.getItem('corelog.sidebar')).toBe('expanded');
     expect(TestBed.inject(UiPreferencesService).sidebarCollapsed()).toBe(false);
   });
