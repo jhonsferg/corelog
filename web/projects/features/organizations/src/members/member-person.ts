@@ -16,7 +16,7 @@ interface WatchState {
   readonly watch: AvatarUrlWatch;
 }
 
-/** Avatar and name of a member, with the "(tú)" marker for the signed-in user. */
+/** Avatar and name of a member, with the "(you)" marker for the signed-in user. */
 @Component({
   selector: 'app-org-member-person',
   imports: [Avatar],
