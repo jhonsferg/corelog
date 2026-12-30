@@ -15,10 +15,10 @@ export function validateLogoFile(file: {
   readonly size: number;
 }): string | null {
   if (!LOGO_MIME_TYPES.includes(file.type)) {
-    return 'Formato no admitido. Usa una imagen PNG, JPEG o WebP.';
+    return 'Unsupported format. Use a PNG, JPEG or WebP image.';
   }
   if (file.size > LOGO_MAX_BYTES) {
-    return 'La imagen supera el tamaño máximo de 2 MB.';
+    return 'The image is larger than the 2 MB maximum.';
   }
   return null;
 }
@@ -102,10 +102,10 @@ export function createProjectRights(
   }
   if (orgRole === 'member' && policy === 'members') return { allowed: true, reason: null };
   if (orgRole === 'guest') {
-    return { allowed: false, reason: 'Los invitados no pueden crear proyectos.' };
+    return { allowed: false, reason: 'Guests cannot create projects.' };
   }
   return {
     allowed: false,
-    reason: 'Solo los administradores de la organización pueden crear proyectos.',
+    reason: 'Only organization administrators can create projects.',
   };
 }
