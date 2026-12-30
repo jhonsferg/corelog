@@ -19,7 +19,7 @@ test.describe('audit', () => {
     const orgId = await orgIdBySlug(owner, 'acme');
     // Creating an issue is audited with its key in the summary.
     const project = await data.createProject('owner', orgId, 'audit');
-    const issue = await createIssueViaApi(owner, project.id, data.uniqueName('auditada'));
+    const issue = await createIssueViaApi(owner, project.id, data.uniqueName('audited'));
     const key = issue.key;
 
     // The audit entry of the team that was just created, read through the API.
@@ -76,7 +76,7 @@ test.describe('audit', () => {
     const download = page.waitForEvent('download');
     await page.getByTestId('audit-export').getByRole('button').click();
     const file = await download;
-    expect(file.suggestedFilename()).toMatch(/^auditoria-\d{4}-\d{2}-\d{2}\.csv$/);
+    expect(file.suggestedFilename()).toMatch(/^audit-\d{4}-\d{2}-\d{2}\.csv$/);
   });
 
   test('someone who does not administer the organization cannot enter', async ({ as }) => {
