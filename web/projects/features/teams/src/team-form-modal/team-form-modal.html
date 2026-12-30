@@ -1,7 +1,7 @@
 <app-dialog
   size="md"
   [heading]="title()"
-  subtitle="Teams group the people who work together."
+  subtitle="Los equipos agrupan a las personas que trabajan juntas."
   [open]="open()"
   (closeRequested)="requestCancel()"
 >
@@ -11,7 +11,7 @@
     }
 
     <div class="team-form-modal__field">
-      <label class="team-form-modal__label" for="team-name">Team name</label>
+      <label class="team-form-modal__label" for="team-name">Nombre del equipo</label>
       <input
         data-autofocus
         pInputText
@@ -33,7 +33,7 @@
     </div>
 
     <div class="team-form-modal__field">
-      <label class="team-form-modal__label" for="team-description">Description</label>
+      <label class="team-form-modal__label" for="team-description">Descripción</label>
       <textarea
         pTextarea
         id="team-description"
@@ -51,13 +51,13 @@
     </div>
 
     <div class="team-form-modal__field">
-      <span class="team-form-modal__label">Team color</span>
-      <app-color-picker label="Team color" formControlName="color" data-testid="team-color" />
+      <span class="team-form-modal__label">Color del equipo</span>
+      <app-color-picker label="Color del equipo" formControlName="color" data-testid="team-color" />
     </div>
   </div>
 
-  <p-button dialogFooter label="Cancel" severity="secondary" (onClick)="requestCancel()" />
-  <p-button dialogFooter label="Save" [loading]="submitting()" (onClick)="submit()" />
+  <p-button dialogFooter label="Cancelar" severity="secondary" (onClick)="requestCancel()" />
+  <p-button dialogFooter label="Guardar" [loading]="submitting()" (onClick)="submit()" />
 </app-dialog>
 
 <app-confirm-modal
