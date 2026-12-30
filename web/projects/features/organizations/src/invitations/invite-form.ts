@@ -44,7 +44,7 @@ export type InvitableRole = Exclude<OrgRole, 'owner'>;
 
 /**
  * Rules for the emails field, checked in order: at least one email, no invalid entry, at most the API
- * limit. Each failure carries its Spanish message under the `message` key.
+ * limit. Each failure carries its message under the `message` key.
  */
 export const inviteEmailsValidator: ValidatorFn = (
   control: AbstractControl,
