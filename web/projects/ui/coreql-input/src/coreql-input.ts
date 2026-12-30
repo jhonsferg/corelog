@@ -50,11 +50,11 @@ export type CoreqlSuggestProvider = (
 export const SUGGEST_DEBOUNCE_MS = 150;
 
 const KIND_LABELS: Readonly<Record<string, string>> = {
-  field: 'Field',
-  operator: 'Operator',
-  keyword: 'Keyword',
-  function: 'Function',
-  value: 'Value',
+  field: 'Campo',
+  operator: 'Operador',
+  keyword: 'Palabra clave',
+  function: 'Función',
+  value: 'Valor',
 };
 
 let nextId = 0;
@@ -89,9 +89,9 @@ export class CoreqlInput {
   readonly problems = input<readonly CoreqlProblem[]>([]);
   readonly provider = input<CoreqlSuggestProvider | null>(null);
   readonly placeholder = input(
-    'Write a query, for example: project = KAN AND statusCategory = todo',
+    'Escribe una consulta, por ejemplo: project = KAN AND statusCategory = todo',
   );
-  readonly ariaLabel = input('Advanced query');
+  readonly ariaLabel = input('Consulta avanzada');
   /** Ctrl+Enter, or Enter on a single line query. */
   readonly run = output<void>();
 
