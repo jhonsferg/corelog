@@ -25,7 +25,7 @@ export function noCurrentOrganizationError(): ApiError {
   return {
     status: 0,
     code: NO_CURRENT_ORGANIZATION_CODE,
-    message: 'No hay una organización activa. Elige o crea una organización para continuar.',
+    message: 'There is no active organization. Choose or create one to continue.',
     details: [],
   };
 }
