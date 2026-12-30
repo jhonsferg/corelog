@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { FieldEditorOption } from '@corelog/ui/field-editor';
 
 /** Text shown for a field with no value. */
-export const FIELD_VIEW_EMPTY = 'Sin valor';
+export const FIELD_VIEW_EMPTY = 'No value';
 
 /** Formats an ISO date or datetime as dd/MM/yyyy (and HH:mm for datetimes). */
 export function formatFieldDate(value: string, withTime: boolean): string {
@@ -56,7 +56,7 @@ export class FieldView {
     const value = this.value();
     switch (this.type()) {
       case 'checkbox':
-        return value === true ? 'Sí' : 'No';
+        return value === true ? 'Yes' : 'No';
       case 'date':
         return typeof value === 'string' ? formatFieldDate(value, false) : '';
       case 'datetime':
@@ -66,7 +66,7 @@ export class FieldView {
       case 'user':
         return typeof value === 'string' ? this.userName()(value) : '';
       case 'number':
-        return typeof value === 'number' ? value.toLocaleString('es') : String(value ?? '');
+        return typeof value === 'number' ? value.toLocaleString('en') : String(value ?? '');
       default:
         return value === null || value === undefined ? '' : String(value);
     }
