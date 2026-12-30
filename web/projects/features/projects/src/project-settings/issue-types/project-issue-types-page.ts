@@ -86,9 +86,9 @@ export class ProjectIssueTypesPage {
   }
 
   protected lockReason(item: CatalogItem): string | null {
-    if (item.hierarchyLevel === 1) return 'The epic is always active.';
-    if (item.hierarchyLevel === -1) return 'The subtask is always active.';
-    if (this.isLocked(item)) return 'The project needs at least one standard type.';
+    if (item.hierarchyLevel === 1) return 'La épica está siempre activa.';
+    if (item.hierarchyLevel === -1) return 'La subtarea está siempre activa.';
+    if (this.isLocked(item)) return 'El proyecto necesita al menos un tipo estándar.';
     return null;
   }
 
@@ -128,11 +128,11 @@ export class ProjectIssueTypesPage {
         next: (result) => {
           this.saving.set(false);
           this.apply(result.items, result.configured);
-          this.notify.success('Project issue types saved');
+          this.notify.success('Tipos de incidencia del proyecto guardados');
         },
         error: (error: unknown) => {
           this.saving.set(false);
-          this.error.set(catalogErrorMessage(error, 'The types could not be saved.'));
+          this.error.set(catalogErrorMessage(error, 'No se pudieron guardar los tipos.'));
         },
       });
   }
