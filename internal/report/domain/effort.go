@@ -42,12 +42,12 @@ func BuildTimeTracking(p Params, rows []WorklogRow) *Report {
 	byUser := p.GroupBy == "user"
 	var r *Report
 	if byUser {
-		r = newReport(KindTimeTracking, col("user", "Person", "text"), col("issues", "Issues", "number"),
-			col("entries", "Entries", "number"), col("spent_hours", "Spent (h)", "number"))
+		r = newReport(KindTimeTracking, col("user", "Persona", "text"), col("issues", "Incidencias", "number"),
+			col("entries", "Registros", "number"), col("spent_hours", "Dedicado (h)", "number"))
 	} else {
-		r = newReport(KindTimeTracking, col("key", "Key", "text"), col("summary", "Summary", "text"),
-			col("estimate_hours", "Estimated (h)", "number"), col("spent_hours", "Spent (h)", "number"),
-			col("remaining_hours", "Remaining (h)", "number"), col("accuracy", "Accuracy", "percent"))
+		r = newReport(KindTimeTracking, col("key", "Clave", "text"), col("summary", "Resumen", "text"),
+			col("estimate_hours", "Estimado (h)", "number"), col("spent_hours", "Dedicado (h)", "number"),
+			col("remaining_hours", "Restante (h)", "number"), col("accuracy", "Precisión", "percent"))
 	}
 	groups := map[string]*effortGroup{}
 	summaries := map[string]string{}
@@ -105,9 +105,9 @@ func BuildTimeTracking(p Params, rows []WorklogRow) *Report {
 	}
 	if len(order) > 0 {
 		if byUser {
-			r.Series = append(r.Series, Series{"Spent (h)", spentS})
+			r.Series = append(r.Series, Series{"Dedicado (h)", spentS})
 		} else {
-			r.Series = append(r.Series, Series{"Estimated (h)", estS}, Series{"Spent (h)", spentS})
+			r.Series = append(r.Series, Series{"Estimado (h)", estS}, Series{"Dedicado (h)", spentS})
 		}
 	}
 	r.Summary["spent_hours"], r.Summary["estimate_hours"] = hours(totalSpent), hours(totalEst)
@@ -127,9 +127,9 @@ type loadGroup struct {
 
 // BuildWorkload lists, per assignee, the open issues, the story points and the remaining estimate.
 func BuildWorkload(issues []IssueRow) *Report {
-	r := newReport(KindWorkload, col("assignee", "Person", "text"), col("open", "Open", "number"),
-		col("in_progress", "In Progress", "number"), col("points", "Points", "number"),
-		col("remaining_hours", "Remaining estimate (h)", "number"), col("unestimated", "Unestimated", "number"))
+	r := newReport(KindWorkload, col("assignee", "Persona", "text"), col("open", "Abiertas", "number"),
+		col("in_progress", "En curso", "number"), col("points", "Puntos", "number"),
+		col("remaining_hours", "Estimación restante (h)", "number"), col("unestimated", "Sin estimar", "number"))
 	groups := map[string]*loadGroup{}
 	var order []string
 	unassigned, total := 0, 0
@@ -179,7 +179,7 @@ func BuildWorkload(issues []IssueRow) *Report {
 		r.Table.Rows = append(r.Table.Rows, []any{g.name, g.open, g.inProgress, round2(g.points), hours(g.remaining), g.unestimate})
 	}
 	if len(order) > 0 {
-		r.Series = append(r.Series, Series{"Open issues", openS}, Series{"Remaining estimate (h)", remS})
+		r.Series = append(r.Series, Series{"Incidencias abiertas", openS}, Series{"Estimación restante (h)", remS})
 	}
 	r.Summary["open"], r.Summary["unassigned"], r.Summary["remaining_hours"] = total, unassigned, hours(remaining)
 	r.Summary["assignees"] = len(order) - boolInt(unassigned > 0)
