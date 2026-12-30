@@ -1,11 +1,11 @@
 # 06 · Compiled Nginx image (`nginx-clang`)
 
-← [05 Docker](05-docker.md) · [Index](README.md) · Next: [07 Nginx configuration](07-nginx-configuracion.md)
+← [05 Docker](05-docker.md) · [Index](README.md) · Next: [07 Nginx configuration](07-nginx-configuration.md)
 
 **Goal:** build a **minimal, reproducible and verifiable** Nginx image that includes the security modules (ModSecurity, GeoIP2, headers-more, Brotli) compiled from the original sources with Clang/LLVM.
 
-- Current Dockerfile: [`recursos/nginx-image/Dockerfile`](recursos/nginx-image/Dockerfile). Published revisions are kept in the git history and described in the [`CHANGELOG`](recursos/nginx-image/CHANGELOG.md).
-- Current tag: **`nginx-clang:1.31.9-r3`** (includes `ngx_otel_module`, see [section 12](#12-opentelemetry-module-ngx_otel_module)) (`<nginx version>-r<revision>`; the versioning scheme is in [16](16-mantenimiento-y-versionado-de-la-imagen.md)).
+- Current Dockerfile: [`resources/nginx-image/Dockerfile`](resources/nginx-image/Dockerfile). Published revisions are kept in the git history and described in the [`CHANGELOG`](resources/nginx-image/CHANGELOG.md).
+- Current tag: **`nginx-clang:1.31.9-r3`** (includes `ngx_otel_module`, see [section 12](#12-opentelemetry-module-ngx_otel_module)) (`<nginx version>-r<revision>`; the versioning scheme is in [16](16-image-maintenance-and-versioning.md)).
 - Origin: the first version (`1.31.6-r1`) comes from the `warlay` project (`tools/nginx-image/`) and ran on the reference server. The current revision was **rebuilt on the new server** (Debian 13), with updated dependencies and a faster build design, and **was deployed on both servers** (the new one and the reference one).
 
 ## 1. Why compile it
@@ -19,7 +19,7 @@
 | All of nginx's modules | Without those a proxy-only server does not use (DAV, FLV, MP4, autoindex, SSI, FastCGI…) |
 | ~190 MB | **~32 MB** (`1.31.9-r2`); **~46 MB** with the OpenTelemetry module (`1.31.9-r3`) |
 
-The cost: it has to be rebuilt for every security patch of Nginx, OpenSSL, zlib or its dependencies. See [16](16-mantenimiento-y-versionado-de-la-imagen.md).
+The cost: it has to be rebuilt for every security patch of Nginx, OpenSSL, zlib or its dependencies. See [16](16-image-maintenance-and-versioning.md).
 
 ## 2. Build architecture
 
@@ -39,7 +39,7 @@ The Dockerfile is a **graph of stages** that BuildKit runs in parallel when they
 
 | Stage | Contents |
 |---|---|
-| `toolchain` | LLVM/Clang, CMake and Ninja downloaded from their projects (not from `apt`); `pkgconf` compiled. Only the glibc headers and GCC development libraries (`libgcc-14-dev`, `libstdc++-14-dev`) come from `apt`: Clang links against them by default. **Do not remove them**: see [16, section 6](16-mantenimiento-y-versionado-de-la-imagen.md#6-known-toolchain-limitation-clang-without-libgcc-dev) |
+| `toolchain` | LLVM/Clang, CMake and Ninja downloaded from their projects (not from `apt`); `pkgconf` compiled. Only the glibc headers and GCC development libraries (`libgcc-14-dev`, `libstdc++-14-dev`) come from `apt`: Clang links against them by default. **Do not remove them**: see [16, section 6](16-image-maintenance-and-versioning.md#6-known-toolchain-limitation-clang-without-libgcc-dev) |
 | `openssl`, `zlib`, `pcre2`, `maxminddb`, `yajl`, `libxml2` | Each library in its own stage, installed only in `/opt/nginx-deps` |
 | `brotli` | `ngx_brotli` with Brotli recompiled from the pinned version |
 | `srcs` | Sources of nginx and third-party modules, downloaded and verified |
@@ -50,11 +50,11 @@ The Dockerfile is a **graph of stages** that BuildKit runs in parallel when they
 | `rootfs` | Minimal file system with only the libraries the binaries load |
 | `runtime` | `FROM scratch`: copies `rootfs` + the compiled binaries |
 
-Measured advantages (4 CPUs, see [16, section 5](16-mantenimiento-y-versionado-de-la-imagen.md#5-building-faster-what-worked-and-what-did-not)): bumping **only nginx** takes **17 s** (previously ~80 s, because OpenSSL was recompiled inside nginx), bumping OpenSSL 50 s, ModSecurity 82 s, and all libraries together 114 s.
+Measured advantages (4 CPUs, see [16, section 5](16-image-maintenance-and-versioning.md#5-building-faster-what-worked-and-what-did-not)): bumping **only nginx** takes **17 s** (previously ~80 s, because OpenSSL was recompiled inside nginx), bumping OpenSSL 50 s, ModSecurity 82 s, and all libraries together 114 s.
 
 ## 3. Versions
 
-The **Dockerfile is the single source of truth**: every version is an `ARG` in its header. This table is checked against it with [`check-docs.sh`](recursos/nginx-image/check-docs.sh) (it fails if it drifts) and compared with published versions with [`check-updates.sh`](recursos/nginx-image/check-updates.sh).
+The **Dockerfile is the single source of truth**: every version is an `ARG` in its header. This table is checked against it with [`check-docs.sh`](resources/nginx-image/check-docs.sh) (it fails if it drifts) and compared with published versions with [`check-updates.sh`](resources/nginx-image/check-updates.sh).
 
 | Component | Version | How it is verified |
 |---|---|---|
@@ -128,11 +128,11 @@ Dynamic (in `/usr/lib/nginx/modules/`):
 | `ngx_http_headers_more_filter_module.so` | Remove/write headers (e.g. hide `Server`) |
 | `ngx_http_brotli_filter_module.so`, `ngx_http_brotli_static_module.so` | Brotli compression |
 | `ngx_stream_module.so` | TCP/UDP proxy |
-| `ngx_otel_module.so` | OpenTelemetry traces (OTLP/gRPC, traces only). See [section 12](#12-opentelemetry-module-ngx_otel_module) and [traceability](../trazabilidad.md) |
+| `ngx_otel_module.so` | OpenTelemetry traces (OTLP/gRPC, traces only). See [section 12](#12-opentelemetry-module-ngx_otel_module) and [traceability](../tracing.md) |
 
 Paths fixed in the binary: `--conf-path=/etc/nginx/nginx.conf`, `--http-log-path=/var/log/nginx/access.log`, `--error-log-path=stderr`, `--pid-path=/run/nginx.pid`, `--modules-path=/usr/lib/nginx/modules`, temporary files in `/var/lib/nginx/*`.
 
-`--error-log-path=stderr` means that, **without** an explicit `error_log` directive, errors go to the console. In [07](07-nginx-configuracion.md) they are written to a file **and** to the console.
+`--error-log-path=stderr` means that, **without** an explicit `error_log` directive, errors go to the console. In [07](07-nginx-configuration.md) they are written to a file **and** to the console.
 
 ## 5. libmodsecurity
 
@@ -162,7 +162,7 @@ Operational consequences:
 
 | You want to… | Do this |
 |---|---|
-| Get into the container | There is no shell. Use `nginx -t`, `nginx -s reload`, `nginx -V` (host wrapper, [10](10-nginx-como-servicio-del-host.md)) or `docker exec nginx nginx …` |
+| Get into the container | There is no shell. Use `nginx -t`, `nginx -s reload`, `nginx -V` (host wrapper, [10](10-nginx-as-host-service.md)) or `docker exec nginx nginx …` |
 | See modules and version | `nginx -V` |
 | Validate a new configuration | `nginx-container test` (with the service's image) or `NGINX_IMAGE=nginx-clang:NEW nginx-container test` |
 | Use CRS, the GeoIP database, `mime.types`, certificates | Mount them from the host (they are not in the image) |
@@ -173,7 +173,7 @@ Operational consequences:
 Build machine requirements: Docker with BuildKit, Internet access and several free GB. The first time it downloads LLVM (1.2 GB); afterwards it stays in a BuildKit cache.
 
 ```bash
-cd docs/vps/recursos/nginx-image
+cd docs/vps/resources/nginx-image
 ./build.sh                                  # builds, tags, verifies, tests and archives
 ./build.sh --build-arg OPENSSL_VERSION=3.6.5 --build-arg IMAGE_REVISION=r2-test    # test variant
 ```
@@ -200,7 +200,7 @@ Verified result for `1.31.9-r2`: seven `.so` modules, `libmodsecurity.so.3.0.17`
 
 ### Functional test (`smoke-test.sh`)
 
-[`recursos/nginx-image/smoke-test.sh`](recursos/nginx-image/smoke-test.sh) starts a **test** nginx on high loopback ports (18998 and 18999), with its own minimal configuration, so it can run next to the production service without touching it:
+[`resources/nginx-image/smoke-test.sh`](resources/nginx-image/smoke-test.sh) starts a **test** nginx on high loopback ports (18998 and 18999), with its own minimal configuration, so it can run next to the production service without touching it:
 
 ```bash
 ./smoke-test.sh nginx-clang:1.31.9-r3 /etc/nginx/geoip/GeoLite2-Country.mmdb
@@ -233,13 +233,13 @@ Also with a file (`docker save -o nginx.tar` / `docker load -i nginx.tar`) or a 
 
 ## 9. Keeping the image up to date
 
-Full procedure, version policy and checklist in **[16 · Maintenance and versioning of the image](16-mantenimiento-y-versionado-de-la-imagen.md)**. Summary:
+Full procedure, version policy and checklist in **[16 · Maintenance and versioning of the image](16-image-maintenance-and-versioning.md)**. Summary:
 
 1. `./check-updates.sh` compares each component with upstream.
 2. Change the `ARG`s (and their SHA-256), bump `IMAGE_REVISION`.
 3. `./build.sh` builds, tests and archives.
 4. Update `CHANGELOG.md` and the table in section 3; `./check-docs.sh` confirms they match.
-5. Deploy with `NGINX_IMAGE=… nginx-container test` and `systemctl restart nginx` ([10](10-nginx-como-servicio-del-host.md)).
+5. Deploy with `NGINX_IMAGE=… nginx-container test` and `systemctl restart nginx` ([10](10-nginx-as-host-service.md)).
 
 ## 10. Alternative image of the same family (`nginx-template`)
 
@@ -260,23 +260,23 @@ This repository uses `nginx-clang` because of size, attack surface and because r
 
 ## 12. OpenTelemetry module (`ngx_otel_module`)
 
-Since `1.31.9-r3` the image ships nginx's official tracing module (`nginxinc/nginx-otel`, release v0.1.2, Apache-2.0): it exports over OTLP/gRPC and propagates W3C `traceparent`. Traces only: no metrics or logs. Full path, headers, sampling and measurements in [traceability](../trazabilidad.md).
+Since `1.31.9-r3` the image ships nginx's official tracing module (`nginxinc/nginx-otel`, release v0.1.2, Apache-2.0): it exports over OTLP/gRPC and propagates W3C `traceparent`. Traces only: no metrics or logs. Full path, headers, sampling and measurements in [traceability](../tracing.md).
 
 - **Compilation.** Done with the same sources and configure flags as the nginx binary (the `otel-module` stage uses its `objs/`). Its dependencies (gRPC 1.49.4, protobuf, abseil, re2, OpenTelemetry C++ 1.11.0) are the ones pinned by the module's CMake; the `otel-grpc` stage compiles them in its own cache. OpenSSL is compiled **again with threads** only for the module, because gRPC is multithreaded and nginx carries OpenSSL without threads; the symbols of those libraries stay local to the `.so`, so they do not interpose with nginx's OpenSSL.
 - **Runtime dependencies.** `ldd`-equivalent on the `.so`: `libc.so.6`, `libm.so.6`, `libgcc_s.so.1`, `libstdc++.so.6` and `libcares.so.2`. The first three were already in the image; `libcares2` (Debian) is added to the minimal file system. The build fails if the `.so` needs shared OpenSSL, zlib, PCRE2, gRPC, protobuf, abseil or re2.
 - **Size.** `ngx_otel_module.so` weighs 9.9 MB once stripped (12.1 MB before `strip`). The image goes from 31.7 MB to 46.0 MB.
 - **Activation.** Nothing changes until the module is loaded and `deploy/vps/nginx/snippets/otel.conf` is included in the `http` block. `nginx -V` of `r3` is identical to that of `r2`.
 - **Subrequests.** `auth_request` subrequests (Anubis) **do not create their own spans**: checked with an `auth_request` reaching the same upstream (a single trace per client request).
-- **Not verified**: ModSecurity with real rules, real Anubis, and the build Windows' HTTP/2 and TLS (see [traceability](../trazabilidad.md#7-what-is-not-verified)).
+- **Not verified**: ModSecurity with real rules, real Anubis, and the build Windows' HTTP/2 and TLS (see [traceability](../tracing.md#7-what-is-not-verified)).
 
 ## 11. Known limitations
 
 - No shell: debugging is done with `nginx -t`/`-V`, logs and mounts.
-- No `HEALTHCHECK` (there is no `wget`/`curl`); it is supervised from outside ([14](14-backups-monitoreo-y-alertas.md)).
+- No `HEALTHCHECK` (there is no `wget`/`curl`); it is supervised from outside ([14](14-backups-monitoring-and-alerts.md)).
 - For components without a published signature, the pinned SHA-256 detects later changes but does not prove original authenticity (section 3).
-- LLVM 23.1.6 and later do not publish the GPG signature this build verifies: the most recent one that has it is used (see [16](16-mantenimiento-y-versionado-de-la-imagen.md)).
+- LLVM 23.1.6 and later do not publish the GPG signature this build verifies: the most recent one that has it is used (see [16](16-image-maintenance-and-versioning.md)).
 - Rebuilding is your own responsibility: there is no automatic update; plan periodic reviews.
 - Modules not compiled (section 4) must be added by hand if an application needs them.
 - `ngx_otel_module` drags gRPC in: it is the largest and slowest component to compile (section 12). If an application does not need traces, the module can be removed without touching anything else (it is not loaded).
 
-Continue with [07 · Nginx configuration](07-nginx-configuracion.md).
+Continue with [07 · Nginx configuration](07-nginx-configuration.md).
