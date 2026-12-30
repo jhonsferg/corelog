@@ -125,7 +125,7 @@ const goodPassword = "Str0ng-Passw0rd!"
 func (e *securityEnv) register(t *testing.T, email string) *domain.User {
 	t.Helper()
 	u, err := e.service.Register(context.Background(), userport.RegisterInput{
-		FirstName: "Ana", LastName: "Test", Email: email, Password: goodPassword, PasswordConfirmation: goodPassword,
+		FirstName: "Ana", LastName: "Prueba", Email: email, Password: goodPassword, PasswordConfirmation: goodPassword,
 	})
 	if err != nil {
 		t.Fatalf("register: %v", err)
@@ -246,7 +246,7 @@ func TestPasswordResetLifecycle(t *testing.T) {
 	if rec := reset(second, "Nuev0-Passw0rd!x", "Nuev0-Passw0rd!x"); rec.Code != http.StatusNoContent {
 		t.Fatalf("reset: %d %s", rec.Code, rec.Body)
 	}
-	if rec := reset(second, "Other-Passw0rd!99", "Other-Passw0rd!99"); errorCode(t, rec) != "auth.reset_token_invalid" {
+	if rec := reset(second, "Otro-Passw0rd!99", "Otro-Passw0rd!99"); errorCode(t, rec) != "auth.reset_token_invalid" {
 		t.Fatalf("token reuse: %d %s", rec.Code, rec.Body)
 	}
 	if s := env.sessions.sessions[sessionID]; s.RevokedAt == nil {
@@ -402,7 +402,7 @@ func TestRegisterAppliesPasswordPolicy(t *testing.T) {
 	env := newSecurityEnv(t, nil)
 	for _, pw := range []string{"short1A!", "alllowercase1", "Password123!", "ana.prueba-Secret9"} {
 		rec := env.post("/auth/register", map[string]string{
-			"first_name": "Ana", "last_name": "Test", "email": "ana.prueba@example.com", "password": pw, "password_confirmation": pw,
+			"first_name": "Ana", "last_name": "Prueba", "email": "ana.prueba@example.com", "password": pw, "password_confirmation": pw,
 		})
 		if rec.Code != http.StatusUnprocessableEntity {
 			t.Fatalf("%q status = %d %s", pw, rec.Code, rec.Body)
