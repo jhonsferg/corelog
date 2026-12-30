@@ -289,7 +289,7 @@ describe('AppShell', () => {
   it('renders the landmarks: banner, main navigation, main and the context aside', async () => {
     const { root } = await render('/profile/security');
     expect(root.querySelector('header')).not.toBeNull();
-    expect(root.querySelector('nav[aria-label="Principal"]')).not.toBeNull();
+    expect(root.querySelector('nav[aria-label="Main"]')).not.toBeNull();
     expect(root.querySelector('main')?.id).toBe('main-content');
     expect(root.querySelector('aside[aria-label="My account"]')).not.toBeNull();
     expect(root.textContent).toContain('Account security');
@@ -390,7 +390,7 @@ describe('AppShell', () => {
   it('replaces the sidebar with a drawer on mobile and opens it from the top bar', async () => {
     const { root, harness } = await render('/profile/security', { width: 390 });
     expect(root.querySelector('aside')).toBeNull();
-    expect(root.querySelector('nav[aria-label="Principal"]')).toBeNull();
+    expect(root.querySelector('nav[aria-label="Main"]')).toBeNull();
     byLabel(root, 'button', 'Open navigation menu')?.click();
     harness.fixture.detectChanges();
     const drawer = document.querySelector<HTMLElement>('nav[aria-label="Mobile navigation"]');
@@ -460,7 +460,7 @@ describe('AppShell', () => {
 
   it('moves the primary menus into the drawer at 820 px and keeps the sidebar', async () => {
     const { root, harness } = await render('/profile/security', { width: 820 });
-    expect(root.querySelector('nav[aria-label="Principal"]')).toBeNull();
+    expect(root.querySelector('nav[aria-label="Main"]')).toBeNull();
     expect(root.querySelector('aside[aria-label="My account"]')).not.toBeNull();
     byLabel(root, 'button', 'Open navigation menu')?.click();
     harness.fixture.detectChanges();
