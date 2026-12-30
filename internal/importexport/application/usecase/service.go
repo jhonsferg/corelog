@@ -266,7 +266,7 @@ func (s *Service) publishDone(ctx context.Context, job port.Job, p port.Progress
 
 // exportHeader is the column list of the issue CSV.
 var exportHeader = []string{"Key", "Summary", "Description", "Type", "Priority", "Status", "Assignee", "Reporter",
-	"Etiquetas", "Created", "Actualizada", "Vencimiento", "Points"}
+	"Labels", "Created", "Updated", "Due date", "Points"}
 
 // ExportIssues writes the issues the filter matches, visible to the actor, as CSV with formula protection.
 func (s *Service) ExportIssues(ctx context.Context, actorID uuid.UUID, role string, projectID uuid.UUID, query string, w io.Writer) (string, error) {
