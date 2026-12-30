@@ -158,7 +158,7 @@ describe('TopBar', () => {
 
   it('shows the primary menus and Teams to every user', () => {
     render();
-    const nav = el.querySelector('nav[aria-label="Principal"]') as HTMLElement;
+    const nav = el.querySelector('nav[aria-label="Main"]') as HTMLElement;
     expect(nav.textContent).toContain('Projects');
     expect(nav.textContent).toContain('Filters');
     expect(nav.textContent).toContain('Dashboards');
@@ -167,14 +167,14 @@ describe('TopBar', () => {
 
   it('keeps Teams in the menus for every role', () => {
     render({ canCreate: false });
-    const nav = el.querySelector('nav[aria-label="Principal"]') as HTMLElement;
+    const nav = el.querySelector('nav[aria-label="Main"]') as HTMLElement;
     expect(nav.textContent).toContain('Teams');
   });
 
   it('hides the Create button when the shell does not allow creating (no signed-in user)', () => {
     render({ canCreate: false });
     expect(el.querySelector('button.top-bar__create')).toBeNull();
-    expect(el.querySelector('nav[aria-label="Principal"]')?.textContent).toContain('Projects');
+    expect(el.querySelector('nav[aria-label="Main"]')?.textContent).toContain('Projects');
   });
 
   it('opens the create dialog from the Create button', () => {
@@ -311,7 +311,7 @@ describe('TopBar responsive layout', () => {
 
   it('at 1280 px shows the full bar: menus, text Create and search field', () => {
     render({ showMenu: true, orgName: 'Acme', withSwitcher: true }, 1280);
-    expect(el.querySelector('nav[aria-label="Principal"]')?.textContent).toContain('Teams');
+    expect(el.querySelector('nav[aria-label="Main"]')?.textContent).toContain('Teams');
     expect(el.querySelector('button.top-bar__create')?.textContent).toContain('Create');
     expect(el.querySelector('input[aria-label="Search projects and issues"]')).not.toBeNull();
     expect(el.textContent).toContain('Switcher real');
@@ -320,14 +320,14 @@ describe('TopBar responsive layout', () => {
 
   it('at 1100 px keeps the menus but turns the search field into an icon', () => {
     render({}, 1100);
-    expect(el.querySelector('nav[aria-label="Principal"]')).not.toBeNull();
+    expect(el.querySelector('nav[aria-label="Main"]')).not.toBeNull();
     expect(el.querySelector('input[aria-label="Search projects and issues"]')).toBeNull();
     expect(button('Search')).not.toBeNull();
   });
 
   it('at 820 px collapses the menus into the Menu button and keeps Create, switcher, search icon and avatar', () => {
     render({ showMenu: true, orgName: 'Acme', withSwitcher: true }, 820);
-    expect(el.querySelector('nav[aria-label="Principal"]')).toBeNull();
+    expect(el.querySelector('nav[aria-label="Main"]')).toBeNull();
     expect(button('Open navigation menu')?.textContent).toContain('Menu');
     expect(el.querySelector('button.top-bar__create')?.textContent).toContain('Create');
     expect(el.textContent).toContain('Switcher real');
