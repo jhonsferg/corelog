@@ -4,10 +4,10 @@ import { AppTooltip } from '@corelog/ui/tooltip';
 
 /** Spanish text of each WIP state, for the tooltip and the screen reader. */
 export const WIP_LABELS: Readonly<Record<WipState, string>> = {
-  ok: 'Dentro del límite',
-  below_min: 'Por debajo del mínimo',
-  at_max: 'Límite alcanzado',
-  over_max: 'Límite superado',
+  ok: 'Within the limit',
+  below_min: 'Below the minimum',
+  at_max: 'Limit reached',
+  over_max: 'Over the limit',
 };
 
 /**
@@ -40,8 +40,8 @@ export class BoardColumnHeader {
   protected readonly stateLabel = computed(() => WIP_LABELS[this.wipState()]);
   protected readonly limitText = computed(() => {
     const parts: string[] = [];
-    if (this.min() !== null) parts.push(`mínimo ${this.min()}`);
-    if (this.max() !== null) parts.push(`máximo ${this.max()}`);
+    if (this.min() !== null) parts.push(`minimum ${this.min()}`);
+    if (this.max() !== null) parts.push(`maximum ${this.max()}`);
     return parts.join(', ');
   });
   protected readonly countText = computed(() => {
@@ -49,9 +49,7 @@ export class BoardColumnHeader {
     return max !== null ? `${this.total() ?? this.count()}/${max}` : String(this.count());
   });
   protected readonly tooltip = computed(() =>
-    this.hasLimit()
-      ? `${this.stateLabel()} (${this.limitText()})`
-      : 'Sin límite de trabajo en curso',
+    this.hasLimit() ? `${this.stateLabel()} (${this.limitText()})` : 'No work in progress limit',
   );
   protected readonly colorClass = computed(() =>
     this.color() ? `board-column-header--${this.color()}` : '',
