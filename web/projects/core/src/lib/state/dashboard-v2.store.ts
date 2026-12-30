@@ -17,8 +17,8 @@ import { toGadgetInputs } from '../utils/gadget-layout';
 import { AsyncState } from './async-state';
 import { resetOnLogout } from './session-scoped';
 
-const MESSAGE_LIST_FAILED = 'No se pudieron cargar los paneles. Intenta de nuevo.';
-const MESSAGE_LOAD_FAILED = 'No se pudo cargar el panel. Intenta de nuevo.';
+const MESSAGE_LIST_FAILED = 'The dashboards could not be loaded. Try again.';
+const MESSAGE_LOAD_FAILED = 'The dashboard could not be loaded. Try again.';
 
 /** Dashboards of the signed-in user: the list for the manager and the dashboard in view. */
 @Injectable({ providedIn: 'root' })
