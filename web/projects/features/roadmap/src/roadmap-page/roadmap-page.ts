@@ -52,9 +52,9 @@ interface Choice<T extends string> {
 }
 
 const ZOOM_LABELS: Readonly<Record<TimelineZoom, string>> = {
-  week: 'Semanas',
-  month: 'Meses',
-  quarter: 'Trimestres',
+  week: 'Weeks',
+  month: 'Months',
+  quarter: 'Quarters',
 };
 
 /** Phones show a list with progress bars instead of the timeline. */
@@ -97,17 +97,17 @@ export class RoadmapPage {
     Object.keys(GROUP_LABELS) as RoadmapGroupBy[]
   ).map((value) => ({ value, label: GROUP_LABELS[value] }));
   protected readonly filterChoices: readonly Choice<RoadmapFilter>[] = [
-    { value: 'all', label: 'Todas' },
-    { value: 'open', label: 'Abiertas' },
-    { value: 'done', label: 'Terminadas' },
+    { value: 'all', label: 'All' },
+    { value: 'open', label: 'Open' },
+    { value: 'done', label: 'Finished' },
   ];
   protected readonly zoomChoices: readonly Choice<TimelineZoom>[] = TIMELINE_ZOOMS.map((value) => ({
     value,
     label: ZOOM_LABELS[value],
   }));
   protected readonly viewChoices: readonly Choice<RoadmapView>[] = [
-    { value: 'timeline', label: 'Línea de tiempo' },
-    { value: 'table', label: 'Vista de tabla' },
+    { value: 'timeline', label: 'Timeline' },
+    { value: 'table', label: 'Table view' },
   ];
 
   protected readonly ready = computed(() => this.store.roadmap.hasValue());
@@ -151,11 +151,11 @@ export class RoadmapPage {
   protected readonly emptyTitle = computed(() => {
     switch (this.store.groupBy()) {
       case 'version':
-        return 'Aún no hay versiones';
+        return 'No versions yet';
       case 'sprint':
-        return 'Aún no hay sprints';
+        return 'No sprints yet';
       default:
-        return 'Aún no hay épicas';
+        return 'No epics yet';
     }
   });
 
@@ -194,7 +194,7 @@ export class RoadmapPage {
   protected reorder(order: readonly string[]): void {
     this.store.rank(order).subscribe({
       error: () =>
-        this.notifications.error('No se pudo guardar el orden. Se restauró el orden anterior.'),
+        this.notifications.error('The order could not be saved. The previous order was restored.'),
     });
   }
 
@@ -215,7 +215,7 @@ export class RoadmapPage {
   }
 
   protected day(iso: string | null): string {
-    return dayNumber(iso) === null ? 'Sin fecha' : formatDay(iso);
+    return dayNumber(iso) === null ? 'No date' : formatDay(iso);
   }
 
   protected tone(bar: RoadmapBar): 'brand' | 'success' {
