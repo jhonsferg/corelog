@@ -19,7 +19,7 @@ test.describe('audit', () => {
     const orgId = await orgIdBySlug(owner, 'acme');
     // Creating an issue is audited with its key in the summary.
     const project = await data.createProject('owner', orgId, 'audit');
-    const issue = await createIssueViaApi(owner, project.id, data.uniqueName('audited'));
+    const issue = await createIssueViaApi(owner, project.id, data.uniqueName('auditada'));
     const key = issue.key;
 
     // The audit entry of the team that was just created, read through the API.
@@ -35,7 +35,7 @@ test.describe('audit', () => {
 
     const page = await as('owner');
     await page.goto(appPath('/organization/audit'));
-    await expect(page.getByRole('heading', { name: 'Audit', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Auditoría', exact: true })).toBeVisible();
     await expect(page.getByTestId('audit-table')).toBeVisible();
     await expect(page.getByTestId('audit-row').filter({ hasText: key }).first()).toBeVisible();
 
@@ -52,17 +52,17 @@ test.describe('audit', () => {
       .first()
       .getByTestId('audit-open')
       .click();
-    const drawer = page.getByRole('dialog', { name: 'Record detail' });
+    const drawer = page.getByRole('dialog', { name: 'Detalle del registro' });
     await expect(drawer.getByTestId('audit-summary')).toContainText(key);
     await expect(drawer.getByTestId('audit-request-id')).toHaveText(created?.request_id ?? '');
-    await drawer.getByRole('button', { name: 'Close' }).click();
+    await drawer.getByRole('button', { name: 'Cerrar' }).click();
     await expect(drawer).toBeHidden();
 
     // A period in the future has nothing.
     const tomorrow = new Date(Date.now() + 2 * 86_400_000);
     const iso = `${String(tomorrow.getDate()).padStart(2, '0')}/${String(tomorrow.getMonth() + 1).padStart(2, '0')}/${tomorrow.getFullYear()}`;
-    await page.getByLabel('From').pressSequentially(iso);
-    await page.getByLabel('From').press('Tab');
+    await page.getByLabel('Desde').pressSequentially(iso);
+    await page.getByLabel('Desde').press('Tab');
     await page.getByTestId('audit-apply').getByRole('button').click();
     await expect(page.getByTestId('audit-empty')).toBeVisible();
     await page.getByTestId('audit-clear').getByRole('button').click();
@@ -76,22 +76,24 @@ test.describe('audit', () => {
     const download = page.waitForEvent('download');
     await page.getByTestId('audit-export').getByRole('button').click();
     const file = await download;
-    expect(file.suggestedFilename()).toMatch(/^audit-\d{4}-\d{2}-\d{2}\.csv$/);
+    expect(file.suggestedFilename()).toMatch(/^auditoria-\d{4}-\d{2}-\d{2}\.csv$/);
   });
 
   test('someone who does not administer the organization cannot enter', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath('/organization/audit'));
-    await expect(page.getByRole('heading', { name: 'Audit', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Auditoría', exact: true })).toHaveCount(0);
     await expect(
-      page.getByRole('heading', { name: 'You do not have access to this page' }).first(),
+      page.getByRole('heading', { name: 'No tienes acceso a esta página' }).first(),
     ).toBeVisible();
   });
 
   test('the platform administrator sees the global log', async ({ as }) => {
     const page = await as('admin');
     await page.goto(appPath('/organization/platform-audit'));
-    await expect(page.getByRole('heading', { name: 'Platform audit' }).first()).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Auditoría de la plataforma' }).first(),
+    ).toBeVisible();
     await expect(page.getByTestId('audit-table')).toBeVisible();
   });
 
