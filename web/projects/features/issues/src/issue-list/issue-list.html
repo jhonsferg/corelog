@@ -70,7 +70,7 @@
     <time
       class="issue-list__time"
       [attr.datetime]="row.updatedAt"
-      [appTooltip]="(row.updatedAt | date: 'MM/dd/yyyy HH:mm') ?? ''"
+      [appTooltip]="(row.updatedAt | date: 'dd/MM/yyyy HH:mm') ?? ''"
       >{{ updatedText(row) }}</time
     >
   </ng-template>
@@ -80,7 +80,7 @@
   @if (row.assigneeId && row.assigneeName) {
     <app-user-chip [user]="{ id: row.assigneeId, name: row.assigneeName }" />
   } @else {
-    <span class="issue-list__unassigned">Unassigned</span>
+    <span class="issue-list__unassigned">Sin asignar</span>
   }
 </ng-template>
 
