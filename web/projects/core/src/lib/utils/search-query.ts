@@ -104,14 +104,14 @@ export interface QueryChip {
 }
 
 const CHIP_LABELS: Readonly<Record<string, string>> = {
-  projects: 'Proyecto',
-  types: 'Tipo',
-  statusCategories: 'Estado',
-  assignees: 'Responsable',
-  reporters: 'Informante',
-  labels: 'Etiqueta',
-  components: 'Componente',
-  fixVersions: 'Versión',
+  projects: 'Project',
+  types: 'Type',
+  statusCategories: 'Status',
+  assignees: 'Assignee',
+  reporters: 'Reporter',
+  labels: 'Label',
+  components: 'Component',
+  fixVersions: 'Version',
   text: 'Texto',
 };
 
@@ -127,8 +127,8 @@ const LIST_FIELDS = [
 ] as const;
 
 const DATE_RANGES = [
-  { label: 'Creada', from: 'createdFrom', to: 'createdTo' },
-  { label: 'Actualizada', from: 'updatedFrom', to: 'updatedTo' },
+  { label: 'Created', from: 'createdFrom', to: 'createdTo' },
+  { label: 'Updated', from: 'updatedFrom', to: 'updatedTo' },
 ] as const;
 
 /** One chip per selected value, plus the text and each date bound. `labelOf` turns a value into a name. */
@@ -153,8 +153,8 @@ export function basicFilterChips(
     const from = filters[range.from];
     const to = filters[range.to];
     if (from)
-      chips.push({ key: range.from, field: range.from, text: `${range.label} desde ${from}` });
-    if (to) chips.push({ key: range.to, field: range.to, text: `${range.label} hasta ${to}` });
+      chips.push({ key: range.from, field: range.from, text: `${range.label} from ${from}` });
+    if (to) chips.push({ key: range.to, field: range.to, text: `${range.label} to ${to}` });
   }
   return chips;
 }
