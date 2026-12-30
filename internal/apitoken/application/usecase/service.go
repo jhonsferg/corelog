@@ -55,7 +55,7 @@ func (s *Service) Create(ctx context.Context, userID uuid.UUID, in port.CreateIn
 	}
 	plaintext, err := domain.Generate()
 	if err != nil {
-		return domain.Token{}, "", apperror.Wrap(apperror.KindInternal, "could not generate the token", err)
+		return domain.Token{}, "", apperror.Wrap(apperror.KindInternal, "no se pudo generar el token", err)
 	}
 	tok.Prefix = domain.DisplayPrefix(plaintext)
 	err = s.tx.InTx(ctx, func(ctx context.Context) error {
