@@ -350,7 +350,7 @@ func parseComponentIDs(raw []string) ([]uuid.UUID, error) {
 	for _, value := range raw {
 		id, err := uuid.Parse(value)
 		if err != nil {
-			return nil, apperror.WithCode(apperror.KindValidation, "issue.component_invalid", "The component identifier is not valid")
+			return nil, apperror.WithCode(apperror.KindValidation, "issue.component_invalid", "El identificador de componente no es valido")
 		}
 		out = append(out, id)
 	}
