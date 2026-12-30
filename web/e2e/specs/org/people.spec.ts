@@ -4,7 +4,7 @@ import { expect, test } from '../../fixtures/test.ts';
 
 const PEOPLE_PATH = '/people';
 
-test.describe('personas', () => {
+test.describe('people', () => {
   test('the directory lists the members and filters by email', async ({ as, api }) => {
     const member = await api('member');
     const acme = await orgIdBySlug(member, 'acme');
