@@ -129,7 +129,7 @@ export class TransitionDialog {
   );
   protected readonly users = computed<PickableUser[]>(() =>
     Array.from(this.members.members(), ([id, member]) => ({ id, name: member.name })).sort((a, b) =>
-      a.name.localeCompare(b.name, 'en'),
+      a.name.localeCompare(b.name, 'es'),
     ),
   );
 
@@ -141,11 +141,11 @@ export class TransitionDialog {
     () => this.transition()?.requiresAssignee === true,
   );
   /** A comment is always welcome in the dialog, required or not. */
-  protected readonly heading = computed(() => this.transition()?.name ?? 'Change status');
+  protected readonly heading = computed(() => this.transition()?.name ?? 'Cambiar estado');
   protected readonly subtitle = computed(() => {
     const target = this.transition()?.to.name;
     const context = this.context();
-    const move = target ? `Moves to "${target}"` : '';
+    const move = target ? `Pasa a «${target}»` : '';
     return [context, move].filter((part) => part).join(' · ') || undefined;
   });
 
@@ -177,28 +177,28 @@ export class TransitionDialog {
 
   protected fieldError(name: string): string | undefined {
     if (this.submitted() && !this.textOf(name)) {
-      return name === 'flagged' ? undefined : 'This field is required.';
+      return name === 'flagged' ? undefined : 'Este campo es obligatorio.';
     }
     return this.remote().get(`fields.${name}`);
   }
 
   protected commentError(): string | undefined {
     if (this.submitted() && this.commentRequired() && !this.form.controls.comment.value.trim()) {
-      return 'Write a comment.';
+      return 'Escribe un comentario.';
     }
     return this.remote().get('comment');
   }
 
   protected resolutionError(): string | undefined {
     if (this.submitted() && this.resolutionRequired() && !this.resolutionId()) {
-      return 'Choose a resolution.';
+      return 'Elige una resolución.';
     }
     return this.remote().get('resolution_id');
   }
 
   protected assigneeError(): string | undefined {
     if (this.submitted() && this.assigneeRequired() && !this.assigneeId()) {
-      return 'Choose a person.';
+      return 'Elige una persona.';
     }
     return this.remote().get('assignee_id');
   }
