@@ -204,10 +204,10 @@ func (s *IssueService) checkRequiredOnCreate(ctx context.Context, issue *domain.
 		if key == "summary" || key == "labels" || in.Provided[key] {
 			continue
 		}
-		problems = append(problems, apperror.FieldError{Field: key, Message: "is required"})
+		problems = append(problems, apperror.FieldError{Field: key, Message: "es obligatorio"})
 	}
 	if len(problems) == 0 {
 		return nil
 	}
-	return apperror.WithCode(apperror.KindValidation, validation.CodeFailed, "required fields are missing").WithDetails(problems...)
+	return apperror.WithCode(apperror.KindValidation, validation.CodeFailed, "faltan campos obligatorios").WithDetails(problems...)
 }
