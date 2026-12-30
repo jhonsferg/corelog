@@ -37,9 +37,9 @@ import { ProjectSettingsContext } from '../project-settings-context';
 type LoadStatus = 'loading' | 'ready' | 'error';
 
 const POLICIES: Array<{ value: ComponentAssigneePolicy; label: string }> = [
-  { value: 'none', label: 'Sin asignar' },
-  { value: 'component_lead', label: 'Responsable del componente' },
-  { value: 'project_lead', label: 'Líder del proyecto' },
+  { value: 'none', label: 'Unassigned' },
+  { value: 'component_lead', label: 'Component owner' },
+  { value: 'project_lead', label: 'Project lead' },
 ];
 
 /** Components of the project with their lead and who new issues are assigned to by default. */
@@ -132,9 +132,7 @@ export class ProjectComponentsPage {
     const projectId = this.context.projectId();
     if (!projectId || this.form.invalid || this.busy()) return;
     if (this.policy() === 'component_lead' && !this.leadId()) {
-      this.error.set(
-        'Elige un responsable para asignar por defecto al responsable del componente.',
-      );
+      this.error.set('Choose an owner to assign the component owner by default.');
       return;
     }
     const value = this.form.getRawValue();
@@ -152,7 +150,7 @@ export class ProjectComponentsPage {
           : this.api.create(projectId, payload),
       );
       this.formOpen.set(false);
-      this.notify.success(editing ? 'Componente actualizado' : 'Componente creado');
+      this.notify.success(editing ? 'Component updated' : 'Component created');
     });
   }
 
@@ -169,7 +167,7 @@ export class ProjectComponentsPage {
     await this.run(async () => {
       await firstValueFrom(this.api.delete(projectId, component.id, this.moveTo() ?? undefined));
       this.deleting.set(null);
-      this.notify.success('Componente eliminado');
+      this.notify.success('Component deleted');
     });
   }
 
