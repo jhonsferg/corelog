@@ -17,7 +17,7 @@ func insertAvatarTestUser(t *testing.T, db *sqlx.DB) uuid.UUID {
 	id := uuid.New()
 	_, err := db.ExecContext(context.Background(), `
 INSERT INTO users (id, name, display_name, email, password_hash, role)
-VALUES ($1, 'Usuario avatar', 'Usuario avatar', $2, 'not-a-real-hash', 'user')`,
+VALUES ($1, 'Avatar user', 'Avatar user', $2, 'not-a-real-hash', 'user')`,
 		id, id.String()+"@example.test")
 	if err != nil {
 		t.Fatalf("insert user: %v", err)
@@ -62,7 +62,7 @@ func TestAvatarRepositorySetGetClear(t *testing.T) {
 
 	// The profile row keeps the rest of its data.
 	var name string
-	if err := db.GetContext(ctx, &name, `SELECT name FROM users WHERE id = $1`, userID); err != nil || name != "Usuario avatar" {
+	if err := db.GetContext(ctx, &name, `SELECT name FROM users WHERE id = $1`, userID); err != nil || name != "Avatar user" {
 		t.Fatalf("user row changed: name=%q err=%v", name, err)
 	}
 }
