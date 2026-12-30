@@ -1,17 +1,17 @@
 <form
   class="project-details"
-  aria-label="Project details"
+  aria-label="Detalles del proyecto"
   novalidate
   [formGroup]="form"
   (ngSubmit)="save()"
 >
   <app-section
-    title="Identity"
-    description="How the project looks to the rest of the organization."
-    ariaLabel="Identity"
+    title="Identidad"
+    description="Cómo se ve el proyecto para el resto de la organización."
+    ariaLabel="Identidad"
   >
     <div class="project-details__fields">
-      <app-field-row label="Key" helper="It appears on every issue and cannot be changed.">
+      <app-field-row label="Clave" helper="Aparece en cada incidencia y no se puede cambiar.">
         <input
           pInputText
           appFieldControl
@@ -21,7 +21,7 @@
           data-testid="details-key"
         />
       </app-field-row>
-      <app-field-row label="Name" [required]="true" [error]="errorOf('name')">
+      <app-field-row label="Nombre" [required]="true" [error]="errorOf('name')">
         <input
           pInputText
           appFieldControl
@@ -31,8 +31,8 @@
         />
       </app-field-row>
       <app-field-row
-        label="Description"
-        helper="Tell the team what the project is for."
+        label="Descripción"
+        helper="Cuéntale al equipo para qué sirve el proyecto."
         [error]="errorOf('description')"
       >
         <textarea
@@ -48,47 +48,47 @@
   </app-section>
 
   <app-section
-    title="Appearance"
-    description="Color and icon that identify the project in lists and menus."
-    ariaLabel="Appearance"
+    title="Apariencia"
+    description="Color e icono con los que se reconoce el proyecto en listas y menús."
+    ariaLabel="Apariencia"
   >
     <div class="project-details__fields">
       <div class="project-details__group">
-        <app-color-picker label="Project color" formControlName="color" />
+        <app-color-picker label="Color del proyecto" formControlName="color" />
       </div>
       <div class="project-details__group">
-        <span class="project-details__group-title" id="details-icon-title">Icon</span>
+        <span class="project-details__group-title" id="details-icon-title">Icono</span>
         <app-project-icon-picker formControlName="icon" />
       </div>
     </div>
   </app-section>
 
   <app-section
-    title="Owners"
-    description="Who leads the project and who new issues are assigned to."
-    ariaLabel="Owners"
+    title="Responsables"
+    description="Quién lidera el proyecto y a quién se asignan las incidencias nuevas."
+    ariaLabel="Responsables"
   >
     <div class="project-details__fields">
       <app-field-row
-        label="Project lead"
+        label="Líder del proyecto"
         [required]="true"
-        helper="Choose among the people who are already part of the project."
+        helper="Elige entre las personas que ya forman parte del proyecto."
         [error]="errorOf('leadId')"
       >
         <app-select-field
           formControlName="leadId"
-          ariaLabel="Project lead"
+          ariaLabel="Líder del proyecto"
           [options]="leadOptions()"
           data-testid="details-lead"
         />
       </app-field-row>
       <app-field-row
-        label="New issues with no assignee"
-        helper="What happens when someone creates an issue and does not choose who to assign it to."
+        label="Incidencias nuevas sin responsable"
+        helper="Qué pasa cuando alguien crea una incidencia y no elige a quién se la asigna."
       >
         <app-select-field
           formControlName="defaultAssigneePolicy"
-          ariaLabel="Default assignee"
+          ariaLabel="Responsable por defecto"
           filter="off"
           [options]="assigneeOptions"
           data-testid="details-assignee"
@@ -106,18 +106,18 @@
   @if (canEdit()) {
     <div class="project-details__actions">
       @if (dirty()) {
-        <span class="project-details__dirty" role="status">You have unsaved changes</span>
+        <span class="project-details__dirty" role="status">Tienes cambios sin guardar</span>
       }
       <p-button
         type="button"
-        label="Discard"
+        label="Descartar"
         severity="secondary"
         [disabled]="!dirty() || saving()"
         (onClick)="discard()"
       />
       <p-button
         type="submit"
-        label="Save changes"
+        label="Guardar cambios"
         [disabled]="!dirty()"
         [loading]="saving()"
         data-testid="details-save"
