@@ -74,7 +74,7 @@ describe('calendar grid math', () => {
     expect(addDays(anchor, 10).getMonth()).toBe(11);
   });
 
-  it('titles the views in Spanish', () => {
+  it('titles the views', () => {
     expect(viewTitle('month', new Date(2026, 10, 25))).toBe('November 2026');
     expect(viewTitle('week', new Date(2026, 10, 25))).toContain('23');
     expect(viewTitle('day', new Date(2026, 10, 25))).toContain('November 25');
