@@ -30,7 +30,7 @@ import { FieldControl, FieldRow } from '@corelog/ui/field-row';
 import { fieldMessage, ruleOf } from '../shared/field-message';
 
 const SLUG_RULE =
-  'Usa 3 a 40 caracteres: minúsculas, números y guiones, sin guion al principio ni al final.';
+  'Use 3 to 40 characters: lowercase letters, numbers and hyphens, with no hyphen at the start or end.';
 
 const slugValidator: ValidatorFn = ruleOf(
   (value) => typeof value === 'string' && isValidOrgSlug(value),
@@ -67,9 +67,9 @@ export class OrgFormStep {
       validators: [
         ruleOf(
           (value) => typeof value === 'string' && value.trim().length > 0,
-          'El nombre es obligatorio',
+          'The name is required',
         ),
-        ruleOf((value) => String(value ?? '').length <= 120, 'Usa como máximo 120 caracteres'),
+        ruleOf((value) => String(value ?? '').length <= 120, 'Use at most 120 characters'),
       ],
     }),
     slug: new FormControl('', {
@@ -130,13 +130,13 @@ export class OrgFormStep {
           if (applyServerErrors(this.form, apiError)) return;
           if (apiError.code === 'org.slug_taken') {
             this.form.controls.slug.setErrors({
-              server: 'Ese identificador ya está en uso. Elige otro.',
+              server: 'That identifier is already in use. Choose another.',
             });
             return;
           }
           if (apiError.code === 'org.slug_reserved') {
             this.form.controls.slug.setErrors({
-              server: 'Ese identificador está reservado. Elige otro.',
+              server: 'That identifier is reserved. Choose another.',
             });
             return;
           }
