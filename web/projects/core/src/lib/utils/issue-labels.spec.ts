@@ -14,7 +14,7 @@ describe('issue labels', () => {
     expect(ISSUE_STATUS_META.closed).toEqual({ label: 'Closed', category: 'done' });
   });
 
-  it('maps priorities and issue types to Spanish labels', () => {
+  it('maps priorities and issue types to labels', () => {
     expect(ISSUE_PRIORITY_LABELS.critical).toBe('Critical');
     expect(ISSUE_TYPE_LABELS.epic).toBe('Epic');
     expect(ISSUE_TYPE_LABELS.subtask).toBe('Subtask');
