@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { WipState } from '@corelog/core';
 import { AppTooltip } from '@corelog/ui/tooltip';
 
-/** Spanish text of each WIP state, for the tooltip and the screen reader. */
+/** Text of each WIP state, for the tooltip and the screen reader. */
 export const WIP_LABELS: Readonly<Record<WipState, string>> = {
   ok: 'Within the limit',
   below_min: 'Below the minimum',
