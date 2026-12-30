@@ -58,20 +58,20 @@ describe('ProfilePasswordForm', () => {
 
   it('shows a live mismatch message on the confirmation and re-evaluates it', async () => {
     const { fixture, el, type } = setup();
-    type('Nueva contraseña', 'Secreta123');
-    type('Confirmar nueva contraseña', 'Secreta12');
+    type('New password', 'Secreta123');
+    type('Confirm new password', 'Secreta12');
     await settle(fixture);
-    expect(el.textContent).toContain('Las contraseñas no coinciden');
-    type('Nueva contraseña', 'Secreta12');
+    expect(el.textContent).toContain('The passwords do not match');
+    type('New password', 'Secreta12');
     await settle(fixture);
-    expect(el.textContent).not.toContain('Las contraseñas no coinciden');
+    expect(el.textContent).not.toContain('The passwords do not match');
   });
 
   it('does not submit while the confirmation differs', async () => {
     const { fixture, el, save, type } = setup();
-    type('Contraseña actual', 'vieja-clave');
-    type('Nueva contraseña', 'Secreta123');
-    type('Confirmar nueva contraseña', 'otra-cosa');
+    type('Current password', 'old-password');
+    type('New password', 'Secreta123');
+    type('Confirm new password', 'something-else');
     el.querySelector<HTMLFormElement>('form')?.dispatchEvent(new Event('submit'));
     await settle(fixture);
     expect(save).not.toHaveBeenCalled();
@@ -79,13 +79,13 @@ describe('ProfilePasswordForm', () => {
 
   it('sends the confirmation along with the passwords', async () => {
     const { fixture, el, save, type } = setup();
-    type('Contraseña actual', 'vieja-clave');
-    type('Nueva contraseña', 'Secreta123');
-    type('Confirmar nueva contraseña', 'Secreta123');
+    type('Current password', 'old-password');
+    type('New password', 'Secreta123');
+    type('Confirm new password', 'Secreta123');
     el.querySelector<HTMLFormElement>('form')?.dispatchEvent(new Event('submit'));
     await settle(fixture);
     expect(save).toHaveBeenCalledWith({
-      currentPassword: 'vieja-clave',
+      currentPassword: 'old-password',
       newPassword: 'Secreta123',
       newPasswordConfirmation: 'Secreta123',
     });
@@ -119,11 +119,11 @@ describe('PhoneVerifyDialog', () => {
     await settle(fixture);
     expect(requestVerification).toHaveBeenCalledTimes(1);
     expect(el.textContent).toContain('+51******678');
-    expect(el.textContent).toContain('código de 6 dígitos');
-    expect(el.textContent).toMatch(/Podrás pedir otro código en \d+ s/);
+    expect(el.textContent).toContain('6-digit code');
+    expect(el.textContent).toMatch(/You can ask for another code in \d+ s/);
   });
 
-  it('keeps only six digits and enables "Verificar" when complete', async () => {
+  it('keeps only six digits and enables "Verify" when complete', async () => {
     const { fixture, el } = setup({ requestVerification: vi.fn(() => of(sent)) });
     await settle(fixture);
     const input = el.querySelector<HTMLInputElement>('#phone-verify-code') as HTMLInputElement;
@@ -131,11 +131,11 @@ describe('PhoneVerifyDialog', () => {
     input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     expect(input.value).toBe('123456');
-    expect(button(el, 'Verificar')?.disabled).toBe(false);
+    expect(button(el, 'Verify')?.disabled).toBe(false);
     input.value = '123';
     input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(button(el, 'Verificar')?.disabled).toBe(true);
+    expect(button(el, 'Verify')?.disabled).toBe(true);
   });
 
   it('verifies the code, shows the success state and emits the account', async () => {
@@ -147,17 +147,17 @@ describe('PhoneVerifyDialog', () => {
     input.value = '123456';
     input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    button(el, 'Verificar')?.click();
+    button(el, 'Verify')?.click();
     await settle(fixture);
     expect(verify).toHaveBeenCalledWith('123456');
-    expect(el.textContent).toContain('Teléfono verificado');
+    expect(el.textContent).toContain('Phone verified');
     expect(verified).toEqual([account]);
   });
 
   it.each([
-    ['user.phone_code_invalid', 'El código no es correcto'],
-    ['user.phone_code_expired', 'El código venció'],
-    ['user.phone_code_attempts', 'Agotaste los intentos'],
+    ['user.phone_code_invalid', 'The code is not correct'],
+    ['user.phone_code_expired', 'The code expired'],
+    ['user.phone_code_attempts', 'You used up the attempts'],
   ])('explains %s without leaving the code step', async (code, text) => {
     const { fixture, el } = setup({
       requestVerification: vi.fn(() => of(sent)),
@@ -168,7 +168,7 @@ describe('PhoneVerifyDialog', () => {
     input.value = '000000';
     input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    button(el, 'Verificar')?.click();
+    button(el, 'Verify')?.click();
     await settle(fixture);
     expect(el.querySelector('[role="alert"]')?.textContent).toContain(text);
     expect(el.querySelector('[data-step="code"]')).not.toBeNull();
@@ -181,8 +181,8 @@ describe('PhoneVerifyDialog', () => {
       .mockReturnValue(of(sent));
     const { fixture, el } = setup({ requestVerification });
     await settle(fixture);
-    expect(el.querySelector('[role="alert"]')?.textContent).toContain('demasiados códigos');
-    button(el, 'Reintentar')?.click();
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('too many codes');
+    button(el, 'Retry')?.click();
     await settle(fixture);
     expect(el.textContent).toContain('+51******678');
   });
@@ -192,10 +192,10 @@ describe('PhoneVerifyDialog', () => {
     const { fixture, el } = setup({ requestVerification: vi.fn(() => of(sent)) });
     await vi.advanceTimersByTimeAsync(0);
     fixture.detectChanges();
-    expect(button(el, 'Enviar otro código')).toBeUndefined();
+    expect(button(el, 'Send another code')).toBeUndefined();
     await vi.advanceTimersByTimeAsync(30_000);
     fixture.detectChanges();
-    expect(button(el, 'Enviar otro código')).toBeDefined();
+    expect(button(el, 'Send another code')).toBeDefined();
   });
 });
 
@@ -203,14 +203,14 @@ describe('ProfilePrivacySection', () => {
   afterEach(() => TestBed.resetTestingModule());
 
   const DOCS: LegalDocumentSummary[] = [
-    ['privacy_policy', 'Política de privacidad', true, 2],
-    ['cookies', 'Política de cookies', false, 1],
-    ['communications', 'Comunicaciones', false, 1],
+    ['privacy_policy', 'Privacy policy', true, 2],
+    ['cookies', 'Cookie policy', false, 1],
+    ['communications', 'Communications', false, 1],
   ].map(([slug, title, required, version]) => ({
     slug: slug as string,
     title: title as string,
     version: version as number,
-    summary: 'Resumen',
+    summary: 'Summary',
     required: required as boolean,
     effectiveFrom: '',
   }));
@@ -249,20 +249,20 @@ describe('ProfilePrivacySection', () => {
       { slug: 'privacy_policy', version: 1, acceptedAt: '2026-03-04T12:00:00Z' },
     ]);
     const list = el.querySelector('[data-testid="consent-documents"]');
-    expect(list?.textContent).toContain('Aceptaste la versión 1 el 04/03/2026');
-    expect(list?.textContent).toContain('Hay una versión más reciente (2)');
-    expect(list?.textContent).toContain('Obligatorio');
-    expect(list?.textContent).toContain('Documento informativo');
-    expect(button(el, 'Leer')).toBeDefined();
-    expect(el.textContent).toContain('no se pueden revocar');
+    expect(list?.textContent).toContain('You accepted version 1 on 03/04/2026');
+    expect(list?.textContent).toContain('There is a newer version (2)');
+    expect(list?.textContent).toContain('Required');
+    expect(list?.textContent).toContain('Informational document');
+    expect(button(el, 'Read')).toBeDefined();
+    expect(el.textContent).toContain('cannot be revoked');
   });
 
   it('opens a document in the read only dialog', async () => {
     const { fixture, el } = setup([]);
-    button(el, 'Leer')?.click();
+    button(el, 'Read')?.click();
     await settle(fixture);
     expect(el.querySelector('[role="dialog"]')).not.toBeNull();
-    expect(button(el, 'Aceptar y cerrar')).toBeUndefined();
+    expect(button(el, 'Accept and close')).toBeUndefined();
   });
 
   it('grants the communications authorization from the switch', async () => {
