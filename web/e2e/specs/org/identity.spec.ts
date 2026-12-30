@@ -43,7 +43,7 @@ async function setPhone(token: string, country: string, number: string): Promise
 test.describe('identity in the profile', () => {
   test('edits names and phone and keeps them after reload', async ({ browser, data }) => {
     const user = await data.registerUser('identity');
-    const orgId = await giveOrganization(user.token, data.uniqueName('identidad'));
+    const orgId = await giveOrganization(user.token, data.uniqueName('identity'));
     const context = await browser.newContext();
     const page = await context.newPage();
     try {
@@ -51,7 +51,7 @@ test.describe('identity in the profile', () => {
       await page.goto(appPath('/profile'));
       await expect(page.getByLabel(/^First name/)).toHaveValue('User');
 
-      await page.getByLabel(/^First name/).fill('Maria  Jose');
+      await page.getByLabel(/^First name/).fill('Mary  Jane');
       await page.getByLabel(/^Last name/).fill('Quispe-Huaman');
       await page.getByLabel(/^Phone/).fill('+51 987 654 321');
       await expect(page.getByRole('button', { name: /Country: Peru/ })).toBeVisible();
@@ -81,7 +81,7 @@ test.describe('identity in the profile', () => {
     data,
   }) => {
     const user = await data.registerUser('identity-errors');
-    const orgId = await giveOrganization(user.token, data.uniqueName('identidad'));
+    const orgId = await giveOrganization(user.token, data.uniqueName('identity'));
     const context = await browser.newContext();
     const page = await context.newPage();
     try {
@@ -110,7 +110,7 @@ test.describe('identity in the profile', () => {
   }) => {
     const user = await data.registerUser('verify');
     await setPhone(user.token, 'PE', '987654321');
-    const orgId = await giveOrganization(user.token, data.uniqueName('verificar'));
+    const orgId = await giveOrganization(user.token, data.uniqueName('verify'));
     const context = await browser.newContext();
     const page = await context.newPage();
     // The code is only logged in development, so the endpoints are answered here.
@@ -165,7 +165,7 @@ test.describe('identity in the profile', () => {
 
       const dialog = page.getByRole('dialog');
       await expect(dialog.getByText('+51******321')).toBeVisible();
-      await expect(dialog.getByText(/You can request another code in \d+ s/)).toBeVisible();
+      await expect(dialog.getByText(/You can ask for another code in \d+ s/)).toBeVisible();
       await expect(dialog.getByRole('button', { name: 'Verify', exact: true })).toBeDisabled();
 
       await dialog.getByLabel('Verification code').fill('000000');
@@ -188,7 +188,7 @@ test.describe('identity in the profile', () => {
     data,
   }) => {
     const user = await data.registerUser('password');
-    const orgId = await giveOrganization(user.token, data.uniqueName('clave'));
+    const orgId = await giveOrganization(user.token, data.uniqueName('key'));
     const context = await browser.newContext();
     const page = await context.newPage();
     try {
@@ -215,13 +215,13 @@ async function openPrivacy(page: Page): Promise<void> {
   await expect(page.getByTestId('consent-documents')).toBeVisible();
 }
 
-test.describe('privacidad y consentimientos', () => {
+test.describe('privacy and consents', () => {
   test('lists the accepted documents, they can be read and the communications authorization is turned on and withdrawn', async ({
     browser,
     data,
   }) => {
     const user = await data.registerUser('privacy');
-    const orgId = await giveOrganization(user.token, data.uniqueName('privacidad'));
+    const orgId = await giveOrganization(user.token, data.uniqueName('privacy'));
     const context = await browser.newContext();
     const page = await context.newPage();
     try {
