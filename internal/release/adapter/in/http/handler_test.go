@@ -80,7 +80,7 @@ type stubProjects struct{ id uuid.UUID }
 
 func (p stubProjects) ResolveProjectKey(_ context.Context, _ uuid.UUID, _ string, _ uuid.UUID, key string) (uuid.UUID, error) {
 	if key != "REL" {
-		return uuid.Nil, apperror.WithCode(apperror.KindNotFound, "project.not_found", "does not exist")
+		return uuid.Nil, apperror.WithCode(apperror.KindNotFound, "project.not_found", "no existe")
 	}
 	return p.id, nil
 }
@@ -301,7 +301,7 @@ func TestNotesReturnsJSONGroupsAndMarkdown(t *testing.T) {
 	if groups, ok := body["groups"].([]any); !ok || groups == nil {
 		t.Fatalf("groups must be an array, got %#v", body["groups"])
 	}
-	if markdown, _ := body["markdown"].(string); !strings.HasPrefix(markdown, "# Release notes 1.0") {
+	if markdown, _ := body["markdown"].(string); !strings.HasPrefix(markdown, "# Notas de la versión 1.0") {
 		t.Fatalf("markdown = %q", markdown)
 	}
 }
