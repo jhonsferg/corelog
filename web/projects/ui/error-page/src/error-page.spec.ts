@@ -47,7 +47,7 @@ function buttonNamed(root: HTMLElement, name: string): HTMLButtonElement | undef
 describe('ErrorPage', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  it('shows the Spanish 403 copy and the status code', () => {
+  it('shows the 403 copy and the status code', () => {
     const root = el(create(403));
     expect(root.querySelector('h1')?.textContent).toBe('You do not have access to this page');
     expect(root.querySelector('.error-page__code')?.textContent).toBe('403');
@@ -62,13 +62,13 @@ describe('ErrorPage', () => {
     expect(el(fixture).querySelector('.error-page__body h1')).not.toBeNull();
   });
 
-  it('shows the Spanish 404 copy', () => {
+  it('shows the 404 copy', () => {
     const root = el(create(404));
     expect(root.querySelector('h1')?.textContent).toBe('We could not find this page');
     expect(root.querySelector('.error-page__code')?.textContent).toBe('404');
   });
 
-  it('shows the Spanish 500 copy', () => {
+  it('shows the 500 copy', () => {
     const root = el(create(500));
     expect(root.querySelector('h1')?.textContent).toBe('Something went wrong');
     expect(root.querySelector('.error-page__code')?.textContent).toBe('500');
