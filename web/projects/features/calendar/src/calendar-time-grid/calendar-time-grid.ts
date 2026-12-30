@@ -113,7 +113,7 @@ export class CalendarTimeGrid {
 
   protected weekday(date: Date): string {
     return date
-      .toLocaleDateString('en-US', { weekday: 'short' })
+      .toLocaleDateString('es-ES', { weekday: 'short' })
       .replace('.', '')
       .replace(/^./, (letter) => letter.toUpperCase());
   }
