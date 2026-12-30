@@ -7,7 +7,7 @@
 #
 # Clients on the compose network connect to nats://nats:4222. No client port is published to the host.
 # The monitoring endpoint listens on 127.0.0.1 only (NATS_MONITOR_PORT, default 8222).
-# Reference: docs/eventos-y-cache.md. Rolling back: drop this file from the command.
+# Reference: docs/events-and-cache.md. Rolling back: drop this file from the command.
 services:
   nats:
     # NATS Server 2.15.3 (Alpine image, JetStream enabled in deploy/nats/nats-server.conf).
