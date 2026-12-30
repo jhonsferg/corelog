@@ -50,12 +50,12 @@ interface HitSection {
 }
 
 const SECTIONS: ReadonlyArray<{ kind: SearchHit['kind']; name: string }> = [
-  { kind: 'issue', name: 'Issues' },
-  { kind: 'project', name: 'Projects' },
-  { kind: 'person', name: 'People' },
-  { kind: 'team', name: 'Teams' },
-  { kind: 'filter', name: 'Filters' },
-  { kind: 'note', name: 'Notes' },
+  { kind: 'issue', name: 'Incidencias' },
+  { kind: 'project', name: 'Proyectos' },
+  { kind: 'person', name: 'Personas' },
+  { kind: 'team', name: 'Equipos' },
+  { kind: 'filter', name: 'Filtros' },
+  { kind: 'note', name: 'Notas' },
 ];
 
 /** Splits hits into one section per kind, keeping the server order inside each. */
@@ -110,9 +110,9 @@ export class GlobalSearch {
   protected readonly sections = computed(() => sectionsOf(this.hits()));
   protected readonly message = computed<string | null>(() => {
     if (this.store.results.loading()) return null;
-    if (this.store.results.error() !== null) return 'Could not search. Try again.';
+    if (this.store.results.error() !== null) return 'No se pudo buscar. Intenta de nuevo.';
     if (this.store.searchable() && this.store.results.hasValue() && this.hits().length === 0) {
-      return 'No results';
+      return 'Sin resultados';
     }
     return null;
   });
@@ -129,65 +129,65 @@ export class GlobalSearch {
       {
         keys: '/',
         group: 'General',
-        description: 'Open the command palette',
+        description: 'Abrir la paleta de comandos',
         run: () => this.openPalette(),
       },
     ]);
     const unregister = [
       this.commands.register({
         id: 'nav-dashboard',
-        title: 'Go to My summary',
-        keywords: ['dashboard', 'home'],
-        group: 'Navigation',
+        title: 'Ir a Mi resumen',
+        keywords: ['dashboard', 'inicio'],
+        group: 'Navegación',
         run: () => this.go('/dashboard'),
       }),
       this.commands.register({
         id: 'nav-issues',
-        title: 'Go to Issues',
-        keywords: ['issues', 'issues'],
-        group: 'Navigation',
+        title: 'Ir a Incidencias',
+        keywords: ['issues', 'incidencias'],
+        group: 'Navegación',
         run: () => this.go('/issues'),
       }),
       this.commands.register({
         id: 'nav-projects',
-        title: 'Go to Projects',
+        title: 'Ir a Proyectos',
         keywords: ['projects'],
-        group: 'Navigation',
+        group: 'Navegación',
         run: () => this.go('/projects'),
       }),
       this.commands.register({
         id: 'nav-teams',
-        title: 'Go to Teams',
+        title: 'Ir a Equipos',
         keywords: ['teams'],
-        group: 'Navigation',
+        group: 'Navegación',
         run: () => this.go('/teams'),
       }),
       this.commands.register({
         id: 'nav-profile',
-        title: 'Go to Profile',
-        keywords: ['profile', 'account'],
-        group: 'Navigation',
+        title: 'Ir a Perfil',
+        keywords: ['profile', 'cuenta'],
+        group: 'Navegación',
         run: () => this.go('/profile'),
       }),
       this.commands.register({
         id: 'act-create-issue',
-        title: 'Create issue',
-        keywords: ['new', 'create', 'issue'],
-        group: 'Actions',
+        title: 'Crear incidencia',
+        keywords: ['nueva', 'create', 'issue'],
+        group: 'Acciones',
         run: () => this.go('/issues/new'),
       }),
       this.commands.register({
         id: 'act-theme',
-        title: 'Change theme',
-        keywords: ['light', 'dark', 'theme'],
-        group: 'Actions',
+        title: 'Cambiar tema',
+        keywords: ['claro', 'oscuro', 'theme'],
+        group: 'Acciones',
         run: () => this.theme.toggle(),
       }),
       this.commands.register({
         id: 'act-shortcuts',
-        title: 'Keyboard shortcuts',
-        keywords: ['keys', 'shortcuts', 'help'],
-        group: 'Actions',
+        title: 'Atajos de teclado',
+        keywords: ['teclas', 'shortcuts', 'ayuda'],
+        group: 'Acciones',
         // The shell listens for '?' on the window, so the command sends that key.
         run: () => window.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true })),
       }),
