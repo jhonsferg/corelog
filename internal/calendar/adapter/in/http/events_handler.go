@@ -60,7 +60,7 @@ func validation(code, message string) error {
 }
 
 func invalidBody() error {
-	return validation("validation.failed", "el cuerpo de la petición no es válido")
+	return validation("validation.failed", "the request body is not valid")
 }
 
 func decodeStrict(w http.ResponseWriter, r *http.Request, dst any) bool {
@@ -104,7 +104,7 @@ func parseInstant(value string) (time.Time, bool, error) {
 	if t, err := time.Parse(dateLayout, value); err == nil {
 		return t, true, nil
 	}
-	return time.Time{}, false, validation("validation.failed", "la fecha no es válida (RFC 3339 o AAAA-MM-DD)")
+	return time.Time{}, false, validation("validation.failed", "the date is not valid (RFC 3339 or YYYY-MM-DD)")
 }
 
 func occurrenceParam(r *http.Request) (*time.Time, error) {
@@ -215,7 +215,7 @@ func parseUUIDs(values []string, field string) ([]uuid.UUID, error) {
 	for _, v := range values {
 		id, err := uuid.Parse(strings.TrimSpace(v))
 		if err != nil {
-			return nil, validation(domain.CodeInvalidEvent, "evento no válido: "+field+" contiene un id no válido")
+			return nil, validation(domain.CodeInvalidEvent, "event not valid: "+field+" contains an invalid id")
 		}
 		out = append(out, id)
 	}
@@ -228,7 +228,7 @@ func parseOptUUID(value *string, field string) (*uuid.UUID, error) {
 	}
 	id, err := uuid.Parse(*value)
 	if err != nil {
-		return nil, validation(domain.CodeInvalidEvent, "evento no válido: "+field+" no es un id válido")
+		return nil, validation(domain.CodeInvalidEvent, "event not valid: "+field+" is not a valid id")
 	}
 	return &id, nil
 }
@@ -484,11 +484,11 @@ type itemsResponse struct {
 func parseWindow(r *http.Request) (time.Time, time.Time, error) {
 	from, _, err := parseInstant(r.URL.Query().Get("from"))
 	if err != nil {
-		return time.Time{}, time.Time{}, validation("calendar.invalid_range", "from debe usar el formato AAAA-MM-DD o RFC 3339")
+		return time.Time{}, time.Time{}, validation("calendar.invalid_range", "from must use the format YYYY-MM-DD or RFC 3339")
 	}
 	to, dateOnly, err := parseInstant(r.URL.Query().Get("to"))
 	if err != nil {
-		return time.Time{}, time.Time{}, validation("calendar.invalid_range", "to debe usar el formato AAAA-MM-DD o RFC 3339")
+		return time.Time{}, time.Time{}, validation("calendar.invalid_range", "to must use the format YYYY-MM-DD or RFC 3339")
 	}
 	if dateOnly {
 		to = to.AddDate(0, 0, 1)
@@ -510,7 +510,7 @@ func (h *Handler) Items(w http.ResponseWriter, r *http.Request) {
 	q := port.ItemsQuery{From: from, To: to}
 	if raw := r.URL.Query().Get("projects"); raw != "" {
 		if q.Projects, err = parseUUIDs(strings.Split(raw, ","), "projects"); err != nil {
-			httpresponse.Error(w, validation("calendar.invalid_projects", "projects debe ser una lista de ids separados por comas"))
+			httpresponse.Error(w, validation("calendar.invalid_projects", "projects must be a comma-separated list of ids"))
 			return
 		}
 	}
