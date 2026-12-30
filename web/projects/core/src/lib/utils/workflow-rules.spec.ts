@@ -36,7 +36,7 @@ describe('workflow rule registry', () => {
     ]);
   });
 
-  it('has labels and unique types', () => {
+  it('has Spanish labels and unique types', () => {
     expect(new Set(RULE_SPECS.map((spec) => spec.type)).size).toBe(RULE_SPECS.length);
     expect(RULE_SPECS.every((spec) => spec.label !== '' && spec.description !== '')).toBe(true);
   });
@@ -50,27 +50,27 @@ describe('workflow rule registry', () => {
 
   it('describes a rule with its parameters', () => {
     expect(describeRule({ type: 'user_in_role', params: { roles: ['lead', 'viewer'] } })).toBe(
-      'The actor has a role: Lead, Viewer',
+      'Quien ejecuta tiene un rol: Líder, Observador',
     );
     expect(describeRule({ type: 'required_field', params: { field: 'due_date' } })).toContain(
-      'Due date',
+      'Fecha de vencimiento',
     );
-    expect(describeRule({ type: 'comment_required', params: {} })).toBe('Require a comment');
+    expect(describeRule({ type: 'comment_required', params: {} })).toBe('Exigir un comentario');
   });
 
   it('flags the rule forms that miss a value', () => {
     expect(ruleFieldError({ type: 'user_in_role', params: { roles: [] } })).toBe(
-      'Choose at least one role.',
+      'Elige al menos un rol.',
     );
-    expect(ruleFieldError({ type: 'emit', params: { event: '' } })).toContain('event name');
+    expect(ruleFieldError({ type: 'emit', params: { event: '' } })).toContain('nombre del evento');
     expect(ruleFieldError({ type: 'emit', params: { event: 'issue.done' } })).toBeNull();
     expect(ruleFieldError({ type: 'is_assignee', params: {} })).toBeNull();
-    expect(ruleFieldError({ type: 'bogus', params: {} })).toBe('Unknown rule type.');
+    expect(ruleFieldError({ type: 'bogus', params: {} })).toBe('Tipo de regla desconocido.');
   });
 
   it('names standard fields and custom ones', () => {
-    expect(fieldLabel('story_points')).toBe('Story points');
-    expect(fieldLabel('cf_0123456789abcdef0123456789abcdef')).toBe('Custom field');
+    expect(fieldLabel('story_points')).toBe('Puntos de historia');
+    expect(fieldLabel('cf_0123456789abcdef0123456789abcdef')).toBe('Campo personalizado');
     expect(ruleSpec('emit')?.params[0].key).toBe('event');
   });
 });
