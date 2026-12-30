@@ -5,7 +5,7 @@ export type CommandGroup = 'Actions' | 'Navigation';
 
 export interface Command {
   readonly id: string;
-  /** Spanish label shown in the palette. */
+  /** Label shown in the palette. */
   readonly title: string;
   /** Extra words that match the query (synonyms, English names). */
   readonly keywords?: readonly string[];
