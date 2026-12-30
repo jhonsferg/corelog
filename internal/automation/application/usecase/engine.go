@@ -135,7 +135,7 @@ func (e *Engine) runRule(ctx context.Context, rule domain.Rule, in runInput) {
 	run := domain.Run{RuleID: rule.ID, EventID: in.eventID, IssueID: in.issueID, CreatedAt: e.Clock.Now()}
 	defer func() {
 		if p := recover(); p != nil {
-			run.Status, run.Detail = domain.RunFailed, fmt.Sprintf("error interno: %v", p)
+			run.Status, run.Detail = domain.RunFailed, fmt.Sprintf("internal error: %v", p)
 			e.record(ctx, &run)
 		}
 	}()
@@ -178,9 +178,9 @@ func (e *Engine) runRule(ctx context.Context, rule domain.Rule, in runInput) {
 	runCtx := events.WithOrigin(ctx, events.Origin{RuleID: rule.ID, Name: rule.Name, Depth: in.depth + 1})
 	done, err := e.execute(runCtx, rule, snap, domain.SmartFacts(snap, actorName, rule.Name, in.facts), in)
 	if err != nil {
-		run.Status, run.Detail = domain.RunFailed, fmt.Sprintf("accion %d: %s", done+1, safeMessage(err))
+		run.Status, run.Detail = domain.RunFailed, fmt.Sprintf("action %d: %s", done+1, safeMessage(err))
 	} else {
-		run.Status, run.Detail = domain.RunSuccess, fmt.Sprintf("%d acciones ejecutadas", done)
+		run.Status, run.Detail = domain.RunSuccess, fmt.Sprintf("%d actions executed", done)
 	}
 	e.record(ctx, &run)
 }
@@ -190,7 +190,7 @@ func safeMessage(err error) string {
 	if apperror.KindOf(err) != apperror.KindInternal {
 		return err.Error()
 	}
-	return "error interno"
+	return "internal error"
 }
 
 func userErr(msg string) error { return apperror.New(apperror.KindValidation, msg) }
@@ -301,7 +301,7 @@ func (e *Engine) action(ctx context.Context, rule domain.Rule, a domain.Action, 
 		}
 		return e.Notifier.Notify(ctx, who, "automation", domain.Render(a.Text, facts), link)
 	}
-	return fmt.Errorf("accion desconocida: %s", a.Type)
+	return fmt.Errorf("unknown action: %s", a.Type)
 }
 
 // resolveUser picks the user an assignment or notification targets.
@@ -341,7 +341,7 @@ func (e *Engine) resolveUser(ctx context.Context, a domain.Action, snap domain.S
 		}
 		return members[int(runCount%int64(len(members)))], nil
 	}
-	return uuid.Nil, userErr("destinatario desconocido")
+	return uuid.Nil, userErr("unknown recipient")
 }
 
 // RunScheduled runs the scheduled rules that are due at now: for each, the issues its CoreQL query matches (up to
