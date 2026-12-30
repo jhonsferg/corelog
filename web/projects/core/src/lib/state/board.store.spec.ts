@@ -22,7 +22,7 @@ function card(id: string, summary: string, extra: Record<string, unknown> = {}) 
   };
 }
 
-/** Two columns: "Por hacer" has room, "En curso" is full (limit 1, one card). */
+/** Two columns: "To Do" has room, "In Progress" is full (limit 1, one card). */
 function boardDto(overrides: { inProgressCount?: number } = {}) {
   return {
     id: 'board-1',
@@ -33,12 +33,12 @@ function boardDto(overrides: { inProgressCount?: number } = {}) {
     columns: [
       {
         id: 'column-1',
-        name: 'Por hacer',
+        name: 'To Do',
         status: 'open',
         position: 0,
         count: 2,
         cards: [
-          card('issue-1', 'Error al exportar', {
+          card('issue-1', 'Export failed', {
             type: 'bug',
             priority: 'high',
             assignee_id: 'user-1',
@@ -50,7 +50,7 @@ function boardDto(overrides: { inProgressCount?: number } = {}) {
       },
       {
         id: 'column-2',
-        name: 'En curso',
+        name: 'In Progress',
         status: 'in_progress',
         position: 1,
         wip_limit: 1,
@@ -118,7 +118,7 @@ describe('BoardStore', () => {
     request.flush({ data: boardDto({ inProgressCount: 2 }) });
 
     expect(store.board.value()?.columns[1].count).toBe(2);
-    expect(store.announcement()).toBe('Incidencia movida a En curso');
+    expect(store.announcement()).toBe('Issue moved to In Progress');
     expect(store.moveError()).toBeNull();
     backend.verify();
   });
@@ -136,7 +136,7 @@ describe('BoardStore', () => {
       );
 
     expect(store.moveError()).toBe(
-      'La columna destino alcanzó su límite WIP o el flujo no permite ese cambio.',
+      'The target column reached its WIP limit or the workflow does not allow that change.',
     );
     expect(store.board.value()?.columns[0].cards).toHaveLength(2);
     expect(store.announcement()).toBe('');
@@ -155,7 +155,7 @@ describe('BoardStore', () => {
         { status: 409, statusText: 'Conflict' },
       );
 
-    expect(store.moveError()).toContain('no tiene una transición');
+    expect(store.moveError()).toContain('has no transition');
     expect(store.pendingInput()).toBeNull();
     expect(store.board.value()?.columns[0].cards).toHaveLength(2);
     backend.verify();
@@ -169,7 +169,7 @@ describe('BoardStore', () => {
     backend
       .expectOne(MOVE_URL)
       .flush(
-        { error: { message: 'faltan datos', code: 'workflow.validation_failed' } },
+        { error: { message: 'data is missing', code: 'workflow.validation_failed' } },
         { status: 422, statusText: 'Unprocessable' },
       );
 
@@ -186,12 +186,12 @@ describe('BoardStore', () => {
 
     store.move('issue-1', 'column-2');
     backend.expectOne(MOVE_URL).flush({}, { status: 403, statusText: 'Forbidden' });
-    expect(store.moveError()).toBe('No tienes permiso para mover incidencias en este proyecto.');
+    expect(store.moveError()).toBe('You do not have permission to move issues in this project.');
 
     store.clearMoveError();
     store.move('issue-1', 'column-2');
     backend.expectOne(MOVE_URL).flush({}, { status: 500, statusText: 'Server Error' });
-    expect(store.moveError()).toBe('No se pudo mover la incidencia. Intenta de nuevo.');
+    expect(store.moveError()).toBe('The issue could not be moved. Try again.');
     backend.verify();
   });
 
@@ -210,7 +210,7 @@ describe('BoardStore', () => {
     loadBoard(store, backend);
 
     expect(store.moveTargetsFor('issue-1')).toEqual([
-      { id: 'column-2', name: 'En curso', disabled: true },
+      { id: 'column-2', name: 'In Progress', disabled: true },
     ]);
     expect(store.moveTargetsFor('missing')).toEqual([]);
   });
@@ -238,7 +238,7 @@ describe('BoardStore', () => {
     store.saveWipLimit('column-2', '2.5');
     store.saveWipLimit('column-2', 'abc');
 
-    expect(store.moveError()).toBe('El límite WIP debe ser un número entero mayor que 0.');
+    expect(store.moveError()).toBe('The WIP limit must be a whole number greater than 0.');
     backend.verify();
   });
 
@@ -258,13 +258,13 @@ describe('BoardStore', () => {
     store.saveWipLimit('column-2', '4');
     backend.expectOne(WIP_URL).flush({}, { status: 403, statusText: 'Forbidden' });
     expect(store.moveError()).toBe(
-      'Solo el lead del proyecto o el administrador pueden cambiar el límite WIP.',
+      'Only the project lead or the administrator can change the WIP limit.',
     );
 
     store.clearMoveError();
     store.saveWipLimit('column-2', '4');
     backend.expectOne(WIP_URL).flush({}, { status: 500, statusText: 'Server Error' });
-    expect(store.moveError()).toBe('No se pudo guardar el límite WIP. Intenta de nuevo.');
+    expect(store.moveError()).toBe('The WIP limit could not be saved. Try again.');
     backend.verify();
   });
 
@@ -276,11 +276,11 @@ describe('BoardStore', () => {
     const pending = backend.expectOne(MOVE_URL);
     store.load('project-2');
     backend.expectOne('/api/v1/projects/project-2/board').flush({
-      data: { ...boardDto(), project_id: 'project-2', name: 'Otro' },
+      data: { ...boardDto(), project_id: 'project-2', name: 'Other' },
     });
     pending.flush({ data: boardDto({ inProgressCount: 2 }) });
 
-    expect(store.board.value()?.name).toBe('Otro');
+    expect(store.board.value()?.name).toBe('Other');
     backend.verify();
   });
 
