@@ -14,14 +14,11 @@ interface ApiDashboard {
 }
 
 test.describe('paneles', () => {
-  test('el panel principal muestra sus gadgets con el banner de bienvenida', async ({
-    as,
-    audit,
-  }) => {
+  test('the main dashboard shows its gadgets with the welcome banner', async ({ as, audit }) => {
     const page = await as('member');
     await page.goto(appPath('/dashboard'));
     await expect(page.locator('[data-page="dashboard"][data-ready="true"]')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Mi resumen', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'My summary', level: 1 })).toBeVisible();
     await expect(page.locator('.dashboard-welcome__greeting')).toContainText('Hola');
     await expect(page.getByTestId('gadget-assigned_to_me')).toBeVisible();
     await expect(page.getByTestId('gadget-activity_stream')).toBeVisible();
@@ -29,7 +26,7 @@ test.describe('paneles', () => {
     await audit(page, { template: 'wide', name: 'dashboard-home' });
   });
 
-  test('el gestor de paneles pasa la auditoria de maquetacion', async ({ as, audit }) => {
+  test('the dashboard manager passes the layout audit', async ({ as, audit }) => {
     const page = await as('member');
     await page.goto(appPath('/dashboards'));
     await expect(page.locator('[data-page="dashboards"][data-ready="true"]')).toBeVisible();
@@ -39,13 +36,10 @@ test.describe('paneles', () => {
 
   test.describe('flujos', () => {
     test.beforeEach(({}, testInfo) => {
-      test.skip(
-        testInfo.project.name !== 'desktop',
-        'Los flujos se ejecutan en el proyecto desktop',
-      );
+      test.skip(testInfo.project.name !== 'desktop', 'The flows run in the desktop project');
     });
 
-    test('crear un panel desde el gestor, anadir un gadget, guardar y recargar', async ({
+    test('create a dashboard from the manager, add a gadget, save and reload', async ({
       as,
       data,
     }) => {
@@ -60,25 +54,25 @@ test.describe('paneles', () => {
       const id = page.url().split('/').pop() as string;
       data.track('member', `dashboards/${id}`);
       await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
-      await expect(page.getByText('Este panel aún no tiene gadgets')).toBeVisible();
+      await expect(page.getByText('This dashboard has no gadgets yet')).toBeVisible();
 
       await page.getByTestId('dashboard-edit').click();
       await page.getByTestId('dashboard-add-gadget').click();
       await page.getByTestId('catalog-text').click();
-      await page.getByTestId('gadget-title').fill('Aviso del equipo');
-      await page.getByTestId('gadget-field-markdown').fill('Reunión **el lunes** a las 10.');
+      await page.getByTestId('gadget-title').fill('Team notice');
+      await page.getByTestId('gadget-field-markdown').fill('Meeting **on Monday** at 10.');
       await page.getByTestId('gadget-config-apply').getByRole('button').click();
-      await expect(page.getByTestId('gadget-text')).toContainText('Reunión');
+      await expect(page.getByTestId('gadget-text')).toContainText('Meeting');
 
       await page.getByTestId('dashboard-save').click();
       await expect(page.getByTestId('dashboard-edit')).toBeVisible();
 
       await page.reload();
-      await expect(page.getByTestId('gadget-text')).toContainText('el lunes');
-      await expect(page.getByRole('heading', { name: 'Aviso del equipo' })).toBeVisible();
+      await expect(page.getByTestId('gadget-text')).toContainText('on Monday');
+      await expect(page.getByRole('heading', { name: 'Team notice' })).toBeVisible();
     });
 
-    test('mover un gadget a otra columna con el menu y guardar el orden', async ({
+    test('move a gadget to another column with the menu and save the order', async ({
       as,
       api,
       data,
@@ -114,8 +108,8 @@ test.describe('paneles', () => {
       const page = await as('member');
       await page.goto(appPath(`/dashboards/${created.id}`));
       await page.getByTestId('dashboard-edit').click();
-      await page.getByRole('button', { name: 'Opciones de Uno' }).click();
-      await page.getByRole('menuitem', { name: 'Mover a la columna 2' }).click();
+      await page.getByRole('button', { name: 'Options of One' }).click();
+      await page.getByRole('menuitem', { name: 'Move to column 2' }).click();
       await page.getByTestId('dashboard-save').click();
       await expect(page.getByTestId('dashboard-edit')).toBeVisible();
 
@@ -126,7 +120,7 @@ test.describe('paneles', () => {
       expect(stored.data.gadgets.find((g) => g.title === 'Dos')?.column_index).toBe(0);
     });
 
-    test('un panel compartido se ve en solo lectura para otro rol', async ({ as, api, data }) => {
+    test('a shared dashboard is read only for another role', async ({ as, api, data }) => {
       const member = await api('member');
       const acme = await orgIdBySlug(member, 'acme');
       const created = await data.create<ApiDashboard>('member', 'dashboards', {
@@ -136,7 +130,7 @@ test.describe('paneles', () => {
       await member.put(`dashboards/${created.id}/gadgets`, {
         data: {
           gadgets: [
-            { type: 'text', title: 'Nota', config: { markdown: 'Para todos' }, column_index: 0 },
+            { type: 'text', title: 'Note', config: { markdown: 'For everyone' }, column_index: 0 },
           ],
         },
       });
@@ -150,7 +144,7 @@ test.describe('paneles', () => {
       await expect(page.getByRole('link', { name: created.name })).toBeVisible();
       await page.getByRole('link', { name: created.name }).click();
 
-      await expect(page.getByTestId('gadget-text')).toContainText('Para todos');
+      await expect(page.getByTestId('gadget-text')).toContainText('For everyone');
       await expect(page.getByTestId('dashboard-readonly')).toBeVisible();
       await expect(page.getByTestId('dashboard-edit')).toHaveCount(0);
       await expect(page.getByTestId('dashboard-share')).toHaveCount(0);
@@ -162,7 +156,7 @@ test.describe('paneles', () => {
       expect(attempt.status()).toBe(403);
     });
 
-    test('un panel compartido nunca muestra incidencias de un proyecto privado a quien no es miembro', async ({
+    test('a shared dashboard never shows issues of a private project to a non-member', async ({
       as,
       api,
       data,
@@ -193,7 +187,7 @@ test.describe('paneles', () => {
           gadgets: [
             {
               type: 'filter_results',
-              title: 'Del proyecto privado',
+              title: 'From the private project',
               config: { query: `project = ${project.key}`, columns: ['key', 'summary'] },
               column_index: 0,
             },
@@ -213,12 +207,12 @@ test.describe('paneles', () => {
       await viewerPage.goto(appPath(`/dashboards/${dashboard.id}`));
       await expect(viewerPage.getByTestId('gadget-filter_results')).toBeVisible();
       await expect(viewerPage.getByTestId('gadget-filter_results')).toContainText(
-        'El filtro no devuelve incidencias',
+        'The filter returns no issues',
       );
       await expect(viewerPage.locator('body')).not.toContainText(secret);
     });
 
-    test('duplicar un panel visible crea una copia propia y editable', async ({
+    test('duplicating a visible dashboard creates an own editable copy', async ({
       as,
       api,
       data,
@@ -236,19 +230,19 @@ test.describe('paneles', () => {
       const page = await as('member');
       await page.goto(appPath(`/dashboards/${original.id}`));
       await page.getByTestId('dashboard-more').click();
-      await page.getByRole('menuitem', { name: 'Duplicar' }).click();
+      await page.getByRole('menuitem', { name: 'Duplicate' }).click();
       await expect(page).not.toHaveURL(new RegExp(original.id));
       await expect(page).toHaveURL(/\/dashboards\/[0-9a-f-]{36}$/);
       const copyId = page.url().split('/').pop() as string;
       expect(copyId).not.toBe(original.id);
       data.track('member', `dashboards/${copyId}`);
       await expect(
-        page.getByRole('heading', { name: `Copia de ${original.name}`, level: 1 }),
+        page.getByRole('heading', { name: `Copy of ${original.name}`, level: 1 }),
       ).toBeVisible();
       await expect(page.getByTestId('dashboard-edit')).toBeVisible();
     });
 
-    test('un panel propio se puede eliminar escribiendo su nombre', async ({ as, data }) => {
+    test('an own dashboard can be deleted by typing its name', async ({ as, data }) => {
       const role: RoleKey = 'member';
       const created = await data.create<ApiDashboard>(role, 'dashboards', {
         name: data.uniqueName('borrar'),
@@ -258,9 +252,9 @@ test.describe('paneles', () => {
       const page = await as(role);
       await page.goto(appPath('/dashboards'));
       await page.getByTestId(`dashboard-actions-${created.id}`).click();
-      await page.getByRole('menuitem', { name: 'Eliminar' }).click();
+      await page.getByRole('menuitem', { name: 'Delete' }).click();
       const dialog = page.getByRole('dialog');
-      const confirm = dialog.getByRole('button', { name: 'Eliminar panel' });
+      const confirm = dialog.getByRole('button', { name: 'Delete dashboard' });
       await expect(confirm).toBeDisabled();
       await dialog.getByRole('textbox').fill(created.name);
       await confirm.click();
