@@ -2,10 +2,10 @@ import { OrgRole } from '../models/organization.model';
 import { asApiError } from './api-error';
 
 export const ROLE_LABELS: Readonly<Record<OrgRole, string>> = {
-  owner: 'Propietario',
-  admin: 'Administrador',
-  member: 'Miembro',
-  guest: 'Invitado',
+  owner: 'Owner',
+  admin: 'Administrator',
+  member: 'Member',
+  guest: 'Guest',
 };
 
 /** Role choices for invitations. Owners are granted by transfer, not by invitation. */
@@ -18,10 +18,10 @@ export const INVITABLE_ROLE_OPTIONS: readonly {
 }));
 
 export const ROLE_DESCRIPTIONS: Readonly<Record<OrgRole, string>> = {
-  owner: 'Control total de la organización.',
-  admin: 'Gestiona miembros, invitaciones y configuración.',
-  member: 'Trabaja en los proyectos y equipos a los que se le asigna.',
-  guest: 'Acceso limitado a lo que se le comparte.',
+  owner: 'Full control of the organization.',
+  admin: 'Manages members, invitations and settings.',
+  member: 'Works on the projects and teams they are assigned to.',
+  guest: 'Limited access to what is shared with them.',
 };
 
 /** Spanish message for an invitation-acceptance failure, keyed by the API code. */
@@ -30,21 +30,21 @@ export function invitationErrorMessage(error: unknown, invitedEmail?: string): s
   switch (apiError.code) {
     case 'org.email_mismatch':
       return invitedEmail
-        ? `Esta invitación es para ${invitedEmail}. Inicia sesión con esa cuenta para aceptarla.`
-        : 'Esta invitación es para otra cuenta. Inicia sesión con la cuenta invitada.';
+        ? `This invitation is for ${invitedEmail}. Sign in with that account to accept it.`
+        : 'This invitation is for another account. Sign in with the invited account.';
     case 'org.invitation_used':
-      return 'Esta invitación ya se ha utilizado.';
+      return 'This invitation has already been used.';
     case 'org.invitation_revoked':
-      return 'Esta invitación fue revocada. Pide a un administrador que te envíe una nueva.';
+      return 'This invitation was revoked. Ask an administrator to send you a new one.';
     case 'org.invitation_expired':
-      return 'La invitación ha caducado. Pide a un administrador un enlace nuevo.';
+      return 'The invitation has expired. Ask an administrator for a new link.';
     case 'org.already_member':
-      return 'Ya eres miembro de esta organización.';
+      return 'You are already a member of this organization.';
     case 'org.invitation_not_found':
-      return 'Este enlace no es válido.';
+      return 'This link is not valid.';
     default:
       return apiError.code === 'unknown'
-        ? 'No se pudo completar la operación. Inténtalo de nuevo.'
+        ? 'The operation could not be completed. Try again.'
         : apiError.message;
   }
 }
@@ -54,14 +54,14 @@ export function orgCreateErrorMessage(error: unknown): string {
   const apiError = asApiError(error);
   switch (apiError.code) {
     case 'org.limit_reached':
-      return 'Has alcanzado el máximo de organizaciones que puedes crear (5).';
+      return 'You reached the maximum of organizations you can create (5).';
     case 'org.slug_taken':
-      return 'Ese identificador ya está en uso. Elige otro.';
+      return 'That identifier is already in use. Choose another one.';
     case 'org.slug_reserved':
-      return 'Ese identificador está reservado. Elige otro.';
+      return 'That identifier is reserved. Choose another one.';
     default:
       return apiError.code === 'unknown'
-        ? 'No se pudo crear la organización. Inténtalo de nuevo.'
+        ? 'The organization could not be created. Try again.'
         : apiError.message;
   }
 }
