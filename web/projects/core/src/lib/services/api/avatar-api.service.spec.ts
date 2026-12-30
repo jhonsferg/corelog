@@ -63,7 +63,7 @@ describe('AvatarApiService', () => {
 
   it('uploads the file as multipart field "file" and returns the avatar URL', () => {
     const { service, http } = setup();
-    const file = new File(['png'], 'photo.png', { type: 'image/png' });
+    const file = new File(['png'], 'foto.png', { type: 'image/png' });
     let url: string | undefined;
 
     service.uploadMyAvatar(file).subscribe((value) => (url = value));
