@@ -24,13 +24,13 @@ import { Button } from 'primeng/button';
 import { Select } from 'primeng/select';
 
 const WEEKDAYS = [
-  { value: 1, label: 'Monday' },
-  { value: 2, label: 'Tuesday' },
-  { value: 3, label: 'Wednesday' },
-  { value: 4, label: 'Thursday' },
-  { value: 5, label: 'Friday' },
-  { value: 6, label: 'Saturday' },
-  { value: 0, label: 'Sunday' },
+  { value: 1, label: 'Lunes' },
+  { value: 2, label: 'Martes' },
+  { value: 3, label: 'Miércoles' },
+  { value: 4, label: 'Jueves' },
+  { value: 5, label: 'Viernes' },
+  { value: 6, label: 'Sábado' },
+  { value: 0, label: 'Domingo' },
 ];
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => ({
@@ -39,8 +39,8 @@ const HOURS = Array.from({ length: 24 }, (_, hour) => ({
 }));
 
 const FREQUENCIES: Array<{ value: SubscriptionFrequency; label: string }> = [
-  { value: 'daily', label: 'Every day' },
-  { value: 'weekly', label: 'Every week' },
+  { value: 'daily', label: 'Cada día' },
+  { value: 'weekly', label: 'Cada semana' },
 ];
 
 /** Zones offered when the browser cannot list its own. */
@@ -107,13 +107,13 @@ export class FilterSubscriptionDialog {
       weekday: this.frequency() === 'weekly' ? this.weekday() : 0,
       timezone: this.timezone(),
     };
-    await this.run(() => this.store.subscribe(filter.id, schedule), 'Subscription saved');
+    await this.run(() => this.store.subscribe(filter.id, schedule), 'Suscripción guardada');
   }
 
   protected async cancel(): Promise<void> {
     const filter = this.filter();
     if (!filter || this.busy()) return;
-    await this.run(() => this.store.unsubscribe(filter.id), 'Subscription cancelled');
+    await this.run(() => this.store.unsubscribe(filter.id), 'Suscripción cancelada');
   }
 
   private async run(action: () => Promise<void>, message: string): Promise<void> {
