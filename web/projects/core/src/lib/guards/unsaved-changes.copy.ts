@@ -1,5 +1,5 @@
-/** Copy of the unsaved-changes dialog (user-visible). */
-export const UNSAVED_TITLE = 'You have unsaved changes';
-export const UNSAVED_DESCRIPTION = 'If you leave now, the changes you have not saved will be lost.';
-export const UNSAVED_CONFIRM_TEXT = 'Leave';
-export const UNSAVED_CANCEL_TEXT = 'Keep editing';
+/** Copy of the unsaved-changes dialog (user-visible, Spanish). */
+export const UNSAVED_TITLE = 'Tienes cambios sin guardar';
+export const UNSAVED_DESCRIPTION = 'Si sales ahora, los cambios que no has guardado se perderán.';
+export const UNSAVED_CONFIRM_TEXT = 'Salir';
+export const UNSAVED_CANCEL_TEXT = 'Seguir editando';
