@@ -1,5 +1,5 @@
 <div class="note-issue-link">
-  <span class="note-issue-link__label" id="note-issue-link-label">Linked issue</span>
+  <span class="note-issue-link__label" id="note-issue-link-label">Incidencia vinculada</span>
   @if (issueId()) {
     <div class="note-issue-link__current">
       @if (selected(); as current) {
@@ -11,19 +11,19 @@
       } @else if (lookupFailed()) {
         <span class="note-issue-link__issue note-issue-link__issue--missing">
           <i class="pi pi-link" aria-hidden="true"></i>
-          Issue unavailable
+          Incidencia no disponible
         </span>
       } @else {
         <span class="note-issue-link__issue">
           <i class="pi pi-link" aria-hidden="true"></i>
-          Loading issue…
+          Cargando incidencia…
         </span>
       }
       <button
         type="button"
         class="note-issue-link__remove"
-        aria-label="Remove the link with the issue"
-        appTooltip="Remove link"
+        aria-label="Quitar el vínculo con la incidencia"
+        appTooltip="Quitar vínculo"
         [disabled]="disabled()"
         (click)="unlink()"
       >
@@ -34,7 +34,7 @@
     <p-autocomplete
       class="note-issue-link__search"
       optionLabel="label"
-      placeholder="Search by key or summary"
+      placeholder="Buscar por clave o resumen"
       ariaLabelledBy="note-issue-link-label"
       appendTo="body"
       [suggestions]="options()"
@@ -42,7 +42,7 @@
       [forceSelection]="true"
       [delay]="300"
       [disabled]="disabled()"
-      [emptyMessage]="loading() ? 'Searching…' : 'No results'"
+      [emptyMessage]="loading() ? 'Buscando…' : 'Sin resultados'"
       (completeMethod)="search($event.query)"
       (onSelect)="pick($event.value)"
     />
