@@ -28,17 +28,18 @@ import { resetOnLogout } from './session-scoped';
 const STORAGE_PREFIX = 'corelog.board.';
 
 const MESSAGES = {
-  forbidden: 'You do not have permission to move issues in this project.',
+  forbidden: 'No tienes permiso para mover incidencias en este proyecto.',
   unavailable:
-    'The workflow has no transition that takes the issue to that column from its current status.',
-  stale: 'Someone else changed the status of the issue. The board was refreshed; try again.',
-  archived: 'The project is archived and read only.',
-  invalid: 'The issue cannot be dropped there.',
-  failed: 'The issue could not be moved. Try again.',
-  wipOver: 'The column is over its work in progress limit.',
+    'El flujo de trabajo no tiene una transición que lleve la incidencia a esa columna desde su estado actual.',
+  stale:
+    'Otra persona cambió el estado de la incidencia. El tablero se actualizó; inténtalo de nuevo.',
+  archived: 'El proyecto está archivado y es de solo lectura.',
+  invalid: 'No se puede soltar la incidencia ahí.',
+  failed: 'No se pudo mover la incidencia. Intenta de nuevo.',
+  wipOver: 'La columna superó su límite de trabajo en curso.',
 } as const;
 
-/** Message for a failed card move, by the code of the server answer. */
+/** Spanish message for a failed card move, by the code of the server answer. */
 export function boardMoveErrorMessage(error: ApiError): string {
   switch (error.code) {
     case 'issue.transition_unavailable':
@@ -55,28 +56,28 @@ export function boardMoveErrorMessage(error: ApiError): string {
   }
 }
 
-/** Message for a failed change of the board configuration. */
+/** Spanish message for a failed change of the board configuration. */
 export function boardSettingsErrorMessage(error: ApiError): string {
   switch (error.code) {
     case 'board.name_taken':
-      return 'A board with that name already exists in the project.';
+      return 'Ya existe un tablero con ese nombre en el proyecto.';
     case 'board.too_many':
-      return 'The project reached the maximum of 20 boards.';
+      return 'El proyecto alcanzó el máximo de 20 tableros.';
     case 'board.default_not_deletable':
-      return 'The main board of the project cannot be deleted.';
+      return 'El tablero principal del proyecto no se puede eliminar.';
     case 'board.invalid_columns':
       return (
         error.details[0]?.message ||
-        'The columns are not valid. Check the name and statuses of each one.'
+        'Las columnas no son válidas. Revisa el nombre y los estados de cada una.'
       );
     case 'board.invalid_query':
-      return 'The query is not valid. Use the grammar of the examples, for instance: assignee = currentUser().';
+      return 'La consulta no es válida. Usa la gramática de los ejemplos, por ejemplo: assignee = currentUser().';
     case 'project.archived':
       return MESSAGES.archived;
     default:
       return error.status === 403
-        ? 'Only the board administrator can change its settings.'
-        : 'The settings could not be saved. Try again.';
+        ? 'Solo quien administra el tablero puede cambiar su configuración.'
+        : 'No se pudo guardar la configuración. Intenta de nuevo.';
   }
 }
 
@@ -246,7 +247,7 @@ export class BoardViewStore {
   /** Name of a column, for announcements. */
   columnName(columnId: string): string {
     return (
-      this.view.value()?.columns.find((column) => column.id === columnId)?.name ?? 'another column'
+      this.view.value()?.columns.find((column) => column.id === columnId)?.name ?? 'otra columna'
     );
   }
 
@@ -291,7 +292,9 @@ export class BoardViewStore {
     this.api.moveCard(boardId, cardId, input).subscribe({
       next: (result) => {
         const card = this.findCard(cardId);
-        this.announcementState.set(`${card?.key ?? 'Issue'} moved to ${this.columnName(columnId)}`);
+        this.announcementState.set(
+          `${card?.key ?? 'Incidencia'} movida a ${this.columnName(columnId)}`,
+        );
         if (result.wip?.exceeded) this.wipWarningState.set(MESSAGES.wipOver);
         this.refresh();
       },
