@@ -1,40 +1,40 @@
-# 11 · fail2ban y bloqueo permanente
+# 11 · fail2ban and permanent bans
 
-← [10 Nginx como servicio del host](10-nginx-como-servicio-del-host.md) · [Índice](README.md) · Siguiente: [12 DNS y certificados](12-dns-y-certificados-tls.md)
+← [10 Nginx as a host service](10-nginx-como-servicio-del-host.md) · [Index](README.md) · Next: [12 DNS and certificates](12-dns-y-certificados-tls.md)
 
-**Objetivo:** que quien ataca quede bloqueado automáticamente: temporalmente si es un error o un exceso, y **de forma permanente** si accede a recursos privados, usa herramientas de ataque o reincide.
+**Goal:** attackers are blocked automatically: temporarily for a mistake or an excess, and **permanently** if they access private resources, use attack tools or reoffend.
 
-## 1. Cómo encaja
+## 1. How it fits together
 
 ```
-Nginx ──escribe──► access.log / error.log / attacks.log / geo_blocked.log
+Nginx ──writes──► access.log / error.log / attacks.log / geo_blocked.log
                               │
-                       fail2ban lee y cuenta coincidencias (filtros) por IP
-                              │ supera maxretry en findtime
+                       fail2ban reads and counts matches (filters) per IP
+                              │ exceeds maxretry within findtime
                               ▼
-                 banaction = ufw ──► regla REJECT en el firewall (todos los puertos)
+                 banaction = ufw ──► REJECT rule in the firewall (all ports)
 ```
 
-Los **filtros** (`filter.d/*.conf`) definen qué línea de log cuenta como infracción; los **jails** (`jail.local`) deciden qué filtro mirar, dónde, cuántas infracciones toleran y cuánto dura el baneo.
+**Filters** (`filter.d/*.conf`) define which log line counts as an offense; **jails** (`jail.local`) decide which filter to watch, where, how many offenses they tolerate and how long the ban lasts.
 
-## 2. Instalación
+## 2. Installation
 
 ```bash
 apt-get install -y fail2ban
 systemctl enable --now fail2ban
 ```
 
-El jail `sshd` con `backend = systemd` necesita `python3-systemd` (se instala como dependencia en Debian 13).
+The `sshd` jail with `backend = systemd` needs `python3-systemd` (installed as a dependency on Debian 13).
 
-## 3. Configuración
+## 3. Configuration
 
-Archivos: [`recursos/fail2ban/jail.local`](recursos/fail2ban/jail.local) → `/etc/fail2ban/jail.local` y [`recursos/fail2ban/filter.d/`](recursos/fail2ban/filter.d/) → `/etc/fail2ban/filter.d/`.
+Files: [`recursos/fail2ban/jail.local`](recursos/fail2ban/jail.local) → `/etc/fail2ban/jail.local` and [`recursos/fail2ban/filter.d/`](recursos/fail2ban/filter.d/) → `/etc/fail2ban/filter.d/`.
 
-### Valores por defecto
+### Default values
 
 ```ini
 [DEFAULT]
-ignoreip = 127.0.0.1/8 ::1 <TU_IP_PUBLICA>
+ignoreip = 127.0.0.1/8 ::1 <YOUR_PUBLIC_IP>
 bantime  = 1h
 findtime = 10m
 maxretry = 5
@@ -42,26 +42,26 @@ banaction = ufw
 backend  = auto
 ```
 
-- **`ignoreip`**: tu IP de administración **siempre** debe estar aquí (y la de cualquier equipo desde el que hagas pruebas de ataque que no quieras ver baneado). Sin esto, una prueba de seguridad propia puede dejarte fuera.
-- **`banaction = ufw`**: cada baneo es una regla de ufw, con comentario `by Fail2Ban after N attempts against <jail>`, que bloquea todos los puertos de esa IP.
+- **`ignoreip`**: your administration IP must **always** be here (and that of any machine you run attack tests from and do not want banned). Without it, your own security test can lock you out.
+- **`banaction = ufw`**: each ban is a ufw rule, with the comment `by Fail2Ban after N attempts against <jail>`, that blocks all ports for that IP.
 
-### Jails del servidor
+### Server jails
 
-| Jail | Qué vigila | Umbral | Duración |
+| Jail | What it watches | Threshold | Duration |
 |---|---|---|---|
-| `sshd` | Intentos fallidos o conexiones sospechosas (`mode = aggressive`) | 3 | 24 h |
-| `nginx-404` | Exceso de respuestas 404 desde una IP (sondeo de rutas) en `access.log` | 15 en 10 min | 1 h |
-| `nginx-limit-req` | IPs que superan los límites de tasa (`limiting requests` en `error.log`) | 5 | 1 h |
-| `nginx-modsec` | Bloqueos del WAF (`ModSecurity: Access denied`) | 5 en 10 min | 1 h |
-| **`nginx-attack`** | **Accesos a rutas privadas o escáneres** (`attacks.log`) | **3 en 1 h** | **Permanente** |
-| `nginx-geoblock` | IPs de países no permitidos que insisten (`geo_blocked.log`) | 10 en 10 min | 1 día |
-| **`recidive`** | **Cualquier IP baneada 3 veces en un día** (mira el log de fail2ban) | 3 en 1 d | **Permanente** |
+| `sshd` | Failed attempts or suspicious connections (`mode = aggressive`) | 3 | 24 h |
+| `nginx-404` | Excess of 404 responses from one IP (path probing) in `access.log` | 15 in 10 min | 1 h |
+| `nginx-limit-req` | IPs exceeding rate limits (`limiting requests` in `error.log`) | 5 | 1 h |
+| `nginx-modsec` | WAF blocks (`ModSecurity: Access denied`) | 5 in 10 min | 1 h |
+| **`nginx-attack`** | **Access to private paths or scanners** (`attacks.log`) | **3 in 1 h** | **Permanent** |
+| `nginx-geoblock` | IPs from disallowed countries that insist (`geo_blocked.log`) | 10 in 10 min | 1 day |
+| **`recidive`** | **Any IP banned 3 times in a day** (watches the fail2ban log) | 3 in 1 d | **Permanent** |
 
-`bantime = -1` significa baneo **sin fecha de fin**.
+`bantime = -1` means a ban with **no end date**.
 
-### Filtros propios
+### Custom filters
 
-`nginx-attack.conf` — cada línea de `attacks.log` ya es, por construcción, un intento de ataque (el `map` de [07](07-nginx-configuracion.md) solo escribe ahí lo que coincide):
+`nginx-attack.conf` — by construction, every line in `attacks.log` is already an attack attempt (the `map` in [07](07-nginx-configuracion.md) only writes matches there):
 
 ```ini
 [Definition]
@@ -85,7 +85,7 @@ failregex = BLOCKED ip=<HOST> country=
 ignoreregex =
 ```
 
-`nginx-404.conf` — cuenta los 404 de `access.log` (se ignoran `favicon.ico`, `robots.txt`, `apple-touch-icon` y `/.well-known/`):
+`nginx-404.conf` — counts the 404s in `access.log` (`favicon.ico`, `robots.txt`, `apple-touch-icon` and `/.well-known/` are ignored):
 
 ```ini
 [Definition]
@@ -93,40 +93,40 @@ failregex = ^<HOST> [] "(?:GET|POST|HEAD|PUT|DELETE|PATCH) [^"]*" 404
 ignoreregex = ^<HOST> [] "[A-Z]+ /(?:favicon.ico|robots.txt|apple-touch-icon[^ ]*|.well-known/[^ ]*)[ ?]
 ```
 
-> **fail2ban quita la fecha antes de aplicar la expresión.** De la línea `1.2.3.4 [21/Nov/2026:16:30:00 -0500] "GET /x HTTP/2.0" 404 …` queda `1.2.3.4 [] "GET /x HTTP/2.0" 404 …`. Una expresión que espere `[[^]]+]` o la fecha completa **nunca coincide**. `nginx-attack` funciona porque solo exige `^<HOST> [`.
+> **fail2ban removes the date before applying the expression.** The line `1.2.3.4 [21/Nov/2026:16:30:00 -0500] "GET /x HTTP/2.0" 404 …` becomes `1.2.3.4 [] "GET /x HTTP/2.0" 404 …`. An expression expecting `[[^]]+]` or the full date **never matches**. `nginx-attack` works because it only requires `^<HOST> [`.
 
-> **No usar el jail `nginx-botsearch` estándar con un formato de log propio.** Su expresión asume el formato por defecto de Nginx (`<HOST> - - [fecha] "GET /… " 404`); con un `log_format` distinto el jail queda activo pero **inerte**. Esto ocurrió en el servidor documentado y se detectó al probar el filtro contra el log real. Regla general: **todo filtro se prueba con `fail2ban-regex` contra el log real antes de darlo por válido.**
+> **Do not use the standard `nginx-botsearch` jail with a custom log format.** Its expression assumes Nginx's default format (`<HOST> - - [date] "GET /… " 404`); with a different `log_format` the jail is active but **inert**. This happened on the documented server and was detected by testing the filter against the real log. General rule: **every filter is tested with `fail2ban-regex` against the real log before being considered valid.**
 
-### Referencias del servidor anterior
+### References from the previous server
 
-[`filter.d/api-attacks-reference.conf`](recursos/fail2ban/filter.d/api-attacks-reference.conf) y [`modsecurity-reference.conf`](recursos/fail2ban/filter.d/modsecurity-reference.conf) son las variantes que usa el servidor de referencia (expresiones sobre `error.log` para `/.env`, `phpunit`, `eval-stdin.php`, `owa/auth`…). Allí además hay jails `nginx-403` (más de 2 respuestas 403 a rutas sensibles en 5 min → 12 h), `nginx-4xx` (más de 20 errores 4xx en 3 min → 30 min) y `global-attacks` (3 ataques en 5 min → 48 h). **No están activos en el servidor nuevo**, que obtiene el mismo efecto con el `map` de Nginx y un único jail permanente.
+[`filter.d/api-attacks-reference.conf`](recursos/fail2ban/filter.d/api-attacks-reference.conf) and [`modsecurity-reference.conf`](recursos/fail2ban/filter.d/modsecurity-reference.conf) are the variants used by the reference server (expressions over `error.log` for `/.env`, `phpunit`, `eval-stdin.php`, `owa/auth`…). It also has the jails `nginx-403` (more than 2 403 responses on sensitive paths in 5 min → 12 h), `nginx-4xx` (more than 20 4xx errors in 3 min → 30 min) and `global-attacks` (3 attacks in 5 min → 48 h). **They are not active on the new server**, which gets the same effect with the Nginx `map` and a single permanent jail.
 
-## 4. Por qué baneo permanente
+## 4. Why a permanent ban
 
-Una IP que pide `/.env` o `/.git/config` o usa `sqlmap` **no se equivoca**: en una aplicación que no tiene esas rutas, ningún usuario legítimo las pide. Esperar una hora y dejarla volver solo le permite seguir sondeando. Por eso el jail `nginx-attack` y `recidive` son permanentes.
+An IP that requests `/.env` or `/.git/config` or uses `sqlmap` **is not making a mistake**: in an application without those paths, no legitimate user requests them. Waiting an hour and letting it back only lets it keep probing. That is why the `nginx-attack` and `recidive` jails are permanent.
 
-Riesgos y mitigaciones:
+Risks and mitigations:
 
-| Riesgo | Mitigación |
+| Risk | Mitigation |
 |---|---|
-| Un usuario legítimo pide una ruta del mapa por error (p. ej. un enlace roto a `/backup.sql`) | Umbral de **3** infracciones en una hora, no 1 |
-| Tu IP de administración queda baneada tras una prueba | `ignoreip`; o `fail2ban-client unban <IP>` |
-| IP compartida (CGNAT, oficina) | Una sola persona con malas intenciones banea a todos; vigilar los baneos y levantarlos si hay quejas |
-| Las reglas de ufw se acumulan | Revisar periódicamente: `ufw status numbered \| grep -c Fail2Ban`; las IPs de atacantes cambian con el tiempo |
+| A legitimate user requests a mapped path by mistake (e.g. a broken link to `/backup.sql`) | Threshold of **3** offenses in one hour, not 1 |
+| Your administration IP gets banned after a test | `ignoreip`; or `fail2ban-client unban <IP>` |
+| Shared IP (CGNAT, office) | One person with bad intentions bans everyone; watch bans and lift them if there are complaints |
+| ufw rules pile up | Review periodically: `ufw status numbered \| grep -c Fail2Ban`; attacker IPs change over time |
 
-## 5. Comandos de uso diario
+## 5. Everyday commands
 
 ```bash
-fail2ban-client status                       # jails activos
-fail2ban-client status nginx-attack          # baneadas, total de fallos
-fail2ban-client get nginx-attack bantime     # -1 = permanente
-fail2ban-client set nginx-attack banip 203.0.113.9      # banear a mano
-fail2ban-client unban 203.0.113.9            # levantar un baneo (en todos los jails)
-fail2ban-client -t                           # validar la configuración antes de reiniciar
-systemctl restart fail2ban                   # tras editar jail.local o filtros
+fail2ban-client status                       # active jails
+fail2ban-client status nginx-attack          # banned IPs, total failures
+fail2ban-client get nginx-attack bantime     # -1 = permanent
+fail2ban-client set nginx-attack banip 203.0.113.9      # ban by hand
+fail2ban-client unban 203.0.113.9            # lift a ban (in every jail)
+fail2ban-client -t                           # validate the configuration before restarting
+systemctl restart fail2ban                   # after editing jail.local or filters
 ```
 
-Probar un filtro contra una línea de log **sin** activarlo:
+Test a filter against a log line **without** activating it:
 
 ```bash
 fail2ban-regex '1.2.3.4 [21/Nov/2026:15:50:17 -0500] "GET /.env HTTP/1.1" 444 host="x" ua="y"' \
@@ -134,54 +134,54 @@ fail2ban-regex '1.2.3.4 [21/Nov/2026:15:50:17 -0500] "GET /.env HTTP/1.1" 444 ho
 # Lines: 1 lines, 0 ignored, 1 matched, 0 missed
 ```
 
-> `fail2ban-regex` espera la **línea como argumento** o un **archivo de log**. Pasarla por `stdin` con `-` se interpreta como el texto literal `-` y da `0 matched`, lo que parece un fallo del filtro y no lo es.
+> `fail2ban-regex` expects the **line as an argument** or a **log file**. Piping it through `stdin` with `-` is interpreted as the literal text `-` and gives `0 matched`, which looks like a filter failure and is not.
 
-## 6. Prueba de extremo a extremo
+## 6. End-to-end test
 
-Desde un equipo **que no esté en `ignoreip`** y dentro del país permitido:
+From a machine that is **not in `ignoreip`** and inside the allowed country:
 
 ```bash
 UA="Mozilla/5.0 Chrome/120"
 for p in /.git/config /wp-login.php /backup.sql; do
   curl -s -o /dev/null -m 8 -A "$UA" -w "GET $p -> %{http_code}\n" https://api.example.com$p
 done
-# 000 000 000 (conexión cerrada sin respuesta)
+# 000 000 000 (connection closed without a response)
 ```
 
-En el servidor:
+On the server:
 
 ```bash
-tail -3 /var/log/nginx/attacks.log                         # las tres peticiones, status 444
+tail -3 /var/log/nginx/attacks.log                         # the three requests, status 444
 fail2ban-client status nginx-attack                        # Currently banned: 1
 ufw status | grep Fail2Ban                                 # REJECT <IP> # by Fail2Ban after 3 attempts…
 ```
 
-Y desde el equipo de prueba, la siguiente conexión es rechazada (`connection refused`). **Después, levantar el baneo de prueba:**
+And from the test machine, the next connection is refused (`connection refused`). **Then lift the test ban:**
 
 ```bash
-fail2ban-client unban <IP_DEL_EQUIPO_DE_PRUEBA>
-ufw status | grep -c <IP_DEL_EQUIPO_DE_PRUEBA>             # 0
+fail2ban-client unban <TEST_MACHINE_IP>
+ufw status | grep -c <TEST_MACHINE_IP>                     # 0
 ```
 
-Verificado también `nginx-404`: 18 peticiones a rutas inexistentes desde un equipo del país permitido dieron 404 y el jail baneó la IP (regla `nginx-404` en ufw); tras levantar el baneo la API volvió a responder.
+`nginx-404` was also verified: 18 requests to nonexistent paths from a machine in the allowed country returned 404 and the jail banned the IP (`nginx-404` rule in ufw); after lifting the ban the API answered again.
 
-Verificado en el servidor documentado: las tres peticiones se cortaron, el jail baneó la IP de forma permanente (`bantime -1`), la regla apareció en ufw y la IP dejó de recibir respuesta. Un `User-Agent` `sqlmap` también se cortó y quedó registrado.
+Verified on the documented server: the three requests were cut, the jail banned the IP permanently (`bantime -1`), the rule appeared in ufw and the IP stopped receiving responses. A `sqlmap` `User-Agent` was also cut and logged.
 
-## 7. Ajustes
+## 7. Adjustments
 
-- **Más estricto**: bajar `maxretry` de `nginx-attack` a 1–2 si la aplicación no tiene rutas ambiguas.
-- **Más permisivo**: subir `findtime`, o cambiar `bantime = -1` por `7d`.
-- **Nuevas rutas a bloquear**: se agregan al `map` de Nginx ([07](07-nginx-configuracion.md)); fail2ban las cuenta automáticamente porque lee `attacks.log`.
-- **Notificaciones**: la acción `%(action_mwl)s` envía correo con registros; para webhooks, usar una acción propia que llame a `curl`.
+- **Stricter**: lower the `maxretry` of `nginx-attack` to 1–2 if the application has no ambiguous paths.
+- **More lenient**: raise `findtime`, or change `bantime = -1` to `7d`.
+- **New paths to block**: add them to the Nginx `map` ([07](07-nginx-configuracion.md)); fail2ban counts them automatically because it reads `attacks.log`.
+- **Notifications**: the `%(action_mwl)s` action sends an email with logs; for webhooks, use a custom action that calls `curl`.
 
-## 8. Verificación
+## 8. Verification
 
-| Comprobación | Resultado esperado |
+| Check | Expected result |
 |---|---|
 | `fail2ban-client -t` | `OK: configuration test is successful` |
-| `fail2ban-client status` | Los 7 jails listados |
+| `fail2ban-client status` | The 7 jails listed |
 | `fail2ban-client get nginx-attack bantime` | `-1` |
-| `fail2ban-client get sshd ignoreip` | Incluye tu IP |
-| Prueba de la sección 6 | Baneo y regla en ufw; luego levantado |
+| `fail2ban-client get sshd ignoreip` | Includes your IP |
+| Test in section 6 | Ban and ufw rule; then lifted |
 
-Continuar con [12 · DNS y certificados](12-dns-y-certificados-tls.md).
+Continue with [12 · DNS and certificates](12-dns-y-certificados-tls.md).
