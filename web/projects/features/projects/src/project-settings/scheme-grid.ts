@@ -160,7 +160,7 @@ export const LEAD_LOCKED: Readonly<Record<string, string>> = {
 
 const VIEW_ROLES: readonly PermissionHolder[] = ['lead', 'contributor', 'viewer'];
 
-/** Rule problems of a grid, in Spanish, before the server checks them. */
+/** Rule problems of a grid, before the server checks them. */
 export function schemeProblems(grid: SchemeGrid): string[] {
   const problems: string[] = [];
   if (!hasHolder(grid, 'manage_members', 'lead')) {
