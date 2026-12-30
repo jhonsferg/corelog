@@ -91,7 +91,7 @@ describe('moveCardInView', () => {
       ...base,
       unmappedColumn: {
         id: UNMAPPED_COLUMN_ID,
-        name: 'Unassigned',
+        name: 'Sin asignar',
         statusIds: ['x'],
         count: 1,
         total: 1,
