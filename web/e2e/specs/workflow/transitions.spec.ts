@@ -9,8 +9,8 @@ import {
   userIdOf,
 } from '../../lib/workflow-api.ts';
 
-test.describe('transiciones de incidencias', () => {
-  test('una transición solo para el responsable la ve quien está asignado y no el resto', async ({
+test.describe('issue transitions', () => {
+  test('a transition only for the assignee is seen by whoever is assigned and not by the rest', async ({
     as,
     api,
     data,
@@ -29,13 +29,13 @@ test.describe('transiciones de incidencias', () => {
     expect(target, 'a second status to move to').toBeDefined();
     await addTransitionViaApi(owner, project.id, {
       id: 'tomar',
-      name: 'Tomar para mí',
+      name: 'Take for me',
       from: [base.initial_status_id],
       to: (target as { id: string }).id,
       conditions: [{ type: 'is_assignee' }],
     });
 
-    const issue = await createIssueViaApi(owner, project.id, 'Solo para el responsable', {
+    const issue = await createIssueViaApi(owner, project.id, 'Only for the assignee', {
       assignee_id: await userIdOf(owner),
     });
 
@@ -55,11 +55,11 @@ test.describe('transiciones de incidencias', () => {
     await assignee.getByTestId('transition-button').click();
     await assignee.getByTestId('transition-option-tomar').click();
     await expect(
-      assignee.getByText(`Estado cambiado a «${(target as { name: string }).name}»`).first(),
+      assignee.getByText(`Status changed to "${(target as { name: string }).name}"`).first(),
     ).toBeVisible();
   });
 
-  test('mover una tarjeta en el tablero usa el flujo y el servidor explica cuando no hay transición', async ({
+  test('moving a card on the board uses the workflow and the server explains when there is no transition', async ({
     as,
     api,
     data,
@@ -69,7 +69,7 @@ test.describe('transiciones de incidencias', () => {
     // A Kanban board lists every issue; a Scrum board only shows the active sprint.
     const project = await createProjectViaApi(owner, acme, data.uniqueName('wfb'));
     data.trackProject('owner', project);
-    const issue = await createIssueViaApi(owner, project.id, 'Tarjeta del tablero');
+    const issue = await createIssueViaApi(owner, project.id, 'Board card');
 
     const page = await as('owner');
     await page.goto(appPath(`/projects/${project.key}/board`));
@@ -78,7 +78,7 @@ test.describe('transiciones de incidencias', () => {
     await card.getByRole('button', { name: /^Mover .* a otra columna$/ }).click();
     // The menu lists the other columns; pick the first one.
     await page.getByRole('menuitem').first().click();
-    await expect(page.getByRole('status').filter({ hasText: 'movida a' })).toHaveCount(1);
+    await expect(page.getByRole('status').filter({ hasText: 'moved to' })).toHaveCount(1);
 
     const moved = await owner.get(`issues/${issue.id}`);
     expect(moved.ok()).toBe(true);
