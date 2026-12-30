@@ -73,7 +73,7 @@ func burnFixture() (SprintInfo, []ScopeEvent, []IssueRow, []StatusChange) {
 func TestBurndownPointsGolden(t *testing.T) {
 	s, e, i, h := burnFixture()
 	r := BuildBurn(s, e, i, h, MetricPoints, false, time.UTC, ts("2024-02-01T00:00:00Z"))
-	if len(r.Series) != 2 || r.Series[0].Name != "Remaining" || r.Series[1].Name != "Ideal" {
+	if len(r.Series) != 2 || r.Series[0].Name != "Restante" || r.Series[1].Name != "Ideal" {
 		t.Fatalf("series = %+v", r.Series)
 	}
 	eq(t, "remaining", ys(r.Series[0]), []float64{10, 5, 9, 4, 0})
@@ -200,7 +200,7 @@ func TestSprintSummary(t *testing.T) {
 	if r.Summary["completion_percent"] != 60.0 || len(r.Series[0].Points) != 5 || len(r.Table.Rows) != 2 {
 		t.Fatalf("%+v", r)
 	}
-	if r.Table.Rows[0][2] != "Completed" || r.Table.Rows[0][4] != "Yes" || r.Table.Rows[1][3] != nil {
+	if r.Table.Rows[0][2] != "Completada" || r.Table.Rows[0][4] != "Sí" || r.Table.Rows[1][3] != nil {
 		t.Fatalf("rows = %v", r.Table.Rows)
 	}
 	if BuildSprintSummary(SprintSummary{}).Summary["completion_percent"] != nil {
