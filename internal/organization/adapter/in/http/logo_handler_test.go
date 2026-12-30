@@ -36,10 +36,10 @@ var logoRank = map[string]int{"guest": 1, "member": 2, "admin": 3, "owner": 4}
 func (f *logoFakeRoles) RequireRole(_ context.Context, userID, orgID uuid.UUID, min string) error {
 	role, ok := f.members[[2]uuid.UUID{orgID, userID}]
 	if !ok {
-		return apperror.WithCode(apperror.KindNotFound, "org.not_found", "Organización no encontrada")
+		return apperror.WithCode(apperror.KindNotFound, "org.not_found", "Organization not found")
 	}
 	if logoRank[role] < logoRank[min] {
-		return apperror.WithCode(apperror.KindForbidden, "org.forbidden", "No tienes permiso")
+		return apperror.WithCode(apperror.KindForbidden, "org.forbidden", "You do not have permission")
 	}
 	return nil
 }
@@ -277,7 +277,7 @@ func TestLogoUploadRejections(t *testing.T) {
 		status int
 		code   string
 	}{
-		{"text declared as png", []byte("no soy una imagen"), http.StatusUnprocessableEntity, "org.logo_invalid"},
+		{"text declared as png", []byte("I am not an image"), http.StatusUnprocessableEntity, "org.logo_invalid"},
 		{"dimension bomb", logoPNG(t, 4097, 1), http.StatusUnprocessableEntity, "org.logo_invalid"},
 		{"oversize", make([]byte, 2<<20+1), http.StatusRequestEntityTooLarge, "org.logo_too_large"},
 	}
@@ -294,7 +294,7 @@ func TestLogoUploadRejections(t *testing.T) {
 	}
 
 	t.Run("missing file field", func(t *testing.T) {
-		body, ct := logoMultipart(t, "otro", "image/png", logoPNG(t, 8, 8))
+		body, ct := logoMultipart(t, "other", "image/png", logoPNG(t, 8, 8))
 		rec := env.do(http.MethodPut, env.path(), env.owner, body, ct, nil)
 		if rec.Code != http.StatusUnprocessableEntity || logoErrorCode(t, rec) != "org.logo_invalid" {
 			t.Fatalf("got %d %s", rec.Code, rec.Body.String())
