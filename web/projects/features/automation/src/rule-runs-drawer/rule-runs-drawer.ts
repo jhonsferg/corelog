@@ -28,9 +28,9 @@ type Filter = 'all' | AutomationRunStatus;
 type LoadStatus = 'loading' | 'ready' | 'error';
 
 const LABELS: Readonly<Record<AutomationRunStatus, string>> = {
-  success: 'Successful',
-  skipped: 'Skipped',
-  failed: 'Failed',
+  success: 'Correcta',
+  skipped: 'Omitida',
+  failed: 'Fallida',
 };
 const TONES: Readonly<Record<AutomationRunStatus, Tone>> = {
   success: 'green',
@@ -65,10 +65,10 @@ export class RuleRunsDrawer {
   protected readonly runs = signal<readonly AutomationRun[]>([]);
   protected readonly filter = signal<Filter>('all');
   protected readonly filters: readonly { value: Filter; label: string }[] = [
-    { value: 'all', label: 'All' },
-    { value: 'success', label: 'Successful' },
-    { value: 'failed', label: 'Failed' },
-    { value: 'skipped', label: 'Skipped' },
+    { value: 'all', label: 'Todas' },
+    { value: 'success', label: 'Correctas' },
+    { value: 'failed', label: 'Fallidas' },
+    { value: 'skipped', label: 'Omitidas' },
   ];
   protected readonly labels = LABELS;
   protected readonly tones = TONES;
