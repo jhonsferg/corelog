@@ -2,7 +2,7 @@ export const PALETTE_SIZE = 12;
 
 const HEX_PATTERN = /^#[0-9a-fA-F]{6}$/;
 
-export const HEX_COLOR_ERROR = 'Use a 6-digit hexadecimal color, for example: #RRGGBB.';
+export const HEX_COLOR_ERROR = 'Usa un color hexadecimal de 6 dígitos, por ejemplo: #RRGGBB.';
 
 /** Value stored for a palette swatch: 'palette-N' maps to --cl-palette-N. */
 export function paletteValue(index: number): string {
@@ -41,20 +41,20 @@ export function nextPaletteIndex(key: string, current: number): number | null {
   }
 }
 
-/** Names of the palette colors, in palette order. They are the accessible names of the swatches. */
+/** Spanish names of the palette colors, in palette order. They are the accessible names of the swatches. */
 export const PALETTE_NAMES: readonly string[] = [
-  'Red',
-  'Orange',
-  'Yellow',
-  'Lime green',
-  'Mint',
-  'Sky blue',
-  'Blue',
-  'Violet',
-  'Lavender',
-  'Pink',
-  'Gray',
-  'Blue gray',
+  'Rojo',
+  'Naranja',
+  'Amarillo',
+  'Verde lima',
+  'Menta',
+  'Celeste',
+  'Azul',
+  'Violeta',
+  'Lavanda',
+  'Rosa',
+  'Gris',
+  'Gris azulado',
 ];
 
 /** Name of palette color 1..12. */
