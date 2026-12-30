@@ -67,7 +67,7 @@ describe('NotificationSchemeStore', () => {
             new HttpErrorResponse({
               status: 422,
               error: {
-                error: { code: 'notification.scheme_invalid', message: 'Esquema inválido' },
+                error: { code: 'notification.scheme_invalid', message: 'Invalid scheme' },
               },
             }),
         ),
