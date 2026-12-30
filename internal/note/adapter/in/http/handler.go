@@ -322,7 +322,7 @@ func writeList(w http.ResponseWriter, data []noteResponse, meta listMeta) {
 func currentUser(w http.ResponseWriter, r *http.Request) (uuid.UUID, bool) {
 	userID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autenticado"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authenticated"))
 		return uuid.Nil, false
 	}
 	return userID, true
