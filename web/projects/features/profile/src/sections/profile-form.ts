@@ -55,9 +55,9 @@ interface ProfileValues {
 }
 
 const NAME_MESSAGES = {
-  required: 'Enter your name',
-  maxlength: 'It is too long',
-  pattern: 'Use only letters, spaces, hyphens and apostrophes',
+  required: 'Escribe tu nombre',
+  maxlength: 'Es demasiado largo',
+  pattern: 'Usa solo letras, espacios, guiones y apóstrofes',
 } as const;
 
 /** Given names and surnames as the form edits them; an older account only has the full name. */
@@ -70,7 +70,7 @@ function namesOf(user: User): { firstName: string; lastName: string } {
 }
 
 function timezoneRequired(control: AbstractControl<string>): ValidationErrors | null {
-  return control.value ? null : { invalid: 'Choose a time zone' };
+  return control.value ? null : { invalid: 'Elige una zona horaria' };
 }
 
 function valuesOf(user: User): ProfileValues {
@@ -168,14 +168,13 @@ export class ProfileForm {
     if (errors['maxlength']) {
       return name === 'firstName' || name === 'lastName'
         ? NAME_MESSAGES.maxlength
-        : `At most ${MAX_TEXT_LENGTH} characters`;
+        : `Máximo ${MAX_TEXT_LENGTH} caracteres`;
     }
     if (name === 'firstName' || name === 'lastName') {
       if (errors['required']) return NAME_MESSAGES.required;
       if (errors['pattern']) return NAME_MESSAGES.pattern;
     }
-    if (name === 'phone' && errors['phone'])
-      return 'The phone number is not valid for the chosen country';
+    if (name === 'phone' && errors['phone']) return 'El teléfono no es válido para el país elegido';
     return undefined;
   }
 
