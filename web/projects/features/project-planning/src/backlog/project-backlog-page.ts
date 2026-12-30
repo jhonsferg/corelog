@@ -45,7 +45,7 @@ import { BacklogIssuePanel } from './backlog-issue-panel';
 import { BacklogDestination, BacklogRankRequest, BacklogSectionView } from './backlog-section';
 
 const LOAD_ERROR_MESSAGE =
-  'The backlog could not be loaded. Check that you have access to the project and try again.';
+  'No se pudo cargar el backlog. Verifica que tengas acceso al proyecto e intenta de nuevo.';
 const WIDE_QUERY = '(min-width: 1100px)';
 
 /**
@@ -179,8 +179,8 @@ export class ProjectBacklogPage {
 
   protected onCreateIssue(summary: string, section: BacklogSection): void {
     this.store.createIssue(summary, section.sprint?.id ?? null).subscribe({
-      next: () => this.notify.success('Issue created'),
-      error: () => this.notify.error('The issue could not be created. Try again.'),
+      next: () => this.notify.success('Incidencia creada'),
+      error: () => this.notify.error('No se pudo crear la incidencia. Intenta de nuevo.'),
     });
   }
 
@@ -250,10 +250,10 @@ export class ProjectBacklogPage {
         this.store.refresh();
         this.notify.success(
           mode === 'create'
-            ? `Sprint "${saved.name}" created`
+            ? `Sprint «${saved.name}» creado`
             : mode === 'edit'
-              ? 'Sprint updated'
-              : `Sprint "${saved.name}" started`,
+              ? 'Sprint actualizado'
+              : `Sprint «${saved.name}» iniciado`,
         );
       },
       error: (error: unknown) => {
@@ -292,7 +292,7 @@ export class ProjectBacklogPage {
         this.completeBusy.set(false);
         this.completeOpen.set(false);
         this.store.refresh();
-        this.notify.success(`Sprint "${result.sprint.name}" completed`);
+        this.notify.success(`Sprint «${result.sprint.name}» completado`);
         void this.router.navigateByUrl(projectPath(project, `sprints/${sprint.id}/report`));
       },
       error: (error: unknown) => {
@@ -311,7 +311,7 @@ export class ProjectBacklogPage {
         this.deleteBusy.set(false);
         this.deleteTarget.set(null);
         this.store.refresh();
-        this.notify.success(`Sprint "${sprint.name}" deleted`);
+        this.notify.success(`Sprint «${sprint.name}» eliminado`);
       },
       error: (error: unknown) => {
         this.deleteBusy.set(false);
