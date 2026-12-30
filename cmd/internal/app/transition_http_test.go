@@ -79,7 +79,7 @@ func (e *transitionEnv) exec(query string, args ...any) {
 func (e *transitionEnv) createIssue(token string) string {
 	e.t.Helper()
 	status, body := e.client.do(http.MethodPost, "/issues", token, map[string]any{
-		"summary": "Incidencia de prueba", "description": "Texto", "project_id": e.project.String(),
+		"summary": "Test issue", "description": "Texto", "project_id": e.project.String(),
 	})
 	if status != http.StatusCreated {
 		e.t.Fatalf("create issue: %d %v", status, body)
@@ -278,7 +278,7 @@ func TestTransitionValidatorsAndRequiredFieldsThroughTheRealRouter(t *testing.T)
 	}
 
 	status, body = env.client.do(http.MethodPost, path, env.contrib, map[string]any{
-		"transition_id": "complete", "comment": "Hecho y verificado", "fields": map[string]string{"story_points": "8"},
+		"transition_id": "complete", "comment": "Done and verified", "fields": map[string]string{"story_points": "8"},
 	})
 	if status != http.StatusOK {
 		t.Fatalf("complete with input: %d %v", status, body)
@@ -287,7 +287,7 @@ func TestTransitionValidatorsAndRequiredFieldsThroughTheRealRouter(t *testing.T)
 		t.Fatalf("completed issue = %v", data)
 	}
 	var comments int
-	if err := env.db.Get(&comments, `SELECT count(*) FROM comments WHERE issue_id = $1 AND body = 'Hecho y verificado'`, issueID); err != nil || comments != 1 {
+	if err := env.db.Get(&comments, `SELECT count(*) FROM comments WHERE issue_id = $1 AND body = 'Done and verified'`, issueID); err != nil || comments != 1 {
 		t.Fatalf("transition comment saved %d times (%v)", comments, err)
 	}
 }
