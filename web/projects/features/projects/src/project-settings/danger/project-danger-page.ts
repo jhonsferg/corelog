@@ -59,7 +59,7 @@ export class ProjectDangerPage {
         this.busy.set(false);
         this.archiveOpen.set(false);
         this.current.setProject(updated);
-        this.notify.success(archiving ? 'Project archived' : 'Project restored');
+        this.notify.success(archiving ? 'Proyecto archivado' : 'Proyecto restaurado');
       },
       error: (error: unknown) => {
         this.busy.set(false);
@@ -67,7 +67,7 @@ export class ProjectDangerPage {
         this.failure.set(
           settingsErrorMessage(
             error,
-            archiving ? 'The project could not be archived.' : 'The project could not be restored.',
+            archiving ? 'No se pudo archivar el proyecto.' : 'No se pudo restaurar el proyecto.',
           ),
         );
       },
@@ -85,13 +85,13 @@ export class ProjectDangerPage {
         next: () => {
           this.busy.set(false);
           this.deleteOpen.set(false);
-          this.notify.success(`Project ${project.name} was deleted`);
+          this.notify.success(`El proyecto ${project.name} se eliminó`);
           void this.router.navigateByUrl(PROJECTS_PATH);
         },
         error: (error: unknown) => {
           this.busy.set(false);
           this.deleteOpen.set(false);
-          this.failure.set(settingsErrorMessage(error, 'The project could not be deleted.'));
+          this.failure.set(settingsErrorMessage(error, 'No se pudo eliminar el proyecto.'));
         },
       });
   }
