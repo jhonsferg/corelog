@@ -47,9 +47,9 @@ export const MEMBER_NAMES_SOURCE = new InjectionToken<MemberNamesSource>('MEMBER
 });
 
 /** Name shown for an id that is not (or no longer) a member of the active organization. */
-export const UNKNOWN_MEMBER_NAME = 'Unknown user';
+export const UNKNOWN_MEMBER_NAME = 'Usuario desconocido';
 /** Placeholder shown while the member list of the organization is still loading. */
-export const LOADING_MEMBER_NAME = 'Loading…';
+export const LOADING_MEMBER_NAME = 'Cargando…';
 
 /**
  * Issue state: the paged list, the selected issue and the collaboration data of the issue
