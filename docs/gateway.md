@@ -9,7 +9,7 @@ Guide to CoreLog's **optional** gateway for the VPS: Traefik v3 acts as API gate
 | `deploy/gateway/traefik-tracing.yml` | The same plus OTLP traces to the Collector (selected with `GATEWAY_STATIC_CONFIG`) |
 | `deploy/gateway/dynamic/` | Reusable middlewares and transports (reloaded automatically); `forward-auth-identity` placeholder |
 | `deploy/vps/nginx/` | Templates of the host nginx vhosts and their change procedure |
-| `deploy/compose/observability.yml` | Only the Collector and **Jaeger** (traces only) ([observabilidad.md](observabilidad.md)) |
+| `deploy/compose/observability.yml` | Only the Collector and **Jaeger** (traces only) ([observability.md](observability.md)) |
 
 ## 1. Architecture
 
