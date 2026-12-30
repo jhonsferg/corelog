@@ -28,7 +28,7 @@ func NewHandler(service port.Service, jwtSecret string) *Handler {
 func actorFrom(r *http.Request) (uuid.UUID, error) {
 	id, ok := middleware.UserIDFromContext(r.Context())
 	if !ok {
-		return uuid.Nil, apperror.New(apperror.KindUnauthorized, "authentication required")
+		return uuid.Nil, apperror.New(apperror.KindUnauthorized, "autenticación requerida")
 	}
 	return id, nil
 }
@@ -36,7 +36,7 @@ func actorFrom(r *http.Request) (uuid.UUID, error) {
 func pathUUID(r *http.Request, name string) (uuid.UUID, error) {
 	id, err := uuid.Parse(chi.URLParam(r, name))
 	if err != nil {
-		return uuid.Nil, apperror.WithCode(apperror.KindValidation, "team.id_invalid", "identifier not valid")
+		return uuid.Nil, apperror.WithCode(apperror.KindValidation, "team.id_invalid", "identificador no válido")
 	}
 	return id, nil
 }
@@ -46,7 +46,7 @@ func decodeStrict(r *http.Request, dst any) error {
 	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(dst); err != nil {
-		return apperror.New(apperror.KindValidation, "request body not valid")
+		return apperror.New(apperror.KindValidation, "cuerpo de la petición no válido")
 	}
 	if err := validation.Struct(dst); err != nil {
 		return validation.Failed(dst, err)
@@ -222,7 +222,7 @@ func (h *Handler) AddMember(w http.ResponseWriter, r *http.Request) {
 	}
 	userID, err := uuid.Parse(req.UserID)
 	if err != nil {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "team.user_id_invalid", "user_id not valid"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "team.user_id_invalid", "user_id no válido"))
 		return
 	}
 
