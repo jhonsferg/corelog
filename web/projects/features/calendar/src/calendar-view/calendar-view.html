@@ -1,11 +1,11 @@
-<section class="calendar-view" aria-label="Calendar" data-testid="calendar-view">
+<section class="calendar-view" aria-label="Calendario" data-testid="calendar-view">
   <div class="calendar-view__toolbar">
     <div class="calendar-view__nav">
       <button
         type="button"
         class="calendar-view__arrow"
-        aria-label="Previous"
-        appTooltip="Previous"
+        aria-label="Anterior"
+        appTooltip="Anterior"
         data-testid="calendar-prev"
         (click)="store.shift(-1)"
       >
@@ -14,8 +14,8 @@
       <button
         type="button"
         class="calendar-view__arrow"
-        aria-label="Next"
-        appTooltip="Next"
+        aria-label="Siguiente"
+        appTooltip="Siguiente"
         data-testid="calendar-next"
         (click)="store.shift(1)"
       >
@@ -25,7 +25,7 @@
         {{ title() }}
       </h2>
       <p-button
-        label="Today"
+        label="Hoy"
         severity="secondary"
         [outlined]="true"
         data-testid="calendar-today"
@@ -34,7 +34,7 @@
     </div>
 
     <div class="calendar-view__actions">
-      <div role="group" aria-label="Calendar view" data-testid="calendar-views">
+      <div role="group" aria-label="Vista del calendario" data-testid="calendar-views">
         <p-selectbutton
           optionLabel="label"
           optionValue="value"
@@ -45,7 +45,7 @@
         />
       </div>
       <p-button
-        label="Subscribe (ICS)"
+        label="Suscribirse (ICS)"
         icon="pi pi-link"
         severity="secondary"
         [outlined]="true"
@@ -53,7 +53,7 @@
         (onClick)="openFeed()"
       />
       <p-button
-        label="New event"
+        label="Nuevo evento"
         icon="pi pi-plus"
         data-testid="calendar-new"
         (onClick)="newEvent()"
@@ -62,7 +62,7 @@
   </div>
 
   <div class="calendar-view__filters">
-    <ul class="calendar-view__legend" aria-label="What to show">
+    <ul class="calendar-view__legend" aria-label="Qué mostrar">
       @for (group of groups; track group) {
         <li>
           <button
@@ -84,11 +84,11 @@
       <p-multiselect
         class="calendar-view__projects"
         display="chip"
-        placeholder="All projects"
+        placeholder="Todos los proyectos"
         optionLabel="label"
         optionValue="value"
         appendTo="body"
-        ariaLabel="Filter by project"
+        ariaLabel="Filtrar por proyecto"
         [options]="projectOptions()"
         [filter]="projectOptions().length > 6"
         [maxSelectedLabels]="2"
@@ -101,8 +101,8 @@
 
   @if (store.truncated()) {
     <p class="calendar-view__notice" role="status">
-      There are too many items in this period and only the first ones are shown. Narrow the period
-      or filter by project.
+      Hay demasiados elementos en este periodo y solo se muestran los primeros. Acota el periodo o
+      filtra por proyecto.
     </p>
   }
 
@@ -133,8 +133,8 @@
             <p class="calendar-view__empty" role="status">
               <i class="pi pi-calendar" aria-hidden="true"></i>
               <span>
-                <strong>There is nothing in this period.</strong>
-                Create an event or change month.
+                <strong>No hay nada en este periodo.</strong>
+                Crea un evento o cambia de mes.
               </span>
             </p>
           }
@@ -186,22 +186,22 @@
 @if (isRecurring()) {
   <app-dialog
     size="sm"
-    heading="Delete recurring event"
-    subtitle="Choose what you want to delete."
+    heading="Eliminar evento repetido"
+    subtitle="Elige qué quieres eliminar."
     [open]="deleteOpen()"
     [stacked]="true"
     (closeRequested)="cancelDelete()"
   >
     <p class="calendar-view__delete-copy" data-testid="delete-choice">
-      This event repeats. You can cancel only this occurrence or delete the whole series.
+      Este evento se repite. Puedes cancelar solo esta ocurrencia o eliminar toda la serie.
     </p>
     @if (deleteError(); as message) {
       <p class="calendar-view__error" role="alert">{{ message }}</p>
     }
-    <p-button dialogFooter label="Cancel" severity="secondary" (onClick)="cancelDelete()" />
+    <p-button dialogFooter label="Cancelar" severity="secondary" (onClick)="cancelDelete()" />
     <p-button
       dialogFooter
-      label="Only this occurrence"
+      label="Solo esta ocurrencia"
       severity="danger"
       [outlined]="true"
       data-testid="delete-occurrence"
@@ -210,7 +210,7 @@
     />
     <p-button
       dialogFooter
-      label="The whole series"
+      label="Toda la serie"
       severity="danger"
       data-testid="delete-series"
       [loading]="deleteBusy()"
@@ -219,9 +219,9 @@
   </app-dialog>
 } @else {
   <app-confirm-modal
-    title="Delete event"
-    description="The event will be deleted for all invited people. This action cannot be undone."
-    confirmText="Delete"
+    title="Eliminar evento"
+    description="El evento se eliminará para todas las personas invitadas. Esta acción no se puede deshacer."
+    confirmText="Eliminar"
     [danger]="true"
     [open]="deleteOpen()"
     [loading]="deleteBusy()"
