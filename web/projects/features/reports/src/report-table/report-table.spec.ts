@@ -6,10 +6,10 @@ import { PAGE_ROWS, ReportTable } from './report-table';
 
 const TABLE: ReportTableData = {
   columns: [
-    { key: 'name', label: 'Persona', type: 'text' },
-    { key: 'open', label: 'Abiertas', type: 'number' },
-    { key: 'due', label: 'Vence', type: 'date' },
-    { key: 'ratio', label: 'Cumplimiento', type: 'percent' },
+    { key: 'name', label: 'Person', type: 'text' },
+    { key: 'open', label: 'Open', type: 'number' },
+    { key: 'due', label: 'Due', type: 'date' },
+    { key: 'ratio', label: 'Completion', type: 'percent' },
   ],
   rows: [
     ['Bea', 10, '2026-11-05', 50],
@@ -21,7 +21,7 @@ const TABLE: ReportTableData = {
 function create(table: ReportTableData = TABLE): ComponentFixture<ReportTable> {
   const fixture = TestBed.createComponent(ReportTable);
   fixture.componentRef.setInput('table', table);
-  fixture.componentRef.setInput('title', 'Carga de trabajo');
+  fixture.componentRef.setInput('title', 'Workload');
   fixture.detectChanges();
   return fixture;
 }
@@ -37,7 +37,7 @@ describe('ReportTable', () => {
     const fixture = create();
     expect(column(fixture, 1)).toEqual(['10', '2', '33']);
     expect(column(fixture, 2)).toEqual(['05/11/2026', '01/11/2026', '–']);
-    expect(column(fixture, 3)).toEqual(['50 %', '–', '12,5 %']);
+    expect(column(fixture, 3)).toEqual(['50 %', '–', '12.5 %']);
   });
 
   it('has a named region, a caption and column headers', () => {
@@ -45,7 +45,7 @@ describe('ReportTable', () => {
     expect(el.querySelector('[role="region"]')?.getAttribute('aria-labelledby')).toBe(
       el.querySelector('caption')?.id,
     );
-    expect(el.querySelector('caption')?.textContent).toContain('Carga de trabajo');
+    expect(el.querySelector('caption')?.textContent).toContain('Workload');
     expect(el.querySelectorAll('th[scope="col"]')).toHaveLength(4);
   });
 
@@ -83,7 +83,7 @@ describe('ReportTable', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelectorAll('tbody tr')).toHaveLength(PAGE_ROWS);
     const more = el.querySelector<HTMLButtonElement>('[data-testid="report-show-more"]');
-    expect(more?.textContent).toContain('20 filas');
+    expect(more?.textContent).toContain('20 rows');
     more?.click();
     fixture.detectChanges();
     expect(el.querySelectorAll('tbody tr')).toHaveLength(PAGE_ROWS + 20);
