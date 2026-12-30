@@ -23,7 +23,7 @@ func (h *Handler) ListInvitations(w http.ResponseWriter, r *http.Request) {
 	case "all":
 		pendingOnly = false
 	default:
-		fail(w, apperror.WithCode(apperror.KindValidation, CodeStatusFilterInvalid, "el filtro de estado debe ser pending o all"))
+		fail(w, apperror.WithCode(apperror.KindValidation, CodeStatusFilterInvalid, "the status filter must be pending or all"))
 		return
 	}
 	invs, err := h.service.ListInvitations(r.Context(), actor, orgID, pendingOnly)
