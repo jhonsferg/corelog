@@ -69,7 +69,7 @@ export class FavoritesStore {
     return this.api.star('project', project.id).pipe(
       catchError((error: unknown) => {
         this.favoritesRead.set(previous);
-        return this.fail(error, 'The project could not be added to favorites');
+        return this.fail(error, 'No se pudo marcar el proyecto como favorito');
       }),
     );
   }
@@ -80,7 +80,7 @@ export class FavoritesStore {
     return this.api.unstar('project', projectId).pipe(
       catchError((error: unknown) => {
         this.favoritesRead.set(previous);
-        return this.fail(error, 'The project could not be removed from favorites');
+        return this.fail(error, 'No se pudo quitar el proyecto de favoritos');
       }),
     );
   }
