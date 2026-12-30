@@ -266,7 +266,7 @@ func mapWriteError(err error, msg string) error {
 		case "uq_dashboards_owner_name":
 			return domain.ErrNameTaken
 		case "uq_dashboards_owner_default":
-			return apperror.WithCode(apperror.KindConflict, "dashboard.default_conflict", "another request changed the main dashboard; try again")
+			return apperror.WithCode(apperror.KindConflict, "dashboard.default_conflict", "otra petición cambió el panel principal; inténtalo de nuevo")
 		}
 	}
 	return internal(msg, err)
@@ -469,8 +469,8 @@ func (r *Repository) ReplaceShares(ctx context.Context, id, organizationID uuid.
 		return internal("failed to validate the share targets", err)
 	}
 	if valid != len(shares) {
-		return apperror.WithCode(apperror.KindValidation, domain.CodeInvalidShare, "a share points to a target that does not exist in the organization").
-			WithDetails(apperror.FieldError{Field: "shares", Message: "all targets must exist in the dashboard organization"})
+		return apperror.WithCode(apperror.KindValidation, domain.CodeInvalidShare, "alguna compartición apunta a un destino que no existe en la organización").
+			WithDetails(apperror.FieldError{Field: "shares", Message: "todos los destinos deben existir en la organización del panel"})
 	}
 	if _, err := tx.ExecContext(ctx, `DELETE FROM dashboard_shares WHERE dashboard_id = $1`, id); err != nil {
 		return internal("failed to clear the shares", err)
