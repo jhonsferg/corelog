@@ -52,16 +52,16 @@ import { EventPanel } from '../event-panel/event-panel';
 import { FeedDialog } from '../feed-dialog/feed-dialog';
 
 const DESKTOP_VIEWS: { label: string; value: CalendarViewMode }[] = [
-  { label: 'Mes', value: 'month' },
-  { label: 'Semana', value: 'week' },
-  { label: 'Día', value: 'day' },
+  { label: 'Month', value: 'month' },
+  { label: 'Week', value: 'week' },
+  { label: 'Day', value: 'day' },
   { label: 'Agenda', value: 'agenda' },
 ];
 const MOBILE_VIEWS = DESKTOP_VIEWS.filter(
   (view) => view.value === 'agenda' || view.value === 'day',
 );
 
-const LOAD_FAILED = 'No se pudo cargar el calendario. Inténtalo de nuevo.';
+const LOAD_FAILED = 'The calendar could not be loaded. Try again.';
 
 /**
  * The calendar: toolbar (navigation, view, filters, new event, ICS subscription), the month, week, day or agenda
