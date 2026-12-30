@@ -27,7 +27,7 @@ describe('EventPanel', () => {
       detail: detail({ recurrenceRule: 'FREQ=WEEKLY;BYDAY=MO,WE;COUNT=10' }),
     });
     expect(el.querySelector('[data-testid="event-recurrence"]')?.textContent).toContain(
-      'Cada semana los lunes y miércoles, 10 veces',
+      'Every week on Mondays and Wednesdays, 10 times',
     );
     expect(el.querySelector('[data-testid="event-when"]')?.textContent).toContain('2026');
   });
