@@ -27,7 +27,7 @@ const (
 // CodeForbidden is the stable code of a denied calendar action.
 const CodeForbidden = "calendar.forbidden"
 
-var errForbidden = apperror.WithCode(apperror.KindForbidden, CodeForbidden, "you do not have permission for this action on the calendar")
+var errForbidden = apperror.WithCode(apperror.KindForbidden, CodeForbidden, "no tienes permiso para esta acción en el calendario")
 
 // EventService implements port.EventService.
 type EventService struct {
@@ -137,8 +137,8 @@ func (s *EventService) attendees(ctx context.Context, orgID uuid.UUID, ids []uui
 		}
 	}
 	if len(unique) > domain.MaxAttendees {
-		return nil, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidEvent, "event not valid: an event allows at most 100 guests").
-			WithDetails(apperror.FieldError{Field: "attendees", Message: "too many guests"})
+		return nil, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidEvent, "evento no válido: un evento admite como máximo 100 invitados").
+			WithDetails(apperror.FieldError{Field: "attendees", Message: "demasiados invitados"})
 	}
 	if len(unique) == 0 {
 		return nil, nil
@@ -148,8 +148,8 @@ func (s *EventService) attendees(ctx context.Context, orgID uuid.UUID, ids []uui
 		return nil, err
 	}
 	if len(members) != len(unique) {
-		return nil, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidEvent, "event not valid: some guests do not belong to the organization").
-			WithDetails(apperror.FieldError{Field: "attendees", Message: "all guests must be members of the organization"})
+		return nil, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidEvent, "evento no válido: hay invitados que no pertenecen a la organización").
+			WithDetails(apperror.FieldError{Field: "attendees", Message: "todos los invitados deben ser miembros de la organización"})
 	}
 	kept := map[uuid.UUID]domain.Response{}
 	for _, a := range previous {
@@ -316,8 +316,8 @@ func (s *EventService) applyPatch(ctx context.Context, viewer port.Viewer, e *do
 				return false, err
 			}
 			if orgID != e.OrganizationID {
-				return false, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidEvent, "event not valid: the project belongs to another organization").
-					WithDetails(apperror.FieldError{Field: "project_id", Message: "the project belongs to another organization"})
+				return false, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidEvent, "evento no válido: el proyecto pertenece a otra organización").
+					WithDetails(apperror.FieldError{Field: "project_id", Message: "el proyecto pertenece a otra organización"})
 			}
 		}
 		if e.Visibility == domain.VisibilityOrganization {
@@ -358,7 +358,7 @@ func (s *EventService) patchOccurrence(e *domain.Event, occurrence time.Time, p 
 		return domain.ErrInvalidOccurrence
 	}
 	if p.AllDay != nil || p.Timezone != nil || p.RecurrenceRule.Set || p.Visibility != nil || p.ProjectID.Set || p.Attendees != nil {
-		return apperror.WithCode(apperror.KindValidation, domain.CodeInvalidOccurrence, "an occurrence only allows changing title, description, location, color and schedule")
+		return apperror.WithCode(apperror.KindValidation, domain.CodeInvalidOccurrence, "una ocurrencia solo admite cambiar título, descripción, lugar, color y horario")
 	}
 	override := &domain.Override{}
 	if i, ok := e.FindException(occurrence); ok && e.Exceptions[i].Override != nil {
@@ -368,19 +368,19 @@ func (s *EventService) patchOccurrence(e *domain.Event, occurrence time.Time, p 
 	if p.Title != nil {
 		t := strings.TrimSpace(*p.Title)
 		if t == "" || len([]rune(t)) > domain.MaxTitle {
-			return invalidField("title", "the title is required and allows at most 200 characters")
+			return invalidField("title", "el título es obligatorio y admite como máximo 200 caracteres")
 		}
 		override.Title = &t
 	}
 	if p.Description != nil {
 		if len([]rune(*p.Description)) > domain.MaxDescription {
-			return invalidField("description", "the description allows at most 8000 characters")
+			return invalidField("description", "la descripción admite como máximo 8000 caracteres")
 		}
 		override.Description = p.Description
 	}
 	if p.Location != nil {
 		if len([]rune(*p.Location)) > domain.MaxLocation {
-			return invalidField("location", "the location allows at most 300 characters")
+			return invalidField("location", "el lugar admite como máximo 300 caracteres")
 		}
 		override.Location = p.Location
 	}
@@ -405,16 +405,16 @@ func (s *EventService) patchOccurrence(e *domain.Event, occurrence time.Time, p 
 		end = *override.EndsAt
 	}
 	if end.Before(start) {
-		return invalidField("ends_at", "the end cannot be before the start")
+		return invalidField("ends_at", "el fin no puede ser anterior al inicio")
 	}
 	if e.AllDay && (start.Hour()+start.Minute()+end.Hour()+end.Minute() != 0 || !end.After(start)) {
-		return invalidField("starts_at", "all-day events use dates (midnight UTC)")
+		return invalidField("starts_at", "los eventos de día completo usan fechas (medianoche UTC)")
 	}
 	return e.SetException(domain.Exception{OriginalStart: occurrence, Override: override})
 }
 
 func invalidField(field, message string) error {
-	return apperror.WithCode(apperror.KindValidation, domain.CodeInvalidEvent, "event not valid: "+message).
+	return apperror.WithCode(apperror.KindValidation, domain.CodeInvalidEvent, "evento no válido: "+message).
 		WithDetails(apperror.FieldError{Field: field, Message: message})
 }
 
@@ -441,7 +441,7 @@ func (s *EventService) Delete(ctx context.Context, viewer port.Viewer, id uuid.U
 // Respond stores the answer of a guest.
 func (s *EventService) Respond(ctx context.Context, viewer port.Viewer, id uuid.UUID, response domain.Response) error {
 	if !domain.ValidResponse(response) {
-		return invalidField("response", "the response must be needs_action, accepted, declined or tentative")
+		return invalidField("response", "la respuesta debe ser needs_action, accepted, declined o tentative")
 	}
 	if _, err := s.repo.FindVisible(ctx, viewer, id); err != nil {
 		return err
@@ -488,7 +488,7 @@ func ParseKinds(raw []string) (map[string]bool, error) {
 			known = known || k == r
 		}
 		if !known {
-			return nil, apperror.WithCode(apperror.KindValidation, "calendar.invalid_types", "calendar type not valid: "+r)
+			return nil, apperror.WithCode(apperror.KindValidation, "calendar.invalid_types", "tipo de calendario no válido: "+r)
 		}
 		set[r] = true
 	}
