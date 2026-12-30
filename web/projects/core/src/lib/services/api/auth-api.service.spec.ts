@@ -64,7 +64,7 @@ describe('AuthApiService', () => {
         emailVerifiedAt: null,
         firstName: '',
         lastName: '',
-        locale: 'es',
+        locale: 'en',
         phone: null,
         pendingConsents: [],
       },
@@ -122,7 +122,7 @@ describe('AuthApiService', () => {
       password: 'clave-prueba',
       password_confirmation: 'clave-prueba',
       phone: { country: 'PE', number: '912345678' },
-      locale: 'es',
+      locale: 'en',
       consents: [{ slug: 'privacy_policy', version: 1 }],
     });
     register.flush({ data: USER_RESPONSE });
