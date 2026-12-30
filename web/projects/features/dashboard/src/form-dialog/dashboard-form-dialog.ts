@@ -24,11 +24,11 @@ export interface DashboardFormValue {
 }
 
 export const LAYOUT_OPTIONS: readonly SelectFieldOption[] = [
-  { value: '1', label: 'One column' },
-  { value: '2', label: 'Two equal columns' },
-  { value: '3', label: 'Three columns' },
-  { value: '2-1', label: 'Two columns, the first one wider' },
-  { value: '1-2', label: 'Two columns, the second one wider' },
+  { value: '1', label: 'Una columna' },
+  { value: '2', label: 'Dos columnas iguales' },
+  { value: '3', label: 'Tres columnas' },
+  { value: '2-1', label: 'Dos columnas, la primera más ancha' },
+  { value: '1-2', label: 'Dos columnas, la segunda más ancha' },
 ];
 
 const MAX_NAME = 120;
@@ -67,7 +67,7 @@ export class DashboardFormDialog {
   protected readonly nameMax = MAX_NAME;
   protected readonly descriptionMax = MAX_DESCRIPTION;
   protected readonly heading = computed(() =>
-    this.mode() === 'create' ? 'Create a dashboard' : 'Edit the dashboard',
+    this.mode() === 'create' ? 'Crear un panel' : 'Editar el panel',
   );
 
   protected readonly form = new FormGroup({
@@ -99,8 +99,8 @@ export class DashboardFormDialog {
   protected nameError(): string | undefined {
     if (!this.attempted) return undefined;
     const control = this.form.controls.name;
-    if (control.hasError('required')) return 'Write a name for the dashboard.';
-    return control.hasError('maxlength') ? `At most ${MAX_NAME} characters.` : undefined;
+    if (control.hasError('required')) return 'Escribe un nombre para el panel.';
+    return control.hasError('maxlength') ? `Máximo ${MAX_NAME} caracteres.` : undefined;
   }
 
   protected submit(): void {
