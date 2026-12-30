@@ -1,40 +1,40 @@
-# 04 · Endurecimiento del sistema
+# 04 · System hardening
 
-← [03 Firewall](03-firewall-ufw.md) · [Índice](README.md) · Siguiente: [05 Docker](05-docker.md)
+← [03 Firewall](03-firewall-ufw.md) · [Index](README.md) · Next: [05 Docker](05-docker.md)
 
-**Objetivo:** reducir la superficie de ataque del propio sistema operativo: parámetros de kernel y red, actualizaciones automáticas, servicios innecesarios, memoria y rotación de logs.
+**Goal:** reduce the attack surface of the operating system itself: kernel and network parameters, automatic updates, unnecessary services, memory and log rotation.
 
-## 1. Parámetros de kernel y red (`sysctl`)
+## 1. Kernel and network parameters (`sysctl`)
 
-Archivo: [`recursos/sysctl/99-hardening.conf`](recursos/sysctl/99-hardening.conf) → `/etc/sysctl.d/99-hardening.conf`.
+File: [`recursos/sysctl/99-hardening.conf`](recursos/sysctl/99-hardening.conf) → `/etc/sysctl.d/99-hardening.conf`.
 
 ```bash
 install -m 644 99-hardening.conf /etc/sysctl.d/99-hardening.conf
 sysctl --system
 ```
 
-| Parámetro | Valor | Efecto |
+| Parameter | Value | Effect |
 |---|---|---|
-| `net.ipv4.tcp_syncookies` | 1 | Protege de inundaciones SYN |
-| `net.ipv4.conf.*.rp_filter` | 1 | Descarta paquetes con IP de origen falsificada |
-| `net.ipv4/6.conf.*.accept_redirects`, `send_redirects` | 0 | Ignora redirecciones ICMP (desvío de tráfico) |
-| `net.ipv4/6.conf.*.accept_source_route` | 0 | Rechaza enrutamiento de origen |
-| `net.ipv4.conf.all.log_martians` | 1 | Registra paquetes con direcciones imposibles |
-| `net.ipv4.icmp_echo_ignore_broadcasts`, `icmp_ignore_bogus_error_responses` | 1 | Evita amplificación y ruido ICMP |
-| `net.ipv4.tcp_rfc1337` | 1 | Protege de asesinatos de conexiones en `TIME_WAIT` |
-| `kernel.kptr_restrict` | 2 | Oculta direcciones del kernel |
-| `kernel.dmesg_restrict` | 1 | Solo root lee `dmesg` |
-| `kernel.yama.ptrace_scope` | 1 | Un proceso solo puede depurar a sus hijos |
-| `kernel.unprivileged_bpf_disabled`, `net.core.bpf_jit_harden` | 1 / 2 | Reduce la superficie de eBPF |
-| `fs.protected_hardlinks`, `protected_symlinks` | 1 | Mitiga ataques en `/tmp` |
-| `fs.suid_dumpable` | 0 | Sin volcados de memoria de binarios SUID |
-| `vm.swappiness` | 10 | Prefiere RAM; el swap queda de colchón |
+| `net.ipv4.tcp_syncookies` | 1 | Protects against SYN floods |
+| `net.ipv4.conf.*.rp_filter` | 1 | Drops packets with a spoofed source IP |
+| `net.ipv4/6.conf.*.accept_redirects`, `send_redirects` | 0 | Ignores ICMP redirects (traffic diversion) |
+| `net.ipv4/6.conf.*.accept_source_route` | 0 | Rejects source routing |
+| `net.ipv4.conf.all.log_martians` | 1 | Logs packets with impossible addresses |
+| `net.ipv4.icmp_echo_ignore_broadcasts`, `icmp_ignore_bogus_error_responses` | 1 | Avoids ICMP amplification and noise |
+| `net.ipv4.tcp_rfc1337` | 1 | Protects `TIME_WAIT` connections from assassination |
+| `kernel.kptr_restrict` | 2 | Hides kernel addresses |
+| `kernel.dmesg_restrict` | 1 | Only root reads `dmesg` |
+| `kernel.yama.ptrace_scope` | 1 | A process can only debug its children |
+| `kernel.unprivileged_bpf_disabled`, `net.core.bpf_jit_harden` | 1 / 2 | Reduces the eBPF surface |
+| `fs.protected_hardlinks`, `protected_symlinks` | 1 | Mitigates attacks in `/tmp` |
+| `fs.suid_dumpable` | 0 | No memory dumps of SUID binaries |
+| `vm.swappiness` | 10 | Prefers RAM; swap stays as a cushion |
 
-**No se toca `net.ipv4.ip_forward`:** Docker lo necesita para enrutar el tráfico de los contenedores.
+**`net.ipv4.ip_forward` is left alone:** Docker needs it to route container traffic.
 
-El servidor de referencia añade `fs.protected_fifos=2`, `fs.protected_regular=2` y `net.ipv6.conf.*.accept_ra=0` (este último solo cuando no se usa autoconfiguración IPv6).
+The reference server adds `fs.protected_fifos=2`, `fs.protected_regular=2` and `net.ipv6.conf.*.accept_ra=0` (the last one only when IPv6 autoconfiguration is not used).
 
-## 2. Actualizaciones automáticas de seguridad
+## 2. Automatic security updates
 
 ```bash
 apt-get install -y unattended-upgrades
@@ -44,16 +44,16 @@ cat /etc/apt/apt.conf.d/20auto-upgrades
 systemctl is-active unattended-upgrades
 ```
 
-Instala parches de seguridad sin intervención. Dos consideraciones:
+It installs security patches without intervention. Two considerations:
 
-- **Kernel:** una actualización de kernel exige reiniciar. Programar el reinicio en una ventana conocida, o activar `Unattended-Upgrade::Automatic-Reboot "true"` con `Automatic-Reboot-Time "04:00"` si el servicio tolera un corte breve. Con `live-restore` y `restart: unless-stopped` los contenedores vuelven solos.
-- **Docker:** los paquetes del repositorio oficial se actualizan con `apt` a mano (ver [05](05-docker.md)) para controlar cuándo se reinicia el demonio.
+- **Kernel:** a kernel update requires a reboot. Schedule it in a known window, or enable `Unattended-Upgrade::Automatic-Reboot "true"` with `Automatic-Reboot-Time "04:00"` if the service tolerates a short outage. With `live-restore` and `restart: unless-stopped` the containers come back on their own.
+- **Docker:** packages from the official repository are updated by hand with `apt` (see [05](05-docker.md)) to control when the daemon restarts.
 
-Comprobar tras un reinicio que el kernel en uso es el más nuevo (`uname -r` frente a `dpkg -l 'linux-image-*'`). El servidor de referencia automatiza esa comprobación con un script de verificación de arranque.
+After a reboot, check that the running kernel is the newest one (`uname -r` against `dpkg -l 'linux-image-*'`). The reference server automates that check with a boot verification script.
 
 ## 3. Swap
 
-Con 8 GB de RAM no es necesario, pero un colchón evita que el OOM-killer mate un contenedor ante un pico:
+With 8 GB of RAM it is not necessary, but a cushion keeps the OOM killer from killing a container during a spike:
 
 ```bash
 fallocate -l 2G /swapfile
@@ -64,64 +64,64 @@ echo '/swapfile none swap sw 0 0' >> /etc/fstab
 swapon --show
 ```
 
-## 4. Servicios innecesarios
+## 4. Unnecessary services
 
 ```bash
 systemctl list-unit-files --state=enabled --no-legend | awk '{print $1}'
 ss -tlnp
 ```
 
-Cada servicio escuchando es superficie de ataque. En la imagen de Debian usada aparecía `exim4` (correo local) escuchando en `127.0.0.1:25`; al ser solo loopback no se expone, pero si no se necesita:
+Every listening service is attack surface. The Debian image used had `exim4` (local mail) listening on `127.0.0.1:25`; being loopback only it is not exposed, but if it is not needed:
 
 ```bash
 systemctl disable --now exim4
 ```
 
-`systemd-resolved` escucha en `5355` (LLMNR) en todas las interfaces; ufw lo bloquea, pero se puede desactivar con `LLMNR=no` en `/etc/systemd/resolved.conf` si se quiere eliminar del todo.
+`systemd-resolved` listens on `5355` (LLMNR) on all interfaces; ufw blocks it, but it can be turned off with `LLMNR=no` in `/etc/systemd/resolved.conf` to remove it completely.
 
-## 5. Rotación de logs
+## 5. Log rotation
 
-`logrotate` debe estar instalado y su temporizador activo (ver [01](01-requisitos-y-primeros-pasos.md)):
+`logrotate` must be installed and its timer active (see [01](01-requisitos-y-primeros-pasos.md)):
 
 ```bash
 systemctl enable --now logrotate.timer
-logrotate -d /etc/logrotate.d/nginx-docker      # simulación; mostrar el resultado completo
+logrotate -d /etc/logrotate.d/nginx-docker      # dry run; show the full output
 ```
 
-La configuración de los logs de Nginx está en [07](07-nginx-configuracion.md) y [`recursos/logrotate/nginx-docker`](recursos/logrotate/nginx-docker).
+The Nginx log configuration is in [07](07-nginx-configuracion.md) and [`recursos/logrotate/nginx-docker`](recursos/logrotate/nginx-docker).
 
-## 6. Permisos de archivos sensibles
+## 6. Permissions of sensitive files
 
-| Ruta | Permisos | Contenido |
+| Path | Permissions | Contents |
 |---|---|---|
-| `/root/.secrets/` | `700` | Token de Cloudflare |
+| `/root/.secrets/` | `700` | Cloudflare token |
 | `/root/.secrets/cloudflare.ini` | `600` | Token |
-| `/opt/anubis/.env` | `600` | Llave privada de Anubis |
-| `/opt/<app>/.env` | `600`, dueño del usuario de CI | Credenciales de la aplicación |
-| `/var/backups/vps/` | `700` | Backups (contienen secretos y llaves TLS) |
-| `/home/<usuario>` | `700` | Datos de cada cuenta |
+| `/opt/anubis/.env` | `600` | Anubis private key |
+| `/opt/<app>/.env` | `600`, owned by the CI user | Application credentials |
+| `/var/backups/vps/` | `700` | Backups (they contain secrets and TLS keys) |
+| `/home/<user>` | `700` | Each account's data |
 
-> **Cuidado con `umask`.** Un `umask 077` activo en la sesión (por ejemplo tras crear un archivo secreto) hace que los **siguientes** archivos creados también queden en `600`. Un contenedor sin privilegios no podrá leer su propia política, y el síntoma es un `permission denied` poco evidente. Tras crear archivos de configuración que otro proceso debe leer, revisar `ls -l` y corregir con `chmod 644`.
+> **Beware of `umask`.** A `umask 077` active in the session (for example after creating a secret file) makes the files created **afterwards** `600` too. An unprivileged container will not be able to read its own policy, and the symptom is a hard-to-spot `permission denied`. After creating configuration files that another process must read, check `ls -l` and fix with `chmod 644`.
 
-## 7. Herramientas de auditoría (opcional)
+## 7. Audit tools (optional)
 
-| Herramienta | Uso | Estado |
+| Tool | Use | Status |
 |---|---|---|
-| `lynis audit system` | Índice de endurecimiento y sugerencias | No instalada en el servidor documentado |
-| `auditd` | Registro de llamadas al sistema sobre archivos críticos | No instalada |
-| `aide` | Detección de cambios en archivos | No instalada |
-| `rkhunter` | Búsqueda de rootkits | No instalada |
+| `lynis audit system` | Hardening index and suggestions | Not installed on the documented server |
+| `auditd` | System call logging on critical files | Not installed |
+| `aide` | File change detection | Not installed |
+| `rkhunter` | Rootkit scanning | Not installed |
 
-Se recomienda al menos `lynis` de forma periódica (trimestral) y tras cambios grandes.
+At least `lynis` is recommended periodically (quarterly) and after major changes.
 
-## 8. Verificación
+## 8. Verification
 
-| Comprobación | Resultado esperado |
+| Check | Expected result |
 |---|---|
-| `sysctl net.ipv4.conf.all.rp_filter kernel.kptr_restrict` | `1` y `2` |
+| `sysctl net.ipv4.conf.all.rp_filter kernel.kptr_restrict` | `1` and `2` |
 | `systemctl is-active unattended-upgrades` | `active` |
 | `swapon --show` | `/swapfile 2G` |
 | `systemctl is-active logrotate.timer` | `active` |
-| `ss -tlnp` | Sin servicios inesperados |
+| `ss -tlnp` | No unexpected services |
 
-Continuar con [05 · Docker](05-docker.md).
+Continue with [05 · Docker](05-docker.md).
