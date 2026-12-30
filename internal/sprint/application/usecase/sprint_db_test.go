@@ -46,7 +46,7 @@ func (a roleAuthorizer) Authorize(_ context.Context, action string, actor uuid.U
 			return nil
 		}
 	}
-	return apperror.WithCode(apperror.KindForbidden, "forbidden", "Sin permiso")
+	return apperror.WithCode(apperror.KindForbidden, "forbidden", "No permission")
 }
 
 type env struct {
@@ -197,7 +197,7 @@ func TestLifecycleRules(t *testing.T) {
 	}
 
 	// Update: planned and active edit, closed does not.
-	name := "Sprint tres"
+	name := "Sprint three"
 	up, err := e.svc.Update(ctx, e.lead, "user", e.project, s3.ID, domain.Patch{Name: &name})
 	if err != nil || up.Name != name {
 		t.Fatalf("update: %+v %v", up, err)
@@ -214,7 +214,7 @@ func TestLifecycleRules(t *testing.T) {
 
 	// A sprint of another project is not found.
 	other := uuid.New()
-	e.exec(`INSERT INTO projects (id, organization_id, key, name, type, template, lead_id, visibility) VALUES ($1, $2, 'OTH', 'Otro', 'scrum', 'scrum', $3, 'private')`, other, testOrg, e.lead)
+	e.exec(`INSERT INTO projects (id, organization_id, key, name, type, template, lead_id, visibility) VALUES ($1, $2, 'OTH', 'Other', 'scrum', 'scrum', $3, 'private')`, other, testOrg, e.lead)
 	_, err = e.svc.Get(ctx, e.lead, "user", other, s3.ID)
 	wantCode(t, err, "sprint.not_found")
 }
@@ -402,7 +402,7 @@ func TestCompleteDestinations(t *testing.T) {
 	t.Run("backlog", func(t *testing.T) {
 		e := newEnv(t)
 		sp := e.newSprint("S1")
-		open, finished := e.issue(e.project, "open", "task", e.pts(2)), e.issue(e.project, "fin", "task", e.pts(3))
+		open, finished := e.issue(e.project, "open", "task", e.pts(2)), e.issue(e.project, "end", "task", e.pts(3))
 		e.assign(sp.ID, open)
 		e.assign(sp.ID, finished)
 		e.start(sp.ID)
@@ -439,7 +439,7 @@ func TestCompleteDestinations(t *testing.T) {
 		e.start(sp.ID)
 		e.exec(`UPDATE sprints SET status = 'closed' WHERE id = $1`, other.ID)
 		foreign := uuid.New()
-		e.exec(`INSERT INTO projects (id, organization_id, key, name, type, template, lead_id, visibility) VALUES ($1, $2, 'OTH', 'Otro', 'scrum', 'scrum', $3, 'private')`, foreign, testOrg, e.lead)
+		e.exec(`INSERT INTO projects (id, organization_id, key, name, type, template, lead_id, visibility) VALUES ($1, $2, 'OTH', 'Other', 'scrum', 'scrum', $3, 'private')`, foreign, testOrg, e.lead)
 		foreignSprint, _ := e.svc.Create(ctx, e.lead, "user", foreign, "X", "", nil, nil)
 		for _, dest := range []string{"sprint:" + sp.ID.String(), "sprint:" + other.ID.String(), "sprint:" + foreignSprint.ID.String(), "sprint:" + uuid.NewString(), "nope"} {
 			_, err := e.svc.Complete(ctx, e.lead, "user", e.project, sp.ID, port.CompleteInput{Destination: dest})
@@ -496,13 +496,13 @@ func TestBacklogSectionsFiltersAndTotals(t *testing.T) {
 	e := newEnv(t)
 	ctx := context.Background()
 	epic := e.issue(e.project, "Epica pagos", "epic", nil)
-	active, planned := e.newSprint("Activo"), e.newSprint("Planificado")
+	active, planned := e.newSprint("Active"), e.newSprint("Planificado")
 	closed := e.newSprint("Viejo")
-	inActive := e.issue(e.project, "Pagar con tarjeta", "story", e.pts(5))
+	inActive := e.issue(e.project, "Pay by card", "story", e.pts(5))
 	inPlanned := e.issue(e.project, "Reembolsos", "task", e.pts(3))
-	loose := e.issue(e.project, "Suelta uno", "task", e.pts(2))
-	looseDone := e.issue(e.project, "Hecha sin sprint", "task", e.pts(1))
-	child := e.issue(e.project, "Hija de epica", "task", e.pts(1))
+	loose := e.issue(e.project, "Loose one", "task", e.pts(2))
+	looseDone := e.issue(e.project, "Done without sprint", "task", e.pts(1))
+	child := e.issue(e.project, "Child of epic", "task", e.pts(1))
 	e.exec(`UPDATE issues SET parent_id = $2, original_estimate_seconds = 3600 WHERE id = $1`, child, epic)
 	e.exec(`UPDATE issues SET assignee_id = $2 WHERE id = $1`, inActive, e.contrib)
 	e.assign(active.ID, inActive)
@@ -511,7 +511,7 @@ func TestBacklogSectionsFiltersAndTotals(t *testing.T) {
 	deleted := e.issue(e.project, "Borrada", "task", e.pts(9))
 	e.exec(`UPDATE issues SET deleted_at = now() WHERE id = $1`, deleted)
 	e.exec(`UPDATE sprints SET status = 'closed' WHERE id = $1`, closed.ID)
-	oldIssue := e.issue(e.project, "En sprint cerrado", "task", e.pts(4))
+	oldIssue := e.issue(e.project, "In closed sprint", "task", e.pts(4))
 	e.exec(`UPDATE issues SET sprint_id = $2 WHERE id = $1`, oldIssue, closed.ID)
 	e.start(active.ID)
 	e.exec(`INSERT INTO labels (id, project_id, name, color) VALUES ($1, $2, 'api', 'blue')`, uuid.New(), e.project)
@@ -555,7 +555,7 @@ func TestBacklogSectionsFiltersAndTotals(t *testing.T) {
 	if total := len(ids(byEpic.Sections[0])) + len(ids(byEpic.Sections[1])) + len(ids(byEpic.Sections[2])); total != 1 {
 		t.Fatalf("epic filter returned %d issues", total)
 	}
-	byQuery, _ := e.svc.Backlog(ctx, e.contrib, "user", e.project, port.BacklogFilter{Query: "tarjeta"})
+	byQuery, _ := e.svc.Backlog(ctx, e.contrib, "user", e.project, port.BacklogFilter{Query: "card"})
 	if len(ids(byQuery.Sections[0])) != 1 || len(ids(byQuery.Sections[2])) != 0 {
 		t.Fatal("text filter wrong")
 	}
@@ -598,7 +598,7 @@ func TestBacklogIsolationBetweenProjects(t *testing.T) {
 	e := newEnv(t)
 	ctx := context.Background()
 	other := uuid.New()
-	e.exec(`INSERT INTO projects (id, organization_id, key, name, type, template, lead_id, visibility) VALUES ($1, $2, 'OTH', 'Otro', 'scrum', 'scrum', $3, 'private')`, other, testOrg, e.lead)
+	e.exec(`INSERT INTO projects (id, organization_id, key, name, type, template, lead_id, visibility) VALUES ($1, $2, 'OTH', 'Other', 'scrum', 'scrum', $3, 'private')`, other, testOrg, e.lead)
 	mine := e.issue(e.project, "mia", "task", nil)
 	theirs := e.issue(other, "ajena", "task", nil)
 	b, _ := e.svc.Backlog(ctx, e.lead, "user", e.project, port.BacklogFilter{})
@@ -683,7 +683,7 @@ func assertOrder(t *testing.T, got, want []uuid.UUID) {
 func TestRankBetweenSectionsRecordsScopeAndChecksPermissions(t *testing.T) {
 	e := newEnv(t)
 	ctx := context.Background()
-	active, planned := e.newSprint("Activo"), e.newSprint("Plan")
+	active, planned := e.newSprint("Active"), e.newSprint("Plan")
 	seed := e.issue(e.project, "seed", "task", e.pts(1))
 	e.assign(active.ID, seed)
 	e.start(active.ID)
@@ -732,7 +732,7 @@ func TestRankBetweenSectionsRecordsScopeAndChecksPermissions(t *testing.T) {
 		t.Fatal("removed event or sprint change missing")
 	}
 	// Reordering inside the backlog needs only move_cards; a closed sprint cannot be a target.
-	closed := e.newSprint("Cerrado")
+	closed := e.newSprint("Closed")
 	e.exec(`UPDATE sprints SET status = 'closed' WHERE id = $1`, closed.ID)
 	_, err = e.svc.Rank(ctx, e.lead, "user", port.RankInput{IssueIDs: []uuid.UUID{x}, TargetSprintID: &closed.ID})
 	wantCode(t, err, "sprint.closed")
@@ -758,7 +758,7 @@ func TestBacklogStatementCountIsConstant(t *testing.T) {
 	repo := postgres.NewSprintRepository(pool)
 
 	sp := e.newSprint("S")
-	e.assign(sp.ID, e.issue(e.project, "uno", "task", e.pts(1)))
+	e.assign(sp.ID, e.issue(e.project, "one", "task", e.pts(1)))
 	e.start(sp.ID)
 	measure := func() int64 {
 		counter.n.Store(0)
