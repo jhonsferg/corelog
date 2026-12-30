@@ -17,46 +17,46 @@ export interface RecurrenceSpec {
 
 export const WEEKDAY_CODES: readonly WeekdayCode[] = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
 
-/** Plural names, for "on Mondays and Wednesdays". */
+/** Plural names, for "los lunes y miércoles". */
 const WEEKDAY_PLURAL: Readonly<Record<WeekdayCode, string>> = {
-  MO: 'Mondays',
-  TU: 'Tuesdays',
-  WE: 'Wednesdays',
-  TH: 'Thursdays',
-  FR: 'Fridays',
-  SA: 'Saturdays',
-  SU: 'Sundays',
+  MO: 'lunes',
+  TU: 'martes',
+  WE: 'miércoles',
+  TH: 'jueves',
+  FR: 'viernes',
+  SA: 'sábados',
+  SU: 'domingos',
 };
 
-/** Singular names, for "on Monday". */
+/** Singular names, for "el lunes". */
 const WEEKDAY_SINGULAR: Readonly<Record<WeekdayCode, string>> = {
-  MO: 'Monday',
-  TU: 'Tuesday',
-  WE: 'Wednesday',
-  TH: 'Thursday',
-  FR: 'Friday',
-  SA: 'Saturday',
-  SU: 'Sunday',
+  MO: 'lunes',
+  TU: 'martes',
+  WE: 'miércoles',
+  TH: 'jueves',
+  FR: 'viernes',
+  SA: 'sábado',
+  SU: 'domingo',
 };
 
 export const WEEKDAY_SHORT: Readonly<Record<WeekdayCode, string>> = {
-  MO: 'M',
-  TU: 'T',
-  WE: 'W',
-  TH: 'T',
-  FR: 'F',
+  MO: 'L',
+  TU: 'M',
+  WE: 'X',
+  TH: 'J',
+  FR: 'V',
   SA: 'S',
-  SU: 'S',
+  SU: 'D',
 };
 
 export const WEEKDAY_LABEL: Readonly<Record<WeekdayCode, string>> = {
-  MO: 'Monday',
-  TU: 'Tuesday',
-  WE: 'Wednesday',
-  TH: 'Thursday',
-  FR: 'Friday',
-  SA: 'Saturday',
-  SU: 'Sunday',
+  MO: 'Lunes',
+  TU: 'Martes',
+  WE: 'Miércoles',
+  TH: 'Jueves',
+  FR: 'Viernes',
+  SA: 'Sábado',
+  SU: 'Domingo',
 };
 
 export const NO_RECURRENCE: RecurrenceSpec = {
@@ -130,44 +130,45 @@ export function buildRecurrence(spec: RecurrenceSpec): string | null {
 
 function joinList(items: readonly string[]): string {
   if (items.length <= 1) return items.join('');
-  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+  return `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}`;
 }
 
 function longDate(iso: string): string {
   const [year, month, day] = iso.split('-').map(Number);
-  return new Date(year, month - 1, day).toLocaleDateString('en-US', {
+  return new Date(year, month - 1, day).toLocaleDateString('es-ES', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
   });
 }
 
-/** Human summary, for example "Every week on Mondays and Wednesdays, 10 times". */
+/** Human summary in Spanish, for example "Cada semana los lunes y miércoles, 10 veces". */
 export function summarizeRecurrence(spec: RecurrenceSpec): string {
-  if (spec.freq === 'NONE') return 'Does not repeat';
+  if (spec.freq === 'NONE') return 'No se repite';
   const n = spec.interval;
   let text: string;
   switch (spec.freq) {
     case 'DAILY':
-      text = n === 1 ? 'Every day' : `Every ${n} days`;
+      text = n === 1 ? 'Cada día' : `Cada ${n} días`;
       break;
     case 'WEEKLY': {
-      text = n === 1 ? 'Every week' : `Every ${n} weeks`;
+      text = n === 1 ? 'Cada semana' : `Cada ${n} semanas`;
       const days = WEEKDAY_CODES.filter((code) => spec.weekdays.includes(code));
-      if (days.length === 1) text += ` on ${WEEKDAY_SINGULAR[days[0]]}`;
-      else if (days.length > 1) text += ` on ${joinList(days.map((code) => WEEKDAY_PLURAL[code]))}`;
+      if (days.length === 1) text += ` el ${WEEKDAY_SINGULAR[days[0]]}`;
+      else if (days.length > 1)
+        text += ` los ${joinList(days.map((code) => WEEKDAY_PLURAL[code]))}`;
       break;
     }
     case 'MONTHLY':
-      text = n === 1 ? 'Every month' : `Every ${n} months`;
+      text = n === 1 ? 'Cada mes' : `Cada ${n} meses`;
       break;
     default:
-      text = n === 1 ? 'Every year' : `Every ${n} years`;
+      text = n === 1 ? 'Cada año' : `Cada ${n} años`;
   }
   if (spec.end.kind === 'count') {
-    text += spec.end.count === 1 ? ', once' : `, ${spec.end.count} times`;
+    text += spec.end.count === 1 ? ', 1 vez' : `, ${spec.end.count} veces`;
   } else if (spec.end.kind === 'until') {
-    text += `, until ${longDate(spec.end.date)}`;
+    text += `, hasta el ${longDate(spec.end.date)}`;
   }
   return text;
 }
