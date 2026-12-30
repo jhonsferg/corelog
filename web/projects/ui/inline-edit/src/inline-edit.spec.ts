@@ -26,7 +26,7 @@ function create(inputs: {
 
 function openEditor(setup: Setup, label: string, text: string): void {
   (
-    setup.el.querySelector(`button[aria-label="Editar ${label}: ${text}"]`) as HTMLButtonElement
+    setup.el.querySelector(`button[aria-label="Edit ${label}: ${text}"]`) as HTMLButtonElement
   ).click();
   setup.fixture.detectChanges();
 }
@@ -64,46 +64,46 @@ describe('InlineEdit', () => {
   });
 
   it('shows the value and opens the editor on click', () => {
-    const setup = create({ label: 'Título', value: 'Login roto' });
-    openEditor(setup, 'Título', 'Login roto');
-    expect(editor(setup, 'Título').value).toBe('Login roto');
+    const setup = create({ label: 'Title', value: 'Broken login' });
+    openEditor(setup, 'Title', 'Broken login');
+    expect(editor(setup, 'Title').value).toBe('Broken login');
   });
 
   it('saves the new value on Enter', () => {
     const onSave = vi.fn();
-    const setup = create({ label: 'Título', value: 'Viejo', onSave });
-    openEditor(setup, 'Título', 'Viejo');
-    const input = editor(setup, 'Título');
-    type(setup, input, 'Nuevo');
+    const setup = create({ label: 'Title', value: 'Old', onSave });
+    openEditor(setup, 'Title', 'Old');
+    const input = editor(setup, 'Title');
+    type(setup, input, 'New');
     keydown(setup, input, 'Enter');
-    expect(onSave).toHaveBeenCalledWith('Nuevo');
+    expect(onSave).toHaveBeenCalledWith('New');
     expect(onSave).toHaveBeenCalledTimes(1);
   });
 
   it('cancels on Escape without saving and restores the value', () => {
     const onSave = vi.fn();
-    const setup = create({ label: 'Título', value: 'Viejo', onSave });
-    openEditor(setup, 'Título', 'Viejo');
-    const input = editor(setup, 'Título');
-    type(setup, input, 'Cambio descartado');
+    const setup = create({ label: 'Title', value: 'Old', onSave });
+    openEditor(setup, 'Title', 'Old');
+    const input = editor(setup, 'Title');
+    type(setup, input, 'Discarded change');
     keydown(setup, input, 'Escape');
     expect(onSave).not.toHaveBeenCalled();
-    expect(editor(setup, 'Título')).toBeFalsy();
-    expect(setup.el.querySelector('button[aria-label="Editar Título: Viejo"]')).not.toBeNull();
+    expect(editor(setup, 'Title')).toBeFalsy();
+    expect(setup.el.querySelector('button[aria-label="Edit Title: Old"]')).not.toBeNull();
   });
 
   it('saves on blur, and does not save twice when Enter is followed by blur', () => {
     const onSave = vi.fn();
-    const first = create({ label: 'Título', value: 'Viejo', onSave });
-    openEditor(first, 'Título', 'Viejo');
-    const input = editor(first, 'Título');
-    type(first, input, 'Por blur');
+    const first = create({ label: 'Title', value: 'Old', onSave });
+    openEditor(first, 'Title', 'Old');
+    const input = editor(first, 'Title');
+    type(first, input, 'By blur');
     focusOut(first, input.parentElement as HTMLElement);
-    expect(onSave).toHaveBeenCalledWith('Por blur');
+    expect(onSave).toHaveBeenCalledWith('By blur');
 
-    const second = create({ label: 'Estado', value: 'A', onSave });
-    openEditor(second, 'Estado', 'A');
-    const field = editor(second, 'Estado');
+    const second = create({ label: 'Status', value: 'A', onSave });
+    openEditor(second, 'Status', 'A');
+    const field = editor(second, 'Status');
     type(second, field, 'B');
     keydown(second, field, 'Enter');
     focusOut(second, field.parentElement as HTMLElement);
@@ -112,34 +112,34 @@ describe('InlineEdit', () => {
 
   it('does not save when the value is unchanged', () => {
     const onSave = vi.fn();
-    const setup = create({ label: 'Título', value: 'Igual', onSave });
-    openEditor(setup, 'Título', 'Igual');
-    keydown(setup, editor(setup, 'Título'), 'Enter');
+    const setup = create({ label: 'Title', value: 'Igual', onSave });
+    openEditor(setup, 'Title', 'Igual');
+    keydown(setup, editor(setup, 'Title'), 'Enter');
     expect(onSave).not.toHaveBeenCalled();
   });
 
   it('shows the message of the error thrown by the save', async () => {
     const onSave = vi.fn(() =>
-      Promise.reject(new Error('Ya existe una incidencia con ese título.')),
+      Promise.reject(new Error('An issue with that title already exists.')),
     );
-    const setup = create({ label: 'Título', value: 'Viejo', onSave });
-    openEditor(setup, 'Título', 'Viejo');
-    const input = editor(setup, 'Título');
-    type(setup, input, 'Nuevo');
+    const setup = create({ label: 'Title', value: 'Old', onSave });
+    openEditor(setup, 'Title', 'Old');
+    const input = editor(setup, 'Title');
+    type(setup, input, 'New');
     keydown(setup, input, 'Enter');
     await settle(setup);
 
     const alert = setup.el.querySelector('[role="alert"]') as HTMLElement;
-    expect(alert.textContent).toContain('Ya existe una incidencia con ese título.');
+    expect(alert.textContent).toContain('An issue with that title already exists.');
     expect(alert.textContent).not.toContain(INLINE_EDIT_SAVE_ERROR);
   });
 
-  it('shows the Spanish fallback when the error has no message', async () => {
+  it('shows the fallback when the error has no message', async () => {
     const onSave = vi.fn(() => Promise.reject(new Error('')));
-    const setup = create({ label: 'Título', value: 'Viejo', onSave });
-    openEditor(setup, 'Título', 'Viejo');
-    const input = editor(setup, 'Título');
-    type(setup, input, 'Nuevo');
+    const setup = create({ label: 'Title', value: 'Old', onSave });
+    openEditor(setup, 'Title', 'Old');
+    const input = editor(setup, 'Title');
+    type(setup, input, 'New');
     keydown(setup, input, 'Enter');
     await settle(setup);
 
@@ -147,7 +147,7 @@ describe('InlineEdit', () => {
     expect(alert.textContent).toContain(INLINE_EDIT_SAVE_ERROR);
   });
 
-  it('shows a pending state while saving and the Spanish error when saving fails', async () => {
+  it('shows a pending state while saving and the error when saving fails', async () => {
     let reject: (reason: Error) => void = () => {};
     const onSave = vi.fn(
       () =>
@@ -155,14 +155,14 @@ describe('InlineEdit', () => {
           reject = rej;
         }),
     );
-    const setup = create({ label: 'Título', value: 'Viejo', onSave });
-    openEditor(setup, 'Título', 'Viejo');
-    const input = editor(setup, 'Título');
-    type(setup, input, 'Nuevo');
+    const setup = create({ label: 'Title', value: 'Old', onSave });
+    openEditor(setup, 'Title', 'Old');
+    const input = editor(setup, 'Title');
+    type(setup, input, 'New');
     keydown(setup, input, 'Enter');
 
     const status = setup.el.querySelector('[role="status"]') as HTMLElement;
-    expect(status.textContent).toContain('Guardando');
+    expect(status.textContent).toContain('Saving');
     expect(
       (setup.el.querySelector('button.inline-edit__trigger') as HTMLButtonElement).disabled,
     ).toBe(true);
@@ -172,11 +172,11 @@ describe('InlineEdit', () => {
     const alert = setup.el.querySelector('[role="alert"]') as HTMLElement;
     expect(alert.textContent).toContain(INLINE_EDIT_SAVE_ERROR);
     expect(setup.el.querySelector('[role="status"]')).toBeNull();
-    expect(setup.el.querySelector('button[aria-label="Editar Título: Viejo"]')).not.toBeNull();
+    expect(setup.el.querySelector('button[aria-label="Edit Title: Old"]')).not.toBeNull();
   });
 
   it('renders hostile text values as text', () => {
-    const setup = create({ label: 'Título', value: '<script>alert(1)</script>' });
+    const setup = create({ label: 'Title', value: '<script>alert(1)</script>' });
     expect(setup.el.querySelector('script')).toBeNull();
     expect(setup.el.textContent).toContain('<script>alert(1)</script>');
   });
@@ -206,14 +206,14 @@ describe('InlineEdit', () => {
   });
 
   it('shows a pencil for plain text and a chevron for lists', () => {
-    const text = create({ label: 'Título', value: 'Hola' });
+    const text = create({ label: 'Title', value: 'Hello' });
     expect(text.el.querySelector('.inline-edit__icon--pencil')).not.toBeNull();
 
     const list = create({
-      label: 'Estado',
+      label: 'Status',
       type: 'select',
       value: 'a',
-      options: [{ value: 'a', label: 'Abierto' }],
+      options: [{ value: 'a', label: 'Open' }],
     });
     expect(list.el.querySelector('.pi-chevron-down')).not.toBeNull();
     expect(list.el.querySelector('.inline-edit__icon--pencil')).toBeNull();
@@ -221,10 +221,10 @@ describe('InlineEdit', () => {
 
   it('renders the field and lozenge appearances with their tone', () => {
     const setup = create({
-      label: 'Estado',
+      label: 'Status',
       type: 'select',
       value: 'a',
-      options: [{ value: 'a', label: 'En curso' }],
+      options: [{ value: 'a', label: 'In Progress' }],
     });
     setup.fixture.componentRef.setInput('appearance', 'lozenge');
     setup.fixture.componentRef.setInput('tone', 'progress');
@@ -239,28 +239,26 @@ describe('InlineEdit', () => {
   });
 
   it('explains why it cannot be edited when disabled', () => {
-    const setup = create({ label: 'Título', value: 'Hola' });
-    setup.fixture.componentRef.setInput('disabledReason', 'No tienes permiso para editar.');
+    const setup = create({ label: 'Title', value: 'Hello' });
+    setup.fixture.componentRef.setInput('disabledReason', 'You do not have permission to edit.');
     setup.fixture.componentInstance.setDisabledState(true);
     setup.fixture.detectChanges();
     const trigger = setup.el.querySelector('.inline-edit__trigger') as HTMLButtonElement;
     expect(trigger.disabled).toBe(true);
-    expect(trigger.getAttribute('title')).toBe('No tienes permiso para editar.');
+    expect(trigger.getAttribute('title')).toBe('You do not have permission to edit.');
   });
 
   it('shows the placeholder for an empty value and does not save on Escape in the select editor', () => {
     const onSave = vi.fn();
     const setup = create({
-      label: 'Responsable',
+      label: 'Assignee',
       type: 'select',
       value: null,
       options: [{ value: 'u1', label: 'Ana' }],
       onSave,
     });
     (
-      setup.el.querySelector(
-        'button[aria-label="Editar Responsable: Sin valor"]',
-      ) as HTMLButtonElement
+      setup.el.querySelector('button[aria-label="Edit Assignee: No value"]') as HTMLButtonElement
     ).click();
     setup.fixture.detectChanges();
     keydown(setup, setup.el.querySelector('.inline-edit__editor') as HTMLElement, 'Escape');
