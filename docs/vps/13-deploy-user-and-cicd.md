@@ -1,8 +1,8 @@
 # 13 · Deployment user and CI/CD
 
-← [12 DNS and certificates](12-dns-y-certificados-tls.md) · [Index](README.md) · Next: [14 Backups and monitoring](14-backups-monitoreo-y-alertas.md)
+← [12 DNS and certificates](12-dns-and-tls-certificates.md) · [Index](README.md) · Next: [14 Backups and monitoring](14-backups-monitoring-and-alerts.md)
 
-**Goal:** GitHub Actions builds, publishes and deploys the application to the VPS without giving the automation more access than necessary. The pipeline flow itself is in [`../despliegue.md`](../despliegue.md); this chapter documents **the server side and security**.
+**Goal:** GitHub Actions builds, publishes and deploys the application to the VPS without giving the automation more access than necessary. The pipeline flow itself is in [`../deployment.md`](../deployment.md); this chapter documents **the server side and security**.
 
 ## 1. Model
 
@@ -59,7 +59,7 @@ ssh root@<VPS_IP> "install -d -m 700 -o github -g github /home/github/.ssh && \
 ssh-keyscan -t ed25519 -p 22 <VPS_IP> > "$D/known_hosts"
 ```
 
-It is already restricted in `sshd` ([02](02-usuarios-permisos-y-ssh.md)):
+It is already restricted in `sshd` ([02](02-users-permissions-and-ssh.md)):
 
 ```
 Match User github
@@ -112,13 +112,13 @@ Whoever controls the `github` key controls the server. Measures applied and pend
 | *Pull*-based deployment (the server polls the registry) or *rootless* Docker | Stricter alternative, not applied |
 | Restricted `command="…"` in `authorized_keys` | Not applied (the pipeline uses `scp` and several commands) |
 
-If the key leaks: rotate it immediately (section 7) and audit the server as in [02](02-usuarios-permisos-y-ssh.md), section 6.
+If the key leaks: rotate it immediately (section 7) and audit the server as in [02](02-users-permissions-and-ssh.md), section 6.
 
 > **Public repositories.** The workflows and the deployment model are visible. The secrets are not, but anyone can read *how* it is deployed: that is why branch protection and required reviewers matter.
 
 ## 6. Pipeline points that depend on the server
 
-1. **Verification from inside the server.** The GeoIP filter ([07](07-nginx-configuracion.md)) blocks GitHub *runners* (outside the allowed country). The "Verify deployment" step queries `http://127.0.0.1:18080/` **over SSH** instead of the public URL.
+1. **Verification from inside the server.** The GeoIP filter ([07](07-nginx-configuration.md)) blocks GitHub *runners* (outside the allowed country). The "Verify deployment" step queries `http://127.0.0.1:18080/` **over SSH** instead of the public URL.
 2. **Pinned fingerprint**, not `ssh-keyscan` on every run: the pipeline uses `VPS_KNOWN_HOSTS`.
 3. **Passwords through *stdin*.** The GHCR login passes the token with `--password-stdin` and runs `docker logout` when done.
 4. **Ports.** The production compose publishes `api` and `ui` only on `127.0.0.1` ([03](03-firewall-ufw.md)).
@@ -140,7 +140,7 @@ Trigger a test deployment (*workflow_dispatch*) to confirm the new key gets in. 
 
 ## 8. Rolling back a deployment
 
-See [`../despliegue.md`](../despliegue.md#rollback): each image is tagged with its SHA; `IMAGE_TAG=<sha> docker compose up -d` returns to a previous version.
+See [`../deployment.md`](../deployment.md#rollback): each image is tagged with its SHA; `IMAGE_TAG=<sha> docker compose up -d` returns to a previous version.
 
 ## 9. Verification
 
@@ -154,4 +154,4 @@ See [`../despliegue.md`](../despliegue.md#rollback): each image is tagged with i
 | `docker compose -f /opt/corelog/docker-compose.yml ps` | `api`, `ui`, `db` up; `migrate` finished (0) |
 | Private key on the local machine | Does not exist |
 
-Continue with [14 · Backups, monitoring and alerts](14-backups-monitoreo-y-alertas.md).
+Continue with [14 · Backups, monitoring and alerts](14-backups-monitoring-and-alerts.md).
