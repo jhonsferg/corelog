@@ -62,11 +62,11 @@ func TemplateWorkflow(template string) (Workflow, error) {
 		return Workflow{
 			Initial: "new",
 			Statuses: []Status{
-				{ID: "new", Name: "New", Category: CategoryTodo},
+				{ID: "new", Name: "Nuevo", Category: CategoryTodo},
 				{ID: "confirmed", Name: "Confirmado", Category: CategoryTodo},
 				{ID: "in_progress", Name: "En curso", Category: CategoryInProgress},
 				{ID: "resolved", Name: "Resuelto", Category: CategoryDone},
-				{ID: "closed", Name: "Closed", Category: CategoryDone},
+				{ID: "closed", Name: "Cerrado", Category: CategoryDone},
 			},
 			Transitions: []Transition{
 				{ID: "confirm", Name: "Confirmar", From: []string{"new"}, To: "confirmed"},
