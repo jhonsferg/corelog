@@ -19,8 +19,8 @@ import (
 )
 
 const (
-	tfPassword = "contrasena-segura-1"
-	tfEmail    = "ana.dos@example.com"
+	tfPassword = "safe-password-1"
+	tfEmail    = "ana.two@example.com"
 )
 
 // tfClient drives the real router with JSON requests and decodes the {data}/{error} envelope.
@@ -95,7 +95,7 @@ func TestTwoFactorLoginFlowThroughRouter(t *testing.T) {
 	c := tfClient{t: t, router: router}
 
 	if status, _ := c.do(http.MethodPost, "/auth/register", "", map[string]any{
-		"name": "Ana Dos", "email": tfEmail, "password": tfPassword,
+		"name": "Ana Two", "email": tfEmail, "password": tfPassword,
 		"password_confirmation": tfPassword,
 	}); status != http.StatusCreated {
 		t.Fatalf("register: status %d", status)
@@ -209,7 +209,7 @@ func TestTwoFactorLoginFlowThroughRouter(t *testing.T) {
 
 	// Disable needs the password; a wrong password is refused.
 	if status, _ := c.do(http.MethodPost, "/auth/2fa/disable", sessionToken, map[string]any{
-		"password": "otra-contrasena", "recovery_code": recoveryNext,
+		"password": "other-password", "recovery_code": recoveryNext,
 	}); status != http.StatusUnauthorized {
 		t.Fatalf("disable with wrong password: status %d", status)
 	}
