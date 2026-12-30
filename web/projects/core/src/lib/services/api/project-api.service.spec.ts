@@ -207,7 +207,7 @@ describe('ProjectApiService', () => {
     backend
       .expectOne(`${BASE}/projects/project-1/members`)
       .flush(
-        { error: { code: 'project.user_not_in_org', message: 'fuera de la organización' } },
+        { error: { code: 'project.user_not_in_org', message: 'outside the organization' } },
         { status: 422, statusText: 'Unprocessable Entity' },
       );
 
