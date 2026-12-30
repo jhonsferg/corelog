@@ -19,7 +19,7 @@ func TestRepositoryKeepsRequestIDAndJoinsActorName(t *testing.T) {
 
 	var actor uuid.UUID
 	if err := db.GetContext(ctx, &actor,
-		`INSERT INTO users (name, display_name, email, password_hash, role) VALUES ('Ana Test', 'Ana Test', 'ana-audit@example.com', 'x', 'user') RETURNING id`); err != nil {
+		`INSERT INTO users (name, display_name, email, password_hash, role) VALUES ('Ana Prueba', 'Ana Prueba', 'ana-audit@example.com', 'x', 'user') RETURNING id`); err != nil {
 		t.Fatalf("insert user: %v", err)
 	}
 	org := uuid.New()
@@ -33,11 +33,11 @@ func TestRepositoryKeepsRequestIDAndJoinsActorName(t *testing.T) {
 		t.Fatalf("list: %v %d", err, len(page.Entries))
 	}
 	got := page.Entries[0]
-	if got.RequestID != "req-abc" || got.ActorName != "Ana Test" {
+	if got.RequestID != "req-abc" || got.ActorName != "Ana Prueba" {
 		t.Fatalf("request id %q actor %q", got.RequestID, got.ActorName)
 	}
 	name, err := repo.ActorName(ctx, actor)
-	if err != nil || name != "Ana Test" {
+	if err != nil || name != "Ana Prueba" {
 		t.Fatalf("ActorName = %q, %v", name, err)
 	}
 	if name, err := repo.ActorName(ctx, uuid.New()); err != nil || name != "" {
