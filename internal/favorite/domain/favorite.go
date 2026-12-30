@@ -30,11 +30,11 @@ const (
 )
 
 var (
-	ErrInvalidType      = apperror.WithCode(apperror.KindValidation, "favorite.invalid_type", "item type not valid")
-	ErrTypeNotSupported = apperror.WithCode(apperror.KindValidation, "favorite.type_not_supported", "this item type does not support favorites or recents yet")
-	ErrInvalidID        = apperror.WithCode(apperror.KindValidation, "favorite.invalid_id", "identifier not valid")
-	ErrInvalidLimit     = apperror.WithCode(apperror.KindValidation, "favorite.invalid_limit", "the limit must be a positive integer")
-	ErrEntityNotFound   = apperror.WithCode(apperror.KindNotFound, "favorite.entity_not_found", "item not found")
+	ErrInvalidType      = apperror.WithCode(apperror.KindValidation, "favorite.invalid_type", "tipo de elemento no valido")
+	ErrTypeNotSupported = apperror.WithCode(apperror.KindValidation, "favorite.type_not_supported", "este tipo de elemento todavia no admite favoritos ni recientes")
+	ErrInvalidID        = apperror.WithCode(apperror.KindValidation, "favorite.invalid_id", "identificador no valido")
+	ErrInvalidLimit     = apperror.WithCode(apperror.KindValidation, "favorite.invalid_limit", "el limite debe ser un entero positivo")
+	ErrEntityNotFound   = apperror.WithCode(apperror.KindNotFound, "favorite.entity_not_found", "elemento no encontrado")
 )
 
 // ParseEntityType validates the type received from the caller.
