@@ -170,7 +170,7 @@
       color: var(--cl-text-subtle);
     }
 
-    // Visually hidden until "View data" is pressed; screen readers always reach it.
+    // Visually hidden until "Ver datos" is pressed; screen readers always reach it.
     &--hidden {
       @include m.visually-hidden;
     }
