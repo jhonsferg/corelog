@@ -3,8 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { FieldView, formatFieldDate } from './field-view';
 
 const OPTIONS = [
-  { id: 'a', label: 'Alta' },
-  { id: 'b', label: 'Baja' },
+  { id: 'a', label: 'High' },
+  { id: 'b', label: 'Low' },
 ];
 
 function render(inputs: Record<string, unknown>): HTMLElement {
@@ -16,22 +16,22 @@ function render(inputs: Record<string, unknown>): HTMLElement {
 
 describe('FieldView', () => {
   it('says there is no value for empty values', () => {
-    expect(render({ type: 'text', value: null }).textContent).toContain('Sin valor');
-    expect(render({ type: 'multiselect', value: [] }).textContent).toContain('Sin valor');
+    expect(render({ type: 'text', value: null }).textContent).toContain('No value');
+    expect(render({ type: 'multiselect', value: [] }).textContent).toContain('No value');
   });
 
   it('shows the label of a selected option and chips for multiselect', () => {
-    expect(render({ type: 'select', value: 'b', options: OPTIONS }).textContent).toContain('Baja');
+    expect(render({ type: 'select', value: 'b', options: OPTIONS }).textContent).toContain('Low');
     const chips = render({ type: 'multiselect', value: ['a', 'b'], options: OPTIONS });
     expect(Array.from(chips.querySelectorAll('li')).map((li) => li.textContent?.trim())).toEqual([
-      'Alta',
-      'Baja',
+      'High',
+      'Low',
     ]);
   });
 
   it('shows yes or no for a checkbox, even when unchecked', () => {
     expect(render({ type: 'checkbox', value: false }).textContent).toContain('No');
-    expect(render({ type: 'checkbox', value: true }).textContent).toContain('Sí');
+    expect(render({ type: 'checkbox', value: true }).textContent).toContain('Yes');
   });
 
   it('formats dates and resolves users by name', () => {
@@ -53,6 +53,6 @@ describe('formatFieldDate', () => {
   });
 
   it('returns unreadable text unchanged', () => {
-    expect(formatFieldDate('pronto', false)).toBe('pronto');
+    expect(formatFieldDate('soon', false)).toBe('soon');
   });
 });
