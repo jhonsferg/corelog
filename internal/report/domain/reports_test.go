@@ -241,7 +241,7 @@ func TestResolutionTime(t *testing.T) {
 	}
 	p.GroupBy = "priority"
 	rp := BuildResolutionTime(p, issues)
-	if rp.Table.Columns[0].Label != "Priority" || rp.Table.Rows[0][0] != "Alta" {
+	if rp.Table.Columns[0].Label != "Prioridad" || rp.Table.Rows[0][0] != "Alta" {
 		t.Fatalf("by priority = %v", rp.Table.Rows)
 	}
 	if e := BuildResolutionTime(p, nil); len(e.Series) != 0 || e.Summary["average_days"] != 0.0 {
@@ -254,9 +254,9 @@ func TestTimeTracking(t *testing.T) {
 	u1, u2 := uuid.New(), uuid.New()
 	est := func(v int64) *int64 { return &v }
 	rows := []WorklogRow{
-		{IssueID: i1, IssueKey: "A-1", Summary: "one", AuthorID: u1, AuthorName: "Ana", Seconds: 7200, OriginalEst: est(14400), RemainingEst: est(7200)},
-		{IssueID: i1, IssueKey: "A-1", Summary: "one", AuthorID: u2, AuthorName: "Beto", Seconds: 3600, OriginalEst: est(14400)},
-		{IssueID: i2, IssueKey: "A-2", Summary: "two", AuthorID: u1, AuthorName: "Ana", Seconds: 1800},
+		{IssueID: i1, IssueKey: "A-1", Summary: "uno", AuthorID: u1, AuthorName: "Ana", Seconds: 7200, OriginalEst: est(14400), RemainingEst: est(7200)},
+		{IssueID: i1, IssueKey: "A-1", Summary: "uno", AuthorID: u2, AuthorName: "Beto", Seconds: 3600, OriginalEst: est(14400)},
+		{IssueID: i2, IssueKey: "A-2", Summary: "dos", AuthorID: u1, AuthorName: "Ana", Seconds: 1800},
 	}
 	p := utcParams(KindTimeTracking, "2024-01-01", "2024-01-31")
 	r := BuildTimeTracking(p, rows)
@@ -317,7 +317,7 @@ func TestVersionReport(t *testing.T) {
 	if r.Summary["overdue"] != true || r.Summary["days_to_release"] != -3 || r.Summary["release_date"] != "2024-03-01" {
 		t.Fatalf("dates = %v", r.Summary)
 	}
-	if r.Table.Rows[0][5] != "Ana" || r.Table.Rows[1][5] != "Unassigned" || r.Table.Rows[0][3] != "Done" {
+	if r.Table.Rows[0][5] != "Ana" || r.Table.Rows[1][5] != "Sin asignar" || r.Table.Rows[0][3] != "Hecho" {
 		t.Fatalf("rows = %v", r.Table.Rows)
 	}
 	v.Status = "released"
