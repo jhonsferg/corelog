@@ -28,7 +28,9 @@ describe('SearchApiService', () => {
     expect(request.request.params.get('q')).toBe('exportar');
     expect(request.request.params.get('limit')).toBe('10');
     request.flush({
-      data: [{ kind: 'issue', id: 'i-1', title: 'Export', subtitle: 'CORE', link: '/issues/i-1' }],
+      data: [
+        { kind: 'issue', id: 'i-1', title: 'Exportar', subtitle: 'CORE', link: '/issues/i-1' },
+      ],
     });
 
     expect(hits[0]).toMatchObject({ kind: 'issue', link: '/browse/i-1' });
