@@ -81,7 +81,7 @@ describe('LegalDocumentDialog', () => {
     expect(el.querySelector('[role="dialog"]')?.getAttribute('aria-labelledby')).toBeTruthy();
     expect(el.textContent).toContain('Privacy policy');
     expect(el.textContent).toContain('Version 3');
-    expect(el.textContent).toContain('03/02/2026');
+    expect(el.textContent).toContain('02/03/2026');
     expect(el.querySelector('strong')?.textContent).toBe('mundo');
     expect(el.querySelector('script')).toBeNull();
   });
