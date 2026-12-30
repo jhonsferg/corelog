@@ -90,7 +90,7 @@ export class AppShell {
   /** Menus, sidebar items and sidebar titles. */
   readonly navConfig = input<ShellNavConfig>(DEFAULT_SHELL_NAV_CONFIG);
   readonly brand = input<ShellBrand>(DEFAULT_SHELL_BRAND);
-  /** Shows the Create button. Set it for signed-in users. */
+  /** Shows the Crear button. Set it for signed-in users. */
   readonly canCreate = input(false);
   /** The app mounts the work pages (issues, projects, dashboard). Set it false in other applications. */
   readonly workPages = input(true);
@@ -207,7 +207,7 @@ export class AppShell {
       const unregister = this.hotkeys.registerGlobalShortcuts({
         projectId,
         workPages: this.workPages(),
-        // Without the Create button there is no dialog to open: the shortcut then opens the page.
+        // Without the Crear button there is no dialog to open: the shortcut then opens the page.
         onCreate: this.canCreate() ? () => this.createLauncher.open() : undefined,
         onHelp: () => this.helpOpen.update((open) => !open),
         onNotes: this.workPages() ? () => this.notesOpen.update((open) => !open) : undefined,
@@ -243,7 +243,7 @@ export class AppShell {
         if (this.routeCount === 1) return;
         this.mainRef().nativeElement.focus();
         const pageTitle = this.title.getTitle();
-        this.announcement.set(pageTitle ? `Page: ${pageTitle}` : '');
+        this.announcement.set(pageTitle ? `Página: ${pageTitle}` : '');
       });
   }
 
