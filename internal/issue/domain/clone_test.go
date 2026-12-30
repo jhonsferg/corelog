@@ -21,7 +21,7 @@ func TestParseCloneIncludes(t *testing.T) {
 }
 
 func TestDefaultCloneSummaryTruncatesToLimit(t *testing.T) {
-	if got := DefaultCloneSummary("Corregir login"); got != "Copia de Corregir login" {
+	if got := DefaultCloneSummary("Fix login"); got != "Copy of Fix login" {
 		t.Fatalf("summary = %q", got)
 	}
 	long := strings.Repeat("á", MaxSummaryLength)
@@ -48,7 +48,7 @@ func TestCloneDraftCopiesFieldsWithoutIdentity(t *testing.T) {
 	if draft.Description != "Texto" || draft.Priority != PriorityHigh || !draft.Flagged || draft.Custom["f"] != "v" {
 		t.Fatalf("fields not copied: %+v", draft)
 	}
-	draft.Custom["f"] = "otro"
+	draft.Custom["f"] = "other"
 	if source.Custom["f"] != "v" {
 		t.Fatal("custom map shared with the original")
 	}
