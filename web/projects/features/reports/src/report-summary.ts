@@ -16,11 +16,11 @@ interface TileDef {
 }
 
 const SPRINT_PROGRESS: readonly TileDef[] = [
-  { key: 'committed', label: 'Committed' },
-  { key: 'scope', label: 'Current scope' },
-  { key: 'completed', label: 'Completed' },
-  { key: 'remaining', label: 'Remaining' },
-  { key: 'scope_change', label: 'Scope change' },
+  { key: 'committed', label: 'Comprometido' },
+  { key: 'scope', label: 'Alcance actual' },
+  { key: 'completed', label: 'Completado' },
+  { key: 'remaining', label: 'Restante' },
+  { key: 'scope_change', label: 'Cambio de alcance' },
 ];
 
 const TILES: Readonly<Record<string, readonly TileDef[]>> = {
@@ -28,63 +28,63 @@ const TILES: Readonly<Record<string, readonly TileDef[]>> = {
   burnup: SPRINT_PROGRESS,
   velocity: [
     { key: 'sprints', label: 'Sprints' },
-    { key: 'average_committed', label: 'Average committed' },
-    { key: 'average_completed', label: 'Average completed' },
-    { key: 'commitment_ratio', label: 'Completion', format: 'percent' },
+    { key: 'average_committed', label: 'Comprometido medio' },
+    { key: 'average_completed', label: 'Completado medio' },
+    { key: 'commitment_ratio', label: 'Cumplimiento', format: 'percent' },
   ],
   'cumulative-flow': [
-    { key: 'todo', label: 'To Do' },
-    { key: 'in_progress', label: 'In Progress' },
-    { key: 'done', label: 'Done' },
+    { key: 'todo', label: 'Por hacer' },
+    { key: 'in_progress', label: 'En curso' },
+    { key: 'done', label: 'Hecho' },
     { key: 'total', label: 'Total' },
-    { key: 'average_in_progress', label: 'In progress (average)' },
+    { key: 'average_in_progress', label: 'En curso (promedio)' },
   ],
   control: [
-    { key: 'count', label: 'Resolved issues' },
-    { key: 'average_days', label: 'Average', format: 'days' },
-    { key: 'median_days', label: 'Median', format: 'days' },
-    { key: 'p85_days', label: '85th percentile', format: 'days' },
-    { key: 'std_dev_days', label: 'Standard deviation', format: 'days' },
+    { key: 'count', label: 'Incidencias resueltas' },
+    { key: 'average_days', label: 'Promedio', format: 'days' },
+    { key: 'median_days', label: 'Mediana', format: 'days' },
+    { key: 'p85_days', label: 'Percentil 85', format: 'days' },
+    { key: 'std_dev_days', label: 'Desviación estándar', format: 'days' },
   ],
   'created-vs-resolved': [
-    { key: 'created', label: 'Created' },
-    { key: 'resolved', label: 'Resolved' },
-    { key: 'net', label: 'Net' },
+    { key: 'created', label: 'Creadas' },
+    { key: 'resolved', label: 'Resueltas' },
+    { key: 'net', label: 'Neto' },
   ],
   'resolution-time': [
-    { key: 'count', label: 'Resolved issues' },
-    { key: 'average_days', label: 'Average', format: 'days' },
-    { key: 'median_days', label: 'Median', format: 'days' },
-    { key: 'p90_days', label: '90th percentile', format: 'days' },
+    { key: 'count', label: 'Incidencias resueltas' },
+    { key: 'average_days', label: 'Promedio', format: 'days' },
+    { key: 'median_days', label: 'Mediana', format: 'days' },
+    { key: 'p90_days', label: 'Percentil 90', format: 'days' },
   ],
   'time-tracking': [
-    { key: 'estimate_hours', label: 'Estimated', format: 'hours' },
-    { key: 'spent_hours', label: 'Spent', format: 'hours' },
-    { key: 'accuracy_percent', label: 'Accuracy', format: 'percent' },
-    { key: 'entries', label: 'Entries' },
-    { key: 'users', label: 'People' },
+    { key: 'estimate_hours', label: 'Estimado', format: 'hours' },
+    { key: 'spent_hours', label: 'Dedicado', format: 'hours' },
+    { key: 'accuracy_percent', label: 'Precisión', format: 'percent' },
+    { key: 'entries', label: 'Registros' },
+    { key: 'users', label: 'Personas' },
   ],
   workload: [
-    { key: 'open', label: 'Open issues' },
-    { key: 'unassigned', label: 'Unassigned' },
-    { key: 'remaining_hours', label: 'Remaining estimate', format: 'hours' },
-    { key: 'assignees', label: 'People' },
+    { key: 'open', label: 'Incidencias abiertas' },
+    { key: 'unassigned', label: 'Sin asignar' },
+    { key: 'remaining_hours', label: 'Estimación restante', format: 'hours' },
+    { key: 'assignees', label: 'Personas' },
   ],
   version: [
-    { key: 'total', label: 'Issues' },
-    { key: 'done', label: 'Done' },
-    { key: 'in_progress', label: 'In Progress' },
-    { key: 'todo', label: 'To Do' },
-    { key: 'percent_done', label: 'Progress', format: 'percent' },
-    { key: 'days_to_release', label: 'Days to release', format: 'days' },
+    { key: 'total', label: 'Incidencias' },
+    { key: 'done', label: 'Hechas' },
+    { key: 'in_progress', label: 'En curso' },
+    { key: 'todo', label: 'Por hacer' },
+    { key: 'percent_done', label: 'Avance', format: 'percent' },
+    { key: 'days_to_release', label: 'Días para el lanzamiento', format: 'days' },
   ],
   'sprint-report': [
-    { key: 'committed', label: 'Committed' },
-    { key: 'completed', label: 'Completed' },
-    { key: 'incomplete', label: 'Incomplete' },
-    { key: 'added', label: 'Added' },
-    { key: 'removed', label: 'Removed' },
-    { key: 'completion_percent', label: 'Completion', format: 'percent' },
+    { key: 'committed', label: 'Comprometido' },
+    { key: 'completed', label: 'Completado' },
+    { key: 'incomplete', label: 'Incompleto' },
+    { key: 'added', label: 'Añadido' },
+    { key: 'removed', label: 'Retirado' },
+    { key: 'completion_percent', label: 'Cumplimiento', format: 'percent' },
   ],
 };
 
@@ -95,7 +95,7 @@ function formatValue(value: unknown, format: Format | undefined): string {
     case 'percent':
       return `${text} %`;
     case 'days':
-      return `${text} ${Math.abs(value) === 1 ? 'day' : 'days'}`;
+      return `${text} ${Math.abs(value) === 1 ? 'día' : 'días'}`;
     case 'hours':
       return `${text} h`;
     default:
@@ -119,9 +119,9 @@ export function summaryTiles(
 ): SummaryTile[] {
   const unit =
     summary['metric'] === 'issues'
-      ? 'issues'
+      ? 'incidencias'
       : summary['metric'] === 'points'
-        ? 'points'
+        ? 'puntos'
         : undefined;
   return (TILES[kind] ?? [])
     .filter((def) => def.key in summary)
