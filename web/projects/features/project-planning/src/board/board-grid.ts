@@ -135,7 +135,7 @@ export function boardRows(view: BoardView): BoardRow[] {
   });
 }
 
-/** Spanish text for the live region after a move by keyboard or menu. */
+/** Text for the live region after a move by keyboard or menu. */
 export function moveAnnouncement(cardKey: string, columnName: string): string {
   return `${cardKey} moved to ${columnName}`;
 }
