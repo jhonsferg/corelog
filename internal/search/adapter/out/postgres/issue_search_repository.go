@@ -14,6 +14,7 @@ import (
 	"github.com/jmoiron/sqlx"
 
 	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/internal/platform/orgscope"
 	"github.com/jhonsferg/corelog/internal/search/application/port"
 	"github.com/jhonsferg/corelog/internal/search/domain"
 )
@@ -95,6 +96,9 @@ func mapQueryError(err error) error {
 
 // SearchIssues builds and runs the query.
 func (r *IssueSearchRepository) SearchIssues(ctx context.Context, q port.IssueQuery) (port.IssuePage, error) {
+	if id, ok := orgscope.From(ctx); ok {
+		q.OrganizationID = &id
+	}
 	built, err := BuildIssueQuery(q, r.versions)
 	if err != nil {
 		return port.IssuePage{}, err
