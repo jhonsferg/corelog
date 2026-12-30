@@ -17,7 +17,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/platform/database"
 )
 
-// failingHistoryCollab falla al guardar el historial; el resto de operaciones usa el repositorio real.
+// failingHistoryCollab fails when saving the history; the other operations use the real repository.
 type failingHistoryCollab struct {
 	*CollaborationRepository
 }
@@ -42,7 +42,7 @@ func (sameTeamDirectory) NamesOf(context.Context, []uuid.UUID) (map[uuid.UUID]st
 	return map[uuid.UUID]string{}, nil
 }
 
-// newAssignTxDB crea un esquema aislado con las tablas que tocan asignar y desasignar.
+// newAssignTxDB creates an isolated schema with the tables touched by assign and unassign.
 func newAssignTxDB(t *testing.T) *sqlx.DB {
 	t.Helper()
 	dsn := os.Getenv("CORELOG_TEST_DATABASE_URL")
@@ -110,7 +110,7 @@ func newAssignTxDB(t *testing.T) *sqlx.DB {
 	return db
 }
 
-// newAssignTxService arma el servicio real sobre Postgres con el TxManager real y un historial inyectable.
+// newAssignTxService builds the real service over Postgres with the real TxManager and an injectable history.
 func newAssignTxService(db *sqlx.DB, collab port.CollaborationRepository) *usecase.IssueService {
 	return usecase.NewIssueService(
 		NewIssueRepository(db),
