@@ -11,7 +11,7 @@ const BASE = '/api/v1';
 function dto(overrides: Record<string, unknown> = {}) {
   return {
     id: 'd-1',
-    name: 'Mi panel',
+    name: 'My dashboard',
     description: '',
     layout: '2',
     is_default: true,
@@ -27,7 +27,7 @@ function dto(overrides: Record<string, unknown> = {}) {
       {
         id: 'g-1',
         type: 'pie',
-        title: 'Por estado',
+        title: 'By status',
         config: { group_by: 'status' },
         position: 0,
         column_index: 1,
@@ -66,7 +66,7 @@ describe('DashboardV2ApiService', () => {
     expect(dashboard?.gadgets[0]).toEqual({
       id: 'g-1',
       type: 'pie',
-      title: 'Por estado',
+      title: 'By status',
       config: { group_by: 'status' },
       position: 0,
       columnIndex: 1,
@@ -156,7 +156,7 @@ describe('DashboardV2ApiService', () => {
         data: {
           group_by: 'status',
           total: 3,
-          groups: [{ key: 'todo', label: 'Por hacer', count: 3 }],
+          groups: [{ key: 'todo', label: 'To Do', count: 3 }],
           other: 0,
         },
       },
@@ -166,7 +166,7 @@ describe('DashboardV2ApiService', () => {
       data: {
         groupBy: 'status',
         total: 3,
-        groups: [{ key: 'todo', label: 'Por hacer', count: 3 }],
+        groups: [{ key: 'todo', label: 'To Do', count: 3 }],
         other: 0,
       },
     });
@@ -182,10 +182,10 @@ describe('DashboardV2ApiService', () => {
           id: 'i',
           key: 'CL-1',
           summary: 's',
-          status: 'Abierta',
+          status: 'Open',
           status_category: 'todo',
           priority: 'high',
-          type: 'Tarea',
+          type: 'Task',
           assignee: 'Ana',
           project_key: 'CL',
           due: '2026-12-01',
