@@ -208,7 +208,7 @@ func TestPendingAfterPublishingNewVersion(t *testing.T) {
 	if p, _ := svc.Pending(ctx, user); len(p) != 0 {
 		t.Fatalf("pending = %+v", p)
 	}
-	doc, err := svc.Publish(ctx, admin, port.PublishInput{Slug: domain.SlugPrivacyPolicy, Title: "Privacidad v2", BodyMarkdown: "nuevo"})
+	doc, err := svc.Publish(ctx, admin, port.PublishInput{Slug: domain.SlugPrivacyPolicy, Title: "Privacidad v2", BodyMarkdown: "new"})
 	if err != nil || doc.Version != 2 || !doc.Required {
 		t.Fatalf("publish: %+v %v", doc, err)
 	}
