@@ -30,7 +30,7 @@ describe('TEAMS_ROUTES', () => {
     vi.unstubAllGlobals();
   });
 
-  it('declares the list and the detail with Spanish titles and lazy components', () => {
+  it('declares the list and the detail with titles and lazy components', () => {
     expect(TEAMS_ROUTES.map((route) => route.path)).toEqual(['', ':id']);
     expect(TEAMS_ROUTES.map((route) => route.title)).toEqual(['Teams', 'Team']);
     TEAMS_ROUTES.forEach((route) => expect(route.loadComponent).toBeTypeOf('function'));
