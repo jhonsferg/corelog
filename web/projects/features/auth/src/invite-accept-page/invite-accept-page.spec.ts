@@ -22,7 +22,7 @@ const TOKEN = 'tok-abcdefghijklmnop';
 
 const USER: User = {
   id: 'u1',
-  name: 'Ana Perez',
+  name: 'Ana Pérez',
   email: 'ana@example.com',
   role: 'user',
   teamId: null,
@@ -145,9 +145,9 @@ describe('InviteAcceptPage', () => {
   it('offers login and register to a visitor and returns to the invitation after auth', async () => {
     const { fixture, el, router } = setup({ user: null });
     await settle(fixture);
-    expect(el.querySelector('h1')?.textContent).toContain('Invitation to Acme');
-    expect(button(el, 'Accept invitation')).toBeUndefined();
-    button(el, 'Sign in')?.click();
+    expect(el.querySelector('h1')?.textContent).toContain('Invitación a Acme');
+    expect(button(el, 'Aceptar invitación')).toBeUndefined();
+    button(el, 'Iniciar sesión')?.click();
     expect(router.navigateByUrl).toHaveBeenCalledWith(
       `/login?returnUrl=${encodeURIComponent(`/invite/${TOKEN}`)}`,
     );
@@ -158,24 +158,24 @@ describe('InviteAcceptPage', () => {
     await settle(fixture);
     const details = el.querySelector('.invite-accept-page__card');
     expect(details?.textContent).toContain('Acme');
-    expect(details?.textContent).toContain('Role');
-    expect(details?.textContent).toContain('Member');
+    expect(details?.textContent).toContain('Rol');
+    expect(details?.textContent).toContain('Miembro');
     expect(details?.textContent).toContain('ana@example.com');
-    expect(button(el, 'Accept invitation')?.disabled).toBe(false);
+    expect(button(el, 'Aceptar invitación')?.disabled).toBe(false);
   });
 
   it('names the inviter in the invitation sentence when the invitation has one', async () => {
     const { fixture, el } = setup({
-      previewResult: of(preview({ invitedBy: 'Lucia Gomez' })),
+      previewResult: of(preview({ invitedBy: 'Lucía Gómez' })),
     });
     await settle(fixture);
-    expect(el.textContent).toContain('Lucia Gomez invites you to join Acme as Member.');
+    expect(el.textContent).toContain('Lucía Gómez te invita a unirte a Acme como Miembro.');
   });
 
   it('omits the inviter from the sentence when the invitation has none', async () => {
     const { fixture, el } = setup();
     await settle(fixture);
-    expect(el.textContent).toContain('You are invited to join Acme as Member.');
+    expect(el.textContent).toContain('Se te invita a unirte a Acme como Miembro.');
     expect(el.textContent).not.toMatch(/null|undefined/);
   });
 
@@ -198,46 +198,46 @@ describe('InviteAcceptPage', () => {
   it('accepts, refreshes the organizations, selects the new one and opens the workspace', async () => {
     const { fixture, el, fakes } = setup();
     await settle(fixture);
-    button(el, 'Accept invitation')?.click();
+    button(el, 'Aceptar invitación')?.click();
     await settle(fixture);
     expect(fakes.acceptInvitation).toHaveBeenCalledWith(TOKEN);
     expect(fakes.fetchOrgs).toHaveBeenCalled();
     expect(fakes.setCurrentOrg).toHaveBeenCalledWith('org-acme');
-    expect(fakes.success).toHaveBeenCalledWith('You joined Acme');
+    expect(fakes.success).toHaveBeenCalledWith('Te has unido a Acme');
     expect(fakes.assign).toHaveBeenCalledWith('/workspace/');
   });
 
   it('explains an email mismatch returned by the server and offers to switch accounts', async () => {
     const { fixture, el, fakes } = setup({
-      previewResult: of(preview({ email: 'other@example.com' })),
+      previewResult: of(preview({ email: 'otra@example.com' })),
     });
     fakes.acceptInvitation.mockReturnValue(
       throwError(() => apiError({ status: 403, code: 'org.email_mismatch', message: 'mismatch' })),
     );
     await settle(fixture);
-    button(el, 'Accept invitation')?.click();
+    button(el, 'Aceptar invitación')?.click();
     await settle(fixture);
     expect(el.querySelector('[role="alert"]')?.textContent).toContain(
-      'This invitation is for other@example.com',
+      'Esta invitación es para otra@example.com',
     );
-    expect(button(el, 'Switch account')).toBeDefined();
+    expect(button(el, 'Cambiar de cuenta')).toBeDefined();
   });
 
   it('warns before accepting when the signed-in account is not the invited one', async () => {
-    const { fixture, el } = setup({ previewResult: of(preview({ email: 'other@example.com' })) });
+    const { fixture, el } = setup({ previewResult: of(preview({ email: 'otra@example.com' })) });
     await settle(fixture);
-    expect(el.textContent).toMatch(/you are signed in as ana@example.com/);
+    expect(el.textContent).toMatch(/has iniciado sesión como ana@example.com/);
   });
 
   it.each([
-    ['accepted', /has already been used/],
-    ['revoked', /was revoked/],
-    ['expired', /has expired/],
+    ['accepted', /ya se ha utilizado/],
+    ['revoked', /fue revocada/],
+    ['expired', /ha caducado/],
   ] as const)('shows the %s state without an accept button', async (status, copy) => {
     const { fixture, el } = setup({ previewResult: of(preview({ status })) });
     await settle(fixture);
     expect(el.textContent).toMatch(copy);
-    expect(button(el, 'Accept invitation')).toBeUndefined();
+    expect(button(el, 'Aceptar invitación')).toBeUndefined();
   });
 
   it('shows the invalid state for an unknown token', async () => {
@@ -247,8 +247,8 @@ describe('InviteAcceptPage', () => {
       ),
     });
     await settle(fixture);
-    expect(el.textContent).toContain('This link is not valid.');
-    expect(button(el, 'Accept invitation')).toBeUndefined();
+    expect(el.textContent).toContain('Este enlace no es válido.');
+    expect(button(el, 'Aceptar invitación')).toBeUndefined();
   });
 
   it('says the user is already a member and offers the workspace', async () => {
@@ -257,10 +257,10 @@ describe('InviteAcceptPage', () => {
       throwError(() => apiError({ status: 409, code: 'org.already_member', message: 'member' })),
     );
     await settle(fixture);
-    button(el, 'Accept invitation')?.click();
+    button(el, 'Aceptar invitación')?.click();
     await settle(fixture);
-    expect(el.textContent).toContain('You are already a member of Acme');
-    button(el, 'Go to the workspace')?.click();
+    expect(el.textContent).toContain('Ya eres miembro de Acme');
+    button(el, 'Ir al espacio de trabajo')?.click();
     expect(fakes.assign).toHaveBeenCalledWith('/workspace/');
   });
 
@@ -269,8 +269,8 @@ describe('InviteAcceptPage', () => {
       previewResult: throwError(() => apiError({ status: 500, message: 'boom' })),
     });
     await settle(fixture);
-    expect(button(el, 'Retry')).toBeDefined();
-    button(el, 'Go to home')?.click();
+    expect(button(el, 'Reintentar')).toBeDefined();
+    button(el, 'Ir al inicio')?.click();
     expect(router.navigateByUrl).toHaveBeenCalledWith('/');
   });
 
