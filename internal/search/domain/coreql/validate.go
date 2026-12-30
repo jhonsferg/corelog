@@ -61,13 +61,13 @@ func (v *validator) expr(e Expr) {
 	case *Compare:
 		def, ok := v.field(e.Field)
 		if ok && !hasOp(def.allowedOps(), e.Op) {
-			v.add(e.OpSpan, fmt.Sprintf("operator %s is not valid for field %s (type %s)", e.Op, def.Name, def.Type), nil)
+			v.add(e.OpSpan, fmt.Sprintf("el operador %s no es válido para el campo %s (tipo %s)", e.Op, def.Name, def.Type), nil)
 		}
 		v.value(e.Value, defPtr(def, ok))
 	case *In:
 		def, ok := v.field(e.Field)
 		if ok && !hasOp(def.allowedOps(), OpEq) {
-			v.add(e.Span, fmt.Sprintf("field %s (type %s) does not accept IN", def.Name, def.Type), nil)
+			v.add(e.Span, fmt.Sprintf("el campo %s (tipo %s) no admite IN", def.Name, def.Type), nil)
 		}
 		for _, val := range e.Values {
 			v.value(val, defPtr(def, ok))
@@ -80,7 +80,7 @@ func (v *validator) expr(e Expr) {
 func (v *validator) field(f Field) (FieldDef, bool) {
 	def, ok := v.cat.Lookup(f.Name)
 	if !ok {
-		v.add(f.Span, fmt.Sprintf("unknown field '%s'", f.Name), suggestNames(f.Name, v.cat.Names()))
+		v.add(f.Span, fmt.Sprintf("campo desconocido '%s'", f.Name), suggestNames(f.Name, v.cat.Names()))
 	}
 	return def, ok
 }
@@ -88,7 +88,7 @@ func (v *validator) field(f Field) (FieldDef, bool) {
 func (v *validator) order(o *Order) {
 	def, ok := v.field(o.Field)
 	if ok && !def.Sortable {
-		v.add(o.Field.Span, fmt.Sprintf("cannot sort by field %s", def.Name), nil)
+		v.add(o.Field.Span, fmt.Sprintf("no se puede ordenar por el campo %s", def.Name), nil)
 	}
 }
 
@@ -100,11 +100,11 @@ func (v *validator) value(val Value, def *FieldDef) {
 		v.function(x, def)
 	case *RelativeDate:
 		if def != nil && !isDateType(def.Type) {
-			v.add(x.Span, "relative dates only apply to date fields", nil)
+			v.add(x.Span, "las fechas relativas solo aplican a campos de fecha", nil)
 		}
 	case *Number:
 		if def != nil && !numberAllowed(def.Type) {
-			v.add(x.Span, fmt.Sprintf("expected a value of type %s, not a number", def.Type), nil)
+			v.add(x.Span, fmt.Sprintf("se esperaba un valor de tipo %s, no un número", def.Type), nil)
 		}
 	case *String:
 		v.literalText(x.Span, x.Text, def)
@@ -120,19 +120,19 @@ func (v *validator) literalText(s Span, text string, def *FieldDef) {
 	switch def.Type {
 	case TypeNumber:
 		if _, err := strconv.ParseFloat(text, 64); err != nil {
-			v.add(s, fmt.Sprintf("expected a number in field %s", def.Name), nil)
+			v.add(s, fmt.Sprintf("se esperaba un número en el campo %s", def.Name), nil)
 		}
 	case TypeBool:
 		if text != "true" && text != "false" {
-			v.add(s, "expected true or false", nil)
+			v.add(s, "se esperaba true o false", nil)
 		}
 	case TypeDate:
 		if !parsesAs(text, "2006-01-02") {
-			v.add(s, "expected a date YYYY-MM-DD or a relative date", nil)
+			v.add(s, "se esperaba una fecha YYYY-MM-DD o una fecha relativa", nil)
 		}
 	case TypeDateTime:
 		if !parsesAs(text, "2006-01-02 15:04", "2006-01-02") {
-			v.add(s, "expected a date and time YYYY-MM-DD HH:MM", nil)
+			v.add(s, "se esperaba una fecha y hora YYYY-MM-DD HH:MM", nil)
 		}
 	}
 }
@@ -140,31 +140,31 @@ func (v *validator) literalText(s Span, text string, def *FieldDef) {
 func (v *validator) function(f *Func, def *FieldDef) {
 	spec, ok := v.funcs.Lookup(f.Name)
 	if !ok {
-		v.add(f.Span, fmt.Sprintf("unknown function '%s'", f.Name), suggestNames(f.Name, v.funcs.Names()))
+		v.add(f.Span, fmt.Sprintf("función desconocida '%s'", f.Name), suggestNames(f.Name, v.funcs.Names()))
 		return
 	}
 	n := len(f.Args)
 	if n < spec.MinArgs || n > spec.MaxArgs {
-		v.add(f.Span, fmt.Sprintf("function %s accepts %s arguments, got %d", spec.Name, arityText(spec), n), nil)
+		v.add(f.Span, fmt.Sprintf("la función %s acepta %s argumentos, se recibieron %d", spec.Name, arityText(spec), n), nil)
 	}
 	for _, a := range f.Args {
 		switch a.(type) {
 		case *Func:
-			v.add(a.Location(), "nested functions are not allowed", nil)
+			v.add(a.Location(), "no se admiten funciones anidadas", nil)
 		case *RelativeDate:
 			if spec.Arg != ArgRelDate {
-				v.add(a.Location(), fmt.Sprintf("function %s expects text as argument", spec.Name), nil)
+				v.add(a.Location(), fmt.Sprintf("la función %s espera texto como argumento", spec.Name), nil)
 			}
 		case *String, *Word:
 			if spec.Arg == ArgRelDate {
-				v.add(a.Location(), fmt.Sprintf("function %s expects a relative date (for example -1d)", spec.Name), nil)
+				v.add(a.Location(), fmt.Sprintf("la función %s espera una fecha relativa (por ejemplo -1d)", spec.Name), nil)
 			}
 		default:
-			v.add(a.Location(), fmt.Sprintf("argument not valid in function %s", spec.Name), nil)
+			v.add(a.Location(), fmt.Sprintf("argumento no válido en la función %s", spec.Name), nil)
 		}
 	}
 	if def != nil && !compatible(def.Type, spec.Returns) {
-		v.add(f.Span, fmt.Sprintf("function %s returns %s and is not compatible with field %s (type %s)",
+		v.add(f.Span, fmt.Sprintf("la función %s devuelve %s y no es compatible con el campo %s (tipo %s)",
 			spec.Name, spec.Returns, def.Name, def.Type), nil)
 	}
 }
@@ -174,7 +174,7 @@ func arityText(s FuncSpec) string {
 	case s.MaxArgs:
 		return strconv.Itoa(s.MinArgs)
 	}
-	return fmt.Sprintf("between %d and %d", s.MinArgs, s.MaxArgs)
+	return fmt.Sprintf("entre %d y %d", s.MinArgs, s.MaxArgs)
 }
 
 func defPtr(d FieldDef, ok bool) *FieldDef {
