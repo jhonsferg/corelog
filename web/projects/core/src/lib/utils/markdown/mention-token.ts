@@ -30,7 +30,7 @@ export function mentionToken(user: MentionTarget): string {
     user.name
       .replace(/[[\]()\r\n]/g, ' ')
       .replace(/\s+/g, ' ')
-      .trim() || 'User';
+      .trim() || 'Usuario';
   return `@[${name}](user:${user.id})`;
 }
 
