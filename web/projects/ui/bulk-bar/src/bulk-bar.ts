@@ -22,10 +22,10 @@ export class BulkBar {
   /** Number of selected rows. The bar is only shown when this is greater than zero. */
   readonly count = input(0);
   readonly actions = input<BulkAction[]>([]);
-  /** Clears the selection ("Clear selection" button). */
+  /** Clears the selection ("Limpiar selección" button). */
   readonly clear = output<void>();
 
   protected readonly countText = computed(() =>
-    this.count() === 1 ? '1 selected' : `${this.count()} selected`,
+    this.count() === 1 ? '1 seleccionado' : `${this.count()} seleccionados`,
   );
 }
