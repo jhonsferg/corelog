@@ -53,15 +53,15 @@ export class VerifyEmailPage {
     this.resendMessage.set(null);
     try {
       await firstValueFrom(this.api.requestVerification());
-      this.resendMessage.set('Te enviamos un correo nuevo. Revisa tu bandeja de entrada.');
+      this.resendMessage.set('We sent you a new email. Check your inbox.');
     } catch (error) {
       const api = asApiError(error);
       if (api.status === 409) {
-        this.resendMessage.set('Tu correo ya está verificado.');
+        this.resendMessage.set('Your email is already verified.');
       } else if (isRateLimited(api)) {
         this.resendMessage.set(rateLimitMessage(api));
       } else {
-        this.resendMessage.set('No se pudo enviar el correo. Inténtalo de nuevo en unos minutos.');
+        this.resendMessage.set('The email could not be sent. Try again in a few minutes.');
       }
     } finally {
       this.resending.set(false);
