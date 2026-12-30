@@ -39,19 +39,19 @@ func (l NewLogin) Fingerprint() string {
 func NewLoginAlert(l NewLogin) (*Notification, error) {
 	device := ParseUserAgent(l.UserAgent)
 	ip := MaskIP(l.IP)
-	ipText := "unknown IP"
+	ipText := "IP desconocida"
 	if ip != "" {
 		ipText = "IP " + ip
 	}
 	at := l.At.UTC()
-	message := fmt.Sprintf("Signed in from %s (%s) on %s UTC", device.Label(), ipText, at.Format("01/02/2006 15:04"))
+	message := fmt.Sprintf("Se inició sesión desde %s (%s) el %s UTC", device.Label(), ipText, at.Format("02/01/2006 15:04"))
 	n, err := New(l.UserID, KindNewLogin, message, SecurityLink)
 	if err != nil {
 		return nil, err
 	}
 	n.CreatedAt = at
 	n.Data = map[string]any{
-		"title":      "New sign-in",
+		"title":      "Nuevo inicio de sesión",
 		"session_id": l.SessionID.String(),
 		"device":     device.Label(),
 		"browser":    device.Browser,
@@ -59,8 +59,8 @@ func NewLoginAlert(l NewLogin) (*Notification, error) {
 		"ip":         ip,
 		"at":         at.Format(time.RFC3339),
 		"actions": []map[string]string{
-			{"id": "revoke_session", "label": "It was not me", "method": "DELETE", "path": "/users/me/sessions/" + l.SessionID.String()},
-			{"id": "view_sessions", "label": "View my sessions", "link": SecurityLink},
+			{"id": "revoke_session", "label": "No fui yo", "method": "DELETE", "path": "/users/me/sessions/" + l.SessionID.String()},
+			{"id": "view_sessions", "label": "Ver mis sesiones", "link": SecurityLink},
 		},
 	}
 	return n, nil
