@@ -75,7 +75,7 @@ export class TransitionButton {
   );
   protected readonly hint = computed(() => {
     if (this.disabledReason()) return this.disabledReason();
-    if (this.empty()) return 'No hay transiciones disponibles desde este estado.';
+    if (this.empty()) return 'There are no transitions available from this status.';
     return null;
   });
 
