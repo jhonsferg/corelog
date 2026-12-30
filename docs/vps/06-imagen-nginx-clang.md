@@ -4,7 +4,7 @@
 
 **Objetivo:** construir una imagen de Nginx **mínima, reproducible y verificable** que incluya los módulos de seguridad (ModSecurity, GeoIP2, headers-more, Brotli) compilados desde las fuentes originales con Clang/LLVM.
 
-- Dockerfile vigente: [`recursos/nginx-image/Dockerfile`](recursos/nginx-image/Dockerfile). Todas las revisiones publicadas están archivadas en [`releases/`](recursos/nginx-image/releases/) y descritas en el [`CHANGELOG`](recursos/nginx-image/CHANGELOG.md).
+- Dockerfile vigente: [`recursos/nginx-image/Dockerfile`](recursos/nginx-image/Dockerfile). Las revisiones publicadas se conservan en el historial de git y se describen en el [`CHANGELOG`](recursos/nginx-image/CHANGELOG.md).
 - Etiqueta vigente: **`nginx-clang:1.31.9-r3`** (incluye `ngx_otel_module`, ver [sección 12](#12-módulo-opentelemetry-ngx_otel_module)) (`<versión de nginx>-r<revisión>`; el esquema de versionado está en [16](16-mantenimiento-y-versionado-de-la-imagen.md)).
 - Origen: la primera versión (`1.31.6-r1`) viene del proyecto `warlay` (`tools/nginx-image/`) y corría en el servidor de referencia. La revisión actual se **reconstruyó en el servidor nuevo** (Debian 13), con las dependencias actualizadas y un diseño de build más rápido, y **se desplegó en ambos servidores** (el nuevo y el de referencia).
 
@@ -178,7 +178,7 @@ cd docs/vps/recursos/nginx-image
 ./build.sh --build-arg OPENSSL_VERSION=3.6.5 --build-arg IMAGE_REVISION=r2-test    # variante de prueba
 ```
 
-`build.sh` deduce la etiqueta del propio Dockerfile (`nginx-clang:<NGINX_VERSION>-<IMAGE_REVISION>`), guarda el registro en `build-<tag>.log`, **verifica** la imagen, ejecuta la **prueba funcional** y archiva el Dockerfile en `releases/`.
+`build.sh` deduce la etiqueta del propio Dockerfile (`nginx-clang:<NGINX_VERSION>-<IMAGE_REVISION>`), guarda el registro en `build-<tag>.log`, **verifica** la imagen, ejecuta la **prueba funcional**.
 
 Equivalente manual: `docker build -t nginx-clang:1.31.9-r3 .`
 
