@@ -61,24 +61,26 @@ describe('IssueKey', () => {
   it('renders the key as a link to the issue', () => {
     const el = create({
       issueKey: 'CL-120',
-      href: '/issues/CL-120',
-      type: { name: 'Bug', icon: 'bug', color: 'red' },
+      href: '/incidencias/CL-120',
+      type: { name: 'Error', icon: 'bug', color: 'red' },
     });
     const link = el.querySelector('a');
-    expect(link?.getAttribute('href')).toBe('/issues/CL-120');
+    expect(link?.getAttribute('href')).toBe('/incidencias/CL-120');
     expect(link?.textContent?.trim()).toBe('CL-120');
-    expect(el.querySelector('[title="Bug"]')).not.toBeNull();
+    expect(el.querySelector('[title="Error"]')).not.toBeNull();
   });
 
   it('navigates in-app paths through the router without a full page load', () => {
-    const el = create({ issueKey: 'CL-11', href: '/issues/CL-11' });
-    expect(el.querySelector('a')?.getAttribute('href')).toBe('/issues/CL-11');
+    const el = create({ issueKey: 'CL-11', href: '/incidencias/CL-11' });
+    expect(el.querySelector('a')?.getAttribute('href')).toBe('/incidencias/CL-11');
     expect(routerLinkOf()).not.toBeNull();
   });
 
   it('keeps a plain link for absolute URLs', () => {
-    const el = create({ issueKey: 'CL-12', href: 'https://example.test/issues/CL-12' });
-    expect(el.querySelector('a')?.getAttribute('href')).toBe('https://example.test/issues/CL-12');
+    const el = create({ issueKey: 'CL-12', href: 'https://example.test/incidencias/CL-12' });
+    expect(el.querySelector('a')?.getAttribute('href')).toBe(
+      'https://example.test/incidencias/CL-12',
+    );
     expect(routerLinkOf()).toBeNull();
   });
 
@@ -106,7 +108,7 @@ describe('IssueKey', () => {
     f.detectChanges();
     const el = f.nativeElement as HTMLElement;
     expect(el.querySelector('.issue-key__text')?.textContent?.trim()).toBe('INC-123456');
-    el.querySelector<HTMLButtonElement>('button[aria-label="Copy key"]')?.click();
+    el.querySelector<HTMLButtonElement>('button[aria-label="Copiar clave"]')?.click();
     await vi.waitFor(() => expect(writeText).toHaveBeenCalledWith('INC-1234567890'));
   });
 
@@ -128,18 +130,18 @@ describe('IssueKey', () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     const el = create({ issueKey: 'CL-9', href: '/x' });
-    const button = el.querySelector<HTMLButtonElement>('button[aria-label="Copy key"]');
+    const button = el.querySelector<HTMLButtonElement>('button[aria-label="Copiar clave"]');
     button?.click();
     await vi.waitFor(() => expect(writeText).toHaveBeenCalledWith('CL-9'));
-    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('Key copied'));
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('Clave copiada'));
   });
 
   it('shows the summary in a tooltip on hover', async () => {
-    const el = create({ issueKey: 'CL-3', href: '/x', summary: 'Could not save the profile' });
+    const el = create({ issueKey: 'CL-3', href: '/x', summary: 'Error al guardar el perfil' });
     el.querySelector('a')?.dispatchEvent(new Event('mouseenter'));
     await vi.waitFor(() => {
       const tooltip = document.querySelector('[role="tooltip"]');
-      expect(tooltip?.textContent).toContain('Could not save the profile');
+      expect(tooltip?.textContent).toContain('Error al guardar el perfil');
     });
   });
 });
