@@ -15,6 +15,7 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/platform/apperror"
 	"github.com/jhonsferg/corelog/internal/platform/database"
+	"github.com/jhonsferg/corelog/internal/platform/orgscope"
 	"github.com/jhonsferg/corelog/internal/worklog/application/port"
 	"github.com/jhonsferg/corelog/internal/worklog/domain"
 )
@@ -244,7 +245,7 @@ func (r *Repository) Window(ctx context.Context, w port.Window) ([]domain.Entry,
 		WHERE w.deleted_at IS NULL AND i.deleted_at IS NULL AND p.deleted_at IS NULL
 		  AND w.started_at >= $1 AND w.started_at < $2
 		  AND ($3::uuid IS NULL OR w.author_id = $3::uuid)
-		  AND ($4::uuid IS NULL OR i.project_id = $4::uuid)
+		  AND ($4::uuid IS NULL OR i.project_id = $4::uuid)` + orgscope.And(ctx, "p.organization_id") + `
 		ORDER BY w.started_at, w.id`
 	if err := sqlx.SelectContext(ctx, r.ext(ctx), &rows, q, w.Lo, w.Hi, author, project); err != nil {
 		return nil, internal("failed to list worklogs in range", err)

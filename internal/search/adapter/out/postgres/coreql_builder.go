@@ -52,6 +52,9 @@ func BuildIssueQuery(q port.IssueQuery, versions VersionResolver) (*BuiltQuery, 
 
 	from := " FROM issues i JOIN projects p ON p.id = i.project_id AND p.deleted_at IS NULL"
 	where := " WHERE i.deleted_at IS NULL AND " + visibleProjectSQL("p", viewer, admin)
+	if q.OrganizationID != nil {
+		where += " AND p.organization_id = " + b.bind(*q.OrganizationID, "uuid")
+	}
 	if q.ProjectID != nil {
 		where += " AND p.id = " + b.bind(*q.ProjectID, "uuid")
 	}

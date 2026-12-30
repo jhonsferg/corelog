@@ -15,6 +15,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/calendar/application/port"
 	"github.com/jhonsferg/corelog/internal/calendar/domain"
 	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/internal/platform/orgscope"
 )
 
 var _ port.EventRepository = (*CalendarRepository)(nil)
@@ -34,6 +35,18 @@ func visibleProjectSQL(alias, viewer, admin string) string {
 		" OR EXISTS (SELECT 1 FROM project_team_roles vptr JOIN team_members vtm ON vtm.team_id = vptr.team_id" +
 		" WHERE vptr.project_id = " + alias + ".id AND vtm.user_id = " + viewer + ")" +
 		" OR (vom.role = 'member' AND " + alias + ".visibility <> 'private'))))"
+}
+
+// eventScopeSQL narrows the events to the organization of the request. Personal events, which belong to no
+// organization or project, stay.
+func eventScopeSQL(ctx context.Context) string {
+	id, ok := orgscope.From(ctx)
+	if !ok {
+		return ""
+	}
+	return " AND (e.organization_id IS NULL OR e.organization_id = '" + id.String() + "')" +
+		" AND (e.project_id IS NULL OR EXISTS (SELECT 1 FROM projects op WHERE op.id = e.project_id" +
+		orgscope.And(ctx, "op.organization_id") + "))"
 }
 
 // eventVisibleSQL is the visibility rule of an event row aliased e for viewer $1 and platform flag $2: the
@@ -339,7 +352,7 @@ func (r *CalendarRepository) ListVisible(ctx context.Context, viewer port.Viewer
 		WHERE e.deleted_at IS NULL AND e.starts_at < $4
 		  AND (e.recurrence_rule IS NOT NULL OR e.ends_at > $3 OR (e.ends_at = e.starts_at AND e.starts_at >= $3))
 		  AND ($5::uuid[] IS NULL OR e.project_id IS NULL OR e.project_id = ANY($5::uuid[]))
-		  AND `+eventVisibleSQL+`
+		  AND `+eventVisibleSQL+eventScopeSQL(ctx)+`
 		ORDER BY e.starts_at, e.id LIMIT `+fmt.Sprint(derivedCap),
 		viewer.UserID, viewer.PlatformAdmin(), from, to, filter)
 	if err != nil {
@@ -416,7 +429,7 @@ func (r *CalendarRepository) Derived(ctx context.Context, q port.DerivedQuery) (
 	query := `
 		WITH vis AS (
 			SELECT p.id, p.key FROM projects p
-			WHERE p.deleted_at IS NULL AND ` + visibleProjectSQL("p", "$1::uuid", "$2::boolean") + `
+			WHERE p.deleted_at IS NULL AND ` + visibleProjectSQL("p", "$1::uuid", "$2::boolean") + orgscope.And(ctx, "p.organization_id") + `
 			  AND (CASE WHEN $5::uuid[] IS NOT NULL THEN p.id = ANY($5::uuid[])
 			       ELSE (EXISTS (SELECT 1 FROM project_members pm WHERE pm.project_id = p.id AND pm.user_id = $1::uuid)
 			          OR EXISTS (SELECT 1 FROM project_team_roles ptr JOIN team_members tm ON tm.team_id = ptr.team_id

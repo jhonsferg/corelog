@@ -15,6 +15,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/issue/domain"
 	"github.com/jhonsferg/corelog/internal/platform/apperror"
 	"github.com/jhonsferg/corelog/internal/platform/database"
+	"github.com/jhonsferg/corelog/internal/platform/orgscope"
 )
 
 const pgForeignKeyViolation = "23503"
@@ -210,6 +211,14 @@ func (r *IssueRepository) FindByID(ctx context.Context, id uuid.UUID) (*domain.I
 
 // listWhere builds the WHERE clause shared by the data query and the count,
 // so that both return exactly the same set of issues.
+// scopeWhere narrows an issue list to the projects of the organization of the request.
+func scopeWhere(ctx context.Context) string {
+	if _, ok := orgscope.From(ctx); !ok {
+		return ""
+	}
+	return " AND EXISTS (SELECT 1 FROM projects op WHERE op.id = issues.project_id" + orgscope.And(ctx, "op.organization_id") + ")"
+}
+
 func listWhere(filter port.ListFilter) (string, []any) {
 	query := " WHERE 1 = 1 AND deleted_at IS NULL AND EXISTS (SELECT 1 FROM projects p WHERE p.id = issues.project_id AND p.deleted_at IS NULL)"
 	args := []any{}
@@ -271,6 +280,7 @@ func listWhere(filter port.ListFilter) (string, []any) {
 // Count returns how many issues match the filter, without pagination.
 func (r *IssueRepository) Count(ctx context.Context, filter port.ListFilter) (int, error) {
 	where, args := listWhere(filter)
+	where += scopeWhere(ctx)
 	var total int
 	if err := r.db.GetContext(ctx, &total, "SELECT COUNT(*) FROM issues"+where, args...); err != nil {
 		return 0, apperror.Wrap(apperror.KindInternal, "failed to count issues", err)
@@ -280,6 +290,7 @@ func (r *IssueRepository) Count(ctx context.Context, filter port.ListFilter) (in
 
 func (r *IssueRepository) FindAll(ctx context.Context, filter port.ListFilter) ([]*domain.Issue, error) {
 	where, args := listWhere(filter)
+	where += scopeWhere(ctx)
 	query := `
 		SELECT ` + issueColumns + `
 		FROM issues` + where

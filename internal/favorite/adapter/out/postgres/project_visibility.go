@@ -9,6 +9,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/favorite/application/port"
 	"github.com/jhonsferg/corelog/internal/platform/apperror"
 	"github.com/jhonsferg/corelog/internal/platform/database"
+	"github.com/jhonsferg/corelog/internal/platform/orgscope"
 )
 
 // ProjectVisibility applies the project visibility rules to favorites and recents with one read-only query.
@@ -36,7 +37,7 @@ func (v *ProjectVisibility) CanView(ctx context.Context, userID, projectID uuid.
 		SELECT EXISTS (
 		    SELECT 1 FROM projects p
 		    WHERE p.id = $2
-		      AND p.deleted_at IS NULL
+		      AND p.deleted_at IS NULL`+orgscope.And(ctx, "p.organization_id")+`
 		      AND (
 		          EXISTS (SELECT 1 FROM users u WHERE u.id = $1 AND u.role = 'admin')
 		       OR EXISTS (SELECT 1 FROM organization_members om

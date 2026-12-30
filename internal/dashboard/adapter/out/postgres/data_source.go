@@ -1,6 +1,8 @@
 package postgres
 
 import (
+	"github.com/jhonsferg/corelog/internal/platform/orgscope"
+
 	"context"
 	"database/sql"
 	"errors"
@@ -27,7 +29,10 @@ var _ port.DataSource = (*DataSource)(nil)
 // NewDataSource builds the data source.
 func NewDataSource(db *sqlx.DB) *DataSource { return &DataSource{db: db} }
 
-func visible(alias string) string { return visibleProjectSQL(alias, "$1::uuid", "$2::boolean") }
+// visible is the browse rule for the viewer ($1, $2) within the organization of the request.
+func visible(ctx context.Context, alias string) string {
+	return visibleProjectSQL(alias, "$1::uuid", "$2::boolean") + orgscope.And(ctx, alias+".organization_id")
+}
 
 // issueScope is the FROM and WHERE of the issues the viewer can browse, optionally of one project ($3) and
 // optionally without the done ones ($4 = include done).
@@ -84,9 +89,9 @@ func axis(field, suffix string) axisSQL {
 	}
 }
 
-func scope(joins string) string {
+func scope(ctx context.Context, joins string) string {
 	s := issueScope
-	return strings.NewReplacer("%JOINS%", joins, "%VISIBLE%", visible("p")).Replace(s)
+	return strings.NewReplacer("%JOINS%", joins, "%VISIBLE%", visible(ctx, "p")).Replace(s)
 }
 
 func nullUUID(id *uuid.UUID) any {
@@ -108,14 +113,14 @@ const maxGroupRows = 500
 func (d *DataSource) Statistics(ctx context.Context, viewer port.Viewer, cfg domain.StatsConfig) (port.StatsData, error) {
 	a := axis(cfg.GroupBy, "x")
 	var rows []groupRow
-	err := d.db.SelectContext(ctx, &rows, `SELECT `+a.key+` AS k, `+a.label+` AS label, count(DISTINCT i.id) AS count`+scope(a.joins)+`
+	err := d.db.SelectContext(ctx, &rows, `SELECT `+a.key+` AS k, `+a.label+` AS label, count(DISTINCT i.id) AS count`+scope(ctx, a.joins)+`
 		GROUP BY 1, 2 ORDER BY count DESC, label LIMIT `+itoa(maxGroupRows),
 		viewer.UserID, viewer.PlatformAdmin, nullUUID(cfg.ProjectID), cfg.IncludeDone)
 	if err != nil {
 		return port.StatsData{}, internal("failed to compute the issue statistics", err)
 	}
 	var total int
-	if err := d.db.GetContext(ctx, &total, `SELECT count(*)`+scope(""), viewer.UserID, viewer.PlatformAdmin, nullUUID(cfg.ProjectID), cfg.IncludeDone); err != nil {
+	if err := d.db.GetContext(ctx, &total, `SELECT count(*)`+scope(ctx, ""), viewer.UserID, viewer.PlatformAdmin, nullUUID(cfg.ProjectID), cfg.IncludeDone); err != nil {
 		return port.StatsData{}, internal("failed to count the issues", err)
 	}
 	out := port.StatsData{GroupBy: cfg.GroupBy, Total: total, Groups: []port.StatGroup{}}
@@ -142,13 +147,13 @@ func (d *DataSource) TwoDimensional(ctx context.Context, viewer port.Viewer, cfg
 	x, y := axis(cfg.XAxis, "x"), axis(cfg.YAxis, "y")
 	var rows []cellRow
 	err := d.db.SelectContext(ctx, &rows, `SELECT `+x.key+` AS xk, `+x.label+` AS xl, `+y.key+` AS yk, `+y.label+` AS yl, count(DISTINCT i.id) AS count`+
-		scope(x.joins+y.joins)+` GROUP BY 1, 2, 3, 4 ORDER BY count DESC LIMIT 5000`,
+		scope(ctx, x.joins+y.joins)+` GROUP BY 1, 2, 3, 4 ORDER BY count DESC LIMIT 5000`,
 		viewer.UserID, viewer.PlatformAdmin, nullUUID(cfg.ProjectID), cfg.IncludeDone)
 	if err != nil {
 		return port.MatrixData{}, internal("failed to compute the two-dimensional statistics", err)
 	}
 	var total int
-	if err := d.db.GetContext(ctx, &total, `SELECT count(*)`+scope(""), viewer.UserID, viewer.PlatformAdmin, nullUUID(cfg.ProjectID), cfg.IncludeDone); err != nil {
+	if err := d.db.GetContext(ctx, &total, `SELECT count(*)`+scope(ctx, ""), viewer.UserID, viewer.PlatformAdmin, nullUUID(cfg.ProjectID), cfg.IncludeDone); err != nil {
 		return port.MatrixData{}, internal("failed to count the issues", err)
 	}
 	xTotals, yTotals := map[string]*port.StatGroup{}, map[string]*port.StatGroup{}
@@ -230,7 +235,7 @@ func (d *DataSource) CreatedVsResolved(ctx context.Context, viewer port.Viewer, 
 		WITH vis AS (
 			SELECT i.created_at, i.resolved_at
 			FROM issues i JOIN projects p ON p.id = i.project_id AND p.deleted_at IS NULL
-			WHERE i.deleted_at IS NULL AND `+visible("p")+` AND ($3::uuid IS NULL OR i.project_id = $3::uuid)
+			WHERE i.deleted_at IS NULL AND `+visible(ctx, "p")+` AND ($3::uuid IS NULL OR i.project_id = $3::uuid)
 			  AND (i.created_at >= $4::date OR i.resolved_at >= $4::date)
 		)
 		SELECT 'created' AS kind, (created_at AT TIME ZONE 'UTC')::date AS day, count(*) AS count FROM vis
@@ -286,7 +291,7 @@ func (d *DataSource) Burndown(ctx context.Context, viewer port.Viewer, cfg domai
 	err := d.db.GetContext(ctx, &sp, `
 		SELECT s.id, s.name, p.key AS project_key, s.start_date, s.end_date, s.started_at, s.created_at
 		FROM sprints s JOIN projects p ON p.id = s.project_id AND p.deleted_at IS NULL
-		WHERE `+visible("p")+` AND s.deleted_at IS NULL
+		WHERE `+visible(ctx, "p")+` AND s.deleted_at IS NULL
 		  AND (CASE WHEN $3::uuid IS NOT NULL THEN s.id = $3::uuid ELSE s.status = 'active' END)
 		  AND ($4::uuid IS NULL OR s.project_id = $4::uuid)
 		ORDER BY EXISTS (SELECT 1 FROM project_members pm WHERE pm.project_id = p.id AND pm.user_id = $1::uuid) DESC,
@@ -400,7 +405,7 @@ func (d *DataSource) Activity(ctx context.Context, viewer port.Viewer, cfg domai
 		       COALESCE(a.field_name, '') AS field_name, COALESCE(a.old_value, '') AS old_value, COALESCE(a.new_value, '') AS new_value, a.created_at
 		FROM activities a
 		JOIN issues i ON i.id = a.issue_id AND i.deleted_at IS NULL
-		JOIN projects p ON p.id = i.project_id AND p.deleted_at IS NULL AND `+visible("p")+`
+		JOIN projects p ON p.id = i.project_id AND p.deleted_at IS NULL AND `+visible(ctx, "p")+`
 		JOIN users u ON u.id = a.actor_id
 		WHERE ($3::uuid IS NULL OR i.project_id = $3::uuid)
 		ORDER BY a.created_at DESC, a.id LIMIT $4`,
@@ -430,7 +435,7 @@ func (d *DataSource) RecentProjects(ctx context.Context, viewer port.Viewer, lim
 	err := d.db.SelectContext(ctx, &rows, `
 		SELECT p.id, p.key, p.name, p.color, ri.viewed_at
 		FROM recent_items ri
-		JOIN projects p ON p.id = ri.entity_id AND p.deleted_at IS NULL AND `+visible("p")+`
+		JOIN projects p ON p.id = ri.entity_id AND p.deleted_at IS NULL AND `+visible(ctx, "p")+`
 		WHERE ri.user_id = $1::uuid AND ri.entity_type = 'project'
 		ORDER BY ri.viewed_at DESC LIMIT $3`, viewer.UserID, viewer.PlatformAdmin, limit)
 	if err != nil {
@@ -460,17 +465,17 @@ func (d *DataSource) Favorites(ctx context.Context, viewer port.Viewer, cfg doma
 	err := d.db.SelectContext(ctx, &rows, `
 		SELECT entity_type, entity_id, name, created_at FROM (
 			SELECT f.entity_type, f.entity_id, p.name AS name, f.created_at FROM favorites f
-			JOIN projects p ON f.entity_type = 'project' AND p.id = f.entity_id AND p.deleted_at IS NULL AND `+visible("p")+`
+			JOIN projects p ON f.entity_type = 'project' AND p.id = f.entity_id AND p.deleted_at IS NULL AND `+visible(ctx, "p")+`
 			WHERE f.user_id = $1::uuid
 			UNION ALL
 			SELECT f.entity_type, f.entity_id, p.key || '-' || i.key_number || ' ' || i.summary, f.created_at FROM favorites f
 			JOIN issues i ON f.entity_type = 'issue' AND i.id = f.entity_id AND i.deleted_at IS NULL
-			JOIN projects p ON p.id = i.project_id AND p.deleted_at IS NULL AND `+visible("p")+`
+			JOIN projects p ON p.id = i.project_id AND p.deleted_at IS NULL AND `+visible(ctx, "p")+`
 			WHERE f.user_id = $1::uuid
 			UNION ALL
 			SELECT f.entity_type, f.entity_id, b.name, f.created_at FROM favorites f
 			JOIN boards b ON f.entity_type = 'board' AND b.id = f.entity_id AND b.deleted_at IS NULL
-			JOIN projects p ON p.id = b.project_id AND p.deleted_at IS NULL AND `+visible("p")+`
+			JOIN projects p ON p.id = b.project_id AND p.deleted_at IS NULL AND `+visible(ctx, "p")+`
 			WHERE f.user_id = $1::uuid
 			UNION ALL
 			SELECT f.entity_type, f.entity_id, fl.name, f.created_at FROM favorites f

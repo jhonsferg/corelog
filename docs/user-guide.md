@@ -22,6 +22,10 @@ To create an account, registration has three steps: your details (first names, l
 
 *Registration, step 3: reading and accepting the legal documents.*
 
+## The active organization
+
+The organization chosen in the selector is your workspace: projects, boards, issues, search, favorites, recent items, the home summary, the calendar and the timesheet show only its data. Switch organization to see the others. Notes and notifications are personal and follow you across organizations.
+
 ## Roles
 
 There is one global role and three project roles.
