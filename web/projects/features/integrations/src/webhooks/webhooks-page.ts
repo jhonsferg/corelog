@@ -102,7 +102,7 @@ export class WebhooksPage {
 
   protected eventsText(hook: Webhook): readonly string[] {
     return hook.events.length > 3
-      ? [...hook.events.slice(0, 3).map(eventLabel), `+${hook.events.length - 3} más`]
+      ? [...hook.events.slice(0, 3).map(eventLabel), `+${hook.events.length - 3} more`]
       : hook.events.map(eventLabel);
   }
 
@@ -205,7 +205,7 @@ export class WebhooksPage {
     try {
       await firstValueFrom(this.api.remove(org, hook.id));
       this.webhooks.update((list) => list.filter((h) => h.id !== hook.id));
-      this.notifications.success(`Se eliminó el webhook «${hook.name}».`);
+      this.notifications.success(`Deleted the webhook "${hook.name}".`);
       this.deleting.set(null);
     } catch (error) {
       this.notifications.error(asApiError(error));
