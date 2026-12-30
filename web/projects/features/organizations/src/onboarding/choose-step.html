@@ -1,13 +1,13 @@
 <div class="choose-step">
   <section class="choose-step__choice" aria-labelledby="onboarding-create-title">
     <span class="choose-step__icon" aria-hidden="true"><i class="pi pi-building"></i></span>
-    <h2 id="onboarding-create-title" class="choose-step__title">Create organization</h2>
+    <h2 id="onboarding-create-title" class="choose-step__title">Crear organización</h2>
     <p class="choose-step__text">
-      Create a new space for your projects, teams and issues. You will be its owner.
+      Crea un espacio nuevo para tus proyectos, equipos e incidencias. Serás su propietario.
     </p>
     <div class="choose-step__actions">
       <p-button
-        label="Create organization"
+        label="Crear organización"
         size="large"
         type="button"
         [fluid]="true"
@@ -18,17 +18,19 @@
 
   <section class="choose-step__choice" aria-labelledby="onboarding-join-title">
     <span class="choose-step__icon" aria-hidden="true"><i class="pi pi-link"></i></span>
-    <h2 id="onboarding-join-title" class="choose-step__title">Join with an invitation</h2>
-    <p class="choose-step__text">Paste the link you were sent to join an existing organization.</p>
+    <h2 id="onboarding-join-title" class="choose-step__title">Unirme con invitación</h2>
+    <p class="choose-step__text">
+      Pega el enlace que te han enviado para unirte a una organización existente.
+    </p>
     <form class="choose-step__form" novalidate (submit)="$event.preventDefault(); join()">
-      <app-field-row label="Invitation link" [error]="error() ?? undefined">
+      <app-field-row label="Enlace de invitación" [error]="error() ?? undefined">
         <input
           pInputText
           appFieldControl
           pSize="large"
           type="text"
           placeholder="https://.../invite/..."
-          aria-label="Invitation link or code"
+          aria-label="Enlace o código de invitación"
           [fluid]="true"
           [ngModel]="link()"
           [ngModelOptions]="{ standalone: true }"
@@ -36,7 +38,7 @@
         />
       </app-field-row>
       <p-button
-        label="Continue"
+        label="Continuar"
         type="submit"
         size="large"
         severity="secondary"
