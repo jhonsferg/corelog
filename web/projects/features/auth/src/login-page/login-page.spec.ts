@@ -60,8 +60,8 @@ function controlOf(el: HTMLElement, label: string): HTMLInputElement | null {
 }
 
 function fill(el: HTMLElement, email: string, password: string): void {
-  const emailInput = controlOf(el, 'Correo electrónico');
-  const passwordInput = controlOf(el, 'Contraseña');
+  const emailInput = controlOf(el, 'Email');
+  const passwordInput = controlOf(el, 'Password');
   if (!emailInput || !passwordInput) throw new Error('login fields not rendered');
   emailInput.value = email;
   emailInput.dispatchEvent(new Event('input'));
@@ -83,8 +83,8 @@ describe('LoginPage', () => {
     const { fixture, el, login } = setup();
     submit(el);
     await settle(fixture);
-    expect(el.textContent).toContain('Introduce un correo electrónico válido');
-    expect(el.textContent).toContain('La contraseña es obligatoria');
+    expect(el.textContent).toContain('Enter a valid email');
+    expect(el.textContent).toContain('The password is required');
     expect(login).not.toHaveBeenCalled();
   });
 
@@ -99,7 +99,7 @@ describe('LoginPage', () => {
   it('offers a link to create an account', () => {
     const { el } = setup();
     const link = Array.from(el.querySelectorAll('a')).find(
-      (a) => a.textContent?.trim() === 'Crear una',
+      (a) => a.textContent?.trim() === 'Create one',
     );
     expect(link?.getAttribute('href')).toBe('/register');
   });
@@ -113,24 +113,24 @@ describe('LoginPage server field errors', () => {
         status: 422,
         code: 'validation.failed',
         message: 'invalid request body',
-        details: [{ field: 'email', message: 'debe ser un correo válido' }],
+        details: [{ field: 'email', message: 'must be a valid email' }],
       }),
     );
     fill(el, 'ana@corelog.test', 'Secreta123');
     submit(el);
     await settle(fixture);
-    const email = controlOf(el, 'Correo electrónico');
+    const email = controlOf(el, 'Email');
     const described = document.getElementById(email?.getAttribute('aria-describedby') ?? '');
-    expect(described?.textContent).toContain('debe ser un correo válido');
+    expect(described?.textContent).toContain('must be a valid email');
   });
 
-  it('shows the Spanish message in an alert when there are no field details', async () => {
+  it('shows the message in an alert when there are no field details', async () => {
     const { fixture, el, login } = setup();
     login.mockRejectedValue(apiError());
     fill(el, 'ana@corelog.test', 'Secreta123');
     submit(el);
     await settle(fixture);
-    expect(el.querySelector('[role="alert"]')?.textContent).toContain('no son correctos');
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('incorrect');
   });
 });
 
@@ -138,11 +138,11 @@ describe('LoginPage landmarks and labels', () => {
   it('exposes a skip link to the main landmark and a level-1 heading, with no brand aside', () => {
     const { el } = setup();
     const skip = Array.from(el.querySelectorAll('a')).find(
-      (a) => a.textContent?.trim() === 'Saltar al formulario',
+      (a) => a.textContent?.trim() === 'Skip to the form',
     );
     expect(skip?.getAttribute('href')).toBe('#auth-main');
     expect(el.querySelector('main#auth-main')).not.toBeNull();
-    expect(el.querySelector('h1')?.textContent?.trim()).toBe('Iniciar sesión');
+    expect(el.querySelector('h1')?.textContent?.trim()).toBe('Sign in');
     expect(el.querySelector('aside')).toBeNull();
   });
 
@@ -170,7 +170,7 @@ describe('LoginPage landmarks and labels', () => {
 
   it('associates each input with its visible label and marks it required', () => {
     const { el } = setup();
-    const email = controlOf(el, 'Correo electrónico');
+    const email = controlOf(el, 'Email');
     expect(email?.getAttribute('aria-required')).toBe('true');
     expect(email?.getAttribute('autocomplete')).toBe('email');
     expect(email?.getAttribute('type')).toBe('email');
@@ -193,7 +193,7 @@ describe('LoginPage form behaviour', () => {
   it('offers the password recovery link but no remember-me option', () => {
     const { el } = setup();
     const link = el.querySelector<HTMLAnchorElement>('[data-testid="login-forgot"]');
-    expect(link?.textContent).toContain('¿Olvidaste tu contraseña?');
+    expect(link?.textContent).toContain('Forgot your password?');
     expect(link?.getAttribute('href')).toBe('/forgot-password');
     expect(el.textContent).not.toMatch(/recordarme/i);
   });
@@ -203,20 +203,20 @@ describe('LoginPage form behaviour', () => {
     submit(el);
     await settle(fixture);
     await fixture.whenStable();
-    expect(document.activeElement).toBe(controlOf(el, 'Correo electrónico'));
+    expect(document.activeElement).toBe(controlOf(el, 'Email'));
   });
 
   it('uses current-password autocomplete on the password field', () => {
     const { el } = setup();
-    const password = controlOf(el, 'Contraseña');
+    const password = controlOf(el, 'Password');
     expect(password?.getAttribute('autocomplete')).toBe('current-password');
     expect(password?.type).toBe('password');
   });
 
   it('toggles password visibility from a keyboard-reachable button', async () => {
     const { fixture, el } = setup();
-    const toggle = el.querySelector<HTMLButtonElement>('button[aria-label="Mostrar contraseña"]');
-    const password = controlOf(el, 'Contraseña');
+    const toggle = el.querySelector<HTMLButtonElement>('button[aria-label="Show password"]');
+    const password = controlOf(el, 'Password');
     expect(toggle?.getAttribute('aria-pressed')).toBe('false');
     toggle?.click();
     fixture.detectChanges();
@@ -234,7 +234,7 @@ describe('LoginPage form behaviour', () => {
     submit(el);
     await settle(fixture);
     const text = el.querySelector('[role="alert"]')?.textContent ?? '';
-    expect(text).toContain('no son correctos');
+    expect(text).toContain('incorrect');
     expect(text).not.toContain('invalid');
   });
 
@@ -245,22 +245,22 @@ describe('LoginPage form behaviour', () => {
         status: 422,
         code: 'validation.failed',
         message: 'invalid request body',
-        details: [{ field: 'email', message: 'debe ser un correo válido' }],
+        details: [{ field: 'email', message: 'must be a valid email' }],
       }),
     );
     fill(el, 'ana@corelog.test', 'Secreta123');
     submit(el);
     await settle(fixture);
-    const email = controlOf(el, 'Correo electrónico');
+    const email = controlOf(el, 'Email');
     expect(email?.getAttribute('aria-invalid')).toBe('true');
     const described = document.getElementById(email?.getAttribute('aria-describedby') ?? '');
-    expect(described?.textContent).toContain('debe ser un correo válido');
+    expect(described?.textContent).toContain('must be a valid email');
   });
 
   it('keeps the return target when linking to registration and redirects to it after sign-in', async () => {
     const { fixture, el, login, assign, router } = setup({ returnUrl: '/workspace/inicio' });
     const link = Array.from(el.querySelectorAll('a')).find(
-      (a) => a.textContent?.trim() === 'Crear una',
+      (a) => a.textContent?.trim() === 'Create one',
     );
     expect(link?.getAttribute('href')).toContain('returnUrl=%2Fworkspace%2Finicio');
     fill(el, 'ana@corelog.test', 'Secreta123');
