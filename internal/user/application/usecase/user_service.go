@@ -319,7 +319,7 @@ func (s *UserService) SetTeam(ctx context.Context, userID uuid.UUID, teamID *uui
 
 	user.AssignTeam(teamID)
 
-	if err := s.repo.Update(ctx, user); err != nil {
+	if err := s.repo.ReplaceTeam(ctx, userID, teamID); err != nil {
 		return nil, err
 	}
 
@@ -433,7 +433,6 @@ func (s *UserService) DeactivateAccount(ctx context.Context, userID uuid.UUID, p
 
 		now := time.Now().UTC()
 		user.Deactivate(now)
-		// Update re-syncs team_members from user.TeamID, so the detach below must run after it.
 		if err := s.repo.Update(ctx, user); err != nil {
 			return err
 		}
