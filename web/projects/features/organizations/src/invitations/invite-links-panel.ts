@@ -30,9 +30,9 @@ export class InviteLinksPanel {
 
   protected async copy(url: string): Promise<void> {
     if (await copyText(url)) {
-      this.notify.success('Link copied');
+      this.notify.success('Enlace copiado');
     } else {
-      this.notify.error('Could not copy. Select the link and copy it manually.');
+      this.notify.error('No se pudo copiar. Selecciona el enlace y cópialo manualmente.');
     }
   }
 }
