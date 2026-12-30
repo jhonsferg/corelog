@@ -108,7 +108,7 @@ func decodeScheme(r *http.Request) (domain.Scheme, error) {
 	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&req); err != nil || req.Rules == nil {
-		return domain.Scheme{}, domain.ErrSchemeInvalid("The body must include the rules list")
+		return domain.Scheme{}, domain.ErrSchemeInvalid("El cuerpo debe incluir la lista rules")
 	}
 	scheme := domain.Scheme{}
 	for _, rule := range req.Rules {
@@ -118,7 +118,7 @@ func decodeScheme(r *http.Request) (domain.Scheme, error) {
 			if rec.ID != "" {
 				id, err := uuid.Parse(rec.ID)
 				if err != nil {
-					return domain.Scheme{}, domain.ErrSchemeInvalid("The recipient id is not valid")
+					return domain.Scheme{}, domain.ErrSchemeInvalid("El id del destinatario no es valido")
 				}
 				recipient.ID = id
 			}
@@ -135,7 +135,7 @@ func decodeScheme(r *http.Request) (domain.Scheme, error) {
 func pathID(r *http.Request, name string) (uuid.UUID, error) {
 	id, err := uuid.Parse(chi.URLParam(r, name))
 	if err != nil {
-		return uuid.Nil, apperror.WithCode(apperror.KindNotFound, "notification.scope_not_found", "Resource not found")
+		return uuid.Nil, apperror.WithCode(apperror.KindNotFound, "notification.scope_not_found", "Recurso no encontrado")
 	}
 	return id, nil
 }
@@ -283,7 +283,7 @@ func (h *Handler) ListOutbox(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) RetryOutbox(w http.ResponseWriter, r *http.Request) {
 	id, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindNotFound, "notification.outbox_not_found", "Mail not found"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindNotFound, "notification.outbox_not_found", "Correo no encontrado"))
 		return
 	}
 	if err := h.outbox.Retry(r.Context(), id); err != nil {
