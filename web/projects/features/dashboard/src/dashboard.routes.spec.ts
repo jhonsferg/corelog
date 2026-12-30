@@ -3,7 +3,7 @@ import { DASHBOARDS_ROUTES, DASHBOARD_ROUTES } from './dashboard.routes';
 describe('dashboard routes', () => {
   it('serves the personal dashboard at the mount point', async () => {
     expect(DASHBOARD_ROUTES.map((route) => route.path)).toEqual(['']);
-    expect(DASHBOARD_ROUTES[0]?.title).toBe('My summary');
+    expect(DASHBOARD_ROUTES[0]?.title).toBe('Mi resumen');
     expect(await DASHBOARD_ROUTES[0]?.loadComponent?.()).toBeDefined();
   });
 
