@@ -5,6 +5,9 @@
 	web-install web-format web-build web-test web-serve e2e-install e2e-native \
 	ui-install ui-dev ui-build ui-lint ui-test
 
+# Every package of every module in go.work, without the web workspace and the generated contracts.
+PKGS = $$(go list work | grep -vE '/corelog/(web|contracts)(/|$$)')
+
 run:
 	go run ./cmd/api
 
@@ -12,14 +15,14 @@ build:
 	go build -o bin/api ./cmd/api
 
 test:
-	go test ./cmd/... ./internal/... ./platform/...
+	go test $(PKGS)
 
 # The race detector needs cgo and a C compiler (gcc); CI runs it on ubuntu-latest.
 test-race:
-	go test -race -p 2 ./cmd/... ./internal/... ./platform/...
+	go test -race -p 2 $(PKGS)
 
 test-coverage:
-	go test -coverprofile=coverage.out ./cmd/... ./internal/... ./platform/...
+	go test -coverprofile=coverage.out $(PKGS)
 	go run ./cmd/coverage-check -min 70
 
 # Authorization route walk and the 20,000 issue performance dataset (both need CORELOG_TEST_DATABASE_URL).
@@ -42,7 +45,7 @@ stack-down:
 	docker compose -f docker-compose.local.yaml -f docker-compose.dev.yaml down
 
 lint:
-	go vet ./cmd/... ./internal/... ./platform/...
+	go vet $(PKGS)
 
 tidy:
 	go mod tidy
