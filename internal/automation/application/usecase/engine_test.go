@@ -241,7 +241,7 @@ func newEnv() *env {
 	e := &env{project: uuid.New(), lead: uuid.New(), issue: uuid.New(), actions: &fakeActions{}, notif: &fakeNotifier{},
 		poster: &fakePoster{}, pub: &recorder{}, clk: &clock.FakeClock{T: time.Date(2026, 6, 1, 12, 0, 0, 0, time.UTC)}}
 	e.repo = newRepo(uuid.New())
-	e.snap = domain.Snapshot{IssueID: e.issue, Key: "CORE-1", Summary: "Resumen", Status: "Open", Priority: "High", IssueType: "Bug",
+	e.snap = domain.Snapshot{IssueID: e.issue, Key: "CORE-1", Summary: "Summary", Status: "Open", Priority: "High", IssueType: "Bug",
 		ReporterID: uuid.New(), ProjectKey: "CORE", ProjectName: "Core", ProjectID: e.project}
 	e.dir = fakeDir{lead: uuid.New(), role: "contributor"}
 	e.rebuild(fakeMatcher{match: true})
@@ -276,23 +276,23 @@ func (e *env) runsOf(rule domain.Rule) []domain.Run {
 
 func TestEngineRunsActionsWithSmartValues(t *testing.T) {
 	e := newEnv()
-	rule := e.addRule("Cierre", domain.Trigger{Type: domain.TriggerIssueTransitioned, To: "Done"}, nil,
-		domain.Action{Type: domain.ActionAddComment, Text: "{{issue.key}} paso de {{trigger.from}} a {{trigger.to}} por {{actor.name}}"},
-		domain.Action{Type: domain.ActionAddLabel, Label: "hecha"},
+	rule := e.addRule("Close", domain.Trigger{Type: domain.TriggerIssueTransitioned, To: "Done"}, nil,
+		domain.Action{Type: domain.ActionAddComment, Text: "{{issue.key}} moved from {{trigger.from}} to {{trigger.to}} by {{actor.name}}"},
+		domain.Action{Type: domain.ActionAddLabel, Label: "finished"},
 		domain.Action{Type: domain.ActionTransition, Status: "Closed"},
 		domain.Action{Type: domain.ActionSetField, Field: "summary", Value: "{{issue.summary}} <ok>"},
-		domain.Action{Type: domain.ActionCreateSubtask, Text: "Revisar {{issue.key}}"},
+		domain.Action{Type: domain.ActionCreateSubtask, Text: "Review {{issue.key}}"},
 		domain.Action{Type: domain.ActionRemoveLabel, Label: "wip"},
 		domain.Action{Type: domain.ActionSendWebhook, URL: "https://example.com/h"},
 		domain.Action{Type: domain.ActionSendNotification, Who: domain.WhoLead, Text: "Cerrada {{issue.key}}"},
 	)
-	e.addRule("Otra transicion", domain.Trigger{Type: domain.TriggerIssueTransitioned, To: "Review"}, nil, domain.Action{Type: domain.ActionAddLabel, Label: "no"})
+	e.addRule("Another transition", domain.Trigger{Type: domain.TriggerIssueTransitioned, To: "Review"}, nil, domain.Action{Type: domain.ActionAddLabel, Label: "no"})
 	if err := e.engine.Handle(context.Background(), e.event("issue.transitioned", map[string]any{"from_status": "Open", "to_status": "Done"})); err != nil {
 		t.Fatal(err)
 	}
 	want := []string{
-		"comment:Automatización: Cierre\n\nCORE-1 paso de Open a Done por Ana", "label+hecha", "transition:Closed", "set:summary=Resumen <ok>",
-		"subtask:Revisar CORE-1", "label-wip",
+		"comment:Automation: Close\n\nCORE-1 moved from Open to Done by Ana", "label+finished", "transition:Closed", "set:summary=Summary <ok>",
+		"subtask:Review CORE-1", "label-wip",
 	}
 	if strings.Join(e.actions.calls, "|") != strings.Join(want, "|") {
 		t.Fatalf("calls:\n%q\nwant:\n%q", e.actions.calls, want)
@@ -521,12 +521,12 @@ func TestAssignmentTargets(t *testing.T) {
 func TestEventsWithoutIssueOrProject(t *testing.T) {
 	e := newEnv()
 	rule := e.addRule("Sprint", domain.Trigger{Type: domain.TriggerSprintStarted}, nil, domain.Action{Type: domain.ActionAddComment, Text: "x"})
-	notify := e.addRule("Aviso", domain.Trigger{Type: domain.TriggerSprintStarted}, nil, domain.Action{Type: domain.ActionSendNotification, Who: domain.WhoLead, Text: "Sprint {{project.key}}"})
+	notify := e.addRule("Notice", domain.Trigger{Type: domain.TriggerSprintStarted}, nil, domain.Action{Type: domain.ActionSendNotification, Who: domain.WhoLead, Text: "Sprint {{project.key}}"})
 	ev := events.Event{ID: 1, ProjectID: &e.project, EntityType: "sprint", Type: "sprint.started", Payload: map[string]any{}}
 	if err := e.engine.Handle(context.Background(), ev); err != nil {
 		t.Fatal(err)
 	}
-	if r := e.runsOf(rule); len(r) != 1 || r[0].Status != domain.RunFailed || !strings.Contains(r[0].Detail, "incidencia") {
+	if r := e.runsOf(rule); len(r) != 1 || r[0].Status != domain.RunFailed || !strings.Contains(r[0].Detail, "issue") {
 		t.Fatalf("comment without issue: %+v", r)
 	}
 	if r := e.runsOf(notify); len(r) != 1 || r[0].Status != domain.RunSuccess {
@@ -571,12 +571,12 @@ func TestServicePermissionsAndLifecycle(t *testing.T) {
 	e := newEnv()
 	ctx := context.Background()
 	stranger := uuid.New()
-	in := port.RuleInput{Name: " Regla ", Trigger: domain.Trigger{Type: domain.TriggerIssueCreated}, Actions: []domain.Action{{Type: domain.ActionAddLabel, Label: "x"}}}
+	in := port.RuleInput{Name: " Rule ", Trigger: domain.Trigger{Type: domain.TriggerIssueCreated}, Actions: []domain.Action{{Type: domain.ActionAddLabel, Label: "x"}}}
 	if _, err := e.svc.Create(ctx, stranger, "user", e.project, in); apperror.KindOf(err) != apperror.KindForbidden {
 		t.Fatalf("stranger create: %v", err)
 	}
 	rule, err := e.svc.Create(ctx, e.lead, "user", e.project, in)
-	if err != nil || rule.Name != "Regla" || rule.Version != 1 || !rule.Enabled || rule.CreatedBy == nil || len(e.pub.events) != 1 {
+	if err != nil || rule.Name != "Rule" || rule.Version != 1 || !rule.Enabled || rule.CreatedBy == nil || len(e.pub.events) != 1 {
 		t.Fatalf("create: %+v %v", rule, err)
 	}
 	if _, err := e.svc.List(ctx, stranger, "user", e.project); err == nil {
@@ -598,9 +598,9 @@ func TestServicePermissionsAndLifecycle(t *testing.T) {
 		t.Fatalf("invalid rule: %v", err)
 	}
 	// Patch with versions.
-	name, one := "Nueva", 1
+	name, one := "New", 1
 	patched, err := e.svc.Patch(ctx, e.lead, "user", rule.ID, port.PatchInput{Name: &name, Version: &one})
-	if err != nil || patched.Name != "Nueva" || patched.Version != 2 {
+	if err != nil || patched.Name != "New" || patched.Version != 2 {
 		t.Fatalf("patch: %+v %v", patched, err)
 	}
 	if _, err := e.svc.Patch(ctx, e.lead, "user", rule.ID, port.PatchInput{Name: &name, Version: &one}); !errors.Is(err, domain.ErrVersionConflict) {
@@ -653,12 +653,12 @@ func TestDryRunValidation(t *testing.T) {
 	e := newEnv()
 	ctx := context.Background()
 	in := port.RuleInput{Name: "x", Trigger: domain.Trigger{Type: domain.TriggerIssueCreated},
-		Actions: []domain.Action{{Type: domain.ActionAddComment, Text: "{{issue.key}} creada"}, {Type: domain.ActionTransition, Status: "Done"},
+		Actions: []domain.Action{{Type: domain.ActionAddComment, Text: "{{issue.key}} created"}, {Type: domain.ActionTransition, Status: "Done"},
 			{Type: domain.ActionSendWebhook, URL: "https://x.com"}, {Type: domain.ActionAddLabel, Label: "l"}, {Type: domain.ActionRemoveLabel, Label: "m"},
 			{Type: domain.ActionAssign, Who: domain.WhoLead}, {Type: domain.ActionSetField, Field: "summary", Value: "v"},
 			{Type: domain.ActionCreateSubtask, Text: "t"}, {Type: domain.ActionSendNotification, Who: domain.WhoLead, Text: "n"}}}
 	res, err := e.svc.Validate(ctx, e.lead, "user", e.project, in, &e.issue)
-	if err != nil || !res.Valid || len(res.Planned) != 9 || res.Planned[0] != "Comentar: CORE-1 creada" {
+	if err != nil || !res.Valid || len(res.Planned) != 9 || res.Planned[0] != "Comment: CORE-1 created" {
 		t.Fatalf("validate: %+v %v", res, err)
 	}
 	if _, err := e.svc.Validate(ctx, uuid.New(), "user", e.project, in, nil); err == nil {
