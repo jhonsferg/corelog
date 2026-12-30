@@ -413,12 +413,12 @@ func validateProjectRole(role string) error {
 	case authorization.ProjectRoleLead, authorization.ProjectRoleContributor, authorization.ProjectRoleViewer:
 		return nil
 	default:
-		return apperror.New(apperror.KindValidation, "project role not valid")
+		return apperror.New(apperror.KindValidation, "rol de proyecto no valido")
 	}
 }
 
 func forbidden() error {
-	return apperror.New(apperror.KindForbidden, "you do not have permission to perform this operation on the project")
+	return apperror.New(apperror.KindForbidden, "no tienes permiso para realizar esta operacion sobre el proyecto")
 }
 
 // authorize delegates the access decision to the authorizer. Without an authorizer it denies.
