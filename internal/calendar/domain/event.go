@@ -91,7 +91,7 @@ type Event struct {
 }
 
 func invalidEvent(field, message string) *apperror.Error {
-	return apperror.WithCode(apperror.KindValidation, CodeInvalidEvent, "evento no válido: "+message).
+	return apperror.WithCode(apperror.KindValidation, CodeInvalidEvent, "event not valid: "+message).
 		WithDetails(apperror.FieldError{Field: field, Message: message})
 }
 
@@ -100,49 +100,49 @@ func (e *Event) Normalize() error {
 	e.Title = strings.TrimSpace(e.Title)
 	e.Location = strings.TrimSpace(e.Location)
 	if e.Title == "" {
-		return invalidEvent("title", "el título es obligatorio")
+		return invalidEvent("title", "the title is required")
 	}
 	if utf8.RuneCountInString(e.Title) > MaxTitle {
-		return invalidEvent("title", "el título admite como máximo 200 caracteres")
+		return invalidEvent("title", "the title allows at most 200 characters")
 	}
 	if utf8.RuneCountInString(e.Description) > MaxDescription {
-		return invalidEvent("description", "la descripción admite como máximo 8000 caracteres")
+		return invalidEvent("description", "the description allows at most 8000 characters")
 	}
 	if utf8.RuneCountInString(e.Location) > MaxLocation {
-		return invalidEvent("location", "el lugar admite como máximo 300 caracteres")
+		return invalidEvent("location", "the location allows at most 300 characters")
 	}
 	if e.Timezone == "" {
 		e.Timezone = "UTC"
 	}
 	if _, err := time.LoadLocation(e.Timezone); err != nil || len(e.Timezone) > 64 {
-		return invalidEvent("timezone", "la zona horaria no es válida")
+		return invalidEvent("timezone", "the time zone is not valid")
 	}
 	if e.Color == "" {
 		e.Color = "blue"
 	}
 	if !palette[e.Color] {
-		return invalidEvent("color", "el color no es válido")
+		return invalidEvent("color", "the color is not valid")
 	}
 	switch e.Visibility {
 	case "":
 		e.Visibility = VisibilityPrivate
 	case VisibilityPrivate, VisibilityProject, VisibilityOrganization:
 	default:
-		return invalidEvent("visibility", "la visibilidad debe ser private, project u organization")
+		return invalidEvent("visibility", "the visibility must be private, project or organization")
 	}
 	if e.Visibility == VisibilityProject && e.ProjectID == nil {
-		return invalidEvent("project_id", "un evento de proyecto necesita project_id")
+		return invalidEvent("project_id", "a project event needs project_id")
 	}
 	e.StartsAt, e.EndsAt = e.StartsAt.UTC(), e.EndsAt.UTC()
 	if e.AllDay {
 		if !isMidnight(e.StartsAt) || !isMidnight(e.EndsAt) {
-			return invalidEvent("starts_at", "los eventos de día completo usan fechas (medianoche UTC)")
+			return invalidEvent("starts_at", "all-day events use dates (midnight UTC)")
 		}
 		if !e.EndsAt.After(e.StartsAt) {
-			return invalidEvent("ends_at", "el fin debe ser posterior al inicio")
+			return invalidEvent("ends_at", "the end must be after the start")
 		}
 	} else if e.EndsAt.Before(e.StartsAt) {
-		return invalidEvent("ends_at", "el fin no puede ser anterior al inicio")
+		return invalidEvent("ends_at", "the end cannot be before the start")
 	}
 	if e.RecurrenceRule != nil {
 		rule, err := ParseRule(*e.RecurrenceRule)
@@ -156,7 +156,7 @@ func (e *Event) Normalize() error {
 		return invalidEvent("recurrence_exceptions", "demasiadas excepciones")
 	}
 	if len(e.Attendees) > MaxAttendees {
-		return invalidEvent("attendees", "un evento admite como máximo 100 invitados")
+		return invalidEvent("attendees", "an event allows at most 100 guests")
 	}
 	return nil
 }
@@ -234,13 +234,13 @@ func (e *Event) IsOccurrence(original time.Time) bool {
 }
 
 // ErrInvalidOccurrence is returned when an occurrence is not part of the series.
-var ErrInvalidOccurrence = apperror.WithCode(apperror.KindValidation, CodeInvalidOccurrence, "la ocurrencia no pertenece a la serie del evento")
+var ErrInvalidOccurrence = apperror.WithCode(apperror.KindValidation, CodeInvalidOccurrence, "the occurrence does not belong to the event series")
 
 // ErrEventNotFound hides events the caller cannot see.
-var ErrEventNotFound = apperror.WithCode(apperror.KindNotFound, CodeEventNotFound, "evento no encontrado")
+var ErrEventNotFound = apperror.WithCode(apperror.KindNotFound, CodeEventNotFound, "event not found")
 
 // ErrNotAttendee is returned when someone who is not a guest answers an invitation.
-var ErrNotAttendee = apperror.WithCode(apperror.KindForbidden, CodeNotAttendee, "no estás invitado a este evento")
+var ErrNotAttendee = apperror.WithCode(apperror.KindForbidden, CodeNotAttendee, "you are not invited to this event")
 
 // ErrFeedNotFound is returned for an unknown or revoked feed token.
-var ErrFeedNotFound = apperror.WithCode(apperror.KindNotFound, CodeFeedNotFound, "calendario no encontrado")
+var ErrFeedNotFound = apperror.WithCode(apperror.KindNotFound, CodeFeedNotFound, "calendar not found")
