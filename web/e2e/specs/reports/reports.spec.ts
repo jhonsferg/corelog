@@ -9,24 +9,24 @@ import { appPath } from '../../lib/paths.ts';
 const HUB = appPath('/projects/SCRUM/reports');
 
 const KINDS = [
-  { kind: 'burndown', title: 'Sprint burndown' },
-  { kind: 'burnup', title: 'Sprint burnup' },
-  { kind: 'velocity', title: 'Velocity' },
-  { kind: 'cumulative-flow', title: 'Cumulative flow' },
-  { kind: 'sprint-report', title: 'Sprint summary' },
-  { kind: 'control', title: 'Control chart' },
-  { kind: 'created-vs-resolved', title: 'Created versus resolved' },
-  { kind: 'resolution-time', title: 'Resolution time' },
-  { kind: 'time-tracking', title: 'Time tracking' },
-  { kind: 'workload', title: 'Workload' },
-  { kind: 'version', title: 'Version' },
+  { kind: 'burndown', title: 'Burndown del sprint' },
+  { kind: 'burnup', title: 'Burnup del sprint' },
+  { kind: 'velocity', title: 'Velocidad' },
+  { kind: 'cumulative-flow', title: 'Flujo acumulado' },
+  { kind: 'sprint-report', title: 'Resumen del sprint' },
+  { kind: 'control', title: 'Gráfico de control' },
+  { kind: 'created-vs-resolved', title: 'Creadas frente a resueltas' },
+  { kind: 'resolution-time', title: 'Tiempo de resolución' },
+  { kind: 'time-tracking', title: 'Seguimiento de tiempo' },
+  { kind: 'workload', title: 'Carga de trabajo' },
+  { kind: 'version', title: 'Versión' },
 ] as const;
 
 test.describe('project reports', () => {
   test.beforeEach(({}, testInfo) => {
     test.skip(
       testInfo.project.name !== 'desktop',
-      'The functional flow runs in the desktop project',
+      'El flujo funcional se ejecuta en el proyecto desktop',
     );
   });
 
@@ -40,9 +40,9 @@ test.describe('project reports', () => {
     for (const { kind, title } of KINDS) {
       await expect(page.getByTestId(`report-card-${kind}`)).toContainText(title);
     }
-    await expect(page.getByRole('heading', { name: 'Agile' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Time and flow' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Versions' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Ágil' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Tiempo y flujo' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Versiones' })).toBeVisible();
 
     for (const { kind, title } of KINDS) {
       await page.goto(appPath(`/projects/SCRUM/reports/${kind}`));
@@ -61,7 +61,7 @@ test.describe('project reports', () => {
     await expect(page.getByTestId('report-table')).toBeVisible();
     await expect(page.getByTestId('report-chart').getByRole('img')).toHaveAttribute(
       'aria-label',
-      /The complete data is in the following table/,
+      /Los datos completos están en la tabla/,
     );
     await page.getByTestId('report-back').click();
     await expect(page.getByTestId('reports-hub')).toBeVisible();
@@ -87,7 +87,7 @@ test.describe('project reports', () => {
     await page.goto(
       appPath('/projects/SCRUM/reports/created-vs-resolved?from=2020-01-01&to=2026-11-01'),
     );
-    await expect(page.getByTestId('report-error')).toContainText('366 days');
+    await expect(page.getByTestId('report-error')).toContainText('366 días');
     await expect(page.getByTestId('report-params')).toBeVisible();
   });
 
@@ -102,8 +102,8 @@ test.describe('project reports', () => {
     expect(file.suggestedFilename()).toMatch(/^SCRUM-workload-\d{4}-\d{2}-\d{2}\.csv$/);
     const content = await readFile(await file.path(), 'utf8');
     expect(content.charCodeAt(0)).toBe(0xfeff);
-    expect(content).toContain('Person');
-    expect(content).toContain('Open');
+    expect(content).toContain('Persona');
+    expect(content).toContain('Abiertas');
   });
 
   test('sorting the table by a column reverses the row order', async ({ as }) => {
@@ -130,7 +130,7 @@ test.describe('project reports', () => {
 
   test('a report that does not exist shows the not found page', async ({ as }) => {
     const page = await as('lead');
-    await page.goto(appPath('/projects/SCRUM/reports/does-not-exist'));
+    await page.goto(appPath('/projects/SCRUM/reports/no-existe'));
     await expect(page.locator('app-error-page')).toBeVisible();
   });
 });
