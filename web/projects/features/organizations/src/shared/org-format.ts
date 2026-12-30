@@ -9,13 +9,13 @@ export const ORG_ROLE_TONES: Readonly<Record<OrgRole, LozengeTone>> = {
   guest: 'warning',
 };
 
-const dateFormatter = new Intl.DateTimeFormat('en-US', {
+const dateFormatter = new Intl.DateTimeFormat('es', {
   day: '2-digit',
   month: 'short',
   year: 'numeric',
 });
 
-/** Date-only label; missing or invalid input shows a dash instead of "Invalid Date". */
+/** Date-only label in Spanish; missing or invalid input shows a dash instead of "Invalid Date". */
 export function formatOrgDate(iso: string | null | undefined): string {
   if (!iso) return '—';
   const date = new Date(iso);
