@@ -57,7 +57,7 @@ func authenticateToken(w http.ResponseWriter, r *http.Request, token string, nex
 	}
 	if ta.sessionOnly != nil && ta.sessionOnly(r.URL.Path) {
 		httpresponse.Error(w, apperror.WithCode(apperror.KindForbidden, "api_token.session_required",
-			"This action requires signing in; it is not allowed with an access token"))
+			"Esta accion requiere iniciar sesion; no se permite con un token de acceso"))
 		return
 	}
 	id, err := ta.authenticate(r.Context(), token)
@@ -67,7 +67,7 @@ func authenticateToken(w http.ResponseWriter, r *http.Request, token string, nex
 	}
 	if id.AllowsMethod != nil && !id.AllowsMethod(r.Method) {
 		httpresponse.Error(w, apperror.WithCode(apperror.KindForbidden, "api_token.scope_insufficient",
-			"The token does not have enough permissions for this operation"))
+			"El token no tiene permisos suficientes para esta operacion"))
 		return
 	}
 	ctx := context.WithValue(r.Context(), userIDContextKey, id.UserID)
