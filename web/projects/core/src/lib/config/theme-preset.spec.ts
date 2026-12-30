@@ -171,14 +171,14 @@ describe('CorelogPreset', () => {
   selector: 'app-theme-host',
   imports: [ButtonModule, InputTextModule, DialogModule, MenuModule],
   template: `
-    <p-button label="Save" />
-    <input pInputText aria-label="Name" />
+    <p-button label="Guardar" />
+    <input pInputText aria-label="Nombre" />
     <p-menu [model]="items" />
-    <p-dialog header="Title" [visible]="true" [modal]="false" />
+    <p-dialog header="Titulo" [visible]="true" [modal]="false" />
   `,
 })
 class ThemeHostComponent {
-  readonly items: MenuItem[] = [{ label: 'Edit' }];
+  readonly items: MenuItem[] = [{ label: 'Editar' }];
 }
 
 describe('PrimeNG design variables', () => {
