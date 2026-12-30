@@ -3,14 +3,14 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { FieldEditorOption } from '@corelog/ui/field-editor';
 
 /** Text shown for a field with no value. */
-export const FIELD_VIEW_EMPTY = 'No value';
+export const FIELD_VIEW_EMPTY = 'Sin valor';
 
-/** Formats an ISO date or datetime as MM/dd/yyyy (and HH:mm for datetimes). */
+/** Formats an ISO date or datetime as dd/MM/yyyy (and HH:mm for datetimes). */
 export function formatFieldDate(value: string, withTime: boolean): string {
   const date = new Date(value.length === 10 ? `${value}T00:00:00` : value);
   if (Number.isNaN(date.getTime())) return value;
   const pad = (n: number): string => String(n).padStart(2, '0');
-  const day = `${pad(date.getMonth() + 1)}/${pad(date.getDate())}/${date.getFullYear()}`;
+  const day = `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
   return withTime ? `${day} ${pad(date.getHours())}:${pad(date.getMinutes())}` : day;
 }
 
@@ -56,7 +56,7 @@ export class FieldView {
     const value = this.value();
     switch (this.type()) {
       case 'checkbox':
-        return value === true ? 'Yes' : 'No';
+        return value === true ? 'Sí' : 'No';
       case 'date':
         return typeof value === 'string' ? formatFieldDate(value, false) : '';
       case 'datetime':
@@ -66,7 +66,7 @@ export class FieldView {
       case 'user':
         return typeof value === 'string' ? this.userName()(value) : '';
       case 'number':
-        return typeof value === 'number' ? value.toLocaleString('en') : String(value ?? '');
+        return typeof value === 'number' ? value.toLocaleString('es') : String(value ?? '');
       default:
         return value === null || value === undefined ? '' : String(value);
     }
