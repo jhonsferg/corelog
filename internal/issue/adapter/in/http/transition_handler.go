@@ -107,12 +107,12 @@ func (h *Handler) RunTransition(w http.ResponseWriter, r *http.Request) {
 	decoder := json.NewDecoder(io.LimitReader(r.Body, maxTransitionBody))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(&body); err != nil {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "el cuerpo de la petición no es válido"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "the request body is not valid"))
 		return
 	}
 	if body.TransitionID == "" || len(body.TransitionID) > 64 {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "la petición no es válida").
-			WithDetails(apperror.FieldError{Field: "transition_id", Message: "es obligatorio"}))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "the request is not valid").
+			WithDetails(apperror.FieldError{Field: "transition_id", Message: "is required"}))
 		return
 	}
 	req := port.TransitionRequest{
