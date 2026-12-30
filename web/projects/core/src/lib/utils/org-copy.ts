@@ -24,7 +24,7 @@ export const ROLE_DESCRIPTIONS: Readonly<Record<OrgRole, string>> = {
   guest: 'Limited access to what is shared with them.',
 };
 
-/** Spanish message for an invitation-acceptance failure, keyed by the API code. */
+/** Message for an invitation-acceptance failure, keyed by the API code. */
 export function invitationErrorMessage(error: unknown, invitedEmail?: string): string {
   const apiError = asApiError(error);
   switch (apiError.code) {
@@ -49,7 +49,7 @@ export function invitationErrorMessage(error: unknown, invitedEmail?: string): s
   }
 }
 
-/** Spanish message for an organization create or slug failure. Field errors are mapped separately. */
+/** Message for an organization create or slug failure. Field errors are mapped separately. */
 export function orgCreateErrorMessage(error: unknown): string {
   const apiError = asApiError(error);
   switch (apiError.code) {
