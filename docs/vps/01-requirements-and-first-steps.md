@@ -1,6 +1,6 @@
 # 01 · Requirements and first steps
 
-← [Index](README.md) · Next: [02 Users, permissions and SSH](02-usuarios-permisos-y-ssh.md)
+← [Index](README.md) · Next: [02 Users, permissions and SSH](02-users-permissions-and-ssh.md)
 
 ## 1. Requirements
 
@@ -22,7 +22,7 @@ ssh root@<VPS_IP>              # or the user given by the provider
 cat /etc/os-release | head -3  # confirm the Debian version
 ```
 
-If the provider provisions with *cloud-init*, there may be a default user (for example `debian`) with passwordless `sudo`. It is neutralized in document [02](02-usuarios-permisos-y-ssh.md).
+If the provider provisions with *cloud-init*, there may be a default user (for example `debian`) with passwordless `sudo`. It is neutralized in document [02](02-users-permissions-and-ssh.md).
 
 ## 3. Update the system
 
@@ -48,7 +48,7 @@ timedatectl set-timezone America/Lima
 timedatectl            # "System clock synchronized: yes" must appear
 ```
 
-Containers inherit the time by mounting `/etc/localtime` read-only (see [07](07-nginx-configuracion.md)).
+Containers inherit the time by mounting `/etc/localtime` read-only (see [07](07-nginx-configuration.md)).
 
 ## 5. Host name
 
@@ -75,7 +75,7 @@ cloud-init status --long          # shows the cause
 systemctl reset-failed            # clears the state once understood
 ```
 
-The monitoring script in document [14](14-backups-monitoreo-y-alertas.md) alerts when a failed unit appears, so it is best to start from a clean state.
+The monitoring script in document [14](14-backups-monitoring-and-alerts.md) alerts when a failed unit appears, so it is best to start from a clean state.
 
 ## 8. Verification
 
@@ -87,4 +87,4 @@ The monitoring script in document [14](14-backups-monitoreo-y-alertas.md) alerts
 | `systemctl --failed` | No units (or understood ones) |
 | `apt list --upgradable 2>/dev/null \| wc -l` | `1` (header only) |
 
-Continue with [02 · Users, permissions and SSH](02-usuarios-permisos-y-ssh.md).
+Continue with [02 · Users, permissions and SSH](02-users-permissions-and-ssh.md).
