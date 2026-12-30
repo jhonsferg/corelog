@@ -17,76 +17,82 @@ interface ToastCopy {
 }
 
 const FORBIDDEN: ToastCopy = {
-  summary: 'No permission',
-  detail:
-    'You do not have permission to do this. Ask whoever administers the workspace for access.',
+  summary: 'Sin permiso',
+  detail: 'No tienes permiso para hacer esto. Pide acceso a quien administra el espacio.',
 };
 const NOT_FOUND: ToastCopy = {
-  summary: 'Not found',
-  detail: 'We could not find what you are looking for. It may have been moved or deleted.',
+  summary: 'No encontrado',
+  detail: 'No encontramos lo que buscas. Puede que se haya movido o eliminado.',
 };
 const NETWORK: ToastCopy = {
-  summary: 'No connection',
-  detail: 'Could not connect to the server. Check your connection and try again.',
+  summary: 'Sin conexión',
+  detail: 'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.',
 };
 const VALIDATION: ToastCopy = {
-  summary: 'Check the data',
-  detail: 'Some data is not valid. Review it and try again.',
+  summary: 'Revisa los datos',
+  detail: 'Algunos datos no son válidos. Revísalos e inténtalo de nuevo.',
 };
 const ARCHIVED: ToastCopy = {
-  summary: 'Project archived',
-  detail: 'This project is archived and read only. Restore it to make changes.',
+  summary: 'Proyecto archivado',
+  detail: 'Este proyecto está archivado y es de solo lectura. Restáuralo para hacer cambios.',
 };
 const RATE_LIMIT: ToastCopy = {
-  summary: 'Too many requests',
-  detail: 'You made too many requests in a row. Wait a moment and try again.',
+  summary: 'Demasiadas solicitudes',
+  detail: 'Hiciste demasiadas solicitudes seguidas. Espera un momento e inténtalo de nuevo.',
 };
 
-/** Wording of the failures whose raw text means nothing to a person, mapped to a readable copy. */
-const TECHNICAL_PATTERNS: readonly (readonly [RegExp, ToastCopy])[] = [
-  [/network|failed to fetch|unreachable|offline/i, NETWORK],
+/** Words that only appear in Spanish text: a message with one of them is shown as it is. */
+const SPANISH_HINT =
+  /[áéíóúñ¿¡]|\b(el|la|los|las|de|del|no|se|un|una|que|por|para|con|tu|tus|puede)\b/i;
+
+/** English wording of the common API failures, mapped to their Spanish copy. */
+const ENGLISH_PATTERNS: readonly (readonly [RegExp, ToastCopy])[] = [
+  [/forbidden|permission|not allowed|unauthori[sz]ed access/i, FORBIDDEN],
+  [/not found|does not exist|no such/i, NOT_FOUND],
+  [/network|failed to fetch|unreachable|timed? ?out|offline/i, NETWORK],
   [/too many requests|rate.?limit|throttl/i, RATE_LIMIT],
+  [/invalid|validation|required|must be|malformed/i, VALIDATION],
 ];
 
 /** Copy of the issue failures that deserve their own sentence. */
 const ISSUE_CODE_COPY: Readonly<Record<string, ToastCopy>> = {
   'issue.summary_required': {
-    summary: 'The summary is missing',
-    detail: 'Write a summary for the issue.',
+    summary: 'Falta el resumen',
+    detail: 'Escribe un resumen para la incidencia.',
   },
   'issue.reporter_required': {
-    summary: 'The reporter is missing',
-    detail: 'Indicate who reports the issue.',
+    summary: 'Falta quien reporta',
+    detail: 'Indica quién reporta la incidencia.',
   },
   'issue.reporter_not_found': {
-    summary: 'Person not found',
-    detail: 'We could not find the person reporting the issue.',
+    summary: 'Persona no encontrada',
+    detail: 'No encontramos a la persona que reporta la incidencia.',
   },
   'issue.key_ambiguous': {
-    summary: 'Duplicate key',
+    summary: 'Clave repetida',
     detail:
-      'That key exists in several organizations. Open the issue from the corresponding organization.',
+      'Esa clave existe en varias organizaciones. Abre la incidencia desde la organización que corresponde.',
   },
   'issue.invalid_id': {
-    summary: 'Invalid issue',
-    detail: 'The identifier is not a valid issue key or code.',
+    summary: 'Incidencia no válida',
+    detail: 'El identificador no es una clave ni un código de incidencia válido.',
   },
 };
 
 /** Copy of the personal note failures. */
 const NOTE_CODE_COPY: Readonly<Record<string, ToastCopy>> = {
   'note.not_found': {
-    summary: 'Note not found',
-    detail: 'The note no longer exists. You may have deleted it in another tab.',
+    summary: 'Nota no encontrada',
+    detail: 'La nota ya no existe. Puede que la hayas eliminado en otra pestaña.',
   },
   'note.link_forbidden': {
-    summary: 'Cannot link',
-    detail: 'We could not find that issue or you do not have access to it.',
+    summary: 'No se puede vincular',
+    detail: 'No encontramos esa incidencia o no tienes acceso a ella.',
   },
   'note.invalid': {
-    summary: 'Check the note',
+    summary: 'Revisa la nota',
     detail:
-      'At most 120 characters in the title, 10 labels of 30 characters and 20,000 in the text.',
+      'Máximo 120 caracteres en el título, 10 etiquetas de 30 caracteres y 20 000 en el texto.',
   },
 };
 
@@ -112,13 +118,10 @@ function copyForCode(code: string): ToastCopy | null {
 
 /**
  * The single place that turns an error (an ApiError, an HTTP error, or the text of one) into the copy of
- * an error toast. Known failures get a short title and a sentence; technical failures get their own copy
- * and other server messages are shown as they are.
+ * an error toast. Known failures get a short title and a Spanish sentence; English text from the server
+ * is translated when it matches a common failure; Spanish messages are kept as they are.
  */
-export function toastCopyOf(
-  source: unknown,
-  fallback = 'An unexpected error occurred.',
-): ToastCopy {
+export function toastCopyOf(source: unknown, fallback = 'Ocurrió un error inesperado.'): ToastCopy {
   if (typeof source === 'string') return copyForText(source, fallback);
   if (isApiError(source) || source instanceof HttpErrorResponse) {
     const error: ApiError = asApiError(source);
@@ -130,24 +133,29 @@ export function toastCopyOf(
   return { summary: 'Error', detail: fallback };
 }
 
-/** Short title for a server message that already reads well: the text itself says what failed. */
-function summaryOf(message: string): string {
-  if (/forbidden|permission|not allowed/i.test(message)) return FORBIDDEN.summary;
-  if (/not found|does not exist|no such/i.test(message)) return NOT_FOUND.summary;
+/** Short title for a Spanish message that already reads well: the text itself says what failed. */
+function summaryOfSpanish(message: string): string {
+  if (/permiso/i.test(message)) return FORBIDDEN.summary;
+  if (/no existe|no se encontr|no encontrad/i.test(message)) return NOT_FOUND.summary;
+  if (/conectar con el servidor|conexión/i.test(message)) return NETWORK.summary;
+  if (/demasiadas solicitudes|demasiadas peticiones/i.test(message)) return RATE_LIMIT.summary;
   return 'Error';
 }
 
 /** A server message that starts in lower case or has no final stop reads as a sentence. */
 function asSentence(message: string): string {
-  const capitalized = message.charAt(0).toLocaleUpperCase('en') + message.slice(1);
+  const capitalized = message.charAt(0).toLocaleUpperCase('es') + message.slice(1);
   return /[.!?…]$/.test(capitalized) ? capitalized : capitalized + '.';
 }
 
 function copyForText(text: string, fallback: string): ToastCopy {
   const message = text.trim();
   if (!message) return { summary: 'Error', detail: fallback };
-  const match = TECHNICAL_PATTERNS.find(([pattern]) => pattern.test(message));
-  return match ? match[1] : { summary: summaryOf(message), detail: asSentence(message) };
+  if (SPANISH_HINT.test(message)) {
+    return { summary: summaryOfSpanish(message), detail: asSentence(message) };
+  }
+  const match = ENGLISH_PATTERNS.find(([pattern]) => pattern.test(message));
+  return match ? match[1] : { summary: 'Error', detail: message };
 }
 
 interface ShownToast {
@@ -167,14 +175,14 @@ export class NotificationService {
   private shown: ShownToast[] = [];
 
   success(detail: string): void {
-    this.show({ severity: 'success', summary: 'Done', detail, life: TOAST_LIFE_MS });
+    this.show({ severity: 'success', summary: 'Listo', detail, life: TOAST_LIFE_MS });
   }
 
   info(detail: string): void {
-    this.show({ severity: 'info', summary: 'Notice', detail, life: TOAST_LIFE_MS });
+    this.show({ severity: 'info', summary: 'Aviso', detail, life: TOAST_LIFE_MS });
   }
 
-  /** Accepts the message text or the error itself; both go through the same mapper. */
+  /** Accepts the message text or the error itself; both go through the same Spanish mapper. */
   error(source: unknown): void {
     const { summary, detail } = toastCopyOf(source);
     this.show({ severity: 'error', summary, detail, life: TOAST_ERROR_LIFE_MS });
