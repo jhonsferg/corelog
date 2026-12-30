@@ -53,7 +53,7 @@ test.describe('two-step verification', () => {
       await page.getByTestId('two-factor-confirm-code').fill('000000');
       await page.getByTestId('two-factor-confirm').click();
       await expect(
-        page.getByRole('alert').filter({ hasText: 'The code is not valid' }),
+        page.getByRole('alert').filter({ hasText: 'El código no es válido' }),
       ).toBeVisible();
 
       await page.getByTestId('two-factor-confirm-code').fill(totp(secret));
@@ -62,9 +62,9 @@ test.describe('two-step verification', () => {
       await expect(codes).toHaveCount(10);
       const recovery = (await codes.first().innerText()).trim();
       await expect(page.getByTestId('recovery-done').getByRole('button')).toBeDisabled();
-      await page.getByLabel('I have saved my codes in a safe place').check();
+      await page.getByLabel('Ya guardé mis códigos en un lugar seguro').check();
       await page.getByTestId('recovery-done').click();
-      await expect(page.getByTestId('two-factor-status')).toContainText('On');
+      await expect(page.getByTestId('two-factor-status')).toContainText('Activada');
       await shots(page, 'two-factor-enabled');
       await context.close();
 
@@ -74,20 +74,20 @@ test.describe('two-step verification', () => {
       await loginPage.goto(appPath('/login'));
       await loginPage.locator('input[type="email"]').fill(user.email);
       await loginPage.locator('input[type="password"]').fill(user.password);
-      await loginPage.getByRole('button', { name: 'Sign in' }).click();
+      await loginPage.getByRole('button', { name: 'Iniciar sesión' }).click();
       await expect(loginPage.getByTestId('two-factor-step')).toBeVisible();
       await shots(loginPage, 'two-factor-challenge');
       await loginPage.getByTestId('two-factor-code').fill('000000');
-      await loginPage.getByRole('button', { name: 'Verify' }).click();
+      await loginPage.getByRole('button', { name: 'Verificar' }).click();
       await expect(
-        loginPage.getByRole('alert').filter({ hasText: 'The code is not valid' }),
+        loginPage.getByRole('alert').filter({ hasText: 'El código no es válido' }),
       ).toBeVisible();
 
       // A recovery code also works, once.
       await loginPage.getByTestId('two-factor-toggle').click();
       await expect(loginPage.getByTestId('two-factor-code')).toHaveAttribute('maxlength', '32');
       await loginPage.getByTestId('two-factor-code').fill(recovery);
-      await loginPage.getByRole('button', { name: 'Verify' }).click();
+      await loginPage.getByRole('button', { name: 'Verificar' }).click();
       await expect(loginPage).not.toHaveURL(/\/login/);
       await login.close();
     } finally {
@@ -123,9 +123,9 @@ test.describe('two-step verification', () => {
       await page.goto(appPath('/login'));
       await page.locator('input[type="email"]').fill(user.email);
       await page.locator('input[type="password"]').fill(user.password);
-      await page.getByRole('button', { name: 'Sign in' }).click();
+      await page.getByRole('button', { name: 'Iniciar sesión' }).click();
       await expect(page.getByTestId('two-factor-step')).toBeVisible();
-      await page.getByRole('button', { name: 'Back to sign in' }).click();
+      await page.getByRole('button', { name: 'Volver al inicio de sesión' }).click();
       await expect(page.locator('input[type="password"]')).toBeVisible();
       await expect(page.getByTestId('two-factor-step')).toHaveCount(0);
     } finally {
