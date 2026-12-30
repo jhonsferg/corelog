@@ -123,7 +123,7 @@ func scope(w http.ResponseWriter, r *http.Request) (actor, org uuid.UUID, ok boo
 	}
 	org, err := uuid.Parse(chi.URLParam(r, "org"))
 	if err != nil {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindNotFound, "organization.not_found", "Organizacion no encontrada"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindNotFound, "organization.not_found", "Organization not found"))
 		return uuid.Nil, uuid.Nil, false
 	}
 	return actor, org, true
@@ -332,12 +332,12 @@ func (h *Handler) Redeliver(w http.ResponseWriter, r *http.Request) {
 func decodeStrict(r *http.Request, into any) error {
 	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 	if err != nil {
-		return apperror.WithCode(apperror.KindValidation, "validation.failed", "No se pudo leer el cuerpo de la peticion")
+		return apperror.WithCode(apperror.KindValidation, "validation.failed", "The request body could not be read")
 	}
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(into); err != nil || dec.More() {
-		return apperror.WithCode(apperror.KindValidation, "validation.failed", "El cuerpo de la peticion no es valido")
+		return apperror.WithCode(apperror.KindValidation, "validation.failed", "The request body is not valid")
 	}
 	return nil
 }
