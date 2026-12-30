@@ -34,12 +34,12 @@ import { InputText } from 'primeng/inputtext';
 export class SearchInput implements ControlValueAccessor {
   /** Committed value. Changes after the debounce delay or when cleared. */
   readonly value = model<string>('');
-  readonly placeholder = input('Buscar');
+  readonly placeholder = input('Search');
   /** 28 px high variant for dense toolbars. */
   readonly compact = input(false);
   /** Time to wait after the last key before notifying the change. */
   readonly debounceMs = input(300);
-  readonly ariaLabel = input('Buscar');
+  readonly ariaLabel = input('Search');
 
   protected readonly draft = signal(this.value());
   protected readonly disabled = signal(false);
