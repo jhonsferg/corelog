@@ -112,7 +112,7 @@ const CHIP_LABELS: Readonly<Record<string, string>> = {
   labels: 'Label',
   components: 'Component',
   fixVersions: 'Version',
-  text: 'Texto',
+  text: 'Text',
 };
 
 const LIST_FIELDS = [
