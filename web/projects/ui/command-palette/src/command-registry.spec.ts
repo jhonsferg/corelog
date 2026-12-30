@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CommandRegistry, type Command } from './command-registry';
 
 function command(id: string, title = id): Command {
-  return { id, title, group: 'Actions', run: vi.fn() };
+  return { id, title, group: 'Acciones', run: vi.fn() };
 }
 
 describe('command registry', () => {
@@ -35,17 +35,17 @@ describe('command registry', () => {
   });
 
   it('replaces a command with the same id in place', () => {
-    registry.register(command('a', 'First'));
+    registry.register(command('a', 'Primero'));
     registry.register(command('b'));
-    registry.register(command('a', 'New'));
-    expect(registry.commands().map((item) => item.title)).toEqual(['New', 'b']);
+    registry.register(command('a', 'Nuevo'));
+    expect(registry.commands().map((item) => item.title)).toEqual(['Nuevo', 'b']);
   });
 
   it('does not let a stale cleanup remove a newer registration with the same id', () => {
-    const removeOld = registry.register(command('a', 'Old'));
-    registry.register(command('a', 'New'));
+    const removeOld = registry.register(command('a', 'Viejo'));
+    registry.register(command('a', 'Nuevo'));
     removeOld();
-    expect(registry.commands().map((item) => item.title)).toEqual(['New']);
+    expect(registry.commands().map((item) => item.title)).toEqual(['Nuevo']);
   });
 
   it('notifies subscribers on change and stops after unsubscribe', () => {
