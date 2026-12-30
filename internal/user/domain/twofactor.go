@@ -36,12 +36,12 @@ const (
 )
 
 var (
-	ErrTwoFactorAlreadyEnabled = apperror.WithCode(apperror.KindConflict, "auth.two_factor_already_enabled", "La autenticacion en dos pasos ya esta activada")
-	ErrTwoFactorNotEnrolled    = apperror.WithCode(apperror.KindConflict, "auth.two_factor_not_enrolled", "Primero debes iniciar la configuracion de la autenticacion en dos pasos")
-	ErrTwoFactorNotEnabled     = apperror.WithCode(apperror.KindConflict, "auth.two_factor_not_enabled", "La autenticacion en dos pasos no esta activada")
-	ErrTwoFactorRequired       = apperror.WithCode(apperror.KindValidation, "auth.two_factor_required", "Introduce el codigo de tu aplicacion o un codigo de recuperacion")
-	ErrTwoFactorInvalid        = apperror.WithCode(apperror.KindValidation, "auth.two_factor_invalid", "El codigo no es valido o ya fue utilizado")
-	ErrChallengeExpired        = apperror.WithCode(apperror.KindUnauthorized, "auth.challenge_expired", "La verificacion ha caducado: inicia sesion de nuevo")
+	ErrTwoFactorAlreadyEnabled = apperror.WithCode(apperror.KindConflict, "auth.two_factor_already_enabled", "Two-step authentication is already enabled")
+	ErrTwoFactorNotEnrolled    = apperror.WithCode(apperror.KindConflict, "auth.two_factor_not_enrolled", "You must first start the two-step authentication setup")
+	ErrTwoFactorNotEnabled     = apperror.WithCode(apperror.KindConflict, "auth.two_factor_not_enabled", "Two-step authentication is not enabled")
+	ErrTwoFactorRequired       = apperror.WithCode(apperror.KindValidation, "auth.two_factor_required", "Enter the code from your app or a recovery code")
+	ErrTwoFactorInvalid        = apperror.WithCode(apperror.KindValidation, "auth.two_factor_invalid", "The code is not valid or was already used")
+	ErrChallengeExpired        = apperror.WithCode(apperror.KindUnauthorized, "auth.challenge_expired", "The verification expired: sign in again")
 )
 
 // TOTPSecret is a shared secret for a time-based one-time password. It is only held in memory; the
