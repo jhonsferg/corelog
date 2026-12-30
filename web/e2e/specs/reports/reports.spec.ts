@@ -61,7 +61,7 @@ test.describe('project reports', () => {
     await expect(page.getByTestId('report-table')).toBeVisible();
     await expect(page.getByTestId('report-chart').getByRole('img')).toHaveAttribute(
       'aria-label',
-      /The full data is in the table/,
+      /The complete data is in the following table/,
     );
     await page.getByTestId('report-back').click();
     await expect(page.getByTestId('reports-hub')).toBeVisible();
@@ -102,8 +102,8 @@ test.describe('project reports', () => {
     expect(file.suggestedFilename()).toMatch(/^SCRUM-workload-\d{4}-\d{2}-\d{2}\.csv$/);
     const content = await readFile(await file.path(), 'utf8');
     expect(content.charCodeAt(0)).toBe(0xfeff);
-    expect(content).toContain('Persona');
-    expect(content).toContain('Abiertas');
+    expect(content).toContain('Person');
+    expect(content).toContain('Open');
   });
 
   test('sorting the table by a column reverses the row order', async ({ as }) => {
