@@ -45,7 +45,7 @@ describe('DashboardEditSession', () => {
   it('adds a gadget with its defaults to the emptiest column', () => {
     const session = started();
     const added = session.add('pie');
-    expect(added).toMatchObject({ type: 'pie', title: 'Gráfico circular', columnIndex: 1 });
+    expect(added).toMatchObject({ type: 'pie', title: 'Pie chart', columnIndex: 1 });
     expect(added?.id.startsWith('draft-')).toBe(true);
     expect(session.isUnsaved(added as DashboardGadget)).toBe(true);
     expect(session.dirty()).toBe(true);
@@ -70,10 +70,10 @@ describe('DashboardEditSession', () => {
 
   it('marks a reconfigured gadget as unsaved and cleans the configuration', () => {
     const session = started();
-    session.update('a', '  Nuevo  ', { markdown: 'otro', ignored: null });
+    session.update('a', '  New  ', { markdown: 'other', ignored: null });
     const updated = session.gadgets().find((g) => g.id === 'a') as DashboardGadget;
-    expect(updated.title).toBe('Nuevo');
-    expect(updated.config).toEqual({ markdown: 'otro' });
+    expect(updated.title).toBe('New');
+    expect(updated.config).toEqual({ markdown: 'other' });
     expect(session.isUnsaved(updated)).toBe(true);
     expect(session.isUnsaved(session.gadgets().find((g) => g.id === 'b') as DashboardGadget)).toBe(
       false,
