@@ -30,7 +30,7 @@ describe('PasswordStrength', () => {
     host.password.set('Secreta123!456');
     TestBed.tick();
     expect(el.querySelector('.password-strength__message')?.textContent?.trim()).toBe(
-      'Seguridad de la contraseña: Fuerte',
+      'Password strength: Strong',
     );
     expect(el.querySelector('[data-level]')?.getAttribute('data-level')).toBe('4');
     expect(el.querySelectorAll('.password-strength__segment--on').length).toBe(4);
@@ -41,7 +41,7 @@ describe('PasswordStrength', () => {
     host.password.set('abc');
     TestBed.tick();
     expect(el.querySelector('.password-strength__message')?.textContent?.trim()).toBe(
-      'Seguridad de la contraseña: Débil',
+      'Password strength: Weak',
     );
     expect(el.querySelectorAll('.password-strength__segment--on').length).toBe(1);
   });
