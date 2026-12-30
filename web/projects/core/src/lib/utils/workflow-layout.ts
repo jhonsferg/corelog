@@ -140,7 +140,7 @@ export function layoutWorkflow(
     list.push(node);
     columns.set(column, list);
   };
-  if (hasAny) place(0, { id: ANY_NODE_ID, label: 'Cualquiera' });
+  if (hasAny) place(0, { id: ANY_NODE_ID, label: 'Any' });
   for (const node of nodes) place(depth.get(node.id) ?? 0, node);
 
   const columnIndexes = [...columns.keys()].sort((a, b) => a - b);
