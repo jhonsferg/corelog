@@ -4,7 +4,7 @@ import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
 import { RichTextView } from '@corelog/ui/rich-text-view';
 import { UserAvatar } from '@corelog/ui/user-avatar';
 
-/** One line of a history entry ("Priority: Medium -> High"). */
+/** One line of a history entry ("Prioridad: Media -> Alta"). */
 export interface ActivityLineView {
   readonly label: string;
   readonly from: string | null;
@@ -29,7 +29,7 @@ export interface ActivityItemView {
 
 /**
  * Merged feed of comments and history. History entries show every change of one update together
- * with the readable field names. The "Load more" button asks the owner for the next page.
+ * with the readable field names. The "Cargar más" button asks the owner for the next page.
  */
 @Component({
   selector: 'app-activity-feed',
@@ -43,7 +43,7 @@ export class ActivityFeed {
   readonly loading = input(false);
   readonly loadingMore = input(false);
   readonly hasMore = input(false);
-  readonly emptyText = input('No activity yet');
+  readonly emptyText = input('Aún no hay actividad');
 
   readonly loadMore = output<void>();
 }
