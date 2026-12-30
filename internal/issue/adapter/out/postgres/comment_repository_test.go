@@ -48,7 +48,7 @@ func TestCommentRepositoryThreadsFollowVisibility(t *testing.T) {
 	ctx := context.Background()
 	store := NewCommentRepository(e.db)
 	issue := e.newIssue(t, "Hilos")
-	other := e.newIssue(t, "Otra")
+	other := e.newIssue(t, "Other")
 	base := time.Date(2026, 11, 27, 9, 0, 0, 0, time.UTC)
 
 	public := storeComment(t, e, store, issue.ID, "publico", base)
@@ -64,14 +64,14 @@ func TestCommentRepositoryThreadsFollowVisibility(t *testing.T) {
 	if err := store.InsertComment(ctx, internal); err != nil {
 		t.Fatal(err)
 	}
-	leadOnly, _ := domain.NewComment(issue.ID, e.lead, "solo leads", base.Add(3*time.Second))
+	leadOnly, _ := domain.NewComment(issue.ID, e.lead, "leads only", base.Add(3*time.Second))
 	leadOnly.Visibility = domain.CommentVisibilityInternal
 	leadOnly.InternalRole = domain.CommentLevelLead
 	if err := store.InsertComment(ctx, leadOnly); err != nil {
 		t.Fatal(err)
 	}
 
-	deletedWithReply := storeComment(t, e, store, issue.ID, "borrado con respuesta", base.Add(4*time.Second))
+	deletedWithReply := storeComment(t, e, store, issue.ID, "deleted with reply", base.Add(4*time.Second))
 	child, _ := domain.NewComment(issue.ID, e.lead, "hija viva", base.Add(5*time.Second))
 	child.ParentID = &deletedWithReply.ID
 	if err := store.InsertComment(ctx, child); err != nil {
@@ -81,12 +81,12 @@ func TestCommentRepositoryThreadsFollowVisibility(t *testing.T) {
 	if err := store.SoftDeleteComment(ctx, deletedWithReply); err != nil {
 		t.Fatal(err)
 	}
-	lonely := storeComment(t, e, store, issue.ID, "borrado sin respuesta", base.Add(7*time.Second))
+	lonely := storeComment(t, e, store, issue.ID, "deleted without reply", base.Add(7*time.Second))
 	lonely.Delete(base.Add(8 * time.Second))
 	if err := store.SoftDeleteComment(ctx, lonely); err != nil {
 		t.Fatal(err)
 	}
-	storeComment(t, e, store, other.ID, "de otra incidencia", base.Add(9*time.Second))
+	storeComment(t, e, store, other.ID, "from another issue", base.Add(9*time.Second))
 
 	viewer, err := store.ListThreadRoots(ctx, issue.ID, domain.CommentLevelViewer, domain.CommentSortAsc, nil, 50)
 	if err != nil {
@@ -141,7 +141,7 @@ func TestCommentRepositoryEditDeleteMentionsAndReactions(t *testing.T) {
 	if err := store.ReplaceMentions(ctx, c.ID, []uuid.UUID{bob}); err != nil {
 		t.Fatal(err)
 	}
-	if err := c.Update("nuevo", base.Add(time.Minute)); err != nil {
+	if err := c.Update("new", base.Add(time.Minute)); err != nil {
 		t.Fatal(err)
 	}
 	if err := store.UpdateCommentBody(ctx, c, "viejo", e.lead); err != nil {
@@ -152,7 +152,7 @@ func TestCommentRepositoryEditDeleteMentionsAndReactions(t *testing.T) {
 		t.Fatalf("revisions = %+v, %v", revisions, err)
 	}
 	stored, err := store.FindComment(ctx, c.ID)
-	if err != nil || stored.Body != "nuevo" || !stored.IsEdited() {
+	if err != nil || stored.Body != "new" || !stored.IsEdited() {
 		t.Fatalf("stored edit = %+v, %v", stored, err)
 	}
 
