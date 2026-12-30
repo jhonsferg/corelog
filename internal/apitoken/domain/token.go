@@ -147,7 +147,7 @@ func ParseScopes(raw []string) ([]Scope, error) {
 		case ScopeRead, ScopeWrite, ScopeAdmin:
 			seen[s] = true
 		default:
-			return nil, invalid("scopes", "alcance desconocido: "+r)
+			return nil, invalid("scopes", "unknown scope: "+r)
 		}
 	}
 	out := make([]Scope, 0, len(seen))
