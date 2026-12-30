@@ -16,7 +16,7 @@ export class ThemeToggleFab {
 
   protected readonly isDark = this.theme.isDark;
   protected readonly label = computed(() =>
-    this.theme.isDark() ? 'Switch to light theme' : 'Switch to dark theme',
+    this.theme.isDark() ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro',
   );
 
   protected toggle(): void {
