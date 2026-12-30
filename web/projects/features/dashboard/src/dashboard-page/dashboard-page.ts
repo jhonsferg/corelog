@@ -49,7 +49,7 @@ import {
 import { GadgetHost } from '../gadgets/gadget-host';
 import { DashboardShareDialog } from '../share-dialog/share-dialog';
 
-const LONG_DATE = new Intl.DateTimeFormat('es', {
+const LONG_DATE = new Intl.DateTimeFormat('en-US', {
   weekday: 'long',
   day: 'numeric',
   month: 'long',
@@ -156,21 +156,21 @@ export class DashboardPage implements UnsavedChangesAware {
     const items: MenuItem[] = [];
     if (dashboard.canEdit) {
       items.push({
-        label: 'Cambiar nombre y descripción',
+        label: 'Rename and change description',
         icon: 'pi pi-pencil',
         command: () => this.renameOpen.set(true),
       });
     }
-    items.push({ label: 'Duplicar', icon: 'pi pi-copy', command: () => this.duplicate() });
+    items.push({ label: 'Duplicate', icon: 'pi pi-copy', command: () => this.duplicate() });
     if (dashboard.canManage && !dashboard.isDefault) {
       items.push({
-        label: 'Usar como panel principal',
+        label: 'Use as main dashboard',
         icon: 'pi pi-home',
         command: () => this.makeDefault(),
       });
     }
     items.push({
-      label: 'Todos los paneles',
+      label: 'All dashboards',
       icon: 'pi pi-th-large',
       command: () => void this.router.navigateByUrl('/dashboards'),
     });
@@ -208,10 +208,10 @@ export class DashboardPage implements UnsavedChangesAware {
   protected async cancelEdit(): Promise<void> {
     if (this.session.dirty()) {
       const leave = await this.prompt({
-        title: 'Descartar los cambios',
-        description: 'Los cambios que no has guardado se perderán.',
-        confirmText: 'Descartar',
-        cancelText: 'Seguir editando',
+        title: 'Discard changes',
+        description: 'The changes you have not saved will be lost.',
+        confirmText: 'Discard',
+        cancelText: 'Keep editing',
       });
       if (!leave) return;
     }
@@ -227,10 +227,10 @@ export class DashboardPage implements UnsavedChangesAware {
       next: (saved) => {
         this.session.commit(saved);
         this.editing.set(false);
-        this.notifications.success('Panel guardado.');
+        this.notifications.success('Dashboard saved.');
       },
       error: (error: unknown) =>
-        this.saveError.set(messageOf(error, 'No se pudo guardar el panel. Intenta de nuevo.')),
+        this.saveError.set(messageOf(error, 'The dashboard could not be saved. Try again.')),
     });
   }
 
@@ -242,7 +242,7 @@ export class DashboardPage implements UnsavedChangesAware {
 
   protected openCatalog(): void {
     if (this.session.canAdd()) this.catalogOpen.set(true);
-    else this.notifications.info('El panel ya tiene el máximo de 20 gadgets.');
+    else this.notifications.info('The dashboard already has the maximum of 20 gadgets.');
   }
 
   protected pickGadget(type: GadgetType): void {
@@ -275,22 +275,21 @@ export class DashboardPage implements UnsavedChangesAware {
     this.configTarget.set(null);
     if (target.mode === 'add') {
       const added = this.session.add(target.type, value.config, value.title);
-      if (added)
-        this.announce(`Gadget ${added.title} añadido a la columna ${added.columnIndex + 1}.`);
+      if (added) this.announce(`Gadget ${added.title} added to column ${added.columnIndex + 1}.`);
     } else if (target.gadgetId) {
       this.session.update(target.gadgetId, value.title, value.config);
-      this.announce('Gadget actualizado.');
+      this.announce('Gadget updated.');
     }
   }
 
   protected removeGadget(id: string, title: string): void {
     this.session.remove(id);
-    this.announce(`Gadget ${title} quitado del panel.`);
+    this.announce(`Gadget ${title} removed from the dashboard.`);
   }
 
   protected moveToColumn(id: string, title: string, column: number): void {
     this.session.move(id, column, Number.MAX_SAFE_INTEGER);
-    this.announce(`Gadget ${title} movido a la columna ${column + 1}.`);
+    this.announce(`Gadget ${title} moved to column ${column + 1}.`);
   }
 
   protected nudge(id: string, title: string, delta: -1 | 1): void {
@@ -298,7 +297,7 @@ export class DashboardPage implements UnsavedChangesAware {
     const spot = this.session.where(id);
     if (spot) {
       this.announce(
-        `Gadget ${title} movido a la posición ${spot.index + 1} de la columna ${spot.column + 1}.`,
+        `Gadget ${title} moved to position ${spot.index + 1} of column ${spot.column + 1}.`,
       );
     }
   }
@@ -309,7 +308,7 @@ export class DashboardPage implements UnsavedChangesAware {
     const column = event.container.data;
     this.session.move(id, column, event.currentIndex);
     this.announce(
-      `Gadget ${title} soltado en la posición ${event.currentIndex + 1} de la columna ${column + 1}.`,
+      `Gadget ${title} dropped at position ${event.currentIndex + 1} of column ${column + 1}.`,
     );
   }
 
@@ -329,7 +328,9 @@ export class DashboardPage implements UnsavedChangesAware {
     if (!dashboard) return;
     this.store.toggleFavorite(dashboard).subscribe({
       next: (starred) =>
-        this.announce(starred ? 'Panel marcado como favorito.' : 'Panel quitado de favoritos.'),
+        this.announce(
+          starred ? 'Dashboard added to favorites.' : 'Dashboard removed from favorites.',
+        ),
       error: (error: unknown) => this.notifications.error(error),
     });
   }
@@ -345,11 +346,11 @@ export class DashboardPage implements UnsavedChangesAware {
         next: () => {
           this.renameBusy.set(false);
           this.renameOpen.set(false);
-          this.notifications.success('Panel actualizado.');
+          this.notifications.success('Dashboard updated.');
         },
         error: (error: unknown) => {
           this.renameBusy.set(false);
-          this.renameError.set(messageOf(error, 'No se pudo actualizar el panel.'));
+          this.renameError.set(messageOf(error, 'The dashboard could not be updated.'));
         },
       });
   }
@@ -359,7 +360,7 @@ export class DashboardPage implements UnsavedChangesAware {
     if (!dashboard) return;
     this.store.duplicate(dashboard.id).subscribe({
       next: (copy) => {
-        this.notifications.success('Panel duplicado.');
+        this.notifications.success('Dashboard duplicated.');
         void this.router.navigate(['/dashboards', copy.id]);
       },
       error: (error: unknown) => this.notifications.error(error),
@@ -370,7 +371,7 @@ export class DashboardPage implements UnsavedChangesAware {
     const dashboard = this.dashboard();
     if (!dashboard) return;
     this.store.makeDefault(dashboard.id).subscribe({
-      next: () => this.notifications.success('Este panel es ahora tu panel principal.'),
+      next: () => this.notifications.success('This dashboard is now your main dashboard.'),
       error: (error: unknown) => this.notifications.error(error),
     });
   }
@@ -384,11 +385,11 @@ export class DashboardPage implements UnsavedChangesAware {
       next: () => {
         this.shareBusy.set(false);
         this.shareOpen.set(false);
-        this.notifications.success('Accesos actualizados.');
+        this.notifications.success('Access entries updated.');
       },
       error: (error: unknown) => {
         this.shareBusy.set(false);
-        this.shareError.set(messageOf(error, 'No se pudieron guardar los accesos.'));
+        this.shareError.set(messageOf(error, 'The access entries could not be saved.'));
       },
     });
   }
