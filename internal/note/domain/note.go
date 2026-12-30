@@ -24,13 +24,13 @@ var Colors = []string{"yellow", "blue", "green", "pink", "purple", "orange", "re
 
 var (
 	ErrNotFound      = apperror.WithCode(apperror.KindNotFound, "note.not_found", "nota no encontrada")
-	ErrLinkForbidden = apperror.WithCode(apperror.KindNotFound, "note.link_forbidden", "el elemento a vincular no existe o no puedes verlo")
-	ErrInvalid       = apperror.WithCode(apperror.KindValidation, "note.invalid", "datos de la nota no validos")
+	ErrLinkForbidden = apperror.WithCode(apperror.KindNotFound, "note.link_forbidden", "the item to link does not exist or you cannot see it")
+	ErrInvalid       = apperror.WithCode(apperror.KindValidation, "note.invalid", "note data not valid")
 )
 
 // invalid returns a validation error that names the offending field.
 func invalid(field, message string) error {
-	return apperror.WithCode(apperror.KindValidation, "note.invalid", "datos de la nota no validos").
+	return apperror.WithCode(apperror.KindValidation, "note.invalid", "note data not valid").
 		WithDetails(apperror.FieldError{Field: field, Message: message})
 }
 
@@ -158,7 +158,7 @@ func (n Note) ProjectLinkChanged(p Patch) bool {
 func (n *Note) setTitle(raw string) error {
 	title := strings.TrimSpace(raw)
 	if utf8.RuneCountInString(title) > MaxTitleLength {
-		return invalid("title", "el titulo admite como maximo 120 caracteres")
+		return invalid("title", "the title allows at most 120 characters")
 	}
 	n.Title = title
 	return nil
@@ -166,7 +166,7 @@ func (n *Note) setTitle(raw string) error {
 
 func (n *Note) setBody(body string) error {
 	if utf8.RuneCountInString(body) > MaxBodyLength {
-		return invalid("body", "el cuerpo admite como maximo 20000 caracteres")
+		return invalid("body", "the body allows at most 20000 characters")
 	}
 	n.Body = body
 	return nil
@@ -193,14 +193,14 @@ func (n *Note) setLinks(issueID, projectID *uuid.UUID, clearIssue, clearProject 
 	}
 	if issueID != nil {
 		if *issueID == uuid.Nil {
-			return invalid("issue_id", "identificador no valido")
+			return invalid("issue_id", "identifier not valid")
 		}
 		id := *issueID
 		n.IssueID = &id
 	}
 	if projectID != nil {
 		if *projectID == uuid.Nil {
-			return invalid("project_id", "identificador no valido")
+			return invalid("project_id", "identifier not valid")
 		}
 		id := *projectID
 		n.ProjectID = &id
@@ -226,10 +226,10 @@ func NormalizeTags(raw []string) ([]string, error) {
 	for _, item := range raw {
 		tag := strings.ToLower(strings.TrimSpace(item))
 		if tag == "" {
-			return nil, invalid("tags", "las etiquetas no pueden estar vacias")
+			return nil, invalid("tags", "tags cannot be empty")
 		}
 		if utf8.RuneCountInString(tag) > MaxTagLength {
-			return nil, invalid("tags", "cada etiqueta admite como maximo 30 caracteres")
+			return nil, invalid("tags", "each tag allows at most 30 characters")
 		}
 		if _, dup := seen[tag]; dup {
 			continue
@@ -238,7 +238,7 @@ func NormalizeTags(raw []string) ([]string, error) {
 		tags = append(tags, tag)
 	}
 	if len(tags) > MaxTags {
-		return nil, invalid("tags", "una nota admite como maximo 10 etiquetas")
+		return nil, invalid("tags", "a note allows at most 10 tags")
 	}
 	return tags, nil
 }
