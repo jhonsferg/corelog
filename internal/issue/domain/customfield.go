@@ -103,17 +103,17 @@ type CustomField struct {
 
 // Typed errors of custom fields. Codes are stable; messages are shown to users.
 var (
-	ErrCustomFieldNotFound     = apperror.WithCode(apperror.KindNotFound, "custom_field.not_found", "the custom field does not exist")
-	ErrCustomFieldNameRequired = apperror.WithCode(apperror.KindValidation, "custom_field.name_required", "the field name is required")
-	ErrCustomFieldNameTooLong  = apperror.WithCode(apperror.KindValidation, "custom_field.name_too_long", "the field name is too long")
-	ErrCustomFieldDescTooLong  = apperror.WithCode(apperror.KindValidation, "custom_field.description_too_long", "the field description is too long")
-	ErrCustomFieldInvalidType  = apperror.WithCode(apperror.KindValidation, "custom_field.invalid_type", "the field type is not valid")
-	ErrCustomFieldNameTaken    = apperror.WithCode(apperror.KindConflict, "custom_field.name_taken", "a field with that name already exists in the organization")
-	ErrCustomFieldOptions      = apperror.WithCode(apperror.KindValidation, "custom_field.invalid_options", "the field options are not valid")
-	ErrCustomFieldSettings     = apperror.WithCode(apperror.KindValidation, "custom_field.invalid_settings", "the field limits are not valid")
-	ErrCustomFieldContext      = apperror.WithCode(apperror.KindValidation, "custom_field.context_invalid", "the project or issue type does not belong to the organization")
-	ErrCustomFieldContextDup   = apperror.WithCode(apperror.KindValidation, "custom_field.context_duplicate", "the same project and issue type appear twice")
-	ErrCustomFieldDefault      = apperror.WithCode(apperror.KindValidation, "custom_field.invalid_default", "the default value is not valid for the field type")
+	ErrCustomFieldNotFound     = apperror.WithCode(apperror.KindNotFound, "custom_field.not_found", "el campo personalizado no existe")
+	ErrCustomFieldNameRequired = apperror.WithCode(apperror.KindValidation, "custom_field.name_required", "el nombre del campo es obligatorio")
+	ErrCustomFieldNameTooLong  = apperror.WithCode(apperror.KindValidation, "custom_field.name_too_long", "el nombre del campo es demasiado largo")
+	ErrCustomFieldDescTooLong  = apperror.WithCode(apperror.KindValidation, "custom_field.description_too_long", "la descripcion del campo es demasiado larga")
+	ErrCustomFieldInvalidType  = apperror.WithCode(apperror.KindValidation, "custom_field.invalid_type", "el tipo de campo no es valido")
+	ErrCustomFieldNameTaken    = apperror.WithCode(apperror.KindConflict, "custom_field.name_taken", "ya existe un campo con ese nombre en la organizacion")
+	ErrCustomFieldOptions      = apperror.WithCode(apperror.KindValidation, "custom_field.invalid_options", "las opciones del campo no son validas")
+	ErrCustomFieldSettings     = apperror.WithCode(apperror.KindValidation, "custom_field.invalid_settings", "los limites del campo no son validos")
+	ErrCustomFieldContext      = apperror.WithCode(apperror.KindValidation, "custom_field.context_invalid", "el proyecto o el tipo de incidencia no pertenece a la organizacion")
+	ErrCustomFieldContextDup   = apperror.WithCode(apperror.KindValidation, "custom_field.context_duplicate", "el mismo proyecto y tipo de incidencia aparece dos veces")
+	ErrCustomFieldDefault      = apperror.WithCode(apperror.KindValidation, "custom_field.invalid_default", "el valor por defecto no es valido para el tipo de campo")
 )
 
 // NormalizeFieldName trims a field name and checks its length in runes.
