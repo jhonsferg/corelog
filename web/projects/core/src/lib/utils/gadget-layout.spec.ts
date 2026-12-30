@@ -59,8 +59,8 @@ describe('gadget layout', () => {
   });
 
   it('updates the title and configuration of one gadget', () => {
-    const changed = updateGadget(BASE, 'b', { title: 'Nuevo', config: { limit: 5 } });
-    expect(changed[1]).toMatchObject({ title: 'Nuevo', config: { limit: 5 } });
+    const changed = updateGadget(BASE, 'b', { title: 'New', config: { limit: 5 } });
+    expect(changed[1]).toMatchObject({ title: 'New', config: { limit: 5 } });
     expect(changed[0]).toBe(BASE[0]);
   });
 
