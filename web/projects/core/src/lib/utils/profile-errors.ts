@@ -10,7 +10,7 @@ const FIELD_BY_API_NAME = new Map<string, string>([
 ]);
 
 const FIELD_BY_CODE = new Map<string, { readonly field: string; readonly message: string }>([
-  ['user.timezone_invalid', { field: 'timezone', message: 'Zona horaria no válida.' }],
+  ['user.timezone_invalid', { field: 'timezone', message: 'Invalid time zone.' }],
 ]);
 
 /**
