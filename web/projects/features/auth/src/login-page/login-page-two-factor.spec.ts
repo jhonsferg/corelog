@@ -68,7 +68,7 @@ describe('LoginPage second step', () => {
     const { el } = setup();
     expect(el.querySelector('[data-testid="two-factor-step"]')).not.toBeNull();
     expect(el.querySelector('input[type="email"]')).toBeNull();
-    expect(el.textContent).toContain('Two-step verification');
+    expect(el.textContent).toContain('Verificación en dos pasos');
   });
 
   it('sends the code and leaves for the workspace', async () => {
@@ -87,7 +87,7 @@ describe('LoginPage second step', () => {
     type('abcde-12345');
     await submit();
     expect(completeTwoFactor).toHaveBeenCalledWith({ recoveryCode: 'abcde-12345' });
-    expect(el.textContent).toContain('The code is not valid or was already used');
+    expect(el.textContent).toContain('El código no es válido o ya se usó');
   });
 
   it('returns to the credentials with a message when the challenge expired', async () => {
@@ -101,13 +101,13 @@ describe('LoginPage second step', () => {
     await submit();
     fixture.detectChanges();
     expect(el.querySelector('input[type="email"]')).not.toBeNull();
-    expect(el.textContent).toContain('The verification expired');
+    expect(el.textContent).toContain('La verificación caducó');
   });
 
   it('goes back to the credentials on request', () => {
     const { el, fixture, cancelTwoFactor } = setup();
     const back = Array.from(el.querySelectorAll('button')).find((b) =>
-      b.textContent?.includes('Back to sign in'),
+      b.textContent?.includes('Volver al inicio de sesión'),
     );
     back?.click();
     fixture.detectChanges();
