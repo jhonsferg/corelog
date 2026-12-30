@@ -361,13 +361,13 @@ func (s *IssueService) aliasCandidates(ctx context.Context, projectKey string, n
 func moveWarnings(key string, plan *movePlan, relocated port.RelocateResult) []string {
 	var notes []string
 	for _, field := range plan.dropped {
-		notes = append(notes, fmt.Sprintf("%s: the custom field %s does not apply in the target project and was removed", key, field))
+		notes = append(notes, fmt.Sprintf("%s: el campo personalizado %s no aplica en el proyecto destino y se elimino", key, field))
 	}
 	if relocated.DroppedLabels > 0 {
-		notes = append(notes, fmt.Sprintf("%s: %d labels of the source project were removed", key, relocated.DroppedLabels))
+		notes = append(notes, fmt.Sprintf("%s: se quitaron %d etiquetas del proyecto origen", key, relocated.DroppedLabels))
 	}
 	if relocated.DroppedComponents > 0 {
-		notes = append(notes, fmt.Sprintf("%s: %d components of the source project were removed", key, relocated.DroppedComponents))
+		notes = append(notes, fmt.Sprintf("%s: se quitaron %d componentes del proyecto origen", key, relocated.DroppedComponents))
 	}
 	return notes
 }
