@@ -9,6 +9,7 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/dashboard/application/port"
 	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/internal/platform/orgscope"
 )
 
 // DashboardReader computes the summary with queries scoped to the user.
@@ -53,7 +54,7 @@ func (r *DashboardReader) Summary(ctx context.Context, userID uuid.UUID, now tim
 	if err := r.db.SelectContext(ctx, &byStatus, `
 		SELECT i.status, COUNT(*) AS count FROM issues i
 		JOIN projects p ON p.id = i.project_id AND p.deleted_at IS NULL
-		WHERE i.assignee_id = $1 AND i.deleted_at IS NULL GROUP BY i.status`, userID); err != nil {
+		WHERE i.assignee_id = $1 AND i.deleted_at IS NULL`+orgscope.And(ctx, "p.organization_id")+` GROUP BY i.status`, userID); err != nil {
 		return summary, apperror.Wrap(apperror.KindInternal, "failed to count assigned issues", err)
 	}
 	for _, item := range byStatus {
@@ -66,14 +67,14 @@ func (r *DashboardReader) Summary(ctx context.Context, userID uuid.UUID, now tim
 	if err := r.db.GetContext(ctx, &summary.Overdue, `
 		SELECT COUNT(*) FROM issues i
 		JOIN projects p ON p.id = i.project_id AND p.deleted_at IS NULL
-		WHERE i.assignee_id = $1 AND i.status <> 'closed' AND i.deleted_at IS NULL AND i.due_date < $2::date`, userID, today); err != nil {
+		WHERE i.assignee_id = $1 AND i.status <> 'closed' AND i.deleted_at IS NULL AND i.due_date < $2::date`+orgscope.And(ctx, "p.organization_id"), userID, today); err != nil {
 		return summary, apperror.Wrap(apperror.KindInternal, "failed to count overdue issues", err)
 	}
 
 	if err := r.db.GetContext(ctx, &summary.ProjectCount, `
 		SELECT COUNT(*) FROM project_members pm
 		JOIN projects p ON p.id = pm.project_id AND p.deleted_at IS NULL
-		WHERE pm.user_id = $1`, userID); err != nil {
+		WHERE pm.user_id = $1`+orgscope.And(ctx, "p.organization_id"), userID); err != nil {
 		return summary, apperror.Wrap(apperror.KindInternal, "failed to count projects", err)
 	}
 
@@ -83,7 +84,7 @@ func (r *DashboardReader) Summary(ctx context.Context, userID uuid.UUID, now tim
 		FROM sprints s
 		JOIN projects p ON p.id = s.project_id AND p.deleted_at IS NULL
 		JOIN project_members pm ON pm.project_id = s.project_id AND pm.user_id = $1
-		WHERE s.status = 'active' AND s.deleted_at IS NULL
+		WHERE s.status = 'active' AND s.deleted_at IS NULL`+orgscope.And(ctx, "p.organization_id")+`
 		ORDER BY s.end_date ASC NULLS LAST, s.id
 		LIMIT 10`, userID); err != nil {
 		return summary, apperror.Wrap(apperror.KindInternal, "failed to list active sprints", err)
@@ -97,7 +98,7 @@ func (r *DashboardReader) Summary(ctx context.Context, userID uuid.UUID, now tim
 		SELECT i.id, i.summary AS title, i.status, i.priority, p.key AS project_key, i.due_date
 		FROM issues i
 		JOIN projects p ON p.id = i.project_id AND p.deleted_at IS NULL
-		WHERE i.assignee_id = $1 AND i.status <> 'closed' AND i.deleted_at IS NULL
+		WHERE i.assignee_id = $1 AND i.status <> 'closed' AND i.deleted_at IS NULL`+orgscope.And(ctx, "p.organization_id")+`
 		ORDER BY i.due_date ASC NULLS LAST, i.updated_at DESC
 		LIMIT 5`, userID); err != nil {
 		return summary, apperror.Wrap(apperror.KindInternal, "failed to list recent issues", err)
