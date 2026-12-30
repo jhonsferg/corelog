@@ -239,7 +239,7 @@ func (e *Engine) conditions(ctx context.Context, rule domain.Rule, snap domain.S
 			}
 		default:
 			if !c.Holds(snap) {
-				return false, fmt.Sprintf("condicion %d no cumplida", i+1), nil
+				return false, fmt.Sprintf("condition %d not met", i+1), nil
 			}
 		}
 	}
@@ -321,12 +321,12 @@ func (e *Engine) resolveUser(ctx context.Context, a domain.Action, snap domain.S
 		return *snap.AssigneeID, nil
 	case domain.WhoLead:
 		if e.Directory == nil {
-			return uuid.Nil, userErr("directorio no disponible")
+			return uuid.Nil, userErr("directory not available")
 		}
 		return e.Directory.ProjectLead(ctx, projectID)
 	case domain.WhoRoundRobin:
 		if e.Directory == nil {
-			return uuid.Nil, userErr("directorio no disponible")
+			return uuid.Nil, userErr("directory not available")
 		}
 		team, err := uuid.Parse(a.TeamID)
 		if err != nil {
