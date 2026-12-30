@@ -18,7 +18,7 @@ import {
 } from '../testing/issue-test-kit';
 import { IssueDetailPage } from './issue-detail-page';
 
-@Component({ selector: 'app-list-stub', template: '<p>Issue list</p>' })
+@Component({ selector: 'app-list-stub', template: '<p>Listado de incidencias</p>' })
 class ListStub {}
 
 const ROUTES: Routes = [
@@ -27,7 +27,7 @@ const ROUTES: Routes = [
 ];
 
 const AT = '2026-01-02T10:00:00Z';
-const LUIS = { userId: 'user-2', name: 'Luis Perez' };
+const LUIS = { userId: 'user-2', name: 'Luis Pérez' };
 
 function sectionOf(heading: string): HTMLElement {
   const found = Array.from(document.querySelectorAll<HTMLElement>('h2')).find(
@@ -101,16 +101,16 @@ describe('IssueDetailPage', () => {
     const harness = await renderDetail();
 
     for (const heading of [
-      'Details',
-      'More information',
-      'Links',
-      'Attachments',
-      'Time',
-      'Activity',
+      'Detalles',
+      'Más información',
+      'Vínculos',
+      'Adjuntos',
+      'Tiempo',
+      'Actividad',
     ]) {
       expect(sectionOf(heading)).toBeDefined();
     }
-    expect(document.body.textContent).toContain('No files yet');
+    expect(document.body.textContent).toContain('Aún no hay archivos');
     harness.fixture.detectChanges();
   });
 
@@ -122,7 +122,7 @@ describe('IssueDetailPage', () => {
           of(
             issueOf({
               status: 'resolved',
-              resolution: { id: 'res-1', name: 'Cannot reproduce' },
+              resolution: { id: 'res-1', name: 'No se reproduce' },
               resolvedAt: AT,
             }),
           ),
@@ -130,14 +130,14 @@ describe('IssueDetailPage', () => {
     });
     await renderDetail();
 
-    expect(rowOf('Priority').textContent).toContain('Medium');
-    expect(rowOf('Priority').querySelector('app-catalog-icon')?.getAttribute('data-color')).toBe(
+    expect(rowOf('Prioridad').textContent).toContain('Media');
+    expect(rowOf('Prioridad').querySelector('app-catalog-icon')?.getAttribute('data-color')).toBe(
       'amber',
     );
     expect(document.querySelector('[data-testid="issue-resolution"]')?.textContent).toContain(
-      'Cannot reproduce',
+      'No se reproduce',
     );
-    expect(sectionOf('More information').textContent).toContain('Project');
+    expect(sectionOf('Más información').textContent).toContain('Proyecto');
   });
 
   it('does not show a resolution for an open issue', async () => {
@@ -156,11 +156,11 @@ describe('IssueDetailPage', () => {
       heading.textContent?.trim(),
     );
     const position = (name: string) => headings.indexOf(name);
-    expect(position('Details')).toBeGreaterThanOrEqual(0);
-    expect(position('Details')).toBeLessThan(position('Description'));
-    expect(position('Description')).toBeLessThan(position('Attachments'));
-    expect(position('Attachments')).toBeLessThan(position('Links'));
-    expect(position('Links')).toBeLessThan(position('Activity'));
+    expect(position('Detalles')).toBeGreaterThanOrEqual(0);
+    expect(position('Detalles')).toBeLessThan(position('Descripción'));
+    expect(position('Descripción')).toBeLessThan(position('Adjuntos'));
+    expect(position('Adjuntos')).toBeLessThan(position('Vínculos'));
+    expect(position('Vínculos')).toBeLessThan(position('Actividad'));
 
     const page = document.querySelector('[data-page="issue-detail"]');
     expect(page?.getAttribute('data-has-sidebar')).toBe('false');
@@ -172,12 +172,12 @@ describe('IssueDetailPage', () => {
     setupIssues({ user: userOf({ role: 'admin' }) });
     const harness = await renderDetail();
 
-    expect(buttonIn(document, 'Show details')).toBeDefined();
-    expect(document.body.textContent).not.toContain('More information');
-    clickIn(document, 'Show details');
+    expect(buttonIn(document, 'Mostrar detalles')).toBeDefined();
+    expect(document.body.textContent).not.toContain('Más información');
+    clickIn(document, 'Mostrar detalles');
     harness.fixture.detectChanges();
-    expect(buttonIn(document, 'Hide details')).toBeDefined();
-    expect(document.body.textContent).toContain('More information');
+    expect(buttonIn(document, 'Ocultar detalles')).toBeDefined();
+    expect(document.body.textContent).toContain('Más información');
   });
 
   it('keeps the side panel beside the main column on desktop', async () => {
@@ -193,7 +193,7 @@ describe('IssueDetailPage', () => {
     setupIssues({ issueApi: { getById: () => NEVER } });
     await renderDetail();
 
-    expect(document.querySelector('[role="status"][aria-label="Loading"]')).not.toBeNull();
+    expect(document.querySelector('[role="status"][aria-label="Cargando"]')).not.toBeNull();
   });
 
   it('shows an error with retry when the issue cannot be loaded', async () => {
@@ -202,9 +202,9 @@ describe('IssueDetailPage', () => {
     const harness = await renderDetail();
 
     expect(document.querySelector('[role="alert"]')?.textContent).toContain(
-      'The information could not be loaded',
+      'No se pudo cargar la información',
     );
-    clickIn(document, 'Retry');
+    clickIn(document, 'Reintentar');
     harness.fixture.detectChanges();
     expect(getById).toHaveBeenCalledTimes(2);
   });
@@ -226,7 +226,7 @@ describe('IssueDetailPage', () => {
               id: 'f1',
               issueId: ISSUE_ID,
               uploaderId: 'user-9',
-              fileName: 'screenshot.png',
+              fileName: 'captura.png',
               contentType: 'image/png',
               sizeBytes: 2048,
               createdAt: AT,
@@ -237,7 +237,7 @@ describe('IssueDetailPage', () => {
     await renderDetail();
 
     expect(document.body.textContent).not.toMatch(/Usuario [0-9a-f]{8}/);
-    expect(document.body.textContent).toContain('by Unknown user');
+    expect(document.body.textContent).toContain('Subido por Usuario desconocido');
   });
 
   it('assigns the issue as soon as a teammate is picked, without an extra button', async () => {
@@ -246,7 +246,7 @@ describe('IssueDetailPage', () => {
       user: userOf({ role: 'admin' }),
       directoryApi: {
         searchTeammates: () =>
-          of([{ id: 'user-2', name: 'Luis Perez', email: 'luis@example.test' }]),
+          of([{ id: 'user-2', name: 'Luis Pérez', email: 'luis@example.test' }]),
       },
     });
     const notify = vi.spyOn(TestBed.inject(NotificationService), 'success');
@@ -260,14 +260,14 @@ describe('IssueDetailPage', () => {
 
     harness.fixture.detectChanges();
     expect(ctx.issueApi.assign).toHaveBeenCalledWith(ISSUE_ID, 'user-2');
-    expect(notify).toHaveBeenCalledWith('Issue assigned');
-    expect(rowOf('Assignee').querySelector('[role="status"]')?.textContent).toContain(
-      'Assignee updated',
+    expect(notify).toHaveBeenCalledWith('Incidencia asignada');
+    expect(rowOf('Responsable').querySelector('[role="status"]')?.textContent).toContain(
+      'Responsable actualizado',
     );
   });
 
   it('clears the assignee from the detail page and announces the change', async () => {
-    const assigned = issueOf({ assigneeId: 'user-2', assigneeName: 'Luis Perez' });
+    const assigned = issueOf({ assigneeId: 'user-2', assigneeName: 'Luis Pérez' });
     const ctx = setupIssues({
       user: userOf({ role: 'admin' }),
       issueApi: { getById: () => of(assigned), assign: () => of(issueOf()) },
@@ -275,23 +275,25 @@ describe('IssueDetailPage', () => {
     const notify = vi.spyOn(TestBed.inject(NotificationService), 'success');
     const harness = await renderDetail();
 
-    clickIn(rowOf('Assignee'), 'Remove assignee');
+    clickIn(rowOf('Responsable'), 'Quitar responsable');
     await settle(harness);
 
     expect(ctx.issueApi.assign).toHaveBeenCalledWith(ISSUE_ID, null);
-    expect(notify).toHaveBeenCalledWith('Assignee removed');
-    expect(rowOf('Assignee').querySelector('[role="status"]')?.textContent).toContain('Unassigned');
+    expect(notify).toHaveBeenCalledWith('Responsable quitado');
+    expect(rowOf('Responsable').querySelector('[role="status"]')?.textContent).toContain(
+      'Sin asignar',
+    );
   });
 
   it('hides the clear option when the issue has no assignee', async () => {
     setupIssues({ user: userOf({ role: 'admin' }) });
     await renderDetail();
 
-    expect(buttonIn(rowOf('Assignee'), 'Remove assignee')).toBeUndefined();
+    expect(buttonIn(rowOf('Responsable'), 'Quitar responsable')).toBeUndefined();
   });
 
   it('keeps the assignee and reports the error when clearing fails', async () => {
-    const assigned = issueOf({ assigneeId: 'user-2', assigneeName: 'Luis Perez' });
+    const assigned = issueOf({ assigneeId: 'user-2', assigneeName: 'Luis Pérez' });
     setupIssues({
       user: userOf({ role: 'admin' }),
       issueApi: {
@@ -302,17 +304,17 @@ describe('IssueDetailPage', () => {
     const notify = vi.spyOn(TestBed.inject(NotificationService), 'error');
     const harness = await renderDetail();
 
-    clickIn(rowOf('Assignee'), 'Remove assignee');
+    clickIn(rowOf('Responsable'), 'Quitar responsable');
     await settle(harness);
 
-    expect(notify).toHaveBeenCalledWith('The assignee could not be removed');
-    expect(rowOf('Assignee').querySelector('[role="status"]')?.textContent).not.toContain(
-      'Unassigned',
+    expect(notify).toHaveBeenCalledWith('No se pudo quitar el responsable');
+    expect(rowOf('Responsable').querySelector('[role="status"]')?.textContent).not.toContain(
+      'Sin asignar',
     );
   });
 
   it('hides the clear option and shows the assignee read-only for members who cannot edit', async () => {
-    const assigned = issueOf({ assigneeId: 'user-2', assigneeName: 'Luis Perez' });
+    const assigned = issueOf({ assigneeId: 'user-2', assigneeName: 'Luis Pérez' });
     setupIssues({
       user: userOf({ role: 'user' }),
       issueApi: { getById: () => of(assigned) },
@@ -320,10 +322,10 @@ describe('IssueDetailPage', () => {
     });
     await renderDetail();
 
-    expect(buttonIn(rowOf('Assignee'), 'Remove assignee')).toBeUndefined();
-    expect(rowOf('Assignee').querySelector('input')?.value).toBe('Luis Perez');
-    expect(rowOf('Assignee').textContent).toContain(
-      'You do not have permission to change the assignee.',
+    expect(buttonIn(rowOf('Responsable'), 'Quitar responsable')).toBeUndefined();
+    expect(rowOf('Responsable').querySelector('input')?.value).toBe('Luis Pérez');
+    expect(rowOf('Responsable').textContent).toContain(
+      'No tienes permiso para cambiar el responsable.',
     );
   });
 
@@ -349,14 +351,16 @@ describe('IssueDetailPage', () => {
     });
     await renderDetail();
 
-    expect(document.body.textContent).toContain('This project is archived and read only');
-    expect(buttonIn(document, 'Edit')).toBeUndefined();
-    expect(buttonIn(document, 'Link')).toBeUndefined();
-    expect(buttonIn(document, 'Upload file (10 MB maximum)')?.disabled).toBe(true);
+    expect(document.body.textContent).toContain(
+      'Este proyecto está archivado y es de solo lectura',
+    );
+    expect(buttonIn(document, 'Editar')).toBeUndefined();
+    expect(buttonIn(document, 'Vincular')).toBeUndefined();
+    expect(buttonIn(document, 'Cargar archivo (máximo 10 MB)')?.disabled).toBe(true);
   });
 
   it('shows the clear option to a project contributor who is not a platform admin', async () => {
-    const assigned = issueOf({ assigneeId: 'user-2', assigneeName: 'Luis Perez' });
+    const assigned = issueOf({ assigneeId: 'user-2', assigneeName: 'Luis Pérez' });
     setupIssues({
       user: userOf({ role: 'user' }),
       issueApi: { getById: () => of(assigned) },
@@ -364,7 +368,7 @@ describe('IssueDetailPage', () => {
     });
     await renderDetail();
 
-    expect(buttonIn(rowOf('Assignee'), 'Remove assignee')).toBeDefined();
+    expect(buttonIn(rowOf('Responsable'), 'Quitar responsable')).toBeDefined();
   });
 
   it('records the issue in the recent items once it is shown', async () => {
@@ -390,7 +394,7 @@ describe('IssueDetailPage', () => {
     });
     await renderDetail();
 
-    expect(document.body.textContent).toContain('The files could not be loaded');
+    expect(document.body.textContent).toContain('No se pudieron cargar los archivos');
   });
 
   it('lets a project member follow an issue and updates the follower count', async () => {
@@ -401,23 +405,23 @@ describe('IssueDetailPage', () => {
     });
     const harness = await renderDetail();
 
-    clickIn(document, 'Follow issue');
+    clickIn(document, 'Seguir incidencia');
     await settle(harness);
 
     expect(ctx.watcherApi.watch).toHaveBeenCalledWith(ISSUE_ID);
-    expect(buttonIn(document, 'Stop following')).toBeDefined();
-    expect(document.body.textContent).toContain('1 person follows this issue');
+    expect(buttonIn(document, 'Dejar de seguir')).toBeDefined();
+    expect(document.body.textContent).toContain('1 persona sigue esta incidencia');
   });
 
   it('shows the description in view mode and opens the editor from the section action', async () => {
     setupIssues({ user: userOf({ role: 'admin' }) });
     const harness = await renderDetail();
 
-    const section = sectionOf('Description');
-    expect(section.textContent).toContain('Issue description');
-    clickIn(section, 'Edit');
+    const section = sectionOf('Descripción');
+    expect(section.textContent).toContain('Descripción de la incidencia');
+    clickIn(section, 'Editar');
     harness.fixture.detectChanges();
-    expect(buttonIn(sectionOf('Description'), 'Save')).toBeDefined();
+    expect(buttonIn(sectionOf('Descripción'), 'Guardar')).toBeDefined();
   });
   it('shows one friendly page-level error for a forbidden issue and loads nothing else', async () => {
     const forbidden = {
@@ -435,10 +439,10 @@ describe('IssueDetailPage', () => {
 
     const alerts = document.querySelectorAll('[role="alert"]');
     expect(alerts).toHaveLength(1);
-    expect(alerts[0].textContent).toContain('You do not have access to this content');
+    expect(alerts[0].textContent).toContain('No tienes acceso a este contenido');
     expect(document.body.textContent).not.toContain('forbidden');
-    expect(buttonIn(document, 'Retry')).toBeUndefined();
-    expect(buttonIn(document, 'Back to issues')).toBeDefined();
+    expect(buttonIn(document, 'Reintentar')).toBeUndefined();
+    expect(buttonIn(document, 'Volver a incidencias')).toBeDefined();
     expect(notify).not.toHaveBeenCalled();
     expect(ctx.issueApi.listComments).not.toHaveBeenCalled();
     expect(ctx.projectApi.listMembers).not.toHaveBeenCalled();
@@ -449,22 +453,22 @@ describe('IssueDetailPage', () => {
     setupIssues({ issueApi: { getById: () => throwError(() => missing) } });
     await renderDetail();
 
-    expect(document.body.textContent).toContain('We could not find what you are looking for');
-    expect(buttonIn(document, 'Retry')).toBeUndefined();
+    expect(document.body.textContent).toContain('No encontramos lo que buscas');
+    expect(buttonIn(document, 'Reintentar')).toBeUndefined();
   });
 
   it('offers a retry when the server cannot be reached', async () => {
     const offline = {
       status: 0,
       code: 'network.unreachable',
-      message: 'Could not connect',
+      message: 'No se pudo conectar',
       details: [],
     };
     setupIssues({ issueApi: { getById: () => throwError(() => offline) } });
     await renderDetail();
 
-    expect(document.body.textContent).toContain('No connection');
-    expect(buttonIn(document, 'Retry')).toBeDefined();
+    expect(document.body.textContent).toContain('Sin conexión');
+    expect(buttonIn(document, 'Reintentar')).toBeDefined();
   });
 
   it('records the project of the issue in the recent items', async () => {
@@ -478,7 +482,7 @@ describe('IssueDetailPage', () => {
     }[];
     expect(recent.find((item) => item.kind === 'project')).toMatchObject({
       id: 'project-1',
-      title: 'Demo project',
+      title: 'Proyecto demo',
     });
   });
 
@@ -486,8 +490,8 @@ describe('IssueDetailPage', () => {
     setupIssues({ user: userOf({ role: 'admin' }) });
     await renderDetail();
 
-    const trail = document.querySelector('nav[aria-label="Breadcrumb"]');
-    expect(trail?.textContent).toContain('Demo project');
+    const trail = document.querySelector('nav[aria-label="Ruta de navegación"]');
+    expect(trail?.textContent).toContain('Proyecto demo');
     expect(trail?.querySelector('[aria-current="page"]')?.textContent?.trim()).toBe(ISSUE_KEY);
   });
 
@@ -498,26 +502,26 @@ describe('IssueDetailPage', () => {
 
     expect(getById).toHaveBeenCalledWith(ISSUE_KEY);
     expect(document.querySelector('.issue-key__text')?.textContent?.trim()).toBe(ISSUE_KEY);
-    expect(document.querySelector('h1')?.textContent).toContain('Test error');
+    expect(document.querySelector('h1')?.textContent).toContain('Error de prueba');
   });
 
   it('opens the assignee picker with the organization members already listed', async () => {
     setupIssues({
       user: userOf({ role: 'admin' }),
-      memberSource: { listMembers: () => of([LUIS, { userId: 'user-3', name: 'Ana Gomez' }]) },
+      memberSource: { listMembers: () => of([LUIS, { userId: 'user-3', name: 'Ana Gómez' }]) },
     });
     const harness = await renderDetail();
     const picker = harness.fixture.debugElement.query((el) => el.name === 'app-user-picker');
 
     const names = (picker.componentInstance.users() as { name: string }[]).map((user) => user.name);
-    expect(names).toEqual(['Ana Gomez', 'Luis Perez']);
+    expect(names).toEqual(['Ana Gómez', 'Luis Pérez']);
   });
 
   it('assigns the issue to the signed-in user with one click', async () => {
     const ctx = setupIssues({ user: userOf({ role: 'admin' }) });
     const harness = await renderDetail();
 
-    clickIn(rowOf('Assignee'), 'Assign to me');
+    clickIn(rowOf('Responsable'), 'Asignarme a mí');
     await settle(harness);
 
     expect(ctx.issueApi.assign).toHaveBeenCalledWith(ISSUE_ID, 'user-1');
@@ -530,11 +534,11 @@ describe('IssueDetailPage', () => {
     });
     await renderDetail();
 
-    expect(document.body.textContent).not.toContain('Search teammate');
+    expect(document.body.textContent).not.toContain('Buscar compañero');
     expect(document.body.textContent).not.toContain('Actual:');
-    expect(rowOf('Assignee').textContent).toContain(
-      'You do not have permission to change the assignee.',
+    expect(rowOf('Responsable').textContent).toContain(
+      'No tienes permiso para cambiar el responsable.',
     );
-    expect(buttonIn(rowOf('Assignee'), 'Assign to me')).toBeUndefined();
+    expect(buttonIn(rowOf('Responsable'), 'Asignarme a mí')).toBeUndefined();
   });
 });
