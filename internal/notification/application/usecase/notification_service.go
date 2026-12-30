@@ -29,8 +29,8 @@ func NewNotificationService(repo port.Repository) *NotificationService {
 
 var _ port.Service = (*NotificationService)(nil)
 
-// Notify guarda un aviso para el usuario indicado. Si el usuario desactivo los avisos en la aplicacion,
-// el aviso se descarta sin error: quien notifica no debe saber la preferencia del destinatario.
+// Notify stores a notice for the given user. If the user turned off in-app notices,
+// the notice is discarded without error: the notifier must not know the recipient's preference.
 func (s *NotificationService) Notify(ctx context.Context, userID uuid.UUID, kind, message, link string) error {
 	if s.engine != nil {
 		if handled, err := s.engine.NotifyLegacy(ctx, userID, kind, message, link); handled {
@@ -60,7 +60,7 @@ func (s *NotificationService) UpdatePreferences(ctx context.Context, userID uuid
 		prefs.Email = domain.EmailImmediate
 	}
 	if !prefs.Email.IsValid() {
-		return domain.Preferences{}, apperror.WithCode(apperror.KindValidation, "notification.preferences_invalid", "El modo de correo debe ser immediate, daily u off")
+		return domain.Preferences{}, apperror.WithCode(apperror.KindValidation, "notification.preferences_invalid", "The mail mode must be immediate, daily or off")
 	}
 	if err := s.repo.SavePreferences(ctx, userID, prefs); err != nil {
 		return domain.Preferences{}, err
@@ -76,7 +76,7 @@ func (s *NotificationService) UnreadCount(ctx context.Context, userID uuid.UUID)
 	return s.repo.UnreadCount(ctx, userID)
 }
 
-// MarkRead marca una notificacion del usuario. Una notificacion ajena responde no encontrada.
+// MarkRead marks a notification of the user. Another user's notification answers not found.
 func (s *NotificationService) MarkRead(ctx context.Context, userID, id uuid.UUID) error {
 	return s.repo.MarkRead(ctx, userID, id)
 }
