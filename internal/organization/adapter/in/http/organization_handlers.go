@@ -145,7 +145,7 @@ func (h *Handler) TransferOwnership(w http.ResponseWriter, r *http.Request) {
 	}
 	newOwner, err := uuid.Parse(req.UserID)
 	if err != nil {
-		fail(w, apperror.WithCode(apperror.KindValidation, CodeIDInvalid, "identifier not valid"))
+		fail(w, apperror.WithCode(apperror.KindValidation, CodeIDInvalid, "identificador no válido"))
 		return
 	}
 	if err := h.service.TransferOwnership(r.Context(), actor, orgID, newOwner); err != nil {
