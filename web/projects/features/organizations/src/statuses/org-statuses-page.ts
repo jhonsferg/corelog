@@ -50,7 +50,7 @@ const CATEGORY_OPTIONS: readonly SelectFieldOption[] = WORKFLOW_CATEGORIES.map((
 /**
  * Status catalog of the organization: name and category of every status the project workflows can use.
  * Admins create, rename, recategorize, reorder and delete (moving the issues of a status in use to another
- * one); other members only read. Every refusal of the API is shown next to what was attempted.
+ * one); other members only read. Every refusal of the API is shown in Spanish next to what was attempted.
  */
 @Component({
   selector: 'app-org-statuses-page',
@@ -93,7 +93,7 @@ export class OrgStatusesPage {
   protected readonly canManage = computed(() => canManageOrg(this.orgs.currentRole()));
   protected readonly subtitle = computed(() => {
     const org = this.orgs.currentOrg();
-    return org ? `Statuses of ${org.name}` : undefined;
+    return org ? `Estados de ${org.name}` : undefined;
   });
   protected readonly loading = computed(() => this.store.loading() && !this.store.loaded());
   protected readonly loadError = computed(() => (this.store.loaded() ? null : this.store.error()));
@@ -114,8 +114,8 @@ export class OrgStatusesPage {
     category: new FormControl<WorkflowCategory>('todo', { nonNullable: true }),
   });
   protected readonly nameMessages = {
-    required: 'Write a name.',
-    maxlength: 'The name is too long.',
+    required: 'Escribe un nombre.',
+    maxlength: 'El nombre es demasiado largo.',
   };
 
   protected readonly deleteOpen = signal(false);
@@ -174,11 +174,13 @@ export class OrgStatusesPage {
       next: (saved) => {
         this.busy.set(false);
         this.formOpen.set(false);
-        this.notify.success(item ? `Saved the changes of ${saved.name}` : `Created ${saved.name}`);
+        this.notify.success(
+          item ? `Se guardaron los cambios de ${saved.name}` : `Se creó ${saved.name}`,
+        );
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.formError.set(workflowErrorMessage(error, 'Could not save. Try again.'));
+        this.formError.set(workflowErrorMessage(error, 'No se pudo guardar. Inténtalo de nuevo.'));
       },
     });
   }
@@ -216,14 +218,16 @@ export class OrgStatusesPage {
       next: () => {
         this.busy.set(false);
         this.deleteOpen.set(false);
-        this.notify.success(`Deleted ${status.name}`);
+        this.notify.success(`Se eliminó ${status.name}`);
       },
       error: (error: unknown) => {
         this.busy.set(false);
         if (isApiError(error) && error.code === 'workflow.status_in_use') {
           this.deleteNeedsTarget.set(true);
         }
-        this.deleteError.set(workflowErrorMessage(error, 'Could not delete. Try again.'));
+        this.deleteError.set(
+          workflowErrorMessage(error, 'No se pudo eliminar. Inténtalo de nuevo.'),
+        );
       },
     });
   }
@@ -245,11 +249,11 @@ export class OrgStatusesPage {
     this.store.reorder(ids).subscribe({
       next: () => {
         this.busy.set(false);
-        this.announcement.set('Order updated');
+        this.announcement.set('Orden actualizado');
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.listError.set(workflowErrorMessage(error, 'The order could not be changed.'));
+        this.listError.set(workflowErrorMessage(error, 'No se pudo cambiar el orden.'));
       },
     });
   }
