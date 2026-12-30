@@ -20,7 +20,7 @@ export type ToolbarAction =
   | 'codeBlock'
   | 'table';
 
-const TABLE_BLOCK = ['| Columna 1 | Columna 2 |', '| --- | --- |', '|  |  |', ''].join('\n');
+const TABLE_BLOCK = ['| Column 1 | Column 2 |', '| --- | --- |', '|  |  |', ''].join('\n');
 
 function normalizeRange(
   value: string,
@@ -118,7 +118,7 @@ export function applyToolbarAction(
     case 'strikethrough':
       return wrapOrPlaceholder(value, selStart, selEnd, '~~', '~~', 'texto');
     case 'code':
-      return wrapOrPlaceholder(value, selStart, selEnd, '`', '`', 'código');
+      return wrapOrPlaceholder(value, selStart, selEnd, '`', '`', 'code');
     case 'link':
       return wrapOrPlaceholder(value, selStart, selEnd, '[', '](https://)', 'texto');
     case 'bulletList':
@@ -133,7 +133,7 @@ export function applyToolbarAction(
       return prefixLines(value, selStart, selEnd, () => '## ');
     case 'codeBlock': {
       const { start, end } = normalizeRange(value, selStart, selEnd);
-      const selected = value.slice(start, end) || 'código';
+      const selected = value.slice(start, end) || 'code';
       const needsBreak = start > 0 && value[start - 1] !== '\n';
       const block = `${needsBreak ? '\n' : ''}\`\`\`\n${selected}\n\`\`\`\n`;
       return replaceSelection(value, start, end, block);
