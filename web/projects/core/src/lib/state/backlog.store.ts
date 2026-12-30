@@ -9,9 +9,9 @@ import { asApiError } from '../utils/api-error';
 import { AsyncState } from './async-state';
 import { resetOnLogout } from './session-scoped';
 
-const MESSAGE_FORBIDDEN = 'You do not have permission to reorder the backlog of this project.';
-const MESSAGE_INVALID_POSITION = 'The position of the issue is not valid.';
-const MESSAGE_FAILED = 'The backlog could not be reordered. Try again.';
+const MESSAGE_FORBIDDEN = 'No tienes permiso para ordenar el backlog de este proyecto.';
+const MESSAGE_INVALID_POSITION = 'La posición de la incidencia no es válida.';
+const MESSAGE_FAILED = 'No se pudo reordenar el backlog. Intenta de nuevo.';
 
 /** A planned or active sprint with the issues assigned to it, as the backlog page lists it. */
 export interface BacklogSprint {
