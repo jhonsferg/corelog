@@ -31,7 +31,7 @@ export class ChooseStep {
   protected join(): void {
     const token = parseInvitationToken(this.link());
     if (!token) {
-      this.error.set('Introduce un enlace de invitación válido.');
+      this.error.set('Enter a valid invitation link.');
       return;
     }
     void this.router.navigateByUrl(`/invite/${encodeURIComponent(token)}`);
