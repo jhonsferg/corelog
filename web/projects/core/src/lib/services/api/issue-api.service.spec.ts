@@ -204,7 +204,7 @@ describe('IssueApiService', () => {
       service
         .runTransition(ISSUE_ID, {
           transitionId: 'close',
-          comment: 'Listo',
+          comment: 'Done',
           resolutionId: 'res-1',
           expectedStatusId: 's-open',
         })
@@ -214,7 +214,7 @@ describe('IssueApiService', () => {
       expect(request.request.method).toBe('POST');
       expect(request.request.body).toEqual({
         transition_id: 'close',
-        comment: 'Listo',
+        comment: 'Done',
         resolution_id: 'res-1',
         expected_status_id: 's-open',
       });
@@ -259,7 +259,7 @@ describe('IssueApiService', () => {
       service
         .updateDetails(ISSUE_ID, {
           summary: 'New',
-          description: 'Texto',
+          description: 'Text',
           priorityId: 'prio-low',
           issueTypeId: 'type-story',
           storyPoints: 3,
@@ -269,7 +269,7 @@ describe('IssueApiService', () => {
       const request = httpMock.expectOne(`/api/v1/issues/${ISSUE_ID}/details`);
       expect(request.request.body).toEqual({
         summary: 'New',
-        description: 'Texto',
+        description: 'Text',
         priority_id: 'prio-low',
         issue_type_id: 'type-story',
         parent_id: undefined,
