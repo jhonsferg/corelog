@@ -509,7 +509,7 @@ func (r *CalendarRepository) UserByFeedToken(ctx context.Context, tokenHash stri
 	var id uuid.UUID
 	err := r.db.GetContext(ctx, &id, `
 		SELECT t.user_id FROM calendar_feed_tokens t JOIN users u ON u.id = t.user_id
-		WHERE t.token_hash = $1 AND t.revoked_at IS NULL`, tokenHash)
+		WHERE t.token_hash = $1 AND t.revoked_at IS NULL AND u.deactivated_at IS NULL`, tokenHash)
 	if errors.Is(err, sql.ErrNoRows) {
 		return uuid.Nil, domain.ErrFeedNotFound
 	}
