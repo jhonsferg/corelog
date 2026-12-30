@@ -65,7 +65,7 @@ export class PeoplePage {
   protected readonly orgId = computed(() => this.organizations.currentOrg()?.id ?? null);
   protected readonly subtitle = computed(() => {
     const org = this.organizations.currentOrg();
-    return org ? `Members of ${org.name}` : undefined;
+    return org ? `Miembros de ${org.name}` : undefined;
   });
 
   protected readonly query = signal('');
@@ -111,11 +111,11 @@ export class PeoplePage {
   );
 
   protected readonly columns = computed<DataTableColumn[]>(() => {
-    const columns: DataTableColumn[] = [{ key: 'name', title: 'Person', mobilePrimary: true }];
+    const columns: DataTableColumn[] = [{ key: 'name', title: 'Persona', mobilePrimary: true }];
     if (this.hasJobTitles()) {
-      columns.push({ key: 'jobTitle', title: 'Job title' });
+      columns.push({ key: 'jobTitle', title: 'Cargo' });
     }
-    columns.push({ key: 'role', title: 'Role in the organization' });
+    columns.push({ key: 'role', title: 'Rol en la organización' });
     return columns;
   });
 
@@ -128,14 +128,16 @@ export class PeoplePage {
   }
 
   protected emptyTitle(): string {
-    if (!this.orgId()) return 'Choose an organization';
-    return this.query().trim() ? 'No results' : 'No people yet';
+    if (!this.orgId()) return 'Elige una organización';
+    return this.query().trim() ? 'Sin resultados' : 'Aún no hay personas';
   }
 
   protected emptyDescription(): string {
-    if (!this.orgId()) return 'The directory shows the people of the active organization.';
+    if (!this.orgId()) return 'El directorio muestra las personas de la organización activa.';
     const query = this.query().trim();
-    return query ? `No people match "${query}".` : 'Invite your teammates to see them here.';
+    return query
+      ? `No hay personas que coincidan con "${query}".`
+      : 'Invita a tus compañeros para verlos aquí.';
   }
 
   protected changePage(change: DataTablePageChange): void {
