@@ -9,8 +9,8 @@ interface AuditRow {
   readonly request_id: string;
 }
 
-test.describe('auditoría', () => {
-  test('el propietario ve los eventos que genera la propia prueba, filtra y abre el detalle', async ({
+test.describe('audit', () => {
+  test('the owner sees the events the test itself generates, filters and opens the detail', async ({
     as,
     api,
     data,
@@ -35,7 +35,7 @@ test.describe('auditoría', () => {
 
     const page = await as('owner');
     await page.goto(appPath('/organization/audit'));
-    await expect(page.getByRole('heading', { name: 'Auditoría', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Audit', exact: true })).toBeVisible();
     await expect(page.getByTestId('audit-table')).toBeVisible();
     await expect(page.getByTestId('audit-row').filter({ hasText: key }).first()).toBeVisible();
 
@@ -52,24 +52,24 @@ test.describe('auditoría', () => {
       .first()
       .getByTestId('audit-open')
       .click();
-    const drawer = page.getByRole('dialog', { name: 'Detalle del registro' });
+    const drawer = page.getByRole('dialog', { name: 'Record detail' });
     await expect(drawer.getByTestId('audit-summary')).toContainText(key);
     await expect(drawer.getByTestId('audit-request-id')).toHaveText(created?.request_id ?? '');
-    await drawer.getByRole('button', { name: 'Cerrar' }).click();
+    await drawer.getByRole('button', { name: 'Close' }).click();
     await expect(drawer).toBeHidden();
 
     // A period in the future has nothing.
     const tomorrow = new Date(Date.now() + 2 * 86_400_000);
     const iso = `${String(tomorrow.getDate()).padStart(2, '0')}/${String(tomorrow.getMonth() + 1).padStart(2, '0')}/${tomorrow.getFullYear()}`;
-    await page.getByLabel('Desde').pressSequentially(iso);
-    await page.getByLabel('Desde').press('Tab');
+    await page.getByLabel('From').pressSequentially(iso);
+    await page.getByLabel('From').press('Tab');
     await page.getByTestId('audit-apply').getByRole('button').click();
     await expect(page.getByTestId('audit-empty')).toBeVisible();
     await page.getByTestId('audit-clear').getByRole('button').click();
     await expect(page.getByTestId('audit-table')).toBeVisible();
   });
 
-  test('exporta el CSV con los filtros activos', async ({ as }) => {
+  test('exports the CSV with the active filters', async ({ as }) => {
     const page = await as('owner');
     await page.goto(appPath('/organization/audit'));
     await expect(page.getByTestId('audit-table')).toBeVisible();
@@ -79,25 +79,23 @@ test.describe('auditoría', () => {
     expect(file.suggestedFilename()).toMatch(/^auditoria-\d{4}-\d{2}-\d{2}\.csv$/);
   });
 
-  test('quien no administra la organización no entra', async ({ as }) => {
+  test('someone who does not administer the organization cannot enter', async ({ as }) => {
     const page = await as('member');
     await page.goto(appPath('/organization/audit'));
-    await expect(page.getByRole('heading', { name: 'Auditoría', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Audit', exact: true })).toHaveCount(0);
     await expect(
-      page.getByRole('heading', { name: 'No tienes acceso a esta página' }).first(),
+      page.getByRole('heading', { name: 'You do not have access to this page' }).first(),
     ).toBeVisible();
   });
 
-  test('el administrador de la plataforma ve el registro global', async ({ as }) => {
+  test('the platform administrator sees the global log', async ({ as }) => {
     const page = await as('admin');
     await page.goto(appPath('/organization/platform-audit'));
-    await expect(
-      page.getByRole('heading', { name: 'Auditoría de la plataforma' }).first(),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Platform audit' }).first()).toBeVisible();
     await expect(page.getByTestId('audit-table')).toBeVisible();
   });
 
-  test('la página cumple la auditoría de layout', async ({ as, audit }) => {
+  test('the page passes the layout audit', async ({ as, audit }) => {
     const page = await as('owner');
     await page.goto(appPath('/organization/audit'));
     await expect(page.getByTestId('audit-table')).toBeVisible();
