@@ -32,7 +32,7 @@ function joinPeople(
   const byId = new Map((people ?? []).map((person) => [person.userId, person] as const));
   return memberships.map((membership) => ({
     ...membership,
-    name: byId.get(membership.userId)?.name ?? 'Organization member',
+    name: byId.get(membership.userId)?.name ?? 'Miembro de la organización',
     email: byId.get(membership.userId)?.email ?? '',
   }));
 }
@@ -81,7 +81,9 @@ export class TeamStore {
     this.teamsRead.load(
       this.api
         .list()
-        .pipe(catchError((error: unknown) => this.fail(error, 'The teams could not be loaded'))),
+        .pipe(
+          catchError((error: unknown) => this.fail(error, 'No se pudieron cargar los equipos')),
+        ),
     );
   }
 
@@ -89,7 +91,7 @@ export class TeamStore {
     this.currentRead.load(
       this.api
         .get(id)
-        .pipe(catchError((error: unknown) => this.fail(error, 'The team could not be loaded'))),
+        .pipe(catchError((error: unknown) => this.fail(error, 'No se pudo cargar el equipo'))),
     );
   }
 
@@ -99,7 +101,7 @@ export class TeamStore {
       const error: ApiError = {
         status: 422,
         code: 'team.organization_required',
-        message: 'Select an organization before creating a team.',
+        message: 'Selecciona una organización antes de crear un equipo.',
         details: [],
       };
       this.error.set(error);
@@ -110,7 +112,7 @@ export class TeamStore {
         this.teamsRead.update((items) => sortByName([...(items ?? []), team]));
         this.error.set(null);
       }),
-      catchError((error: unknown) => this.fail(error, 'The team could not be created')),
+      catchError((error: unknown) => this.fail(error, 'No se pudo crear el equipo')),
     );
   }
 
@@ -126,7 +128,7 @@ export class TeamStore {
         }
         this.error.set(null);
       }),
-      catchError((error: unknown) => this.fail(error, 'The team could not be updated')),
+      catchError((error: unknown) => this.fail(error, 'No se pudo actualizar el equipo')),
     );
   }
 
@@ -139,7 +141,7 @@ export class TeamStore {
         }
         this.error.set(null);
       }),
-      catchError((error: unknown) => this.fail(error, 'The team could not be deleted')),
+      catchError((error: unknown) => this.fail(error, 'No se pudo eliminar el equipo')),
     );
   }
 
@@ -149,7 +151,7 @@ export class TeamStore {
 
   addMember(teamId: string, userId: string, role?: TeamRole): Observable<void> {
     return this.api.addMember(teamId, userId, role, { silent: true }).pipe(
-      catchError((error: unknown) => this.fail(error, 'The member could not be added')),
+      catchError((error: unknown) => this.fail(error, 'No se pudo agregar el miembro')),
       // The list is refreshed after a successful add; a failed refresh only sets membersError.
       switchMap(() =>
         this.membersRead.track(this.membersSource(teamId)).pipe(catchError(() => of(undefined))),
@@ -169,7 +171,7 @@ export class TeamStore {
         this.error.set(null);
       }),
       map(() => undefined),
-      catchError((error: unknown) => this.fail(error, 'The member role could not be changed')),
+      catchError((error: unknown) => this.fail(error, 'No se pudo cambiar el rol del miembro')),
     );
   }
 
@@ -180,7 +182,7 @@ export class TeamStore {
         this.error.set(null);
       }),
       map(() => undefined),
-      catchError((error: unknown) => this.fail(error, 'The member could not be removed')),
+      catchError((error: unknown) => this.fail(error, 'No se pudo eliminar el miembro')),
     );
   }
 
