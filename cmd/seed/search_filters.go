@@ -48,22 +48,22 @@ func addDemoSearchFilters(ds *dataset, orgID uuid.UUID) {
 	admin := userID("admin@corelog.local")
 	agent := userID("agent@corelog.local")
 	addSearchFilters(ds, orgID, []searchFilter{
-		{owner: admin, name: "Mis incidencias abiertas", description: "Lo que tengo asignado y sigue sin terminar",
+		{owner: admin, name: "My open issues", description: "What is assigned to me and still unfinished",
 			query: `assignee = currentUser() AND statusCategory != done`, sort: "updated DESC"},
-		{owner: admin, name: "Vencidas", description: "Incidencias con fecha límite pasada",
+		{owner: admin, name: "Vencidas", description: "Issues past their due date",
 			query: `due < startOfDay() AND statusCategory != done`, sort: "due ASC", shareOrg: true, subscribe: []uuid.UUID{admin}},
-		{owner: admin, name: "Errores críticos sin resolver", description: "Errores de prioridad máxima o alta",
+		{owner: admin, name: "Unresolved critical bugs", description: "Bugs of highest or high priority",
 			query: `type = "Error" AND priority IN ("Máxima", "Alta") AND resolution IS EMPTY`, sort: "priority ASC, created DESC"},
-		{owner: admin, name: "Actualizadas esta semana",
+		{owner: admin, name: "Updated this week",
 			query: `updated >= startOfWeek()`, sort: "updated DESC", shareOrg: true},
-		{owner: agent, name: "Sin asignar por hacer", description: "Cola para repartir",
+		{owner: agent, name: "Unassigned to do", description: "Queue to distribute",
 			query: `assignee IS EMPTY AND statusCategory = todo`, sort: "created ASC", shareUsers: []uuid.UUID{admin}},
 	})
 }
 
 func addE2ESearchFilters(ds *dataset, orgID, admin uuid.UUID) {
 	addSearchFilters(ds, orgID, []searchFilter{
-		{owner: admin, name: "Pendientes de la organización", description: "Todo lo que no está hecho",
+		{owner: admin, name: "Pending work of the organization", description: "Everything that is not done",
 			query: `statusCategory != done`, sort: "created DESC", shareOrg: true},
 		{owner: admin, name: "Mis pendientes", query: `assignee = currentUser() AND statusCategory != done`},
 	})
