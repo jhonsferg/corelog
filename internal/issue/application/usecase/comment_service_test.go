@@ -47,7 +47,7 @@ func (a *cmtAuthz) Authorize(_ context.Context, action string, actor uuid.UUID, 
 		return apperror.New(apperror.KindForbidden, "forbidden")
 	}
 	if a.archived {
-		return apperror.WithCode(apperror.KindConflict, "project.archived", "el proyecto esta archivado y no admite cambios")
+		return apperror.WithCode(apperror.KindConflict, "project.archived", "the project is archived and accepts no changes")
 	}
 	return nil
 }
@@ -328,7 +328,7 @@ func TestCommentRepliesAttachToTheRoot(t *testing.T) {
 	f.clock.at = f.clock.at.Add(time.Minute)
 	first := f.reply(f.bob, root.ID, "Respuesta").Comment.Comment
 	f.clock.at = f.clock.at.Add(time.Minute)
-	nested := f.reply(f.lead, first.ID, "Respuesta a la respuesta").Comment.Comment
+	nested := f.reply(f.lead, first.ID, "Reply to the reply").Comment.Comment
 
 	if nested.ParentID == nil || *nested.ParentID != root.ID {
 		t.Fatalf("reply to a reply must attach to the root, got parent %v", nested.ParentID)
@@ -344,7 +344,7 @@ func TestCommentRepliesAttachToTheRoot(t *testing.T) {
 
 func TestCommentThreadPaginationAndSort(t *testing.T) {
 	f := newCmtFixture(t)
-	for _, body := range []string{"uno", "dos", "tres"} {
+	for _, body := range []string{"one", "two", "three"} {
 		f.clock.at = f.clock.at.Add(time.Minute)
 		f.create(f.author, body)
 	}
@@ -352,11 +352,11 @@ func TestCommentThreadPaginationAndSort(t *testing.T) {
 	if len(first.Threads) != 2 || first.NextCursor == "" {
 		t.Fatalf("first page = %d threads, cursor %q", len(first.Threads), first.NextCursor)
 	}
-	if first.Threads[0].Comment.Body != "tres" {
+	if first.Threads[0].Comment.Body != "three" {
 		t.Fatalf("desc sort starts with %q, want the newest", first.Threads[0].Comment.Body)
 	}
 	second := f.threads(f.author, port.ThreadPageInput{Sort: "desc", Limit: 2, LimitGiven: true, Cursor: first.NextCursor})
-	if len(second.Threads) != 1 || second.Threads[0].Comment.Body != "uno" || second.NextCursor != "" {
+	if len(second.Threads) != 1 || second.Threads[0].Comment.Body != "one" || second.NextCursor != "" {
 		t.Fatalf("second page = %+v", second.Threads)
 	}
 	if _, err := f.svc.ListThreads(f.ctx, f.actor(f.author), f.issue.ID, port.ThreadPageInput{Cursor: "no-es-cursor"}); apperror.CodeOf(err) != "issue.comment_cursor_invalid" {
@@ -409,7 +409,7 @@ func TestCommentMentionsAreValidated(t *testing.T) {
 		"y " + mentionOf(ghost, "Nadie"),
 		"y " + mentionOf(f.outsider, "Externo"),
 		"y yo " + mentionOf(f.author, "Ana"),
-		"otra vez " + mentionOf(f.bob, "Bob"),
+		"again " + mentionOf(f.bob, "Bob"),
 		"en codigo `" + mentionOf(f.lead, "Lia") + "`",
 	}, "\n")
 	result := f.create(f.author, body)
@@ -437,7 +437,7 @@ func TestCommentMentionsAreValidated(t *testing.T) {
 func TestInternalCommentVisibilityMatrix(t *testing.T) {
 	f := newCmtFixture(t)
 	f.create(f.author, "Publico")
-	internal := f.createWith(f.lead, port.CommentCreateInput{Body: "Nota interna", Visibility: "internal"})
+	internal := f.createWith(f.lead, port.CommentCreateInput{Body: "Internal note", Visibility: "internal"})
 	if internal.Comment.Comment.Visibility != domain.CommentVisibilityInternal || internal.Comment.Comment.InternalRole.Name() != "contributor" {
 		t.Fatalf("internal default = %+v", internal.Comment.Comment)
 	}
@@ -455,7 +455,7 @@ func TestInternalCommentVisibilityMatrix(t *testing.T) {
 		t.Errorf("outsider lists threads: %v, want not found", err)
 	}
 
-	leadOnly := f.createWith(f.lead, port.CommentCreateInput{Body: "Solo leads", Visibility: "internal", InternalRole: "lead"})
+	leadOnly := f.createWith(f.lead, port.CommentCreateInput{Body: "Leads only", Visibility: "internal", InternalRole: "lead"})
 	if page := f.threads(f.author, port.ThreadPageInput{}); len(page.Threads) != 2 {
 		t.Errorf("contributor sees lead-only comment: %d threads", len(page.Threads))
 	}
@@ -483,7 +483,7 @@ func TestInternalCommentVisibilityMatrix(t *testing.T) {
 func TestInternalCommentMentionsMustReachTheRole(t *testing.T) {
 	f := newCmtFixture(t)
 	result := f.createWith(f.author, port.CommentCreateInput{
-		Body: "Para " + mentionOf(f.viewer, "Vera") + " y " + mentionOf(f.bob, "Bob"), Visibility: "internal",
+		Body: "For " + mentionOf(f.viewer, "Vera") + " y " + mentionOf(f.bob, "Bob"), Visibility: "internal",
 	})
 	if len(result.Comment.Comment.Mentions) != 1 || result.Comment.Comment.Mentions[0] != f.bob {
 		t.Fatalf("mentions = %v, a viewer must not be mentioned in an internal comment", result.Comment.Comment.Mentions)
@@ -495,10 +495,10 @@ func TestInternalCommentMentionsMustReachTheRole(t *testing.T) {
 
 func TestCommentEditKeepsRevisionsAndNotifiesNewMentionsOnly(t *testing.T) {
 	f := newCmtFixture(t)
-	created := f.create(f.author, "uno "+mentionOf(f.bob, "Bob")).Comment.Comment
+	created := f.create(f.author, "one "+mentionOf(f.bob, "Bob")).Comment.Comment
 	f.clock.at = f.clock.at.Add(time.Minute)
 
-	if _, err := f.svc.UpdateComment(f.ctx, f.actor(f.author), created.ID, "dos "+mentionOf(f.bob, "Bob")); err != nil {
+	if _, err := f.svc.UpdateComment(f.ctx, f.actor(f.author), created.ID, "two "+mentionOf(f.bob, "Bob")); err != nil {
 		t.Fatal(err)
 	}
 	if n := len(eventsOfType(f.events.list, EventCommentMentioned)); n != 1 {
@@ -508,11 +508,11 @@ func TestCommentEditKeepsRevisionsAndNotifiesNewMentionsOnly(t *testing.T) {
 		t.Fatalf("body edit must publish one comment.updated: %d", n)
 	}
 	f.clock.at = f.clock.at.Add(time.Minute)
-	updated, err := f.svc.UpdateComment(f.ctx, f.actor(f.author), created.ID, "tres "+mentionOf(f.bob, "Bob")+" "+mentionOf(f.lead, "Lia"))
+	updated, err := f.svc.UpdateComment(f.ctx, f.actor(f.author), created.ID, "three "+mentionOf(f.bob, "Bob")+" "+mentionOf(f.lead, "Lia"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !updated.Comment.Comment.IsEdited() || updated.Comment.Comment.Body != "tres "+mentionOf(f.bob, "Bob")+" "+mentionOf(f.lead, "Lia") {
+	if !updated.Comment.Comment.IsEdited() || updated.Comment.Comment.Body != "three "+mentionOf(f.bob, "Bob")+" "+mentionOf(f.lead, "Lia") {
 		t.Fatalf("edit not applied: %+v", updated.Comment.Comment)
 	}
 	mentions := eventsOfType(f.events.list, EventCommentMentioned)
@@ -535,7 +535,7 @@ func TestCommentEditKeepsRevisionsAndNotifiesNewMentionsOnly(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(revisions) != 3 || revisions[0].EditedBy != f.lead || revisions[len(revisions)-1].Body != "uno "+mentionOf(f.bob, "Bob") {
+	if len(revisions) != 3 || revisions[0].EditedBy != f.lead || revisions[len(revisions)-1].Body != "one "+mentionOf(f.bob, "Bob") {
 		t.Fatalf("revisions = %+v, want three newest first with the lead's edit on top", revisions)
 	}
 	if _, err := f.svc.ListRevisions(f.ctx, f.actor(f.viewer), created.ID); apperror.KindOf(err) != apperror.KindForbidden {
@@ -548,7 +548,7 @@ func TestCommentDeletePlaceholderAndPermissions(t *testing.T) {
 	root := f.create(f.author, "Raiz").Comment.Comment
 	reply := f.reply(f.bob, root.ID, "Respuesta").Comment.Comment
 	f.clock.at = f.clock.at.Add(time.Minute)
-	lonely := f.create(f.author, "Sin respuestas").Comment.Comment
+	lonely := f.create(f.author, "Without replies").Comment.Comment
 
 	if err := f.svc.DeleteComment(f.ctx, f.actor(f.author), root.ID); err != nil {
 		t.Fatal(err)
@@ -624,7 +624,7 @@ func TestCommentReactionsAreIdempotentAndScoped(t *testing.T) {
 
 func TestCommentOutsidersAndArchivedProjects(t *testing.T) {
 	f := newCmtFixture(t)
-	comment := f.create(f.author, "Hola").Comment.Comment
+	comment := f.create(f.author, "Hello").Comment.Comment
 
 	if _, err := f.svc.CreateComment(f.ctx, f.actor(f.outsider), port.CommentCreateInput{IssueID: f.issue.ID, Body: "x"}); apperror.KindOf(err) != apperror.KindNotFound {
 		t.Errorf("outsider comments: %v, want not found", err)
@@ -648,7 +648,7 @@ func TestCommentOutsidersAndArchivedProjects(t *testing.T) {
 func TestCommentEventsForReplies(t *testing.T) {
 	f := newCmtFixture(t)
 	root := f.create(f.author, "Raiz").Comment.Comment
-	f.reply(f.bob, root.ID, "Respuesta de Bob")
+	f.reply(f.bob, root.ID, "Reply from Bob")
 	f.reply(f.author, root.ID, "Mi propia respuesta")
 
 	if len(f.events.list) != 2 {
