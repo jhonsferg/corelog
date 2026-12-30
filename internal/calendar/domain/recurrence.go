@@ -23,7 +23,7 @@ const (
 const CodeInvalidRecurrence = "calendar.invalid_recurrence"
 
 func invalidRecurrence(format string, args ...any) *apperror.Error {
-	return apperror.WithCode(apperror.KindValidation, CodeInvalidRecurrence, "recurrence rule not valid: "+fmt.Sprintf(format, args...))
+	return apperror.WithCode(apperror.KindValidation, CodeInvalidRecurrence, "regla de recurrencia no válida: "+fmt.Sprintf(format, args...))
 }
 
 // Freq is the frequency of a recurrence rule.
@@ -68,7 +68,7 @@ func ParseRule(text string) (Rule, error) {
 	text = strings.TrimSpace(text)
 	text = strings.TrimPrefix(strings.TrimPrefix(text, "RRULE:"), "rrule:")
 	if text == "" {
-		return Rule{}, invalidRecurrence("it is empty")
+		return Rule{}, invalidRecurrence("está vacía")
 	}
 	rule := Rule{Interval: 1}
 	seen := map[string]bool{}
@@ -77,10 +77,10 @@ func ParseRule(text string) (Rule, error) {
 		key = strings.ToUpper(strings.TrimSpace(key))
 		value = strings.TrimSpace(value)
 		if !ok || key == "" || value == "" {
-			return Rule{}, invalidRecurrence("the part %q is not valid", part)
+			return Rule{}, invalidRecurrence("la parte %q no es válida", part)
 		}
 		if seen[key] {
-			return Rule{}, invalidRecurrence("%s is repeated", key)
+			return Rule{}, invalidRecurrence("%s está repetido", key)
 		}
 		seen[key] = true
 		switch key {
@@ -89,18 +89,18 @@ func ParseRule(text string) (Rule, error) {
 			case FreqDaily, FreqWeekly, FreqMonthly, FreqYearly:
 				rule.Freq = Freq(strings.ToUpper(value))
 			default:
-				return Rule{}, invalidRecurrence("FREQ %q is not supported (DAILY, WEEKLY, MONTHLY, YEARLY)", value)
+				return Rule{}, invalidRecurrence("FREQ %q no está soportado (DAILY, WEEKLY, MONTHLY, YEARLY)", value)
 			}
 		case "INTERVAL":
 			n, err := strconv.Atoi(value)
 			if err != nil || n < 1 || n > MaxRuleInterval {
-				return Rule{}, invalidRecurrence("INTERVAL must be between 1 and %d", MaxRuleInterval)
+				return Rule{}, invalidRecurrence("INTERVAL debe estar entre 1 y %d", MaxRuleInterval)
 			}
 			rule.Interval = n
 		case "COUNT":
 			n, err := strconv.Atoi(value)
 			if err != nil || n < 1 || n > MaxRuleCount {
-				return Rule{}, invalidRecurrence("COUNT must be between 1 and %d", MaxRuleCount)
+				return Rule{}, invalidRecurrence("COUNT debe estar entre 1 y %d", MaxRuleCount)
 			}
 			rule.Count = n
 		case "UNTIL":
@@ -116,22 +116,22 @@ func ParseRule(text string) (Rule, error) {
 			}
 			rule.ByDay = days
 		default:
-			return Rule{}, invalidRecurrence("%s is not supported", key)
+			return Rule{}, invalidRecurrence("%s no está soportado", key)
 		}
 	}
 	if rule.Freq == "" {
-		return Rule{}, invalidRecurrence("FREQ is missing")
+		return Rule{}, invalidRecurrence("falta FREQ")
 	}
 	if rule.Count > 0 && rule.Until != nil {
-		return Rule{}, invalidRecurrence("COUNT and UNTIL cannot be used together")
+		return Rule{}, invalidRecurrence("COUNT y UNTIL no pueden usarse juntos")
 	}
 	for _, d := range rule.ByDay {
 		if d.Ordinal != 0 && rule.Freq != FreqMonthly {
-			return Rule{}, invalidRecurrence("BYDAY with ordinal is only allowed in monthly rules")
+			return Rule{}, invalidRecurrence("BYDAY con ordinal solo se admite en reglas mensuales")
 		}
 	}
 	if rule.Freq == FreqYearly && len(rule.ByDay) > 0 {
-		return Rule{}, invalidRecurrence("BYDAY is not allowed in yearly rules")
+		return Rule{}, invalidRecurrence("BYDAY no se admite en reglas anuales")
 	}
 	return rule, nil
 }
@@ -144,7 +144,7 @@ func parseUntil(value string) (time.Time, error) {
 		// A date UNTIL includes the whole day.
 		return t.UTC().Add(24*time.Hour - time.Second), nil
 	}
-	return time.Time{}, invalidRecurrence("UNTIL %q is not a valid date (YYYYMMDD or YYYYMMDDTHHMMSSZ)", value)
+	return time.Time{}, invalidRecurrence("UNTIL %q no es una fecha válida (AAAAMMDD o AAAAMMDDTHHMMSSZ)", value)
 }
 
 func parseByDay(value string) ([]WeekdayRef, error) {
@@ -153,14 +153,14 @@ func parseByDay(value string) ([]WeekdayRef, error) {
 	for _, token := range strings.Split(value, ",") {
 		token = strings.ToUpper(strings.TrimSpace(token))
 		if len(token) < 2 {
-			return nil, invalidRecurrence("BYDAY %q is not valid", token)
+			return nil, invalidRecurrence("BYDAY %q no es válido", token)
 		}
 		code := token[len(token)-2:]
 		ordinal := 0
 		if prefix := token[:len(token)-2]; prefix != "" {
 			n, err := strconv.Atoi(prefix)
 			if err != nil || n == 0 || n < -1 || n > 5 {
-				return nil, invalidRecurrence("the BYDAY ordinal %q is not valid (1 to 5 or -1)", token)
+				return nil, invalidRecurrence("el ordinal de BYDAY %q no es válido (1 a 5 o -1)", token)
 			}
 			ordinal = n
 		}
@@ -171,7 +171,7 @@ func parseByDay(value string) ([]WeekdayRef, error) {
 			}
 		}
 		if day < 0 {
-			return nil, invalidRecurrence("the BYDAY day %q is not valid", code)
+			return nil, invalidRecurrence("el día %q de BYDAY no es válido", code)
 		}
 		ref := WeekdayRef{Ordinal: ordinal, Weekday: time.Weekday(day)}
 		if seen[ref] {
