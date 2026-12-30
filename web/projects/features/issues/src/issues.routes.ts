@@ -10,13 +10,13 @@ import { unsavedChangesGuard } from '@corelog/core';
 export const ISSUES_ROUTES: Routes = [
   {
     path: '',
-    title: 'Issues',
+    title: 'Incidencias',
     loadComponent: () =>
       import('./issues-list-page/issues-list-page').then((m) => m.IssuesListPage),
   },
   {
     path: 'new',
-    title: 'New issue',
+    title: 'Nueva incidencia',
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./new-issue-page/new-issue-page').then((m) => m.NewIssuePage),
   },
@@ -30,7 +30,7 @@ export const ISSUES_ROUTES: Routes = [
 export const ISSUE_BROWSE_ROUTES: Routes = [
   {
     path: ':issueKey',
-    title: 'Issue detail',
+    title: 'Detalle de la incidencia',
     loadComponent: () =>
       import('./issue-detail-page/issue-detail-page').then((m) => m.IssueDetailPage),
   },
@@ -40,7 +40,7 @@ export const ISSUE_BROWSE_ROUTES: Routes = [
 export const TIMESHEET_ROUTES: Routes = [
   {
     path: '',
-    title: 'My timesheet',
+    title: 'Mi hoja de horas',
     loadComponent: () => import('./timesheet-page/timesheet-page').then((m) => m.TimesheetPage),
   },
 ];
