@@ -31,7 +31,7 @@ import { groupHits, highlightSegments, matchesQuery, type HitGroup } from './gro
 /** Remote search for projects and issues. A rejection shows the error state. */
 export type PaletteSearch = (query: string) => Promise<SearchHit[]>;
 
-export type PaletteSection = CommandGroup | 'Recientes' | HitGroup | 'Búsqueda';
+export type PaletteSection = CommandGroup | 'Recent' | HitGroup | 'Search';
 
 export interface PaletteOption {
   readonly key: string;
@@ -53,32 +53,32 @@ interface RemoteState {
 }
 
 const SECTION_ORDER: readonly PaletteSection[] = [
-  'Acciones',
-  'Navegación',
-  'Recientes',
-  'Proyectos',
-  'Incidencias',
-  'Personas',
-  'Equipos',
-  'Filtros',
-  'Notas',
-  'Búsqueda',
+  'Actions',
+  'Navigation',
+  'Recent',
+  'Projects',
+  'Issues',
+  'People',
+  'Teams',
+  'Filters',
+  'Notes',
+  'Search',
 ];
 
 /** Stroke paths (24 px grid) for the section icons. */
 const SECTION_ICON: Record<PaletteSection, string> = {
-  Acciones: 'M13 2 4 14h7l-1 8 9-12h-7z',
-  Navegación: 'M5 12h14M13 6l6 6-6 6',
-  Recientes: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 5v5l3 2',
-  Proyectos: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18',
-  Incidencias: 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h8',
-  Personas:
+  Actions: 'M13 2 4 14h7l-1 8 9-12h-7z',
+  Navigation: 'M5 12h14M13 6l6 6-6 6',
+  Recent: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 5v5l3 2',
+  Projects: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18',
+  Issues: 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h8',
+  People:
     'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
-  Equipos:
+  Teams:
     'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9',
-  Filtros: 'M22 3H2l8 9.5V19l4 2v-8.5z',
-  Notas: 'M4 4h12l4 4v12H4zM8 12h8M8 16h5',
-  Búsqueda: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+  Filters: 'M22 3H2l8 9.5V19l4 2v-8.5z',
+  Notes: 'M4 4h12l4 4v12H4zM8 12h8M8 16h5',
+  Search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
 };
 
 let nextPaletteId = 0;
@@ -151,7 +151,7 @@ export class CommandPalette {
     }
     for (const item of this.recent()) {
       if (matchesQuery(`${item.title} ${item.subtitle}`, term)) {
-        options.push(this.hitOption('Recientes', item));
+        options.push(this.hitOption('Recent', item));
       }
     }
     for (const section of groupHits(this.remoteHits())) {
@@ -162,8 +162,8 @@ export class CommandPalette {
     if (this.searchable()) {
       options.push({
         key: 'search-all',
-        section: 'Búsqueda',
-        title: `Ver todos los resultados de «${term}»`,
+        section: 'Search',
+        title: `View all results for "${term}"`,
         run: () => this.openAll.emit(term),
       });
     }
@@ -181,7 +181,7 @@ export class CommandPalette {
       this.searchable() &&
       !this.loading() &&
       !this.hasError() &&
-      this.options().every((option) => option.section === 'Búsqueda'),
+      this.options().every((option) => option.section === 'Search'),
   );
   private readonly safeActive = computed(() =>
     Math.min(this.active(), Math.max(this.options().length - 1, 0)),
@@ -404,7 +404,7 @@ export class CommandPalette {
       section,
       title: hit.title,
       subtitle: hit.key ?? hit.subtitle,
-      highlight: section === 'Recientes' ? undefined : hit.highlight,
+      highlight: section === 'Recent' ? undefined : hit.highlight,
       run: () => this.openHit.emit(hit),
     };
   }
