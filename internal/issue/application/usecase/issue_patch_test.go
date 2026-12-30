@@ -197,7 +197,7 @@ func TestPatch_OneBatchAndOneEventForManyFields(t *testing.T) {
 	ctx := context.Background()
 	f.clock.Advance(time.Minute)
 	res, err := f.svc.Patch(ctx, f.issue.ID, f.lead, "user", port.PatchInput{
-		Summary:     port.Some("New summary"),
+		Summary:     port.Some("Nuevo resumen"),
 		DueDate:     port.Some(date(2026, 12, 15)),
 		StoryPoints: port.Some(3.5),
 		Flagged:     port.Some(true),
@@ -228,7 +228,7 @@ func TestPatch_OneBatchAndOneEventForManyFields(t *testing.T) {
 	}
 
 	// An identical patch changes nothing and writes nothing.
-	again, err := f.svc.Patch(ctx, f.issue.ID, f.lead, "user", port.PatchInput{Summary: port.Some("New summary")})
+	again, err := f.svc.Patch(ctx, f.issue.ID, f.lead, "user", port.PatchInput{Summary: port.Some("Nuevo resumen")})
 	if err != nil || len(again.Changes) != 0 || len(f.events.list) != 1 || len(f.collab.activities) != 4 {
 		t.Fatalf("no-op patch: err=%v changes=%v events=%d activities=%d", err, again.Changes, len(f.events.list), len(f.collab.activities))
 	}
@@ -465,7 +465,7 @@ func TestPatch_HierarchyRules(t *testing.T) {
 	})
 
 	t.Run("a parent in another project is rejected", func(t *testing.T) {
-		foreign, err := f.svc.Create(ctx, port.CreateInput{Summary: "Other", Description: "Desc", Priority: domain.PriorityLow,
+		foreign, err := f.svc.Create(ctx, port.CreateInput{Summary: "Otro", Description: "Desc", Priority: domain.PriorityLow,
 			ReporterID: f.lead, IssueType: domain.IssueTypeEpic, ProjectID: ptr(uuid.New())})
 		if err != nil {
 			t.Fatal(err)
@@ -592,7 +592,7 @@ func TestCreateDefaultsWatchersRankAndRequiredFields(t *testing.T) {
 		WithProjectDefaults(projectDefaultsFake{lead: f.lead}).
 		WithRequiredFields(requiredFake{keys: []string{"summary", "due_date"}})
 
-	input := port.CreateInput{Summary: "With policy", Description: "Desc", Priority: domain.PriorityLow, ReporterID: f.owner}
+	input := port.CreateInput{Summary: "Con politica", Description: "Desc", Priority: domain.PriorityLow, ReporterID: f.owner}
 	input.Provided = map[string]bool{"summary": true, "description": true}
 	if _, err := svc.Create(ctx, input); apperror.KindOf(err) != apperror.KindValidation || apperror.CodeOf(err) != "validation.failed" {
 		t.Fatalf("missing required due_date: %v", err)
@@ -621,7 +621,7 @@ func TestCreateDefaultsWatchersRankAndRequiredFields(t *testing.T) {
 	}
 
 	t.Run("choosing an assignee needs assign_issue", func(t *testing.T) {
-		in := port.CreateInput{Summary: "Assigned", Description: "Desc", Priority: domain.PriorityLow, ReporterID: f.viewer, AssigneeID: &f.lead}
+		in := port.CreateInput{Summary: "Asignada", Description: "Desc", Priority: domain.PriorityLow, ReporterID: f.viewer, AssigneeID: &f.lead}
 		if _, err := svc.Create(ctx, in); apperror.KindOf(err) == "" {
 			t.Fatal("expected an error: a viewer cannot create issues")
 		}
