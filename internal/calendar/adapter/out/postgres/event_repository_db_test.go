@@ -73,9 +73,9 @@ func newCalFixture(t *testing.T) *calFixture {
 	f.owner, f.member, f.admin, f.other = f.user("ana"), f.user("beto"), f.user("carla"), f.user("dani")
 	f.exec(`INSERT INTO organization_members (organization_id, user_id, role) VALUES ($1, $2, 'member'), ($1, $3, 'member'), ($1, $4, 'admin')`, f.org, f.owner, f.member, f.admin)
 	otherOrg := uuid.New()
-	f.exec(`INSERT INTO organizations (id, name, slug) VALUES ($1, 'Other', 'otra')`, otherOrg)
+	f.exec(`INSERT INTO organizations (id, name, slug) VALUES ($1, 'Otra', 'otra')`, otherOrg)
 	f.exec(`INSERT INTO organization_members (organization_id, user_id, role) VALUES ($1, $2, 'owner')`, otherOrg, f.other)
-	f.exec(`INSERT INTO projects (id, organization_id, key, name, type, template, lead_id, visibility) VALUES ($1, $3, 'OPN', 'Open', 'kanban', 'scrum', $4, 'open'), ($2, $3, 'SEC', 'Secret', 'kanban', 'scrum', $4, 'private')`, f.open, f.secret, f.org, f.owner)
+	f.exec(`INSERT INTO projects (id, organization_id, key, name, type, template, lead_id, visibility) VALUES ($1, $3, 'OPN', 'Abierto', 'kanban', 'scrum', $4, 'open'), ($2, $3, 'SEC', 'Secreto', 'kanban', 'scrum', $4, 'private')`, f.open, f.secret, f.org, f.owner)
 	f.exec(`INSERT INTO project_members (project_id, user_id, role) VALUES ($1, $3, 'lead'), ($2, $3, 'lead')`, f.open, f.secret, f.owner)
 	return f
 }
@@ -113,19 +113,19 @@ func TestEventVisibilityMatrixPostgres(t *testing.T) {
 	ctx := context.Background()
 	start := time.Date(2026, 12, 7, 9, 0, 0, 0, time.UTC)
 	priv := f.event(f.owner, "privado", domain.VisibilityPrivate, nil, start)
-	guest := f.event(f.owner, "with guest", domain.VisibilityPrivate, nil, start, f.member)
-	org := f.event(f.admin, "org event", domain.VisibilityOrganization, nil, start)
-	openProject := f.event(f.owner, "open project", domain.VisibilityProject, &f.open, start)
-	secretProject := f.event(f.owner, "secret project", domain.VisibilityProject, &f.secret, start)
+	guest := f.event(f.owner, "con invitado", domain.VisibilityPrivate, nil, start, f.member)
+	org := f.event(f.admin, "organizacion", domain.VisibilityOrganization, nil, start)
+	openProject := f.event(f.owner, "proyecto abierto", domain.VisibilityProject, &f.open, start)
+	secretProject := f.event(f.owner, "proyecto secreto", domain.VisibilityProject, &f.secret, start)
 
 	cases := []struct {
 		who  string
 		id   uuid.UUID
 		want []string
 	}{
-		{"owner", f.owner, []string{"privado", "with guest", "org event", "open project", "secret project"}},
-		{"guest member", f.member, []string{"with guest", "org event", "open project"}},
-		{"org admin", f.admin, []string{"org event", "open project", "secret project"}},
+		{"owner", f.owner, []string{"privado", "con invitado", "organizacion", "proyecto abierto", "proyecto secreto"}},
+		{"guest member", f.member, []string{"con invitado", "organizacion", "proyecto abierto"}},
+		{"org admin", f.admin, []string{"organizacion", "proyecto abierto", "proyecto secreto"}},
 		{"other organization", f.other, nil},
 	}
 	from, to := day(2026, 12, 1), day(2026, 12, 31)
@@ -159,7 +159,7 @@ func TestEventVisibilityMatrixPostgres(t *testing.T) {
 	// The platform administrator sees everything but private events of others.
 	admin := port.Viewer{UserID: f.other, GlobalRole: "admin"}
 	list, _ := f.repo.ListVisible(ctx, admin, from, to, nil)
-	if got := titles(list); len(got) != 3 || got["privado"] || got["with guest"] {
+	if got := titles(list); len(got) != 3 || got["privado"] || got["con invitado"] {
 		t.Fatalf("platform admin sees %v", got)
 	}
 }
@@ -244,7 +244,7 @@ func TestEventProjectFilterAndReferencesPostgres(t *testing.T) {
 	ctx := context.Background()
 	start := time.Date(2026, 12, 7, 9, 0, 0, 0, time.UTC)
 	f.event(f.owner, "libre", domain.VisibilityOrganization, nil, start)
-	f.event(f.owner, "open", domain.VisibilityProject, &f.open, start)
+	f.event(f.owner, "abierto", domain.VisibilityProject, &f.open, start)
 	f.event(f.owner, "secreto", domain.VisibilityPrivate, &f.secret, start)
 	list, err := f.repo.ListVisible(ctx, v(f.owner), day(2026, 12, 1), day(2026, 12, 31), []uuid.UUID{f.open})
 	if err != nil || len(list) != 2 || titles(list)["secreto"] {
@@ -420,7 +420,7 @@ func TestEventListStatementsDoNotGrowPostgres(t *testing.T) {
 		}
 		return f.counter.Load()
 	}
-	f.event(f.owner, "one", domain.VisibilityPrivate, nil, time.Date(2026, 12, 7, 9, 0, 0, 0, time.UTC), f.member)
+	f.event(f.owner, "uno", domain.VisibilityPrivate, nil, time.Date(2026, 12, 7, 9, 0, 0, 0, time.UTC), f.member)
 	small := measure()
 	for i := 0; i < 40; i++ {
 		f.event(f.owner, "carga", domain.VisibilityOrganization, nil, time.Date(2026, 12, 8, 9, 0, 0, 0, time.UTC), f.member, f.admin)
