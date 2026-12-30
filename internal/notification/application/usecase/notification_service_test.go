@@ -10,7 +10,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/notification/domain"
 )
 
-// memoryRepo guarda notificaciones en memoria y aplica el mismo filtro por usuario que el adaptador real.
+// memoryRepo stores notifications in memory and applies the same per-user filter as the real adapter.
 type memoryRepo struct {
 	items []*domain.Notification
 	prefs map[uuid.UUID]domain.Preferences
@@ -103,7 +103,7 @@ func TestNotificationServiceMarkReadIsScopedToTheOwner(t *testing.T) {
 	repo := &memoryRepo{}
 	svc := NewNotificationService(repo)
 	ana, luis := uuid.New(), uuid.New()
-	_ = svc.Notify(ctx, ana, "issue_assigned", "Para Ana", "")
+	_ = svc.Notify(ctx, ana, "issue_assigned", "For Ana", "")
 	id := repo.items[0].ID
 
 	if err := svc.MarkRead(ctx, luis, id); !errors.Is(err, domain.ErrNotificationNotFound) {
@@ -122,8 +122,8 @@ func TestNotificationServiceMarkAllRead(t *testing.T) {
 	repo := &memoryRepo{}
 	svc := NewNotificationService(repo)
 	ana := uuid.New()
-	_ = svc.Notify(ctx, ana, "issue_assigned", "Uno", "")
-	_ = svc.Notify(ctx, ana, "issue_assigned", "Dos", "")
+	_ = svc.Notify(ctx, ana, "issue_assigned", "One", "")
+	_ = svc.Notify(ctx, ana, "issue_assigned", "Two", "")
 
 	if err := svc.MarkAllRead(ctx, ana); err != nil {
 		t.Fatalf("MarkAllRead: %v", err)
@@ -143,7 +143,7 @@ func TestNotificationServiceDropsNotificationsWhenInAppIsOff(t *testing.T) {
 		t.Fatalf("UpdatePreferences: %v", err)
 	}
 	if err := svc.Notify(ctx, ana, "issue_assigned", "Te asignaron CORE-2", ""); err != nil {
-		t.Fatalf("Notify with avisos desactivados must not fail: %v", err)
+		t.Fatalf("Notify with notices turned off must not fail: %v", err)
 	}
 	if count, _ := svc.UnreadCount(ctx, ana); count != 0 {
 		t.Fatalf("UnreadCount = %d; want 0 when in-app notifications are off", count)
