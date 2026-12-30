@@ -34,7 +34,7 @@ function setup(options: { event?: CalendarEventDetail; recurring?: boolean } = {
     truncated: false,
     items: [
       item({
-        title: 'Meeting',
+        title: 'Reunión',
         recurring: options.recurring ?? false,
         occurrenceStart: options.recurring ? '2026-11-25T10:00:00Z' : null,
       }),
@@ -101,9 +101,9 @@ describe('CalendarView', () => {
     expect(fakes.window).toHaveBeenCalled();
     expect(el.querySelector('[data-testid="calendar-month"]')).not.toBeNull();
     expect(el.querySelector('[data-testid="calendar-title"]')?.textContent).toContain(
-      'November 2026',
+      'Noviembre de 2026',
     );
-    expect(el.textContent).toContain('Meeting');
+    expect(el.textContent).toContain('Reunión');
     expect(el.textContent).toContain('Entregar');
   });
 
@@ -113,7 +113,7 @@ describe('CalendarView', () => {
     el.querySelector<HTMLButtonElement>('[data-testid="calendar-group-issues"]')?.click();
     await settle(fixture);
     expect(el.textContent).not.toContain('Entregar');
-    expect(el.textContent).toContain('Meeting');
+    expect(el.textContent).toContain('Reunión');
   });
 
   it('moves with the arrows and returns to today', async () => {
@@ -121,17 +121,17 @@ describe('CalendarView', () => {
     await settle(fixture);
     el.querySelector<HTMLButtonElement>('[data-testid="calendar-next"]')?.click();
     await settle(fixture);
-    expect(el.querySelector('[data-testid="calendar-title"]')?.textContent).toContain('December');
+    expect(el.querySelector('[data-testid="calendar-title"]')?.textContent).toContain('Diciembre');
     el.querySelector<HTMLElement>('[data-testid="calendar-today"] button')?.click();
     await settle(fixture);
-    expect(el.querySelector('[data-testid="calendar-title"]')?.textContent).toContain('November');
+    expect(el.querySelector('[data-testid="calendar-title"]')?.textContent).toContain('Noviembre');
   });
 
   it('opens the details of an event and sends an answer', async () => {
     const { fixture, el, fakes } = setup();
     await settle(fixture);
     el.querySelector<HTMLButtonElement>(
-      '[data-day="2026-11-25"] button[aria-label^="Event"]',
+      '[data-day="2026-11-25"] button[aria-label^="Evento"]',
     )?.click();
     await settle(fixture);
     expect(fakes.get).toHaveBeenCalledWith('ev-1');
@@ -147,7 +147,7 @@ describe('CalendarView', () => {
     });
     await settle(fixture);
     el.querySelector<HTMLButtonElement>(
-      '[data-day="2026-11-25"] button[aria-label^="Event"]',
+      '[data-day="2026-11-25"] button[aria-label^="Evento"]',
     )?.click();
     await settle(fixture);
     el.querySelector<HTMLElement>('[data-testid="event-delete"] button')?.click();
@@ -165,7 +165,7 @@ describe('CalendarView', () => {
     });
     await settle(fixture);
     el.querySelector<HTMLButtonElement>(
-      '[data-day="2026-11-25"] button[aria-label^="Event"]',
+      '[data-day="2026-11-25"] button[aria-label^="Evento"]',
     )?.click();
     await settle(fixture);
     el.querySelector<HTMLElement>('[data-testid="event-delete"] button')?.click();
