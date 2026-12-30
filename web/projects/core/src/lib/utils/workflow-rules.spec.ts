@@ -36,7 +36,7 @@ describe('workflow rule registry', () => {
     ]);
   });
 
-  it('has Spanish labels and unique types', () => {
+  it('has labels and unique types', () => {
     expect(new Set(RULE_SPECS.map((spec) => spec.type)).size).toBe(RULE_SPECS.length);
     expect(RULE_SPECS.every((spec) => spec.label !== '' && spec.description !== '')).toBe(true);
   });
