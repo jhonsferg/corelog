@@ -1,84 +1,84 @@
-# Pasarela de API y registro de servicios (Traefik)
+# API gateway and service registry (Traefik)
 
-Guía de la pasarela **opcional** de CoreLog para el VPS: Traefik v3 hace de pasarela de API y de registro de servicios de un solo nodo. Nada de esto se aplica solo: hay que añadir el paquete con `-f` a propósito, y el nginx del host se cambia a mano, un vhost cada vez, con reversión de un comando.
+Guide to CoreLog's **optional** gateway for the VPS: Traefik v3 acts as API gateway and single-node service registry. None of this applies itself: you have to add the package with `-f` on purpose, and the host's nginx is changed by hand, one vhost at a time, with a one-command rollback.
 
-| Archivo | Para qué |
+| File | Purpose |
 | --- | --- |
-| `deploy/compose/gateway.yml` | Traefik, el proxy del socket de Docker, las etiquetas de `api` y `ui` y el servicio de ejemplo (`--profile sample`) |
-| `deploy/gateway/traefik.yml` | Configuración estática (puntos de entrada, proveedores, registro de acceso, métricas) |
-| `deploy/gateway/traefik-tracing.yml` | La misma más trazas OTLP hacia el Collector (se elige con `GATEWAY_STATIC_CONFIG`) |
-| `deploy/gateway/dynamic/` | Middlewares y transportes reutilizables (se recargan solos); marcador de `forward-auth-identity` |
-| `deploy/vps/nginx/` | Plantillas de los vhosts del nginx del host y su procedimiento de cambio |
-| `deploy/compose/observability.yml` | Solo el Collector y **Jaeger** (solo trazas) ([observabilidad.md](observabilidad.md)) |
+| `deploy/compose/gateway.yml` | Traefik, the Docker socket proxy, the `api` and `ui` labels and the sample service (`--profile sample`) |
+| `deploy/gateway/traefik.yml` | Static configuration (entry points, providers, access log, metrics) |
+| `deploy/gateway/traefik-tracing.yml` | The same plus OTLP traces to the Collector (selected with `GATEWAY_STATIC_CONFIG`) |
+| `deploy/gateway/dynamic/` | Reusable middlewares and transports (reloaded automatically); `forward-auth-identity` placeholder |
+| `deploy/vps/nginx/` | Templates of the host nginx vhosts and their change procedure |
+| `deploy/compose/observability.yml` | Only the Collector and **Jaeger** (traces only) ([observabilidad.md](observabilidad.md)) |
 
-## 1. Arquitectura
+## 1. Architecture
 
 ```
 Internet
-   │  DNS comodín (solo DNS, sin proxy de Cloudflare): *.utpdevs.dev y *.corelog.utpdevs.dev -> VPS
+   │  Wildcard DNS (DNS only, without Cloudflare proxy): *.utpdevs.dev and *.corelog.utpdevs.dev -> VPS
    ▼
-nginx del host :80/:443   TLS (certificado comodín), GeoIP, ModSecurity/CRS, block-attacks,
-   │                      limit_req (api_limit, auth_limit, req_limit_per_ip), Anubis en el web, fail2ban
-   │  http://127.0.0.1:18000     (Host original, X-Forwarded-For = un solo salto)
+host nginx :80/:443   TLS (wildcard certificate), GeoIP, ModSecurity/CRS, block-attacks,
+   │                  limit_req (api_limit, auth_limit, req_limit_per_ip), Anubis on the web, fail2ban
+   │  http://127.0.0.1:18000     (original Host, X-Forwarded-For = a single hop)
    ▼
-Traefik v3 (entrada "web" :8000)     enrutado por Host y prefijo de ruta, middlewares, reintentos, cortacircuitos
-   │  red Docker corelog_gateway
-   ├──► api   (monolito actual: /api/v1 en api.corelog... y /api en corelog...)
-   ├──► ui    (corelog.utpdevs.dev, resto de rutas)
-   ├──► issues, identity, ...      servicios extraídos del monolito, uno por prefijo de ruta
-   └──► <modulo>.corelog.utpdevs.dev   microfrontends y otros módulos (solo etiquetas)
+Traefik v3 (entry point "web" :8000)     routing by Host and path prefix, middlewares, retries, circuit breakers
+   │  Docker network corelog_gateway
+   ├──► api   (current monolith: /api/v1 on api.corelog... and /api on corelog...)
+   ├──► ui    (corelog.utpdevs.dev, remaining paths)
+   ├──► issues, identity, ...      services extracted from the monolith, one per path prefix
+   └──► <module>.corelog.utpdevs.dev   microfrontends and other modules (labels only)
 
-Operación (solo por túnel SSH, nunca por internet):
-   127.0.0.1:18099  panel de Traefik, /metrics, /ping        127.0.0.1:16686  interfaz de Jaeger
+Operation (only through an SSH tunnel, never over the Internet):
+   127.0.0.1:18099  Traefik dashboard, /metrics, /ping        127.0.0.1:16686  Jaeger interface
 
-Telemetría:  Traefik y servicios ──OTLP/HTTP (trazas)──► Collector ──► Jaeger
-Socket de Docker:  Traefik ──(red interna, solo GET)──► proxy del socket ──► /var/run/docker.sock
+Telemetry:  Traefik and services ──OTLP/HTTP (traces)──► Collector ──► Jaeger
+Docker socket:  Traefik ──(internal network, GET only)──► socket proxy ──► /var/run/docker.sock
 ```
 
-Reglas de diseño:
+Design rules:
 
-- **El nginx del host sigue siendo el borde público.** Conserva WAF, Anubis, GeoIP, limitadores y fail2ban. Traefik nunca escucha en 80 ni 443 y solo se publica en `127.0.0.1` (puertos 18000 y 18099). Con la pasarela, todos los microservicios viven detrás de ella y se publican como `api.corelog.utpdevs.dev`.
-- **Los puertos `127.0.0.1:18080` (API) y `127.0.0.1:18081` (interfaz) del compose de producción siguen existiendo**: son la vía de reversión del nginx.
-- **Traefik es la pasarela y el registro**: los contenedores se registran con etiquetas, no hay un registro aparte que mantener. Consul haría falta con varios nodos (sección 8).
+- **The host's nginx is still the public edge.** It keeps WAF, Anubis, GeoIP, limiters and fail2ban. Traefik never listens on 80 or 443 and is only published on `127.0.0.1` (ports 18000 and 18099). With the gateway, every microservice lives behind it and is published as `api.corelog.utpdevs.dev`.
+- **Ports `127.0.0.1:18080` (API) and `127.0.0.1:18081` (UI) of the production compose still exist**: they are nginx's rollback path.
+- **Traefik is both the gateway and the registry**: containers register with labels, there is no separate registry to maintain. Consul would be needed with several nodes (section 8).
 
-## 2. Cómo arrancarla
+## 2. How to start it
 
-Desde `/opt/corelog` (o la raíz del repositorio), con `--project-directory .`:
+From `/opt/corelog` (or the repository root), with `--project-directory .`:
 
 ```bash
-# Pasarela sola, junto a producción
+# Gateway alone, next to production
 docker compose --project-directory . -f deploy/docker-compose.prod.yml -f deploy/compose/gateway.yml up -d
 
-# Con trazas hacia el Collector (la observabilidad debe estar en la misma pila)
+# With traces to the Collector (observability must be in the same stack)
 export GATEWAY_STATIC_CONFIG=traefik-tracing.yml
 docker compose --project-directory . -f deploy/docker-compose.prod.yml \
   -f deploy/compose/observability.yml -f deploy/compose/gateway.yml up -d
 
-# Servicio de ejemplo en https://sample.corelog.utpdevs.dev (añade --profile sample)
+# Sample service at https://sample.corelog.utpdevs.dev (add --profile sample)
 ```
 
-Variables (todas opcionales): `GATEWAY_PORT` (18000), `GATEWAY_DASHBOARD_PORT` (18099), `GATEWAY_STATIC_CONFIG` (`traefik.yml` o `traefik-tracing.yml`), `GATEWAY_API_HOST` (`api.corelog.utpdevs.dev`), `GATEWAY_WEB_HOST` (`corelog.utpdevs.dev`), `GATEWAY_SAMPLE_HOST`, `DOCKER_GID` (grupo `docker` del servidor, `getent group docker`, por defecto 999: el proxy del socket lo necesita para leer el socket sin ser root).
+Variables (all optional): `GATEWAY_PORT` (18000), `GATEWAY_DASHBOARD_PORT` (18099), `GATEWAY_STATIC_CONFIG` (`traefik.yml` or `traefik-tracing.yml`), `GATEWAY_API_HOST` (`api.corelog.utpdevs.dev`), `GATEWAY_WEB_HOST` (`corelog.utpdevs.dev`), `GATEWAY_SAMPLE_HOST`, `DOCKER_GID` (the server's `docker` group, `getent group docker`, 999 by default: the socket proxy needs it to read the socket without being root).
 
-Los servicios unidos a la red de la pasarela (`corelog_gateway`) son `api`, `ui` y los que añadas. La red del proxy del socket (`corelog_gateway_socket`) es interna (`internal: true`): solo la comparten Traefik y el proxy.
+The services joined to the gateway network (`corelog_gateway`) are `api`, `ui` and the ones you add. The socket proxy network (`corelog_gateway_socket`) is internal (`internal: true`): only Traefik and the proxy share it.
 
-`TRUSTED_PROXIES` de la API debe seguir cubriendo `172.16.0.0/12`: la petición llega ahora con un salto más (nginx, Traefik) y `X-Forwarded-For` es `cliente, salto-docker`.
+The API's `TRUSTED_PROXIES` must still cover `172.16.0.0/12`: the request now arrives with one more hop (nginx, Traefik) and `X-Forwarded-For` is `client, docker-hop`.
 
-## 3. Cómo se registra un servicio (etiquetas)
+## 3. How a service registers (labels)
 
-Un contenedor se enruta solo si tiene **las dos** etiquetas `traefik.enable=true` y `corelog.gateway=true` (`exposedByDefault=false` y una restricción de espacio de nombres). Plantilla para un servicio nuevo (el bloque `sample` de `deploy/compose/gateway.yml` es la versión ejecutable):
+A container is only routed if it has **both** labels `traefik.enable=true` and `corelog.gateway=true` (`exposedByDefault=false` and a namespace constraint). Template for a new service (the `sample` block in `deploy/compose/gateway.yml` is the runnable version):
 
 ```yaml
   issues:
     image: ghcr.io/utp-devs/corelog-issues:${IMAGE_TAG:-latest}
-    networks: [default, gateway]            # gateway: la red que Traefik conoce
+    networks: [default, gateway]            # gateway: the network Traefik knows
     labels:
       traefik.enable: "true"
       corelog.gateway: "true"
       traefik.docker.network: "corelog_gateway"
-      # Puerto del servicio y comprobación de salud (si falla, 503 en lugar de 502)
+      # Service port and health check (if it fails, 503 instead of 502)
       traefik.http.services.issues.loadbalancer.server.port: "8080"
       traefik.http.services.issues.loadbalancer.healthcheck.path: "/ready"
-      # Regla: Host y prefijo de ruta. Prioridad = 1000 + longitud del prefijo
+      # Rule: Host and path prefix. Priority = 1000 + prefix length
       traefik.http.routers.issues.rule: "Host(`api.corelog.utpdevs.dev`) && PathPrefix(`/api/v1/issues`)"
       traefik.http.routers.issues.priority: "1019"
       traefik.http.routers.issues.entrypoints: "web"
@@ -86,136 +86,136 @@ Un contenedor se enruta solo si tiene **las dos** etiquetas `traefik.enable=true
       traefik.http.routers.issues.service: "issues"
 ```
 
-**Prioridades** (gana la mayor; números explícitos para no depender de la longitud de la regla):
+**Priorities** (the highest wins; explicit numbers so as not to depend on the rule length):
 
-| Prioridad | Qué |
+| Priority | What |
 | --- | --- |
-| 5000 | Flujos de eventos (SSE) |
-| 1000 + longitud del prefijo | Servicios extraídos del monolito: gana el prefijo más largo |
-| 200 | Rutas de sesión de cuenta del monolito (`/api/v1/auth`, límite estricto) |
-| 110 / 100 | Monolito, lecturas (GET y HEAD, con reintento) / resto |
-| 20 / 10 | Anfitrión de la API (sondas y documentación) / todo el anfitrión web |
+| 5000 | Event streams (SSE) |
+| 1000 + prefix length | Services extracted from the monolith: the longest prefix wins |
+| 200 | The monolith's account session routes (`/api/v1/auth`, strict limit) |
+| 110 / 100 | Monolith, reads (GET and HEAD, with retry) / everything else |
+| 20 / 10 | API host (probes and documentation) / the whole web host |
 
-**Extraer un servicio del monolito (estrangulamiento)**: levanta el servicio nuevo con una regla `PathPrefix(/api/v1/<area>)` y prioridad `1000 + len(prefijo)`. Desde ese momento las peticiones de ese prefijo van al servicio nuevo y el resto sigue en el monolito; para volver atrás basta con parar el servicio nuevo (o quitar `corelog.gateway`) sin tocar nginx. Se mueve un prefijo cada vez.
+**Extracting a service from the monolith (strangling)**: bring up the new service with a `PathPrefix(/api/v1/<area>)` rule and priority `1000 + len(prefix)`. From that moment the requests for that prefix go to the new service and the rest stay in the monolith; to go back just stop the new service (or remove `corelog.gateway`) without touching nginx. One prefix is moved at a time.
 
-**Reintento solo en GET**: un middleware no filtra por método, así que `retry` va únicamente en un router cuya regla incluya `(Method(`GET`) || Method(`HEAD`))` (ver `api-read`). Los demás métodos nunca se reenvían.
+**Retry only on GET**: a middleware does not filter by method, so `retry` goes only on a router whose rule includes `(Method(`GET`) || Method(`HEAD`))` (see `api-read`). Other methods are never resent.
 
-### Middlewares disponibles (`deploy/gateway/dynamic/middlewares.yml`)
+### Available middlewares (`deploy/gateway/dynamic/middlewares.yml`)
 
-| Nombre | Efecto |
+| Name | Effect |
 | --- | --- |
-| `strip-internal-headers` | Borra cabeceras de identidad que un cliente podría falsificar (`X-Internal-*`, `X-Forwarded-User`, `X-User-Id`, ...). **Ya va en el punto de entrada: se aplica a todas las rutas** y no se puede olvidar. Traefik no borra por comodín: si un servicio empieza a confiar en un nombre nuevo, añádelo a la lista |
-| `secure-headers` | Mismas cabeceras que la imagen del web (`nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, COOP). No la pongas donde nginx ya las añade (web y módulos de navegador) |
-| `rate-limit-api` | 600 peticiones/min por cliente y ráfaga 60 (igual que `api_limit` de nginx) |
-| `rate-limit-auth` | 10 peticiones/min y ráfaga 5 (igual que `auth_limit`) |
-| `compress` | zstd, brotli y gzip desde 1 KiB; excluye `text/event-stream` |
-| `inflight-limit` | 50 peticiones simultáneas por cliente (no en SSE: cada flujo es una petición abierta) |
-| `retry` | 2 reintentos si falla la conexión (solo en routers GET/HEAD) |
-| `circuit-breaker` | Se abre con más del 30 % de errores de red o 5xx: 503 durante 30 s y vuelve a probar |
-| `body-limit` | 25 MB de cuerpo, 1 MiB en memoria (nginx ya limita a 20 MB) |
-| `cors-corelog` | Orígenes `https://*.corelog.utpdevs.dev` y `https://corelog.utpdevs.dev`, credenciales sí, nunca `*`. **No** se pone en la API actual: ya responde CORS con `CORS_ALLOWED_ORIGINS` y dos cabeceras `Access-Control-Allow-Origin` hacen que el navegador rechace la respuesta. Para que un microfrontend llame a la API actual, añade su origen a `CORS_ALLOWED_ORIGINS` |
-| `forward-auth-identity` | **Desactivado**: `forward-auth-identity.yml.example` describe la llamada al futuro servicio de identidad. Se activa copiándolo sin `.example` |
+| `strip-internal-headers` | Removes identity headers a client could forge (`X-Internal-*`, `X-Forwarded-User`, `X-User-Id`, ...). **It is already on the entry point: it applies to every route** and cannot be forgotten. Traefik does not remove by wildcard: if a service starts trusting a new name, add it to the list |
+| `secure-headers` | Same headers as the web image (`nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, COOP). Do not use it where nginx already adds them (web and browser modules) |
+| `rate-limit-api` | 600 requests/min per client and burst 60 (same as nginx's `api_limit`) |
+| `rate-limit-auth` | 10 requests/min and burst 5 (same as `auth_limit`) |
+| `compress` | zstd, brotli and gzip from 1 KiB; excludes `text/event-stream` |
+| `inflight-limit` | 50 simultaneous requests per client (not on SSE: each stream is an open request) |
+| `retry` | 2 retries if the connection fails (only on GET/HEAD routers) |
+| `circuit-breaker` | Opens with more than 30 % network errors or 5xx: 503 for 30 s and tries again |
+| `body-limit` | 25 MB body, 1 MiB in memory (nginx already limits to 20 MB) |
+| `cors-corelog` | Origins `https://*.corelog.utpdevs.dev` and `https://corelog.utpdevs.dev`, credentials yes, never `*`. **Not** used on the current API: it already answers CORS with `CORS_ALLOWED_ORIGINS` and two `Access-Control-Allow-Origin` headers make the browser reject the response. For a microfrontend to call the current API, add its origin to `CORS_ALLOWED_ORIGINS` |
+| `forward-auth-identity` | **Disabled**: `forward-auth-identity.yml.example` describes the call to the future identity service. Enable it by copying it without `.example` |
 
-### Flujo de notificaciones (SSE) y tiempos
+### Notification stream (SSE) and timeouts
 
-`GET /api/v1/notifications/stream` (latido cada 20 s) tiene su propio router (prioridad 5000) y su propio servicio `api-stream`:
+`GET /api/v1/notifications/stream` (20 s heartbeat) has its own router (priority 5000) and its own `api-stream` service:
 
-- Sin `compress`, `retry`, `body-limit`, `inflight-limit` ni `circuit-breaker`, y sin almacenamiento intermedio de la respuesta (`flushinterval=-1ms`).
-- `writeTimeout: 0s` en el punto de entrada: nada de la pasarela corta una respuesta larga. `readTimeout` es 120 s (lectura de la petición completa, no del flujo) y `idleTimeout` 180 s (conexiones inactivas entre nginx y Traefik).
-- Transporte `stream@file`: sin tiempo máximo hasta la cabecera de respuesta. El transporte por defecto da 60 s a los demás servicios; `slow@file` da 300 s a los lentos (informes, exportaciones).
-- En nginx el `location` del flujo usa `proxy-params-stream.conf`: `proxy_buffering off`, `gzip off` y lectura de 1 h (solo ahí).
+- Without `compress`, `retry`, `body-limit`, `inflight-limit` or `circuit-breaker`, and without response buffering (`flushinterval=-1ms`).
+- `writeTimeout: 0s` on the entry point: nothing in the gateway cuts a long response. `readTimeout` is 120 s (reading the whole request, not the stream) and `idleTimeout` 180 s (idle connections between nginx and Traefik).
+- `stream@file` transport: no maximum time until the response header. The default transport gives 60 s to the other services; `slow@file` gives 300 s to slow ones (reports, exports).
+- In nginx the stream's `location` uses `proxy-params-stream.conf`: `proxy_buffering off`, `gzip off` and 1 h reads (only there).
 
-## 4. Subdominios de módulos
+## 4. Module subdomains
 
-Convención: **`<modulo>.corelog.utpdevs.dev`**, una sola etiqueta en minúsculas, dígitos y guiones. Con los registros DNS comodín y el certificado comodín (`utpdevs.dev`, `*.utpdevs.dev`, `*.corelog.utpdevs.dev`) que ya existen, **un módulo nuevo no necesita DNS ni certificado**: solo etiquetas con `Host(`<modulo>.corelog.utpdevs.dev`)`. El vhost comodín del nginx (`10-corelog-modules.conf`) ya lo recibe. `a.b.corelog.utpdevs.dev` (dos etiquetas) no lo cubre el certificado.
+Convention: **`<module>.corelog.utpdevs.dev`**, a single label in lowercase, digits and hyphens. With the wildcard DNS records and the wildcard certificate (`utpdevs.dev`, `*.utpdevs.dev`, `*.corelog.utpdevs.dev`) that already exist, **a new module needs neither DNS nor certificate**: just labels with `Host(`<module>.corelog.utpdevs.dev`)`. The nginx wildcard vhost (`10-corelog-modules.conf`) already receives it. `a.b.corelog.utpdevs.dev` (two labels) is not covered by the certificate.
 
-- Nombres reservados que nginx rechaza con 444 aunque exista un router: `traefik`, `jaeger`, `grafana`, `prometheus`, `loki`, `otel`, `collector`, `dashboard`, `socket-proxy`, `docker`, `registry`, `consul` (mapa en `conf.d/corelog-modules.conf`).
-- Anubis es opcional por módulo (mismo archivo): por defecto no se aplica, porque un reto rompe la carga de módulos y las llamadas `fetch`. Añade el nombre al mapa para las páginas que abre una persona.
-- Los módulos que sirven eventos continuos deben responder `X-Accel-Buffering: no`.
+- Reserved names that nginx rejects with 444 even if a router exists: `traefik`, `jaeger`, `grafana`, `prometheus`, `loki`, `otel`, `collector`, `dashboard`, `socket-proxy`, `docker`, `registry`, `consul` (map in `conf.d/corelog-modules.conf`).
+- Anubis is optional per module (same file): it is not applied by default, because a challenge breaks module loading and `fetch` calls. Add the name to the map for pages that a person opens.
+- Modules serving continuous events must answer `X-Accel-Buffering: no`.
 
-### Si algún día se activa el proxy de Cloudflare
+### If the Cloudflare proxy is ever enabled
 
-Hoy el DNS es solo DNS (sin proxy), y `X-Forwarded-For` es la IP real porque el nginx es el primer salto. Con el proxy activo hay que cambiar:
+Today DNS is DNS only (no proxy), and `X-Forwarded-For` is the real IP because nginx is the first hop. With the proxy on, you must change:
 
-1. **IP real**: nginx vería las IP de Cloudflare. Añade `set_real_ip_from` con los rangos publicados de Cloudflare (IPv4 e IPv6, actualízalos con cron) y `real_ip_header CF-Connecting-IP;` en `nginx.conf`; GeoIP, `limit_req` y fail2ban pasan a usar la IP restaurada. Cierra 80 y 443 a cualquier otro origen con UFW (solo los rangos de Cloudflare).
-2. **SSE**: Cloudflare corta una conexión sin datos tras unos 100 s; el latido de 20 s lo evita (hay que mantenerlo menor de 100 s). Comprueba que el flujo no se comprime ni se almacena en el borde.
-3. **TLS**: modo **Full (strict)**; el certificado de Let's Encrypt del origen sigue siendo válido. El comodín de dos niveles `*.corelog.utpdevs.dev` no lo cubre el certificado universal de Cloudflare: habría que usar Advanced Certificate Manager o dejar esos nombres en solo DNS.
-4. Anubis, ModSecurity y los límites siguen en el nginx; los límites de Traefik usan `excludedIPs`, así que solo cuentan la IP del cliente que dejó nginx.
+1. **Real IP**: nginx would see Cloudflare's IPs. Add `set_real_ip_from` with Cloudflare's published ranges (IPv4 and IPv6, refresh them with cron) and `real_ip_header CF-Connecting-IP;` in `nginx.conf`; GeoIP, `limit_req` and fail2ban then use the restored IP. Close 80 and 443 to any other origin with UFW (only Cloudflare's ranges).
+2. **SSE**: Cloudflare cuts a connection without data after about 100 s; the 20 s heartbeat prevents it (keep it under 100 s). Check that the stream is neither compressed nor buffered at the edge.
+3. **TLS**: **Full (strict)** mode; the origin's Let's Encrypt certificate is still valid. The two-level wildcard `*.corelog.utpdevs.dev` is not covered by Cloudflare's universal certificate: you would need Advanced Certificate Manager or leave those names as DNS only.
+4. Anubis, ModSecurity and the limits stay in nginx; Traefik's limits use `excludedIPs`, so they only count the client IP that nginx left.
 
-## 5. Servicios síncronos y asíncronos
+## 5. Synchronous and asynchronous services
 
-- **Síncronos** (reciben peticiones de un cliente o de otro servicio): se registran con etiquetas y pasan por la pasarela.
-- **Asíncronos** (consumen colas, trabajos programados, bandeja de eventos): **no llevan router**. Solo exponen `/health` y `/metrics` en un puerto interno de la red del proyecto; no hay sondas ni recolección de métricas en la capa mínima; no se unen a `corelog_gateway` y no tienen etiquetas de Traefik. Así no hay forma de llamarlos desde fuera aunque se configure mal un vhost.
+- **Synchronous** (receive requests from a client or another service): register with labels and go through the gateway.
+- **Asynchronous** (consume queues, scheduled jobs, event inbox): **have no router**. They only expose `/health` and `/metrics` on an internal port of the project network; there are no probes or metric scraping in the minimal layer; they do not join `corelog_gateway` and have no Traefik labels. That way there is no way to call them from outside even if a vhost is misconfigured.
 
-## 6. Seguridad
+## 6. Security
 
-- **Socket de Docker**: Traefik no lo monta. El proxy `wollomatic/socket-proxy` (lista de rutas exactas: GET de versión, ping, eventos, listado e inspección de contenedores y redes) corre sin privilegios (`65534`), con sistema de archivos de solo lectura, sin capacidades, en una red interna sin salida, y solo acepta conexiones del contenedor `traefik`. Equivale a Tecnativa `docker-socket-proxy` con `CONTAINERS=1` y `POST=0`, pero con rutas exactas. Verificado: `GET /containers/json` y `/version` responden 200; `/images/json`, `/volumes` y `/secrets` devuelven 403; un `POST /containers/create` devuelve 405; otro contenedor de la red recibe 403.
-- **Panel y métricas**: entrada `traefik` (:8099) publicada solo en `127.0.0.1:18099`; ningún router la enruta desde la entrada web ni existe vhost público. Dentro de la red Docker cualquier contenedor de `corelog_default` o `corelog_gateway` podría pedir `traefik:8099` (el panel es de solo lectura): no pongas ahí contenedores que no sean de confianza.
-- **Falsificación de identidad**: `strip-internal-headers` se aplica en el punto de entrada y `aliasHeadersStrategy: delete` elimina las variantes `X_Internal_User` y `X.Internal.User`. Verificado: con `X-Internal-User`, `X-Internal-Roles`, `X_Internal_User` y `X-Forwarded-User` en la petición, el servicio solo recibió las cabeceras legítimas.
-- **Cabeceras reenviadas**: Traefik confía en `X-Forwarded-*` solo de `127.0.0.1` y `172.16.0.0/12` (el salto del nginx).
-- **Contenedores**: `read_only`, `cap_drop: [ALL]`, `no-new-privileges`, Traefik como `65532`.
-- **Registro de acceso** en JSON, solo errores (400-599), reintentos y peticiones de más de 2 s (nginx ya registra todo); `Authorization`, `Cookie` y `Set-Cookie` se censuran.
-- **Trazas**: muestreo del 10 % (`sampleRate` en `traefik-tracing.yml`; súbelo a 1.0 un rato para depurar). La configuración estática de Traefik no admite variables de entorno si existe el archivo, por eso hay dos archivos: mantén sus diferencias limitadas al bloque `tracing`.
+- **Docker socket**: Traefik does not mount it. The `wollomatic/socket-proxy` proxy (list of exact routes: GET of version, ping, events, listing and inspection of containers and networks) runs unprivileged (`65534`), with a read-only file system, without capabilities, on an internal network with no egress, and only accepts connections from the `traefik` container. It is equivalent to Tecnativa `docker-socket-proxy` with `CONTAINERS=1` and `POST=0`, but with exact routes. Verified: `GET /containers/json` and `/version` answer 200; `/images/json`, `/volumes` and `/secrets` return 403; a `POST /containers/create` returns 405; another container on the network gets 403.
+- **Dashboard and metrics**: `traefik` entry point (:8099) published only on `127.0.0.1:18099`; no router routes it from the web entry point and there is no public vhost. Inside the Docker network any container of `corelog_default` or `corelog_gateway` could request `traefik:8099` (the dashboard is read-only): do not put untrusted containers there.
+- **Identity forgery**: `strip-internal-headers` applies on the entry point and `aliasHeadersStrategy: delete` removes the `X_Internal_User` and `X.Internal.User` variants. Verified: with `X-Internal-User`, `X-Internal-Roles`, `X_Internal_User` and `X-Forwarded-User` in the request, the service only received the legitimate headers.
+- **Forwarded headers**: Traefik trusts `X-Forwarded-*` only from `127.0.0.1` and `172.16.0.0/12` (the nginx hop).
+- **Containers**: `read_only`, `cap_drop: [ALL]`, `no-new-privileges`, Traefik as `65532`.
+- **Access log** in JSON, only errors (400-599), retries and requests over 2 s (nginx already logs everything); `Authorization`, `Cookie` and `Set-Cookie` are redacted.
+- **Traces**: 10 % sampling (`sampleRate` in `traefik-tracing.yml`; raise it to 1.0 for a while to debug). Traefik's static configuration does not accept environment variables if the file exists, which is why there are two files: keep their differences limited to the `tracing` block.
 
-### Acceso al panel de Traefik y a Jaeger: solo por túnel SSH
+### Access to the Traefik dashboard and Jaeger: SSH tunnel only
 
-No existe ningún vhost, subdominio ni router público para ellos. Desde tu equipo:
+There is no public vhost, subdomain or router for them. From your machine:
 
 ```bash
-ssh -N -L 16686:127.0.0.1:16686 -L 18099:127.0.0.1:18099 <alias-ssh-del-vps>
+ssh -N -L 16686:127.0.0.1:16686 -L 18099:127.0.0.1:18099 <vps-ssh-alias>
 # Jaeger:   http://localhost:16686
-# Traefik:  http://localhost:18099/dashboard/   (métricas en /metrics, salud en /ping)
+# Traefik:  http://localhost:18099/dashboard/   (metrics at /metrics, health at /ping)
 ```
 
-El Collector y Jaeger no se publican hacia internet: OTLP (4317 y 4318) de Jaeger solo existe en la red interna `observability`, y el Collector solo en `127.0.0.1:4318` del servidor.
+The Collector and Jaeger are not published to the Internet: Jaeger's OTLP (4317 and 4318) only exists on the internal `observability` network, and the Collector only on the server's `127.0.0.1:4318`.
 
-## 7. Despliegue y reversión
+## 7. Deployment and rollback
 
-1. **Pasarela**: `docker compose ... -f deploy/compose/gateway.yml up -d` (sin tocar nginx). Comprueba `docker compose ps` (Traefik `healthy`) y `curl -H 'Host: api.corelog.utpdevs.dev' http://127.0.0.1:18000/health`.
-2. **Nginx**, un vhost cada vez (módulos, API, web) con copia de seguridad previa, como detalla `deploy/vps/nginx/README.md`. El orden y la reversión de un comando están allí. **Si algo falla: restaura la copia, `nginx -t && systemctl reload nginx`**; los puertos 18080 y 18081 siguen publicados, así que el nginx antiguo vuelve a hablar directo con los contenedores.
-3. **Quitar la pasarela**: `docker compose ... -f deploy/docker-compose.prod.yml up -d --remove-orphans` (sin el `-f` de `gateway.yml`). Los servicios `api` y `ui` pierden la etiqueta y la red extra al recrearse.
+1. **Gateway**: `docker compose ... -f deploy/compose/gateway.yml up -d` (without touching nginx). Check `docker compose ps` (Traefik `healthy`) and `curl -H 'Host: api.corelog.utpdevs.dev' http://127.0.0.1:18000/health`.
+2. **Nginx**, one vhost at a time (modules, API, web) with a prior backup, as detailed in `deploy/vps/nginx/README.md`. The order and the one-command rollback are there. **If something fails: restore the copy, `nginx -t && systemctl reload nginx`**; ports 18080 and 18081 are still published, so the old nginx talks directly to the containers again.
+3. **Removing the gateway**: `docker compose ... -f deploy/docker-compose.prod.yml up -d --remove-orphans` (without the `gateway.yml` `-f`). The `api` and `ui` services lose the label and the extra network when recreated.
 
-## 8. Cuándo haría falta Consul
+## 8. When Consul would be needed
 
-Con un solo nodo, las etiquetas de Docker bastan: los contenedores se registran al arrancar y desaparecen al pararse. Consul (o similar) se justifica cuando:
+With a single node, Docker labels are enough: containers register on start and disappear on stop. Consul (or similar) is justified when:
 
-- hay **varios nodos** (los servicios ya no comparten un demonio de Docker) y hace falta un catálogo común con comprobaciones de salud;
-- se necesitan **servicios fuera de Docker** (procesos del host, máquinas virtuales) o de varios proveedores;
-- aparece **malla de servicios** (mTLS entre servicios, intenciones de acceso) o configuración distribuida.
+- there are **several nodes** (services no longer share a Docker daemon) and a common catalogue with health checks is needed;
+- **services outside Docker** (host processes, virtual machines) or from several providers are needed;
+- a **service mesh** appears (mTLS between services, access intentions) or distributed configuration.
 
-Traefik lo admite sin cambiar los servicios: se añade el proveedor `consulCatalog` junto al de Docker.
+Traefik supports it without changing the services: add the `consulCatalog` provider next to the Docker one.
 
-## 9. Recursos medidos
+## 9. Measured resources
 
-Prueba aislada (proyecto `gwtest`, Docker Desktop, tráfico de la batería de pruebas), con la configuración de trazas activa:
+Isolated test (project `gwtest`, Docker Desktop, traffic from the test battery), with the tracing configuration active:
 
-| Servicio | Memoria | CPU | Límite |
+| Service | Memory | CPU | Limit |
 | --- | --- | --- | --- |
-| Traefik | 30-36 MiB | 0,1 % | 128 MiB |
-| Proxy del socket | 7 MiB | 0,1 % | 32 MiB |
-| Collector | 70-73 MiB | 0,8 % | 256 MiB |
-| Jaeger (Badger) | 13-16 MiB | 0,9 % | 256 MiB |
-| Servicio de ejemplo (`whoami`) | 2 MiB | 0 % | 16 MiB |
+| Traefik | 30-36 MiB | 0.1 % | 128 MiB |
+| Socket proxy | 7 MiB | 0.1 % | 32 MiB |
+| Collector | 70-73 MiB | 0.8 % | 256 MiB |
+| Jaeger (Badger) | 13-16 MiB | 0.9 % | 256 MiB |
+| Sample service (`whoami`) | 2 MiB | 0 % | 16 MiB |
 
-La pasarela completa (Traefik y proxy del socket) ronda los 40 MiB; con Collector y Jaeger, unos 130 MiB. Imágenes: `traefik:v3.8.0` 293 MB, `socket-proxy:1.14.0` 20 MB, `jaeger:2.20.0` 162 MB. Jaeger crecerá con el volumen de trazas (Badger, 7 días); el límite de 256 MiB y `GOMEMLIMIT=200MiB` lo acotan.
+The complete gateway (Traefik and socket proxy) is around 40 MiB; with Collector and Jaeger, about 130 MiB. Images: `traefik:v3.8.0` 293 MB, `socket-proxy:1.14.0` 20 MB, `jaeger:2.20.0` 162 MB. Jaeger will grow with the trace volume (Badger, 7 days); the 256 MiB limit and `GOMEMLIMIT=200MiB` bound it.
 
-## 10. Versiones fijadas
+## 10. Pinned versions
 
-`traefik:v3.8.0`, `wollomatic/socket-proxy:1.14.0`, `jaegertracing/jaeger:2.20.0` (la 2.21 y posteriores eliminan la API v1 que usan los clientes antiguos de Jaeger), `traefik/whoami:v1.12.0`, `otel/opentelemetry-collector-contrib:0.166.0`.
+`traefik:v3.8.0`, `wollomatic/socket-proxy:1.14.0`, `jaegertracing/jaeger:2.20.0` (2.21 and later remove the v1 API that old Jaeger clients use), `traefik/whoami:v1.12.0`, `otel/opentelemetry-collector-contrib:0.166.0`.
 
-## 11. Validación realizada
+## 11. Validation performed
 
-Prueba real y aislada (proyecto `gwtest`, red propia, puertos 18000, 18099, 16686, 14318, 13300 y 19090) con el `gateway.yml` y el `observability.yml` reales sobre un `api` y una `ui` de prueba:
+Real, isolated test (project `gwtest`, own network, ports 18000, 18099, 16686, 14318, 13300 and 19090) with the real `gateway.yml` and `observability.yml` over a test `api` and `ui`:
 
-- `docker compose config -q` correcto con producción y pasarela, con producción, pasarela y observabilidad, y con cada archivo de observabilidad.
-- Enrutado por Host y prefijo: `api.corelog...` a `/api/v1/*` va al monolito, `/api/v1/issues/*` al servicio extraído (gana el prefijo más largo), `corelog...` con `/api/*` va a la API y con `/` a la interfaz, `sample.corelog...` al ejemplo, un Host desconocido da 404.
-- Limitadores: con 20 peticiones seguidas a `/api/v1/auth/login` pasan 5 y las otras 15 dan 429; con 800 peticiones concurrentes a la API pasan 182 y 618 dan 429; otro cliente no se ve afectado.
-- Cortacircuitos: con la API devolviendo 500, a los pocos segundos pasa a 503 y recupera tras la ventana de espera.
-- CORS: un origen `https://crm.corelog.utpdevs.dev` y el web reciben `Access-Control-Allow-Origin` con credenciales; `https://evil.example.com` y un origen parecido no reciben cabecera de origen permitido.
-- Cabeceras falsificadas (`X-Internal-User`, `X-Internal-Roles`, `X_Internal_User`, `X-Forwarded-User`) no llegan al servicio.
-- SSE: 7 eventos en 6 s con latencia de 0 a 3 ms por Traefik, por ambos anfitriones; un flujo siguió vivo 135 s (más que `readTimeout`) y a través de nginx llegó un evento por segundo.
-- Los puertos 18000, 18099, 16686 y 14318 solo escuchan en `127.0.0.1` (`docker port`, `netstat`; no responden por las IP de la máquina). El panel no se alcanza por la entrada web.
-- OTLP al Collector: la traza de prueba y las de Traefik aparecen en Jaeger (`/api/services`, `/api/traces`) y sobreviven a un reinicio de Jaeger; (la capa mínima ya no tiene Prometheus ni Grafana; las métricas de Traefik se leen en `/metrics` del panel por túnel).
-- nginx: `nginx -t` correcto con `nginx:1.31.10-alpine` y certificados autofirmados; nginx real delante de Traefik: web, API y módulo responden 200, un URI de ataque (`/.env`) y un nombre reservado se cierran (444), la cabecera falsificada no llega y el flujo SSE llega un evento por segundo.
+- `docker compose config -q` passes with production and gateway, with production, gateway and observability, and with each observability file.
+- Routing by Host and prefix: `api.corelog...` to `/api/v1/*` goes to the monolith, `/api/v1/issues/*` to the extracted service (the longest prefix wins), `corelog...` with `/api/*` goes to the API and with `/` to the UI, `sample.corelog...` to the sample, an unknown Host gives 404.
+- Limiters: with 20 requests in a row to `/api/v1/auth/login`, 5 pass and the other 15 give 429; with 800 concurrent requests to the API, 182 pass and 618 give 429; another client is not affected.
+- Circuit breaker: with the API returning 500, after a few seconds it switches to 503 and recovers after the wait window.
+- CORS: an origin `https://crm.corelog.utpdevs.dev` and the web one receive `Access-Control-Allow-Origin` with credentials; `https://evil.example.com` and a look-alike origin receive no allowed-origin header.
+- Forged headers (`X-Internal-User`, `X-Internal-Roles`, `X_Internal_User`, `X-Forwarded-User`) do not reach the service.
+- SSE: 7 events in 6 s with 0 to 3 ms latency through Traefik, on both hosts; a stream stayed alive 135 s (longer than `readTimeout`) and through nginx one event per second arrived.
+- Ports 18000, 18099, 16686 and 14318 only listen on `127.0.0.1` (`docker port`, `netstat`; they do not answer on the machine's IPs). The dashboard is not reachable through the web entry point.
+- OTLP to the Collector: the test trace and Traefik's appear in Jaeger (`/api/services`, `/api/traces`) and survive a Jaeger restart; (the minimal layer no longer has Prometheus or Grafana; Traefik's metrics are read at the dashboard's `/metrics` through the tunnel).
+- nginx: `nginx -t` passes with `nginx:1.31.10-alpine` and self-signed certificates; real nginx in front of Traefik: web, API and module answer 200, an attack URI (`/.env`) and a reserved name are closed (444), the forged header does not arrive and the SSE stream delivers one event per second.
 
-No verificado: ModSecurity, GeoIP, `brotli` y `headers-more` reales, Anubis real, los snippets reales del servidor (solo la referencia de `docs/vps/`), el certificado comodín real, el comportamiento con el socket del VPS (grupo `docker` y `DOCKER_GID`; en la prueba se usó el grupo raíz de Docker Desktop) y ningún cambio se aplicó al VPS.
+Not verified: real ModSecurity, GeoIP, `brotli` and `headers-more`, real Anubis, the server's real snippets (only the reference in `docs/vps/`), the real wildcard certificate, the behavior with the VPS socket (`docker` group and `DOCKER_GID`; the test used Docker Desktop's root group) and no change was applied to the VPS.
