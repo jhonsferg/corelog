@@ -57,7 +57,7 @@ func TestSprintLifecycleRules(t *testing.T) {
 			s := newPlanned()
 			_ = s.Start(t0, StartParams{})
 			_ = s.Complete(t0, 0)
-			return s.Edit(t0, Patch{Name: ptr("otro")})
+			return s.Edit(t0, Patch{Name: ptr("other")})
 		}, ErrSprintClosed},
 		{"active sprint cannot lose dates", func() error {
 			s := newPlanned()
@@ -76,10 +76,10 @@ func TestSprintLifecycleRules(t *testing.T) {
 
 func TestStartDefaultsDatesAndFreezesData(t *testing.T) {
 	s, _ := NewSprint(t0, uuid.New(), "Sprint 1", "", nil, nil)
-	if err := s.Start(t0, StartParams{Name: ptr("Sprint uno"), Goal: ptr("Salir")}); err != nil {
+	if err := s.Start(t0, StartParams{Name: ptr("Sprint one"), Goal: ptr("Salir")}); err != nil {
 		t.Fatal(err)
 	}
-	if s.Status != StatusActive || s.Name != "Sprint uno" || s.Goal != "Salir" || s.StartedAt == nil {
+	if s.Status != StatusActive || s.Name != "Sprint one" || s.Goal != "Salir" || s.StartedAt == nil {
 		t.Fatalf("unexpected sprint %+v", s)
 	}
 	if !s.StartDate.Equal(day(0)) || !s.EndDate.Equal(day(14)) {
