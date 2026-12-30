@@ -5,20 +5,20 @@
     <app-error-page
       [variant]="403"
       [framed]="true"
-      title="No puedes crear proyectos"
-      [description]="rights().reason ?? 'No tienes permiso para crear proyectos.'"
+      title="You cannot create projects"
+      [description]="rights().reason ?? 'You do not have permission to create projects.'"
     />
   </app-page-container>
 } @else {
   <app-page-container variant="wide" pageName="project-new" [ready]="true" [fill]="true">
     <app-page-header
-      title="Nuevo proyecto"
-      subtitle="Elige una plantilla y completa unos datos. Podrás cambiarlos después."
+      title="New project"
+      subtitle="Choose a template and fill in a few details. You can change them later."
     />
 
-    <nav class="project-wizard__stepper" aria-label="Pasos para crear el proyecto">
+    <nav class="project-wizard__stepper" aria-label="Steps to create the project">
       <p class="project-wizard__progress" aria-hidden="true">
-        Paso {{ step() + 1 }} de {{ steps.length }}: {{ current().label }}
+        Step {{ step() + 1 }} of {{ steps.length }}: {{ current().label }}
       </p>
       <ol class="project-wizard__steps">
         @for (item of steps; track item.id; let index = $index) {
@@ -60,9 +60,9 @@
       @switch (current().id) {
         @case ('template') {
           <fieldset class="project-wizard__fieldset">
-            <legend class="project-wizard__title">¿Cómo trabaja tu equipo?</legend>
+            <legend class="project-wizard__title">How does your team work?</legend>
             <p class="project-wizard__hint">
-              La plantilla define las columnas del tablero y los tipos de incidencia iniciales.
+              The template defines the board columns and the initial issue types.
             </p>
             <div class="project-wizard__templates">
               @for (item of templates; track item.value) {
@@ -113,7 +113,7 @@
                     }
                   </span>
                   <span class="project-wizard__types">
-                    <span class="project-wizard__sr">Tipos de incidencia: </span>
+                    <span class="project-wizard__sr">Issue types: </span>
                     {{ item.issueTypes.join(' · ') }}
                   </span>
                 </label>
@@ -123,21 +123,21 @@
         }
         @case ('details') {
           <div class="project-wizard__fields">
-            <h2 class="project-wizard__title">Detalles del proyecto</h2>
-            <app-field-row label="Nombre" [required]="true" [error]="nameError()">
+            <h2 class="project-wizard__title">Project details</h2>
+            <app-field-row label="Name" [required]="true" [error]="nameError()">
               <input
                 pInputText
                 appFieldControl
                 data-autofocus
                 formControlName="name"
-                placeholder="Por ejemplo, Plataforma de pagos"
+                placeholder="For example, Payments platform"
                 autocomplete="off"
                 (blur)="onNameBlur()"
               />
             </app-field-row>
 
             <app-field-row
-              label="Clave"
+              label="Key"
               [required]="true"
               [helper]="keyHelper()"
               [error]="keyError()"
@@ -155,30 +155,30 @@
               />
             </app-field-row>
 
-            <app-field-row label="Descripción" [optional]="true">
+            <app-field-row label="Description" [optional]="true">
               <textarea
                 pTextarea
                 appFieldControl
                 formControlName="description"
                 rows="3"
-                placeholder="¿Para qué sirve este proyecto?"
+                placeholder="What is this project for?"
               ></textarea>
             </app-field-row>
 
             <div class="project-wizard__color">
               <span class="project-wizard__label"
-                >Color <span class="project-wizard__optional">(opcional)</span></span
+                >Color <span class="project-wizard__optional">(optional)</span></span
               >
-              <app-color-picker label="Color del proyecto" formControlName="color" />
+              <app-color-picker label="Project color" formControlName="color" />
             </div>
           </div>
         }
         @case ('access') {
           <div class="project-wizard__fields">
-            <h2 class="project-wizard__title">Quién participa</h2>
+            <h2 class="project-wizard__title">Who takes part</h2>
 
             <fieldset class="project-wizard__fieldset">
-              <legend class="project-wizard__label">Visibilidad</legend>
+              <legend class="project-wizard__label">Visibility</legend>
               <div class="project-wizard__choices">
                 @for (choice of visibilityChoices; track choice.value) {
                   <label
@@ -205,13 +205,13 @@
             </fieldset>
 
             <app-field-row
-              label="Responsable"
-              helper="Por defecto, quien crea el proyecto."
+              label="Assignee"
+              helper="By default, whoever creates the project."
               [optional]="true"
             >
               <app-user-picker
                 appFieldControl
-                ariaLabel="Responsable del proyecto"
+                ariaLabel="Project owner"
                 [users]="people()"
                 [loading]="peopleLoading()"
                 [allowClear]="false"
@@ -221,20 +221,20 @@
             </app-field-row>
 
             <app-field-row
-              label="Equipos"
-              helper="Reciben el rol de colaborador."
+              label="Teams"
+              helper="They receive the contributor role."
               [optional]="true"
             >
               <p-multiselect
                 appendTo="body"
                 appFieldControl
-                ariaLabel="Equipos del proyecto"
-                placeholder="Elegir equipos"
+                ariaLabel="Project teams"
+                placeholder="Choose teams"
                 display="chip"
                 optionLabel="name"
                 optionValue="id"
-                emptyMessage="No hay equipos"
-                emptyFilterMessage="Sin resultados"
+                emptyMessage="There are no teams"
+                emptyFilterMessage="No results"
                 [options]="teams()"
                 [filter]="teams().length > 8"
                 [ngModel]="teamIds()"
@@ -244,20 +244,20 @@
             </app-field-row>
 
             <app-field-row
-              label="Personas"
-              helper="Se agregan como colaboradoras."
+              label="People"
+              helper="They are added as contributors."
               [optional]="true"
             >
               <p-multiselect
                 appendTo="body"
                 appFieldControl
-                ariaLabel="Personas del proyecto"
-                placeholder="Elegir personas"
+                ariaLabel="Project people"
+                placeholder="Choose people"
                 display="chip"
                 optionLabel="name"
                 optionValue="id"
-                emptyMessage="No hay personas"
-                emptyFilterMessage="Sin resultados"
+                emptyMessage="There are no people"
+                emptyFilterMessage="No results"
                 [options]="memberOptions()"
                 [filter]="true"
                 [ngModel]="memberIds()"
@@ -269,39 +269,39 @@
         }
         @case ('review') {
           <div class="project-wizard__fields">
-            <h2 class="project-wizard__title">Revisa y crea</h2>
+            <h2 class="project-wizard__title">Review and create</h2>
             <dl class="project-wizard__summary" data-testid="wizard-summary">
               <div class="project-wizard__summary-row">
-                <dt>Plantilla</dt>
+                <dt>Template</dt>
                 <dd>{{ templateData().label }}</dd>
               </div>
               <div class="project-wizard__summary-row">
-                <dt>Nombre</dt>
+                <dt>Name</dt>
                 <dd>{{ displayName() }}</dd>
               </div>
               <div class="project-wizard__summary-row">
-                <dt>Clave</dt>
+                <dt>Key</dt>
                 <dd>{{ displayKey() }}</dd>
               </div>
               <div class="project-wizard__summary-row">
-                <dt>Descripción</dt>
-                <dd>{{ form.controls.description.value || 'Sin descripción' }}</dd>
+                <dt>Description</dt>
+                <dd>{{ form.controls.description.value || 'No description' }}</dd>
               </div>
               <div class="project-wizard__summary-row">
-                <dt>Visibilidad</dt>
+                <dt>Visibility</dt>
                 <dd>{{ visibilityLabel() }}</dd>
               </div>
               <div class="project-wizard__summary-row">
-                <dt>Responsable</dt>
+                <dt>Assignee</dt>
                 <dd>{{ leadName() }}</dd>
               </div>
               <div class="project-wizard__summary-row">
-                <dt>Equipos</dt>
-                <dd>{{ teamNames() || 'Ninguno' }}</dd>
+                <dt>Teams</dt>
+                <dd>{{ teamNames() || 'None' }}</dd>
               </div>
               <div class="project-wizard__summary-row">
-                <dt>Personas</dt>
-                <dd>{{ peopleNames() || 'Ninguna' }}</dd>
+                <dt>People</dt>
+                <dd>{{ peopleNames() || 'None' }}</dd>
               </div>
             </dl>
           </div>
@@ -313,12 +313,12 @@
       }
 
       <div class="project-wizard__actions">
-        <a class="project-wizard__cancel" routerLink="/projects">Cancelar</a>
+        <a class="project-wizard__cancel" routerLink="/projects">Cancel</a>
         <span class="project-wizard__spacer"></span>
         @if (step() > 0) {
           <p-button
             type="button"
-            label="Atrás"
+            label="Back"
             severity="secondary"
             [outlined]="true"
             [disabled]="submitting()"
@@ -328,7 +328,7 @@
         @if (current().id === 'review') {
           <p-button
             type="button"
-            label="Crear proyecto"
+            label="Create project"
             icon="pi pi-check"
             data-testid="wizard-create"
             [loading]="submitting()"
@@ -338,7 +338,7 @@
         } @else {
           <p-button
             type="submit"
-            label="Siguiente"
+            label="Next"
             icon="pi pi-arrow-right"
             iconPos="right"
             data-testid="wizard-next"
@@ -348,8 +348,8 @@
     </form>
 
     <div appPageSidebar class="project-wizard__aside">
-      <section class="project-wizard__card" aria-label="Vista previa del proyecto">
-        <p class="project-wizard__card-label">Vista previa</p>
+      <section class="project-wizard__card" aria-label="Project preview">
+        <p class="project-wizard__card-label">Preview</p>
         <div class="project-wizard__card-head">
           <span
             class="project-wizard__swatch"
@@ -359,15 +359,15 @@
             {{ (displayKey() || '?').slice(0, 2) }}
           </span>
           <div class="project-wizard__card-title">
-            <p class="project-wizard__card-name">{{ displayName() || 'Nombre del proyecto' }}</p>
-            <p class="project-wizard__card-key">{{ displayKey() || 'CLAVE' }}</p>
+            <p class="project-wizard__card-name">{{ displayName() || 'Project name' }}</p>
+            <p class="project-wizard__card-key">{{ displayKey() || 'KEY' }}</p>
           </div>
         </div>
         <ul class="project-wizard__card-tags">
           <li class="project-wizard__chip">{{ templateData().label }}</li>
           <li class="project-wizard__chip">{{ visibilityLabel() }}</li>
         </ul>
-        <p class="project-wizard__card-meta">Columnas: {{ columnNames() }}</p>
+        <p class="project-wizard__card-meta">Columns: {{ columnNames() }}</p>
       </section>
     </div>
   </app-page-container>
