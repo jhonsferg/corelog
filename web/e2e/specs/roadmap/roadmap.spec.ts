@@ -32,9 +32,9 @@ async function prepare(
   const project = await data.createProject('owner', acme, 'road');
   const epic = (summary: string, extra: Record<string, unknown> = {}) =>
     createIssueViaApi(owner, project.id, summary, { issue_type: 'epic', ...extra });
-  const a = await epic('Epica Autenticacion', { start_date: isoDay(-10), due_date: isoDay(20) });
-  const b = await epic('Epica Facturacion', { start_date: isoDay(15), due_date: isoDay(60) });
-  const undated = await epic('Epica Sin Fechas');
+  const a = await epic('Authentication Epic', { start_date: isoDay(-10), due_date: isoDay(20) });
+  const b = await epic('Billing Epic', { start_date: isoDay(15), due_date: isoDay(60) });
+  const undated = await epic('Epic Without Dates');
   const link = await owner.post(`issues/${a.id}/links`, { data: { target: b.id, kind: 'blocks' } });
   expect(link.ok(), await link.text()).toBe(true);
   const version = await owner.post(`projects/${project.id}/versions`, {
@@ -48,8 +48,8 @@ function roadmapPath(key: string): string {
   return appPath(`/projects/${key}/roadmap`);
 }
 
-test.describe('hoja de ruta', () => {
-  test('pinta las barras de las epicas, la linea de hoy y las dependencias', async ({
+test.describe('roadmap', () => {
+  test('draws the epic bars, the today line and the dependencies', async ({
     as,
     api,
     data,
@@ -60,7 +60,7 @@ test.describe('hoja de ruta', () => {
     await page.goto(roadmapPath(project.key));
     await expect(page.locator('[data-page="roadmap"][data-ready="true"]')).toBeVisible();
 
-    await expect(page.getByRole('heading', { name: 'Hoja de ruta', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Roadmap', level: 1 })).toBeVisible();
     // Phones get a list with progress bars instead of the timeline.
     if (test.info().project.name.startsWith('mobile')) {
       await expect(page.getByTestId(`roadmap-card-${a.id}`)).toBeVisible();
@@ -77,21 +77,18 @@ test.describe('hoja de ruta', () => {
 
     // Items without dates are listed, not hidden.
     const undatedSection = page.getByTestId('roadmap-undated');
-    await expect(undatedSection).toContainText('Sin fechas (1)');
-    await expect(undatedSection).toContainText('Epica Sin Fechas');
+    await expect(undatedSection).toContainText('No dates (1)');
+    await expect(undatedSection).toContainText('Epic Without Dates');
 
     await audit(page, { template: 'wide', name: 'roadmap' });
   });
 
   test.describe('flujos', () => {
     test.beforeEach(({}, testInfo) => {
-      test.skip(
-        testInfo.project.name !== 'desktop',
-        'Los flujos se ejecutan en el proyecto desktop',
-      );
+      test.skip(testInfo.project.name !== 'desktop', 'The flows run in the desktop project');
     });
 
-    test('cambiar la escala y agrupar por versiones', async ({ as, api, data }) => {
+    test('change the scale and group by versions', async ({ as, api, data }) => {
       const { project } = await prepare(api, data);
       const page = await as('owner');
       await page.goto(roadmapPath(project.key));
@@ -114,22 +111,22 @@ test.describe('hoja de ruta', () => {
       await expect(page.locator('.timeline__title', { hasText: 'v1.0' })).toBeVisible();
     });
 
-    test('filtrar por estado y buscar', async ({ as, api, data }) => {
+    test('filter by status and search', async ({ as, api, data }) => {
       const { project, a } = await prepare(api, data);
       const page = await as('owner');
       await page.goto(roadmapPath(project.key));
       await expect(page.getByTestId(`timeline-row-${a.id}`)).toBeVisible();
 
       await page.getByTestId('roadmap-filter-done').click();
-      await expect(page.getByText('Nada coincide con los filtros')).toBeVisible();
+      await expect(page.getByText('Nothing matches the filters')).toBeVisible();
       await page.getByTestId('roadmap-filter-all').click();
 
-      await page.getByRole('textbox', { name: 'Buscar en la hoja de ruta' }).fill('Facturacion');
+      await page.getByRole('textbox', { name: 'Search the roadmap' }).fill('Billing');
       await expect(page.locator('.timeline__title')).toHaveCount(1);
-      await expect(page.locator('.timeline__title')).toContainText('Facturacion');
+      await expect(page.locator('.timeline__title')).toContainText('Billing');
     });
 
-    test('reordenar las epicas con los botones y guardar el orden', async ({ as, api, data }) => {
+    test('reorder the epics with the buttons and save the order', async ({ as, api, data }) => {
       const { project, owner, a, b } = await prepare(api, data);
       const page = await as('owner');
       await page.goto(roadmapPath(project.key));
@@ -137,8 +134,8 @@ test.describe('hoja de ruta', () => {
 
       const titles = () => page.locator('.timeline__title').allTextContents();
       expect((await titles())[0]).toContain('Autenticacion');
-      await page.getByRole('button', { name: 'Bajar Epica Autenticacion' }).click();
-      await expect.poll(async () => (await titles())[0]).toContain('Facturacion');
+      await page.getByRole('button', { name: 'Move down Authentication Epic' }).click();
+      await expect.poll(async () => (await titles())[0]).toContain('Billing');
 
       await expect
         .poll(async () => {
@@ -149,10 +146,10 @@ test.describe('hoja de ruta', () => {
         .toEqual([b.id, a.id]);
 
       await page.reload();
-      await expect(page.locator('.timeline__title').first()).toContainText('Facturacion');
+      await expect(page.locator('.timeline__title').first()).toContainText('Billing');
     });
 
-    test('la vista de tabla muestra todos los elementos, tambien los sin fechas', async ({
+    test('the table view shows all items, including those without dates', async ({
       as,
       api,
       data,
@@ -165,16 +162,12 @@ test.describe('hoja de ruta', () => {
       const table = page.getByTestId('roadmap-table');
       await expect(table).toBeVisible();
       await expect(table.locator('tbody tr')).toHaveCount(3);
-      await expect(table).toContainText('Epica Sin Fechas');
-      await expect(table).toContainText('Sin fecha');
+      await expect(table).toContainText('Epic Without Dates');
+      await expect(table).toContainText('No date');
       await expect(page.locator('app-timeline')).toHaveCount(0);
     });
 
-    test('abrir una epica desde la hoja de ruta lleva a su incidencia', async ({
-      as,
-      api,
-      data,
-    }) => {
+    test('opening an epic from the roadmap leads to its issue', async ({ as, api, data }) => {
       const { project, a } = await prepare(api, data);
       const page = await as('owner');
       await page.goto(roadmapPath(project.key));
@@ -182,21 +175,21 @@ test.describe('hoja de ruta', () => {
       await expect(page).toHaveURL(new RegExp(`/browse/${a.key}`));
     });
 
-    test('un rol sin permiso para editar no puede reordenar', async ({ as, api, data }) => {
+    test('a role without edit permission cannot reorder', async ({ as, api, data }) => {
       const { project, a } = await prepare(api, data);
       const page = await as('viewer');
       await page.goto(roadmapPath(project.key));
       await expect(page.getByTestId(`timeline-row-${a.id}`)).toBeVisible();
-      await expect(page.getByRole('button', { name: /^Bajar / })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: /^Move down / })).toHaveCount(0);
     });
 
-    test('un proyecto sin epicas muestra la ilustracion del modulo', async ({ as, api, data }) => {
+    test('a project without epics shows the module illustration', async ({ as, api, data }) => {
       const owner = await api('owner');
       const acme = await orgIdBySlug(owner, 'acme');
       const project = await data.createProject('owner', acme, 'vacia');
       const page = await as('owner');
       await page.goto(roadmapPath(project.key));
-      await expect(page.getByText('Aún no hay épicas')).toBeVisible();
+      await expect(page.getByText('No epics yet')).toBeVisible();
       await expect(page.locator('img[src="/images/modules/module-roadmap.webp"]')).toBeVisible();
     });
   });
