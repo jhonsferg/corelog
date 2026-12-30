@@ -48,49 +48,49 @@ interface QueryDraft {
 }
 
 const TABS: readonly { id: TabId; label: string }[] = [
-  { id: 'columns', label: 'Columns' },
-  { id: 'swimlanes', label: 'Swimlanes' },
-  { id: 'filters', label: 'Quick filters' },
-  { id: 'cards', label: 'Cards' },
+  { id: 'columns', label: 'Columnas' },
+  { id: 'swimlanes', label: 'Carriles' },
+  { id: 'filters', label: 'Filtros rápidos' },
+  { id: 'cards', label: 'Tarjetas' },
 ];
 
 const FIELD_LABELS: readonly { id: BoardCardField; label: string }[] = [
-  { id: 'key', label: 'Key' },
-  { id: 'type', label: 'Type' },
-  { id: 'priority', label: 'Priority' },
-  { id: 'assignee', label: 'Assignee' },
-  { id: 'labels', label: 'Labels' },
-  { id: 'points', label: 'Points' },
-  { id: 'epic', label: 'Epic' },
-  { id: 'subtasks', label: 'Subtasks' },
-  { id: 'flag', label: 'Flag' },
+  { id: 'key', label: 'Clave' },
+  { id: 'type', label: 'Tipo' },
+  { id: 'priority', label: 'Prioridad' },
+  { id: 'assignee', label: 'Responsable' },
+  { id: 'labels', label: 'Etiquetas' },
+  { id: 'points', label: 'Puntos' },
+  { id: 'epic', label: 'Épica' },
+  { id: 'subtasks', label: 'Subtareas' },
+  { id: 'flag', label: 'Impedimento' },
 ];
 
 const SWIMLANE_OPTIONS: readonly SelectFieldOption[] = [
-  { value: 'none', label: 'No swimlanes' },
-  { value: 'assignee', label: 'By assignee' },
-  { value: 'epic', label: 'By epic' },
-  { value: 'story', label: 'By story' },
-  { value: 'query', label: 'By query' },
+  { value: 'none', label: 'Sin carriles' },
+  { value: 'assignee', label: 'Por responsable' },
+  { value: 'epic', label: 'Por épica' },
+  { value: 'story', label: 'Por historia' },
+  { value: 'query', label: 'Por consulta' },
 ];
 
 const ESTIMATION_OPTIONS: readonly SelectFieldOption[] = [
-  { value: 'story_points', label: 'Story points' },
-  { value: 'issue_count', label: 'Number of issues' },
-  { value: 'time', label: 'Remaining time' },
+  { value: 'story_points', label: 'Puntos de historia' },
+  { value: 'issue_count', label: 'Número de incidencias' },
+  { value: 'time', label: 'Tiempo restante' },
 ];
 
 const COLOR_NAMES: Readonly<Record<string, string>> = {
-  gray: 'Gray',
-  red: 'Red',
-  orange: 'Orange',
-  amber: 'Amber',
-  green: 'Green',
-  teal: 'Teal',
-  blue: 'Blue',
-  indigo: 'Indigo',
-  purple: 'Purple',
-  pink: 'Pink',
+  gray: 'Gris',
+  red: 'Rojo',
+  orange: 'Naranja',
+  amber: 'Ámbar',
+  green: 'Verde',
+  teal: 'Turquesa',
+  blue: 'Azul',
+  indigo: 'Índigo',
+  purple: 'Morado',
+  pink: 'Rosa',
 };
 
 const MAX_COLUMNS = 20;
@@ -156,7 +156,7 @@ export class BoardSettingsDrawer {
       value: status.id,
     })),
   );
-  /** Statuses no column holds yet: they show up in the implicit "Unassigned" column. */
+  /** Statuses no column holds yet: they show up in the implicit "Sin asignar" column. */
   protected readonly unassignedNames = computed(() => {
     const used = new Set(this.columns().flatMap((column) => column.statusIds));
     return this.board()
@@ -274,7 +274,7 @@ export class BoardSettingsDrawer {
           statusIds: column.statusIds,
         })),
       ),
-      'Columns saved',
+      'Columnas guardadas',
     );
   }
 
@@ -306,12 +306,12 @@ export class BoardSettingsDrawer {
       query: lane.query.trim(),
     }));
     const save = this.store.saveSettings({ swimlaneMode: mode });
-    this.run(save, 'Swimlanes saved', () => {
+    this.run(save, 'Carriles guardados', () => {
       if (mode !== 'query') {
-        this.notify.success('Swimlanes saved');
+        this.notify.success('Carriles guardados');
         return;
       }
-      this.run(this.store.saveSwimlanes(lanes), 'Swimlanes saved');
+      this.run(this.store.saveSwimlanes(lanes), 'Carriles guardados');
     });
   }
 
@@ -320,7 +320,7 @@ export class BoardSettingsDrawer {
       this.store.saveQuickFilters(
         this.filters().map((filter) => ({ name: filter.name.trim(), query: filter.query.trim() })),
       ),
-      'Saved quick filters',
+      'Filtros rápidos guardados',
     );
   }
 
@@ -341,7 +341,7 @@ export class BoardSettingsDrawer {
         showUnmappedLane: this.showUnmapped(),
         doneRetentionDays: this.retention(),
       }),
-      'Cards saved',
+      'Tarjetas guardadas',
     );
   }
 
