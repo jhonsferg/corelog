@@ -35,11 +35,11 @@ const internals = (fixture: { componentInstance: GadgetConfigDialog }) =>
 describe('GadgetConfigDialog', () => {
   it('starts from the defaults of the gadget type and applies them', () => {
     const { fixture, applied } = render('assigned_to_me');
-    expect(document.body.textContent).toContain('Añadir: Asignadas a mí');
+    expect(document.body.textContent).toContain('Add: Assigned to me');
     internals(fixture).submit();
     expect(applied).toHaveLength(1);
     expect(applied[0]).toEqual({
-      title: 'Asignadas a mí',
+      title: 'Assigned to me',
       config: { limit: 10, include_done: false },
     });
   });
@@ -50,7 +50,7 @@ describe('GadgetConfigDialog', () => {
     internals(fixture).submit();
     expect(applied).toEqual([]);
     fixture.detectChanges();
-    expect(document.body.textContent).toContain('Entre 7 y 90.');
+    expect(document.body.textContent).toContain('Between 7 and 90.');
   });
 
   it('asks for a saved filter or a query on a filter gadget', () => {
@@ -60,7 +60,7 @@ describe('GadgetConfigDialog', () => {
     internals(fixture).submit();
     expect(applied).toEqual([]);
     fixture.detectChanges();
-    expect(document.body.textContent).toContain('Elige un filtro guardado o escribe una consulta.');
+    expect(document.body.textContent).toContain('Choose a saved filter or write a query.');
 
     internals(fixture).form.controls['query'].setValue('statusCategory != done');
     internals(fixture).submit();
@@ -76,8 +76,8 @@ describe('GadgetConfigDialog', () => {
   });
 
   it('keeps the text of a text gadget', () => {
-    const { fixture, applied } = render('text', { markdown: 'Hola' }, 'Aviso');
+    const { fixture, applied } = render('text', { markdown: 'Hello' }, 'Notice');
     internals(fixture).submit();
-    expect(applied[0]).toEqual({ title: 'Aviso', config: { markdown: 'Hola' } });
+    expect(applied[0]).toEqual({ title: 'Notice', config: { markdown: 'Hello' } });
   });
 });
