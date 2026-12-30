@@ -75,9 +75,9 @@ const versionSuggestSQL = `SELECT DISTINCT ON (lower(v.name)) v.name AS value, v
 
 var staticSuggestions = map[string][]port.ValueSuggestion{
 	"statuscategory": {
-		{Value: "todo", Label: "Por hacer"},
-		{Value: "in_progress", Label: "En curso"},
-		{Value: "done", Label: "Hecho"},
+		{Value: "todo", Label: "To Do"},
+		{Value: "in_progress", Label: "In Progress"},
+		{Value: "done", Label: "Done"},
 	},
 	"flagged": {{Value: "true", Label: "Sí"}, {Value: "false", Label: "No"}},
 }
