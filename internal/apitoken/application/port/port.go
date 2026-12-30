@@ -13,6 +13,8 @@ import (
 // Repository stores tokens.
 type Repository interface {
 	Insert(ctx context.Context, t *domain.Token, hash string) error
+	// LockUser serializes token creation for a user until the surrounding transaction ends.
+	LockUser(ctx context.Context, userID uuid.UUID) error
 	// CountActive counts the tokens of a user that are neither revoked nor expired at now.
 	CountActive(ctx context.Context, userID uuid.UUID, now time.Time) (int, error)
 	// List returns the tokens of a user that are not logically deleted; includeRevoked also returns the revoked ones.
