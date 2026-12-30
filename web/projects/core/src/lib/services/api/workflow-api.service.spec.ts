@@ -9,12 +9,12 @@ import { WorkflowApiService } from './workflow-api.service';
 
 const PROJECT = 'proj-1';
 const VIEW_DTO = {
-  statuses: [{ id: 's1', name: 'To Do', category: 'todo', position: 0, issue_count: 3 }],
+  statuses: [{ id: 's1', name: 'Por hacer', category: 'todo', position: 0, issue_count: 3 }],
   initial_status_id: 's1',
   transitions: [
     {
       id: 'start',
-      name: 'Start',
+      name: 'Iniciar',
       from: null,
       to: 's1',
       conditions: [{ type: 'is_assignee' }],
@@ -55,7 +55,7 @@ describe('WorkflowApiService', () => {
     expect(version).toBe(4);
     expect(transition).toEqual({
       id: 'start',
-      name: 'Start',
+      name: 'Iniciar',
       from: [],
       to: 's1',
       conditions: [{ type: 'is_assignee', params: {} }],
@@ -84,7 +84,7 @@ describe('WorkflowApiService', () => {
     expect(request.request.body.initial_ref).toBe('s1');
     expect(request.request.body.status_mapping).toEqual({ old: 's1' });
     request.flush({
-      data: { ...VIEW_DTO, warnings: [{ path: 'x', code: 'w', message: 'Notice' }] },
+      data: { ...VIEW_DTO, warnings: [{ path: 'x', code: 'w', message: 'Aviso' }] },
     });
   });
 
@@ -103,12 +103,12 @@ describe('WorkflowApiService', () => {
       {
         error: {
           code: 'workflow.status_mapping_required',
-          message: 'missing',
+          message: 'falta',
           details: [
             {
               path: 'transitions[3].to',
               code: 'workflow.unknown_status',
-              message: 'Unknown status',
+              message: 'Estado desconocido',
             },
           ],
           mapping_required: [{ status_id: 's9', name: 'Viejo', issue_count: 2 }],
@@ -121,7 +121,7 @@ describe('WorkflowApiService', () => {
       {
         field: 'transitions[3].to',
         code: 'workflow.unknown_status',
-        message: 'Unknown status',
+        message: 'Estado desconocido',
       },
     ]);
     expect(error?.mappingRequired).toEqual([{ statusId: 's9', name: 'Viejo', issueCount: 2 }]);
@@ -175,7 +175,7 @@ describe('WorkflowApiService', () => {
           description: 'd',
           definition: {
             initial_ref: 'todo',
-            statuses: [{ ref: 'todo', name: 'To Do', category: 'todo' }],
+            statuses: [{ ref: 'todo', name: 'Por hacer', category: 'todo' }],
             transitions: [{ id: 'a', name: 'A', from: ['todo'], to: 'todo' }],
           },
         },
