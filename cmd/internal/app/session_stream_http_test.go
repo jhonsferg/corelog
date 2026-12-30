@@ -164,7 +164,7 @@ func TestNewLoginAlertReachesOtherSessionsThroughTheStream(t *testing.T) {
 		t.Fatalf("notification: %v", note)
 	}
 	extra, _ := note["data"].(map[string]any)
-	if extra["session_id"] != sessionB.String() || extra["title"] != "Nuevo inicio de sesión" {
+	if extra["session_id"] != sessionB.String() || extra["title"] != "New sign-in" {
 		t.Fatalf("alert data: %v", extra)
 	}
 	streamA.until("event: session")
