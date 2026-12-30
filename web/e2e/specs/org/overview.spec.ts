@@ -11,19 +11,19 @@ test.describe('organization overview', () => {
     await expect(page.getByRole('heading', { name: 'Acme', exact: true })).toBeVisible();
 
     const tiles = page.getByTestId('overview-tiles');
-    await expect(tiles).toContainText('Members');
-    await expect(tiles).toContainText('Projects');
-    await expect(tiles).toContainText('Pending invitations');
+    await expect(tiles).toContainText('Miembros');
+    await expect(tiles).toContainText('Proyectos');
+    await expect(tiles).toContainText('Invitaciones pendientes');
     await expect(
       page.getByTestId('overview-activity').or(page.getByTestId('overview-activity-empty')),
     ).toBeVisible();
 
     const shortcuts = page.getByTestId('overview-shortcuts');
-    await expect(shortcuts.getByRole('link', { name: /Notifications/ })).toBeVisible();
+    await expect(shortcuts.getByRole('link', { name: /Notificaciones/ })).toBeVisible();
     // Platform-only pages are not offered to an organization administrator.
-    await expect(shortcuts.getByRole('link', { name: /Mail queue/ })).toHaveCount(0);
+    await expect(shortcuts.getByRole('link', { name: /Cola de correo/ })).toHaveCount(0);
 
-    await shortcuts.getByRole('link', { name: /Members/ }).click();
+    await shortcuts.getByRole('link', { name: /Miembros/ }).click();
     await expect(page).toHaveURL(/\/organization\/members$/);
   });
 
@@ -31,8 +31,8 @@ test.describe('organization overview', () => {
     const page = await as('admin');
     await page.goto(appPath('/organization/overview'));
     const shortcuts = page.getByTestId('overview-shortcuts');
-    await expect(shortcuts.getByRole('link', { name: /Mail queue/ })).toBeVisible();
-    await expect(shortcuts.getByRole('link', { name: /Scheduled jobs/ })).toBeVisible();
+    await expect(shortcuts.getByRole('link', { name: /Cola de correo/ })).toBeVisible();
+    await expect(shortcuts.getByRole('link', { name: /Trabajos programados/ })).toBeVisible();
   });
 
   test('a member without permissions cannot enter the overview', async ({ as }) => {
