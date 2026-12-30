@@ -541,12 +541,12 @@ func TestDeliverySuccessAndNetworkError(t *testing.T) {
 		t.Fatalf("success: %+v", d)
 	}
 	_ = e.svc.Capture(ctx, event(2))
-	e.sender.err = errors.New("destino bloqueado: direccion no permitida")
+	e.sender.err = errors.New("target blocked: address not allowed")
 	if _, err := e.svc.RunDue(ctx); err != nil {
 		t.Fatal(err)
 	}
 	d := e.repo.deliveries[1]
-	if d.Status != domain.StatusFailed || d.ResponseStatus != nil || !strings.Contains(d.ResponseExcerpt, "bloqueado") {
+	if d.Status != domain.StatusFailed || d.ResponseStatus != nil || !strings.Contains(d.ResponseExcerpt, "blocked") {
 		t.Fatalf("network error: %+v", d)
 	}
 	// A redirect (3xx) is a failed delivery.
