@@ -1,11 +1,11 @@
 @if (activity(); as items) {
   @if (items.length === 0) {
     <app-empty-state
-      title="Aún no hay actividad"
-      description="Los cambios en las incidencias de tus proyectos aparecerán aquí."
+      title="No activity yet"
+      description="Changes to the issues of your projects will appear here."
     />
   } @else {
-    <ul class="gadget-lists" aria-label="Actividad reciente">
+    <ul class="gadget-lists" aria-label="Recent activity">
       @for (item of items; track item.id) {
         <li class="gadget-lists__item">
           <span class="gadget-lists__main">
@@ -24,17 +24,19 @@
 } @else if (projects(); as items) {
   @if (items.length === 0) {
     <app-empty-state
-      title="Aún no has abierto proyectos"
-      description="Los proyectos que visites aparecerán aquí."
+      title="You have not opened any projects yet"
+      description="The projects you visit will appear here."
     />
   } @else {
-    <ul class="gadget-lists" aria-label="Proyectos recientes">
+    <ul class="gadget-lists" aria-label="Recent projects">
       @for (item of items; track item.id) {
         <li class="gadget-lists__item">
           <app-project-avatar [name]="item.name" [projectKey]="item.key" [size]="32" />
           <span class="gadget-lists__main">
             <a class="gadget-lists__link" [routerLink]="projectLink(item)">{{ item.name }}</a>
-            <span class="gadget-lists__meta">{{ item.key }} - visto {{ when(item.viewedAt) }}</span>
+            <span class="gadget-lists__meta"
+              >{{ item.key }} - viewed {{ when(item.viewedAt) }}</span
+            >
           </span>
         </li>
       }
@@ -43,11 +45,11 @@
 } @else if (favorites(); as items) {
   @if (items.length === 0) {
     <app-empty-state
-      title="Aún no tienes favoritos"
-      description="Marca con una estrella proyectos, filtros o paneles para tenerlos aquí."
+      title="You have no favorites yet"
+      description="Star projects, filters or dashboards to have them here."
     />
   } @else {
-    <ul class="gadget-lists" aria-label="Favoritos">
+    <ul class="gadget-lists" aria-label="Favorites">
       @for (item of items; track item.type + item.id) {
         <li class="gadget-lists__item">
           <i class="pi pi-star-fill gadget-lists__star" aria-hidden="true"></i>
@@ -62,11 +64,11 @@
 } @else if (upcoming(); as items) {
   @if (items.length === 0) {
     <app-empty-state
-      title="Nada en los próximos días"
-      description="Los eventos del calendario y las fechas de tus sprints aparecerán aquí."
+      title="Nothing in the coming days"
+      description="Calendar events and your sprint dates will appear here."
     />
   } @else {
-    <ul class="gadget-lists" aria-label="Próximos eventos">
+    <ul class="gadget-lists" aria-label="Upcoming events">
       @for (item of items; track item.title + item.startsAt) {
         <li class="gadget-lists__item">
           <span class="gadget-lists__main">
