@@ -15,7 +15,7 @@ const ACCOUNT = {
   lastName: 'Torres',
   phone: '+51 912 345 678',
   email: 'ana.legal@corelog.test',
-  password: 'Secreta-12345',
+  password: 'Secretive-12345',
 };
 
 /** The dialog mask covers the whole viewport and the panel is centered and fully inside it. */
@@ -46,9 +46,9 @@ async function expectCoversViewport(page: Page): Promise<void> {
   expect(Math.abs(panel.x + panel.width / 2 - viewport.width / 2)).toBeLessThanOrEqual(2);
 }
 
-test.describe('documentos legales en el último paso del registro', () => {
+test.describe('legal documents on the last registration step', () => {
   for (const viewport of VIEWPORTS) {
-    test(`la ventana cubre toda la pantalla (${viewport.width}x${viewport.height})`, async ({
+    test(`the window covers the whole screen (${viewport.width}x${viewport.height})`, async ({
       page,
     }) => {
       await page.setViewportSize(viewport);
@@ -62,35 +62,31 @@ test.describe('documentos legales en el último paso del registro', () => {
         .evaluate((el) => getComputedStyle(el).transform);
       expect(transform).toBe('none');
 
-      const link = page.getByRole('button', { name: 'Política de privacidad', exact: true });
+      const link = page.getByRole('button', { name: 'Privacy policy', exact: true });
       await link.first().click();
       const dialog = page.getByRole('dialog', { name: 'Política de privacidad' });
       await expect(dialog).toBeVisible();
-      await expect(dialog.getByText(/Versión \d+/)).toBeVisible();
+      await expect(dialog.getByText(/Version \d+/)).toBeVisible();
       await expectCoversViewport(page);
 
       // Escape closes without ticking.
       await page.keyboard.press('Escape');
       await expect(dialog).toBeHidden();
-      await expect(
-        page.getByRole('checkbox', { name: /Política de privacidad/ }),
-      ).not.toBeChecked();
+      await expect(page.getByRole('checkbox', { name: /Privacy policy/ })).not.toBeChecked();
 
-      // "Cerrar" closes without ticking too.
+      // "Close" closes without ticking too.
       await link.first().click();
       await expect(dialog).toBeVisible();
-      await dialog.getByRole('button', { name: 'Cerrar', exact: true }).last().click();
+      await dialog.getByRole('button', { name: 'Close', exact: true }).last().click();
       await expect(dialog).toBeHidden();
-      await expect(
-        page.getByRole('checkbox', { name: /Política de privacidad/ }),
-      ).not.toBeChecked();
+      await expect(page.getByRole('checkbox', { name: /Privacy policy/ })).not.toBeChecked();
 
       // Accepting ticks the checkbox.
       await link.first().click();
       await expect(dialog).toBeVisible();
-      await page.getByRole('button', { name: 'Aceptar y cerrar' }).click();
+      await page.getByRole('button', { name: 'Accept and close' }).click();
       await expect(dialog).toBeHidden();
-      await expect(page.getByRole('checkbox', { name: /Política de privacidad/ })).toBeChecked();
+      await expect(page.getByRole('checkbox', { name: /Privacy policy/ })).toBeChecked();
     });
   }
 });
