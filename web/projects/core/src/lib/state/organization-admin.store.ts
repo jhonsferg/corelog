@@ -66,7 +66,7 @@ export class OrganizationAdminStore {
         .listMembers(organizationId)
         .pipe(
           catchError((error: unknown) =>
-            this.readFailure(error, 'No se pudo cargar el directorio.'),
+            this.readFailure(error, 'The directory could not be loaded.'),
           ),
         ),
     );
@@ -74,7 +74,7 @@ export class OrganizationAdminStore {
 
   changeMemberRole(organizationId: string, userId: string, role: OrgRole): Observable<void> {
     return this.api.changeMemberRole(organizationId, userId, role).pipe(
-      catchError((error: unknown) => this.writeFailure(error, 'No se pudo cambiar el rol.')),
+      catchError((error: unknown) => this.writeFailure(error, 'The role could not be changed.')),
       tap(() => {
         this.membersState.update((list) =>
           list?.map((member) => (member.userId === userId ? { ...member, role } : member)),
@@ -85,7 +85,7 @@ export class OrganizationAdminStore {
 
   removeMember(organizationId: string, userId: string): Observable<void> {
     return this.api.removeMember(organizationId, userId).pipe(
-      catchError((error: unknown) => this.writeFailure(error, 'No se pudo quitar al miembro.')),
+      catchError((error: unknown) => this.writeFailure(error, 'The member could not be removed.')),
       tap(() => {
         this.membersState.update((list) => list?.filter((member) => member.userId !== userId));
       }),
@@ -97,7 +97,7 @@ export class OrganizationAdminStore {
       .transferOwnership(organizationId, userId)
       .pipe(
         catchError((error: unknown) =>
-          this.writeFailure(error, 'No se pudo transferir la propiedad.'),
+          this.writeFailure(error, 'Ownership could not be transferred.'),
         ),
       );
   }
@@ -111,7 +111,7 @@ export class OrganizationAdminStore {
         .listInvitations(organizationId, next)
         .pipe(
           catchError((error: unknown) =>
-            this.readFailure(error, 'No se pudieron cargar las invitaciones.'),
+            this.readFailure(error, 'The invitations could not be loaded.'),
           ),
         ),
     );
@@ -123,7 +123,7 @@ export class OrganizationAdminStore {
   ): Observable<InvitationCreated[]> {
     return this.api.createInvitations(organizationId, items).pipe(
       catchError((error: unknown) =>
-        this.writeFailure(error, 'No se pudieron enviar las invitaciones.'),
+        this.writeFailure(error, 'The invitations could not be sent.'),
       ),
       tap((created) => {
         this.createdState.set(created);
@@ -136,7 +136,7 @@ export class OrganizationAdminStore {
   resendInvitation(organizationId: string, invitationId: string): Observable<InvitationCreated> {
     return this.api.resendInvitation(organizationId, invitationId).pipe(
       catchError((error: unknown) =>
-        this.writeFailure(error, 'No se pudo reenviar la invitación.'),
+        this.writeFailure(error, 'The invitation could not be resent.'),
       ),
       tap((created) => {
         this.createdState.set([created]);
@@ -147,7 +147,9 @@ export class OrganizationAdminStore {
 
   revokeInvitation(organizationId: string, invitationId: string): Observable<void> {
     return this.api.revokeInvitation(organizationId, invitationId).pipe(
-      catchError((error: unknown) => this.writeFailure(error, 'No se pudo revocar la invitación.')),
+      catchError((error: unknown) =>
+        this.writeFailure(error, 'The invitation could not be revoked.'),
+      ),
       tap(() => this.refreshInvitations(organizationId)),
     );
   }
@@ -161,7 +163,7 @@ export class OrganizationAdminStore {
       .updateOrganization(organizationId, patch)
       .pipe(
         catchError((error: unknown) =>
-          this.writeFailure(error, 'No se pudo guardar la configuración.'),
+          this.writeFailure(error, 'The settings could not be saved.'),
         ),
       );
   }
@@ -184,7 +186,7 @@ export class OrganizationAdminStore {
 
   uploadLogo(organizationId: string, file: File): Observable<void> {
     return this.api.uploadLogo(organizationId, file).pipe(
-      catchError((error: unknown) => this.writeFailure(error, 'No se pudo subir el logo.')),
+      catchError((error: unknown) => this.writeFailure(error, 'The logo could not be uploaded.')),
       tap(() => {
         this.orgStore.setOrgLogo(organizationId, true);
         this.loadLogo(organizationId);
@@ -195,7 +197,7 @@ export class OrganizationAdminStore {
 
   removeLogo(organizationId: string): Observable<void> {
     return this.api.deleteLogo(organizationId).pipe(
-      catchError((error: unknown) => this.writeFailure(error, 'No se pudo quitar el logo.')),
+      catchError((error: unknown) => this.writeFailure(error, 'The logo could not be removed.')),
       tap(() => {
         this.replaceLogo(null);
         this.orgStore.setOrgLogo(organizationId, false);
@@ -209,7 +211,7 @@ export class OrganizationAdminStore {
       .deleteOrganization(organizationId, confirmSlug)
       .pipe(
         catchError((error: unknown) =>
-          this.writeFailure(error, 'No se pudo eliminar la organización.'),
+          this.writeFailure(error, 'The organization could not be deleted.'),
         ),
       );
   }
@@ -219,7 +221,7 @@ export class OrganizationAdminStore {
       .leave(organizationId)
       .pipe(
         catchError((error: unknown) =>
-          this.writeFailure(error, 'No se pudo salir de la organización.'),
+          this.writeFailure(error, 'You could not leave the organization.'),
         ),
       );
   }
