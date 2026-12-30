@@ -80,7 +80,7 @@ func TestConsumerStoresMappedEvent(t *testing.T) {
 		t.Fatalf("stored %d entries, want 1", len(repo.entries))
 	}
 	got := repo.entries[0]
-	if got.Summary != "Ana creó el proyecto \"Web\"" || got.OrganizationID == nil || *got.OrganizationID != org {
+	if got.Summary != "Ana created the project \"Web\"" || got.OrganizationID == nil || *got.OrganizationID != org {
 		t.Fatalf("unexpected entry %+v", got)
 	}
 	if !got.CreatedAt.Equal(now) {
@@ -161,7 +161,7 @@ func TestConsumerResolvesActorNameWhenPayloadHasNone(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := repo.entries[0].Summary; got != "Luis Gómez restableció su contraseña" {
+	if got := repo.entries[0].Summary; got != "Luis Gómez reset their password" {
 		t.Fatalf("summary = %q", got)
 	}
 }
