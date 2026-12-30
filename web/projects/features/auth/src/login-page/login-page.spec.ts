@@ -79,7 +79,7 @@ async function settle(fixture: ComponentFixture<LoginPage>): Promise<void> {
 }
 
 describe('LoginPage', () => {
-  it('shows the Spanish validation messages when the form is submitted empty', async () => {
+  it('shows the validation messages when the form is submitted empty', async () => {
     const { fixture, el, login } = setup();
     submit(el);
     await settle(fixture);
