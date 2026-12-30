@@ -98,7 +98,7 @@ func scanToken(src string, i int) (Token, int) {
 				return opToken(i, 2, OpNotContains), i + 2
 			}
 		}
-		return illegal(i, 1, "invalid operator: expected '=' or '~' after '!'"), i + 1
+		return illegal(i, 1, "operador no válido: se esperaba '=' o '~' después de '!'"), i + 1
 	}
 	if isDigit(src[i]) || ((src[i] == '+' || src[i] == '-') && i+1 < len(src) && isDigit(src[i+1])) {
 		return scanNumeric(src, i)
@@ -107,7 +107,7 @@ func scanToken(src string, i int) (Token, int) {
 	if isWordStart(r) {
 		return scanWord(src, i)
 	}
-	return illegal(i, w, fmt.Sprintf("invalid character '%s'", src[i:i+w])), i + w
+	return illegal(i, w, fmt.Sprintf("carácter no válido '%s'", src[i:i+w])), i + w
 }
 
 func opToken(pos, n int, op Op) Token {
@@ -141,7 +141,7 @@ func scanString(src string, i int) (Token, int) {
 		b.WriteString(src[j : j+w])
 		j += w
 	}
-	return illegal(i, len(src)-i, "unterminated string"), len(src)
+	return illegal(i, len(src)-i, "cadena sin cerrar"), len(src)
 }
 
 // scanNumeric reads an integer, a decimal, a relative date or, when digits
@@ -189,11 +189,11 @@ func scanCustomField(src string, i int) (Token, int) {
 	start := i + 3
 	end := strings.IndexByte(src[start:], ']')
 	if end < 0 {
-		return illegal(i, len(src)-i, "unclosed custom field: expected ']'"), len(src)
+		return illegal(i, len(src)-i, "campo personalizado sin cerrar: se esperaba ']'"), len(src)
 	}
 	k := start + end + 1
 	if strings.TrimSpace(src[start:start+end]) == "" {
-		return illegal(i, k-i, "empty custom field key"), k
+		return illegal(i, k-i, "clave de campo personalizado vacía"), k
 	}
 	return Token{Kind: TokCustomField, Text: src[i:k], Pos: i, Len: k - i}, k
 }
