@@ -224,7 +224,7 @@ func TestAvatarUploadSniffsContentNotHeader(t *testing.T) {
 		t.Fatalf("valid PNG with lying header = %d", rec.Code)
 	}
 	// Plain text declared as image/png is rejected: the declared type is ignored in favour of the bytes.
-	rec := env.upload(t, []byte("<html>no soy una imagen</html>"), "image/png")
+	rec := env.upload(t, []byte("<html>I am not an image</html>"), "image/png")
 	if rec.Code != http.StatusUnprocessableEntity {
 		t.Fatalf("text with image header = %d, want 422", rec.Code)
 	}
