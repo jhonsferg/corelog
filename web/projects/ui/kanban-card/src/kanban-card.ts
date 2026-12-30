@@ -29,7 +29,7 @@ const MAX_LABELS = 2;
 
 /**
  * Card of a board column: type, key, summary, priority, assignee, labels, points, epic, subtasks and flag.
- * The summary is a link to the issue that covers the whole card. Editors also get a "Mover a" menu and the
+ * The summary is a link to the issue that covers the whole card. Editors also get a "Move to" menu and the
  * Alt+Arrow shortcuts, the keyboard alternative to dragging.
  */
 @Component({
@@ -43,7 +43,7 @@ export class KanbanCard {
   readonly card = input.required<BoardViewCard>();
   /** Fields to show; an empty list hides everything but the summary. */
   readonly fields = input<readonly BoardCardField[]>(KANBAN_CARD_ALL_FIELDS);
-  /** Columns offered by the "Mover a" menu. Without targets the menu is hidden. */
+  /** Columns offered by the "Move to" menu. Without targets the menu is hidden. */
   readonly targets = input<readonly KanbanMoveTarget[]>([]);
   /** Draws the card as the carried preview. */
   readonly dragging = input(false);
