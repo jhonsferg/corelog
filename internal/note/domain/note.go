@@ -23,7 +23,7 @@ const (
 var Colors = []string{"yellow", "blue", "green", "pink", "purple", "orange", "red", "gray"}
 
 var (
-	ErrNotFound      = apperror.WithCode(apperror.KindNotFound, "note.not_found", "nota no encontrada")
+	ErrNotFound      = apperror.WithCode(apperror.KindNotFound, "note.not_found", "note not found")
 	ErrLinkForbidden = apperror.WithCode(apperror.KindNotFound, "note.link_forbidden", "the item to link does not exist or you cannot see it")
 	ErrInvalid       = apperror.WithCode(apperror.KindValidation, "note.invalid", "note data not valid")
 )
@@ -178,7 +178,7 @@ func (n *Note) setColor(raw string) error {
 		color = DefaultColor
 	}
 	if !IsValidColor(color) {
-		return invalid("color", "color no reconocido")
+		return invalid("color", "color not recognized")
 	}
 	n.Color = color
 	return nil
