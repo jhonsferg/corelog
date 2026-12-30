@@ -12,7 +12,7 @@ import { THEME_STORAGE_KEY } from '../../lib/storage-state.ts';
 import { waitForImages } from '../../lib/wait.ts';
 import { expect, test } from '../../fixtures/test.ts';
 
-test.describe('pantalla de login', () => {
+test.describe('login screen', () => {
   test.beforeEach(async ({ page }, testInfo) => {
     // Without a stored choice the access screens are dark, so each project stores its theme explicitly.
     const theme = testInfo.project.name.endsWith('-dark') ? 'dark' : 'light';
@@ -25,35 +25,35 @@ test.describe('pantalla de login', () => {
     );
   });
 
-  test('muestra el formulario de acceso y el panel de marca', async ({ page }) => {
+  test('shows the access form and the brand panel', async ({ page }) => {
     await page.goto(appPath('/login'));
     await waitForImages(page);
 
-    await expect(page.getByRole('heading', { name: 'Iniciar sesión' })).toBeVisible();
-    await expect(page.getByLabel('Correo electrónico')).toBeVisible();
-    await expect(page.getByRole('textbox', { name: 'Contraseña' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Crear una' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+    await expect(page.getByLabel('Email')).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Password' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Create one' })).toBeVisible();
   });
 
-  test('muestra el carrusel de imagenes en pantallas amplias y el fondo en moviles', async ({
+  test('shows the image carousel on wide screens and the background on phones', async ({
     page,
   }) => {
     await page.goto(appPath('/login'));
     await waitForImages(page);
 
-    const carousel = page.getByRole('region', { name: 'Equipos trabajando con CoreLog' });
+    const carousel = page.getByRole('region', { name: 'Teams working with CoreLog' });
     const viewport = page.viewportSize();
     if (viewport && viewport.width <= 720) {
       await expect(carousel).toHaveCount(0);
-      await expect(page.getByRole('button', { name: 'Iniciar sesión' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
       return;
     }
     await expect(carousel).toBeVisible();
-    await expect(carousel.getByRole('button', { name: 'Imagen siguiente' })).toBeVisible();
-    await expect(carousel.getByRole('button', { name: /^Ir a la imagen/ })).toHaveCount(4);
+    await expect(carousel.getByRole('button', { name: 'Next image' })).toBeVisible();
+    await expect(carousel.getByRole('button', { name: /^Go to image/ })).toHaveCount(4);
   });
 
-  test('el boton flotante cambia el tema, que persiste al recargar y tras iniciar sesion', async ({
+  test('the floating button changes the theme, which persists on reload and after signing in', async ({
     page,
   }, testInfo) => {
     const { password } = readE2eEnv();
@@ -73,38 +73,38 @@ test.describe('pantalla de login', () => {
     await expect(html).toHaveAttribute('data-theme', startsDark ? 'light' : 'dark');
 
     test.skip(!password, 'E2E_USER_PASSWORD is not set');
-    await page.getByLabel('Correo electrónico').fill('admin@corelog.local');
-    await page.getByRole('textbox', { name: 'Contraseña' }).fill(password ?? '');
-    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+    await page.getByLabel('Email').fill('admin@corelog.local');
+    await page.getByRole('textbox', { name: 'Password' }).fill(password ?? '');
+    await page.getByRole('button', { name: 'Sign in' }).click();
     await expect(page).toHaveURL(/\/(issues|dashboard)/);
     await expect(html).toHaveAttribute('data-theme', startsDark ? 'light' : 'dark');
   });
 
-  test('inicia sesion con credenciales validas y llega a incidencias', async ({ page }) => {
+  test('signs in with valid credentials and reaches issues', async ({ page }) => {
     const { password } = readE2eEnv();
     test.skip(!password, 'E2E_USER_PASSWORD is not set');
 
     await page.goto(appPath('/login'));
-    await page.getByLabel('Correo electrónico').fill('admin@corelog.local');
-    await page.getByRole('textbox', { name: 'Contraseña' }).fill(password ?? '');
-    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+    await page.getByLabel('Email').fill('admin@corelog.local');
+    await page.getByRole('textbox', { name: 'Password' }).fill(password ?? '');
+    await page.getByRole('button', { name: 'Sign in' }).click();
 
     await expect(page).toHaveURL(/\/(issues|dashboard)/);
   });
 
   // The three public access screens share one layout: each is audited with the same split template.
   const AUDITED: ReadonlyArray<{ name: string; path: string; heading: string }> = [
-    { name: 'login', path: '/login', heading: 'Iniciar sesión' },
-    { name: 'register', path: '/register', heading: 'Crear cuenta' },
+    { name: 'login', path: '/login', heading: 'Sign in' },
+    { name: 'register', path: '/register', heading: 'Create account' },
     {
       name: 'invite',
       path: '/invite/token-que-no-existe-e2e',
-      heading: 'Invitación no disponible',
+      heading: 'Invitation unavailable',
     },
   ];
 
   for (const screen of AUDITED) {
-    test(`la pantalla ${screen.name} cumple la auditoria de layout`, async ({ page }, testInfo) => {
+    test(`the ${screen.name} screen passes the layout audit`, async ({ page }, testInfo) => {
       await page.goto(appPath(screen.path));
       await waitForImages(page);
       // The audit measures the settled form: wait until the heading has rendered.
@@ -136,10 +136,10 @@ test.describe('pantalla de login', () => {
     });
   }
 
-  test.describe('@visual captura de login', () => {
+  test.describe('@visual login capture', () => {
     skipVisualOutsideLinux();
 
-    test('banner y formulario coinciden con la linea base', async ({ page }) => {
+    test('banner and form match the baseline', async ({ page }) => {
       // Reduced motion keeps the carousel on its first photograph, so the capture is deterministic.
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(appPath('/login'));
