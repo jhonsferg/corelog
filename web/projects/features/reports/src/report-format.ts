@@ -16,7 +16,7 @@ export function formatNumber(value: number): string {
   return NUMBER.format(value);
 }
 
-/** Text of a table cell by column type: dates as mm/dd/yyyy, numbers with Spanish separators, percents with a sign. */
+/** Text of a table cell by column type: dates as mm/dd/yyyy, numbers with en-US separators, percents with a sign. */
 export function formatCell(value: ReportCell | undefined, type: ReportColumnType): string {
   if (value === null || value === undefined || value === '') return EMPTY_CELL;
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
