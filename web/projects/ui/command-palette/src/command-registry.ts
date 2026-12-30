@@ -1,11 +1,11 @@
 import { Injectable, signal } from '@angular/core';
 
-/** Sections of the command list. Search hits use their own sections (Projects, Issues). */
-export type CommandGroup = 'Actions' | 'Navigation';
+/** Sections of the command list. Search hits use their own sections (Proyectos, Incidencias). */
+export type CommandGroup = 'Acciones' | 'Navegación';
 
 export interface Command {
   readonly id: string;
-  /** Label shown in the palette. */
+  /** Spanish label shown in the palette. */
   readonly title: string;
   /** Extra words that match the query (synonyms, English names). */
   readonly keywords?: readonly string[];
