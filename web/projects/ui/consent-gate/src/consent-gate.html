@@ -1,7 +1,7 @@
 <app-dialog
   size="md"
-  heading="We updated our legal documents"
-  subtitle="To keep using CoreLog, read and accept the current version."
+  heading="Actualizamos nuestros documentos legales"
+  subtitle="Para seguir usando CoreLog, lee y acepta la versión vigente."
   [open]="open()"
   [dismissable]="false"
   [showClose]="false"
@@ -14,9 +14,9 @@
       @for (item of pending(); track item.slug) {
         <li class="consent-gate__item">
           <app-legal-consent-checkbox
-            before="I have read and accept"
+            before="He leído y acepto"
             [linkLabel]="item.title"
-            [after]="'(version ' + item.version + ')'"
+            [after]="'(versión ' + item.version + ')'"
             [required]="true"
             [ngModel]="isTicked(item.slug)"
             (ngModelChange)="toggle(item.slug, $event)"
@@ -26,10 +26,10 @@
       }
     </ul>
   </div>
-  <p-button dialogFooter label="Sign out" severity="secondary" (onClick)="logout()" />
+  <p-button dialogFooter label="Cerrar sesión" severity="secondary" (onClick)="logout()" />
   <p-button
     dialogFooter
-    label="Accept and continue"
+    label="Aceptar y continuar"
     [disabled]="!allTicked()"
     [loading]="loading()"
     (onClick)="accept()"
