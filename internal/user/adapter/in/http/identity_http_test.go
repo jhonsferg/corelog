@@ -197,7 +197,7 @@ func TestIdentityHTTP_RegisterPasswordConfirmation(t *testing.T) {
 			if status != http.StatusUnprocessableEntity || data["code"] != "user.password_mismatch" {
 				t.Fatalf("status %d: %v", status, data)
 			}
-			if data["message"] != "Las contraseñas no coinciden" {
+			if data["message"] != "The passwords do not match" {
 				t.Errorf("message %v", data["message"])
 			}
 			details, _ := data["details"].([]any)
