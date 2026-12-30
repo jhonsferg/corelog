@@ -25,10 +25,10 @@ import { UserAvatar } from '@corelog/ui/user-avatar';
 import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
 import { catchError, map, of, switchMap } from 'rxjs';
 
-const LOAD_FAILED_MESSAGE = 'The person could not be loaded.';
-const NOT_FOUND_TITLE = 'Person not found';
+const LOAD_FAILED_MESSAGE = 'No se pudo cargar la persona.';
+const NOT_FOUND_TITLE = 'Persona no encontrada';
 const NOT_FOUND_DESCRIPTION =
-  'This person is not part of the active organization or no longer exists.';
+  'Esta persona no forma parte de la organización activa o ya no existe.';
 
 interface PersonData {
   readonly person: PersonProfile;
@@ -137,7 +137,7 @@ export class PersonPage {
   });
 
   protected readonly crumbs = computed<BreadcrumbItem[]>(() => [
-    { label: 'People', to: '..' },
+    { label: 'Personas', to: '..' },
     { label: this.displayName() },
   ]);
 
