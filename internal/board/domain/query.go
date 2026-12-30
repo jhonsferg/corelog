@@ -65,7 +65,7 @@ func tokenize(input string) ([]token, error) {
 				sb.WriteRune(runes[j])
 			}
 			if j >= len(runes) {
-				return nil, fmt.Errorf("falta cerrar las comillas")
+				return nil, fmt.Errorf("a closing quote is missing")
 			}
 			tokens = append(tokens, token{text: sb.String(), quoted: true})
 			i = j + 1
@@ -78,7 +78,7 @@ func tokenize(input string) ([]token, error) {
 				i += 2
 				break
 			}
-			return nil, fmt.Errorf("carácter inesperado %q", r)
+			return nil, fmt.Errorf("unexpected character %q", r)
 		default:
 			j := i
 			for j < len(runes) && !unicode.IsSpace(runes[j]) && !strings.ContainsRune(`(),=~!"`, runes[j]) {
@@ -115,7 +115,7 @@ func ParseQuery(input string) (*Query, error) {
 	value := func() (string, bool, error) {
 		t, ok := next()
 		if !ok || (!t.quoted && strings.ContainsAny(t.text, "(),=~") && !strings.EqualFold(t.text, "currentUser()")) {
-			return "", false, fmt.Errorf("se esperaba un valor")
+			return "", false, fmt.Errorf("a value was expected")
 		}
 		return t.text, !t.quoted && strings.EqualFold(t.text, "currentUser()"), nil
 	}
@@ -123,22 +123,22 @@ func ParseQuery(input string) (*Query, error) {
 		if len(q.clauses) > 0 {
 			t, _ := next()
 			if t.quoted || !strings.EqualFold(t.text, "and") {
-				return nil, fmt.Errorf("se esperaba AND antes de %q", t.text)
+				return nil, fmt.Errorf("AND was expected before %q", t.text)
 			}
 		}
 		ft, ok := next()
 		field := strings.ToLower(ft.text)
 		if !ok || ft.quoted || !queryFields[field] {
-			return nil, fmt.Errorf("campo desconocido %q (usa assignee, labels, priority, type, status, text o flagged)", ft.text)
+			return nil, fmt.Errorf("unknown field %q (use assignee, labels, priority, type, status, text or flagged)", ft.text)
 		}
 		ot, ok := next()
 		if !ok {
-			return nil, fmt.Errorf("falta el operador después de %s", field)
+			return nil, fmt.Errorf("the operator is missing after %s", field)
 		}
 		c := clause{field: field}
 		switch op := strings.ToLower(ot.text); {
 		case ot.quoted:
-			return nil, fmt.Errorf("operador no válido %q", ot.text)
+			return nil, fmt.Errorf("operator not valid %q", ot.text)
 		case op == "=" || op == "!=":
 			c.op = op
 			v, me, err := value()
@@ -150,13 +150,13 @@ func ParseQuery(input string) (*Query, error) {
 			c.op = "~"
 			t, ok := next()
 			if !ok {
-				return nil, fmt.Errorf("se esperaba un texto después de ~")
+				return nil, fmt.Errorf("a text was expected after ~")
 			}
 			c.values, c.me = []string{t.text}, []bool{false}
 		case op == "in":
 			c.op = "in"
 			if t, ok := next(); !ok || t.text != "(" {
-				return nil, fmt.Errorf("se esperaba ( después de in")
+				return nil, fmt.Errorf("( was expected after in")
 			}
 			for {
 				v, me, err := value()
@@ -166,32 +166,32 @@ func ParseQuery(input string) (*Query, error) {
 				c.values, c.me = append(c.values, v), append(c.me, me)
 				t, ok := next()
 				if !ok {
-					return nil, fmt.Errorf("falta cerrar el paréntesis")
+					return nil, fmt.Errorf("the closing parenthesis is missing")
 				}
 				if t.text == ")" {
 					break
 				}
 				if t.text != "," {
-					return nil, fmt.Errorf("se esperaba , o )")
+					return nil, fmt.Errorf(", or ) was expected")
 				}
 			}
 		case op == "is":
 			t, ok := next()
 			if !ok || !strings.EqualFold(t.text, "empty") || field != "assignee" {
-				return nil, fmt.Errorf("solo se admite assignee is EMPTY")
+				return nil, fmt.Errorf("only assignee is EMPTY is allowed")
 			}
 			c.op = "empty"
 		default:
-			return nil, fmt.Errorf("operador no válido %q", ot.text)
+			return nil, fmt.Errorf("operator not valid %q", ot.text)
 		}
 		if field == "text" && c.op != "~" {
-			return nil, fmt.Errorf("text solo admite el operador ~")
+			return nil, fmt.Errorf("text only allows the ~ operator")
 		}
 		if c.op == "~" && field != "text" {
-			return nil, fmt.Errorf("el operador ~ solo se admite con text")
+			return nil, fmt.Errorf("the ~ operator is only allowed with text")
 		}
 		if field == "flagged" && c.op != "=" {
-			return nil, fmt.Errorf("flagged solo admite =")
+			return nil, fmt.Errorf("flagged only allows =")
 		}
 		q.clauses = append(q.clauses, c)
 	}
