@@ -339,7 +339,7 @@ func TestCreateCatalogItemValidatesAndKeepsNamesAndHierarchyUnique(t *testing.T)
 	_, err := f.svc.CreateCatalogItem(ctx, f.admin, f.org, domain.CatalogIssueType, port.CatalogInput{Name: "tarea", Icon: "task", Color: "blue"})
 	codeOf(t, err, apperror.KindConflict, "catalog.name_taken")
 
-	_, err = f.svc.CreateCatalogItem(ctx, f.admin, f.org, domain.CatalogIssueType, port.CatalogInput{Name: "Another epic", Icon: "epic", Color: "purple", HierarchyLevel: domain.HierarchyEpic})
+	_, err = f.svc.CreateCatalogItem(ctx, f.admin, f.org, domain.CatalogIssueType, port.CatalogInput{Name: "Otra epica", Icon: "epic", Color: "purple", HierarchyLevel: domain.HierarchyEpic})
 	codeOf(t, err, apperror.KindConflict, "catalog.hierarchy_level_taken")
 
 	_, err = f.svc.CreateCatalogItem(ctx, f.admin, f.org, domain.CatalogIssueType, port.CatalogInput{Name: "Mala", Icon: "unicorn", Color: "blue"})
