@@ -19,7 +19,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/platform/database/testdb"
 )
 
-const legalPassword = "contrasena-segura-1"
+const legalPassword = "safe-password-1"
 
 type legalEnv struct {
 	t      *testing.T
@@ -60,7 +60,7 @@ func consents(version int, slugs ...string) []map[string]any {
 var requiredSlugs = []string{"privacy_policy", "data_processing", "terms_of_use"}
 
 func (e *legalEnv) register(email string, cs []map[string]any) (int, map[string]any) {
-	body := map[string]any{"name": "Ana Prueba", "email": email, "password": legalPassword, "password_confirmation": legalPassword}
+	body := map[string]any{"name": "Ana Test", "email": email, "password": legalPassword, "password_confirmation": legalPassword}
 	if cs != nil {
 		body["consents"] = cs
 	}
@@ -208,7 +208,7 @@ func TestLegalPendingAfterNewVersionAndAdminRules(t *testing.T) {
 	}
 	userToken, _ := e.login("user@example.test")
 
-	doc := map[string]any{"slug": "privacy_policy", "title": "Politica de privacidad v2", "summary": "cambios", "body_markdown": "# nuevo"}
+	doc := map[string]any{"slug": "privacy_policy", "title": "Privacy policy v2", "summary": "cambios", "body_markdown": "# new"}
 	if status, _ := e.c.do(http.MethodPost, "/admin/legal/documents", "", doc); status != http.StatusUnauthorized {
 		t.Fatalf("anonymous publish: %d", status)
 	}
