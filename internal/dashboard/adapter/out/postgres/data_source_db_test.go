@@ -60,18 +60,18 @@ func TestStatisticsRespectViewerVisibilityPostgres(t *testing.T) {
 
 	// The owner is a member of both projects and sees every live, open issue.
 	got, err := f.data.Statistics(ctx, v(f.owner), cfg)
-	if err != nil || got.Total != 4 || groupCounts(got.Groups)["Por hacer"] != 4 || got.GroupBy != "status" {
+	if err != nil || got.Total != 4 || groupCounts(got.Groups)["To Do"] != 4 || got.GroupBy != "status" {
 		t.Fatalf("owner: %+v %v", got, err)
 	}
 	cfg.IncludeDone = true
-	if got, _ := f.data.Statistics(ctx, v(f.owner), cfg); got.Total != 5 || groupCounts(got.Groups)["Hecho"] != 1 {
+	if got, _ := f.data.Statistics(ctx, v(f.owner), cfg); got.Total != 5 || groupCounts(got.Groups)["Done"] != 1 {
 		t.Fatalf("include done: %+v", got)
 	}
 	cfg.IncludeDone = false
 
 	// A plain member sees the open project only: the private one never leaks through a shared dashboard.
 	got, _ = f.data.Statistics(ctx, v(f.member), cfg)
-	if got.Total != 2 || groupCounts(got.Groups)["Por hacer"] != 2 {
+	if got.Total != 2 || groupCounts(got.Groups)["To Do"] != 2 {
 		t.Fatalf("member: %+v", got)
 	}
 	// The organization admin sees everything; the other organization nothing; a team grant is enough.
@@ -113,11 +113,11 @@ func TestStatisticsGroupingsPostgres(t *testing.T) {
 	f.exec(`INSERT INTO issue_labels (issue_id, label_id) SELECT i.id, l.id FROM issues i, labels l WHERE i.summary = '1' AND l.name = 'front'`)
 
 	cases := map[string]map[string]int{
-		"status":   {"Por hacer": 3, "En curso": 2},
-		"assignee": {"ana": 2, "beto": 2, "Sin asignar": 1},
+		"status":   {"To Do": 3, "In Progress": 2},
+		"assignee": {"ana": 2, "beto": 2, "Unassigned": 1},
 		"priority": {},
 		"type":     {},
-		"label":    {"back": 2, "front": 1, "Sin etiqueta": 3},
+		"label":    {"back": 2, "front": 1, "No label": 3},
 		"project":  {"OPN": 4, "SEC": 1},
 	}
 	for field, want := range cases {
@@ -156,7 +156,7 @@ func TestStatisticsGroupingsPostgres(t *testing.T) {
 	for _, c := range m.Cells {
 		cell[[2]string{c.X, c.Y}] = c.Count
 	}
-	if cell[[2]string{"Por hacer", f.owner.String()}] != 2 || cell[[2]string{"En curso", "unassigned"}] != 1 || cell[[2]string{"En curso", f.member.String()}] != 1 {
+	if cell[[2]string{"To Do", f.owner.String()}] != 2 || cell[[2]string{"In Progress", "unassigned"}] != 1 || cell[[2]string{"In Progress", f.member.String()}] != 1 {
 		t.Fatalf("cells: %+v", m.Cells)
 	}
 	m, _ = f.data.TwoDimensional(ctx, v(f.owner), domain.TwoDimensionalConfig{XAxis: "project", YAxis: "label", Limit: 2})
@@ -299,9 +299,9 @@ func TestActivityRecentAndFavoritesPostgres(t *testing.T) {
 	}
 
 	// Favorites: names resolved, hidden entities dropped, types filtered.
-	filter, mine, board := uuid.New(), f.create(f.member, "Mío"), uuid.New()
-	f.exec(`INSERT INTO filters (id, owner_id, organization_id, name) VALUES ($1, $2, $3, 'Mi filtro')`, filter, f.owner, f.org)
-	f.exec(`INSERT INTO boards (id, project_id, name, type) VALUES ($1, $2, 'Tablero', 'kanban')`, board, f.secret)
+	filter, mine, board := uuid.New(), f.create(f.member, "Mine"), uuid.New()
+	f.exec(`INSERT INTO filters (id, owner_id, organization_id, name) VALUES ($1, $2, $3, 'My filter')`, filter, f.owner, f.org)
+	f.exec(`INSERT INTO boards (id, project_id, name, type) VALUES ($1, $2, 'Board', 'kanban')`, board, f.secret)
 	for i, fav := range []struct {
 		kind string
 		id   uuid.UUID
@@ -318,7 +318,7 @@ func TestActivityRecentAndFavoritesPostgres(t *testing.T) {
 	}
 	// The member sees: the open project, the open issue and their own dashboard. Not the secret project, secret
 	// issue, board of the secret project, nor the filter of somebody else that is not shared with them.
-	if len(favs) != 3 || favs[0].Type != "dashboard" || names["project:Abierto"] == "" || names["issue:OPN-1 abierta"] == "" || names["dashboard:Mío"] == "" {
+	if len(favs) != 3 || favs[0].Type != "dashboard" || names["project:Open"] == "" || names["issue:OPN-1 abierta"] == "" || names["dashboard:Mine"] == "" {
 		t.Fatalf("member favorites: %+v", favs)
 	}
 	if favs, _ := f.data.Favorites(ctx, v(f.member), domain.FavoritesConfig{Types: []string{"project"}, Limit: 20}); len(favs) != 1 || favs[0].Type != "project" {
