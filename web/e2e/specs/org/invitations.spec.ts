@@ -10,21 +10,21 @@ function freshEmail(): string {
   return `e2e.inv.${Math.random().toString(36).slice(2, 10)}@corelog.test`;
 }
 
-test.describe('invitaciones de la organizacion', () => {
-  test('owner crea una invitacion y copia su enlace', async ({ as, api, data }) => {
+test.describe('organization invitations', () => {
+  test('owner creates an invitation and copies its link', async ({ as, api, data }) => {
     const email = freshEmail();
     const page = await as('owner');
     await page
       .context()
       .grantPermissions(['clipboard-read', 'clipboard-write'], { origin: readE2eEnv().baseURL });
     await page.goto(appPath(INVITATIONS_PATH));
-    await page.getByLabel('Correos electrónicos').fill(email);
-    await page.getByRole('button', { name: 'Enviar invitaciones' }).click();
-    await expect(page.getByText('Invitación creada')).toBeVisible();
+    await page.getByLabel('Email addresses').fill(email);
+    await page.getByRole('button', { name: 'Send invitations' }).click();
+    await expect(page.getByText('Invitation created')).toBeVisible();
     await expect(page.getByText(email).first()).toBeVisible();
 
-    await page.getByRole('button', { name: `Copiar enlace de ${email}` }).click();
-    await expect(page.getByText('Enlace copiado')).toBeVisible();
+    await page.getByRole('button', { name: `Copy link of ${email}` }).click();
+    await expect(page.getByText('Link copied')).toBeVisible();
 
     // The invitation is revoked when the test ends, so reruns never collide on the address.
     const owner = await api('owner');
@@ -37,11 +37,7 @@ test.describe('invitaciones de la organizacion', () => {
     data.track('owner', `organizations/${acme}/invitations/${created?.id}`);
   });
 
-  test('owner reenvia una invitacion pendiente (nuevo enlace)', async ({
-    as,
-    api,
-    data,
-  }, testInfo) => {
+  test('owner resends a pending invitation (new link)', async ({ as, api, data }, testInfo) => {
     test.skip(
       (testInfo.project.use.viewport?.width ?? 0) < 900,
       'row actions are listed in the table, which becomes cards below 900px',
@@ -55,15 +51,15 @@ test.describe('invitaciones de la organizacion', () => {
     await page
       .getByRole('row')
       .filter({ hasText: email })
-      .getByRole('button', { name: 'Acciones de la fila' })
+      .getByRole('button', { name: 'Row actions' })
       .click();
-    await page.getByRole('menuitem', { name: 'Reenviar (nuevo enlace)' }).click();
+    await page.getByRole('menuitem', { name: 'Resend (new link)' }).click();
     await expect(
-      page.getByText('Nuevo enlace generado. El anterior ya no funciona.'),
+      page.getByText('New link generated. The previous one no longer works.'),
     ).toBeVisible();
   });
 
-  test('owner revoca una invitacion pendiente', async ({ as, api, data }, testInfo) => {
+  test('owner revokes a pending invitation', async ({ as, api, data }, testInfo) => {
     test.skip(
       (testInfo.project.use.viewport?.width ?? 0) < 900,
       'row actions are listed in the table, which becomes cards below 900px',
@@ -77,19 +73,19 @@ test.describe('invitaciones de la organizacion', () => {
     await page
       .getByRole('row')
       .filter({ hasText: email })
-      .getByRole('button', { name: 'Acciones de la fila' })
+      .getByRole('button', { name: 'Row actions' })
       .click();
-    await page.getByRole('menuitem', { name: 'Revocar' }).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Revocar' }).click();
-    await expect(page.getByText('Invitación revocada')).toBeVisible();
+    await page.getByRole('menuitem', { name: 'Revoke' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Revoke' }).click();
+    await expect(page.getByText('Invitation revoked')).toBeVisible();
   });
 
   for (const role of ['member', 'guest'] as const) {
-    test(`${role} recibe la pagina 403 en invitaciones`, async ({ as }) => {
+    test(`${role} gets the 403 page in invitations`, async ({ as }) => {
       const page = await as(role);
       await page.goto(appPath(INVITATIONS_PATH));
       await expect(
-        page.getByRole('heading', { name: 'No tienes acceso a esta página' }),
+        page.getByRole('heading', { name: 'You do not have access to this page' }),
       ).toBeVisible();
     });
   }
