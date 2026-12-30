@@ -1,13 +1,13 @@
 <app-auth-layout
   variant="login"
-  [title]="challenge() ? 'Two-step verification' : 'Sign in'"
+  [title]="challenge() ? 'Verificación en dos pasos' : 'Iniciar sesión'"
   [subtitle]="
     challenge()
-      ? 'Confirm it is you with the code from your authenticator app.'
-      : 'Sign in with your account to continue with your work.'
+      ? 'Confirma que eres tú con el código de tu aplicación de autenticación.'
+      : 'Accede con tu cuenta para continuar con tu trabajo.'
   "
-  switchText="No account?"
-  switchLabel="Create one"
+  switchText="¿No tienes cuenta?"
+  switchLabel="Crear una"
   switchPath="/register"
   [switchQuery]="registerQuery"
 >
@@ -23,7 +23,7 @@
       <p-button
         class="login-page__submit"
         data-testid="oidc-retry"
-        label="Retry"
+        label="Reintentar"
         [fluid]="true"
         (click)="retryOidc()"
       />
@@ -42,7 +42,7 @@
       }
 
       <app-auth-field
-        [label]="useRecovery() ? 'Recovery code' : 'Verification code'"
+        [label]="useRecovery() ? 'Código de recuperación' : 'Código de verificación'"
         icon="pi-shield"
         [required]="true"
         [control]="codeForm.controls.code"
@@ -50,8 +50,8 @@
         [submitted]="submitted()"
         [helper]="
           useRecovery()
-            ? 'Use one of the recovery codes you saved. Each one works only once.'
-            : 'It has 6 digits and changes every 30 seconds.'
+            ? 'Usa uno de los códigos de recuperación que guardaste. Cada uno sirve una sola vez.'
+            : 'Son 6 dígitos y cambian cada 30 segundos.'
         "
       >
         <input
@@ -71,7 +71,7 @@
       <p-button
         class="login-page__submit"
         type="submit"
-        label="Verify"
+        label="Verificar"
         [fluid]="true"
         [loading]="submitting()"
       />
@@ -81,10 +81,10 @@
         data-testid="two-factor-toggle"
         (click)="toggleRecovery()"
       >
-        {{ useRecovery() ? 'Use the code from my app' : 'Use a recovery code' }}
+        {{ useRecovery() ? 'Usar el código de mi aplicación' : 'Usar un código de recuperación' }}
       </button>
       <button type="button" class="login-page__link" (click)="backToCredentials()">
-        Back to sign in
+        Volver al inicio de sesión
       </button>
     </form>
   } @else {
@@ -104,7 +104,7 @@
 
       <app-auth-field
         #emailRow
-        label="Email"
+        label="Correo electrónico"
         icon="pi-envelope"
         [required]="true"
         [control]="form.controls.email"
@@ -126,7 +126,7 @@
 
       <app-auth-field
         #passwordRow
-        label="Password"
+        label="Contraseña"
         [required]="true"
         [control]="form.controls.password"
         [messages]="passwordMessages"
@@ -145,13 +145,13 @@
       </app-auth-field>
 
       <a class="login-page__forgot" routerLink="/forgot-password" data-testid="login-forgot">
-        Forgot your password?
+        ¿Olvidaste tu contraseña?
       </a>
 
       <p-button
         class="login-page__submit"
         type="submit"
-        label="Sign in"
+        label="Iniciar sesión"
         [fluid]="true"
         [loading]="submitting()"
       />
