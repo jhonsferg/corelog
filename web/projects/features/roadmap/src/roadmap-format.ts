@@ -1,41 +1,41 @@
 import type { RoadmapBar, RoadmapGroupBy } from '@corelog/core';
 import type { TimelineBand, TimelineRow } from '@corelog/ui/timeline';
 
-const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})/;
 
-/** Short Spanish date ("3 dic 2026") of an ISO day; an em-free dash for a missing date. */
+/** Short date ("Dec 3, 2026") of an ISO day; an em-free dash for a missing date. */
 export function formatDay(iso: string | null): string {
   const match = iso ? ISO_DAY.exec(iso) : null;
-  if (!match) return 'Sin fecha';
-  return `${Number(match[3])} ${MONTHS[Number(match[2]) - 1]} ${match[1]}`;
+  if (!match) return 'No date';
+  return `${MONTHS[Number(match[2]) - 1]} ${Number(match[3])}, ${match[1]}`;
 }
 
-/** "3 dic 2026 - 20 dic 2026", or a single date when both ends are the same. */
+/** "Dec 3, 2026 - Dec 20, 2026", or a single date when both ends are the same. */
 export function formatRange(start: string | null, end: string | null): string {
-  if (!start && !end) return 'Sin fechas';
+  if (!start && !end) return 'No dates';
   if (!start || !end || start === end) return formatDay(start ?? end);
   return `${formatDay(start)} - ${formatDay(end)}`;
 }
 
 export const CATEGORY_LABELS: Readonly<Record<string, string>> = {
-  todo: 'Por hacer',
-  in_progress: 'En curso',
-  done: 'Terminada',
+  todo: 'To Do',
+  in_progress: 'In Progress',
+  done: 'Done',
 };
 
 const SPRINT_STATUS: Readonly<Record<string, string>> = {
-  planned: 'Planificado',
-  future: 'Planificado',
-  active: 'Activo',
-  closed: 'Cerrado',
-  completed: 'Cerrado',
+  planned: 'Planned',
+  future: 'Planned',
+  active: 'Active',
+  closed: 'Closed',
+  completed: 'Closed',
 };
 
 const VERSION_STATUS: Readonly<Record<string, string>> = {
-  unreleased: 'Sin publicar',
-  released: 'Publicada',
-  archived: 'Archivada',
+  unreleased: 'Unreleased',
+  released: 'Released',
+  archived: 'Archived',
 };
 
 /** Status text of a bar for its kind. */
@@ -50,7 +50,7 @@ export function describeBar(bar: RoadmapBar): string {
   const parts = [statusLabel(bar), formatRange(bar.start, bar.end)];
   if (bar.progress.total > 0) {
     parts.push(
-      `${bar.progress.percent} % completado (${bar.progress.done} de ${bar.progress.total})`,
+      `${bar.progress.percent} % completed (${bar.progress.done} of ${bar.progress.total})`,
     );
   }
   return parts.join(', ');
@@ -80,7 +80,7 @@ export function toBand(bar: RoadmapBar): TimelineBand {
 }
 
 export const GROUP_LABELS: Readonly<Record<RoadmapGroupBy, string>> = {
-  epic: 'Épicas',
-  version: 'Versiones',
+  epic: 'Epics',
+  version: 'Versions',
   sprint: 'Sprints',
 };
