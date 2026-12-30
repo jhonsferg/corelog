@@ -129,7 +129,7 @@ func TestCreateEventMapsRequestAndErrors(t *testing.T) {
 	}}
 	r, token := newRouter(t, s)
 	guest := uuid.New()
-	body := `{"title":"Review","starts_at":"2026-12-07T09:00:00-03:00","ends_at":"2026-12-07","recurrence_rule":"FREQ=WEEKLY","visibility":"project","project_id":"` + project.String() + `","attendees":["` + guest.String() + `"]}`
+	body := `{"title":"Revisión","starts_at":"2026-12-07T09:00:00-03:00","ends_at":"2026-12-07","recurrence_rule":"FREQ=WEEKLY","visibility":"project","project_id":"` + project.String() + `","attendees":["` + guest.String() + `"]}`
 	rec := do(r, "POST", "/api/v1/calendar/events", token, body)
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("status %d: %s", rec.Code, rec.Body)
@@ -138,7 +138,7 @@ func TestCreateEventMapsRequestAndErrors(t *testing.T) {
 		t.Fatalf("input: %+v", got)
 	}
 	data := envelope(t, rec)["data"].(map[string]any)
-	if data["title"] != "Review" || data["can_edit"] != true || data["my_response"] != "needs_action" || data["recurrence_rule"] != "FREQ=WEEKLY" {
+	if data["title"] != "Revisión" || data["can_edit"] != true || data["my_response"] != "needs_action" || data["recurrence_rule"] != "FREQ=WEEKLY" {
 		t.Fatalf("data: %v", data)
 	}
 	if ex := data["recurrence_exceptions"].([]any); len(ex) != 1 || ex[0].(map[string]any)["cancelled"] != true {
@@ -151,7 +151,7 @@ func TestCreateEventMapsRequestAndErrors(t *testing.T) {
 	for name, bad := range map[string]string{
 		"unknown field":   `{"title":"x","starts_at":"2026-12-07","ends_at":"2026-12-07","bogus":1}`,
 		"trailing data":   `{"title":"x","starts_at":"2026-12-07","ends_at":"2026-12-07"} {}`,
-		"bad start":       `{"title":"x","starts_at":"tomorrow","ends_at":"2026-12-07"}`,
+		"bad start":       `{"title":"x","starts_at":"mañana","ends_at":"2026-12-07"}`,
 		"bad project id":  `{"title":"x","starts_at":"2026-12-07","ends_at":"2026-12-07","project_id":"nope"}`,
 		"bad attendee id": `{"title":"x","starts_at":"2026-12-07","ends_at":"2026-12-07","attendees":["nope"]}`,
 		"bad org id":      `{"title":"x","starts_at":"2026-12-07","ends_at":"2026-12-07","organization_id":"nope"}`,
@@ -182,10 +182,10 @@ func TestEventGetDeleteUpdateRespond(t *testing.T) {
 	}
 
 	// null clears the rule and the project, absent fields stay untouched.
-	if rec := do(r, "PATCH", base+"?occurrence=2026-12-14T09:00:00Z", token, `{"title":"Only this one","recurrence_rule":null,"project_id":null,"attendees":[]}`); rec.Code != http.StatusOK {
+	if rec := do(r, "PATCH", base+"?occurrence=2026-12-14T09:00:00Z", token, `{"title":"Solo esta","recurrence_rule":null,"project_id":null,"attendees":[]}`); rec.Code != http.StatusOK {
 		t.Fatalf("patch: %d %s", rec.Code, rec.Body)
 	}
-	if !patch.RecurrenceRule.Set || patch.RecurrenceRule.Value != nil || !patch.ProjectID.Set || patch.ProjectID.Value != nil || patch.Attendees == nil || *patch.Title != "Only this one" || patch.Visibility != nil {
+	if !patch.RecurrenceRule.Set || patch.RecurrenceRule.Value != nil || !patch.ProjectID.Set || patch.ProjectID.Value != nil || patch.Attendees == nil || *patch.Title != "Solo esta" || patch.Visibility != nil {
 		t.Fatalf("patch: %+v", patch)
 	}
 	if occ == nil || !occ.Equal(time.Date(2026, 12, 14, 9, 0, 0, 0, time.UTC)) {
@@ -203,14 +203,14 @@ func TestEventGetDeleteUpdateRespond(t *testing.T) {
 			t.Errorf("patch %s: %d", bad, rec.Code)
 		}
 	}
-	if rec := do(r, "PATCH", base+"?occurrence=yesterday", token, `{}`); rec.Code != http.StatusUnprocessableEntity {
+	if rec := do(r, "PATCH", base+"?occurrence=ayer", token, `{}`); rec.Code != http.StatusUnprocessableEntity {
 		t.Errorf("bad occurrence: %d", rec.Code)
 	}
 
 	if rec := do(r, "DELETE", base+"?occurrence=2026-12-14T09:00:00Z", token, ""); rec.Code != http.StatusNoContent || s.lastOcc == nil {
 		t.Fatalf("delete occurrence: %d", rec.Code)
 	}
-	if rec := do(r, "DELETE", base+"?occurrence=yesterday", token, ""); rec.Code != http.StatusUnprocessableEntity {
+	if rec := do(r, "DELETE", base+"?occurrence=ayer", token, ""); rec.Code != http.StatusUnprocessableEntity {
 		t.Fatalf("delete bad occurrence: %d", rec.Code)
 	}
 	s.delErr = domain.ErrNotAttendee
@@ -233,7 +233,7 @@ func TestItemsQueryParsing(t *testing.T) {
 	s := &stubService{items: func(port.ItemsQuery) (port.ItemsResult, error) {
 		return port.ItemsResult{Truncated: true, Items: []port.Item{
 			{Kind: "issue_due", Title: "Entrega", StartsAt: start, EndsAt: start.AddDate(0, 0, 1), AllDay: true, SourceID: uuid.New(), ProjectID: &proj, ProjectKey: "ABC", Link: "/issues/1", Color: "red"},
-			{Kind: "event", Title: "Meeting", StartsAt: occ, EndsAt: occ.Add(time.Hour), SourceID: uuid.New(), Recurring: true, OccurrenceStart: &occ, CanEdit: true, MyResponse: domain.ResponseTentative},
+			{Kind: "event", Title: "Reunión", StartsAt: occ, EndsAt: occ.Add(time.Hour), SourceID: uuid.New(), Recurring: true, OccurrenceStart: &occ, CanEdit: true, MyResponse: domain.ResponseTentative},
 		}}, nil
 	}}
 	r, token := newRouter(t, s)
