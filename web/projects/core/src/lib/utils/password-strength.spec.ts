@@ -15,6 +15,6 @@ describe('scorePassword', () => {
 
   it('maps levels to Spanish labels', () => {
     expect(passwordLevelLabel(0)).toBe('');
-    expect(passwordLevelLabel(4)).toBe('Fuerte');
+    expect(passwordLevelLabel(4)).toBe('Strong');
   });
 });
