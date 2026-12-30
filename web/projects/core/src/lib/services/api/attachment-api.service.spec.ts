@@ -11,7 +11,7 @@ const dto = {
   id: 'att-1',
   issue_id: 'issue-1',
   uploader_id: 'user-1',
-  file_name: 'note.txt',
+  file_name: 'nota.txt',
   content_type: 'text/plain',
   size_bytes: 3,
   created_at: 'a',
@@ -40,7 +40,7 @@ describe('AttachmentApiService', () => {
       id: 'att-1',
       issueId: 'issue-1',
       uploaderId: 'user-1',
-      fileName: 'note.txt',
+      fileName: 'nota.txt',
       contentType: 'text/plain',
       sizeBytes: 3,
       createdAt: 'a',
@@ -48,7 +48,7 @@ describe('AttachmentApiService', () => {
   });
 
   it('uploads the file as multipart form data', () => {
-    service.upload('issue-1', new File(['abc'], 'note.txt', { type: 'text/plain' })).subscribe();
+    service.upload('issue-1', new File(['abc'], 'nota.txt', { type: 'text/plain' })).subscribe();
 
     const request = httpMock.expectOne('/api/v1/issues/issue-1/attachments');
     expect(request.request.method).toBe('POST');
@@ -81,7 +81,7 @@ describe('AttachmentApiService', () => {
         id: 'att-1',
         issueId: 'issue-1',
         uploaderId: 'user-1',
-        fileName: 'note.txt',
+        fileName: 'nota.txt',
         contentType: 'text/plain',
         sizeBytes: 3,
         createdAt: 'a',
@@ -94,7 +94,7 @@ describe('AttachmentApiService', () => {
 
       expect(created).toEqual(['3']);
       expect(revoked).toEqual(['blob:corelog-test']);
-      expect(clicks).toEqual(['note.txt']);
+      expect(clicks).toEqual(['nota.txt']);
     } finally {
       HTMLAnchorElement.prototype.click = originalClick;
       view.URL.createObjectURL = originalCreate;
