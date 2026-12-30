@@ -314,16 +314,16 @@ type Authz struct {
 func (a Authz) Authorize(_ context.Context, action string, actorID uuid.UUID, _ string, projectID uuid.UUID) error {
 	role, ok := a.Roles[actorID]
 	if !ok {
-		return apperror.New(apperror.KindNotFound, "proyecto no encontrado")
+		return apperror.New(apperror.KindNotFound, "project not found")
 	}
 	if action == "view_project" {
 		return nil
 	}
 	if role != "lead" && role != "org_admin" {
-		return apperror.New(apperror.KindForbidden, "no tienes permiso para esta acción")
+		return apperror.New(apperror.KindForbidden, "you do not have permission for this action")
 	}
 	if a.Archived[projectID] {
-		return apperror.WithCode(apperror.KindConflict, "project.archived", "el proyecto está archivado")
+		return apperror.WithCode(apperror.KindConflict, "project.archived", "the project is archived")
 	}
 	return nil
 }
@@ -345,10 +345,10 @@ var orgRank = map[string]int{"guest": 1, "member": 2, "admin": 3, "owner": 4}
 func (o OrgRoles) RequireOrgRole(_ context.Context, userID, orgID uuid.UUID, min string) error {
 	role, ok := o.Roles[OrgUser{OrgID: orgID, UserID: userID}]
 	if !ok {
-		return apperror.New(apperror.KindNotFound, "organización no encontrada")
+		return apperror.New(apperror.KindNotFound, "organization not found")
 	}
 	if orgRank[role] < orgRank[min] {
-		return apperror.New(apperror.KindForbidden, "no tienes permiso para esta acción")
+		return apperror.New(apperror.KindForbidden, "you do not have permission for this action")
 	}
 	return nil
 }
