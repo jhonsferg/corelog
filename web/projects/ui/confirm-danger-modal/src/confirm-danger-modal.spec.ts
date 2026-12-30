@@ -31,15 +31,15 @@ function fieldLabelled(pattern: RegExp): HTMLInputElement | null {
   `,
 })
 class Host {
-  readonly title = signal('Delete project');
-  readonly confirmation = signal('Alpha Project');
+  readonly title = signal('Eliminar proyecto');
+  readonly confirmation = signal('Proyecto Alfa');
   confirmed = 0;
   cancelled = 0;
 }
 
 function create(
-  confirmation = 'Alpha Project',
-  title = 'Delete project',
+  confirmation = 'Proyecto Alfa',
+  title = 'Eliminar proyecto',
 ): {
   fixture: import('@angular/core/testing').ComponentFixture<Host>;
   host: Host;
@@ -69,42 +69,42 @@ describe('ConfirmDangerModal', () => {
   it('keeps the danger button disabled until the exact name is typed', async () => {
     const { fixture } = create();
     await fixture.whenStable();
-    const confirm = buttonNamed('Delete');
+    const confirm = buttonNamed('Eliminar');
     expect(confirm?.disabled).toBe(true);
 
-    const input = fieldLabelled(/to confirm/);
+    const input = fieldLabelled(/para confirmar/);
     expect(input).not.toBeNull();
-    input!.value = 'alpha project';
+    input!.value = 'proyecto alfa';
     input!.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(buttonNamed('Delete')?.disabled).toBe(true);
+    expect(buttonNamed('Eliminar')?.disabled).toBe(true);
 
-    input!.value = 'Alpha Project';
+    input!.value = 'Proyecto Alfa';
     input!.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(buttonNamed('Delete')?.disabled).toBe(false);
+    expect(buttonNamed('Eliminar')?.disabled).toBe(false);
   });
 
   it('calls onConfirm only once the name matches', async () => {
-    const { fixture, host } = create('Acme', 'Delete organization');
+    const { fixture, host } = create('Acme', 'Eliminar organización');
     await fixture.whenStable();
-    buttonNamed('Delete')?.click();
+    buttonNamed('Eliminar')?.click();
     fixture.detectChanges();
     expect(host.confirmed).toBe(0);
 
-    const input = fieldLabelled(/to confirm/)!;
+    const input = fieldLabelled(/para confirmar/)!;
     input.value = 'Acme';
     input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    buttonNamed('Delete')?.click();
+    buttonNamed('Eliminar')?.click();
     fixture.detectChanges();
     expect(host.confirmed).toBe(1);
   });
 
   it('calls onCancel from the cancel button', async () => {
-    const { fixture, host } = create('X', 'Delete');
+    const { fixture, host } = create('X', 'Eliminar');
     await fixture.whenStable();
-    buttonNamed('Cancel')?.click();
+    buttonNamed('Cancelar')?.click();
     fixture.detectChanges();
     expect(host.cancelled).toBe(1);
   });
@@ -112,7 +112,7 @@ describe('ConfirmDangerModal', () => {
   it('focuses the confirmation field when it opens', async () => {
     const { fixture } = create();
     await fixture.whenStable();
-    expect(document.activeElement).toBe(fieldLabelled(/to confirm/));
+    expect(document.activeElement).toBe(fieldLabelled(/para confirmar/));
   });
 
   it('treats Escape as cancel', async () => {
