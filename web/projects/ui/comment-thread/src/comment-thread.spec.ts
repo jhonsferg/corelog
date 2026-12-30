@@ -125,7 +125,7 @@ describe('CommentThread', () => {
       replies: [comment({ id: 'c2' })],
     });
     const replyButtons = Array.from(el.querySelectorAll('button')).filter(
-      (item) => item.textContent?.trim() === 'Responder',
+      (item) => item.textContent?.trim() === 'Reply',
     );
     expect(replyButtons).toHaveLength(1);
     replyButtons[0].click();
