@@ -95,7 +95,7 @@ func (h *Handler) CreateIssueLink(w http.ResponseWriter, r *http.Request) {
 	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxIssueBody))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(&req); err != nil {
-		httpresponse.Error(w, apperror.New(apperror.KindValidation, "cuerpo de la peticion no valido"))
+		httpresponse.Error(w, apperror.New(apperror.KindValidation, "request body not valid"))
 		return
 	}
 	if err := validation.Struct(req); err != nil {
