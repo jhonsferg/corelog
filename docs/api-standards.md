@@ -177,7 +177,7 @@ Do not change the order. Each step tolerates the previous one.
 
 ## 7. Environment configuration
 
-Every new environment variable must be documented in `.env.example` and in the API environment variables section of `docs/despliegue.md`, with its default value, purpose and production recommendation. Sensitive variables (keys, passwords, tokens) are never written to the repository or to logs.
+Every new environment variable must be documented in `.env.example` and in the API environment variables section of `docs/deployment.md`, with its default value, purpose and production recommendation. Sensitive variables (keys, passwords, tokens) are never written to the repository or to logs.
 
 ## 8. Authentication with API tokens
 
