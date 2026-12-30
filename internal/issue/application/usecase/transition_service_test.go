@@ -63,8 +63,8 @@ func (e *fakeEngine) Plan(_ context.Context, _ uuid.UUID, issue port.TransitionI
 			continue
 		}
 		if step.requireComment && input.Comment == "" {
-			return port.TransitionPlan{}, apperror.WithCode(apperror.KindValidation, "workflow.validation_failed", "the transition does not meet the requirements").
-				WithDetails(apperror.FieldError{Field: "comment", Message: "the comment is required for this transition"})
+			return port.TransitionPlan{}, apperror.WithCode(apperror.KindValidation, "workflow.validation_failed", "la transición no cumple los requisitos").
+				WithDetails(apperror.FieldError{Field: "comment", Message: "el comentario es obligatorio para esta transición"})
 		}
 		plan := port.TransitionPlan{
 			TransitionID: step.id, TransitionName: step.name, FromStatusID: issue.StatusID, ToStatusID: step.to,
@@ -75,7 +75,7 @@ func (e *fakeEngine) Plan(_ context.Context, _ uuid.UUID, issue port.TransitionI
 		}
 		return plan, nil
 	}
-	return port.TransitionPlan{}, apperror.WithCode(apperror.KindForbidden, "workflow.transition_not_allowed", "the transition is not available from the current status")
+	return port.TransitionPlan{}, apperror.WithCode(apperror.KindForbidden, "workflow.transition_not_allowed", "la transición no está disponible desde el estado actual")
 }
 
 func (e *fakeEngine) ColumnStatusIDs(_ context.Context, columnID uuid.UUID) ([]uuid.UUID, error) {
@@ -236,14 +236,14 @@ func TestTransitionIssue_ValidationFailureWritesNothing(t *testing.T) {
 	if len(f.store.writes) != 0 || len(f.events.list) != 0 || len(f.collab.activities) != 0 {
 		t.Fatal("a failed validation must not write anything")
 	}
-	res, err := f.run(f.lead, "review", func(r *port.TransitionRequest) { r.Input.Comment = "Ready for review" })
+	res, err := f.run(f.lead, "review", func(r *port.TransitionRequest) { r.Input.Comment = "Listo para revisar" })
 	if err != nil {
 		t.Fatal(err)
 	}
 	if res.Issue.StatusID != f.review {
 		t.Fatalf("status = %v, want review", res.Issue.StatusID)
 	}
-	if len(f.collab.comments) != 1 || f.collab.comments[0].Body != "Ready for review" {
+	if len(f.collab.comments) != 1 || f.collab.comments[0].Body != "Listo para revisar" {
 		t.Fatalf("comments = %+v, want the transition comment", f.collab.comments)
 	}
 }
@@ -255,7 +255,7 @@ func TestTransitionIssue_PostFunctionsApplyResolutionAssigneeFieldsAndComments(t
 		p.ResolutionAction, p.ResolutionID = port.PlanResolutionSet, resolution
 		p.AssigneeSet, p.AssigneeID = true, f.other
 		p.Fields = []port.PlannedField{{Field: "story_points", Value: "5"}, {Field: "due_date", Value: "2026-12-01"}, {Field: "flagged", Value: "true"}}
-		p.Comments = []string{"Closed automatically"}
+		p.Comments = []string{"Cerrada automáticamente"}
 	}
 	res, err := f.run(f.lead, "complete", nil)
 	if err != nil {
@@ -285,7 +285,7 @@ func TestTransitionIssue_PostFunctionsApplyResolutionAssigneeFieldsAndComments(t
 			t.Errorf("activity batch misses a %s change: %v", want, fields)
 		}
 	}
-	if len(f.collab.comments) != 1 || f.collab.comments[0].Body != "Closed automatically" {
+	if len(f.collab.comments) != 1 || f.collab.comments[0].Body != "Cerrada automáticamente" {
 		t.Fatalf("comments = %+v", f.collab.comments)
 	}
 
