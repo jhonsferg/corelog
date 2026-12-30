@@ -88,14 +88,14 @@ test.describe('accessibility: keyboard only', () => {
     const context = await browser.newContext({ baseURL: readE2eEnv().baseURL });
     const page = await context.newPage();
     await page.goto(appPath('/register'));
-    const first = page.getByLabel(/^First name/);
+    const first = page.getByLabel(/^Nombres/);
     await expect(first).toBeVisible();
     await tabTo(page, first);
     await page.keyboard.type('Ana');
     await page.keyboard.press('Tab');
     await page.keyboard.type('Torres');
     await page.keyboard.press('Tab');
-    await tabTo(page, page.getByLabel(/^Phone/), 6);
+    await tabTo(page, page.getByLabel(/^Teléfono/), 6);
     await page.keyboard.type('912345678');
     const next = page.getByTestId('register-next');
     await tabTo(page, next.getByRole('button'), 10);
@@ -103,7 +103,7 @@ test.describe('accessibility: keyboard only', () => {
     await expect(page.getByTestId('register-step-2')).toBeVisible();
 
     // Back with the keyboard, then forward again.
-    const back = page.getByRole('button', { name: /Back|Previous/ }).first();
+    const back = page.getByRole('button', { name: /Atrás|Anterior|Volver/ }).first();
     await tabTo(page, back, 20, true);
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('register-step-1')).toBeVisible();
@@ -111,19 +111,19 @@ test.describe('accessibility: keyboard only', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('register-step-2')).toBeVisible();
 
-    await tabTo(page, page.getByLabel('Email'), 10);
+    await tabTo(page, page.getByLabel('Correo electrónico'), 10);
     await page.keyboard.type('ana.teclado@corelog.test');
     await page.keyboard.press('Tab');
-    await page.keyboard.type('Secretive-12345');
-    await tabTo(page, page.getByLabel(/^Confirm password/), 6);
-    await page.keyboard.type('Secretive-12345');
+    await page.keyboard.type('Secreta-12345');
+    await tabTo(page, page.getByLabel(/^Confirmar contraseña/), 6);
+    await page.keyboard.type('Secreta-12345');
     await tabTo(page, next.getByRole('button'), 10);
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('register-step-3')).toBeVisible();
     await page.waitForTimeout(400);
 
     // The policy link opens a dialog, Escape closes it and focus comes back to the link.
-    const link = page.getByRole('button', { name: 'Privacy policy', exact: true }).first();
+    const link = page.getByRole('button', { name: 'Política de privacidad', exact: true }).first();
     await tabTo(page, link, 30);
     await page.keyboard.press('Enter');
     const dialog = page.getByRole('dialog', { name: 'Política de privacidad' });
@@ -134,7 +134,7 @@ test.describe('accessibility: keyboard only', () => {
     await expect.poll(() => isFocused(link)).toBe(true);
 
     // Consent checkboxes are ticked with Space.
-    const consent = page.getByRole('checkbox', { name: /Privacy policy/ });
+    const consent = page.getByRole('checkbox', { name: /Política de privacidad/ });
     await tabTo(page, consent, 10, true);
     await page.keyboard.press('Space');
     await expect(consent).toBeChecked();
@@ -149,11 +149,11 @@ test.describe('accessibility: keyboard only', () => {
     const { project } = await projectWithIssue(api, data, 'kbc');
     const page = await as('member');
     await page.goto(appPath(`/projects/${project.key}/board`));
-    const opener = page.getByRole('button', { name: 'Create', exact: true });
+    const opener = page.getByRole('button', { name: 'Crear', exact: true });
     await expect(opener).toBeVisible();
     await tabTo(page, opener);
     await page.keyboard.press('Enter');
-    const dialog = page.getByRole('dialog', { name: 'Create issue' });
+    const dialog = page.getByRole('dialog', { name: 'Crear incidencia' });
     await expect(dialog).toBeVisible();
     await expectFocusInside(dialog, 'focus moves into the dialog on open');
     await expectFocusTrapped(page, dialog);
@@ -172,7 +172,7 @@ test.describe('accessibility: keyboard only', () => {
       randomProjectKey(),
     );
     data.trackProject('owner', project);
-    const issue = await createIssueViaApi(owner, project.id, 'Keyboard card');
+    const issue = await createIssueViaApi(owner, project.id, 'Tarjeta del teclado');
     const boardId = await mainBoardId(owner, project.id);
     const page = await as('owner');
     await page.goto(appPath(`/projects/${project.key}/board`));
@@ -181,7 +181,7 @@ test.describe('accessibility: keyboard only', () => {
     await tabTo(page, link);
     await page.keyboard.press('Alt+ArrowRight');
     await expect(
-      page.getByRole('status').filter({ hasText: `${issue.key} moved to` }),
+      page.getByRole('status').filter({ hasText: `${issue.key} movida a` }),
     ).toBeVisible();
     await expect.poll(async () => (await cardKeysByColumn(owner, boardId))[1]).toContain(issue.key);
     // The card keeps keyboard focus after the move so the person can keep moving it.
@@ -198,8 +198,8 @@ test.describe('accessibility: keyboard only', () => {
     const owner = await api('owner');
     const acme = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', acme, 'kbl');
-    const one = await createIssueViaApi(owner, project.id, 'First of the backlog');
-    const two = await createIssueViaApi(owner, project.id, 'Second of the backlog');
+    const one = await createIssueViaApi(owner, project.id, 'Primera del backlog');
+    const two = await createIssueViaApi(owner, project.id, 'Segunda del backlog');
     const page = await as('owner');
     await page.goto(appPath(`/projects/${project.key}/backlog`));
     const rowOne = page.getByTestId(`backlog-row-${one.key}`);
@@ -243,7 +243,7 @@ test.describe('accessibility: keyboard only', () => {
     const name = page.getByTestId('workflow-transition-name');
     await tabTo(page, name, 40);
     await page.keyboard.press('End');
-    await page.keyboard.type(' reviewed');
+    await page.keyboard.type(' revisada');
     await expect(page.getByTestId('workflow-dirty')).toBeVisible();
     // Space activates the table buttons too.
     await tabTo(page, select, 60, true);
@@ -255,9 +255,9 @@ test.describe('accessibility: keyboard only', () => {
     const page = await as('member');
     await page.goto(appPath('/dashboard'));
     await expect(page.getByRole('main')).toBeVisible();
-    const palette = page.getByRole('dialog', { name: 'Command palette' });
+    const palette = page.getByRole('dialog', { name: 'Paleta de comandos' });
     await pressUntilVisible(page, () => page.keyboard.press('Control+K'), palette);
-    const input = palette.getByLabel('Search or type a command');
+    const input = palette.getByLabel('Buscar o escribir un comando');
     await expect.poll(() => isFocused(input)).toBe(true);
     await page.keyboard.type('Ir a');
     await expect(palette.getByRole('option').first()).toBeVisible();
@@ -268,7 +268,7 @@ test.describe('accessibility: keyboard only', () => {
     await expect(palette).toBeHidden();
     await page.keyboard.press('Control+K');
     await expect(palette).toBeVisible();
-    await page.keyboard.type('Go to Issues');
+    await page.keyboard.type('Ir a Incidencias');
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/issues$/);
   });
@@ -277,7 +277,7 @@ test.describe('accessibility: keyboard only', () => {
     const page = await as('member');
     await page.goto(appPath('/issues'));
     await expect(page.getByRole('main')).toBeVisible();
-    const shortcuts = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+    const shortcuts = page.getByRole('dialog', { name: 'Atajos de teclado' });
     await pressUntilVisible(page, () => page.keyboard.type('?'), shortcuts);
     await expectFocusInside(shortcuts, 'focus moves into the shortcuts dialog');
     await expectFocusTrapped(page, shortcuts);
@@ -285,10 +285,10 @@ test.describe('accessibility: keyboard only', () => {
     await expect(shortcuts).toBeHidden();
 
     // Notes drawer from its button, closed with Escape, focus back on the button.
-    const notes = page.getByRole('button', { name: 'My notes' });
+    const notes = page.getByRole('button', { name: 'Mis apuntes' });
     await tabTo(page, notes, 60);
     await page.keyboard.press('Enter');
-    const drawer = page.getByRole('dialog', { name: /My notes/i });
+    const drawer = page.getByRole('dialog', { name: /apuntes/i });
     await expect(drawer).toBeVisible();
     await expectFocusInside(drawer, 'focus moves into the notes drawer');
     await expectFocusTrapped(page, drawer);
@@ -303,7 +303,7 @@ test.describe('accessibility: keyboard only', () => {
     const main = page.locator('main#main-content');
     await expect(main).toBeVisible();
     await page.locator('body').focus();
-    const skip = page.getByRole('link', { name: 'Skip to content' });
+    const skip = page.getByRole('link', { name: 'Saltar al contenido' });
     // The skip link is the first stop of the page and is visible while it has focus.
     await page.keyboard.press('Tab');
     await expect(skip).toBeFocused();
@@ -318,12 +318,12 @@ test.describe('accessibility: keyboard only', () => {
         await page.keyboard.press('g');
         await page.keyboard.press('p');
       },
-      page.getByRole('heading', { name: 'Projects', level: 1 }),
+      page.getByRole('heading', { name: 'Proyectos', level: 1 }),
     );
     await expect(page).toHaveURL(/\/projects$/);
     await expect.poll(() => isFocused(main)).toBe(true);
     await expect(page.locator('[role="status"][aria-live="polite"]').first()).toBeAttached();
-    await expect(page.getByText(/^Page: /)).toBeAttached();
+    await expect(page.getByText(/^Página: /)).toBeAttached();
   });
 });
 
@@ -333,7 +333,7 @@ test.describe('accessibility: keyboard only on phones', () => {
     const page = await as('member');
     await page.goto(appPath('/issues'));
     await expect(page.getByRole('main')).toBeVisible();
-    const opener = page.getByRole('button', { name: /menu|navigation/i }).first();
+    const opener = page.getByRole('button', { name: /menú|navegación/i }).first();
     await tabTo(page, opener, 30);
     await page.keyboard.press('Enter');
     const drawer = page.getByRole('dialog').first();
