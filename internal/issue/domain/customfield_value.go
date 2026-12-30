@@ -18,7 +18,7 @@ import (
 // ErrCustomFieldInvalid is returned when a request carries values that do not validate. The per-field
 // problems travel in the error details.
 func ErrCustomFieldInvalid(problems []FieldProblem) error {
-	err := apperror.WithCode(apperror.KindValidation, "issue.custom_field_invalid", "algunos campos personalizados no son validos")
+	err := apperror.WithCode(apperror.KindValidation, "issue.custom_field_invalid", "some custom fields are not valid")
 	details := make([]apperror.FieldError, 0, len(problems))
 	for _, problem := range problems {
 		details = append(details, apperror.FieldError{Field: "custom." + problem.FieldID, Message: problem.Message})
@@ -132,7 +132,7 @@ func ApplyCustomValues(write CustomWrite) CustomResult {
 		entry, ok := byID[key]
 		if !ok {
 			failed[key] = true
-			result.Problems = append(result.Problems, FieldProblem{FieldID: key, Message: "el campo no existe o no aplica a este tipo de incidencia en este proyecto"})
+			result.Problems = append(result.Problems, FieldProblem{FieldID: key, Message: "the field does not exist or does not apply to this issue type in this project"})
 			continue
 		}
 		normalized, err := NormalizeFieldValue(entry.Field, write.Input[key])
@@ -173,7 +173,7 @@ func ApplyCustomValues(write CustomWrite) CustomResult {
 			}
 		}
 		if isEmptyValue(values[key]) {
-			result.Problems = append(result.Problems, FieldProblem{FieldID: key, Message: "el campo es obligatorio"})
+			result.Problems = append(result.Problems, FieldProblem{FieldID: key, Message: "the field is required"})
 		}
 	}
 
@@ -225,7 +225,7 @@ func NormalizeFieldValue(field *CustomField, raw json.RawMessage) (any, error) {
 		}
 		text = strings.TrimSpace(text)
 		if utf8.RuneCountInString(text) > MaxTextValueLength {
-			return nil, fmt.Errorf("el texto supera los %d caracteres", MaxTextValueLength)
+			return nil, fmt.Errorf("the text exceeds %d characters", MaxTextValueLength)
 		}
 		return emptyToNil(text), nil
 	case FieldParagraph:
@@ -235,22 +235,22 @@ func NormalizeFieldValue(field *CustomField, raw json.RawMessage) (any, error) {
 		}
 		text = strings.TrimSpace(text)
 		if utf8.RuneCountInString(text) > MaxParagraphValueLength {
-			return nil, fmt.Errorf("el parrafo supera los %d caracteres", MaxParagraphValueLength)
+			return nil, fmt.Errorf("the paragraph exceeds %d characters", MaxParagraphValueLength)
 		}
 		return emptyToNil(text), nil
 	case FieldNumber:
 		var number float64
 		if err := json.Unmarshal(raw, &number); err != nil {
-			return nil, fmt.Errorf("el valor debe ser un numero")
+			return nil, fmt.Errorf("the value must be a number")
 		}
 		if math.IsNaN(number) || math.IsInf(number, 0) {
-			return nil, fmt.Errorf("el numero no es finito")
+			return nil, fmt.Errorf("the number is not finite")
 		}
 		if field.NumberMin != nil && number < *field.NumberMin {
-			return nil, fmt.Errorf("el numero es menor que el minimo %g", *field.NumberMin)
+			return nil, fmt.Errorf("the number is less than the minimum %g", *field.NumberMin)
 		}
 		if field.NumberMax != nil && number > *field.NumberMax {
-			return nil, fmt.Errorf("el numero es mayor que el maximo %g", *field.NumberMax)
+			return nil, fmt.Errorf("the number is greater than the maximum %g", *field.NumberMax)
 		}
 		return number, nil
 	case FieldDate:
@@ -260,7 +260,7 @@ func NormalizeFieldValue(field *CustomField, raw json.RawMessage) (any, error) {
 		}
 		parsed, err := time.Parse("2006-01-02", text)
 		if err != nil || parsed.Format("2006-01-02") != text {
-			return nil, fmt.Errorf("la fecha debe tener el formato AAAA-MM-DD")
+			return nil, fmt.Errorf("the date must use the format YYYY-MM-DD")
 		}
 		return text, nil
 	case FieldDateTime:
@@ -270,7 +270,7 @@ func NormalizeFieldValue(field *CustomField, raw json.RawMessage) (any, error) {
 		}
 		parsed, err := time.Parse(time.RFC3339, text)
 		if err != nil {
-			return nil, fmt.Errorf("la fecha y hora debe ser RFC 3339")
+			return nil, fmt.Errorf("the date and time must be RFC 3339")
 		}
 		return parsed.UTC().Format(time.RFC3339), nil
 	case FieldSelect:
@@ -285,15 +285,15 @@ func NormalizeFieldValue(field *CustomField, raw json.RawMessage) (any, error) {
 	case FieldMultiSelect:
 		var ids []string
 		if err := json.Unmarshal(raw, &ids); err != nil {
-			return nil, fmt.Errorf("el valor debe ser una lista de opciones")
+			return nil, fmt.Errorf("the value must be a list of options")
 		}
 		if len(ids) > MaxMultiSelectValues {
-			return nil, fmt.Errorf("la lista admite como maximo %d opciones", MaxMultiSelectValues)
+			return nil, fmt.Errorf("the list allows at most %d options", MaxMultiSelectValues)
 		}
 		seen := make(map[string]struct{}, len(ids))
 		for _, id := range ids {
 			if _, dup := seen[id]; dup {
-				return nil, fmt.Errorf("la opcion aparece dos veces")
+				return nil, fmt.Errorf("the option appears twice")
 			}
 			seen[id] = struct{}{}
 			if err := requireActiveOption(field, id); err != nil {
@@ -307,7 +307,7 @@ func NormalizeFieldValue(field *CustomField, raw json.RawMessage) (any, error) {
 	case FieldCheckbox:
 		var flag bool
 		if err := json.Unmarshal(raw, &flag); err != nil {
-			return nil, fmt.Errorf("el valor debe ser verdadero o falso")
+			return nil, fmt.Errorf("the value must be true or false")
 		}
 		return flag, nil
 	case FieldUser:
@@ -317,7 +317,7 @@ func NormalizeFieldValue(field *CustomField, raw json.RawMessage) (any, error) {
 		}
 		id, err := uuid.Parse(text)
 		if err != nil {
-			return nil, fmt.Errorf("el usuario debe ser un identificador valido")
+			return nil, fmt.Errorf("the user must be a valid identifier")
 		}
 		return id.String(), nil
 	case FieldURL:
@@ -327,17 +327,17 @@ func NormalizeFieldValue(field *CustomField, raw json.RawMessage) (any, error) {
 		}
 		text = strings.TrimSpace(text)
 		if utf8.RuneCountInString(text) > MaxURLValueLength {
-			return nil, fmt.Errorf("la URL supera los %d caracteres", MaxURLValueLength)
+			return nil, fmt.Errorf("the URL exceeds %d characters", MaxURLValueLength)
 		}
 		parsed, err := url.Parse(text)
 		if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
-			return nil, fmt.Errorf("la URL debe empezar por http:// o https://")
+			return nil, fmt.Errorf("the URL must start with http:// or https://")
 		}
 		return text, nil
 	case FieldLabels:
 		var labels []string
 		if err := json.Unmarshal(raw, &labels); err != nil {
-			return nil, fmt.Errorf("el valor debe ser una lista de etiquetas")
+			return nil, fmt.Errorf("the value must be a list of labels")
 		}
 		out := make([]string, 0, len(labels))
 		seen := make(map[string]struct{}, len(labels))
@@ -345,7 +345,7 @@ func NormalizeFieldValue(field *CustomField, raw json.RawMessage) (any, error) {
 			label = strings.TrimSpace(label)
 			length := utf8.RuneCountInString(label)
 			if length == 0 || length > MaxLabelValueLength {
-				return nil, fmt.Errorf("cada etiqueta debe tener entre 1 y %d caracteres", MaxLabelValueLength)
+				return nil, fmt.Errorf("each label must have between 1 and %d characters", MaxLabelValueLength)
 			}
 			if _, dup := seen[label]; dup {
 				continue
@@ -354,14 +354,14 @@ func NormalizeFieldValue(field *CustomField, raw json.RawMessage) (any, error) {
 			out = append(out, label)
 		}
 		if len(out) > MaxLabelValues {
-			return nil, fmt.Errorf("se admiten como maximo %d etiquetas", MaxLabelValues)
+			return nil, fmt.Errorf("at most %d labels are allowed", MaxLabelValues)
 		}
 		if len(out) == 0 {
 			return nil, nil
 		}
 		return out, nil
 	}
-	return nil, fmt.Errorf("el tipo de campo no es valido")
+	return nil, fmt.Errorf("the field type is not valid")
 }
 
 // NormalizeDefault validates a default value of a context with the same rules as a value.
@@ -376,7 +376,7 @@ func NormalizeDefault(field *CustomField, raw json.RawMessage) (any, error) {
 func decodeString(raw json.RawMessage) (string, error) {
 	var text string
 	if err := json.Unmarshal(raw, &text); err != nil {
-		return "", fmt.Errorf("el valor debe ser texto")
+		return "", fmt.Errorf("the value must be text")
 	}
 	return text, nil
 }
@@ -394,9 +394,9 @@ func requireActiveOption(field *CustomField, id string) error {
 			continue
 		}
 		if option.Archived {
-			return fmt.Errorf("la opcion esta archivada")
+			return fmt.Errorf("the option is archived")
 		}
 		return nil
 	}
-	return fmt.Errorf("la opcion no existe en el campo")
+	return fmt.Errorf("the option does not exist in the field")
 }
