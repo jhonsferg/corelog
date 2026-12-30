@@ -102,13 +102,13 @@ func toDTO(res *port.Result) reportDTO {
 func actorAndProject(w http.ResponseWriter, r *http.Request) (uuid.UUID, string, uuid.UUID, bool) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "Not authenticated"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "No autenticado"))
 		return uuid.Nil, "", uuid.Nil, false
 	}
 	role, _ := appmw.RoleFromContext(r.Context())
 	projectID, err := uuid.Parse(chi.URLParam(r, "project"))
 	if err != nil {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindNotFound, "project.not_found", "The project does not exist"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindNotFound, "project.not_found", "El proyecto no existe"))
 		return uuid.Nil, "", uuid.Nil, false
 	}
 	return actorID, role, projectID, true
@@ -165,7 +165,7 @@ func (h *Handler) Run(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
-	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="report-%s-%s.csv"`, res.Report.Kind, res.GeneratedAt.UTC().Format("2006-01-02")))
+	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="informe-%s-%s.csv"`, res.Report.Kind, res.GeneratedAt.UTC().Format("2006-01-02")))
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(body)
 }
@@ -208,7 +208,7 @@ func cellText(v any) string {
 		return strconv.Itoa(x)
 	case bool:
 		if x {
-			return "Yes"
+			return "Sí"
 		}
 		return "No"
 	default:
