@@ -30,7 +30,7 @@ export class CalendarAgenda {
   });
 
   protected dayTitle(date: Date): string {
-    const text = date.toLocaleDateString('es-ES', {
+    const text = date.toLocaleDateString('en-US', {
       weekday: 'long',
       day: 'numeric',
       month: 'long',
