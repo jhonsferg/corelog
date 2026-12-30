@@ -83,8 +83,8 @@ const DEFAULT_PAGE_SIZE = 50;
 export const VALIDATE_DEBOUNCE_MS = 400;
 
 const MODES: Array<{ value: NavigatorMode; label: string }> = [
-  { value: 'basic', label: 'Básico' },
-  { value: 'advanced', label: 'Avanzado' },
+  { value: 'basic', label: 'Basic' },
+  { value: 'advanced', label: 'Advanced' },
 ];
 
 /** Basic parameters cleared when the query moves to the advanced text, and the other way around. */
@@ -191,17 +191,13 @@ export class IssuesListPage {
   protected readonly runError = computed(() => {
     const error = this.results.error();
     if (!error) return null;
-    return error.code.startsWith('search.')
-      ? error.message
-      : 'No se pudieron cargar las incidencias.';
+    return error.code.startsWith('search.') ? error.message : 'The issues could not be loaded.';
   });
   protected readonly queryError = computed(() => this.runError());
   /** Errors that are not about the query itself (network, server): the list offers a retry. */
   protected readonly loadError = computed(() => {
     const error = this.results.error();
-    return error && !error.code.startsWith('search.')
-      ? 'No se pudieron cargar las incidencias.'
-      : null;
+    return error && !error.code.startsWith('search.') ? 'The issues could not be loaded.' : null;
   });
   /** The advanced editor already lists the problems of the query; the banner is for the rest. */
   protected readonly showQueryBanner = computed(
@@ -236,7 +232,7 @@ export class IssuesListPage {
   protected readonly bulkActions = computed<BulkAction[]>(() => [
     {
       key: 'status',
-      label: 'Cambiar estado',
+      label: 'Change status',
       icon: 'pi pi-arrow-right-arrow-left',
       onClick: () => {
         const keys = new Set(this.selectedKeys());
@@ -245,32 +241,32 @@ export class IssuesListPage {
     },
     {
       key: 'assign',
-      label: 'Asignar',
+      label: 'Assign',
       icon: 'pi pi-user',
       onClick: () => this.bulkKind.set('assign'),
     },
     {
       key: 'priority',
-      label: 'Prioridad',
+      label: 'Priority',
       icon: 'pi pi-flag',
       onClick: () => this.bulkKind.set('set_priority'),
     },
     {
       key: 'move',
-      label: 'Mover',
+      label: 'Move',
       icon: 'pi pi-arrow-right',
       onClick: () => this.bulkKind.set('move'),
     },
     {
       key: 'delete',
-      label: 'Eliminar',
+      label: 'Delete',
       icon: 'pi pi-trash',
       danger: true,
       onClick: () => this.bulkKind.set('delete'),
     },
     {
       key: 'export',
-      label: 'Exportar selección',
+      label: 'Export selection',
       icon: 'pi pi-download',
       onClick: () => this.exportCsv(true),
     },
@@ -279,19 +275,19 @@ export class IssuesListPage {
   protected readonly rowActions = (issue: Issue): RowMenuItem[] => [
     {
       key: 'open',
-      label: 'Abrir incidencia',
+      label: 'Open issue',
       icon: 'pi pi-external-link',
       onClick: () => this.openIssue(issue),
     },
     {
       key: 'copy',
-      label: 'Copiar clave',
+      label: 'Copy key',
       icon: 'pi pi-copy',
       onClick: () => void this.copyKey(issue),
     },
     {
       key: 'status',
-      label: 'Cambiar estado',
+      label: 'Change status',
       icon: 'pi pi-arrow-right-arrow-left',
       onClick: () => this.openStatusDialog([issue]),
     },
@@ -308,7 +304,7 @@ export class IssuesListPage {
               option.value === option.label ? option.label : `${option.label} (${option.value})`,
             insert: option.value,
             kind: 'value',
-            detail: option.detail && option.detail !== option.value ? option.detail : 'Valor',
+            detail: option.detail && option.detail !== option.value ? option.detail : 'Value',
           })),
           ...rest.completions
             .filter((item) => item.kind === 'function')
@@ -316,7 +312,7 @@ export class IssuesListPage {
               label: item.label,
               insert: item.label,
               kind: 'function',
-              detail: 'Función',
+              detail: 'Function',
             })),
         ]),
       );
@@ -534,7 +530,7 @@ export class IssuesListPage {
             });
       this.loadedFilterId = saved.id;
       this.saveOpen.set(false);
-      this.notify.success('Filtro guardado');
+      this.notify.success('Saved filter');
       this.go({
         mode: 'advanced',
         jql: saved.query,
@@ -620,7 +616,7 @@ export class IssuesListPage {
     } catch {
       return;
     }
-    this.notify.success('Clave copiada');
+    this.notify.success('Key copied');
   }
 
   private cellText(issue: Issue, key: string): string {
