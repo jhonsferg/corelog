@@ -16,7 +16,7 @@ import { Section, SectionActions, SectionFooter, SectionHeadingLevel } from './s
       [ariaLabel]="ariaLabel()"
     >
       @if (withActions()) {
-        <button appSectionActions type="button">Invite</button>
+        <button appSectionActions type="button">Invitar</button>
       }
       @if (withFooter()) {
         <footer appSectionFooter><span>Total: 3</span></footer>
@@ -50,41 +50,41 @@ describe('Section', () => {
 
   it('renders the title as a level 2 heading that names the region', () => {
     const { fixture, el } = create();
-    fixture.componentInstance.title.set('Details');
+    fixture.componentInstance.title.set('Detalles');
     fixture.detectChanges();
     const region = el.querySelector('section') as HTMLElement;
     const heading = el.querySelector('h2') as HTMLElement;
-    expect(heading.textContent?.trim()).toBe('Details');
+    expect(heading.textContent?.trim()).toBe('Detalles');
     expect(region.getAttribute('aria-labelledby')).toBe(heading.id);
     expect(region.getAttribute('aria-labelledby')).not.toBe('');
   });
 
   it('honours headingLevel', () => {
     const { fixture, el } = create();
-    fixture.componentInstance.title.set('Subblock');
+    fixture.componentInstance.title.set('Subbloque');
     fixture.componentInstance.level.set(4);
     fixture.detectChanges();
-    expect(el.querySelector('h4')?.textContent?.trim()).toBe('Subblock');
+    expect(el.querySelector('h4')?.textContent?.trim()).toBe('Subbloque');
     expect(el.querySelector('h2')).toBeNull();
   });
 
   it('renders description, actions and footer when provided', () => {
     const { fixture, el } = create();
-    fixture.componentInstance.title.set('Members');
-    fixture.componentInstance.description.set('People with access to the organization');
+    fixture.componentInstance.title.set('Miembros');
+    fixture.componentInstance.description.set('Personas con acceso a la organización');
     fixture.componentInstance.withActions.set(true);
     fixture.componentInstance.withFooter.set(true);
     fixture.detectChanges();
-    expect(el.textContent).toContain('People with access to the organization');
-    expect(el.querySelector('button')?.textContent?.trim()).toBe('Invite');
+    expect(el.textContent).toContain('Personas con acceso a la organización');
+    expect(el.querySelector('button')?.textContent?.trim()).toBe('Invitar');
     expect(el.querySelector('footer')?.textContent).toContain('Total: 3');
   });
 
   it('uses ariaLabel as the region name when there is no title', () => {
     const { fixture, el } = create();
-    fixture.componentInstance.ariaLabel.set('Summary');
+    fixture.componentInstance.ariaLabel.set('Resumen');
     fixture.detectChanges();
-    expect(el.querySelector('section')?.getAttribute('aria-label')).toBe('Summary');
+    expect(el.querySelector('section')?.getAttribute('aria-label')).toBe('Resumen');
     expect(el.querySelector('h2')).toBeNull();
   });
 
@@ -121,7 +121,7 @@ describe('Section', () => {
 
   it('grows with fill and stretches its body to the remaining height', () => {
     const { fixture, el } = create();
-    fixture.componentInstance.title.set('Members');
+    fixture.componentInstance.title.set('Miembros');
     fixture.componentInstance.fill.set(true);
     fixture.detectChanges();
     const section = el.querySelector('section') as HTMLElement;
