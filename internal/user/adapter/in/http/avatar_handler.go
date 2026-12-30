@@ -75,7 +75,7 @@ func (h *AvatarHandler) UploadAvatar(w http.ResponseWriter, r *http.Request) {
 	}
 	data, status, err := readAvatarUpload(w, r)
 	if status == http.StatusRequestEntityTooLarge {
-		avatarWriteCodedError(w, status, avatarCodeTooLarge, "La imagen supera el tamaño máximo de 2 MB")
+		avatarWriteCodedError(w, status, avatarCodeTooLarge, "The image exceeds the maximum size of 2 MB")
 		return
 	}
 	if err != nil {
@@ -136,7 +136,7 @@ func (h *AvatarHandler) GetAvatar(w http.ResponseWriter, r *http.Request) {
 	}
 	userID, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		httpresponse.Error(w, apperror.New(apperror.KindValidation, "identificador de usuario no válido"))
+		httpresponse.Error(w, apperror.New(apperror.KindValidation, "user identifier not valid"))
 		return
 	}
 	key, err := h.repo.GetAvatarKey(r.Context(), userID)
@@ -145,7 +145,7 @@ func (h *AvatarHandler) GetAvatar(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if key == nil {
-		avatarWriteCodedError(w, http.StatusNotFound, avatarCodeNotFound, "El usuario no tiene avatar")
+		avatarWriteCodedError(w, http.StatusNotFound, avatarCodeNotFound, "The user has no avatar")
 		return
 	}
 	avatarServe(w, r, h.files, *key, avatarCodeNotFound)
@@ -161,7 +161,7 @@ func readAvatarUpload(w http.ResponseWriter, r *http.Request) ([]byte, int, erro
 			return nil, http.StatusRequestEntityTooLarge, nil
 		}
 		return nil, http.StatusUnprocessableEntity, apperror.WithCode(apperror.KindValidation, avatarCodeInvalid,
-			"El formulario multipart no es válido")
+			"The multipart form is not valid")
 	}
 	defer func() {
 		if r.MultipartForm != nil {
@@ -171,7 +171,7 @@ func readAvatarUpload(w http.ResponseWriter, r *http.Request) ([]byte, int, erro
 	f, _, err := r.FormFile("file")
 	if err != nil {
 		return nil, http.StatusUnprocessableEntity, apperror.WithCode(apperror.KindValidation, avatarCodeInvalid,
-			"El campo file es obligatorio")
+			"The file field is required")
 	}
 	defer func() { _ = f.Close() }()
 
@@ -190,10 +190,10 @@ func readAvatarUpload(w http.ResponseWriter, r *http.Request) ([]byte, int, erro
 func avatarImageError(err error) error {
 	switch {
 	case errors.Is(err, imageproc.ErrTooLarge):
-		return apperror.WithCode(apperror.KindValidation, avatarCodeTooLarge, "La imagen supera el tamaño máximo de 2 MB")
+		return apperror.WithCode(apperror.KindValidation, avatarCodeTooLarge, "The image exceeds the maximum size of 2 MB")
 	case errors.Is(err, imageproc.ErrUnsupportedType), errors.Is(err, imageproc.ErrInvalid):
 		return apperror.WithCode(apperror.KindValidation, avatarCodeInvalid,
-			"El archivo debe ser una imagen PNG, JPEG o WebP válida de hasta 4096 px por lado")
+			"The file must be a valid PNG, JPEG or WebP image of up to 4096 px per side")
 	default:
 		return apperror.Wrap(apperror.KindInternal, "failed to process avatar", err)
 	}
@@ -216,7 +216,7 @@ func avatarDiscard(ctx context.Context, files filestorage.Storage, key string) {
 func avatarServe(w http.ResponseWriter, r *http.Request, files filestorage.Storage, key, notFoundCode string) {
 	info, err := files.Stat(r.Context(), key)
 	if errors.Is(err, filestorage.ErrNotFound) {
-		avatarWriteCodedError(w, http.StatusNotFound, notFoundCode, "La imagen no existe")
+		avatarWriteCodedError(w, http.StatusNotFound, notFoundCode, "The image does not exist")
 		return
 	}
 	if err != nil {
@@ -233,7 +233,7 @@ func avatarServe(w http.ResponseWriter, r *http.Request, files filestorage.Stora
 	}
 	file, err := files.Open(r.Context(), key)
 	if errors.Is(err, filestorage.ErrNotFound) {
-		avatarWriteCodedError(w, http.StatusNotFound, notFoundCode, "La imagen no existe")
+		avatarWriteCodedError(w, http.StatusNotFound, notFoundCode, "The image does not exist")
 		return
 	}
 	if err != nil {
