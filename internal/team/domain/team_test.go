@@ -59,19 +59,19 @@ func TestNewTeam(t *testing.T) {
 }
 
 func TestTeam_Apply(t *testing.T) {
-	team, err := NewTeam(NewTeamInput{OrganizationID: uuid.New(), Name: "Team"})
+	team, err := NewTeam(NewTeamInput{OrganizationID: uuid.New(), Name: "Equipo"})
 	if err != nil {
 		t.Fatalf("setup: %v", err)
 	}
-	newName := "New"
+	newName := "Nuevo"
 	badName := " "
 	badColor := "red"
-	desc := "new description"
+	desc := "nueva descripcion"
 
 	if err := team.Apply(TeamPatch{Name: &newName, Description: &desc}); err != nil {
 		t.Fatalf("apply: %v", err)
 	}
-	if team.Name != "New" || team.Description != desc {
+	if team.Name != "Nuevo" || team.Description != desc {
 		t.Fatalf("patch not applied: %+v", team)
 	}
 
@@ -81,7 +81,7 @@ func TestTeam_Apply(t *testing.T) {
 	if err := team.Apply(TeamPatch{AvatarColor: &badColor}); !errors.Is(err, ErrInvalidAvatarColor) {
 		t.Fatalf("got %v, want ErrInvalidAvatarColor", err)
 	}
-	if team.Name != "New" {
+	if team.Name != "Nuevo" {
 		t.Errorf("failed patch must not change the team")
 	}
 }
