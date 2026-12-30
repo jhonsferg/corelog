@@ -1,8 +1,13 @@
-<div class="report-params" role="group" aria-label="Report parameters" data-testid="report-params">
+<div
+  class="report-params"
+  role="group"
+  aria-label="Parámetros del informe"
+  data-testid="report-params"
+>
   <div class="report-params__row">
     @if (hasRange()) {
       <div class="report-params__field">
-        <span class="report-params__label" [id]="id('presets')">Period</span>
+        <span class="report-params__label" [id]="id('presets')">Periodo</span>
         <div class="report-params__presets" role="group" [attr.aria-labelledby]="id('presets')">
           @for (days of presets; track days) {
             <button
@@ -13,13 +18,13 @@
               [attr.data-testid]="'report-preset-' + days"
               (click)="applyPreset(days)"
             >
-              {{ days }} days
+              {{ days }} días
             </button>
           }
         </div>
       </div>
       <div class="report-params__field">
-        <label class="report-params__label" [for]="id('from')">From</label>
+        <label class="report-params__label" [for]="id('from')">Desde</label>
         <app-date-field
           class="report-params__control"
           [inputId]="id('from')"
@@ -30,7 +35,7 @@
         />
       </div>
       <div class="report-params__field">
-        <label class="report-params__label" [for]="id('to')">To</label>
+        <label class="report-params__label" [for]="id('to')">Hasta</label>
         <app-date-field
           class="report-params__control"
           [inputId]="id('to')"
@@ -60,12 +65,12 @@
 
     @if (has('version')) {
       <div class="report-params__field">
-        <label class="report-params__label" [for]="id('version')">Version</label>
+        <label class="report-params__label" [for]="id('version')">Versión</label>
         <app-select-field
           class="report-params__control"
           [inputId]="id('version')"
-          ariaLabel="Version"
-          placeholder="Choose a version"
+          ariaLabel="Versión"
+          placeholder="Elige una versión"
           [options]="versions()"
           [ngModel]="query().version ?? null"
           (ngModelChange)="patch({ version: $event })"
@@ -75,11 +80,11 @@
 
     @if (has('group_by') && groupOptions().length > 0) {
       <div class="report-params__field">
-        <label class="report-params__label" [for]="id('group')">Group by</label>
+        <label class="report-params__label" [for]="id('group')">Agrupar por</label>
         <app-select-field
           class="report-params__control"
           [inputId]="id('group')"
-          ariaLabel="Group by"
+          ariaLabel="Agrupar por"
           filter="off"
           [options]="groupOptions()"
           [ngModel]="groupValue()"
@@ -90,11 +95,11 @@
 
     @if (has('interval')) {
       <div class="report-params__field">
-        <label class="report-params__label" [for]="id('interval')">Grouping period</label>
+        <label class="report-params__label" [for]="id('interval')">Periodo de agrupación</label>
         <app-select-field
           class="report-params__control"
           [inputId]="id('interval')"
-          ariaLabel="Grouping period"
+          ariaLabel="Periodo de agrupación"
           filter="off"
           [options]="intervalOptions"
           [ngModel]="intervalValue()"
@@ -109,7 +114,7 @@
         <app-select-field
           class="report-params__control"
           [inputId]="id('limit')"
-          ariaLabel="Number of sprints"
+          ariaLabel="Número de sprints"
           filter="off"
           [options]="limitOptions"
           [ngModel]="limitValue()"
@@ -123,12 +128,12 @@
 
   @if (has('filter')) {
     <div class="report-params__filter">
-      <span class="report-params__label" [id]="id('filter')">Filter (CoreQL, optional)</span>
+      <span class="report-params__label" [id]="id('filter')">Filtro (CoreQL, opcional)</span>
       <div class="report-params__filter-row">
         <app-coreql-input
           class="report-params__filter-input"
-          ariaLabel="CoreQL filter"
-          placeholder="For example: type = bug AND priority = high"
+          ariaLabel="Filtro CoreQL"
+          placeholder="Por ejemplo: type = bug AND priority = high"
           [(value)]="filterDraft"
           (run)="applyFilter()"
         />
@@ -139,7 +144,7 @@
           [disabled]="!filterDirty()"
           (click)="applyFilter()"
         >
-          Apply filter
+          Aplicar filtro
         </button>
       </div>
     </div>
