@@ -3,7 +3,7 @@ import type { CalendarEventDetail, CalendarItem } from '@corelog/core';
 export function item(patch: Partial<CalendarItem> = {}): CalendarItem {
   return {
     kind: 'event',
-    title: 'Meeting',
+    title: 'Reunión',
     startsAt: '2026-11-25T10:00:00',
     endsAt: '2026-11-25T11:00:00',
     allDay: false,
@@ -27,7 +27,7 @@ export function item(patch: Partial<CalendarItem> = {}): CalendarItem {
 export function detail(patch: Partial<CalendarEventDetail> = {}): CalendarEventDetail {
   return {
     id: 'ev-1',
-    title: 'Meeting',
+    title: 'Reunión',
     description: '',
     location: '',
     startsAt: '2026-11-25T10:00:00Z',
