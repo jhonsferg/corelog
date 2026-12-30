@@ -25,7 +25,7 @@ func TestMigrationsSprintsV2RoundTrip(t *testing.T) {
 	exec(`INSERT INTO projects (id, organization_id, key, name, type, template, lead_id, visibility) VALUES ($1, $2, 'MIG', 'Mig', 'scrum', 'scrum', $3, 'private')`, project, org, user)
 	exec(`SELECT corelog_ensure_workflow($1)`, project)
 	exec(`INSERT INTO sprints (id, project_id, name, status, start_date, end_date, closed_at) VALUES ($1, $2, 'Viejo', 'closed', CURRENT_DATE - 14, CURRENT_DATE - 1, now() - interval '1 day')`, closed, project)
-	exec(`INSERT INTO sprints (id, project_id, name, status, start_date, end_date) VALUES ($1, $2, 'Active', 'active', CURRENT_DATE - 2, CURRENT_DATE + 10)`, active, project)
+	exec(`INSERT INTO sprints (id, project_id, name, status, start_date, end_date) VALUES ($1, $2, 'Activo', 'active', CURRENT_DATE - 2, CURRENT_DATE + 10)`, active, project)
 	exec(`INSERT INTO sprints (id, project_id, name, status) VALUES ($1, $2, 'Plan', 'planned')`, planned, project)
 	insertIssue := func(n int, status, sprint string, points float64) {
 		exec(`INSERT INTO issues (id, project_id, summary, description, status, priority, reporter_id, issue_type, key_number, story_points, sprint_id, issue_type_id, priority_id)
