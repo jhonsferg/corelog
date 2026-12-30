@@ -39,21 +39,21 @@ import {
 export const OUTBOX_REFRESH_SECONDS = 10;
 
 const COLUMNS: DataTableColumn[] = [
-  { key: 'status', title: 'Estado', mobilePrimary: true },
-  { key: 'subject', title: 'Asunto', field: 'subject', ellipsis: true, mobilePrimary: true },
-  { key: 'to', title: 'Destinatario', field: 'to' },
-  { key: 'kind', title: 'Tipo', field: 'kind' },
-  { key: 'attempts', title: 'Intentos', field: 'attempts', align: 'right' },
-  { key: 'created', title: 'Creado' },
-  { key: 'next', title: 'Próximo intento' },
-  { key: 'error', title: 'Último error', field: 'lastError', ellipsis: true },
+  { key: 'status', title: 'Status', mobilePrimary: true },
+  { key: 'subject', title: 'Subject', field: 'subject', ellipsis: true, mobilePrimary: true },
+  { key: 'to', title: 'Recipient', field: 'to' },
+  { key: 'kind', title: 'Type', field: 'kind' },
+  { key: 'attempts', title: 'Attempts', field: 'attempts', align: 'right' },
+  { key: 'created', title: 'Created' },
+  { key: 'next', title: 'Next attempt' },
+  { key: 'error', title: 'Last error', field: 'lastError', ellipsis: true },
 ];
 
 const FILTERS: { label: string; value: EmailOutboxStatus | null }[] = [
-  { label: 'Todos', value: null },
-  { label: 'En cola', value: 'pending' },
-  { label: 'Enviados', value: 'sent' },
-  { label: 'Fallidos', value: 'dead' },
+  { label: 'All', value: null },
+  { label: 'Queued', value: 'pending' },
+  { label: 'Sent', value: 'sent' },
+  { label: 'Failed', value: 'dead' },
 ];
 
 /** Outgoing email queue for platform administrators, with a status filter, retry and auto refresh. */
@@ -147,7 +147,7 @@ export class EmailOutboxPage {
       ? [
           {
             key: 'retry',
-            label: 'Reintentar',
+            label: 'Retry',
             icon: 'pi pi-replay',
             primary: true,
             onClick: () => void this.retry(row),
@@ -158,11 +158,11 @@ export class EmailOutboxPage {
   private async retry(row: EmailOutboxEntry): Promise<void> {
     const failure = await this.store.retry(row.id);
     if (failure?.status === 409) {
-      this.notices.info('El correo ya no está en estado fallido.');
+      this.notices.info('The email is no longer in the failed state.');
     } else if (failure) {
       this.notices.error(failure);
     } else {
-      this.notices.success('El correo volvió a la cola');
+      this.notices.success('The email went back to the queue');
     }
   }
 }
