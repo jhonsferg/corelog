@@ -28,7 +28,7 @@ async function settle(page: Page): Promise<void> {
   await page.waitForTimeout(300);
 }
 
-test.describe('accesibilidad: dialogos y superposiciones', () => {
+test.describe('accessibility: dialogs and overlays', () => {
   test('create issue, palette, shortcuts, notes and account menu', async ({ as, api, data }) => {
     test.setTimeout(180_000);
     const { project } = await projectWithIssue(api, data, 'axd');
@@ -75,7 +75,7 @@ test.describe('accesibilidad: dialogos y superposiciones', () => {
     }
 
     // Account menu.
-    await page.getByRole('button', { name: /^Menu of / }).click();
+    await page.locator('.user-menu__trigger').click();
     await expect(page.getByRole('menu').first()).toBeVisible();
     await scan('account menu');
     await page.keyboard.press('Escape');
@@ -110,7 +110,7 @@ test.describe('accesibilidad: dialogos y superposiciones', () => {
     await page.getByRole('button', { name: 'Privacy policy', exact: true }).first().click();
     await expect(page.getByRole('dialog', { name: 'Política de privacidad' })).toBeVisible();
     await settle(page);
-    const summary = await axeSummary(page, { name: 'documento legal' });
+    const summary = await axeSummary(page, { name: 'legal document' });
     expect(summary, summary).toBe('');
   });
 });
