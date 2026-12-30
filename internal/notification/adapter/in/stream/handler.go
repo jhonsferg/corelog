@@ -138,7 +138,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if _, viaToken := appmw.APITokenIDFromContext(r.Context()); viaToken {
-		httpresponse.Error(w, apperror.WithCode(apperror.KindForbidden, "notification.stream_session_only", "El canal en vivo solo admite sesiones de usuario"))
+		httpresponse.Error(w, apperror.WithCode(apperror.KindForbidden, "notification.stream_session_only", "The live channel only accepts user sessions"))
 		return
 	}
 	sid, _ := appmw.SessionIDFromContext(r.Context())
