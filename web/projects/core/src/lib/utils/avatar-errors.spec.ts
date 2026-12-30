@@ -35,7 +35,7 @@ describe('validateAvatarFile', () => {
 });
 
 describe('avatarErrorMessage', () => {
-  it('maps the stable avatar codes to messages', () => {
+  it('maps the stable avatar codes to Spanish messages', () => {
     expect(avatarErrorMessage(apiError({ status: 413, code: 'user.avatar_too_large' }))).toBe(
       AVATAR_SIZE_MESSAGE,
     );
