@@ -86,7 +86,7 @@ describe('ReportApiService', () => {
     });
     backend
       .expectOne('/api/v1/projects/p-1/reports/workload')
-      .flush({ data: { kind: 'workload', title: 'Carga', generated_at: 'x' } });
+      .flush({ data: { kind: 'workload', title: 'Load', generated_at: 'x' } });
     expect([series, columns]).toEqual([0, 0]);
   });
 
