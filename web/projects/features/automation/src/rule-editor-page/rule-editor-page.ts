@@ -204,7 +204,7 @@ export class RuleEditorPage {
       const saved = existing
         ? await firstValueFrom(this.api.update(existing.id, existing.version, this.rule()))
         : await firstValueFrom(this.api.create(project, this.rule()));
-      this.notifications.success(`The rule "${saved.name}" was saved.`);
+      this.notifications.success(`La regla «${saved.name}» quedó guardada.`);
       await this.router.navigateByUrl(this.backLink());
     } catch (error) {
       const failure = asApiError(error);
