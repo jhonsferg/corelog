@@ -5,7 +5,7 @@
 # automatically if anything differs. Run as root on the VPS.
 set -uo pipefail
 
-SRC="$(cd "$(dirname "$0")/.." && pwd)"          # the recursos/ directory
+SRC="$(cd "$(dirname "$0")/.." && pwd)"          # the resources/ directory
 IMAGE="${NGINX_IMAGE:-nginx-clang:1.31.9-r2}"
 APP=app.example.com
 API=api.example.com
