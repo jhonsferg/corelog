@@ -9,19 +9,19 @@ export interface NavigatorColumn {
 }
 
 export const NAVIGATOR_COLUMNS: readonly NavigatorColumn[] = [
-  { key: 'key', title: 'Clave' },
-  { key: 'summary', title: 'Resumen' },
-  { key: 'type', title: 'Tipo' },
-  { key: 'status', title: 'Estado' },
-  { key: 'priority', title: 'Prioridad' },
-  { key: 'assignee', title: 'Responsable' },
-  { key: 'reporter', title: 'Informante' },
-  { key: 'project', title: 'Proyecto' },
-  { key: 'labels', title: 'Etiquetas' },
-  { key: 'points', title: 'Puntos' },
-  { key: 'due', title: 'Vencimiento' },
-  { key: 'created', title: 'Creada' },
-  { key: 'updated', title: 'Actualizada' },
+  { key: 'key', title: 'Key' },
+  { key: 'summary', title: 'Summary' },
+  { key: 'type', title: 'Type' },
+  { key: 'status', title: 'Status' },
+  { key: 'priority', title: 'Priority' },
+  { key: 'assignee', title: 'Assignee' },
+  { key: 'reporter', title: 'Reporter' },
+  { key: 'project', title: 'Project' },
+  { key: 'labels', title: 'Labels' },
+  { key: 'points', title: 'Points' },
+  { key: 'due', title: 'Due date' },
+  { key: 'created', title: 'Created' },
+  { key: 'updated', title: 'Updated' },
 ];
 
 export const DEFAULT_COLUMNS: readonly string[] = [
@@ -35,14 +35,14 @@ export const DEFAULT_COLUMNS: readonly string[] = [
 
 /** Fields the results can be sorted by, with the CoreQL field name. */
 export const SORT_FIELDS: ReadonlyArray<{ readonly value: string; readonly label: string }> = [
-  { value: 'updated', label: 'Actualizada' },
-  { value: 'created', label: 'Creada' },
-  { value: 'key', label: 'Clave' },
-  { value: 'priority', label: 'Prioridad' },
-  { value: 'status', label: 'Estado' },
-  { value: 'assignee', label: 'Responsable' },
-  { value: 'summary', label: 'Resumen' },
-  { value: 'due', label: 'Vencimiento' },
+  { value: 'updated', label: 'Updated' },
+  { value: 'created', label: 'Created' },
+  { value: 'key', label: 'Key' },
+  { value: 'priority', label: 'Priority' },
+  { value: 'status', label: 'Status' },
+  { value: 'assignee', label: 'Assignee' },
+  { value: 'summary', label: 'Summary' },
+  { value: 'due', label: 'Due date' },
 ];
 
 export const DEFAULT_ORDER = 'updated DESC';
