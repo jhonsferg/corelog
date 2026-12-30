@@ -16,7 +16,7 @@ const filters = {
   projects: ['KAN', 'SCRUM'],
   assignees: ['me', 'none'],
   statusCategories: ['todo'],
-  text: 'cierre "rápido"',
+  text: '"fast" close',
   createdFrom: '2026-01-01',
   createdTo: '2026-01-31',
 };
@@ -24,7 +24,7 @@ const filters = {
 describe('basic filters to CoreQL', () => {
   it('joins one clause per filter', () => {
     expect(basicFiltersToJql(filters)).toBe(
-      'project IN ("KAN", "SCRUM") AND statusCategory = "todo" AND (assignee = currentUser() OR assignee IS EMPTY) AND text ~ "cierre \\"rápido\\"" AND created >= "2026-01-01" AND created < "2026-02-01"',
+      'project IN ("KAN", "SCRUM") AND statusCategory = "todo" AND (assignee = currentUser() OR assignee IS EMPTY) AND text ~ "\\"fast\\" close" AND created >= "2026-01-01" AND created < "2026-02-01"',
     );
   });
 
@@ -51,7 +51,7 @@ describe('basic filters to CoreQL', () => {
 describe('basic filter chips', () => {
   it('builds one chip per value and removes a single value', () => {
     const chips = basicFilterChips(filters, (_, value) => value.toUpperCase());
-    expect(chips.map((chip) => chip.text)).toContain('Proyecto: KAN');
+    expect(chips.map((chip) => chip.text)).toContain('Project: KAN');
     const kan = chips.find((chip) => chip.key === 'projects:KAN');
     expect(kan).toBeDefined();
     expect(removeChip(filters, kan!).projects).toEqual(['SCRUM']);
