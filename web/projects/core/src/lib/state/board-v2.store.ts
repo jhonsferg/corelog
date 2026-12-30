@@ -38,7 +38,7 @@ const MESSAGES = {
   wipOver: 'The column is over its work in progress limit.',
 } as const;
 
-/** Spanish message for a failed card move, by the code of the server answer. */
+/** Message for a failed card move, by the code of the server answer. */
 export function boardMoveErrorMessage(error: ApiError): string {
   switch (error.code) {
     case 'issue.transition_unavailable':
@@ -55,7 +55,7 @@ export function boardMoveErrorMessage(error: ApiError): string {
   }
 }
 
-/** Spanish message for a failed change of the board configuration. */
+/** Message for a failed change of the board configuration. */
 export function boardSettingsErrorMessage(error: ApiError): string {
   switch (error.code) {
     case 'board.name_taken':
