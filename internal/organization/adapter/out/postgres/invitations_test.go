@@ -55,7 +55,7 @@ func TestInvitationCRUD(t *testing.T) {
 	}
 
 	// Isolation: an invitation id is invisible from another organization.
-	other := newOrg(t, repo, owner, "Other", "other-inv")
+	other := newOrg(t, repo, owner, "Otra", "otra-inv")
 	_, err = repo.GetInvitationByID(ctx, other.ID, inv.ID)
 	requireIs(t, err, domain.ErrInvitationNotFound)
 
@@ -115,7 +115,7 @@ func TestPendingInvitationConstraint(t *testing.T) {
 	}
 
 	// The same email in another organization is independent.
-	other := newOrg(t, repo, owner, "Other", "other-pend")
+	other := newOrg(t, repo, owner, "Otra", "otra-pend")
 	if err := repo.CreateInvitation(ctx, newInvitation(t, other.ID, owner, "dup@example.test", domain.RoleMember)); err != nil {
 		t.Fatalf("other org: %v", err)
 	}
@@ -299,7 +299,7 @@ func TestPreviewCarriesOrganizationAndInviterThroughPostgres(t *testing.T) {
 	invitee := newUser(t, db)
 	inviteeEmail := invitee.String() + "@example.test"
 
-	if _, err := db.ExecContext(ctx, `UPDATE users SET display_name = 'Owner Ana' WHERE id = $1`, owner); err != nil {
+	if _, err := db.ExecContext(ctx, `UPDATE users SET display_name = 'Dueña Ana' WHERE id = $1`, owner); err != nil {
 		t.Fatalf("set display name: %v", err)
 	}
 	org, err := svc.CreateOrganization(ctx, owner, port.CreateInput{Name: "Vista Previa", Slug: "vista-previa"})
@@ -318,7 +318,7 @@ func TestPreviewCarriesOrganizationAndInviterThroughPostgres(t *testing.T) {
 	if preview.OrganizationID != org.ID || preview.HasLogo {
 		t.Fatalf("organization id/logo = %s/%v", preview.OrganizationID, preview.HasLogo)
 	}
-	if preview.InvitedBy == nil || *preview.InvitedBy != "Owner Ana" {
+	if preview.InvitedBy == nil || *preview.InvitedBy != "Dueña Ana" {
 		t.Fatalf("invited_by = %v, want Owner Ana", preview.InvitedBy)
 	}
 
