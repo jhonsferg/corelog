@@ -15,7 +15,7 @@ import { UserMenu } from './user-menu';
 
 const user: User = {
   id: 'u1',
-  name: 'Ana Pérez',
+  name: 'Ana Perez',
   email: 'ana@example.com',
   role: 'user',
   teamId: null,
@@ -119,22 +119,22 @@ describe('UserMenu panel', () => {
 
   it('shows the name, email and role of the user in a header that is not disabled', () => {
     const { menu } = open();
-    expect(menu.textContent).toContain('Ana Pérez');
+    expect(menu.textContent).toContain('Ana Perez');
     expect(menu.textContent).toContain('ana@example.com');
-    expect(menu.textContent).toContain('Usuario');
+    expect(menu.textContent).toContain('User');
     expect(menu.querySelector('.user-menu__identity [aria-disabled="true"]')).toBeNull();
   });
 
   it('switches between light, dark and system and shows the active one', () => {
     const { fixture, menu } = open();
     const theme = TestBed.inject(ThemeService);
-    expect(row(menu, 'Claro').getAttribute('aria-checked')).toBe('true');
-    row(menu, 'Oscuro').click();
+    expect(row(menu, 'Light').getAttribute('aria-checked')).toBe('true');
+    row(menu, 'Dark').click();
     fixture.detectChanges();
     expect(theme.mode()).toBe('dark');
-    expect(row(menu, 'Oscuro').getAttribute('aria-checked')).toBe('true');
-    expect(row(menu, 'Claro').getAttribute('aria-checked')).toBe('false');
-    row(menu, 'Sistema').click();
+    expect(row(menu, 'Dark').getAttribute('aria-checked')).toBe('true');
+    expect(row(menu, 'Light').getAttribute('aria-checked')).toBe('false');
+    row(menu, 'System').click();
     fixture.detectChanges();
     expect(theme.mode()).toBe('system');
     expect(document.querySelector('[role="menu"]')).not.toBeNull();
@@ -142,7 +142,7 @@ describe('UserMenu panel', () => {
 
   it('exposes the compact density as a checked switch', () => {
     const { fixture, menu } = open();
-    const density = row(menu, 'Densidad compacta');
+    const density = row(menu, 'Compact density');
     expect(density.getAttribute('aria-checked')).toBe('false');
     density.click();
     fixture.detectChanges();
@@ -160,14 +160,14 @@ describe('UserMenu panel', () => {
     ).click();
     fixture.detectChanges();
     const menu = document.querySelector('[role="menu"]') as HTMLElement;
-    expect(row(menu, 'Atajos de teclado').textContent).toContain('?');
-    row(menu, 'Atajos de teclado').click();
+    expect(row(menu, 'Keyboard shortcuts').textContent).toContain('?');
+    row(menu, 'Keyboard shortcuts').click();
     expect(opened).toHaveBeenCalledTimes(1);
   });
 
   it('signs out from a separated, danger-styled row', () => {
     const { menu } = open();
-    const signOut = row(menu, 'Cerrar sesión');
+    const signOut = row(menu, 'Sign out');
     expect(signOut.classList.contains('user-menu__item--danger')).toBe(true);
     expect(signOut.previousElementSibling?.getAttribute('role')).toBe('separator');
     signOut.click();
