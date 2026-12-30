@@ -29,10 +29,10 @@ test.describe('login screen', () => {
     await page.goto(appPath('/login'));
     await waitForImages(page);
 
-    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
-    await expect(page.getByLabel('Email')).toBeVisible();
-    await expect(page.getByRole('textbox', { name: 'Password' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Create one' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Iniciar sesión' })).toBeVisible();
+    await expect(page.getByLabel('Correo electrónico')).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Contraseña' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Crear una' })).toBeVisible();
   });
 
   test('shows the image carousel on wide screens and the background on phones', async ({
@@ -41,16 +41,16 @@ test.describe('login screen', () => {
     await page.goto(appPath('/login'));
     await waitForImages(page);
 
-    const carousel = page.getByRole('region', { name: 'Teams working with CoreLog' });
+    const carousel = page.getByRole('region', { name: 'Equipos trabajando con CoreLog' });
     const viewport = page.viewportSize();
     if (viewport && viewport.width <= 720) {
       await expect(carousel).toHaveCount(0);
-      await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Iniciar sesión' })).toBeVisible();
       return;
     }
     await expect(carousel).toBeVisible();
-    await expect(carousel.getByRole('button', { name: 'Next image' })).toBeVisible();
-    await expect(carousel.getByRole('button', { name: /^Go to image/ })).toHaveCount(4);
+    await expect(carousel.getByRole('button', { name: 'Imagen siguiente' })).toBeVisible();
+    await expect(carousel.getByRole('button', { name: /^Ir a la imagen/ })).toHaveCount(4);
   });
 
   test('the floating button changes the theme, which persists on reload and after signing in', async ({
@@ -64,7 +64,7 @@ test.describe('login screen', () => {
 
     const toggle = page.getByTestId('theme-toggle');
     await expect(toggle).toHaveAccessibleName(
-      startsDark ? 'Switch to light theme' : 'Switch to dark theme',
+      startsDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro',
     );
     await toggle.click();
     await expect(html).toHaveAttribute('data-theme', startsDark ? 'light' : 'dark');
@@ -73,9 +73,9 @@ test.describe('login screen', () => {
     await expect(html).toHaveAttribute('data-theme', startsDark ? 'light' : 'dark');
 
     test.skip(!password, 'E2E_USER_PASSWORD is not set');
-    await page.getByLabel('Email').fill('admin@corelog.local');
-    await page.getByRole('textbox', { name: 'Password' }).fill(password ?? '');
-    await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.getByLabel('Correo electrónico').fill('admin@corelog.local');
+    await page.getByRole('textbox', { name: 'Contraseña' }).fill(password ?? '');
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     await expect(page).toHaveURL(/\/(issues|dashboard)/);
     await expect(html).toHaveAttribute('data-theme', startsDark ? 'light' : 'dark');
   });
@@ -85,21 +85,21 @@ test.describe('login screen', () => {
     test.skip(!password, 'E2E_USER_PASSWORD is not set');
 
     await page.goto(appPath('/login'));
-    await page.getByLabel('Email').fill('admin@corelog.local');
-    await page.getByRole('textbox', { name: 'Password' }).fill(password ?? '');
-    await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.getByLabel('Correo electrónico').fill('admin@corelog.local');
+    await page.getByRole('textbox', { name: 'Contraseña' }).fill(password ?? '');
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
 
     await expect(page).toHaveURL(/\/(issues|dashboard)/);
   });
 
   // The three public access screens share one layout: each is audited with the same split template.
   const AUDITED: ReadonlyArray<{ name: string; path: string; heading: string }> = [
-    { name: 'login', path: '/login', heading: 'Sign in' },
-    { name: 'register', path: '/register', heading: 'Create account' },
+    { name: 'login', path: '/login', heading: 'Iniciar sesión' },
+    { name: 'register', path: '/register', heading: 'Crear cuenta' },
     {
       name: 'invite',
-      path: '/invite/token-that-does-not-exist-e2e',
-      heading: 'Invitation unavailable',
+      path: '/invite/token-que-no-existe-e2e',
+      heading: 'Invitación no disponible',
     },
   ];
 
