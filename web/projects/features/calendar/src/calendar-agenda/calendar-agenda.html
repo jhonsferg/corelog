@@ -8,7 +8,7 @@
       <h3 class="calendar-agenda__date">
         {{ dayTitle(day.date) }}
         @if (day.iso === today) {
-          <span class="calendar-agenda__today">hoy</span>
+          <span class="calendar-agenda__today">today</span>
         }
       </h3>
       <ul class="calendar-agenda__items">
@@ -31,7 +31,7 @@
                     · {{ item.projectKey }}
                   }
                   @if (item.recurring) {
-                    · se repite
+                    · repeats
                   }
                 </span>
               </span>
