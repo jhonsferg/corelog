@@ -8,19 +8,19 @@ describe('identityFieldErrors', () => {
   it('maps the details of the error to form fields', () => {
     const errors = identityFieldErrors(
       apiError('validation.failed', [
-        { field: 'first_name', message: 'is required' },
-        { field: 'password_confirmation', message: 'Do not match' },
+        { field: 'first_name', message: 'es obligatorio' },
+        { field: 'password_confirmation', message: 'No coinciden' },
       ]),
     );
-    expect(errors).toEqual({ firstName: 'is required', passwordConfirmation: 'Do not match' });
+    expect(errors).toEqual({ firstName: 'es obligatorio', passwordConfirmation: 'No coinciden' });
   });
 
   it('falls back to the stable code when there are no details', () => {
-    expect(identityFieldErrors(apiError('user.invalid_phone')).phone).toContain('phone');
-    expect(identityFieldErrors(apiError('user.phone_taken')).phone).toContain('already used');
+    expect(identityFieldErrors(apiError('user.invalid_phone')).phone).toContain('teléfono');
+    expect(identityFieldErrors(apiError('user.phone_taken')).phone).toContain('ya está en uso');
     expect(identityFieldErrors(apiError('user.invalid_name')).firstName).toBeTruthy();
     expect(identityFieldErrors(apiError('user.password_mismatch')).passwordConfirmation).toBe(
-      'The passwords do not match',
+      'Las contraseñas no coinciden',
     );
   });
 
@@ -32,8 +32,8 @@ describe('identityFieldErrors', () => {
 describe('missingConsentSlugs', () => {
   it('lists the slugs the server says are missing', () => {
     const error = apiError('legal.consent_required', [
-      { field: 'privacy_policy', message: 'Missing' },
-      { field: 'terms_of_use', message: 'Missing' },
+      { field: 'privacy_policy', message: 'Falta' },
+      { field: 'terms_of_use', message: 'Falta' },
     ]);
     expect(missingConsentSlugs(error)).toEqual(['privacy_policy', 'terms_of_use']);
     expect(missingConsentSlugs(apiError('other'))).toEqual([]);
