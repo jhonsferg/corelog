@@ -6,7 +6,7 @@
     <div class="rule-builder__card">
       <div class="rule-builder__grid">
         <label class="rule-builder__field">
-          <span class="rule-builder__label">Disparador</span>
+          <span class="rule-builder__label">Trigger</span>
           <select
             class="rule-builder__control"
             data-testid="rule-trigger"
@@ -368,7 +368,7 @@
             @case ('assign_issue') {
               <div class="rule-builder__grid">
                 <label class="rule-builder__field">
-                  <span class="rule-builder__label">Asignar a</span>
+                  <span class="rule-builder__label">Assign to</span>
                   <select
                     class="rule-builder__control"
                     [disabled]="readonly()"
@@ -562,13 +562,13 @@
 
           @if (acceptsSmart(action) && !readonly()) {
             <div class="rule-builder__smart" role="group" aria-label="Smart values">
-              <span class="rule-builder__smart-label">Insertar:</span>
+              <span class="rule-builder__smart-label">Insert:</span>
               @for (smart of smartValues; track smart.value) {
                 <button
                   type="button"
                   class="rule-builder__chip"
                   [attr.data-testid]="'rule-smart-' + smart.value"
-                  [attr.aria-label]="'Insertar ' + smart.label"
+                  [attr.aria-label]="'Insert ' + smart.label"
                   (mousedown)="$event.preventDefault()"
                   (click)="insertSmart(smart.value, i)"
                 >
