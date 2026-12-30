@@ -11,11 +11,11 @@ const UID = '3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f';
 
 describe('mentions', () => {
   it('parses mention tokens and keeps surrounding text in order', () => {
-    const text = `Hola @[Ana Pérez](user:${UID}), revisa esto`;
+    const text = `Hello @[Ana Perez](user:${UID}), check this`;
     expect(parseMentions(text)).toEqual([
-      { type: 'text', value: 'Hola ' },
-      { type: 'mention', userId: UID, name: 'Ana Pérez' },
-      { type: 'text', value: ', revisa esto' },
+      { type: 'text', value: 'Hello ' },
+      { type: 'mention', userId: UID, name: 'Ana Perez' },
+      { type: 'text', value: ', check this' },
     ]);
   });
 
@@ -39,7 +39,7 @@ describe('mentions', () => {
 
 describe('issue keys', () => {
   it('extracts unique keys in order of appearance', () => {
-    expect(extractIssueKeys('Ver CL-12 y CL-7, luego CL-12 otra vez')).toEqual(['CL-12', 'CL-7']);
+    expect(extractIssueKeys('See CL-12 and CL-7, then CL-12 again')).toEqual(['CL-12', 'CL-7']);
   });
 
   it('requires word boundaries and an uppercase project prefix', () => {
@@ -94,7 +94,7 @@ describe('applyToolbarAction', () => {
   });
 
   it('inserts a link around the selection', () => {
-    expect(applyToolbarAction('link', 'ver docs', 4, 8).value).toBe('ver [docs](https://)');
+    expect(applyToolbarAction('link', 'see docs', 4, 8).value).toBe('see [docs](https://)');
   });
 
   it('prefixes each selected line for lists, quotes and headings', () => {
@@ -103,15 +103,15 @@ describe('applyToolbarAction', () => {
     expect(applyToolbarAction('numberedList', text, 0, text.length).value).toBe(
       '1. uno\n2. dos\n3. tres',
     );
-    expect(applyToolbarAction('taskList', 'tarea', 0, 0).value).toBe('- [ ] tarea');
+    expect(applyToolbarAction('taskList', 'task', 0, 0).value).toBe('- [ ] task');
     expect(applyToolbarAction('quote', 'cita', 0, 0).value).toBe('> cita');
-    expect(applyToolbarAction('heading', 'titulo', 0, 0).value).toBe('## titulo');
+    expect(applyToolbarAction('heading', 'title', 0, 0).value).toBe('## title');
   });
 
   it('wraps code blocks and inserts a table block', () => {
     expect(applyToolbarAction('codeBlock', 'npm i', 0, 5).value).toBe('```\nnpm i\n```\n');
     const table = applyToolbarAction('table', '', 0, 0).value;
-    expect(table.split('\n')[0]).toBe('| Columna 1 | Columna 2 |');
+    expect(table.split('\n')[0]).toBe('| Column 1 | Column 2 |');
     expect(table).toContain('| --- | --- |');
   });
 });
