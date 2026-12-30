@@ -12,7 +12,7 @@ function bar(id: string, dated = true) {
     id,
     kind: 'epic',
     key: id.toUpperCase(),
-    title: `Epica ${id}`,
+    title: `Epic ${id}`,
     status: 'todo',
     status_category: 'todo',
     start: dated ? '2026-11-01' : null,
@@ -127,6 +127,6 @@ describe('RoadmapStore', () => {
       .expectOne((r) => r.url === URL)
       .flush({ error: { message: 'no' } }, { status: 404, statusText: 'Not Found' });
     expect(store.forbidden()).toBe(true);
-    expect(store.errorMessage()).toContain('hoja de ruta');
+    expect(store.errorMessage()).toContain('roadmap');
   });
 });
