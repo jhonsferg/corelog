@@ -14,13 +14,13 @@ func TestBoardV2CreateReplaceAndAmbiguousMoves(t *testing.T) {
 	c := env.client
 	list := "/projects/" + env.project.String() + "/boards"
 
-	if status, _ := c.do(http.MethodPost, list, env.contrib, map[string]any{"name": "Nuevo"}); status != http.StatusForbidden {
+	if status, _ := c.do(http.MethodPost, list, env.contrib, map[string]any{"name": "New"}); status != http.StatusForbidden {
 		t.Fatalf("create as contributor: %d, want 403", status)
 	}
 	if status, _ := c.do(http.MethodPost, list, env.lead, map[string]any{"name": ""}); status != http.StatusUnprocessableEntity {
 		t.Fatalf("create without name: %d, want 422", status)
 	}
-	status, body := c.do(http.MethodPost, list, env.lead, map[string]any{"name": "Kanban de apoyo"})
+	status, body := c.do(http.MethodPost, list, env.lead, map[string]any{"name": "Support kanban"})
 	if status != http.StatusCreated {
 		t.Fatalf("create: %d %v", status, body)
 	}
@@ -28,7 +28,7 @@ func TestBoardV2CreateReplaceAndAmbiguousMoves(t *testing.T) {
 	if created["is_default"] != false || len(created["columns"].([]any)) != 3 || created["show_unmapped_lane"] != true {
 		t.Fatalf("created board = %v", created)
 	}
-	if status, body := c.do(http.MethodPost, list, env.lead, map[string]any{"name": "kanban DE apoyo"}); status != http.StatusConflict || boardCodeOf(body) != "board.name_taken" {
+	if status, body := c.do(http.MethodPost, list, env.lead, map[string]any{"name": "support KANBAN"}); status != http.StatusConflict || boardCodeOf(body) != "board.name_taken" {
 		t.Fatalf("duplicate name: %d %v", status, body)
 	}
 	if status, body := c.do(http.MethodGet, list, env.viewer, nil); status != http.StatusOK || len(body["data"].([]any)) != 2 {
@@ -59,7 +59,7 @@ func TestBoardV2CreateReplaceAndAmbiguousMoves(t *testing.T) {
 	}
 	columns := []map[string]any{
 		{"name": "Pendiente", "status_ids": []string{ids["Por hacer"], ids["En revisión"]}, "max_issues": 1},
-		{"name": "Vacia", "status_ids": []string{}},
+		{"name": "Empty", "status_ids": []string{}},
 		{"name": "Hecho", "status_ids": []string{ids["Hecho"]}},
 	}
 	status, body = c.do(http.MethodPut, boardPath+"/columns", env.lead, map[string]any{"columns": columns})
@@ -77,7 +77,7 @@ func TestBoardV2CreateReplaceAndAmbiguousMoves(t *testing.T) {
 	if status, body := c.do(http.MethodPut, boardPath+"/quick-filters", env.lead, map[string]any{"quick_filters": []map[string]any{{"name": "Mal", "query": "nope"}}}); status != http.StatusUnprocessableEntity || boardCodeOf(body) != "board.invalid_query" {
 		t.Fatalf("invalid quick filter: %d %v", status, body)
 	}
-	status, body = c.do(http.MethodPut, boardPath+"/quick-filters", env.lead, map[string]any{"quick_filters": []map[string]any{{"name": "Mías", "query": "assignee = currentUser()"}}})
+	status, body = c.do(http.MethodPut, boardPath+"/quick-filters", env.lead, map[string]any{"quick_filters": []map[string]any{{"name": "Mine", "query": "assignee = currentUser()"}}})
 	if status != http.StatusOK {
 		t.Fatalf("quick filters: %d %v", status, body)
 	}
