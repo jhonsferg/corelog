@@ -7,15 +7,13 @@ interface ApiTokenRow {
   readonly revoked_at: string | null;
 }
 
-test.describe('tokens de acceso personales', () => {
-  test('crea un token, lo muestra una sola vez y lo revoca', async ({ as, api, data }) => {
+test.describe('personal access tokens', () => {
+  test('creates a token, shows it only once and revokes it', async ({ as, api, data }) => {
     const owner = await api('owner');
     const name = data.uniqueName('token');
     const page = await as('owner');
     await page.goto(appPath('/profile/tokens'));
-    await expect(
-      page.getByRole('heading', { name: 'Tokens de acceso', exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Access tokens', exact: true })).toBeVisible();
 
     await page.getByTestId('token-new').getByRole('button').click();
     await page.getByTestId('token-name').fill(name);
@@ -25,7 +23,7 @@ test.describe('tokens de acceso personales', () => {
     // The plain token is shown once, read-only, and cannot be dismissed before confirming the copy.
     const reveal = page.getByTestId('secret-reveal');
     await expect(reveal).toBeVisible();
-    await expect(reveal).toContainText('No volverás a ver este token');
+    await expect(reveal).toContainText('You will not see this token again');
     const field = page.getByTestId('secret-reveal-value');
     await expect(field).toHaveAttribute('readonly', '');
     const secret = await field.inputValue();
@@ -39,8 +37,8 @@ test.describe('tokens de acceso personales', () => {
     // The list shows the prefix and the scope, never the token itself.
     const item = page.getByTestId('token-item').filter({ hasText: name });
     await expect(item).toBeVisible();
-    await expect(item).toContainText('Lectura y escritura');
-    await expect(item).toContainText('Activo');
+    await expect(item).toContainText('Read and write');
+    await expect(item).toContainText('Active');
     expect(await page.content()).not.toContain(secret);
 
     // After a reload the secret is gone for good.
@@ -55,7 +53,7 @@ test.describe('tokens de acceso personales', () => {
       .getByTestId('token-revoke')
       .getByRole('button')
       .click();
-    await page.getByRole('button', { name: 'Revocar token' }).click();
+    await page.getByRole('button', { name: 'Revoke token' }).click();
     await expect(page.getByTestId('token-item').filter({ hasText: name })).toHaveCount(0);
 
     // Revoked tokens are hidden from the list, also after a reload.
@@ -69,7 +67,7 @@ test.describe('tokens de acceso personales', () => {
     // The secondary toggle brings them back, dimmed and with their revocation date.
     await page.locator('label.api-tokens__toggle').click();
     const revoked = page.getByTestId('token-item').filter({ hasText: name });
-    await expect(revoked).toContainText('Revocado');
+    await expect(revoked).toContainText('Revoked');
     await expect(revoked.getByTestId('token-revoked-at')).toBeVisible();
 
     const all = await owner.get('me/api-tokens?include_revoked=true');
@@ -77,7 +75,7 @@ test.describe('tokens de acceso personales', () => {
     expect(rows.find((row) => row.name === name)?.revoked_at).toBeTruthy();
   });
 
-  test('pide un nombre antes de crear el token', async ({ as, data }) => {
+  test('asks for a name before creating the token', async ({ as, data }) => {
     const page = await as('owner');
     await page.goto(appPath('/profile/tokens'));
     await page.getByTestId('token-new').getByRole('button').click();
@@ -86,7 +84,7 @@ test.describe('tokens de acceso personales', () => {
     await expect(page.getByTestId('token-create').getByRole('button')).toBeEnabled();
   });
 
-  test('la página cumple la auditoría de layout', async ({ as, audit }) => {
+  test('the page passes the layout audit', async ({ as, audit }) => {
     const page = await as('owner');
     await page.goto(appPath('/profile/tokens'));
     await expect(page.getByTestId('token-new')).toBeVisible();
