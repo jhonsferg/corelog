@@ -10,33 +10,33 @@ import (
 	"github.com/jhonsferg/corelog/internal/platform/apperror"
 )
 
-// PermissionService gestiona el esquema de permisos de un proyecto. Un proyecto que no puede
-// ver el usuario responde como inexistente (404), nunca como denegado.
+// PermissionService manages the permission scheme of a project. A project the user cannot
+// see answers as missing (404), never as denied.
 type PermissionService struct {
 	authorizer *Authorizer
 	schemes    port.SchemeRepository
 }
 
-// NewPermissionService combina el autorizador (que ya consulta los esquemas) con el repositorio
-// de escritura.
+// NewPermissionService combines the authorizer (which already reads the schemes) with the
+// write repository.
 func NewPermissionService(authorizer *Authorizer, schemes port.SchemeRepository) *PermissionService {
 	return &PermissionService{authorizer: authorizer, schemes: schemes}
 }
 
-// SchemeView es el esquema completo de un proyecto. IsDefault indica que no tiene filas propias.
+// SchemeView is the full scheme of a project. IsDefault says it has no rows of its own.
 type SchemeView struct {
 	ProjectID uuid.UUID
 	IsDefault bool
 	Grants    []domain.Grant
 }
 
-// EffectiveView son los permisos que el usuario tiene en el proyecto. Role es "none" sin rol.
+// EffectiveView is the permissions the user has in the project. Role is "none" without a role.
 type EffectiveView struct {
 	Role        string
 	Permissions []domain.Permission
 }
 
-// Get devuelve el esquema del proyecto. Requiere poder ver el proyecto.
+// Get returns the scheme of the project. It requires being able to see the project.
 func (s *PermissionService) Get(ctx context.Context, actorID uuid.UUID, globalRole string, projectID uuid.UUID) (SchemeView, error) {
 	if err := s.requireBrowse(ctx, actorID, globalRole, projectID); err != nil {
 		return SchemeView{}, err
@@ -51,7 +51,7 @@ func (s *PermissionService) Get(ctx context.Context, actorID uuid.UUID, globalRo
 	return schemeView(projectID, *stored, false), nil
 }
 
-// Replace valida y guarda un esquema completo. Requiere edit_project.
+// Replace validates and saves a full scheme. It requires edit_project.
 func (s *PermissionService) Replace(ctx context.Context, actorID uuid.UUID, globalRole string, projectID uuid.UUID, grants []domain.Grant) (SchemeView, error) {
 	if err := s.requireEdit(ctx, actorID, globalRole, projectID); err != nil {
 		return SchemeView{}, err
@@ -66,7 +66,7 @@ func (s *PermissionService) Replace(ctx context.Context, actorID uuid.UUID, glob
 	return schemeView(projectID, scheme, false), nil
 }
 
-// Reset borra las filas propias del proyecto, que vuelve al esquema por defecto. Requiere edit_project.
+// Reset deletes the project's own rows, which goes back to the default scheme. It requires edit_project.
 func (s *PermissionService) Reset(ctx context.Context, actorID uuid.UUID, globalRole string, projectID uuid.UUID) (SchemeView, error) {
 	if err := s.requireEdit(ctx, actorID, globalRole, projectID); err != nil {
 		return SchemeView{}, err
@@ -77,7 +77,7 @@ func (s *PermissionService) Reset(ctx context.Context, actorID uuid.UUID, global
 	return defaultView(projectID), nil
 }
 
-// Effective devuelve el rol del usuario y los permisos que tiene en el proyecto. Requiere poder ver el proyecto.
+// Effective returns the role of the user and the permissions they have in the project. It requires seeing it.
 func (s *PermissionService) Effective(ctx context.Context, actorID uuid.UUID, globalRole string, projectID uuid.UUID) (EffectiveView, error) {
 	if err := s.requireBrowse(ctx, actorID, globalRole, projectID); err != nil {
 		return EffectiveView{}, err
@@ -121,5 +121,5 @@ func schemeView(projectID uuid.UUID, scheme domain.Scheme, isDefault bool) Schem
 
 // projectNotFound uses the same code as the project module so clients handle both alike.
 func projectNotFound() error {
-	return apperror.WithCode(apperror.KindNotFound, "project.not_found", "proyecto no encontrado")
+	return apperror.WithCode(apperror.KindNotFound, "project.not_found", "project not found")
 }
