@@ -94,8 +94,8 @@ export class WorkflowStatusList {
   }
 
   protected countText(status: DraftStatus): string {
-    if (status.issueCount === 0) return 'Sin incidencias';
-    return status.issueCount === 1 ? '1 incidencia' : `${status.issueCount} incidencias`;
+    if (status.issueCount === 0) return 'No issues';
+    return status.issueCount === 1 ? '1 issue' : `${status.issueCount} issues`;
   }
 
   protected startRename(status: DraftStatus): void {
