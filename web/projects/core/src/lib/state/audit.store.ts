@@ -7,7 +7,7 @@ import { AuditApiService } from '../services/api/audit-api.service';
 import { asApiError } from '../utils/api-error';
 import { resetOnLogout } from './session-scoped';
 
-/** Read-only audit log of one scope with cursor paging ("cargar más"). */
+/** Read-only audit log of one scope with cursor paging ("load more"). */
 @Injectable({ providedIn: 'root' })
 export class AuditStore {
   private readonly api = inject(AuditApiService);
