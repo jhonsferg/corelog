@@ -133,7 +133,7 @@ describe('ProfileTwoFactorSection', () => {
     expect(store.regenerateRecoveryCodes).not.toHaveBeenCalled();
   });
 
-  it('explains a wrong password in Spanish and clears the password field', async () => {
+  it('explains a wrong password and clears the password field', async () => {
     const { fixture, store, root } = setup(ON);
     store.regenerateRecoveryCodes.mockRejectedValueOnce({
       status: 401,
