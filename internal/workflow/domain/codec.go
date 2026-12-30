@@ -50,7 +50,7 @@ func decodeParams[T any](raw json.RawMessage) (T, error) {
 	d := json.NewDecoder(bytes.NewReader(raw))
 	d.DisallowUnknownFields()
 	if err := d.Decode(&out); err != nil {
-		return out, apperror.WrapWithCode(apperror.KindValidation, CodeMalformed, "the rule parameters are malformed", err)
+		return out, apperror.WrapWithCode(apperror.KindValidation, CodeMalformed, "los parámetros de la regla están mal formados", err)
 	}
 	if _, err := d.Token(); err != io.EOF {
 		return out, ErrMalformed
@@ -97,7 +97,7 @@ func lookup[R Rule](registry map[string]decoder[R], typ string, params json.RawM
 	d, ok := registry[typ]
 	if !ok {
 		var zero R
-		return zero, apperror.WithCode(apperror.KindValidation, CodeUnknownRuleType, fmt.Sprintf("unknown rule type: %q", typ))
+		return zero, apperror.WithCode(apperror.KindValidation, CodeUnknownRuleType, fmt.Sprintf("tipo de regla desconocido: %q", typ))
 	}
 	return d(params)
 }
