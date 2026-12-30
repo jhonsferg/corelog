@@ -33,7 +33,7 @@ func NewSchemeService(repo port.SchemeRepository, projects port.ProjectAuthorize
 }
 
 func errProjectNotFound() error {
-	return apperror.WithCode(apperror.KindNotFound, "project.not_found", "Proyecto no encontrado")
+	return apperror.WithCode(apperror.KindNotFound, "project.not_found", "Project not found")
 }
 
 func (s *SchemeService) projectScope(ctx context.Context, actorID uuid.UUID, role string, projectID uuid.UUID) (uuid.UUID, error) {
