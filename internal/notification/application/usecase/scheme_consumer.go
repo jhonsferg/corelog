@@ -108,5 +108,5 @@ func changedFields(payload map[string]any) string {
 	if len(names) == 0 {
 		return ""
 	}
-	return "fields: " + strings.Join(names, ", ")
+	return "campos: " + strings.Join(names, ", ")
 }
