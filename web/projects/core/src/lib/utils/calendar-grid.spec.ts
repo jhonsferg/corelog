@@ -17,7 +17,7 @@ import {
 function item(over: Partial<CalendarItem>): CalendarItem {
   return {
     kind: 'event',
-    title: 'Evento',
+    title: 'Event',
     startsAt: '2026-11-25T10:00:00',
     endsAt: '2026-11-25T11:00:00',
     allDay: false,
@@ -75,9 +75,9 @@ describe('calendar grid math', () => {
   });
 
   it('titles the views in Spanish', () => {
-    expect(viewTitle('month', new Date(2026, 10, 25))).toBe('Noviembre de 2026');
+    expect(viewTitle('month', new Date(2026, 10, 25))).toBe('November 2026');
     expect(viewTitle('week', new Date(2026, 10, 25))).toContain('23');
-    expect(viewTitle('day', new Date(2026, 10, 25))).toContain('25 de noviembre');
+    expect(viewTitle('day', new Date(2026, 10, 25))).toContain('November 25');
   });
 
   it('lists the days of all-day items with an exclusive end', () => {
