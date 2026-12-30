@@ -1,15 +1,16 @@
 @if (visible()) {
   <section
     class="verify-email-banner"
-    aria-label="Verificación del correo"
+    aria-label="Email verification"
     data-testid="verify-email-banner"
   >
     <i class="verify-email-banner__icon pi pi-envelope" aria-hidden="true"></i>
     <div class="verify-email-banner__body">
-      <p class="verify-email-banner__title">Verifica tu correo</p>
+      <p class="verify-email-banner__title">Verify your email</p>
       <p class="verify-email-banner__text">
-        Aún no confirmaste <strong>{{ email() }}</strong
-        >. Hasta que lo confirmes no podrás recuperar tu contraseña ni recibir avisos por correo.
+        You have not confirmed <strong>{{ email() }}</strong
+        >. Until you confirm it you will not be able to recover your password or receive email
+        notices.
       </p>
       @if (feedback(); as message) {
         <p
@@ -28,13 +29,13 @@
         data-testid="verify-email-resend"
         (click)="resend()"
       >
-        {{ sending() ? 'Enviando...' : 'Reenviar correo' }}
+        {{ sending() ? 'Sending...' : 'Resend email' }}
       </button>
     </div>
     <button
       type="button"
       class="verify-email-banner__close"
-      aria-label="Cerrar el aviso de verificación"
+      aria-label="Close the verification notice"
       data-testid="verify-email-dismiss"
       (click)="dismiss()"
     >
