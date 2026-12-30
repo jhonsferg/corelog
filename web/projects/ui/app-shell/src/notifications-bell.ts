@@ -36,7 +36,7 @@ export class NotificationsBell {
   });
   protected readonly label = computed(() => {
     const count = this.count();
-    return count > 0 ? `Notificaciones, ${count} sin leer` : 'Notificaciones';
+    return count > 0 ? `Notifications, ${count} unread` : 'Notifications';
   });
 
   constructor() {
