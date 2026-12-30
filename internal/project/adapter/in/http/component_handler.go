@@ -201,7 +201,7 @@ func optionalUUIDString(raw *string) (*uuid.UUID, error) {
 	}
 	id, err := uuid.Parse(*raw)
 	if err != nil {
-		return nil, apperror.WithCode(apperror.KindValidation, "validation.failed", "El identificador del responsable no es valido")
+		return nil, apperror.WithCode(apperror.KindValidation, "validation.failed", "The assignee identifier is not valid")
 	}
 	return &id, nil
 }
@@ -213,7 +213,7 @@ func optionalUUIDRaw(raw json.RawMessage) (*uuid.UUID, error) {
 	}
 	var text string
 	if err := json.Unmarshal(raw, &text); err != nil {
-		return nil, apperror.WithCode(apperror.KindValidation, "validation.failed", "El identificador del responsable no es valido")
+		return nil, apperror.WithCode(apperror.KindValidation, "validation.failed", "The assignee identifier is not valid")
 	}
 	return optionalUUIDString(&text)
 }
