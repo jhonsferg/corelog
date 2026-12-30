@@ -223,7 +223,7 @@ func TestRuleParameterValidation(t *testing.T) {
 		{"assign bad", Assign{To: "nobody"}, false},
 		{"set_field ok", SetField{Field: "env", Value: "prod"}, true},
 		{"set_field reserved", SetField{Field: "resolution"}, false},
-		{"add_comment ok", AddComment{Text: "hola"}, true},
+		{"add_comment ok", AddComment{Text: "hello"}, true},
 		{"add_comment blank", AddComment{Text: "  "}, false},
 		{"add_comment long", AddComment{Text: long}, false},
 		{"emit ok", Emit{Event: "issue.escalated"}, true},
@@ -300,7 +300,7 @@ func TestPostFunctions(t *testing.T) {
 		{"assign unassigned", Assign{To: "unassigned"}, Result{Assignee: AssigneeChange{Set: true, UserID: "z"}}, Result{Assignee: AssigneeChange{Set: true}}},
 		{"set_field new", SetField{Field: "env", Value: "prod"}, Result{}, Result{FieldSets: []FieldSet{{"env", "prod"}}}},
 		{"set_field overwrites", SetField{Field: "env", Value: "prod"}, Result{FieldSets: []FieldSet{{"env", "dev"}}}, Result{FieldSets: []FieldSet{{"env", "prod"}}}},
-		{"add_comment", AddComment{Text: "hola"}, Result{Comments: []string{"a"}}, Result{Comments: []string{"a", "hola"}}},
+		{"add_comment", AddComment{Text: "hello"}, Result{Comments: []string{"a"}}, Result{Comments: []string{"a", "hello"}}},
 		{"emit", Emit{Event: "issue.escalated"}, Result{}, Result{Events: []string{"issue.escalated"}}},
 	}
 	for _, tt := range tests {
