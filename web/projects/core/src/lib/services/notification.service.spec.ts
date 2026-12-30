@@ -28,7 +28,7 @@ describe('NotificationService', () => {
     notify.success('Guardado');
     expect(add).toHaveBeenCalledWith({
       severity: 'success',
-      summary: 'Listo',
+      summary: 'Done',
       detail: 'Guardado',
       life: TOAST_LIFE_MS,
     });
@@ -37,26 +37,26 @@ describe('NotificationService', () => {
 
   it('keeps error toasts visible for 8 seconds', () => {
     const { notify, add } = setup();
-    notify.error('No se pudo guardar');
+    notify.error('Could not save');
     expect(add).toHaveBeenCalledWith(
-      expect.objectContaining({ severity: 'error', detail: 'No se pudo guardar.', life: 8000 }),
+      expect.objectContaining({ severity: 'error', detail: 'Could not save.', life: 8000 }),
     );
     expect(TOAST_ERROR_LIFE_MS).toBe(8000);
   });
 
   it('sends info toasts with a short title', () => {
     const { notify, add } = setup();
-    notify.info('Sesión iniciada');
+    notify.info('Signed in');
     expect(add).toHaveBeenCalledWith(
-      expect.objectContaining({ severity: 'info', summary: 'Aviso', life: TOAST_LIFE_MS }),
+      expect.objectContaining({ severity: 'info', summary: 'Notice', life: TOAST_LIFE_MS }),
     );
   });
 
   it('shows identical messages once while the first is still on screen', () => {
     const { notify, add } = setup();
-    notify.error('No se pudo guardar');
-    notify.error('No se pudo guardar');
-    notify.success('No se pudo guardar');
+    notify.error('Could not save');
+    notify.error('Could not save');
+    notify.success('Could not save');
     expect(add).toHaveBeenCalledTimes(2);
   });
 
@@ -79,19 +79,19 @@ describe('NotificationService', () => {
 
   it('never keeps more than three toasts: the oldest is dropped', () => {
     const { notify, add, clear } = setup();
-    for (const text of ['Uno', 'Dos', 'Tres']) notify.success(text);
+    for (const text of ['One', 'Two', 'Three']) notify.success(text);
     expect(clear).not.toHaveBeenCalled();
 
-    notify.success('Cuatro');
+    notify.success('Four');
     expect(TOAST_MAX_VISIBLE).toBe(3);
     expect(clear).toHaveBeenCalledTimes(1);
     const shownAfterClear = add.mock.calls.slice(3).map(([message]) => message.detail);
-    expect(shownAfterClear).toEqual(['Dos', 'Tres', 'Cuatro']);
+    expect(shownAfterClear).toEqual(['Two', 'Three', 'Four']);
   });
 });
 
 describe('toastCopyOf', () => {
-  const api = (status: number, code: string, message = 'Mensaje del servidor') => ({
+  const api = (status: number, code: string, message = 'Server message') => ({
     status,
     code,
     message,
@@ -99,63 +99,65 @@ describe('toastCopyOf', () => {
   });
 
   it('maps forbidden, not found, network, validation and rate limit to Spanish copy', () => {
-    expect(toastCopyOf(api(403, 'http.403')).summary).toBe('Sin permiso');
-    expect(toastCopyOf(api(404, 'http.404')).summary).toBe('No encontrado');
-    expect(toastCopyOf(api(0, 'network.unreachable')).summary).toBe('Sin conexión');
-    expect(toastCopyOf(api(429, 'http.429')).summary).toBe('Demasiadas solicitudes');
-    expect(toastCopyOf(api(422, 'issue.validation_failed')).summary).toBe('Revisa los datos');
+    expect(toastCopyOf(api(403, 'http.403')).summary).toBe('No permission');
+    expect(toastCopyOf(api(404, 'http.404')).summary).toBe('Not found');
+    expect(toastCopyOf(api(0, 'network.unreachable')).summary).toBe('No connection');
+    expect(toastCopyOf(api(429, 'http.429')).summary).toBe('Too many requests');
+    expect(toastCopyOf(api(422, 'issue.validation_failed')).summary).toBe('Check the data');
   });
 
   it('explains in Spanish that an archived project is read-only', () => {
-    const copy = toastCopyOf(api(409, 'project.archived', 'el proyecto esta archivado'));
-    expect(copy.summary).toBe('Proyecto archivado');
-    expect(copy.detail).toContain('solo lectura');
+    const copy = toastCopyOf(api(409, 'project.archived', 'the project is archived'));
+    expect(copy.summary).toBe('Project archived');
+    expect(copy.detail).toContain('read only');
   });
 
   it('knows the renamed issue error codes', () => {
-    expect(toastCopyOf(api(422, 'issue.summary_required')).summary).toBe('Falta el resumen');
-    expect(toastCopyOf(api(422, 'issue.reporter_required')).summary).toBe('Falta quien reporta');
-    expect(toastCopyOf(api(404, 'issue.reporter_not_found')).summary).toBe('Persona no encontrada');
-    expect(toastCopyOf(api(409, 'issue.key_ambiguous')).summary).toBe('Clave repetida');
-    expect(toastCopyOf(api(422, 'issue.invalid_id')).summary).toBe('Incidencia no válida');
+    expect(toastCopyOf(api(422, 'issue.summary_required')).summary).toBe('The summary is missing');
+    expect(toastCopyOf(api(422, 'issue.reporter_required')).summary).toBe(
+      'The reporter is missing',
+    );
+    expect(toastCopyOf(api(404, 'issue.reporter_not_found')).summary).toBe('Person not found');
+    expect(toastCopyOf(api(409, 'issue.key_ambiguous')).summary).toBe('Duplicate key');
+    expect(toastCopyOf(api(422, 'issue.invalid_id')).summary).toBe('Invalid issue');
   });
 
   it('maps by error code before the status', () => {
-    expect(toastCopyOf(api(400, 'project.forbidden')).summary).toBe('Sin permiso');
+    expect(toastCopyOf(api(400, 'project.forbidden')).summary).toBe('No permission');
   });
 
   it('keeps the server message of an unknown failure', () => {
-    expect(toastCopyOf(api(409, 'issue.conflict', 'La incidencia ya existe.'))).toEqual({
+    expect(toastCopyOf(api(409, 'issue.conflict', 'The issue already exists.'))).toEqual({
       summary: 'Error',
-      detail: 'La incidencia ya existe.',
+      detail: 'The issue already exists.',
     });
   });
 
-  it('translates English server text and keeps Spanish text', () => {
-    expect(toastCopyOf('forbidden').summary).toBe('Sin permiso');
-    expect(toastCopyOf('Project not found').summary).toBe('No encontrado');
-    expect(toastCopyOf('Failed to fetch').summary).toBe('Sin conexión');
-    expect(toastCopyOf('Too many requests').summary).toBe('Demasiadas solicitudes');
-    expect(toastCopyOf('invalid label id').summary).toBe('Revisa los datos');
-    expect(toastCopyOf('No se pudo guardar el equipo.')).toEqual({
+  it('maps technical failures and keeps the server text', () => {
+    expect(toastCopyOf('forbidden').summary).toBe('No permission');
+    expect(toastCopyOf('Project not found').summary).toBe('Not found');
+    expect(toastCopyOf('Failed to fetch').summary).toBe('No connection');
+    expect(toastCopyOf('Too many requests').summary).toBe('Too many requests');
+    expect(toastCopyOf('invalid label id').detail).toBe('Invalid label id.');
+    expect(toastCopyOf('Could not save the team.')).toEqual({
       summary: 'Error',
-      detail: 'No se pudo guardar el equipo.',
+      detail: 'Could not save the team.',
     });
-    expect(toastCopyOf('proyecto no encontrado')).toEqual({
-      summary: 'No encontrado',
-      detail: 'Proyecto no encontrado.',
+    expect(toastCopyOf('project not found')).toEqual({
+      summary: 'Not found',
+      detail: 'Project not found.',
     });
-    expect(toastCopyOf('No tienes permisos para realizar esta operación.').summary).toBe(
-      'Sin permiso',
+    expect(toastCopyOf('You do not have permission to perform this operation.').summary).toBe(
+      'No permission',
     );
   });
 
   it('understands raw HTTP errors and falls back for unknown values', () => {
     const offline = new HttpErrorResponse({ status: 0 });
-    expect(toastCopyOf(offline).summary).toBe('Sin conexión');
-    expect(toastCopyOf(undefined, 'Algo falló.')).toEqual({
+    expect(toastCopyOf(offline).summary).toBe('No connection');
+    expect(toastCopyOf(undefined, 'Something failed.')).toEqual({
       summary: 'Error',
-      detail: 'Algo falló.',
+      detail: 'Something failed.',
     });
   });
 });
