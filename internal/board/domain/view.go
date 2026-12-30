@@ -86,7 +86,7 @@ const (
 	LaneNoEpic        = "no-epic"
 	LaneNoParent      = "no-parent"
 	LaneOther         = "other"
-	unmappedColumnTag = "Unassigned"
+	unmappedColumnTag = "Sin asignar"
 )
 
 // PlacedCard is a card in a column with the swimlane it belongs to ("" without swimlanes).
@@ -215,19 +215,19 @@ func (s *laneSet) assign(card Card, ctx QueryContext) string {
 		if card.AssigneeID != nil {
 			id, name = card.AssigneeID.String(), card.AssigneeName
 		} else {
-			id, name = LaneUnassigned, "Unassigned"
+			id, name = LaneUnassigned, "Sin asignar"
 		}
 	case SwimlanesEpic:
 		if card.Epic != nil {
 			id, name = card.Epic.ID.String(), card.Epic.Key+" "+card.Epic.Summary
 		} else {
-			id, name = LaneNoEpic, "No epic"
+			id, name = LaneNoEpic, "Sin épica"
 		}
 	case SwimlanesStory:
 		if card.Parent != nil && card.Parent.Type != "epic" {
 			id, name = card.Parent.ID.String(), card.Parent.Key+" "+card.Parent.Summary
 		} else {
-			id, name = LaneNoParent, "No parent story"
+			id, name = LaneNoParent, "Sin historia padre"
 		}
 	case SwimlanesQuery:
 		id, name = LaneOther, "Otras"
