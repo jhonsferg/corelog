@@ -125,7 +125,6 @@ corelog/
 ├── docker/                   Dockerfile de la API
 ├── deploy/                   compose de producción
 ├── docs/                     despliegue, guía de usuario, estándares de la API
-├── qa/                       listas de verificación y cobertura E2E
 └── openapi.yaml              contrato de la API (OpenAPI 3)
 ```
 
@@ -274,9 +273,7 @@ go test -p 2 ./cmd/... ./internal/...   # no uses ./... (recorre node_modules)
 - **Base de datos real:** con la base arriba, define `CORELOG_TEST_DATABASE_URL=postgres://corelog:corelog@localhost:5432/corelog?sslmode=disable`; las pruebas crean y eliminan esquemas aislados. Sin la variable se omiten.
 - **Cobertura:** `make test-coverage` exige al menos 70 %.
 - **Frontend unitarias (Vitest):** en `web/`, `npm run build:libs` y `npm run test:all`; formato con `npx prettier --check .`.
-- **Playwright (nativo, sin Docker para el web):** con la API arriba, el escenario `e2e` sembrado y el servidor en `http://localhost:5173`, ejecuta `sh scripts/e2e-local.sh` desde `web/` (una ejecución a la vez). Cubre tres tamaños de pantalla en tema claro y oscuro. El mapa de pantallas y huecos está en [`qa/E2E-COVERAGE.md`](qa/E2E-COVERAGE.md).
-- **Accesibilidad:** `web/e2e/specs/a11y/screens.spec.ts` ejecuta axe sobre las pantallas principales; ver [`qa/ACCESIBILIDAD.md`](qa/ACCESIBILIDAD.md).
-- **Listas de QA manuales:** carpeta [`qa/`](qa/).
+- **Playwright (nativo, sin Docker para el web):** con la API arriba, el escenario `e2e` sembrado y el servidor en `http://localhost:5173`, ejecuta `sh scripts/e2e-local.sh` desde `web/` (una ejecución a la vez). Cubre tres tamaños de pantalla en tema claro y oscuro. `web/e2e/specs/a11y/screens.spec.ts` ejecuta axe sobre las pantallas principales.
 
 ## Integración y entrega continua
 
@@ -323,7 +320,6 @@ El despliegue de producción (compose, variables, actualización desde la versi�
 | [`openapi.yaml`](openapi.yaml) | Contrato completo de la API |
 | [`web/README.md`](web/README.md) | Estructura y comandos del frontend |
 | [`docs/vps/`](docs/vps/README.md) | Preparación y endurecimiento del servidor |
-| [`qa/`](qa/) | Listas de verificación, cobertura E2E y accesibilidad |
 | [`CHANGELOG.md`](CHANGELOG.md) | Cambios por versión |
 
 ## Convenciones del proyecto
