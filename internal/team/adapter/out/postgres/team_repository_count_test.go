@@ -13,8 +13,8 @@ import (
 	"github.com/jackc/pgx/v5/stdlib"
 	"github.com/jmoiron/sqlx"
 
-	"github.com/jhonsferg/corelog/internal/platform/database/testdb"
 	"github.com/jhonsferg/corelog/internal/team/domain"
+	"github.com/jhonsferg/corelog/platform/database/testdb"
 )
 
 // statementCounter counts the statements executed through a connection. It is shared by every connection

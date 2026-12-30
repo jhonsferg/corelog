@@ -9,7 +9,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
+	"github.com/jhonsferg/corelog/platform/authtoken"
 )
 
 // planningUser adds an organization member without any project role and returns their token and id.

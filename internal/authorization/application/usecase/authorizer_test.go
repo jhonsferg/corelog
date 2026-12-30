@@ -10,7 +10,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/authorization/application/port"
 	"github.com/jhonsferg/corelog/internal/authorization/authztest"
 	"github.com/jhonsferg/corelog/internal/authorization/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // fakeAccess implements the full AccessLookup port (and RoleLookup through it).

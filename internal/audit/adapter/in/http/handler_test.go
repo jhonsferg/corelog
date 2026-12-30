@@ -15,8 +15,8 @@ import (
 	"github.com/jhonsferg/corelog/internal/audit/application/port"
 	"github.com/jhonsferg/corelog/internal/audit/application/usecase"
 	"github.com/jhonsferg/corelog/internal/audit/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/authtoken"
 )
 
 const secret = "test-secret-key-that-is-long-enough-32-bytes"

@@ -9,12 +9,12 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
 	"github.com/jhonsferg/corelog/internal/workflow/application/port"
 	"github.com/jhonsferg/corelog/internal/workflow/application/usecase"
 	"github.com/jhonsferg/corelog/internal/workflow/domain"
 	"github.com/jhonsferg/corelog/internal/workflow/workflowtest"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/clock"
 )
 
 var fixedNow = time.Date(2026, 11, 27, 10, 0, 0, 0, time.UTC)

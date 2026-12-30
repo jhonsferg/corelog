@@ -8,11 +8,11 @@ import (
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/database/testdb"
 	projectport "github.com/jhonsferg/corelog/internal/project/application/port"
 	projectusecase "github.com/jhonsferg/corelog/internal/project/application/usecase"
 	"github.com/jhonsferg/corelog/internal/project/domain"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/database/testdb"
 )
 
 // defaultOrganizationID is the organization that migration 000024 creates.

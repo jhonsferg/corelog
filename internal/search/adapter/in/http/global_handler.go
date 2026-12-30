@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/jhonsferg/corelog/internal/platform/httpresponse"
 	"github.com/jhonsferg/corelog/internal/search/application/port"
 	"github.com/jhonsferg/corelog/internal/search/domain"
+	"github.com/jhonsferg/corelog/platform/httpresponse"
 )
 
 // globalHitResponse extends the original hit with the key, the escaped title with <mark> highlights and an

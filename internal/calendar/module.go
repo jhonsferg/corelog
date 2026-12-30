@@ -4,7 +4,7 @@ import (
 	httpadapter "github.com/jhonsferg/corelog/internal/calendar/adapter/in/http"
 	"github.com/jhonsferg/corelog/internal/calendar/application/port"
 	"github.com/jhonsferg/corelog/internal/calendar/application/usecase"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
+	"github.com/jhonsferg/corelog/platform/clock"
 )
 
 type Module struct {

@@ -2,7 +2,7 @@
 // that decides which transitions an actor may run and what a transition changes.
 package domain
 
-import "github.com/jhonsferg/corelog/internal/platform/apperror"
+import "github.com/jhonsferg/corelog/platform/apperror"
 
 // Stable error codes of the workflow module.
 const (

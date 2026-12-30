@@ -20,9 +20,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
-	"github.com/jhonsferg/corelog/internal/platform/events"
-	appmw "github.com/jhonsferg/corelog/internal/platform/middleware"
+	"github.com/jhonsferg/corelog/platform/authtoken"
+	"github.com/jhonsferg/corelog/platform/events"
+	appmw "github.com/jhonsferg/corelog/platform/middleware"
 )
 
 const integrationOrgID = "00000000-0000-4000-8000-000000000002"

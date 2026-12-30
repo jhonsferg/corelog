@@ -15,10 +15,10 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/jhonsferg/corelog/internal/notification/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
-	appmw "github.com/jhonsferg/corelog/internal/platform/middleware"
-	"github.com/jhonsferg/corelog/internal/platform/sse"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/authtoken"
+	appmw "github.com/jhonsferg/corelog/platform/middleware"
+	"github.com/jhonsferg/corelog/platform/sse"
 )
 
 const secret = "stream-test-secret"

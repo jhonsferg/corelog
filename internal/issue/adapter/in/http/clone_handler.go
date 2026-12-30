@@ -7,8 +7,8 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/jhonsferg/corelog/internal/issue/application/port"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/httpresponse"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/httpresponse"
 )
 
 // Clone copies an issue. The body takes an optional summary, the target project and the options to copy:

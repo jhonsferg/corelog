@@ -14,12 +14,12 @@ import (
 	"github.com/jhonsferg/corelog/internal/notification/adapter/out/email"
 	notificationpostgres "github.com/jhonsferg/corelog/internal/notification/adapter/out/postgres"
 	notificationusecase "github.com/jhonsferg/corelog/internal/notification/application/usecase"
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
-	"github.com/jhonsferg/corelog/internal/platform/config"
-	"github.com/jhonsferg/corelog/internal/platform/events"
-	"github.com/jhonsferg/corelog/internal/platform/jobs"
-	"github.com/jhonsferg/corelog/internal/platform/mailer"
+	"github.com/jhonsferg/corelog/platform/authtoken"
+	"github.com/jhonsferg/corelog/platform/clock"
+	"github.com/jhonsferg/corelog/platform/config"
+	"github.com/jhonsferg/corelog/platform/events"
+	"github.com/jhonsferg/corelog/platform/jobs"
+	"github.com/jhonsferg/corelog/platform/mailer"
 )
 
 func (e *transitionEnv) token(role string) (string, uuid.UUID) {

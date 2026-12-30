@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // Lifetimes of the single use email tokens.

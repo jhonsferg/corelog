@@ -10,9 +10,9 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 
-	"github.com/jhonsferg/corelog/internal/platform/database"
 	userhttp "github.com/jhonsferg/corelog/internal/user/adapter/in/http"
 	"github.com/jhonsferg/corelog/internal/user/application/usecase"
+	"github.com/jhonsferg/corelog/platform/database"
 )
 
 // soleOwnerDetacher reports one organization owned solely by the account being closed.

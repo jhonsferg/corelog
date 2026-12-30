@@ -16,11 +16,11 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/filestorage"
-	"github.com/jhonsferg/corelog/internal/platform/httpresponse"
-	"github.com/jhonsferg/corelog/internal/platform/imageproc"
-	appmw "github.com/jhonsferg/corelog/internal/platform/middleware"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/filestorage"
+	"github.com/jhonsferg/corelog/platform/httpresponse"
+	"github.com/jhonsferg/corelog/platform/imageproc"
+	appmw "github.com/jhonsferg/corelog/platform/middleware"
 )
 
 // LogoRepository is the narrow port the logo handler needs from the organization store. SetLogoKey stores

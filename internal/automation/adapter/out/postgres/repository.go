@@ -13,8 +13,8 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/automation/application/port"
 	"github.com/jhonsferg/corelog/internal/automation/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/database"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/database"
 )
 
 // Repository is the PostgreSQL adapter of port.Repository.

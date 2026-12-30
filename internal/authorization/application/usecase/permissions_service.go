@@ -7,7 +7,7 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/authorization/application/port"
 	"github.com/jhonsferg/corelog/internal/authorization/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // PermissionService manages the permission scheme of a project. A project the user cannot

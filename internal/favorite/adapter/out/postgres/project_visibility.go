@@ -7,9 +7,9 @@ import (
 	"github.com/jmoiron/sqlx"
 
 	"github.com/jhonsferg/corelog/internal/favorite/application/port"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/database"
-	"github.com/jhonsferg/corelog/internal/platform/orgscope"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/database"
+	"github.com/jhonsferg/corelog/platform/orgscope"
 )
 
 // ProjectVisibility applies the project visibility rules to favorites and recents with one read-only query.

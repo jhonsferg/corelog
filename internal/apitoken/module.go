@@ -9,10 +9,10 @@ import (
 	"github.com/jhonsferg/corelog/internal/apitoken/application/port"
 	"github.com/jhonsferg/corelog/internal/apitoken/application/usecase"
 	"github.com/jhonsferg/corelog/internal/apitoken/domain"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
-	"github.com/jhonsferg/corelog/internal/platform/database"
-	"github.com/jhonsferg/corelog/internal/platform/events"
-	appmw "github.com/jhonsferg/corelog/internal/platform/middleware"
+	"github.com/jhonsferg/corelog/platform/clock"
+	"github.com/jhonsferg/corelog/platform/database"
+	"github.com/jhonsferg/corelog/platform/events"
+	appmw "github.com/jhonsferg/corelog/platform/middleware"
 )
 
 // Module bundles the service and the HTTP handler.

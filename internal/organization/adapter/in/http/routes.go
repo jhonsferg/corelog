@@ -3,7 +3,7 @@ package http
 import (
 	"github.com/go-chi/chi/v5"
 
-	appmw "github.com/jhonsferg/corelog/internal/platform/middleware"
+	appmw "github.com/jhonsferg/corelog/platform/middleware"
 )
 
 // RegisterRoutes mounts the organization routes. Only the invitation preview is public. Every other

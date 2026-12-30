@@ -1,6 +1,6 @@
 package domain
 
-import "github.com/jhonsferg/corelog/internal/platform/apperror"
+import "github.com/jhonsferg/corelog/platform/apperror"
 
 // Typed errors of the organization hexagon. Codes live in the org.* namespace.
 // Shared values must not be mutated; use apperror.WithCode to build variants.

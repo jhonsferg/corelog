@@ -10,8 +10,8 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/organization/application/port"
 	"github.com/jhonsferg/corelog/internal/organization/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/events"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/events"
 )
 
 // addUser registers a user account in the fake repository and returns its ID.

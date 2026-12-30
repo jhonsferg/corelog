@@ -9,7 +9,7 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/organization/application/port"
 	"github.com/jhonsferg/corelog/internal/organization/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // Event types for invitations. Member events are declared in organization_service.go.

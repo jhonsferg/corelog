@@ -9,7 +9,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
+	"github.com/jhonsferg/corelog/platform/authtoken"
 )
 
 func (e *transitionEnv) rawGet(path, bearer string) *httptest.ResponseRecorder {

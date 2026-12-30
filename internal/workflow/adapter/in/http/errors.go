@@ -5,10 +5,10 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/httpresponse"
 	"github.com/jhonsferg/corelog/internal/workflow/application/port"
 	"github.com/jhonsferg/corelog/internal/workflow/domain"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/httpresponse"
 )
 
 // detailResponse is one problem with its JSON path, as the workflow editor shows it.

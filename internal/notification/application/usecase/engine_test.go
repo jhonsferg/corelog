@@ -11,8 +11,8 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/notification/application/port"
 	"github.com/jhonsferg/corelog/internal/notification/domain"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
-	"github.com/jhonsferg/corelog/internal/platform/database"
+	"github.com/jhonsferg/corelog/platform/clock"
+	"github.com/jhonsferg/corelog/platform/database"
 )
 
 type engineFixture struct {

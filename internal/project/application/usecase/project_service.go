@@ -8,10 +8,10 @@ import (
 	"github.com/google/uuid"
 
 	authorization "github.com/jhonsferg/corelog/internal/authorization/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
 	"github.com/jhonsferg/corelog/internal/project/application/port"
 	"github.com/jhonsferg/corelog/internal/project/domain"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/clock"
 )
 
 const platformAdmin = "admin"

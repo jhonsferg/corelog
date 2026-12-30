@@ -12,8 +12,8 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/dashboard/application/port"
 	"github.com/jhonsferg/corelog/internal/dashboard/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/clock"
 )
 
 type memRepo struct {

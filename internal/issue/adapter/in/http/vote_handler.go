@@ -3,9 +3,9 @@ package http
 import (
 	"net/http"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/httpresponse"
-	appmw "github.com/jhonsferg/corelog/internal/platform/middleware"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/httpresponse"
+	appmw "github.com/jhonsferg/corelog/platform/middleware"
 )
 
 // VoteIssue records the caller's vote on the issue in the path. Repeating the call changes nothing.

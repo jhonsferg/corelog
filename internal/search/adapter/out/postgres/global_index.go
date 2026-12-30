@@ -7,10 +7,10 @@ import (
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/orgscope"
 	"github.com/jhonsferg/corelog/internal/search/application/port"
 	"github.com/jhonsferg/corelog/internal/search/domain"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/orgscope"
 )
 
 // GlobalIndex is the global search over projects, issues, people, teams and filters. Issues use the weighted

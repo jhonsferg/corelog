@@ -10,9 +10,9 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/automation/application/port"
 	"github.com/jhonsferg/corelog/internal/automation/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
-	"github.com/jhonsferg/corelog/internal/platform/events"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/clock"
+	"github.com/jhonsferg/corelog/platform/events"
 )
 
 // ActionManage is the permission needed to manage rules.

@@ -1,17 +1,17 @@
 package user
 
 import (
-	"github.com/jhonsferg/corelog/internal/platform/mailer"
 	"github.com/jhonsferg/corelog/internal/user/domain"
+	"github.com/jhonsferg/corelog/platform/mailer"
 	"log/slog"
 	"time"
 
-	"github.com/jhonsferg/corelog/internal/platform/clock"
-	"github.com/jhonsferg/corelog/internal/platform/database"
-	"github.com/jhonsferg/corelog/internal/platform/events"
 	httpadapter "github.com/jhonsferg/corelog/internal/user/adapter/in/http"
 	"github.com/jhonsferg/corelog/internal/user/application/port"
 	"github.com/jhonsferg/corelog/internal/user/application/usecase"
+	"github.com/jhonsferg/corelog/platform/clock"
+	"github.com/jhonsferg/corelog/platform/database"
+	"github.com/jhonsferg/corelog/platform/events"
 )
 
 type Module struct {

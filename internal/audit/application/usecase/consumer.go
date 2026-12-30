@@ -8,8 +8,8 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/audit/application/port"
 	"github.com/jhonsferg/corelog/internal/audit/domain"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
-	"github.com/jhonsferg/corelog/internal/platform/events"
+	"github.com/jhonsferg/corelog/platform/clock"
+	"github.com/jhonsferg/corelog/platform/events"
 )
 
 // ConsumerName keys the audit cursor in event_cursors and its advisory lock.

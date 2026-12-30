@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/jhonsferg/corelog/internal/audit/application/port"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
+	"github.com/jhonsferg/corelog/platform/clock"
 )
 
 // DefaultRetentionDays is used when the configured value is not positive.

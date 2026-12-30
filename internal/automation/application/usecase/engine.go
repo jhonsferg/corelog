@@ -11,8 +11,8 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/jhonsferg/corelog/internal/automation/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/events"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/events"
 )
 
 // consumerName is the cursor name of the engine in the events dispatcher.

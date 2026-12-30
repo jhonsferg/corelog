@@ -4,9 +4,9 @@ import (
 	httpadapter "github.com/jhonsferg/corelog/internal/organization/adapter/in/http"
 	"github.com/jhonsferg/corelog/internal/organization/application/port"
 	"github.com/jhonsferg/corelog/internal/organization/application/usecase"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
-	"github.com/jhonsferg/corelog/internal/platform/database"
-	"github.com/jhonsferg/corelog/internal/platform/events"
+	"github.com/jhonsferg/corelog/platform/clock"
+	"github.com/jhonsferg/corelog/platform/database"
+	"github.com/jhonsferg/corelog/platform/events"
 )
 
 // Module holds the wired organization use cases and their HTTP handler.

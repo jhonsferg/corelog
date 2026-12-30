@@ -7,7 +7,7 @@ import (
 	"io"
 	"sort"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // FormatVersion is the version of the JSON envelope written by Encode.

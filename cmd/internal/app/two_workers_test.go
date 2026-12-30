@@ -9,8 +9,8 @@ import (
 
 	"github.com/jmoiron/sqlx"
 
-	"github.com/jhonsferg/corelog/internal/platform/events"
-	"github.com/jhonsferg/corelog/internal/platform/jobs"
+	"github.com/jhonsferg/corelog/platform/events"
+	"github.com/jhonsferg/corelog/platform/jobs"
 )
 
 // probeConsumer counts how many times each outbox event reaches its handler, across every worker.

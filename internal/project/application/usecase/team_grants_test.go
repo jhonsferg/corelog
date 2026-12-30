@@ -7,9 +7,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
 	"github.com/jhonsferg/corelog/internal/project/application/port"
 	"github.com/jhonsferg/corelog/internal/project/domain"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // memProjects also implements the team grant repository over the team state of the fake.

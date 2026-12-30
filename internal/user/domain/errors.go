@@ -3,7 +3,7 @@ package domain
 import (
 	"strconv"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 var (

@@ -8,10 +8,10 @@ import (
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/database/testdb"
 	"github.com/jhonsferg/corelog/internal/release/adapter/out/postgres"
 	"github.com/jhonsferg/corelog/internal/release/domain"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/database/testdb"
 )
 
 // testTime is the fixed clock of the repository tests.

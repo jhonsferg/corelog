@@ -10,9 +10,9 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/board/application/port"
 	"github.com/jhonsferg/corelog/internal/board/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/httpresponse"
-	appmw "github.com/jhonsferg/corelog/internal/platform/middleware"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/httpresponse"
+	appmw "github.com/jhonsferg/corelog/platform/middleware"
 )
 
 // WithBoards enables the board v2 routes.

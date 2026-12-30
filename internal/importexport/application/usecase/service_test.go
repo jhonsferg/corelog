@@ -13,9 +13,9 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/importexport/application/port"
 	"github.com/jhonsferg/corelog/internal/importexport/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
-	"github.com/jhonsferg/corelog/internal/platform/events"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/clock"
+	"github.com/jhonsferg/corelog/platform/events"
 )
 
 type fakeRepo struct{ jobs map[uuid.UUID]*port.Job }

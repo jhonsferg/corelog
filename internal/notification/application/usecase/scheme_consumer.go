@@ -9,7 +9,7 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/notification/application/port"
 	"github.com/jhonsferg/corelog/internal/notification/domain"
-	"github.com/jhonsferg/corelog/internal/platform/events"
+	"github.com/jhonsferg/corelog/platform/events"
 )
 
 // SchemeConsumer turns domain events into notices for the notification engine. Comment mentions and replies are

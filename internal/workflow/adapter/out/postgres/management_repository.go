@@ -9,9 +9,9 @@ import (
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
 	"github.com/jhonsferg/corelog/internal/workflow/application/port"
 	"github.com/jhonsferg/corelog/internal/workflow/domain"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 var _ port.ManagementRepository = (*Repository)(nil)

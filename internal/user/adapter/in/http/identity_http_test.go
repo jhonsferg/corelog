@@ -12,11 +12,11 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
 	userhttp "github.com/jhonsferg/corelog/internal/user/adapter/in/http"
 	"github.com/jhonsferg/corelog/internal/user/application/usecase"
 	"github.com/jhonsferg/corelog/internal/user/domain"
+	"github.com/jhonsferg/corelog/platform/authtoken"
+	"github.com/jhonsferg/corelog/platform/clock"
 )
 
 type memoryPhoneRepo struct {

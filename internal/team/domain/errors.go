@@ -1,6 +1,6 @@
 package domain
 
-import "github.com/jhonsferg/corelog/internal/platform/apperror"
+import "github.com/jhonsferg/corelog/platform/apperror"
 
 var (
 	ErrOrganizationRequired = apperror.WithCode(apperror.KindValidation, "team.organization_required", "organization_id es obligatorio")

@@ -7,9 +7,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
 	"github.com/jhonsferg/corelog/internal/roadmap/application/port"
 	"github.com/jhonsferg/corelog/internal/roadmap/domain"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 type fakeRepo struct {

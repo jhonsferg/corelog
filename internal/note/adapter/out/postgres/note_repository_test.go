@@ -11,7 +11,7 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/note/application/port"
 	"github.com/jhonsferg/corelog/internal/note/domain"
-	"github.com/jhonsferg/corelog/internal/platform/database/testdb"
+	"github.com/jhonsferg/corelog/platform/database/testdb"
 )
 
 // seedUser inserts a user with the columns the schema requires.

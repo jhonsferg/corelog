@@ -1,6 +1,6 @@
 package domain
 
-import "github.com/jhonsferg/corelog/internal/platform/apperror"
+import "github.com/jhonsferg/corelog/platform/apperror"
 
 // Stable error codes of the worklog and estimate endpoints.
 const (

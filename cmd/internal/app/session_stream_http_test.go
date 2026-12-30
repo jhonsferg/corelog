@@ -16,11 +16,11 @@ import (
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
-	"github.com/jhonsferg/corelog/internal/platform/config"
-	"github.com/jhonsferg/corelog/internal/platform/database/testdb"
-	appmw "github.com/jhonsferg/corelog/internal/platform/middleware"
 	userpostgres "github.com/jhonsferg/corelog/internal/user/adapter/out/postgres"
+	"github.com/jhonsferg/corelog/platform/authtoken"
+	"github.com/jhonsferg/corelog/platform/config"
+	"github.com/jhonsferg/corelog/platform/database/testdb"
+	appmw "github.com/jhonsferg/corelog/platform/middleware"
 )
 
 const streamTestSecret = "stream-e2e-secret"

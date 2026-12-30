@@ -7,7 +7,7 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/favorite/application/port"
 	"github.com/jhonsferg/corelog/internal/favorite/domain"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
+	"github.com/jhonsferg/corelog/platform/clock"
 )
 
 // Service implements favorites and recents. Visibility is checked per entity type through the registry;

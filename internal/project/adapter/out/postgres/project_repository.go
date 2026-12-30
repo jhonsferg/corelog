@@ -12,10 +12,10 @@ import (
 	"github.com/jmoiron/sqlx"
 
 	boarddomain "github.com/jhonsferg/corelog/internal/board/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/database"
 	"github.com/jhonsferg/corelog/internal/project/application/port"
 	"github.com/jhonsferg/corelog/internal/project/domain"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/database"
 )
 
 // WorkflowProvisioner gives a new project the workflow and statuses of its template inside the project

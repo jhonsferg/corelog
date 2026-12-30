@@ -6,8 +6,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/palette"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/palette"
 )
 
 var ErrInvalidCatalogItem = apperror.WithCode(apperror.KindValidation, "project.catalog_item_invalid", "name is required")

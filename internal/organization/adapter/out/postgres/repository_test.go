@@ -12,8 +12,8 @@ import (
 	"github.com/jhonsferg/corelog/internal/organization/adapter/out/postgres"
 	"github.com/jhonsferg/corelog/internal/organization/application/port"
 	"github.com/jhonsferg/corelog/internal/organization/domain"
-	"github.com/jhonsferg/corelog/internal/platform/database"
-	"github.com/jhonsferg/corelog/internal/platform/database/testdb"
+	"github.com/jhonsferg/corelog/platform/database"
+	"github.com/jhonsferg/corelog/platform/database/testdb"
 )
 
 var testNow = time.Date(2026, 11, 26, 10, 0, 0, 0, time.UTC)

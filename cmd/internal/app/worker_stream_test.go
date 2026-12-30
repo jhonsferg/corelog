@@ -10,7 +10,7 @@ import (
 
 	notificationpostgres "github.com/jhonsferg/corelog/internal/notification/adapter/out/postgres"
 	notificationdomain "github.com/jhonsferg/corelog/internal/notification/domain"
-	"github.com/jhonsferg/corelog/internal/platform/sse"
+	"github.com/jhonsferg/corelog/platform/sse"
 )
 
 // TestWorkerNotificationsReachTheHTTPProcessStream proves the split keeps live notifications working: a

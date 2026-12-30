@@ -11,11 +11,11 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/jhonsferg/corelog/internal/organization/application/port"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
-	"github.com/jhonsferg/corelog/internal/platform/httpresponse"
-	"github.com/jhonsferg/corelog/internal/platform/middleware"
-	"github.com/jhonsferg/corelog/internal/platform/validation"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/clock"
+	"github.com/jhonsferg/corelog/platform/httpresponse"
+	"github.com/jhonsferg/corelog/platform/middleware"
+	"github.com/jhonsferg/corelog/platform/validation"
 )
 
 // CodeBodyInvalid is returned when a body is not valid JSON or has unknown fields.

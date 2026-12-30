@@ -5,7 +5,7 @@ import (
 	"github.com/jhonsferg/corelog/internal/favorite/application/port"
 	"github.com/jhonsferg/corelog/internal/favorite/application/usecase"
 	"github.com/jhonsferg/corelog/internal/favorite/domain"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
+	"github.com/jhonsferg/corelog/platform/clock"
 )
 
 // Module wires the favorites hexagon. RecentRecorder is the entry point other modules use to record views.

@@ -6,8 +6,8 @@ import (
 	httpadapter "github.com/jhonsferg/corelog/internal/audit/adapter/in/http"
 	"github.com/jhonsferg/corelog/internal/audit/application/port"
 	"github.com/jhonsferg/corelog/internal/audit/application/usecase"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
-	"github.com/jhonsferg/corelog/internal/platform/events"
+	"github.com/jhonsferg/corelog/platform/clock"
+	"github.com/jhonsferg/corelog/platform/events"
 )
 
 // Module exposes the audit consumer for the events dispatcher, the retention job for the jobs scheduler and

@@ -13,9 +13,9 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/apitoken/application/port"
 	"github.com/jhonsferg/corelog/internal/apitoken/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/httpresponse"
-	appmw "github.com/jhonsferg/corelog/internal/platform/middleware"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/httpresponse"
+	appmw "github.com/jhonsferg/corelog/platform/middleware"
 )
 
 // Handler serves /me/api-tokens. Every route needs a real session: a token cannot manage tokens.

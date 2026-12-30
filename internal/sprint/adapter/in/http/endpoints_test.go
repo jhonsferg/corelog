@@ -11,9 +11,9 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
 	"github.com/jhonsferg/corelog/internal/sprint/application/port"
 	"github.com/jhonsferg/corelog/internal/sprint/domain"
+	"github.com/jhonsferg/corelog/platform/authtoken"
 )
 
 // fakeSprints implements the sprint service with configurable errors.

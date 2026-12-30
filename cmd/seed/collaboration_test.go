@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	notificationdomain "github.com/jhonsferg/corelog/internal/notification/domain"
-	"github.com/jhonsferg/corelog/internal/platform/database/testdb"
 	webhookdomain "github.com/jhonsferg/corelog/internal/webhook/domain"
+	"github.com/jhonsferg/corelog/platform/database/testdb"
 )
 
 // TestDemoIntegrationsAreValidAndDisabled checks the sample rule, webhook and scheme against the domain rules, so

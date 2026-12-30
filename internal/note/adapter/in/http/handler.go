@@ -14,10 +14,10 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/note/application/port"
 	"github.com/jhonsferg/corelog/internal/note/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/httpresponse"
-	appmw "github.com/jhonsferg/corelog/internal/platform/middleware"
-	"github.com/jhonsferg/corelog/internal/platform/pagination"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/httpresponse"
+	appmw "github.com/jhonsferg/corelog/platform/middleware"
+	"github.com/jhonsferg/corelog/platform/pagination"
 )
 
 // maxBodyBytes bounds a request body; a full 20000-character body with JSON escaping fits comfortably.

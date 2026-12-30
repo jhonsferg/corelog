@@ -7,7 +7,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/jhonsferg/corelog/internal/issue/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // fakeLinks keeps the versions and components of one project in memory.

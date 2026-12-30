@@ -1,6 +1,6 @@
 package domain
 
-import "github.com/jhonsferg/corelog/internal/platform/apperror"
+import "github.com/jhonsferg/corelog/platform/apperror"
 
 // CodeProjectArchived is the stable error code of a write that targets an archived project. It
 // matches the code of the project module so clients handle both alike.

@@ -35,10 +35,6 @@ htmlcov/
 __debug_bin*
 debug
 
-# Go workspace files (the module is defined by go.mod, not go.work)
-go.work
-go.work.sum
-
 # Scratch directory
 /tmp/
 

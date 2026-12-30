@@ -6,7 +6,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/jhonsferg/corelog/internal/issue/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // applyLabels replaces the labels of the issue with the given names. Names that do not exist in the project are

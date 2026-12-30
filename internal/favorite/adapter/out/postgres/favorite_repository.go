@@ -9,8 +9,8 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/favorite/application/port"
 	"github.com/jhonsferg/corelog/internal/favorite/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/database"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/database"
 )
 
 // Repository stores favorites and recent items in PostgreSQL (tables favorites and recent_items).

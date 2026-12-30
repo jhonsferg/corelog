@@ -13,8 +13,8 @@ import (
 	notificationpostgres "github.com/jhonsferg/corelog/internal/notification/adapter/out/postgres"
 	notificationport "github.com/jhonsferg/corelog/internal/notification/application/port"
 	notificationusecase "github.com/jhonsferg/corelog/internal/notification/application/usecase"
-	"github.com/jhonsferg/corelog/internal/platform/config"
-	"github.com/jhonsferg/corelog/internal/platform/events"
+	"github.com/jhonsferg/corelog/platform/config"
+	"github.com/jhonsferg/corelog/platform/events"
 )
 
 // mentionBrowser adapts the project permission checks to the browse question of the mention consumer. It asks as a

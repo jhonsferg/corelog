@@ -13,14 +13,14 @@ import (
 	"github.com/jackc/pgx/v5/stdlib"
 	"github.com/jmoiron/sqlx"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
-	"github.com/jhonsferg/corelog/internal/platform/database"
-	"github.com/jhonsferg/corelog/internal/platform/database/testdb"
 	"github.com/jhonsferg/corelog/internal/sprint/adapter/out/postgres"
 	"github.com/jhonsferg/corelog/internal/sprint/application/port"
 	"github.com/jhonsferg/corelog/internal/sprint/application/usecase"
 	"github.com/jhonsferg/corelog/internal/sprint/domain"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/clock"
+	"github.com/jhonsferg/corelog/platform/database"
+	"github.com/jhonsferg/corelog/platform/database/testdb"
 )
 
 const testOrg = "00000000-0000-4000-8000-000000000002"

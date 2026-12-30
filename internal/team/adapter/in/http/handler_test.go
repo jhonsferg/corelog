@@ -12,11 +12,11 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
-	"github.com/jhonsferg/corelog/internal/platform/database"
 	teamhttp "github.com/jhonsferg/corelog/internal/team/adapter/in/http"
 	"github.com/jhonsferg/corelog/internal/team/application/usecase"
 	"github.com/jhonsferg/corelog/internal/team/domain"
+	"github.com/jhonsferg/corelog/platform/authtoken"
+	"github.com/jhonsferg/corelog/platform/database"
 )
 
 const testSecret = "test-secret-key-that-is-long-enough-32-bytes"

@@ -20,14 +20,14 @@ import (
 	notificationport "github.com/jhonsferg/corelog/internal/notification/application/port"
 	notificationusecase "github.com/jhonsferg/corelog/internal/notification/application/usecase"
 	orgport "github.com/jhonsferg/corelog/internal/organization/application/port"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
-	"github.com/jhonsferg/corelog/internal/platform/config"
-	"github.com/jhonsferg/corelog/internal/platform/database"
-	"github.com/jhonsferg/corelog/internal/platform/jobs"
-	"github.com/jhonsferg/corelog/internal/platform/retention"
 	"github.com/jhonsferg/corelog/internal/search"
 	searchpostgres "github.com/jhonsferg/corelog/internal/search/adapter/out/postgres"
 	searchport "github.com/jhonsferg/corelog/internal/search/application/port"
+	"github.com/jhonsferg/corelog/platform/clock"
+	"github.com/jhonsferg/corelog/platform/config"
+	"github.com/jhonsferg/corelog/platform/database"
+	"github.com/jhonsferg/corelog/platform/jobs"
+	"github.com/jhonsferg/corelog/platform/retention"
 )
 
 // newNotificationEngine builds the scheme engine over the database. Recipients are checked against the browse

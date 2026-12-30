@@ -13,7 +13,7 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/board/application/port"
 	"github.com/jhonsferg/corelog/internal/board/domain"
-	"github.com/jhonsferg/corelog/internal/platform/database/testdb"
+	"github.com/jhonsferg/corelog/platform/database/testdb"
 )
 
 const defaultOrgID = "00000000-0000-4000-8000-000000000002"

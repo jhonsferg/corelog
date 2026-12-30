@@ -10,10 +10,10 @@ import (
 	calendarport "github.com/jhonsferg/corelog/internal/calendar/application/port"
 	dashboardport "github.com/jhonsferg/corelog/internal/dashboard/application/port"
 	dashboarddomain "github.com/jhonsferg/corelog/internal/dashboard/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
 	"github.com/jhonsferg/corelog/internal/search"
 	searchport "github.com/jhonsferg/corelog/internal/search/application/port"
 	searchdomain "github.com/jhonsferg/corelog/internal/search/domain"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // dashboardIssueRunner lets the dashboard gadgets run CoreQL queries and saved filters as the viewer through the

@@ -11,9 +11,9 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/note/application/port"
 	"github.com/jhonsferg/corelog/internal/note/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
-	"github.com/jhonsferg/corelog/internal/platform/pagination"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/clock"
+	"github.com/jhonsferg/corelog/platform/pagination"
 )
 
 const (

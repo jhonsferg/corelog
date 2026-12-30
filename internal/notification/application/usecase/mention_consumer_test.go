@@ -8,7 +8,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/jhonsferg/corelog/internal/notification/domain"
-	"github.com/jhonsferg/corelog/internal/platform/events"
+	"github.com/jhonsferg/corelog/platform/events"
 )
 
 type sentNotice struct {

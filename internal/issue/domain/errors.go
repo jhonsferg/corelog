@@ -1,6 +1,6 @@
 package domain
 
-import "github.com/jhonsferg/corelog/internal/platform/apperror"
+import "github.com/jhonsferg/corelog/platform/apperror"
 
 var (
 	ErrInvalidSummary     = apperror.WithCode(apperror.KindValidation, "issue.summary_required", "summary is required")

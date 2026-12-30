@@ -3,11 +3,11 @@
 package workflow
 
 import (
-	"github.com/jhonsferg/corelog/internal/platform/clock"
-	"github.com/jhonsferg/corelog/internal/platform/database"
 	httpadapter "github.com/jhonsferg/corelog/internal/workflow/adapter/in/http"
 	"github.com/jhonsferg/corelog/internal/workflow/application/port"
 	"github.com/jhonsferg/corelog/internal/workflow/application/usecase"
+	"github.com/jhonsferg/corelog/platform/clock"
+	"github.com/jhonsferg/corelog/platform/database"
 )
 
 // Module exposes the workflow service used by the issue engine.

@@ -7,7 +7,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/jhonsferg/corelog/internal/notification/application/port"
-	"github.com/jhonsferg/corelog/internal/platform/events"
+	"github.com/jhonsferg/corelog/platform/events"
 )
 
 // Event types of comments, as published by the issue module.

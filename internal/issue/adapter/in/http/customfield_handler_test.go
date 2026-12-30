@@ -11,7 +11,7 @@ import (
 	issuehttp "github.com/jhonsferg/corelog/internal/issue/adapter/in/http"
 	"github.com/jhonsferg/corelog/internal/issue/application/port"
 	"github.com/jhonsferg/corelog/internal/issue/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // fakeCustomFieldService returns canned results so the handler's status and body mapping can be checked.

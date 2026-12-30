@@ -3,7 +3,7 @@ package domain
 import (
 	"github.com/google/uuid"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // StatusRef is the workflow status of an issue as it is read: the organization status id with its name and

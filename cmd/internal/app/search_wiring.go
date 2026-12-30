@@ -7,11 +7,11 @@ import (
 	"github.com/jmoiron/sqlx"
 
 	noteport "github.com/jhonsferg/corelog/internal/note/application/port"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
 	"github.com/jhonsferg/corelog/internal/search"
 	searchpostgres "github.com/jhonsferg/corelog/internal/search/adapter/out/postgres"
 	searchport "github.com/jhonsferg/corelog/internal/search/application/port"
 	searchdomain "github.com/jhonsferg/corelog/internal/search/domain"
+	"github.com/jhonsferg/corelog/platform/clock"
 )
 
 // noteSearchSource adapts the notes provider to the global search: the notes of the caller only.

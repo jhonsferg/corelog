@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/jhonsferg/corelog/internal/platform/events"
 	"github.com/jhonsferg/corelog/internal/sprint/application/port"
+	"github.com/jhonsferg/corelog/platform/events"
 )
 
 // sprintEventRecorder keeps every event published by the sprint service.

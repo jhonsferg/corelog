@@ -10,13 +10,13 @@ import (
 	"github.com/jmoiron/sqlx"
 
 	issuepostgres "github.com/jhonsferg/corelog/internal/issue/adapter/out/postgres"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/database"
-	"github.com/jhonsferg/corelog/internal/platform/database/testdb"
 	projectpostgres "github.com/jhonsferg/corelog/internal/project/adapter/out/postgres"
 	projectusecase "github.com/jhonsferg/corelog/internal/project/application/usecase"
 	"github.com/jhonsferg/corelog/internal/project/domain"
 	workflowpostgres "github.com/jhonsferg/corelog/internal/workflow/adapter/out/postgres"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/database"
+	"github.com/jhonsferg/corelog/platform/database/testdb"
 )
 
 // internalTestOrg is the organization migration 000024 creates.

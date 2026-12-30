@@ -3,7 +3,7 @@ package domain
 import (
 	"time"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // MaxRangeDays limits the calendar query so that one request does not read the whole history.

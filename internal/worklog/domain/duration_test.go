@@ -3,7 +3,7 @@ package domain
 import (
 	"testing"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 var defaultCfg = Config{HoursPerDay: 8, DaysPerWeek: 5}

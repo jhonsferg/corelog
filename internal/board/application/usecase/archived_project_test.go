@@ -9,7 +9,7 @@ import (
 	authport "github.com/jhonsferg/corelog/internal/authorization/application/port"
 	authusecase "github.com/jhonsferg/corelog/internal/authorization/application/usecase"
 	authdomain "github.com/jhonsferg/corelog/internal/authorization/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // archivedAccessLookup serves one fixed project context to the real authorization use case.

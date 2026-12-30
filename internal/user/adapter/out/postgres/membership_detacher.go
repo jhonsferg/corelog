@@ -7,8 +7,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 
-	"github.com/jhonsferg/corelog/internal/platform/database"
 	"github.com/jhonsferg/corelog/internal/user/application/port"
+	"github.com/jhonsferg/corelog/platform/database"
 )
 
 // MembershipDetacher implements port.MembershipDetacher on the organization, team and project tables of

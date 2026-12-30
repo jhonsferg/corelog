@@ -6,8 +6,8 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/jhonsferg/corelog/internal/platform/phone"
 	"github.com/jhonsferg/corelog/internal/user/application/port"
+	"github.com/jhonsferg/corelog/platform/phone"
 )
 
 // NoopSender does not deliver anything. It logs the masked destination and the code length; the code

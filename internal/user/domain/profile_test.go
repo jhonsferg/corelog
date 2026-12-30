@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 func TestNewUser_DisplayNameAndTimezoneDefaults(t *testing.T) {

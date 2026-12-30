@@ -3,10 +3,10 @@
 package webhook
 
 import (
-	"github.com/jhonsferg/corelog/internal/platform/crypto"
 	httpadapter "github.com/jhonsferg/corelog/internal/webhook/adapter/in/http"
 	"github.com/jhonsferg/corelog/internal/webhook/application/port"
 	"github.com/jhonsferg/corelog/internal/webhook/application/usecase"
+	"github.com/jhonsferg/corelog/platform/crypto"
 )
 
 // Module bundles the service (which also provides the events consumer and the delivery worker) and the handler.

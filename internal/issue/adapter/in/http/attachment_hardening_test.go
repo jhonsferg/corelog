@@ -17,7 +17,7 @@ import (
 	issuehttp "github.com/jhonsferg/corelog/internal/issue/adapter/in/http"
 	"github.com/jhonsferg/corelog/internal/issue/application/usecase"
 	"github.com/jhonsferg/corelog/internal/issue/domain"
-	"github.com/jhonsferg/corelog/internal/platform/authtoken"
+	"github.com/jhonsferg/corelog/platform/authtoken"
 )
 
 func TestAttachmentHardening(t *testing.T) {

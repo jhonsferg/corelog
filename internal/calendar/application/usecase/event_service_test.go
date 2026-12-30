@@ -11,8 +11,8 @@ import (
 
 	"github.com/jhonsferg/corelog/internal/calendar/application/port"
 	"github.com/jhonsferg/corelog/internal/calendar/domain"
-	"github.com/jhonsferg/corelog/internal/platform/apperror"
-	"github.com/jhonsferg/corelog/internal/platform/clock"
+	"github.com/jhonsferg/corelog/platform/apperror"
+	"github.com/jhonsferg/corelog/platform/clock"
 )
 
 var errBoom = errors.New("boom")
