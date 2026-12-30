@@ -197,7 +197,7 @@ func TestIdentityHTTP_RegisterPasswordConfirmation(t *testing.T) {
 			if status != http.StatusUnprocessableEntity || data["code"] != "user.password_mismatch" {
 				t.Fatalf("status %d: %v", status, data)
 			}
-			if data["message"] != "The passwords do not match" {
+			if data["message"] != "Las contraseñas no coinciden" {
 				t.Errorf("message %v", data["message"])
 			}
 			details, _ := data["details"].([]any)
@@ -541,7 +541,7 @@ func TestIdentityHTTP_Countries(t *testing.T) {
 	}
 	found := false
 	for _, c := range body.Data {
-		if c.Code == "PE" && c.DialCode == "+51" && c.Name == "Peru" {
+		if c.Code == "PE" && c.DialCode == "+51" && c.Name == "Perú" {
 			found = true
 		}
 	}
