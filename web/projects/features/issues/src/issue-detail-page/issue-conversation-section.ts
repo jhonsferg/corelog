@@ -49,29 +49,29 @@ import { exactDate, timeAgo } from '../shared/time';
 type Tab = 'all' | 'comments' | 'history';
 
 const TABS: readonly { id: Tab; label: string }[] = [
-  { id: 'all', label: 'Todo' },
-  { id: 'comments', label: 'Comentarios' },
-  { id: 'history', label: 'Historial' },
+  { id: 'all', label: 'All' },
+  { id: 'comments', label: 'Comments' },
+  { id: 'history', label: 'History' },
 ];
 
 const ROLE_OPTIONS: readonly { value: CommentInternalRole; label: string }[] = [
-  { value: 'contributor', label: 'Colaboradores y líderes' },
-  { value: 'lead', label: 'Solo líderes' },
+  { value: 'contributor', label: 'Contributors and leads' },
+  { value: 'lead', label: 'Leads only' },
 ];
 
 const PAGE_SIZE = 25;
 
 const STATUS_NAMES: Readonly<Record<string, string>> = {
-  open: 'Abierto',
-  in_progress: 'En progreso',
-  resolved: 'Resuelto',
-  closed: 'Cerrado',
+  open: 'Open',
+  in_progress: 'In progress',
+  resolved: 'Resolved',
+  closed: 'Closed',
 };
 
 /**
  * Conversation of one issue in three tabs: everything, threaded comments (composer with @ mentions,
  * replies, reactions, edit with revisions, delete, internal visibility) and the history of changes
- * grouped by update. Pages are loaded by cursor with a "Cargar más" button.
+ * grouped by update. Pages are loaded by cursor with a "Load more" button.
  */
 @Component({
   selector: 'app-issue-conversation-section',
@@ -314,7 +314,7 @@ export class IssueConversationSection {
       await firstValueFrom(this.api.remove(id));
       this.deletingId.set(null);
       this.viewStore.adjustCounts({ comments: -1 });
-      this.notify.success('Comentario eliminado');
+      this.notify.success('Comment deleted');
       await this.load(this.tab(), false);
     } catch (error) {
       this.deletingId.set(null);
@@ -407,7 +407,7 @@ export class IssueConversationSection {
         label: change.label,
         from: null,
         to: null,
-        text: 'Vínculo añadido: ' + (change.to ?? ''),
+        text: 'Link added: ' + (change.to ?? ''),
       };
     }
     if (change.action === 'link_removed') {
@@ -415,11 +415,11 @@ export class IssueConversationSection {
         label: change.label,
         from: null,
         to: null,
-        text: 'Vínculo eliminado: ' + (change.from ?? ''),
+        text: 'Link removed: ' + (change.from ?? ''),
       };
     }
     if (change.action === 'created' || (!change.label && !change.field)) {
-      return { label: '', from: null, to: null, text: 'Creó la incidencia' };
+      return { label: '', from: null, to: null, text: 'Created the issue' };
     }
     const isStatus = change.field === 'status';
     return {
@@ -482,7 +482,7 @@ export class IssueConversationSection {
   private warn(warnings: readonly string[]): void {
     if (warnings.length > 0) {
       this.notify.info(
-        'Algunas menciones se guardaron como texto porque la persona no puede ver el comentario.',
+        'Some mentions were saved as text because the person cannot see the comment.',
       );
     }
   }
