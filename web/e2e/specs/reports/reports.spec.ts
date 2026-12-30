@@ -9,28 +9,30 @@ import { appPath } from '../../lib/paths.ts';
 const HUB = appPath('/projects/SCRUM/reports');
 
 const KINDS = [
-  { kind: 'burndown', title: 'Burndown del sprint' },
-  { kind: 'burnup', title: 'Burnup del sprint' },
-  { kind: 'velocity', title: 'Velocidad' },
-  { kind: 'cumulative-flow', title: 'Flujo acumulado' },
-  { kind: 'sprint-report', title: 'Resumen del sprint' },
-  { kind: 'control', title: 'Gráfico de control' },
-  { kind: 'created-vs-resolved', title: 'Creadas frente a resueltas' },
-  { kind: 'resolution-time', title: 'Tiempo de resolución' },
-  { kind: 'time-tracking', title: 'Seguimiento de tiempo' },
-  { kind: 'workload', title: 'Carga de trabajo' },
-  { kind: 'version', title: 'Versión' },
+  { kind: 'burndown', title: 'Sprint burndown' },
+  { kind: 'burnup', title: 'Sprint burnup' },
+  { kind: 'velocity', title: 'Velocity' },
+  { kind: 'cumulative-flow', title: 'Cumulative flow' },
+  { kind: 'sprint-report', title: 'Sprint summary' },
+  { kind: 'control', title: 'Control chart' },
+  { kind: 'created-vs-resolved', title: 'Created versus resolved' },
+  { kind: 'resolution-time', title: 'Resolution time' },
+  { kind: 'time-tracking', title: 'Time tracking' },
+  { kind: 'workload', title: 'Workload' },
+  { kind: 'version', title: 'Version' },
 ] as const;
 
-test.describe('reportes del proyecto', () => {
+test.describe('project reports', () => {
   test.beforeEach(({}, testInfo) => {
     test.skip(
       testInfo.project.name !== 'desktop',
-      'El flujo funcional se ejecuta en el proyecto desktop',
+      'The functional flow runs in the desktop project',
     );
   });
 
-  test('lead abre el hub con los once reportes y cada uno carga sin error', async ({ as }) => {
+  test('lead opens the hub with the eleven reports and each one loads without error', async ({
+    as,
+  }) => {
     test.setTimeout(180_000);
     const page = await as('lead');
     await page.goto(HUB);
@@ -38,9 +40,9 @@ test.describe('reportes del proyecto', () => {
     for (const { kind, title } of KINDS) {
       await expect(page.getByTestId(`report-card-${kind}`)).toContainText(title);
     }
-    await expect(page.getByRole('heading', { name: 'Ágil' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Tiempo y flujo' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Versiones' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Agile' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Time and flow' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Versions' })).toBeVisible();
 
     for (const { kind, title } of KINDS) {
       await page.goto(appPath(`/projects/SCRUM/reports/${kind}`));
@@ -51,7 +53,7 @@ test.describe('reportes del proyecto', () => {
     }
   });
 
-  test('abrir una tarjeta lleva al reporte y se puede volver al hub', async ({ as }) => {
+  test('opening a card leads to the report and you can go back to the hub', async ({ as }) => {
     const page = await as('lead');
     await page.goto(HUB);
     await page.getByTestId('report-card-workload').click();
@@ -59,13 +61,13 @@ test.describe('reportes del proyecto', () => {
     await expect(page.getByTestId('report-table')).toBeVisible();
     await expect(page.getByTestId('report-chart').getByRole('img')).toHaveAttribute(
       'aria-label',
-      /Los datos completos están en la tabla/,
+      /The full data is in the table/,
     );
     await page.getByTestId('report-back').click();
     await expect(page.getByTestId('reports-hub')).toBeVisible();
   });
 
-  test('cambiar el rango se guarda en la URL y sobrevive a recargar', async ({ as }) => {
+  test('changing the range is saved in the URL and survives reload', async ({ as }) => {
     const page = await as('lead');
     await page.goto(appPath('/projects/SCRUM/reports/created-vs-resolved'));
     await expect(page.getByTestId('report-preset-30')).toHaveAttribute('aria-pressed', 'true');
@@ -80,16 +82,16 @@ test.describe('reportes del proyecto', () => {
     await expect(page.locator('[data-testid="report-table"] tbody tr')).toHaveCount(7);
   });
 
-  test('un rango demasiado grande muestra el error en español', async ({ as }) => {
+  test('a range that is too large shows the error', async ({ as }) => {
     const page = await as('lead');
     await page.goto(
       appPath('/projects/SCRUM/reports/created-vs-resolved?from=2020-01-01&to=2026-11-01'),
     );
-    await expect(page.getByTestId('report-error')).toContainText('366 días');
+    await expect(page.getByTestId('report-error')).toContainText('366 days');
     await expect(page.getByTestId('report-params')).toBeVisible();
   });
 
-  test('exportar CSV descarga un archivo con BOM y cabeceras en español', async ({ as }) => {
+  test('export CSV downloads a file with BOM and headers', async ({ as }) => {
     const page = await as('lead');
     await page.goto(appPath('/projects/SCRUM/reports/workload'));
     await expect(page.getByTestId('report-table')).toBeVisible();
@@ -104,7 +106,7 @@ test.describe('reportes del proyecto', () => {
     expect(content).toContain('Abiertas');
   });
 
-  test('ordenar la tabla por una columna invierte el orden de las filas', async ({ as }) => {
+  test('sorting the table by a column reverses the row order', async ({ as }) => {
     const page = await as('lead');
     await page.goto(appPath('/projects/SCRUM/reports/workload'));
     const rows = page.locator('[data-testid="report-table"] tbody tr td:first-child');
@@ -117,7 +119,7 @@ test.describe('reportes del proyecto', () => {
       .toEqual([...ascending].reverse());
   });
 
-  test('viewer ve los reportes permitidos y abre uno', async ({ as }) => {
+  test('viewer sees the allowed reports and opens one', async ({ as }) => {
     const page = await as('viewer');
     await page.goto(HUB);
     await expect(page.getByTestId('reports-hub')).toBeVisible();
@@ -126,15 +128,15 @@ test.describe('reportes del proyecto', () => {
     await expect(page.getByTestId('report-table')).toBeVisible();
   });
 
-  test('un reporte que no existe muestra la página de no encontrado', async ({ as }) => {
+  test('a report that does not exist shows the not found page', async ({ as }) => {
     const page = await as('lead');
-    await page.goto(appPath('/projects/SCRUM/reports/no-existe'));
+    await page.goto(appPath('/projects/SCRUM/reports/does-not-exist'));
     await expect(page.locator('app-error-page')).toBeVisible();
   });
 });
 
-test.describe('diseño de los reportes', () => {
-  test('el hub llena el ancho sin espacio muerto', async ({ as, audit }) => {
+test.describe('report layout', () => {
+  test('the hub fills the width without dead space', async ({ as, audit }) => {
     const page = await as('lead');
     await page.goto(HUB);
     await expect(page.getByTestId('reports-hub')).toBeVisible();
@@ -142,7 +144,7 @@ test.describe('diseño de los reportes', () => {
   });
 
   for (const kind of ['burndown', 'created-vs-resolved']) {
-    test(`el reporte ${kind} llena el ancho con gráfico y tabla`, async ({ as, audit }) => {
+    test(`the ${kind} report fills the width with chart and table`, async ({ as, audit }) => {
       const page = await as('lead');
       await page.goto(appPath(`/projects/SCRUM/reports/${kind}`));
       await expect(page.getByTestId('report-chart')).toBeVisible();
