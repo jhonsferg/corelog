@@ -24,7 +24,7 @@ type LoadState =
 /**
  * Modal that shows a legal document: title, version, effective date and the Markdown body rendered
  * through the sanitized rich text view. Open it by giving a `slug`; it fetches the current version (or
- * `version`). With `acceptable` it also offers "Aceptar y cerrar", which emits `accepted` with the exact
+ * `version`). With `acceptable` it also offers "Accept and close", which emits `accepted` with the exact
  * version that was read. The shell owns focus and returns it to the element that opened the dialog.
  */
 @Component({
@@ -50,7 +50,7 @@ export class LegalDocumentDialog {
   protected readonly open = computed(() => this.slug() !== null);
   protected readonly heading = computed(() => {
     const current = this.state();
-    return current.kind === 'ready' ? current.document.title : 'Documento legal';
+    return current.kind === 'ready' ? current.document.title : 'Legal document';
   });
   protected readonly document = computed(() => {
     const current = this.state();
@@ -87,7 +87,7 @@ export class LegalDocumentDialog {
       if (id === this.requestId) {
         this.state.set({
           kind: 'error',
-          message: asApiError(error).message || 'No se pudo cargar el documento.',
+          message: asApiError(error).message || 'The document could not be loaded.',
         });
       }
     }
