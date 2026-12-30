@@ -76,7 +76,7 @@ describe('ProjectPermissionsStore', () => {
     backend
       .expectOne(`${BASE}/permissions`)
       .flush(
-        { error: { code: 'authorization.invalid_scheme', message: 'Invalid scheme' } },
+        { error: { code: 'authorization.invalid_scheme', message: 'Esquema no valido' } },
         { status: 422, statusText: 'Unprocessable Entity' },
       );
 
@@ -105,7 +105,7 @@ describe('ProjectPermissionsStore', () => {
     const added = firstValueFrom(store.setTeamRole('p1', 't2', 'lead'));
     backend
       .expectOne(`${BASE}/team-roles`)
-      .flush({ data: { ...teamRoleDto, team_id: 't2', team_name: 'Data', role: 'lead' } });
+      .flush({ data: { ...teamRoleDto, team_id: 't2', team_name: 'Datos', role: 'lead' } });
     await added;
     expect(store.teamRoles()).toHaveLength(2);
 
@@ -119,10 +119,7 @@ describe('ProjectPermissionsStore', () => {
     const result = firstValueFrom(store.setTeamRole('p1', 'tx', 'viewer')).catch((e: unknown) => e);
     backend.expectOne(`${BASE}/team-roles`).flush(
       {
-        error: {
-          code: 'project.team_not_in_org',
-          message: 'The team does not belong to the organization',
-        },
+        error: { code: 'project.team_not_in_org', message: 'El equipo no es de la organización' },
       },
       { status: 422, statusText: 'Unprocessable Entity' },
     );
