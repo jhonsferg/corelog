@@ -27,8 +27,8 @@ if (!window.matchMedia) {
 const WORKFLOW_URL = '/api/v1/projects/p1/workflow';
 const VIEW = {
   statuses: [
-    { id: 's1', name: 'Por hacer', category: 'todo', position: 0, issue_count: 2 },
-    { id: 's2', name: 'Hecho', category: 'done', position: 1, issue_count: 0 },
+    { id: 's1', name: 'To Do', category: 'todo', position: 0, issue_count: 2 },
+    { id: 's2', name: 'Done', category: 'done', position: 1, issue_count: 0 },
   ],
   initial_status_id: 's1',
   transitions: [
@@ -133,7 +133,7 @@ describe('WorkflowEditorPage', () => {
           {
             path: 'transitions[1].to',
             code: 'workflow.unknown_status',
-            message: 'Estado desconocido',
+            message: 'Unknown status',
           },
         ],
         warnings: [],
@@ -142,15 +142,13 @@ describe('WorkflowEditorPage', () => {
     });
     fixture.detectChanges();
     expect(document.querySelector('[data-testid="workflow-validation"]')?.textContent).toContain(
-      'Transición «Nueva transición»: Estado desconocido',
+      'Transition "New transition": Unknown status',
     );
   });
 
   it('asks where the issues go before removing a status that holds issues', () => {
     const { fixture } = mount(true);
-    (
-      document.querySelector('button[aria-label="Eliminar Por hacer"]') as HTMLButtonElement
-    ).click();
+    (document.querySelector('button[aria-label="Delete To Do"]') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(document.querySelector('[data-testid="workflow-mapping-dialog"]')).not.toBeNull();
     // Nothing is removed until a target is chosen.
@@ -165,7 +163,7 @@ describe('WorkflowEditorPage', () => {
     http
       .expectOne(WORKFLOW_URL)
       .flush(
-        { error: { code: 'workflow.version_conflict', message: 'cambió' } },
+        { error: { code: 'workflow.version_conflict', message: 'changed' } },
         { status: 409, statusText: 'Conflict' },
       );
     fixture.detectChanges();
