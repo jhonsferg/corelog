@@ -20,32 +20,30 @@ function buttonByText(el: HTMLElement, text: string): HTMLButtonElement {
 describe('BulkBar', () => {
   it('renders nothing when no row is selected', () => {
     const { el } = create(0);
-    expect(el.querySelector('[role="region"][aria-label="Acciones masivas"]')).toBeNull();
+    expect(el.querySelector('[role="region"][aria-label="Bulk actions"]')).toBeNull();
   });
 
   it('shows the count, the actions and the clear button when rows are selected', () => {
     const onDelete = vi.fn();
     const onClear = vi.fn();
     const { fixture, el } = create(3, [
-      { key: 'delete', label: 'Eliminar', danger: true, onClick: onDelete },
+      { key: 'delete', label: 'Delete', danger: true, onClick: onDelete },
     ]);
     fixture.componentInstance.clear.subscribe(onClear);
 
-    const region = el.querySelector(
-      '[role="region"][aria-label="Acciones masivas"]',
-    ) as HTMLElement;
-    expect(region.textContent).toContain('3 seleccionados');
+    const region = el.querySelector('[role="region"][aria-label="Bulk actions"]') as HTMLElement;
+    expect(region.textContent).toContain('3 selected');
     expect(region.querySelector('.bulk-bar__count')?.getAttribute('aria-live')).toBe('polite');
 
-    buttonByText(el, 'Eliminar').click();
+    buttonByText(el, 'Delete').click();
     expect(onDelete).toHaveBeenCalledTimes(1);
 
-    buttonByText(el, 'Limpiar selección').click();
+    buttonByText(el, 'Clear selection').click();
     expect(onClear).toHaveBeenCalledTimes(1);
   });
 
   it('uses the singular form for one selected row', () => {
     const { el } = create(1);
-    expect(el.textContent).toContain('1 seleccionado');
+    expect(el.textContent).toContain('1 selected');
   });
 });
