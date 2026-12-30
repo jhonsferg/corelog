@@ -2,22 +2,22 @@ import { isApiError } from './api-error';
 
 const MESSAGES: Readonly<Record<string, string>> = {
   'workflow.version_conflict':
-    'Alguien guardó cambios en este flujo mientras lo editabas. Recarga para ver la última versión.',
+    'Someone saved changes to this workflow while you were editing it. Reload to see the latest version.',
   'workflow.status_in_use':
-    'Hay incidencias, historial o flujos que usan este estado. Elige a qué estado pasarlos antes de eliminarlo.',
+    'Some issues, history or workflows use this status. Choose which status to move them to before deleting it.',
   'workflow.category_in_use':
-    'No se puede cambiar la categoría: dejaría algún flujo sin un estado válido de inicio o de cierre.',
-  'workflow.reassign_invalid': 'El estado elegido para recibir las incidencias no es válido.',
+    'Cannot change the category: it would leave a workflow without a valid start or end status.',
+  'workflow.reassign_invalid': 'The status chosen to receive the issues is not valid.',
   'workflow.status_mapping_required':
-    'Hay estados que se eliminan con incidencias dentro. Indica a qué estado pasan.',
-  'workflow.invalid': 'El flujo de trabajo no es válido. Revisa los errores indicados.',
-  'workflow.transition_not_allowed': 'No puedes ejecutar esta transición en esta incidencia.',
-  'workflow.validation_failed': 'Faltan datos para completar esta transición.',
+    'Some statuses being removed still hold issues. Indicate which status they move to.',
+  'workflow.invalid': 'The workflow is not valid. Review the errors shown.',
+  'workflow.transition_not_allowed': 'You cannot run this transition on this issue.',
+  'workflow.validation_failed': 'Data is missing to complete this transition.',
   'issue.status_conflict':
-    'Otra persona cambió el estado de la incidencia. Se actualizó la información; inténtalo de nuevo.',
+    'Someone else changed the status of the issue. The information was updated; try again.',
   'issue.transition_unavailable':
-    'No hay una transición del flujo que lleve la incidencia a ese estado desde el actual.',
-  'issue.resolution_not_found': 'La resolución elegida ya no existe. Elige otra.',
+    'There is no workflow transition that takes the issue to that status from the current one.',
+  'issue.resolution_not_found': 'The chosen resolution no longer exists. Choose another one.',
 };
 
 /** Spanish message for a workflow failure, keyed by the API code. Falls back to the server text. */
@@ -33,5 +33,5 @@ export function isWorkflowVersionConflict(error: unknown): boolean {
 
 /** Message shown after a transition failed, with the situations the user can act on. */
 export function transitionErrorMessage(error: unknown): string {
-  return workflowErrorMessage(error, 'No se pudo cambiar el estado. Inténtalo de nuevo.');
+  return workflowErrorMessage(error, 'The status could not be changed. Try again.');
 }
