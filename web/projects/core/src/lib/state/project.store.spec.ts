@@ -69,8 +69,8 @@ describe('ProjectStore', () => {
     expect(store.project()).toBeNull();
     backend
       .expectOne(`${BASE}/projects/project-2`)
-      .flush({ data: projectDto('project-2', 'Other') });
-    expect(store.project()?.name).toBe('Other');
+      .flush({ data: projectDto('project-2', 'Otro') });
+    expect(store.project()?.name).toBe('Otro');
   });
 
   it('keeps the access failure of a single project read', () => {
@@ -79,7 +79,7 @@ describe('ProjectStore', () => {
       backend.expectOne(`${BASE}/projects/project-3`),
       403,
       'project.forbidden',
-      'No access',
+      'Sin acceso',
     );
 
     expect(store.project()).toBeNull();
@@ -154,7 +154,7 @@ describe('ProjectStore', () => {
       backend.expectOne(`${BASE}/projects/p1/members`),
       404,
       'project.user_not_found',
-      'does not exist',
+      'no existe',
     );
 
     expect(await result).toMatchObject({ code: 'project.user_not_found' });
