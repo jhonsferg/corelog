@@ -89,12 +89,12 @@ export class TeamsPage implements OnInit {
     () => this.store.status() === 'error' && this.teams().length === 0,
   );
   protected readonly errorMessage = computed(
-    () => this.error()?.message ?? 'The teams could not be loaded.',
+    () => this.error()?.message ?? 'No se pudieron cargar los equipos.',
   );
   protected readonly emptyDescription = computed(() =>
     this.canCreate()
-      ? 'Create the first team to group the people of the organization.'
-      : 'Ask an organization administrator to create a team.',
+      ? 'Crea el primer equipo para agrupar a las personas de la organización.'
+      : 'Pide a un administrador de la organización que cree un equipo.',
   );
 
   protected readonly skeletonCards = Array.from({ length: SKELETON_CARDS }, (_, index) => index);
@@ -147,7 +147,7 @@ export class TeamsPage implements OnInit {
   /** Saves a new team; the modal stays open on failure so the user can correct it. */
   protected readonly handleCreate = async (values: TeamFormValues): Promise<void> => {
     await firstValueFrom(this.store.createTeam(values));
-    this.notify.success('Team created');
+    this.notify.success('Equipo creado');
     this.createOpen.set(false);
   };
 }
