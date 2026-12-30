@@ -83,13 +83,13 @@
             <dl class="api-tokens__dates">
               <div>
                 <dt>Created</dt>
-                <dd>{{ token.createdAt | date: 'dd/MM/yyyy' }}</dd>
+                <dd>{{ token.createdAt | date: 'MM/dd/yyyy' }}</dd>
               </div>
               <div>
                 <dt>Last used</dt>
                 <dd>
                   @if (token.lastUsedAt) {
-                    {{ token.lastUsedAt | date: 'dd/MM/yyyy HH:mm' }}
+                    {{ token.lastUsedAt | date: 'MM/dd/yyyy HH:mm' }}
                   } @else {
                     Never
                   }
@@ -97,15 +97,15 @@
               </div>
               @if (token.revokedAt) {
                 <div data-testid="token-revoked-at">
-                  <dt>Revocado</dt>
-                  <dd>{{ token.revokedAt | date: 'dd/MM/yyyy' }}</dd>
+                  <dt>Revoked</dt>
+                  <dd>{{ token.revokedAt | date: 'MM/dd/yyyy' }}</dd>
                 </div>
               }
               <div>
                 <dt>Expires</dt>
                 <dd>
                   @if (token.expiresAt) {
-                    {{ token.expiresAt | date: 'dd/MM/yyyy' }}
+                    {{ token.expiresAt | date: 'MM/dd/yyyy' }}
                   } @else {
                     Does not expire
                   }
