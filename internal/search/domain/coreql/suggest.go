@@ -170,7 +170,7 @@ func operatorSuggestions(fieldRaw string, cat FieldCatalog) []Suggestion {
 	var out []Suggestion
 	if def, ok := cat.Lookup(fieldRaw); ok {
 		for _, op := range def.allowedOps() {
-			out = append(out, Suggestion{Label: op.String(), Kind: SuggestOperator, Detail: "operator"})
+			out = append(out, Suggestion{Label: op.String(), Kind: SuggestOperator, Detail: "operador"})
 		}
 	}
 	return append(out, keyword("IN"), keyword("IS"), keyword("NOT IN"))
