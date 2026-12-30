@@ -70,7 +70,7 @@ func parseConvertBody(fields map[string]json.RawMessage) (port.ConvertInput, err
 	if raw, ok := fields["parent_id"]; ok {
 		parent, err := parseNullableUUID(raw)
 		if err != nil {
-			return in, apperror.WithCode(apperror.KindValidation, "issue.parent_invalid", "parent_id debe ser un UUID o null")
+			return in, apperror.WithCode(apperror.KindValidation, "issue.parent_invalid", "parent_id must be a UUID or null")
 		}
 		in.ParentID = parent
 	}
