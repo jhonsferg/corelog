@@ -4,7 +4,7 @@ A complete roadmap to take a Debian VPS from "just created" to a **hardened** se
 
 Everything documented here was applied and verified on a real server (Debian 13 "trixie") to publish Corelog. When something comes from another reference server, or could not be verified on the new one, the document says so explicitly.
 
-> **Conventions.** `<VPS_IP>` and `<YOUR_PUBLIC_IP>` are values to replace; `example.com`, `app.example.com` and `api.example.com` stand for the real domain. The paths under `recursos/` are ready-to-copy configuration files. No file in this folder contains secrets.
+> **Conventions.** `<VPS_IP>` and `<YOUR_PUBLIC_IP>` are values to replace; `example.com`, `app.example.com` and `api.example.com` stand for the real domain. The paths under `resources/` are ready-to-copy configuration files. No file in this folder contains secrets.
 
 ## Target architecture
 
@@ -34,24 +34,24 @@ Follow the numeric order: each document assumes the previous ones and ends with 
 
 | # | Document | What you get |
 |---|---|---|
-| 01 | [Requirements and first steps](01-requisitos-y-primeros-pasos.md) | Updated system, correct time, base packages |
-| 02 | [Users, permissions and SSH](02-usuarios-permisos-y-ssh.md) | Only `root` is privileged, key-only access |
+| 01 | [Requirements and first steps](01-requirements-and-first-steps.md) | Updated system, correct time, base packages |
+| 02 | [Users, permissions and SSH](02-users-permissions-and-ssh.md) | Only `root` is privileged, key-only access |
 | 03 | [Firewall (ufw)](03-firewall-ufw.md) | Everything blocked except 22/80/443; the Docker and ufw trap |
-| 04 | [System hardening](04-endurecimiento-del-sistema.md) | sysctl, automatic updates, swap, log rotation |
+| 04 | [System hardening](04-system-hardening.md) | sysctl, automatic updates, swap, log rotation |
 | 05 | [Docker from the official repository](05-docker.md) | Docker CE pinned to the official repo, bounded logs |
-| 06 | [Compiled Nginx image (`nginx-clang`)](06-imagen-nginx-clang.md) | Minimal ~32 MB image: Clang, OpenSSL, ModSecurity, GeoIP2, Brotli; versioned `1.31.9-r2` |
-| 07 | [Nginx configuration](07-nginx-configuracion.md) | Layout, vhosts, headers, limits, console and file logs |
+| 06 | [Compiled Nginx image (`nginx-clang`)](06-nginx-clang-image.md) | Minimal ~32 MB image: Clang, OpenSSL, ModSecurity, GeoIP2, Brotli; versioned `1.31.9-r2` |
+| 07 | [Nginx configuration](07-nginx-configuration.md) | Layout, vhosts, headers, limits, console and file logs |
 | 08 | [WAF: ModSecurity + OWASP CRS](08-waf-modsecurity-crs.md) | Active WAF, false-positive tuning |
 | 09 | [Anubis (anti-bot challenge)](09-anubis.md) | Frontend protection against bots and scrapers |
-| 10 | [Nginx as the host's default service](10-nginx-como-servicio-del-host.md) | The host's `systemctl`/`nginx -t` operate the container |
+| 10 | [Nginx as the host's default service](10-nginx-as-host-service.md) | The host's `systemctl`/`nginx -t` operate the container |
 | 11 | [fail2ban and permanent bans](11-fail2ban.md) | Automatic banning, permanent for attacks |
-| 12 | [DNS, Cloudflare and TLS certificates](12-dns-y-certificados-tls.md) | `*.example.com` wildcard with automatic renewal |
-| 13 | [Deployment user and CI/CD](13-usuario-de-despliegue-y-cicd.md) | GitHub Actions deploys without excess access |
-| 14 | [Backups, monitoring and alerts](14-backups-monitoreo-y-alertas.md) | Daily copies, alerts on state changes |
-| 15 | [Verification, audit and lessons learned](15-verificacion-y-auditoria.md) | Final checklist, maintenance, known issues |
-| 16 | [Image maintenance and versioning](16-mantenimiento-y-versionado-de-la-imagen.md) | Versioned Dockerfile, current dependencies, fast builds, toolchain limitations |
+| 12 | [DNS, Cloudflare and TLS certificates](12-dns-and-tls-certificates.md) | `*.example.com` wildcard with automatic renewal |
+| 13 | [Deployment user and CI/CD](13-deploy-user-and-cicd.md) | GitHub Actions deploys without excess access |
+| 14 | [Backups, monitoring and alerts](14-backups-monitoring-and-alerts.md) | Daily copies, alerts on state changes |
+| 15 | [Verification, audit and lessons learned](15-verification-and-audit.md) | Final checklist, maintenance, known issues |
+| 16 | [Image maintenance and versioning](16-image-maintenance-and-versioning.md) | Versioned Dockerfile, current dependencies, fast builds, toolchain limitations |
 
-Configuration files: [`recursos/`](recursos/README.md) (with each file's destination on the server).
+Configuration files: [`resources/`](resources/README.md) (with each file's destination on the server).
 
 ## Final configuration summary
 
