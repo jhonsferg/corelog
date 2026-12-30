@@ -1,41 +1,41 @@
-# 02 · Usuarios, permisos y SSH
+# 02 · Users, permissions and SSH
 
-← [01 Primeros pasos](01-requisitos-y-primeros-pasos.md) · [Índice](README.md) · Siguiente: [03 Firewall](03-firewall-ufw.md)
+← [01 First steps](01-requisitos-y-primeros-pasos.md) · [Index](README.md) · Next: [03 Firewall](03-firewall-ufw.md)
 
-**Objetivo:** que solo `root` tenga privilegios, que cada persona tenga su propia cuenta sin `sudo` y que el único método de acceso sea una llave SSH.
+**Goal:** only `root` has privileges, each person has their own account without `sudo`, and the only access method is an SSH key.
 
-## 1. Modelo de privilegios
+## 1. Privilege model
 
-| Cuenta | Privilegios | Acceso SSH |
+| Account | Privileges | SSH access |
 |---|---|---|
-| `root` | Total | Solo con llave (`prohibit-password`) |
-| Personas (`admin1`, `admin2`…) | Ninguno: grupo propio, sin `sudo`, sin `docker` | Solo con llave |
-| `github` (CI/CD) | Solo ejecutar Docker en `/opt/<app>` (ver [13](13-usuario-de-despliegue-y-cicd.md)) | Solo con llave dedicada, sin reenvíos |
-| Cuenta del proveedor (`debian`) | Ninguno (se neutraliza) | Bloqueada |
+| `root` | Full | Key only (`prohibit-password`) |
+| People (`admin1`, `admin2`…) | None: own group, no `sudo`, no `docker` | Key only |
+| `github` (CI/CD) | Only run Docker in `/opt/<app>` (see [13](13-usuario-de-despliegue-y-cicd.md)) | Dedicated key only, no forwarding |
+| Provider account (`debian`) | None (neutralized) | Blocked |
 
-Principio: **un usuario nuevo debe parecer recién creado**: `uid` propio, un único grupo (el suyo), home en `700`, sin ACL, sin SUID, sin cron.
+Principle: **a new user must look freshly created**: its own `uid`, a single group (its own), home at `700`, no ACLs, no SUID, no cron.
 
 ```bash
 useradd -m -s /bin/bash admin1
-passwd -l admin1                 # sin contraseña utilizable: solo entra con llave
+passwd -l admin1                 # no usable password: key access only
 id admin1                        # uid=…(admin1) gid=…(admin1) groups=…(admin1)
 ls -ld /home/admin1              # drwx------
 ```
 
-## 2. Generar las llaves (en el equipo local)
+## 2. Generate the keys (on your local machine)
 
-Una llave **por servidor y por usuario**, con nombre descriptivo y sin reutilizar:
+One key **per server and per user**, with a descriptive name and never reused:
 
 ```bash
 ssh-keygen -t ed25519 -C "vps_root" -f ~/.ssh/vps/vps_root -N ""
-# Con passphrase (recomendado en equipos personales): quitar -N "" y escribirla al generar
+# With a passphrase (recommended on personal machines): drop -N "" and type it when generating
 ```
 
-Entrada en `~/.ssh/config` del equipo local:
+Entry in the local machine's `~/.ssh/config`:
 
 ```
 Host vps-root
-    HostName <IP_DEL_VPS>
+    HostName <VPS_IP>
     User root
     IdentityFile ~/.ssh/vps/vps_root
     PreferredAuthentications publickey
@@ -43,20 +43,20 @@ Host vps-root
     Port 22
 ```
 
-Cargar la llave **pública** en el servidor con los permisos exactos que exige `sshd`:
+Upload the **public** key to the server with the exact permissions `sshd` requires:
 
 ```bash
 install -d -m 700 -o admin1 -g admin1 /home/admin1/.ssh
-echo "ssh-ed25519 AAAA… comentario" >> /home/admin1/.ssh/authorized_keys
+echo "ssh-ed25519 AAAA… comment" >> /home/admin1/.ssh/authorized_keys
 chown admin1:admin1 /home/admin1/.ssh/authorized_keys
 chmod 600 /home/admin1/.ssh/authorized_keys
 ```
 
-La llave privada nunca sale del equipo del dueño ni se pega en chats o tickets.
+The private key never leaves its owner's machine and is never pasted into chats or tickets.
 
-## 3. Endurecer `sshd`
+## 3. Harden `sshd`
 
-Archivo: [`recursos/ssh/10-hardening.conf`](recursos/ssh/10-hardening.conf) → `/etc/ssh/sshd_config.d/10-hardening.conf`.
+File: [`recursos/ssh/10-hardening.conf`](recursos/ssh/10-hardening.conf) → `/etc/ssh/sshd_config.d/10-hardening.conf`.
 
 ```
 AuthenticationMethods publickey
@@ -80,32 +80,32 @@ Match User github
     AllowAgentForwarding no
 ```
 
-| Directiva | Por qué |
+| Directive | Why |
 |---|---|
-| `AuthenticationMethods publickey` | Cierra cualquier otra vía, incluso si una directiva se reactivara por error |
-| `PasswordAuthentication no` / `KbdInteractiveAuthentication no` | Sin contraseñas por SSH |
-| `PermitRootLogin prohibit-password` | `root` solo con llave |
-| `MaxAuthTries 3`, `LoginGraceTime 30` | Reduce la ventana de fuerza bruta |
-| `MaxStartups 10:30:60` | Limita conexiones no autenticadas simultáneas |
-| `AllowUsers` | Lista blanca: cualquier otra cuenta (incluida `debian`) no puede entrar |
-| `Match User github` | La cuenta de CI no puede hacer túneles ni reenviar el agente |
+| `AuthenticationMethods publickey` | Closes every other path, even if a directive were re-enabled by mistake |
+| `PasswordAuthentication no` / `KbdInteractiveAuthentication no` | No passwords over SSH |
+| `PermitRootLogin prohibit-password` | `root` with a key only |
+| `MaxAuthTries 3`, `LoginGraceTime 30` | Narrows the brute-force window |
+| `MaxStartups 10:30:60` | Limits simultaneous unauthenticated connections |
+| `AllowUsers` | Allow list: no other account (including `debian`) can get in |
+| `Match User github` | The CI account cannot tunnel or forward the agent |
 
-> **Orden de lectura.** `sshd` procesa `sshd_config.d/*.conf` en orden alfabético y **el primer valor leído gana**. El archivo del proveedor (`50-cloud-init.conf`) suele fijar `PasswordAuthentication yes`; por eso el propio debe llamarse `10-…` y no `99-…`, o su configuración se ignora silenciosamente.
+> **Read order.** `sshd` processes `sshd_config.d/*.conf` in alphabetical order and **the first value read wins**. The provider's file (`50-cloud-init.conf`) usually sets `PasswordAuthentication yes`; that is why your own file must be named `10-…` and not `99-…`, or its settings are silently ignored.
 
-Aplicar **sin cerrar la sesión actual**:
+Apply **without closing the current session**:
 
 ```bash
-sshd -t && systemctl reload ssh      # validar antes de recargar
+sshd -t && systemctl reload ssh      # validate before reloading
 sshd -T | grep -E '^(passwordauthentication|authenticationmethods|permitrootlogin|allowusers)'
 ```
 
-### Variante opcional: criptografía restringida
+### Optional variant: restricted cryptography
 
-[`recursos/ssh/crypto-optional.conf`](recursos/ssh/crypto-optional.conf) fija algoritmos modernos de intercambio, cifrado y MAC (viene del servidor de referencia). Probar primero con los clientes reales: un OpenSSH muy antiguo podría quedar sin acceso. **No se aplicó en el servidor nuevo.**
+[`recursos/ssh/crypto-optional.conf`](recursos/ssh/crypto-optional.conf) pins modern key exchange, cipher and MAC algorithms (it comes from the reference server). Test with your real clients first: a very old OpenSSH could lose access. **It was not applied on the new server.**
 
-## 4. La cuenta del proveedor
+## 4. The provider account
 
-Los proveedores con *cloud-init* crean un usuario (`debian`) con `sudo` sin contraseña. Aunque no tenga llaves, "solo `root` con privilegios" exige neutralizarlo:
+Providers with *cloud-init* create a user (`debian`) with passwordless `sudo`. Even if it has no keys, "only `root` is privileged" requires neutralizing it:
 
 ```bash
 gpasswd -d debian sudo
@@ -114,63 +114,63 @@ visudo -c
 passwd -l debian
 ```
 
-Y dejarlo fuera de `AllowUsers`.
+And leave it out of `AllowUsers`.
 
-## 5. Contraseñas bloqueadas y consola de rescate
+## 5. Locked passwords and the rescue console
 
 ```bash
 for u in admin1 admin2 github debian; do passwd -l "$u"; done
-passwd -S root      # "P" = tiene contraseña local; ver nota
+passwd -S root      # "P" = has a local password; see the note
 ```
 
-`root` conserva su contraseña **solo** para la consola de rescate del proveedor: por SSH no se puede usar. Bloquearla (`passwd -l root`) elimina esa vía de recuperación; decidirlo con conocimiento de que el proveedor ofrece (o no) un modo de rescate alterno.
+`root` keeps its password **only** for the provider's rescue console: it cannot be used over SSH. Locking it (`passwd -l root`) removes that recovery path; decide knowing whether the provider offers an alternative rescue mode.
 
-## 6. Privilegios temporales (cuando una persona necesita instalar algo)
+## 6. Temporary privileges (when someone needs to install something)
 
-Si alguien debe administrar durante un tiempo limitado, no se le agrega al grupo `sudo`: se concede una regla que **caduca sola** con un temporizador de systemd.
+If someone must administer for a limited time, do not add them to the `sudo` group: grant a rule that **expires on its own** with a systemd timer.
 
 ```bash
-# Conceder (4 horas)
-cat > /etc/sudoers.d/90-admin1-temporal <<'EOF'
+# Grant (4 hours)
+cat > /etc/sudoers.d/90-admin1-temporary <<'EOF'
 admin1 ALL=(ALL:ALL) NOPASSWD: ALL
 EOF
-visudo -cf /etc/sudoers.d/90-admin1-temporal
+visudo -cf /etc/sudoers.d/90-admin1-temporary
 systemd-run --unit=revoke-admin1-sudo --on-active=4h \
-  /bin/sh -c 'rm -f /etc/sudoers.d/90-admin1-temporal'
+  /bin/sh -c 'rm -f /etc/sudoers.d/90-admin1-temporary'
 
-# Revocar antes de tiempo
-rm -f /etc/sudoers.d/90-admin1-temporal && systemctl stop revoke-admin1-sudo.timer
+# Revoke early
+rm -f /etc/sudoers.d/90-admin1-temporary && systemctl stop revoke-admin1-sudo.timer
 ```
 
-`NOPASSWD` es necesario porque las cuentas no tienen contraseña. Un `sudo -i` abierto antes de la revocación **sigue siendo root** hasta cerrarse.
+`NOPASSWD` is needed because the accounts have no password. A `sudo -i` opened before revocation **stays root** until it is closed.
 
-### Auditoría obligatoria al terminar
+### Mandatory audit afterwards
 
-Con privilegios totales alguien puede crear usuarios, añadir grupos o instalar software. Revisar siempre:
+With full privileges someone can create users, add groups or install software. Always check:
 
 ```bash
-journalctl _COMM=sudo --no-pager -o short-iso | grep COMMAND     # qué ejecutó
+journalctl _COMM=sudo --no-pager -o short-iso | grep COMMAND     # what was run
 grep -E '^(Start-Date|Commandline|Requested-By)' /var/log/apt/history.log | tail -30
-getent group sudo docker adm                                      # membresías privilegiadas
-awk -F: '$3>=1000 && $3<65000 {print $1}' /etc/passwd            # usuarios nuevos
-cat /root/.ssh/authorized_keys                                    # llaves ajenas en root
+getent group sudo docker adm                                      # privileged memberships
+awk -F: '$3>=1000 && $3<65000 {print $1}' /etc/passwd            # new users
+cat /root/.ssh/authorized_keys                                    # foreign keys on root
 ls /etc/sudoers.d; ls /etc/cron.d /var/spool/cron/crontabs
-ss -tlnp                                                          # puertos nuevos
+ss -tlnp                                                          # new ports
 ```
 
-**Caso real que motiva esta lista:** durante una ventana de sudo temporal, un colaborador instaló Docker con un script, se agregó al grupo `docker` (equivale a `root`), creó un usuario adicional, también en `docker`, y construyó una imagen de prueba. Nada era malicioso, pero ninguno de esos cambios estaba pedido: se detectó y revirtió **solo** gracias a esta auditoría.
+**The real case behind this list:** during a temporary sudo window, a collaborator installed Docker with a script, added themselves to the `docker` group (equivalent to `root`), created an extra user, also in `docker`, and built a test image. None of it was malicious, but none of those changes had been requested: they were detected and reverted **only** thanks to this audit.
 
-Deshacer: quitar los grupos (`gpasswd -d usuario docker`), borrar usuarios ajenos (`userdel -r`), purgar paquetes extra (`apt-get purge`), eliminar imágenes (`docker rmi`) y revisar que los archivos del colaborador no conserven grupos privilegiados (`find / -xdev -user admin1 \( -group docker -o -group sudo \)`; corregir con `chgrp -R admin1 /home/admin1`).
+To undo: remove the groups (`gpasswd -d user docker`), delete foreign users (`userdel -r`), purge extra packages (`apt-get purge`), remove images (`docker rmi`) and check that the collaborator's files keep no privileged groups (`find / -xdev -user admin1 \( -group docker -o -group sudo \)`; fix with `chgrp -R admin1 /home/admin1`).
 
-## 7. Verificación
+## 7. Verification
 
-| Comprobación | Resultado esperado |
+| Check | Expected result |
 |---|---|
-| `getent group sudo` | Vacío |
-| `getent group docker` | Solo la cuenta de CI |
+| `getent group sudo` | Empty |
+| `getent group docker` | Only the CI account |
 | `sudo -l -U admin1` | `not allowed to run sudo` |
-| `ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password usuario@IP` | `Permission denied (publickey)` |
-| Conexión nueva con llave de cada cuenta | Entra |
+| `ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password user@IP` | `Permission denied (publickey)` |
+| New connection with each account's key | Gets in |
 | `sshd -T \| grep authenticationmethods` | `publickey` |
 
-Continuar con [03 · Firewall](03-firewall-ufw.md).
+Continue with [03 · Firewall](03-firewall-ufw.md).
