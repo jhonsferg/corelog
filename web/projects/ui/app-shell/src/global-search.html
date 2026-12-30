@@ -2,8 +2,8 @@
   <button
     type="button"
     class="global-search__icon-button"
-    aria-label="Search"
-    appTooltip="Search ({{ shortcutHint }})"
+    aria-label="Buscar"
+    appTooltip="Buscar ({{ shortcutHint }})"
     (click)="openPalette()"
   >
     <app-shell-icon name="search" />
@@ -14,8 +14,8 @@
     <input
       type="search"
       class="global-search__input"
-      placeholder="Search…"
-      aria-label="Search projects and issues"
+      placeholder="Buscar…"
+      aria-label="Buscar proyectos e incidencias"
       autocomplete="off"
       [value]="query()"
       (input)="onInput($event)"
@@ -34,7 +34,7 @@
       (detach)="onPanelDetach()"
     >
       <div class="global-search__panel">
-        <div class="global-search__results" role="region" aria-label="Search results">
+        <div class="global-search__results" role="region" aria-label="Resultados de búsqueda">
           @if (message(); as text) {
             <p class="global-search__message" role="status">{{ text }}</p>
           }
@@ -66,11 +66,11 @@
             (click)="openAllResults()"
           >
             <app-shell-icon name="search" />
-            <span>View all results</span>
+            <span>Ver todos los resultados</span>
           </button>
           <button type="button" class="global-search__palette-link" (click)="openFullPalette()">
             <app-shell-icon name="search" />
-            <span>Open command palette</span>
+            <span>Abrir paleta de comandos</span>
           </button>
           <span class="global-search__shortcut">{{ shortcutHint }}</span>
         </div>
