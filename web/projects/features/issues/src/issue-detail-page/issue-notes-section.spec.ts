@@ -14,7 +14,7 @@ function dto(id: string, extra: Record<string, unknown> = {}): Record<string, un
   return {
     id,
     title: '',
-    body: 'Check the migration',
+    body: 'Revisar la migración',
     color: 'yellow',
     pinned: false,
     tags: [],
@@ -52,15 +52,15 @@ function setup(notes: Record<string, unknown>[] = []) {
 describe('IssueNotesSection', () => {
   it('explains that the notes are private and shows an empty message', () => {
     const { el } = setup();
-    expect(el.textContent).toContain('My notes');
-    expect(el.textContent).toContain('Only you can see your notes.');
-    expect(el.textContent).toContain('You have no notes about this issue yet.');
+    expect(el.textContent).toContain('Mis apuntes');
+    expect(el.textContent).toContain('Solo tú puedes ver tus notas.');
+    expect(el.textContent).toContain('Aún no tienes apuntes sobre esta incidencia.');
   });
 
   it('lists the notes of the issue with a link that opens each one', () => {
     const { el } = setup([dto('n1')]);
     const link = el.querySelector<HTMLAnchorElement>('.issue-notes__link');
-    expect(link?.textContent).toContain('Check the migration');
+    expect(link?.textContent).toContain('Revisar la migración');
     expect(link?.getAttribute('href')).toBe('/notes?note=n1');
   });
 
@@ -71,14 +71,14 @@ describe('IssueNotesSection', () => {
     expect(button().disabled).toBe(true);
 
     const field = el.querySelector('textarea') as HTMLTextAreaElement;
-    field.value = ' Ask QA ';
+    field.value = ' Preguntar a QA ';
     field.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     button().click();
 
     const request = backend.expectOne((r) => r.method === 'POST' && r.url === BASE);
-    expect(request.request.body).toEqual({ body: 'Ask QA', issue_id: ISSUE });
-    request.flush({ data: dto('n2', { body: 'Ask QA' }) });
+    expect(request.request.body).toEqual({ body: 'Preguntar a QA', issue_id: ISSUE });
+    request.flush({ data: dto('n2', { body: 'Preguntar a QA' }) });
     fixture.detectChanges();
     expect(el.querySelectorAll('.issue-notes__item')).toHaveLength(1);
     await fixture.whenStable();
