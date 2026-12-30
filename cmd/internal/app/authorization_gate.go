@@ -12,8 +12,8 @@ import (
 	projectport "github.com/jhonsferg/corelog/internal/project/application/port"
 )
 
-// projectAuthorizerAdapter adapta el caso de uso de autorizacion al puerto ProjectAuthorizer que
-// declaran los modulos issue y project. Vive en el root de composicion, el unico sitio que conoce ambos hexagonos.
+// projectAuthorizerAdapter adapts the authorization use case to the ProjectAuthorizer port declared
+// by the issue and project modules. It lives in the composition root, the only place that knows both hexagons.
 type projectAuthorizerAdapter struct {
 	authorizer *authusecase.Authorizer
 }
