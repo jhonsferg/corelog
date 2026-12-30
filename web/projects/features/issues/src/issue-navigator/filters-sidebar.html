@@ -1,14 +1,12 @@
-<nav class="filters-sidebar" aria-label="Filtros guardados" data-testid="filters-sidebar">
-  <h2 class="filters-sidebar__title">Filtros</h2>
+<nav class="filters-sidebar" aria-label="Saved filters" data-testid="filters-sidebar">
+  <h2 class="filters-sidebar__title">Filters</h2>
 
   @if (error(); as message) {
     <p class="filters-sidebar__note" role="alert">{{ message }}</p>
   } @else if (loading() && filters().length === 0) {
-    <p class="filters-sidebar__note">Cargando filtros...</p>
+    <p class="filters-sidebar__note">Loading filters...</p>
   } @else if (groups().length === 0) {
-    <p class="filters-sidebar__note">
-      Aún no hay filtros guardados. Guarda una búsqueda para volver a usarla.
-    </p>
+    <p class="filters-sidebar__note">No saved filters yet. Save a search to use it again.</p>
   }
 
   @for (group of groups(); track group.key) {
@@ -38,10 +36,10 @@
               [class.filters-sidebar__bell--on]="filter.isSubscribed"
               [attr.aria-pressed]="filter.isSubscribed"
               [attr.aria-label]="
-                (filter.isSubscribed ? 'Cancelar la suscripción a ' : 'Suscribirme a ') +
+                (filter.isSubscribed ? 'Cancel the subscription to ' : 'Subscribe to ') +
                 filter.name
               "
-              [appTooltip]="filter.isSubscribed ? 'Cancelar suscripción' : 'Suscribirme'"
+              [appTooltip]="filter.isSubscribed ? 'Unsubscribe' : 'Subscribe'"
               (click)="toggleSubscription.emit(filter)"
             >
               <i class="pi pi-bell" aria-hidden="true"></i>
@@ -52,5 +50,5 @@
     </section>
   }
 
-  <a class="filters-sidebar__manage" routerLink="/filters">Gestionar filtros</a>
+  <a class="filters-sidebar__manage" routerLink="/filters">Manage filters</a>
 </nav>
