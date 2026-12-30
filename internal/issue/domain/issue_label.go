@@ -15,7 +15,7 @@ const MaxIssueLabels = 20
 const MaxLabelNameLength = 40
 
 // ErrInvalidIssueLabel reports a label name that is empty, too long or there are too many labels.
-var ErrInvalidIssueLabel = apperror.WithCode(apperror.KindValidation, "issue.invalid_label", "las etiquetas no son validas: cada una necesita un nombre de 1 a 40 caracteres y hay un maximo de 20")
+var ErrInvalidIssueLabel = apperror.WithCode(apperror.KindValidation, "issue.invalid_label", "the labels are not valid: each one needs a name of 1 to 40 characters and there is a maximum of 20")
 
 // NormalizeLabelNames trims the names, drops repeated names (case-insensitive, first spelling wins) and
 // validates the count and length. The result keeps the order of the input.
