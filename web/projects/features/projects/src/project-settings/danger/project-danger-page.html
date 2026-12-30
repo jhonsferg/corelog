@@ -8,29 +8,29 @@
   }
 
   <app-section
-    [title]="archived() ? 'Restore the project' : 'Archive the project'"
+    [title]="archived() ? 'Restaurar el proyecto' : 'Archivar el proyecto'"
     [description]="
       archived()
-        ? 'The project is archived and read only.'
-        : 'Pause the project without losing anything it contains.'
+        ? 'El proyecto está archivado y en solo lectura.'
+        : 'Pausa el proyecto sin perder nada de lo que contiene.'
     "
-    ariaLabel="Archive or restore"
+    ariaLabel="Archivar o restaurar"
   >
     <div class="project-danger__row">
       <p class="project-danger__text">
         @if (archived()) {
-          When you restore it, the team can create and edit issues, move the board and change the
-          settings again. Everything is as they left it.
+          Al restaurarlo, el equipo vuelve a poder crear y editar incidencias, mover el tablero y
+          cambiar la configuración. Todo está como lo dejaron.
         } @else {
-          An archived project stops appearing in the normal lists and becomes read only: nobody can
-          create or edit issues. Its issues, comments and files are kept and you can restore it
-          whenever you like.
+          Un proyecto archivado deja de mostrarse en las listas normales y queda en solo lectura:
+          nadie puede crear ni editar incidencias. Sus incidencias, comentarios y archivos se
+          conservan y puedes restaurarlo cuando quieras.
         }
       </p>
       @if (canArchive()) {
         <p-button
           type="button"
-          [label]="archived() ? 'Restore project' : 'Archive project'"
+          [label]="archived() ? 'Restaurar proyecto' : 'Archivar proyecto'"
           [icon]="archived() ? 'pi pi-replay' : 'pi pi-inbox'"
           severity="secondary"
           [disabled]="busy()"
@@ -38,26 +38,28 @@
           data-testid="danger-archive"
         />
       } @else {
-        <p class="project-danger__locked">Only leads can archive or restore the project.</p>
+        <p class="project-danger__locked">
+          Solo los líderes pueden archivar o restaurar el proyecto.
+        </p>
       }
     </div>
   </app-section>
 
   <app-section
     class="project-danger__delete"
-    title="Delete the project"
-    description="This action cannot be undone."
-    ariaLabel="Delete"
+    title="Eliminar el proyecto"
+    description="Esta acción no se puede deshacer."
+    ariaLabel="Eliminar"
   >
     <div class="project-danger__row">
       <p class="project-danger__text">
-        The project is deleted and stops being available to everyone. If you only want to set it
-        aside for a while, it is better to archive it.
+        Se elimina el proyecto y deja de estar disponible para todas las personas. Si solo quieres
+        dejarlo de lado por un tiempo, es mejor archivarlo.
       </p>
       @if (canDelete()) {
         <p-button
           type="button"
-          label="Delete project"
+          label="Eliminar proyecto"
           icon="pi pi-trash"
           severity="danger"
           [disabled]="busy()"
@@ -65,20 +67,20 @@
           data-testid="danger-delete"
         />
       } @else {
-        <p class="project-danger__locked">You do not have permission to delete this project.</p>
+        <p class="project-danger__locked">No tienes permiso para eliminar este proyecto.</p>
       }
     </div>
   </app-section>
 
   <app-confirm-modal
     [open]="archiveOpen()"
-    [title]="archived() ? 'Restore the project?' : 'Archive the project?'"
+    [title]="archived() ? '¿Restaurar el proyecto?' : '¿Archivar el proyecto?'"
     [description]="
       archived()
-        ? 'The team will be able to edit the project again and work on its issues.'
-        : 'The project will become read only and leave the normal lists. You can restore it whenever you like.'
+        ? 'El equipo podrá volver a editar el proyecto y trabajar en sus incidencias.'
+        : 'El proyecto quedará en solo lectura y saldrá de las listas normales. Puedes restaurarlo cuando quieras.'
     "
-    [confirmText]="archived() ? 'Restore' : 'Archive'"
+    [confirmText]="archived() ? 'Restaurar' : 'Archivar'"
     [loading]="busy()"
     (confirmed)="toggleArchive()"
     (cancelled)="archiveOpen.set(false)"
@@ -86,12 +88,14 @@
 
   <app-confirm-danger-modal
     [open]="deleteOpen()"
-    title="Delete the project"
+    title="Eliminar el proyecto"
     [description]="
-      'This will delete ' + (project()?.name ?? '') + ' for everyone. This action cannot be undone.'
+      'Se eliminará ' +
+      (project()?.name ?? '') +
+      ' para todas las personas. Esta acción no se puede deshacer.'
     "
     [confirmation]="project()?.name ?? ''"
-    confirmText="Delete project"
+    confirmText="Eliminar proyecto"
     [loading]="busy()"
     (confirmed)="deleteProject()"
     (cancelled)="deleteOpen.set(false)"
