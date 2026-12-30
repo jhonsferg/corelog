@@ -3,12 +3,12 @@ package domain
 // linkKindLabels holds the wording of a link kind seen from the source side (outward) and from the target side
 // (inward). Relates reads the same from both sides.
 var linkKindLabels = map[IssueLinkKind][2]string{
-	IssueLinkBlocks:     {"bloquea", "bloqueada por"},
-	IssueLinkRelates:    {"se relaciona con", "se relaciona con"},
-	IssueLinkDuplicates: {"duplica a", "es duplicada por"},
-	IssueLinkClones:     {"clona a", "es clonada por"},
-	IssueLinkCauses:     {"causa", "es causada por"},
-	IssueLinkImplements: {"implementa", "es implementada por"},
+	IssueLinkBlocks:     {"blocks", "blocked by"},
+	IssueLinkRelates:    {"relates to", "relates to"},
+	IssueLinkDuplicates: {"duplicates", "is duplicated by"},
+	IssueLinkClones:     {"clones", "is cloned by"},
+	IssueLinkCauses:     {"causes", "is caused by"},
+	IssueLinkImplements: {"implements", "is implemented by"},
 }
 
 // IssueLinkKinds lists every link kind in display order.
