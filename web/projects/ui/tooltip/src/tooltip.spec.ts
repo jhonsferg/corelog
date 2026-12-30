@@ -11,7 +11,7 @@ import { AppTooltip, TOOLTIP_DELAY_MS } from './tooltip';
   template: `<button
     type="button"
     class="target"
-    appTooltip="Notifications"
+    appTooltip="Notificaciones"
     [appTooltipDisabled]="off()"
   >
     X
@@ -47,7 +47,7 @@ describe('AppTooltip', () => {
     vi.advanceTimersByTime(TOOLTIP_DELAY_MS - 1);
     expect(tooltipElement()).toBeNull();
     vi.advanceTimersByTime(1);
-    expect(tooltipElement()?.textContent).toContain('Notifications');
+    expect(tooltipElement()?.textContent).toContain('Notificaciones');
     button.dispatchEvent(new MouseEvent('mouseleave'));
     expect(tooltipElement()).toBeNull();
   });
