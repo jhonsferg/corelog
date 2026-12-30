@@ -67,7 +67,7 @@ export function durationLabel(ms: number | null | undefined): string {
   return `${(ms / 1000).toLocaleString('en', { maximumFractionDigits: 1 })} s`;
 }
 
-/** Spanish reading of a schedule such as "every 10s" or "every 24h"; unknown shapes are kept as they are. */
+/** Reading of a schedule such as "every 10s" or "every 24h"; unknown shapes are kept as they are. */
 export function scheduleLabel(schedule: string): string {
   const daily = /^daily at\s+(\d{1,2}:\d{2})\s*(UTC)?$/i.exec(schedule.trim());
   if (daily) return `Every day at ${daily[1]} UTC`;
