@@ -37,17 +37,17 @@ import { Message } from 'primeng/message';
 import { firstValueFrom } from 'rxjs';
 
 export const FIELD_TYPE_LABELS: Readonly<Record<CustomFieldType, string>> = {
-  text: 'Short text',
-  paragraph: 'Long text',
-  number: 'Number',
-  date: 'Date',
-  datetime: 'Date and time',
-  select: 'Option list',
-  multiselect: 'Multiple option list',
-  checkbox: 'Checkbox',
-  user: 'Person',
-  url: 'Link',
-  labels: 'Labels',
+  text: 'Texto corto',
+  paragraph: 'Texto largo',
+  number: 'Número',
+  date: 'Fecha',
+  datetime: 'Fecha y hora',
+  select: 'Lista de opciones',
+  multiselect: 'Lista de opciones múltiple',
+  checkbox: 'Casilla',
+  user: 'Persona',
+  url: 'Enlace',
+  labels: 'Etiquetas',
 };
 
 /** Sentinel of the "all projects" and "all types" entries of the context selects. */
@@ -133,14 +133,14 @@ export class OrgCustomFieldsPage {
     () => this.type() === 'select' || this.type() === 'multiselect',
   );
   protected readonly projectOptions = computed(() => [
-    { value: ALL, label: 'All projects' },
+    { value: ALL, label: 'Todos los proyectos' },
     ...this.projects.projects().map((project) => ({
       value: project.id,
       label: `${project.name} (${project.key})`,
     })),
   ]);
   protected readonly issueTypeOptions = computed(() => [
-    { value: ALL, label: 'All types' },
+    { value: ALL, label: 'Todos los tipos' },
     ...this.catalog.issueTypes().map((item) => ({ value: item.id, label: item.name })),
   ]);
 
@@ -159,18 +159,18 @@ export class OrgCustomFieldsPage {
   }
 
   protected summaryOf(field: CustomField): string {
-    if (field.contexts.length === 0) return 'No context: it is not used in any project';
+    if (field.contexts.length === 0) return 'Sin contexto: no se usa en ningún proyecto';
     return field.contexts
       .map((context) => {
         const project = context.projectId
           ? (this.projects.projects().find((item) => item.id === context.projectId)?.key ??
-            'Project')
-          : 'All projects';
+            'Proyecto')
+          : 'Todos los proyectos';
         const type = context.issueTypeId
           ? (this.catalog.issueTypes().find((item) => item.id === context.issueTypeId)?.name ??
-            'Type')
-          : 'all types';
-        return `${project} / ${type}${context.required ? ' (required)' : ''}`;
+            'Tipo')
+          : 'todos los tipos';
+        return `${project} / ${type}${context.required ? ' (obligatorio)' : ''}`;
       })
       .join(', ');
   }
@@ -234,20 +234,20 @@ export class OrgCustomFieldsPage {
     const name = this.name().trim();
     if (!organizationId) return;
     if (!name) {
-      this.formError.set('Write a name for the field.');
+      this.formError.set('Escribe un nombre para el campo.');
       return;
     }
     const options: CustomFieldOptionDraft[] = this.options()
       .filter((row) => row.label.trim() !== '')
       .map((row) => ({ id: row.id, label: row.label.trim(), archived: row.archived }));
     if (this.hasOptions() && options.length === 0) {
-      this.formError.set('Add at least one option.');
+      this.formError.set('Añade al menos una opción.');
       return;
     }
     const min = this.min().trim() === '' ? undefined : Number(this.min());
     const max = this.max().trim() === '' ? undefined : Number(this.max());
     if ((min !== undefined && Number.isNaN(min)) || (max !== undefined && Number.isNaN(max))) {
-      this.formError.set('The limits must be numbers.');
+      this.formError.set('Los límites deben ser números.');
       return;
     }
     this.saving.set(true);
@@ -279,7 +279,7 @@ export class OrgCustomFieldsPage {
         );
       }
       this.formOpen.set(false);
-      this.notify.success(editing ? 'Field updated' : 'Field created');
+      this.notify.success(editing ? 'Campo actualizado' : 'Campo creado');
       await this.load(organizationId, false);
     } catch (error) {
       this.formError.set(asApiError(error).message);
@@ -331,7 +331,7 @@ export class OrgCustomFieldsPage {
     for (const row of this.contexts()) {
       const key = `${row.projectId}|${row.issueTypeId}`;
       if (seen.has(key)) {
-        this.contextError.set('Each combination of project and type can only appear once.');
+        this.contextError.set('Cada combinación de proyecto y tipo solo puede aparecer una vez.');
         return;
       }
       seen.add(key);
@@ -347,7 +347,7 @@ export class OrgCustomFieldsPage {
       }));
       await firstValueFrom(this.api.replaceContexts(organizationId, field.id, payload));
       this.contextField.set(null);
-      this.notify.success('Contexts saved');
+      this.notify.success('Contextos guardados');
       await this.load(organizationId, false);
     } catch (error) {
       this.contextError.set(asApiError(error).message);
@@ -366,7 +366,7 @@ export class OrgCustomFieldsPage {
     try {
       await firstValueFrom(this.api.remove(organizationId, field.id));
       this.deleting.set(null);
-      this.notify.success('Field deleted');
+      this.notify.success('Campo eliminado');
       await this.load(organizationId, false);
     } catch (error) {
       this.deleting.set(null);
