@@ -7,7 +7,7 @@ import { Routes } from '@angular/router';
 export const PROJECT_PLANNING_ROUTES: Routes = [
   {
     path: 'board',
-    title: 'Tablero',
+    title: 'Board',
     loadComponent: () => import('./board/project-board-page').then((m) => m.ProjectBoardPage),
   },
   {
@@ -22,7 +22,7 @@ export const PROJECT_PLANNING_ROUTES: Routes = [
   },
   {
     path: 'sprints/:id/report',
-    title: 'Informe del sprint',
+    title: 'Sprint report',
     loadComponent: () => import('./sprints/sprint-report-page').then((m) => m.SprintReportPage),
   },
 ];
