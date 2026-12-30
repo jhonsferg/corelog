@@ -246,7 +246,7 @@ func (passTx) InTx(ctx context.Context, fn func(ctx context.Context) error) erro
 
 func (f *fixture) issue(version uuid.UUID, kind, category string, points float64, key string) uuid.UUID {
 	id := uuid.New()
-	f.repo.issues[id] = issueRow{project: f.project, category: category, points: points, typeName: "Historia", key: key, summary: "Resumen " + key}
+	f.repo.issues[id] = issueRow{project: f.project, category: category, points: points, typeName: "Historia", key: key, summary: "Summary " + key}
 	f.repo.link(id, version, kind)
 	return id
 }
@@ -472,7 +472,7 @@ func TestNotesGroupFixIssuesOnly(t *testing.T) {
 	if len(notes.Groups) != 1 || len(notes.Groups[0].Issues) != 1 || notes.Groups[0].Issues[0].Key != "CORE-10" {
 		t.Fatalf("groups %+v", notes.Groups)
 	}
-	if !strings.Contains(notes.Markdown, "- CORE-10 Resumen CORE-10") {
+	if !strings.Contains(notes.Markdown, "- CORE-10 Summary CORE-10") {
 		t.Fatalf("markdown %q", notes.Markdown)
 	}
 	if _, err := f.svc.Notes(ctx, f.outsider, "user", v.ID); errCode(err) != "version.not_found" {
