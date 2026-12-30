@@ -4,7 +4,7 @@ import { expect, test } from '../../fixtures/test.ts';
 
 const TEAMS_PATH = '/teams';
 
-test.describe('equipos', () => {
+test.describe('teams', () => {
   test('member creates a team from the teams screen', async ({ as, api }) => {
     const member = await api('member');
     const acme = await orgIdBySlug(member, 'acme');
