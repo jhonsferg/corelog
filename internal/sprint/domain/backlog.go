@@ -26,7 +26,7 @@ type RankedID struct {
 // PlanSection decides the ranks when inserting the moved issues, in that order, at position pos (0..len)
 // of a section whose other issues are existing (ordered). It returns the ranks of the moved ones and,
 // if no intermediate rank fits (equal or too long ranks), also those of the whole section
-// renumerada, en cuyo caso rebalanced es true.
+// renumbered, in which case rebalanced is true.
 func PlanSection(existing []RankedID, moved []uuid.UUID, pos int) (ranks map[uuid.UUID]string, rebalanced bool) {
 	if pos < 0 {
 		pos = 0
