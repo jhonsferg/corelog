@@ -34,7 +34,7 @@ Browser ─► Nginx ──auth_request──► Anubis (127.0.0.1:10020)
 
 ## 3. Container
 
-Files: [`resources/anubis/docker-compose.yml`](resources/anubis/docker-compose.yml), [`politica.yaml`](resources/anubis/politica.yaml), [`env.example`](resources/anubis/env.example).
+Files: [`resources/anubis/docker-compose.yml`](resources/anubis/docker-compose.yml), [`policy.yaml`](resources/anubis/policy.yaml), [`env.example`](resources/anubis/env.example).
 
 ```yaml
 services:
@@ -52,10 +52,10 @@ services:
       COOKIE_EXPIRATION_TIME: 168h
       COOKIE_PARTITIONED: "false"
       REDIRECT_DOMAINS: "app.example.com,example.com"
-      POLICY_FNAME: /etc/anubis/politica.yaml
+      POLICY_FNAME: /etc/anubis/policy.yaml
       SLOG_LEVEL: INFO
     volumes:
-      - ./politica.yaml:/etc/anubis/politica.yaml:ro
+      - ./policy.yaml:/etc/anubis/policy.yaml:ro
     ports:
       - "127.0.0.1:10020:8923"      # loopback only
     read_only: true
@@ -80,15 +80,15 @@ Container hardening: read-only file system, no Linux capabilities, no privilege 
 mkdir -p /opt/anubis && cd /opt/anubis
 printf 'ED25519_PRIVATE_KEY_HEX=%s\n' "$(openssl rand -hex 32)" > .env
 chmod 600 .env
-chmod 644 politica.yaml docker-compose.yml        # the unprivileged container must be able to read the policy
+chmod 644 policy.yaml docker-compose.yml        # the unprivileged container must be able to read the policy
 docker compose up -d
 ```
 
-> **`umask` and an unreadable policy.** If `.env` was created in the same session with `umask 077`, `politica.yaml` may have ended up as `600` and the container (unprivileged user, `read_only`, without `CAP_DAC_OVERRIDE`) enters a restart loop with `permission denied` when reading it. Fix: `chmod 644 politica.yaml`.
+> **`umask` and an unreadable policy.** If `.env` was created in the same session with `umask 077`, `policy.yaml` may have ended up as `600` and the container (unprivileged user, `read_only`, without `CAP_DAC_OVERRIDE`) enters a restart loop with `permission denied` when reading it. Fix: `chmod 644 policy.yaml`.
 
 ## 4. Policy
 
-[`politica.yaml`](resources/anubis/politica.yaml): evaluated in order, the first matching rule wins.
+[`policy.yaml`](resources/anubis/policy.yaml): evaluated in order, the first matching rule wins.
 
 | Rule | Action |
 |---|---|
