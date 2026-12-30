@@ -31,38 +31,38 @@ const (
 )
 
 var (
-	ErrInvalidActivityFilter = apperror.WithCode(apperror.KindValidation, "issue.invalid_activity_filter", "the activity filter must be all, comments or history")
-	ErrInvalidActivityLimit  = apperror.WithCode(apperror.KindValidation, "issue.invalid_activity_limit", "the limit must be between 1 and 100")
-	ErrInvalidActivityCursor = apperror.WithCode(apperror.KindValidation, "issue.invalid_activity_cursor", "the activity cursor is not valid")
+	ErrInvalidActivityFilter = apperror.WithCode(apperror.KindValidation, "issue.invalid_activity_filter", "el filtro de actividad debe ser all, comments o history")
+	ErrInvalidActivityLimit  = apperror.WithCode(apperror.KindValidation, "issue.invalid_activity_limit", "el limite debe estar entre 1 y 100")
+	ErrInvalidActivityCursor = apperror.WithCode(apperror.KindValidation, "issue.invalid_activity_cursor", "el cursor de actividad no es valido")
 )
 
 // fieldLabels maps the internal field names of changes to the names shown in the feed.
 var fieldLabels = map[string]string{
-	"fix_versions":               "Fix versions",
-	"affects_versions":           "Affected versions",
-	"components":                 "Components",
-	"summary":                    "Summary",
-	"description":                "Description",
-	"status":                     "Status",
-	"priority":                   "Priority",
-	"assignee":                   "Assignee",
-	"assignee_id":                "Assignee",
-	"reporter":                   "Reporter",
-	"issue_type":                 "Type",
-	"labels":                     "Labels",
-	"due_date":                   "Due date",
-	"start_date":                 "Start date",
-	"story_points":               "Story points",
-	"original_estimate":          "Original estimate",
-	"remaining_estimate":         "Remaining estimate",
-	"flagged":                    "Flagged",
-	"parent":                     "Parent",
-	"links":                      "Links",
-	"resolution":                 "Resolution",
-	"project":                    "Project",
+	"fix_versions":               "Versiones de corrección",
+	"affects_versions":           "Versiones afectadas",
+	"components":                 "Componentes",
+	"summary":                    "Resumen",
+	"description":                "Descripción",
+	"status":                     "Estado",
+	"priority":                   "Prioridad",
+	"assignee":                   "Responsable",
+	"assignee_id":                "Responsable",
+	"reporter":                   "Informador",
+	"issue_type":                 "Tipo",
+	"labels":                     "Etiquetas",
+	"due_date":                   "Fecha límite",
+	"start_date":                 "Fecha de inicio",
+	"story_points":               "Puntos de historia",
+	"original_estimate":          "Estimación original",
+	"remaining_estimate":         "Estimación restante",
+	"flagged":                    "Marcada",
+	"parent":                     "Padre",
+	"links":                      "Enlaces",
+	"resolution":                 "Resolución",
+	"project":                    "Proyecto",
 	"sprint":                     "Sprint",
-	"original_estimate_seconds":  "Original estimate",
-	"remaining_estimate_seconds": "Remaining estimate",
+	"original_estimate_seconds":  "Estimación original",
+	"remaining_estimate_seconds": "Estimación restante",
 }
 
 // FieldLabel returns the name of a changed field. Unknown fields keep their internal name.
