@@ -36,19 +36,19 @@ func main() {
 func run(args []string, out io.Writer) error {
 	fs := flag.NewFlagSet("seed", flag.ContinueOnError)
 	fs.SetOutput(os.Stderr)
-	scenario := fs.String("scenario", "demo", "scenario to seed: "+strings.Join(scenarioNames(), ", "))
-	issues := fs.Int("issues", defaultIssues, "number of issues for --scenario scale")
-	forceReset := fs.Bool("force-reset", false, "empties the application tables before seeding")
+	scenario := fs.String("scenario", "demo", "escenario a sembrar: "+strings.Join(scenarioNames(), ", "))
+	issues := fs.Int("issues", defaultIssues, "numero de incidencias para --scenario scale")
+	forceReset := fs.Bool("force-reset", false, "vacia las tablas de la aplicacion antes de sembrar")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
 	if fs.NArg() > 0 {
-		return fmt.Errorf("unrecognized argument: %s", fs.Arg(0))
+		return fmt.Errorf("argumento no reconocido: %s", fs.Arg(0))
 	}
 
 	password := os.Getenv(envSeedPassword)
 	if password == "" {
-		return fmt.Errorf("%s is required: set the password of the test accounts (it has no default value)", envSeedPassword)
+		return fmt.Errorf("%s es obligatorio: define la contrasena de las cuentas de prueba (no tiene valor por defecto)", envSeedPassword)
 	}
 	sc, err := lookupScenario(*scenario)
 	if err != nil {
