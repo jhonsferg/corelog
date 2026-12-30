@@ -3,9 +3,9 @@ export type PasswordLevel = 0 | 1 | 2 | 3 | 4;
 
 const LEVEL_LABELS: Readonly<Record<PasswordLevel, string>> = {
   0: '',
-  1: 'Débil',
-  2: 'Aceptable',
-  3: 'Buena',
+  1: 'Weak',
+  2: 'Acceptable',
+  3: 'Good',
   4: 'Fuerte',
 };
 
