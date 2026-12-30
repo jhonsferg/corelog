@@ -14,7 +14,7 @@ type Module struct {
 	Handler *httpadapter.Handler
 }
 
-// NewModule conecta el lector de hitos y el autorizador de proyecto (el root lo provee).
+// NewModule wires the milestone reader and the project authorizer (the root provides it).
 func NewModule(repo port.Repository, authorizer port.Authorizer, jwtSecret string) *Module {
 	service := usecase.NewCalendarService(repo, authorizer)
 	return &Module{Service: service, Handler: httpadapter.NewHandler(service, jwtSecret)}
