@@ -69,8 +69,8 @@ func bucketKey(date time.Time, interval string) string {
 // BuildCreatedVsResolved counts the issues created and resolved in every period of the range and the
 // cumulative difference between both.
 func BuildCreatedVsResolved(p Params, issues []IssueRow) *Report {
-	r := newReport(KindCreatedVsRes, col("period", "Periodo", "text"), col("created", "Created", "number"),
-		col("resolved", "Resolved", "number"), col("net", "Neto", "number"), col("cumulative", "Acumulado", "number"))
+	r := newReport(KindCreatedVsRes, col("period", "Period", "text"), col("created", "Created", "number"),
+		col("resolved", "Resolved", "number"), col("net", "Net", "number"), col("cumulative", "Cumulative", "number"))
 	var order []string
 	created, resolved := map[string]int{}, map[string]int{}
 	for d := p.FromDate; !d.After(p.ToDate); d = d.AddDate(0, 0, 1) {
@@ -99,7 +99,7 @@ func BuildCreatedVsResolved(p Params, issues []IssueRow) *Report {
 		cs, rs, ds = append(cs, Point{k, float64(c)}), append(rs, Point{k, float64(v)}), append(ds, Point{k, float64(cum)})
 		r.Table.Rows = append(r.Table.Rows, []any{k, c, v, c - v, cum})
 	}
-	r.Series = append(r.Series, Series{"Created", cs}, Series{"Resolved", rs}, Series{"Diferencia acumulada", ds})
+	r.Series = append(r.Series, Series{"Created", cs}, Series{"Resolved", rs}, Series{"Cumulative difference", ds})
 	r.Summary["created"], r.Summary["resolved"], r.Summary["net"] = totalCreated, totalResolved, totalCreated-totalResolved
 	return r
 }
