@@ -13,10 +13,10 @@ import (
 
 // Text shown for references that no longer exist.
 const (
-	deletedUserName    = "Usuario eliminado"
-	deletedLabelName   = "Etiqueta eliminada"
+	deletedUserName    = "Deleted user"
+	deletedLabelName   = "Deleted label"
 	deletedCatalogName = "Elemento eliminado"
-	unnamedCustomField = "Campo personalizado"
+	unnamedCustomField = "Custom field"
 )
 
 // WithActivityFeed fixes the reader of the activity feed. Without it the feed is always empty.
