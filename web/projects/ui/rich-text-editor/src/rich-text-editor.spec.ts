@@ -13,7 +13,7 @@ const UID2 = '00000000-0000-4000-8000-000000000002';
   template: `
     <app-rich-text-editor
       [formControl]="control"
-      ariaLabel="Descripción"
+      ariaLabel="Description"
       [searchUsers]="searchUsers()"
       [searchIssues]="searchIssues()"
       [uploadImage]="uploadImage()"
@@ -131,7 +131,7 @@ describe('RichTextEditor toolbar groups', () => {
     const groups = Array.from(el.querySelectorAll('[role="group"]')).map((g) =>
       g.getAttribute('aria-label'),
     );
-    expect(groups).toEqual(['Encabezados', 'Texto', 'Listas', 'Bloques', 'Insertar']);
+    expect(groups).toEqual(['Headings', 'Text', 'Lists', 'Blocks', 'Insert']);
     const tools = Array.from(el.querySelectorAll<HTMLButtonElement>('.rich-text-editor__tool'));
     expect(tools.length).toBeGreaterThan(10);
     expect(tools.every((tool) => !!tool.getAttribute('aria-label'))).toBe(true);
@@ -139,7 +139,7 @@ describe('RichTextEditor toolbar groups', () => {
 
   it('offers the image button only when uploads are enabled', () => {
     const without = setup({ initial: '' });
-    expect(without.el.querySelector('button[aria-label="Subir imagen"]')).toBeNull();
+    expect(without.el.querySelector('button[aria-label="Upload image"]')).toBeNull();
   });
 
   it('shows the submit hint only when submittable', () => {
@@ -155,7 +155,7 @@ describe('RichTextEditor toolbar', () => {
     const { fixture, el } = setup({ initial: 'hola mundo' });
     const area = textarea(el);
     area.setSelectionRange(5, 10);
-    button(el, 'Negrita').click();
+    button(el, 'Bold').click();
     fixture.detectChanges();
     expect(area.value).toBe('hola **mundo**');
   });
@@ -164,28 +164,28 @@ describe('RichTextEditor toolbar', () => {
     const { fixture, el } = setup({ initial: 'uno' });
     const area = textarea(el);
     area.setSelectionRange(0, 0);
-    button(el, 'Lista con viñetas').click();
+    button(el, 'Bulleted list').click();
     fixture.detectChanges();
     expect(area.value).toBe('- uno');
   });
 
   it('inserts a mention trigger and opens the user picker', async () => {
-    const searchUsers = vi.fn().mockResolvedValue([{ id: UID, name: 'Ana Pérez' }]);
+    const searchUsers = vi.fn().mockResolvedValue([{ id: UID, name: 'Ana Perez' }]);
     const { fixture, el } = setup({ searchUsers });
-    button(el, 'Mencionar persona').click();
+    button(el, 'Mention a person').click();
     fixture.detectChanges();
     expect(textarea(el).value).toBe('@');
-    await until(fixture, () => options(el).some((o) => /Ana Pérez/.test(o.textContent ?? '')));
+    await until(fixture, () => options(el).some((o) => /Ana Perez/.test(o.textContent ?? '')));
     expect(searchUsers).toHaveBeenCalledWith('');
   });
 
   it('switches to preview and renders the Markdown', () => {
-    const { fixture, el } = setup({ initial: '**fuerte**' });
-    button(el, 'Vista previa').click();
+    const { fixture, el } = setup({ initial: '**strong**' });
+    button(el, 'Preview').click();
     fixture.detectChanges();
-    const region = el.querySelector('[role="region"][aria-label="Vista previa"]') as HTMLElement;
-    expect(region.querySelector('strong')?.textContent).toBe('fuerte');
-    expect(button(el, 'Vista previa').getAttribute('aria-pressed')).toBe('true');
+    const region = el.querySelector('[role="region"][aria-label="Preview"]') as HTMLElement;
+    expect(region.querySelector('strong')?.textContent).toBe('strong');
+    expect(button(el, 'Preview').getAttribute('aria-pressed')).toBe('true');
   });
 });
 
@@ -206,11 +206,11 @@ describe('RichTextEditor submit', () => {
 describe('RichTextEditor mention picker', () => {
   it('navigates with arrows, selects with Enter and inserts the token', async () => {
     const searchUsers = vi.fn().mockResolvedValue([
-      { id: UID, name: 'Ana Pérez' },
-      { id: UID2, name: 'Luis Gómez' },
+      { id: UID, name: 'Ana Perez' },
+      { id: UID2, name: 'Luis Gomez' },
     ]);
     const { fixture, el } = setup({ searchUsers });
-    typeText(fixture, el, 'Hola @an');
+    typeText(fixture, el, 'Hello @an');
     await until(fixture, () => options(el).length === 2);
     const area = textarea(el);
 
@@ -222,7 +222,7 @@ describe('RichTextEditor mention picker', () => {
     keydown(fixture, area, { key: 'ArrowDown' });
 
     keydown(fixture, area, { key: 'Enter' });
-    expect(area.value).toBe(`Hola @[Luis Gómez](user:${UID2}) `);
+    expect(area.value).toBe(`Hello @[Luis Gomez](user:${UID2}) `);
     expect(document.querySelector('[role="listbox"]')).toBeNull();
   });
 
@@ -237,28 +237,28 @@ describe('RichTextEditor mention picker', () => {
   });
 
   it('opens the issue picker on a key prefix and inserts the key', async () => {
-    const searchIssues = vi.fn().mockResolvedValue([{ key: 'CL-12', summary: 'Error al guardar' }]);
+    const searchIssues = vi.fn().mockResolvedValue([{ key: 'CL-12', summary: 'Could not save' }]);
     const { fixture, el } = setup({ searchIssues });
-    typeText(fixture, el, 'ver CL-1');
+    typeText(fixture, el, 'see CL-1');
     await until(fixture, () => options(el).some((o) => /CL-12/.test(o.textContent ?? '')));
     expect(searchIssues).toHaveBeenCalledWith('CL-1');
     options(el)[0].dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
     fixture.detectChanges();
-    expect(textarea(el).value).toBe('ver CL-12 ');
+    expect(textarea(el).value).toBe('see CL-12 ');
   });
 });
 
 describe('RichTextEditor image upload', () => {
   it('uploads a pasted image and inserts its URL', async () => {
     const uploadImage = vi.fn().mockResolvedValue({ url: 'https://cdn.example.com/a.png' });
-    const { fixture, el } = setup({ initial: 'antes ', uploadImage });
+    const { fixture, el } = setup({ initial: 'before ', uploadImage });
     const area = textarea(el);
-    area.setSelectionRange(6, 6);
-    const file = new File(['png'], 'captura.png', { type: 'image/png' });
+    area.setSelectionRange(7, 7);
+    const file = new File(['png'], 'screenshot.png', { type: 'image/png' });
     const paste = new Event('paste', { bubbles: true, cancelable: true });
     Object.defineProperty(paste, 'clipboardData', { value: { files: [file], items: [] } });
     area.dispatchEvent(paste);
-    await until(fixture, () => area.value === 'antes ![](https://cdn.example.com/a.png)\n');
+    await until(fixture, () => area.value === 'before ![](https://cdn.example.com/a.png)\n');
     expect(uploadImage).toHaveBeenCalledWith(file);
   });
 
@@ -272,7 +272,7 @@ describe('RichTextEditor image upload', () => {
     });
     input.dispatchEvent(new Event('change'));
     fixture.detectChanges();
-    expect(el.querySelector('[role="alert"]')?.textContent).toContain('Formato no admitido');
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('Unsupported format');
     expect(uploadImage).not.toHaveBeenCalled();
   });
 
@@ -288,8 +288,9 @@ describe('RichTextEditor image upload', () => {
     await until(
       fixture,
       () =>
-        el.querySelector('[role="alert"]')?.textContent?.includes('No se pudo subir la imagen') ===
-        true,
+        el
+          .querySelector('[role="alert"]')
+          ?.textContent?.includes('The image could not be uploaded') === true,
     );
   });
 });
@@ -328,7 +329,7 @@ describe('RichTextEditor disabled and autosize', () => {
     host.control.disable();
     fixture.detectChanges();
     expect(textarea(el).disabled).toBe(true);
-    expect(button(el, 'Negrita').disabled).toBe(true);
+    expect(button(el, 'Bold').disabled).toBe(true);
   });
 
   it('grows with content between the row limits', () => {
