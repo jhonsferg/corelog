@@ -17,8 +17,8 @@ interface CommentRow {
   readonly content?: string;
 }
 
-test.describe('automatización', () => {
-  test('crea una regla, la valida, la activa y la ve actuar sobre una incidencia nueva', async ({
+test.describe('automation', () => {
+  test('creates a rule, validates it, activates it and sees it act on a new issue', async ({
     as,
     api,
     data,
@@ -32,14 +32,14 @@ test.describe('automatización', () => {
     await page.goto(appPath(`/projects/${project.key}/settings/automation`));
     await expect(page.getByTestId('rules-empty')).toBeVisible();
 
-    // Builder: the default trigger is "se crea una incidencia"; the action is a comment with a smart value.
+    // Builder: the default trigger is "an issue is created"; the action is a comment with a smart value.
     await page.getByTestId('rule-new').click();
     await page.getByTestId('rule-name').fill(ruleName);
     await page.getByTestId('rule-action-text').fill('Bienvenida a ');
     await page.getByTestId('rule-smart-issue.key').click();
     await expect(page.getByTestId('rule-action-text')).toHaveValue('Bienvenida a {{issue.key}}');
     await expect(page.getByTestId('rule-summary')).toContainText(
-      'Cuando se cree una incidencia, entonces añadir el comentario «Bienvenida a {{issue.key}}»',
+      'When an issue is created, then add the comment "Welcome to {{issue.key}}"',
     );
 
     // Actions can be reordered with the keyboard-accessible buttons.
@@ -51,18 +51,18 @@ test.describe('automatización', () => {
     await expect(page.getByTestId('rule-action-type-0')).toHaveValue('add_comment');
 
     await page.getByTestId('rule-validate').getByRole('button').click();
-    await expect(page.getByTestId('rule-validation')).toContainText('La regla es válida');
+    await expect(page.getByTestId('rule-validation')).toContainText('The rule is valid');
 
     await page.getByTestId('rule-save').getByRole('button').click();
     const item = page.getByTestId('rule-item').filter({ hasText: ruleName });
     await expect(item).toBeVisible();
-    await expect(item).toContainText('Cuando se cree una incidencia');
+    await expect(item).toContainText('When an issue is created');
 
     // Turn it off and on again with the switch.
     await item.getByTestId('rule-enabled').getByRole('switch').click();
-    await expect(item).toContainText('Desactivada');
+    await expect(item).toContainText('Disabled');
     await item.getByTestId('rule-enabled').getByRole('switch').click();
-    await expect(item).toContainText('Activa');
+    await expect(item).toContainText('Active');
 
     const listed = await owner.get(`projects/${project.id}/automation-rules`);
     const rules = ((await listed.json()) as { data: RuleRow[] }).data;
@@ -92,34 +92,28 @@ test.describe('automatización', () => {
     const again = page.getByTestId('rule-item').filter({ hasText: ruleName });
     await expect(again.getByTestId('rule-run-count')).not.toHaveText('0');
     await again.getByTestId('rule-runs').getByRole('button').click();
-    const drawer = page.getByRole('dialog', { name: new RegExp(`Historial de ${ruleName}`) });
+    const drawer = page.getByRole('dialog', { name: new RegExp(`History of ${ruleName}`) });
     await expect(drawer.getByTestId('run-item').first()).toContainText('Correcta');
-    await drawer.getByRole('button', { name: 'Cerrar', exact: true }).last().click();
+    await drawer.getByRole('button', { name: 'Close', exact: true }).last().click();
 
     // Delete the rule after confirming.
     await again.getByTestId('rule-delete').getByRole('button').click();
-    await page.getByRole('button', { name: 'Eliminar regla' }).click();
+    await page.getByRole('button', { name: 'Delete rule' }).click();
     await expect(page.getByTestId('rule-item').filter({ hasText: ruleName })).toHaveCount(0);
   });
 
-  test('muestra los errores de una regla incompleta antes de guardar', async ({
-    as,
-    api,
-    data,
-  }) => {
+  test('shows the errors of an incomplete rule before saving', async ({ as, api, data }) => {
     const owner = await api('owner');
     const orgId = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', orgId, 'auto');
     const page = await as('owner');
     await page.goto(appPath(`/projects/${project.key}/settings/automation/new`));
     await page.getByTestId('rule-save').getByRole('button').click();
-    await expect(page.getByRole('alert').filter({ hasText: 'Escribe un nombre' })).toBeVisible();
-    await expect(
-      page.getByRole('alert').filter({ hasText: 'El texto es obligatorio' }),
-    ).toBeVisible();
+    await expect(page.getByRole('alert').filter({ hasText: 'Write a name' })).toBeVisible();
+    await expect(page.getByRole('alert').filter({ hasText: 'The text is required' })).toBeVisible();
   });
 
-  test('quien no gestiona automatizaciones no entra', async ({ as, api, data }) => {
+  test('someone who does not manage automations cannot enter', async ({ as, api, data }) => {
     const owner = await api('owner');
     const orgId = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', orgId, 'auto');
@@ -128,7 +122,7 @@ test.describe('automatización', () => {
     await expect(page.getByTestId('rule-new')).toHaveCount(0);
   });
 
-  test('las páginas cumplen la auditoría de layout', async ({ as, api, data, audit }) => {
+  test('the pages pass the layout audit', async ({ as, api, data, audit }) => {
     const owner = await api('owner');
     const orgId = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', orgId, 'auto');
