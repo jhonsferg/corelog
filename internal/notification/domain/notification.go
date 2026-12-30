@@ -15,7 +15,7 @@ var (
 	ErrNotificationNotFound = apperror.WithCode(apperror.KindNotFound, "notification.not_found", "notification not found")
 )
 
-// Notification avisa a una persona de algo que le afecta. Es solo in-app; el correo queda como puerto
+// Notification tells a person about something that affects them. It is in-app only; mail stays as a port
 // futuro.
 type Notification struct {
 	ID        uuid.UUID
@@ -29,7 +29,7 @@ type Notification struct {
 	Data map[string]any
 }
 
-// New valida una notificacion nueva. El id lo asigna la base de datos.
+// New validates a new notification. The database assigns the id.
 func New(userID uuid.UUID, kind, message, link string) (*Notification, error) {
 	kind = strings.TrimSpace(kind)
 	message = strings.TrimSpace(message)
@@ -43,7 +43,7 @@ func New(userID uuid.UUID, kind, message, link string) (*Notification, error) {
 	return &Notification{UserID: userID, Kind: kind, Message: message, Link: link, CreatedAt: time.Now().UTC()}, nil
 }
 
-// MarkRead marca la notificacion como leida una sola vez.
+// MarkRead marks the notification as read only once.
 func (n *Notification) MarkRead(at time.Time) {
 	if n.ReadAt == nil {
 		n.ReadAt = &at
