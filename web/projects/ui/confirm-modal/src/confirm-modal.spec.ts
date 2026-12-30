@@ -24,9 +24,9 @@ function buttonNamed(name: string): HTMLButtonElement | undefined {
 })
 class Host {
   readonly open = signal(true);
-  readonly title = signal('Confirmar acción');
+  readonly title = signal('Confirm action');
   readonly description = signal<string | undefined>(undefined);
-  readonly confirmText = signal('Confirmar');
+  readonly confirmText = signal('Confirm');
   confirmed = 0;
   cancelled = 0;
 }
@@ -45,22 +45,22 @@ describe('ConfirmModal', () => {
 
   it('shows the title and the consequence description when open', async () => {
     const { fixture, host } = create();
-    host.title.set('Eliminar proyecto');
-    host.description.set('Se borrarán todas sus incidencias.');
+    host.title.set('Delete project');
+    host.description.set('All its issues will be deleted.');
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect(document.querySelector('[role="dialog"]')?.textContent).toContain('Eliminar proyecto');
-    expect(document.body.textContent).toContain('Se borrarán todas sus incidencias.');
+    expect(document.querySelector('[role="dialog"]')?.textContent).toContain('Delete project');
+    expect(document.body.textContent).toContain('All its issues will be deleted.');
   });
 
   it('calls onConfirm when the confirm button is pressed', async () => {
     const { fixture, host } = create();
-    host.confirmText.set('Sí, eliminar');
+    host.confirmText.set('Yes, delete');
     fixture.detectChanges();
     await fixture.whenStable();
 
-    buttonNamed('Sí, eliminar')?.click();
+    buttonNamed('Yes, delete')?.click();
     fixture.detectChanges();
     expect(host.confirmed).toBe(1);
   });
@@ -69,7 +69,7 @@ describe('ConfirmModal', () => {
     const { fixture, host } = create();
     await fixture.whenStable();
 
-    buttonNamed('Cancelar')?.click();
+    buttonNamed('Cancel')?.click();
     fixture.detectChanges();
     expect(host.cancelled).toBe(1);
   });
@@ -82,7 +82,7 @@ describe('ConfirmModal', () => {
     dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(host.cancelled).toBe(1);
 
-    document.querySelector<HTMLButtonElement>('button[aria-label="Cerrar"]')?.click();
+    document.querySelector<HTMLButtonElement>('button[aria-label="Close"]')?.click();
     expect(host.cancelled).toBe(2);
     expect(host.confirmed).toBe(0);
   });
@@ -90,7 +90,7 @@ describe('ConfirmModal', () => {
   it('starts focus on the cancel button so the action is never confirmed by accident', async () => {
     const { fixture } = create();
     await fixture.whenStable();
-    expect(document.activeElement).toBe(buttonNamed('Cancelar'));
+    expect(document.activeElement).toBe(buttonNamed('Cancel'));
   });
 
   it('does not use the PrimeNG dialog', async () => {
