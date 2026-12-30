@@ -27,7 +27,7 @@ var (
 	ErrInvalidSprintDates  = apperror.WithCode(apperror.KindValidation, "sprint.invalid_dates", "The sprint end date cannot be before the start date")
 	ErrSprintWithoutDates  = apperror.WithCode(apperror.KindValidation, "sprint.dates_required", "The sprint needs a start and an end date")
 	ErrSprintEmpty         = apperror.WithCode(apperror.KindValidation, "sprint.empty", "The sprint has no issues; add some or force the start")
-	ErrSprintNotFound      = apperror.WithCode(apperror.KindNotFound, "sprint.not_found", "Sprint no encontrado")
+	ErrSprintNotFound      = apperror.WithCode(apperror.KindNotFound, "sprint.not_found", "Sprint not found")
 	ErrIssueNotInProject   = apperror.WithCode(apperror.KindNotFound, "sprint.issue_not_in_project", "Issue not found in this project")
 	ErrSprintNotPlanned    = apperror.WithCode(apperror.KindConflict, "sprint.not_started", "Only a planned sprint can be started")
 	ErrSprintNotDeletable  = apperror.WithCode(apperror.KindConflict, "sprint.not_planned", "Only a planned sprint can be deleted")
