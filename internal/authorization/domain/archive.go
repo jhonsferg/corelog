@@ -9,7 +9,7 @@ const CodeProjectArchived = "project.archived"
 // ErrProjectArchived is returned for every write on an archived project that the archive rules do
 // not allow. It is a conflict (409): the project exists and the caller may write to it once it is
 // restored.
-var ErrProjectArchived = apperror.WithCode(apperror.KindConflict, CodeProjectArchived, "the project is archived and accepts no changes")
+var ErrProjectArchived = apperror.WithCode(apperror.KindConflict, CodeProjectArchived, "el proyecto esta archivado y no admite cambios")
 
 // readOnlyPermissions never change project data. They stay available on archived projects.
 var readOnlyPermissions = map[Permission]bool{
