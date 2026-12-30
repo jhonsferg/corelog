@@ -178,8 +178,8 @@ export class WorkflowDiagram {
   }
 
   protected nodeLabel(node: DiagramNode): string {
-    if (node.virtual) return 'Any status';
-    return node.initial ? `${node.label}, initial status` : node.label;
+    if (node.virtual) return 'Cualquier estado';
+    return node.initial ? `${node.label}, estado inicial` : node.label;
   }
 
   private zoomBy(factor: number, around?: { x: number; y: number }): void {
