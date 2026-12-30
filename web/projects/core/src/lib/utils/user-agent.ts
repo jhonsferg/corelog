@@ -1,12 +1,12 @@
 const MAX_RAW_LENGTH = 60;
 
 /**
- * Reduces a user agent string to "Navegador · Sistema" for display. Unknown clients are shown as they are,
+ * Reduces a user agent string to "Browser · System" for display. Unknown clients are shown as they are,
  * trimmed, so that useful information is not hidden (for example curl).
  */
 export function describeUserAgent(userAgent: string): string {
   const ua = userAgent.trim();
-  if (!ua) return 'Navegador sin identificar';
+  if (!ua) return 'Unidentified browser';
 
   const browser = /Edg\//.test(ua)
     ? 'Edge'
