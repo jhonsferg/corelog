@@ -26,7 +26,7 @@ func newUser(t *testing.T, repo *Repository) uuid.UUID {
 
 func publish(t *testing.T, repo *Repository, slug domain.Slug, required bool, at time.Time) *domain.Document {
 	t.Helper()
-	d, err := domain.NewDraft(slug, "Title "+string(slug), "summary", "body", &required, uuid.Nil)
+	d, err := domain.NewDraft(slug, "Titulo "+string(slug), "resumen", "cuerpo", &required, uuid.Nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -60,7 +60,7 @@ func TestPublishAutoIncrementsVersionAndCurrentIsTheLatestInEffect(t *testing.T)
 		}
 	}
 	got, err := repo.GetCurrent(ctx, domain.SlugPrivacyPolicy, now)
-	if err != nil || got.Version != 2 || got.BodyMarkdown != "body" {
+	if err != nil || got.Version != 2 || got.BodyMarkdown != "cuerpo" {
 		t.Fatalf("GetCurrent = %+v %v", got, err)
 	}
 	if got, err := repo.GetVersion(ctx, domain.SlugPrivacyPolicy, 1); err != nil || got.Version != 1 {
