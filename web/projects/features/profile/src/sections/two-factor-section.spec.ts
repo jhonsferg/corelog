@@ -75,7 +75,7 @@ function fillRegenerate(password: string, code: string): void {
 
 function clickGenerate(): void {
   const button = Array.from(document.querySelectorAll('button')).find(
-    (item) => item.textContent?.trim() === 'Generate',
+    (item) => item.textContent?.trim() === 'Generar',
   );
   button?.click();
 }
@@ -89,7 +89,7 @@ describe('ProfileTwoFactorSection', () => {
     await settle(fixture);
     const qr = document.querySelector('[data-testid="two-factor-qr"]');
     expect(qr?.getAttribute('role')).toBe('img');
-    expect(qr?.getAttribute('aria-label')).toContain('QR code');
+    expect(qr?.getAttribute('aria-label')).toContain('Código QR');
     expect(document.querySelector('[data-testid="two-factor-secret"]')?.textContent).toContain(
       'JBSW Y3DP EHPK 3PXP',
     );
@@ -133,7 +133,7 @@ describe('ProfileTwoFactorSection', () => {
     expect(store.regenerateRecoveryCodes).not.toHaveBeenCalled();
   });
 
-  it('explains a wrong password and clears the password field', async () => {
+  it('explains a wrong password in Spanish and clears the password field', async () => {
     const { fixture, store, root } = setup(ON);
     store.regenerateRecoveryCodes.mockRejectedValueOnce({
       status: 401,
@@ -148,7 +148,7 @@ describe('ProfileTwoFactorSection', () => {
     clickGenerate();
     await settle(fixture);
     expect(document.querySelector('[role="alert"]')?.textContent).toContain(
-      'The password is not correct.',
+      'La contraseña no es correcta.',
     );
     expect(document.querySelector<HTMLInputElement>('app-password-input input')?.value).toBe('');
   });
@@ -169,15 +169,15 @@ describe('ProfileTwoFactorSection', () => {
     clickGenerate();
     await settle(fixture);
     expect(document.querySelector('[role="alert"]')?.textContent).toContain(
-      'Try again in 2 minutes.',
+      'Inténtalo de nuevo en 2 minutos.',
     );
   });
 
   it('lists the actions for an account that already has it', async () => {
     const { fixture, root } = setup(ON);
     await settle(fixture);
-    expect(root.textContent).toContain('On');
-    expect(root.textContent).toContain('8 unused recovery codes');
+    expect(root.textContent).toContain('Activada');
+    expect(root.textContent).toContain('8 códigos de recuperación');
     expect(root.querySelector('[data-testid="two-factor-disable"]')).not.toBeNull();
   });
 });
