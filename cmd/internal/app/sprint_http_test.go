@@ -66,7 +66,7 @@ func TestSprintAndBacklogThroughTheRealRouter(t *testing.T) {
 	}
 	foreign := uuid.New()
 	env.exec(`INSERT INTO projects (id, organization_id, key, name, type, template, lead_id, visibility)
-		SELECT $1, organization_id, 'FOR', 'Otro', 'kanban', 'scrum', lead_id, 'private' FROM projects WHERE id = $2`, foreign, env.project)
+		SELECT $1, organization_id, 'FOR', 'Other', 'kanban', 'scrum', lead_id, 'private' FROM projects WHERE id = $2`, foreign, env.project)
 	env.exec(`INSERT INTO project_members (project_id, user_id, role) SELECT $1, user_id, role FROM project_members WHERE project_id = $2`, foreign, env.project)
 	if status, _ = env.client.do(http.MethodGet, "/sprints/"+sprint+"?project_id="+foreign.String(), env.lead, nil); status != http.StatusNotFound {
 		t.Fatalf("get with another project: %d", status)
@@ -138,10 +138,10 @@ func TestSprintAndBacklogThroughTheRealRouter(t *testing.T) {
 	}
 
 	// Edit and delete a planned sprint.
-	if status, body = env.client.do(http.MethodPatch, "/sprints/"+next, env.lead, map[string]any{"goal": "Nuevo objetivo", "end_date": "2026-12-01"}); status != http.StatusOK || tfData(t, body)["goal"] != "Nuevo objetivo" {
+	if status, body = env.client.do(http.MethodPatch, "/sprints/"+next, env.lead, map[string]any{"goal": "New goal", "end_date": "2026-12-01"}); status != http.StatusOK || tfData(t, body)["goal"] != "New goal" {
 		t.Fatalf("patch: %d %v", status, body)
 	}
-	if status, _ = env.client.do(http.MethodPatch, "/sprints/"+sprint, env.lead, map[string]any{"name": "Otro"}); status != http.StatusConflict {
+	if status, _ = env.client.do(http.MethodPatch, "/sprints/"+sprint, env.lead, map[string]any{"name": "Other"}); status != http.StatusConflict {
 		t.Fatalf("patch closed: %d", status)
 	}
 	if status, _ = env.client.do(http.MethodDelete, "/sprints/"+next, env.contrib, nil); status != http.StatusForbidden {
