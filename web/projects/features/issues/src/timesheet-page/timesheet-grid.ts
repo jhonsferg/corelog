@@ -80,7 +80,7 @@ export function buildTimesheetGrid(
     issueTitle: row.title,
     cells: row.cells,
     totalSeconds: row.cells.reduce((sum, value) => sum + value, 0),
-  })).sort((a, b) => a.issueKey.localeCompare(b.issueKey, 'en', { numeric: true }));
+  })).sort((a, b) => a.issueKey.localeCompare(b.issueKey, 'es', { numeric: true }));
   return {
     columns,
     rows: list,
