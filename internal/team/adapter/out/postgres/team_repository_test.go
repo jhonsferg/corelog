@@ -98,8 +98,8 @@ func TestTeamRepository_CrossOrganizationIsolation(t *testing.T) {
 	orgA := insertOrg(t, repo, "org-a")
 	orgB := insertOrg(t, repo, "org-b")
 
-	teamA := newTeam(t, orgA, user, "Team A")
-	teamB := newTeam(t, orgB, user, "Team B")
+	teamA := newTeam(t, orgA, user, "Equipo A")
+	teamB := newTeam(t, orgB, user, "Equipo B")
 	for _, tm := range []*domain.Team{teamA, teamB} {
 		if err := repo.Save(ctx, tm); err != nil {
 			t.Fatalf("save: %v", err)
@@ -223,9 +223,9 @@ func TestTeamRepository_FindByOrganizationAndMember(t *testing.T) {
 	orgA := insertOrg(t, repo, "org-filter-a")
 	orgB := insertOrg(t, repo, "org-filter-b")
 
-	inA := newTeam(t, orgA, other, "Filter A")
-	notInA := newTeam(t, orgA, other, "Filter A2")
-	inB := newTeam(t, orgB, user, "Filter B")
+	inA := newTeam(t, orgA, other, "Filtro A")
+	notInA := newTeam(t, orgA, other, "Filtro A2")
+	inB := newTeam(t, orgB, user, "Filtro B")
 	for _, tm := range []*domain.Team{inA, notInA, inB} {
 		if err := repo.Save(ctx, tm); err != nil {
 			t.Fatalf("save: %v", err)
@@ -263,7 +263,7 @@ func TestTeamRepository_ReadSideValues(t *testing.T) {
 	outsider := insertUser(t, repo, "values-outsider@example.test")
 	org := insertOrg(t, repo, "org-values")
 
-	team := newTeam(t, org, maintainer, "Values")
+	team := newTeam(t, org, maintainer, "Valores")
 	if err := repo.Save(ctx, team); err != nil {
 		t.Fatalf("save: %v", err)
 	}
