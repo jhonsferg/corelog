@@ -23,13 +23,13 @@ export type SelectionMode = 'single' | 'toggle' | 'range';
 export function backlogErrorMessage(error: ApiError): string {
   switch (error.code) {
     case 'sprint.closed':
-      return 'Un sprint cerrado no admite cambios.';
+      return 'A closed sprint accepts no changes.';
     case 'project.archived':
-      return 'El proyecto está archivado y es de solo lectura.';
+      return 'The project is archived and read only.';
     default:
       return error.status === 403
-        ? 'No tienes permiso para mover estas incidencias.'
-        : 'No se pudo guardar el cambio. Se restauró el backlog.';
+        ? 'You do not have permission to move these issues.'
+        : 'The change could not be saved. The backlog was restored.';
   }
 }
 
@@ -167,7 +167,7 @@ export class BacklogViewStore {
       .subscribe({
         next: () => {
           this.announcementState.set(
-            issueIds.length === 1 ? 'Incidencia movida' : `${issueIds.length} incidencias movidas`,
+            issueIds.length === 1 ? 'Issue moved' : `${issueIds.length} issues moved`,
           );
           this.refresh();
         },
