@@ -150,7 +150,7 @@ func TestJQLErrorsCarryPositions(t *testing.T) {
 }
 
 func TestJQLBuildErrorsAndInfraErrors(t *testing.T) {
-	s := &fakeSearcher{err: &port.BuildError{Pos: 12, Len: 3, Code: domain.CodeFieldUnavailable, Message: "no disponible"}}
+	s := &fakeSearcher{err: &port.BuildError{Pos: 12, Len: 3, Code: domain.CodeFieldUnavailable, Message: "not available"}}
 	svc := newJQL(s, nil, nil)
 	_, err := svc.Search(context.Background(), port.SearchInput{Viewer: viewerA, Query: "labels = a AND key = A-1"})
 	if p := problemsOf(t, err); p[0].Pos != 12 || p[0].Code != domain.CodeFieldUnavailable {
