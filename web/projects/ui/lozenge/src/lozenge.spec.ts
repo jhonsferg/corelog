@@ -41,12 +41,12 @@ function lozengeOf(el: HTMLElement): HTMLElement | null {
 
 describe('Lozenge', () => {
   it('always shows the text', () => {
-    const { el } = create({ text: 'Hecho', category: 'done' });
-    expect(lozengeOf(el)?.textContent?.trim()).toBe('Hecho');
+    const { el } = create({ text: 'Done', category: 'done' });
+    expect(lozengeOf(el)?.textContent?.trim()).toBe('Done');
   });
 
   it('uses the category when given and the tone otherwise', () => {
-    const first = create({ text: 'En curso', category: 'progress', tone: 'danger' });
+    const first = create({ text: 'In Progress', category: 'progress', tone: 'danger' });
     expect(lozengeOf(first.el)?.getAttribute('data-variant')).toBe('progress');
     TestBed.resetTestingModule();
     const second = create({ text: 'Revisar', tone: 'warning' });
@@ -54,12 +54,12 @@ describe('Lozenge', () => {
   });
 
   it('defaults to the neutral tone', () => {
-    const { el } = create({ text: 'Sin estado' });
+    const { el } = create({ text: 'No status' });
     expect(lozengeOf(el)?.getAttribute('data-variant')).toBe('neutral');
   });
 
   it('never wraps or breaks its label inside the chip', () => {
-    const { el } = create({ text: 'Esperando respuesta del cliente', category: 'progress' });
+    const { el } = create({ text: 'Waiting for the customer to answer', category: 'progress' });
     const style = getComputedStyle(lozengeOf(el) as HTMLElement);
     expect(style.whiteSpace).toBe('nowrap');
     expect(style.wordBreak).not.toBe('break-all');
@@ -67,7 +67,7 @@ describe('Lozenge', () => {
   });
 
   it('supports the discovery tone', () => {
-    const { el } = create({ text: 'Épica', tone: 'discovery' });
+    const { el } = create({ text: 'Epic', tone: 'discovery' });
     expect(lozengeOf(el)?.classList).toContain('lozenge--discovery');
   });
 
