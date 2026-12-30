@@ -16,7 +16,7 @@ describe('roadmap timeline', () => {
     expect(dayNumber('1970-01-02')).toBe(1);
     expect(isoOfDay(day('2026-11-27'))).toBe('2026-11-27');
     expect(dayNumber(null)).toBeNull();
-    expect(dayNumber('mañana')).toBeNull();
+    expect(dayNumber('tomorrow')).toBeNull();
   });
 
   it('builds a month scale from whole months with labels and positions', () => {
