@@ -140,7 +140,7 @@ describe('OrgCatalogsPage', () => {
     expect(success).toHaveBeenCalledWith('Created New');
   });
 
-  it('shows the Spanish message of a refused create inside the dialog', () => {
+  it('shows the message of a refused create inside the dialog', () => {
     const taken = { status: 409, code: 'catalog.name_taken', message: 'x', details: [] };
     const { fixture } = mount('owner', { create: () => throwError(() => taken) });
     click('New type');
