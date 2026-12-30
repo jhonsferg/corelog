@@ -33,7 +33,7 @@ export async function projectWithIssue(
     });
     expect(added.ok(), `adding ${role} to the project`).toBeTruthy();
   }
-  const issue = await createIssueViaApi(owner, project.id, 'View issue');
+  const issue = await createIssueViaApi(owner, project.id, 'Incidencia de la vista');
   return { owner, project, issue };
 }
 
@@ -51,7 +51,7 @@ export async function readView(
 export async function openIssueView(page: Page, key: string): Promise<void> {
   await page.goto(appPath(`/browse/${key}`));
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  const toggle = page.getByRole('button', { name: 'Show details' });
+  const toggle = page.getByRole('button', { name: 'Mostrar detalles' });
   if (await toggle.isVisible()) {
     await toggle.click();
   }
