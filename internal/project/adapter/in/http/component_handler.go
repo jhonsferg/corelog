@@ -71,7 +71,7 @@ func toComponentResponses(components []domain.Component) []componentResponse {
 func (h *Handler) ListComponents(w http.ResponseWriter, r *http.Request) {
 	actorID, globalRole, ok := actorFromRequest(r)
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autorizado"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authorized"))
 		return
 	}
 	projectID, ok := h.projectIDFromPath(w, r, actorID, globalRole)
@@ -98,7 +98,7 @@ func (h *Handler) CreateComponent(w http.ResponseWriter, r *http.Request) {
 	}
 	actorID, globalRole, ok := actorFromRequest(r)
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autorizado"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authorized"))
 		return
 	}
 	projectID, ok := h.projectIDFromPath(w, r, actorID, globalRole)
@@ -148,7 +148,7 @@ func (h *Handler) UpdateComponent(w http.ResponseWriter, r *http.Request) {
 	}
 	actorID, globalRole, ok := actorFromRequest(r)
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autorizado"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authorized"))
 		return
 	}
 	projectID, ok := h.projectIDFromPath(w, r, actorID, globalRole)
@@ -180,7 +180,7 @@ func (h *Handler) DeleteComponent(w http.ResponseWriter, r *http.Request) {
 	}
 	actorID, globalRole, ok := actorFromRequest(r)
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autorizado"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authorized"))
 		return
 	}
 	projectID, ok := h.projectIDFromPath(w, r, actorID, globalRole)
