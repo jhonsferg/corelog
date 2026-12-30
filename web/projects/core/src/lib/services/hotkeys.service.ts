@@ -11,7 +11,7 @@ export type HotkeyBinding = {
   description: string;
   /** Heading of the shortcuts dialog section. */
   group: string;
-  /** Listed in the dialog as "Próximamente" and never fired. */
+  /** Listed in the dialog as "Coming soon" and never fired. */
   comingSoon?: boolean;
   run?: (event: KeyboardEvent) => void;
 };
@@ -94,31 +94,29 @@ export class HotkeysService {
       {
         keys: 'c',
         group: 'General',
-        description: 'Crear incidencia',
+        description: 'Create issue',
         run: onCreate ? () => onCreate() : go('/issues/new'),
       },
       {
         keys: '?',
         group: 'General',
-        description: 'Mostrar atajos de teclado',
+        description: 'Show keyboard shortcuts',
         run: () => onHelp?.(),
       },
       {
         keys: 'n',
         group: 'General',
-        description: 'Notas rápidas',
+        description: 'Quick notes',
         comingSoon: !onNotes,
         run: onNotes ? () => onNotes() : undefined,
       },
-      { keys: 'g i', group: 'Navegación', description: 'Ir a Incidencias', run: go('/issues') },
-      { keys: 'g d', group: 'Navegación', description: 'Ir a Mi resumen', run: go('/dashboard') },
-      { keys: 'g p', group: 'Navegación', description: 'Ir a Proyectos', run: go('/projects') },
+      { keys: 'g i', group: 'Navigation', description: 'Go to Issues', run: go('/issues') },
+      { keys: 'g d', group: 'Navigation', description: 'Go to My summary', run: go('/dashboard') },
+      { keys: 'g p', group: 'Navigation', description: 'Go to Projects', run: go('/projects') },
       {
         keys: 'g b',
-        group: 'Navegación',
-        description: projectId
-          ? 'Ir al tablero del proyecto'
-          : 'Ir a Proyectos (no hay proyecto abierto)',
+        group: 'Navigation',
+        description: projectId ? 'Go to the project board' : 'Go to Projects (no project is open)',
         run: go(boardPath),
       },
     ];
