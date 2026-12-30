@@ -6,27 +6,27 @@
 >
   <app-page-header
     banner="settings"
-    title="Scheduled jobs"
-    subtitle="Tasks the platform runs on its own and the result of their last run."
+    title="Trabajos programados"
+    subtitle="Tareas que la plataforma ejecuta sola y el resultado de su última ejecución."
   >
     <div appPageHeaderActions class="scheduled-jobs__actions">
       <label class="scheduled-jobs__auto" data-testid="jobs-auto">
         <p-toggleswitch
-          ariaLabel="Refresh automatically"
+          ariaLabel="Actualizar automáticamente"
           [ngModel]="autoRefresh()"
           (onChange)="autoRefresh.set($event.checked)"
         />
-        <span>Refresh every {{ refreshSeconds }} s</span>
+        <span>Actualizar cada {{ refreshSeconds }} s</span>
         @if (autoRefresh()) {
           <span
             class="scheduled-jobs__pulse"
             role="status"
-            aria-label="Automatic refresh is on"
+            aria-label="Actualización automática activa"
           ></span>
         }
       </label>
       <p-button
-        label="Refresh"
+        label="Actualizar"
         icon="pi pi-refresh"
         severity="secondary"
         [outlined]="true"
@@ -38,7 +38,9 @@
   </app-page-header>
 
   @if (refreshFailed()) {
-    <p class="scheduled-jobs__stale" role="status">Could not refresh; the latest data is shown.</p>
+    <p class="scheduled-jobs__stale" role="status">
+      No se pudo actualizar; se muestran los últimos datos.
+    </p>
   }
 
   <app-data-table
