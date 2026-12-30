@@ -31,7 +31,7 @@ const orgDto = {
 
 const memberDto = {
   user_id: 'u-2',
-  name: 'Luis Pardo',
+  name: 'Luis Brown',
   email: 'luis@acme.test',
   role: 'member',
   joined_at: '2026-02-01T00:00:00Z',
@@ -284,7 +284,7 @@ describe('OrganizationApiService', () => {
       expect(await pending).toEqual([
         {
           userId: 'u-2',
-          name: 'Luis Pardo',
+          name: 'Luis Brown',
           displayName: '',
           email: 'luis@acme.test',
           jobTitle: '',
@@ -314,14 +314,14 @@ describe('OrganizationApiService', () => {
       controller
         .expectOne(`${BASE}/organizations/${ORG_ID}/members/u-1`)
         .flush(
-          { error: { code: 'org.last_owner', message: 'Es el último propietario' } },
+          { error: { code: 'org.last_owner', message: 'Is the last owner' } },
           { status: 409, statusText: 'Conflict' },
         );
       const error = await pending;
       expect(error).toMatchObject({
         status: 409,
         code: 'org.last_owner',
-        message: 'Es el último propietario',
+        message: 'Is the last owner',
       });
     });
 
