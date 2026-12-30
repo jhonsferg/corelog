@@ -15,5 +15,5 @@
     "tslib": "^2.3.0"
   },
   "sideEffects": false,
-  "description": "Configuración, sesión, estado y servicios compartidos de CoreLog"
+  "description": "CoreLog shared configuration, session, state and services"
 }
