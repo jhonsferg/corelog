@@ -167,9 +167,9 @@
             </p-select>
           </app-field-row>
 
-          <app-field-row #assigneeRow label="Asignar a" [optional]="true">
+          <app-field-row #assigneeRow label="Assign to" [optional]="true">
             <app-user-picker
-              ariaLabel="Asignar a"
+              ariaLabel="Assign to"
               placeholder="Unassigned"
               [users]="assigneeCandidates()"
               [value]="form.controls.assigneeId.value"
