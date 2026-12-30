@@ -72,21 +72,21 @@ func IsCommentReaction(emoji string) bool {
 }
 
 // CommentDeletedPlaceholder is the body shown for a soft-deleted comment.
-const CommentDeletedPlaceholder = "Comment deleted"
+const CommentDeletedPlaceholder = "Comentario eliminado"
 
 // CommentMaxMentions bounds the distinct mentions a single body may carry.
 const CommentMaxMentions = 25
 
 var (
-	ErrCommentTooLong           = apperror.WithCode(apperror.KindValidation, "issue.comment_too_long", "the comment exceeds 20000 characters")
-	ErrCommentNotFound          = apperror.WithCode(apperror.KindNotFound, "issue.comment_not_found", "comment not found")
-	ErrCommentForbidden         = apperror.WithCode(apperror.KindForbidden, "issue.comment_forbidden", "you do not have permission for this action on the comment")
-	ErrCommentParentInvalid     = apperror.WithCode(apperror.KindValidation, "issue.comment_parent_invalid", "the parent comment does not exist, does not belong to the issue or does not accept replies")
-	ErrCommentVisibilityInvalid = apperror.WithCode(apperror.KindValidation, "issue.comment_visibility_invalid", "the comment visibility is not valid")
-	ErrCommentReplyVisibility   = apperror.WithCode(apperror.KindValidation, "issue.comment_reply_visibility", "the reply cannot be public if the parent comment is internal")
-	ErrCommentTooManyMentions   = apperror.WithCode(apperror.KindValidation, "issue.comment_too_many_mentions", "the comment mentions too many people")
-	ErrCommentSortInvalid       = apperror.WithCode(apperror.KindValidation, "issue.comment_sort_invalid", "the order must be asc or desc")
-	ErrCommentCursorInvalid     = apperror.WithCode(apperror.KindValidation, "issue.comment_cursor_invalid", "the comment cursor is not valid")
-	ErrCommentLimitInvalid      = apperror.WithCode(apperror.KindValidation, "issue.comment_limit_invalid", "the limit must be between 1 and 100")
-	ErrCommentReactionInvalid   = apperror.WithCode(apperror.KindValidation, "issue.comment_reaction_invalid", "the reaction is not valid")
+	ErrCommentTooLong           = apperror.WithCode(apperror.KindValidation, "issue.comment_too_long", "el comentario supera los 20000 caracteres")
+	ErrCommentNotFound          = apperror.WithCode(apperror.KindNotFound, "issue.comment_not_found", "comentario no encontrado")
+	ErrCommentForbidden         = apperror.WithCode(apperror.KindForbidden, "issue.comment_forbidden", "no tienes permiso para esta accion sobre el comentario")
+	ErrCommentParentInvalid     = apperror.WithCode(apperror.KindValidation, "issue.comment_parent_invalid", "el comentario padre no existe, no pertenece a la incidencia o no admite respuestas")
+	ErrCommentVisibilityInvalid = apperror.WithCode(apperror.KindValidation, "issue.comment_visibility_invalid", "la visibilidad del comentario no es valida")
+	ErrCommentReplyVisibility   = apperror.WithCode(apperror.KindValidation, "issue.comment_reply_visibility", "la respuesta no puede ser publica si el comentario padre es interno")
+	ErrCommentTooManyMentions   = apperror.WithCode(apperror.KindValidation, "issue.comment_too_many_mentions", "el comentario menciona demasiadas personas")
+	ErrCommentSortInvalid       = apperror.WithCode(apperror.KindValidation, "issue.comment_sort_invalid", "el orden debe ser asc o desc")
+	ErrCommentCursorInvalid     = apperror.WithCode(apperror.KindValidation, "issue.comment_cursor_invalid", "el cursor de comentarios no es valido")
+	ErrCommentLimitInvalid      = apperror.WithCode(apperror.KindValidation, "issue.comment_limit_invalid", "el limite debe estar entre 1 y 100")
+	ErrCommentReactionInvalid   = apperror.WithCode(apperror.KindValidation, "issue.comment_reaction_invalid", "la reaccion no es valida")
 )
