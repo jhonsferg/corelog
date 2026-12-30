@@ -24,13 +24,13 @@ import { Button } from 'primeng/button';
 import { Select } from 'primeng/select';
 
 const WEEKDAYS = [
-  { value: 1, label: 'Lunes' },
-  { value: 2, label: 'Martes' },
+  { value: 1, label: 'Monday' },
+  { value: 2, label: 'Tuesday' },
   { value: 3, label: 'Wednesday' },
-  { value: 4, label: 'Jueves' },
-  { value: 5, label: 'Viernes' },
+  { value: 4, label: 'Thursday' },
+  { value: 5, label: 'Friday' },
   { value: 6, label: 'Saturday' },
-  { value: 0, label: 'Domingo' },
+  { value: 0, label: 'Sunday' },
 ];
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => ({
