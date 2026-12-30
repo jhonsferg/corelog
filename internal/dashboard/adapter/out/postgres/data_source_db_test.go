@@ -114,10 +114,10 @@ func TestStatisticsGroupingsPostgres(t *testing.T) {
 
 	cases := map[string]map[string]int{
 		"status":   {"Por hacer": 3, "En curso": 2},
-		"assignee": {"ana": 2, "beto": 2, "Unassigned": 1},
+		"assignee": {"ana": 2, "beto": 2, "Sin asignar": 1},
 		"priority": {},
 		"type":     {},
-		"label":    {"back": 2, "front": 1, "No label": 3},
+		"label":    {"back": 2, "front": 1, "Sin etiqueta": 3},
 		"project":  {"OPN": 4, "SEC": 1},
 	}
 	for field, want := range cases {
@@ -299,9 +299,9 @@ func TestActivityRecentAndFavoritesPostgres(t *testing.T) {
 	}
 
 	// Favorites: names resolved, hidden entities dropped, types filtered.
-	filter, mine, board := uuid.New(), f.create(f.member, "Mine"), uuid.New()
-	f.exec(`INSERT INTO filters (id, owner_id, organization_id, name) VALUES ($1, $2, $3, 'My filter')`, filter, f.owner, f.org)
-	f.exec(`INSERT INTO boards (id, project_id, name, type) VALUES ($1, $2, 'Board', 'kanban')`, board, f.secret)
+	filter, mine, board := uuid.New(), f.create(f.member, "Mío"), uuid.New()
+	f.exec(`INSERT INTO filters (id, owner_id, organization_id, name) VALUES ($1, $2, $3, 'Mi filtro')`, filter, f.owner, f.org)
+	f.exec(`INSERT INTO boards (id, project_id, name, type) VALUES ($1, $2, 'Tablero', 'kanban')`, board, f.secret)
 	for i, fav := range []struct {
 		kind string
 		id   uuid.UUID
@@ -318,7 +318,7 @@ func TestActivityRecentAndFavoritesPostgres(t *testing.T) {
 	}
 	// The member sees: the open project, the open issue and their own dashboard. Not the secret project, secret
 	// issue, board of the secret project, nor the filter of somebody else that is not shared with them.
-	if len(favs) != 3 || favs[0].Type != "dashboard" || names["project:Open"] == "" || names["issue:OPN-1 abierta"] == "" || names["dashboard:Mine"] == "" {
+	if len(favs) != 3 || favs[0].Type != "dashboard" || names["project:Abierto"] == "" || names["issue:OPN-1 abierta"] == "" || names["dashboard:Mío"] == "" {
 		t.Fatalf("member favorites: %+v", favs)
 	}
 	if favs, _ := f.data.Favorites(ctx, v(f.member), domain.FavoritesConfig{Types: []string{"project"}, Limit: 20}); len(favs) != 1 || favs[0].Type != "project" {
