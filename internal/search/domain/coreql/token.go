@@ -30,13 +30,13 @@ const (
 )
 
 var tokenKindNames = map[TokenKind]string{
-	TokEOF:         "fin de la consulta",
-	TokIllegal:     "carácter no válido",
+	TokEOF:         "end of query",
+	TokIllegal:     "invalid character",
 	TokWord:        "identificador",
-	TokCustomField: "campo personalizado",
+	TokCustomField: "custom field",
 	TokString:      "cadena",
-	TokNumber:      "número",
-	TokRelDate:     "fecha relativa",
+	TokNumber:      "number",
+	TokRelDate:     "relative date",
 	TokOp:          "operador",
 	TokLParen:      "'('",
 	TokRParen:      "')'",
