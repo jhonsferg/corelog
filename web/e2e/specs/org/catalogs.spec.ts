@@ -49,8 +49,8 @@ async function removeItem(
   await client.delete(`organizations/${orgId}/${kind}/${id}${suffix}`);
 }
 
-test.describe('catalogos de la organizacion', () => {
-  test('owner crea un tipo de incidencia desde el dialogo y aparece en la lista', async ({
+test.describe('organization catalogs', () => {
+  test('owner creates an issue type from the dialog and it appears in the list', async ({
     as,
     api,
     data,
@@ -62,19 +62,19 @@ test.describe('catalogos de la organizacion', () => {
     try {
       await page.goto(appPath(CATALOGS_PATH));
       await expect(
-        page.getByRole('heading', { name: 'Tipos, prioridades y resoluciones' }),
+        page.getByRole('heading', { name: 'Types, priorities and resolutions' }),
       ).toBeVisible();
 
-      await page.getByRole('button', { name: 'Nuevo tipo' }).click();
+      await page.getByRole('button', { name: 'New type' }).click();
       const dialog = page.getByRole('dialog');
-      await dialog.getByLabel('Nombre').fill(name);
+      await dialog.getByLabel('Name').fill(name);
       await dialog.getByRole('radio', { name: 'Rosa' }).click();
-      await dialog.getByRole('radio', { name: 'Cohete' }).click();
-      await dialog.getByRole('button', { name: 'Guardar' }).click();
+      await dialog.getByRole('radio', { name: 'Rocket' }).click();
+      await dialog.getByRole('button', { name: 'Save' }).click();
 
       const row = page.locator(`[data-testid="catalog-row"][data-name="${name}"]`);
       await expect(row).toBeVisible();
-      await expect(row).toContainText('Sin incidencias');
+      await expect(row).toContainText('No issues');
 
       const created = (await listCatalog(owner, acme, 'issue-types')).find(
         (item) => item.name === name,
@@ -87,7 +87,7 @@ test.describe('catalogos de la organizacion', () => {
     }
   });
 
-  test('un nombre repetido se explica en el dialogo en espanol', async ({ as, api, data }) => {
+  test('a repeated name is explained in the dialog', async ({ as, api, data }) => {
     const owner = await api('owner');
     const acme = await orgIdBySlug(owner, 'acme');
     const name = data.uniqueName('rep');
@@ -95,18 +95,20 @@ test.describe('catalogos de la organizacion', () => {
     try {
       const page = await as('owner');
       await page.goto(appPath(CATALOGS_PATH));
-      await page.getByRole('tab', { name: 'Prioridades' }).click();
-      await page.getByRole('button', { name: 'Nueva prioridad' }).click();
+      await page.getByRole('tab', { name: 'Priorities' }).click();
+      await page.getByRole('button', { name: 'New priority' }).click();
       const dialog = page.getByRole('dialog');
-      await dialog.getByLabel('Nombre').fill(name);
-      await dialog.getByRole('button', { name: 'Guardar' }).click();
-      await expect(dialog.getByRole('alert')).toContainText('Ya existe un elemento con ese nombre');
+      await dialog.getByLabel('Name').fill(name);
+      await dialog.getByRole('button', { name: 'Save' }).click();
+      await expect(dialog.getByRole('alert')).toContainText(
+        'An item with that name already exists',
+      );
     } finally {
       await removeItem(owner, acme, 'priorities', first.id);
     }
   });
 
-  test('owner reordena las prioridades con los botones y el orden se guarda', async ({
+  test('owner reorders the priorities with the buttons and the order is saved', async ({
     as,
     api,
     data,
@@ -122,9 +124,9 @@ test.describe('catalogos de la organizacion', () => {
     try {
       const page = await as('owner');
       await page.goto(appPath(CATALOGS_PATH));
-      await page.getByRole('tab', { name: 'Prioridades' }).click();
-      await page.getByRole('button', { name: `Subir ${second.name}` }).click();
-      await expect(page.locator('.org-catalogs-page__sr')).toHaveText('Orden actualizado');
+      await page.getByRole('tab', { name: 'Priorities' }).click();
+      await page.getByRole('button', { name: `Move up ${second.name}` }).click();
+      await expect(page.locator('.org-catalogs-page__sr')).toHaveText('Order updated');
 
       const names = (await listCatalog(owner, acme, 'priorities')).map((item) => item.name);
       expect(names.indexOf(second.name)).toBeLessThan(names.indexOf(first.name));
@@ -140,7 +142,7 @@ test.describe('catalogos de la organizacion', () => {
     }
   });
 
-  test('eliminar un tipo en uso pide a que tipo mover las incidencias y las mueve', async ({
+  test('deleting a type in use asks which type to move the issues to and moves them', async ({
     as,
     api,
     data,
@@ -150,15 +152,15 @@ test.describe('catalogos de la organizacion', () => {
     const project = await data.createProject('owner', acme, 'cat');
     const type = await createItem(owner, acme, 'issue-types', data.uniqueName('uso'));
     const standard = (await listCatalog(owner, acme, 'issue-types')).find(
-      (item) => item.name === 'Tarea',
+      (item) => item.name === 'Task',
     );
     expect(standard).toBeDefined();
     try {
       const created = await owner.post('issues', {
         data: {
           project_id: project.id,
-          summary: 'Incidencia con tipo propio',
-          description: 'Prueba de reasignacion',
+          summary: 'Issue with own type',
+          description: 'Reassignment test',
           issue_type_id: type.id,
         },
       });
@@ -168,54 +170,54 @@ test.describe('catalogos de la organizacion', () => {
       const page = await as('owner');
       await page.goto(appPath(CATALOGS_PATH));
       const row = page.locator(`[data-testid="catalog-row"][data-name="${type.name}"]`);
-      await expect(row).toContainText('1 incidencia');
-      await page.getByRole('button', { name: `Eliminar ${type.name}` }).click();
+      await expect(row).toContainText('1 issue');
+      await page.getByRole('button', { name: `Delete ${type.name}` }).click();
 
       const dialog = page.getByRole('dialog');
-      await expect(dialog.getByTestId('catalog-delete-in-use')).toContainText('1 incidencia');
-      await expect(dialog.getByRole('button', { name: 'Eliminar' })).toBeDisabled();
-      await pickSelectOption(page, 'Mover las incidencias a', 'Tarea');
-      await dialog.getByRole('button', { name: 'Eliminar' }).click();
+      await expect(dialog.getByTestId('catalog-delete-in-use')).toContainText('1 issue');
+      await expect(dialog.getByRole('button', { name: 'Delete' })).toBeDisabled();
+      await pickSelectOption(page, 'Move the issues to', 'Task');
+      await dialog.getByRole('button', { name: 'Delete' }).click();
 
       await expect(row).toHaveCount(0);
       const moved = await owner.get(`issues/${issueId}`);
       const body = (await moved.json()) as { data: { issue_type: { name: string } } };
-      expect(body.data.issue_type.name).toBe('Tarea');
+      expect(body.data.issue_type.name).toBe('Task');
     } finally {
       await removeItem(owner, acme, 'issue-types', type.id, standard?.id);
     }
   });
 
-  test('la epica y la subtarea no se pueden eliminar', async ({ as }) => {
+  test('the epic and the subtask cannot be deleted', async ({ as }) => {
     const page = await as('owner');
     await page.goto(appPath(CATALOGS_PATH));
-    await expect(page.getByRole('button', { name: 'Eliminar Épica' })).toBeDisabled();
-    await expect(page.getByRole('button', { name: 'Eliminar Subtarea' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Delete Epic' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Delete Subtask' })).toBeDisabled();
   });
 
   for (const role of ['member', 'guest'] as const) {
-    test(`${role} recibe la pagina 403 en la administracion de catalogos`, async ({ as }) => {
+    test(`${role} gets the 403 page in the catalog administration`, async ({ as }) => {
       const page = await as(role);
       await page.goto(appPath(CATALOGS_PATH));
       await expect(
-        page.getByRole('heading', { name: 'No tienes acceso a esta página' }),
+        page.getByRole('heading', { name: 'You do not have access to this page' }),
       ).toBeVisible();
     });
   }
 
-  test('un miembro lee los catalogos pero el API rechaza cambiarlos', async ({ api }) => {
+  test('a member reads the catalogs but the API refuses to change them', async ({ api }) => {
     const owner = await api('owner');
     const acme = await orgIdBySlug(owner, 'acme');
     const member = await api('member');
     const read = await member.get(`organizations/${acme}/issue-types`);
     expect(read.status()).toBe(200);
     const write = await member.post(`organizations/${acme}/issue-types`, {
-      data: { name: 'No permitido' },
+      data: { name: 'Not allowed' },
     });
     expect(write.status()).toBe(403);
   });
 
-  test('el lider configura los tipos de incidencia del proyecto', async ({ as, api, data }) => {
+  test('the lead configures the issue types of the project', async ({ as, api, data }) => {
     const owner = await api('owner');
     const acme = await orgIdBySlug(owner, 'acme');
     const project = await data.createProject('owner', acme, 'tip');
@@ -231,7 +233,7 @@ test.describe('catalogos de la organizacion', () => {
       await expect(bug).toBeChecked();
       await bug.uncheck();
       await page.getByTestId('project-issue-types-save').getByRole('button').click();
-      await expect(page.getByText('Tipos de incidencia del proyecto guardados')).toBeVisible({
+      await expect(page.getByText('Project issue types saved')).toBeVisible({
         timeout: 5_000,
       });
     }).toPass({ timeout: 30_000 });
@@ -241,6 +243,6 @@ test.describe('catalogos de la organizacion', () => {
       data: { configured: boolean; items: Array<{ name: string }> };
     };
     expect(body.data.configured).toBe(true);
-    expect(body.data.items.map((item) => item.name)).not.toContain('Error');
+    expect(body.data.items.map((item) => item.name)).not.toContain('Bug');
   });
 });
