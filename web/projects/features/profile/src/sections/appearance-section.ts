@@ -15,14 +15,14 @@ interface DensityOption {
 }
 
 const THEME_OPTIONS: readonly ThemeOption[] = [
-  { value: 'light', label: 'Light', hint: 'Light background, the most usual' },
-  { value: 'dark', label: 'Dark', hint: 'Dark background, more comfortable in low light' },
-  { value: 'system', label: 'System', hint: 'Follows the theme of your device' },
+  { value: 'light', label: 'Claro', hint: 'Fondo claro, el más habitual' },
+  { value: 'dark', label: 'Oscuro', hint: 'Fondo oscuro, más cómodo con poca luz' },
+  { value: 'system', label: 'Sistema', hint: 'Sigue el tema de tu dispositivo' },
 ];
 
 const DENSITY_OPTIONS: readonly DensityOption[] = [
-  { value: 'comfortable', label: 'Comfortable', hint: 'Rows with more space between them' },
-  { value: 'compact', label: 'Compact', hint: 'More rows visible in tables' },
+  { value: 'comfortable', label: 'Cómoda', hint: 'Filas con más aire entre sí' },
+  { value: 'compact', label: 'Compacta', hint: 'Más filas visibles en las tablas' },
 ];
 
 /** Theme (light, dark or follow the system) and table density. Both are saved in this browser. */
