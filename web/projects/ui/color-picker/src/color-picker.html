@@ -28,7 +28,9 @@
 
   @if (allowCustom()) {
     <div class="color-picker__custom">
-      <label class="color-picker__custom-label" [attr.for]="inputId"> Custom color (hex) </label>
+      <label class="color-picker__custom-label" [attr.for]="inputId">
+        Color personalizado (hex)
+      </label>
       <div class="color-picker__custom-row">
         @if (customValue(); as custom) {
           <span
