@@ -25,10 +25,10 @@ function item(id: string, name: string, level: -1 | 0 | 1 = 0): CatalogItem {
 }
 
 const ORG_TYPES = [
-  item('epic', 'Epic', 1),
-  item('task', 'Task'),
+  item('epic', 'Épica', 1),
+  item('task', 'Tarea'),
   item('bug', 'Error'),
-  item('sub', 'Subtask', -1),
+  item('sub', 'Subtarea', -1),
 ];
 
 function catalog(projectTypes: CatalogItem[], configured: boolean) {
@@ -64,10 +64,10 @@ describe('ProjectIssueTypesPage', () => {
     await mountSettingsPage(ProjectIssueTypesPage, settingsEnvironment(), [
       { provide: CatalogStore, useValue: store },
     ]);
-    for (const name of ['Epic', 'Task', 'Error', 'Subtask']) {
+    for (const name of ['Épica', 'Tarea', 'Error', 'Subtarea']) {
       expect(checkbox(name).checked).toBe(true);
     }
-    expect(document.body.textContent).toContain('uses all the types of the organization');
+    expect(document.body.textContent).toContain('usa todos los tipos de la organización');
   });
 
   it('keeps the epic and subtask always on', async () => {
@@ -75,9 +75,9 @@ describe('ProjectIssueTypesPage', () => {
     await mountSettingsPage(ProjectIssueTypesPage, settingsEnvironment(), [
       { provide: CatalogStore, useValue: store },
     ]);
-    expect(checkbox('Epic').disabled).toBe(true);
-    expect(checkbox('Subtask').disabled).toBe(true);
-    expect(checkbox('Task').disabled).toBe(false);
+    expect(checkbox('Épica').disabled).toBe(true);
+    expect(checkbox('Subtarea').disabled).toBe(true);
+    expect(checkbox('Tarea').disabled).toBe(false);
   });
 
   it('does not let the last standard type be switched off', async () => {
@@ -85,8 +85,8 @@ describe('ProjectIssueTypesPage', () => {
     await mountSettingsPage(ProjectIssueTypesPage, settingsEnvironment(), [
       { provide: CatalogStore, useValue: store },
     ]);
-    expect(checkbox('Task').checked).toBe(true);
-    expect(checkbox('Task').disabled).toBe(true);
+    expect(checkbox('Tarea').checked).toBe(true);
+    expect(checkbox('Tarea').disabled).toBe(true);
     expect(checkbox('Error').checked).toBe(false);
   });
 
@@ -107,7 +107,7 @@ describe('ProjectIssueTypesPage', () => {
     expect(saveButton()?.disabled).toBe(true);
   });
 
-  it('shows the message when the API refuses the choice', async () => {
+  it('shows the Spanish message when the API refuses the choice', async () => {
     const { store } = catalog(ORG_TYPES, false);
     store.saveProjectIssueTypes = vi.fn(() =>
       throwError(() => ({
@@ -124,9 +124,7 @@ describe('ProjectIssueTypesPage', () => {
     fixture.detectChanges();
     saveButton()?.click();
     fixture.detectChanges();
-    expect(document.querySelector('[role="alert"]')?.textContent).toContain(
-      'at least one standard type',
-    );
+    expect(document.querySelector('[role="alert"]')?.textContent).toContain('al menos un tipo');
   });
 
   it('is read-only for people who cannot edit the project', async () => {
@@ -134,7 +132,7 @@ describe('ProjectIssueTypesPage', () => {
     await mountSettingsPage(ProjectIssueTypesPage, settingsEnvironment({ role: 'contributor' }), [
       { provide: CatalogStore, useValue: store },
     ]);
-    expect(checkbox('Task').disabled).toBe(true);
+    expect(checkbox('Tarea').disabled).toBe(true);
     expect(saveButton()).toBeNull();
   });
 });
