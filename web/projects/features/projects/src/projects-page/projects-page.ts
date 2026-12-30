@@ -65,18 +65,18 @@ import {
 
 const VIEW_STORAGE_KEY = 'corelog.projects.view';
 const SKELETON_CARDS = 6;
-const DATE_FORMAT = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
+const DATE_FORMAT = new Intl.DateTimeFormat('es', { dateStyle: 'medium' });
 
 const COLUMNS: DataTableColumn[] = [
-  { key: 'name', title: 'Project', mobilePrimary: true },
-  { key: 'key', title: 'Key', mobilePrimary: true },
-  { key: 'template', title: 'Template', hideable: true },
-  { key: 'lead', title: 'Assignee', hideable: true },
-  { key: 'updated', title: 'Last activity', hideable: true },
+  { key: 'name', title: 'Proyecto', mobilePrimary: true },
+  { key: 'key', title: 'Clave', mobilePrimary: true },
+  { key: 'template', title: 'Plantilla', hideable: true },
+  { key: 'lead', title: 'Responsable', hideable: true },
+  { key: 'updated', title: 'Última actividad', hideable: true },
 ];
 
 const TEMPLATE_OPTIONS: readonly SelectFieldOption[] = [
-  { value: ALL, label: 'All templates' },
+  { value: ALL, label: 'Todas las plantillas' },
   ...PROJECT_TEMPLATES.map((item) => ({ value: item.value, label: item.label })),
 ];
 
@@ -165,7 +165,7 @@ export class ProjectsPage implements OnInit {
   );
   protected readonly neverCreated = computed(() => this.isEmpty() && !this.filtersActive());
   protected readonly errorMessage = computed(
-    () => this.error()?.message ?? 'The projects could not be loaded.',
+    () => this.error()?.message ?? 'No se pudieron cargar los proyectos.',
   );
   protected readonly pagination = computed(() => ({
     page: this.state().page,
@@ -176,7 +176,7 @@ export class ProjectsPage implements OnInit {
     Math.max(1, Math.ceil(this.total() / this.state().pageSize)),
   );
   protected readonly leadOptions = computed<SelectFieldOption[]>(() => [
-    { value: ALL, label: 'Any owner' },
+    { value: ALL, label: 'Cualquier responsable' },
     ...[...this.leads()].map(([value, label]) => ({ value, label })),
   ]);
 
@@ -291,8 +291,8 @@ export class ProjectsPage implements OnInit {
       error: () =>
         this.notify.error(
           wasStarred
-            ? 'The project could not be removed from favorites.'
-            : 'The project could not be added to favorites.',
+            ? 'No se pudo quitar el proyecto de favoritos.'
+            : 'No se pudo marcar el proyecto como favorito.',
         ),
     });
   }
