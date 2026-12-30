@@ -36,7 +36,7 @@ type childrenResponse struct {
 func (h *Handler) ListChildren(w http.ResponseWriter, r *http.Request) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authenticated"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autenticado"))
 		return
 	}
 	globalRole, _ := appmw.RoleFromContext(r.Context())
