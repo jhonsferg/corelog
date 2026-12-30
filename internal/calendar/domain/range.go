@@ -6,14 +6,14 @@ import (
 	"github.com/jhonsferg/corelog/internal/platform/apperror"
 )
 
-// MaxRangeDays limita la consulta del calendario para que una peticion no lea todo el historial.
+// MaxRangeDays limits the calendar query so that one request does not read the whole history.
 const MaxRangeDays = 366
 
 var (
 	ErrInvalidRange = apperror.WithCode(apperror.KindValidation, "calendar.invalid_range", "invalid calendar range: from must not be after to, and the range is at most one year")
 )
 
-// ValidateRange comprueba que el rango sea coherente y no pase del maximo.
+// ValidateRange checks that the range is consistent and does not exceed the maximum.
 func ValidateRange(from, to time.Time) error {
 	if from.After(to) {
 		return ErrInvalidRange
