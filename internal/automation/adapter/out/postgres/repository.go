@@ -53,13 +53,13 @@ func (r ruleRow) rule() (domain.Rule, error) {
 	out := domain.Rule{ID: r.ID, OrgID: r.OrgID, ProjectID: r.ProjectID, Name: r.Name, Enabled: r.Enabled, CreatedBy: r.CreatedBy,
 		Version: r.Version, RunCount: r.RunCount, LastRunAt: r.LastRunAt, CreatedAt: r.CreatedAt, UpdatedAt: r.UpdatedAt}
 	if err := json.Unmarshal(r.Trigger, &out.Trigger); err != nil {
-		return out, internal("regla corrupta: disparador", err)
+		return out, internal("corrupt rule: trigger", err)
 	}
 	if err := json.Unmarshal(r.Conditions, &out.Conditions); err != nil {
-		return out, internal("regla corrupta: condiciones", err)
+		return out, internal("corrupt rule: conditions", err)
 	}
 	if err := json.Unmarshal(r.Actions, &out.Actions); err != nil {
-		return out, internal("regla corrupta: acciones", err)
+		return out, internal("corrupt rule: actions", err)
 	}
 	if out.Conditions == nil {
 		out.Conditions = []domain.Condition{}
@@ -106,7 +106,7 @@ func documents(rule *domain.Rule) (trig, conds, acts string, err error) {
 func (r *Repository) Create(ctx context.Context, rule *domain.Rule) error {
 	t, c, a, err := documents(rule)
 	if err != nil {
-		return internal("no se pudo codificar la regla", err)
+		return internal("could not encode the rule", err)
 	}
 	err = sqlx.GetContext(ctx, r.ext(ctx), &rule.ID, `
 		INSERT INTO automation_rules (organization_id, project_id, name, enabled, trigger, conditions, actions, created_by,
@@ -114,7 +114,7 @@ func (r *Repository) Create(ctx context.Context, rule *domain.Rule) error {
 		VALUES ($1, $2, $3, $4, $5::jsonb, $6::jsonb, $7::jsonb, $8, 1, $9, $9) RETURNING id`,
 		rule.OrgID, rule.ProjectID, rule.Name, rule.Enabled, t, c, a, rule.CreatedBy, rule.CreatedAt)
 	if err != nil {
-		return internal("no se pudo guardar la regla", err)
+		return internal("could not save the rule", err)
 	}
 	return nil
 }
@@ -127,7 +127,7 @@ func (r *Repository) Get(ctx context.Context, id uuid.UUID) (domain.Rule, error)
 		return domain.Rule{}, domain.ErrNotFound
 	}
 	if err != nil {
-		return domain.Rule{}, internal("no se pudo leer la regla", err)
+		return domain.Rule{}, internal("could not read the rule", err)
 	}
 	return row.rule()
 }
@@ -137,7 +137,7 @@ func (r *Repository) ListByProject(ctx context.Context, projectID uuid.UUID) ([]
 	var rows []ruleRow
 	if err := sqlx.SelectContext(ctx, r.ext(ctx), &rows,
 		`SELECT `+ruleColumns+` FROM automation_rules WHERE project_id = $1 AND deleted_at IS NULL ORDER BY created_at, id`, projectID); err != nil {
-		return nil, internal("no se pudieron listar las reglas", err)
+		return nil, internal("could not list the rules", err)
 	}
 	return rules(rows)
 }
@@ -146,7 +146,7 @@ func (r *Repository) ListByProject(ctx context.Context, projectID uuid.UUID) ([]
 func (r *Repository) Update(ctx context.Context, rule *domain.Rule) error {
 	t, c, a, err := documents(rule)
 	if err != nil {
-		return internal("no se pudo codificar la regla", err)
+		return internal("could not encode the rule", err)
 	}
 	var version int
 	err = sqlx.GetContext(ctx, r.ext(ctx), &version, `
@@ -158,7 +158,7 @@ func (r *Repository) Update(ctx context.Context, rule *domain.Rule) error {
 		return domain.ErrVersionConflict
 	}
 	if err != nil {
-		return internal("no se pudo actualizar la regla", err)
+		return internal("could not update the rule", err)
 	}
 	rule.Version = version
 	return nil
@@ -173,7 +173,7 @@ func (r *Repository) SetEnabled(ctx context.Context, id uuid.UUID, enabled bool,
 		return domain.Rule{}, domain.ErrNotFound
 	}
 	if err != nil {
-		return domain.Rule{}, internal("no se pudo actualizar la regla", err)
+		return domain.Rule{}, internal("could not update the rule", err)
 	}
 	return row.rule()
 }
@@ -184,7 +184,7 @@ func (r *Repository) Delete(ctx context.Context, id uuid.UUID) error {
 	res, err := r.ext(ctx).ExecContext(ctx,
 		`UPDATE automation_rules SET deleted_at = now(), enabled = FALSE WHERE id = $1 AND deleted_at IS NULL`, id)
 	if err != nil {
-		return internal("no se pudo eliminar la regla", err)
+		return internal("could not delete the rule", err)
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
 		return domain.ErrNotFound
@@ -200,7 +200,7 @@ func (r *Repository) ProjectOrg(ctx context.Context, projectID uuid.UUID) (uuid.
 		return uuid.Nil, false, nil
 	}
 	if err != nil {
-		return uuid.Nil, false, internal("no se pudo leer el proyecto", err)
+		return uuid.Nil, false, internal("could not read the project", err)
 	}
 	return org, true, nil
 }
@@ -211,7 +211,7 @@ func (r *Repository) ActiveFor(ctx context.Context, orgID, projectID uuid.UUID) 
 	err := sqlx.SelectContext(ctx, r.ext(ctx), &rows, `SELECT `+ruleColumns+` FROM automation_rules
 		WHERE organization_id = $1 AND enabled AND deleted_at IS NULL AND (project_id = $2 OR project_id IS NULL) ORDER BY created_at, id`, orgID, projectID)
 	if err != nil {
-		return nil, internal("no se pudieron cargar las reglas activas", err)
+		return nil, internal("could not load the active rules", err)
 	}
 	return rules(rows)
 }
@@ -222,7 +222,7 @@ func (r *Repository) ActiveScheduled(ctx context.Context) ([]domain.Rule, error)
 	err := sqlx.SelectContext(ctx, r.ext(ctx), &rows, `SELECT `+ruleColumns+` FROM automation_rules
 		WHERE enabled AND deleted_at IS NULL AND trigger->>'type' = 'scheduled' ORDER BY created_at, id`)
 	if err != nil {
-		return nil, internal("no se pudieron cargar las reglas programadas", err)
+		return nil, internal("could not load the scheduled rules", err)
 	}
 	return rules(rows)
 }
@@ -235,14 +235,14 @@ func (r *Repository) RecordRun(ctx context.Context, run *domain.Run) error {
 		VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
 		run.RuleID, run.EventID, run.IssueID, run.Status, run.Detail, run.CreatedAt)
 	if err != nil {
-		return internal("no se pudo registrar la ejecucion", err)
+		return internal("could not record the run", err)
 	}
 	if run.Status == domain.RunSkipped {
 		return nil
 	}
 	if _, err := ex.ExecContext(ctx,
 		`UPDATE automation_rules SET run_count = run_count + 1, last_run_at = $2 WHERE id = $1`, run.RuleID, run.CreatedAt); err != nil {
-		return internal("no se pudo actualizar la regla", err)
+		return internal("could not update the rule", err)
 	}
 	return nil
 }
@@ -250,7 +250,7 @@ func (r *Repository) RecordRun(ctx context.Context, run *domain.Run) error {
 // TouchScheduled sets last_run_at.
 func (r *Repository) TouchScheduled(ctx context.Context, id uuid.UUID, at time.Time) error {
 	if _, err := r.ext(ctx).ExecContext(ctx, `UPDATE automation_rules SET last_run_at = $2 WHERE id = $1`, id, at); err != nil {
-		return internal("no se pudo actualizar la regla", err)
+		return internal("could not update the rule", err)
 	}
 	return nil
 }
@@ -261,7 +261,7 @@ func (r *Repository) CountRunsSince(ctx context.Context, ruleID uuid.UUID, since
 	err := sqlx.GetContext(ctx, r.ext(ctx), &n, `
 		SELECT count(*) FROM automation_runs WHERE rule_id = $1 AND created_at >= $2 AND status <> 'skipped'`, ruleID, since)
 	if err != nil {
-		return 0, internal("no se pudieron contar las ejecuciones", err)
+		return 0, internal("could not count the runs", err)
 	}
 	return n, nil
 }
@@ -283,7 +283,7 @@ func (r *Repository) ListRuns(ctx context.Context, ruleID uuid.UUID, status stri
 		  AND EXISTS (SELECT 1 FROM automation_rules ar WHERE ar.id = rule_id AND ar.deleted_at IS NULL)
 		ORDER BY created_at DESC, id LIMIT $3`, ruleID, status, limit)
 	if err != nil {
-		return nil, internal("no se pudieron listar las ejecuciones", err)
+		return nil, internal("could not list the runs", err)
 	}
 	out := make([]domain.Run, len(rows))
 	for i, row := range rows {
