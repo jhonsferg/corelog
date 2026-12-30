@@ -25,7 +25,7 @@
             Version {{ doc.version }}
             @if (doc.effectiveFrom) {
               <span aria-hidden="true">·</span>
-              Effective since {{ doc.effectiveFrom | date: 'dd/MM/yyyy' }}
+              Effective since {{ doc.effectiveFrom | date: 'MM/dd/yyyy' }}
             }
           </p>
           <app-rich-text-view class="legal-document-dialog__body" [value]="doc.bodyMarkdown" />
