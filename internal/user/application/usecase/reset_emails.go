@@ -14,14 +14,14 @@ func resetEmail(to, name, baseURL, token string) mailer.Message {
 	link := actionLink(baseURL, "/reset-password", token)
 	greeting := greetingFor(name)
 	text := greeting + "\n\n" +
-		"Recibimos una solicitud para restablecer la contraseña de tu cuenta de CoreLog.\n" +
-		"Usa este enlace dentro de la próxima hora:\n\n" + link + "\n\n" +
-		"Si no fuiste tú, ignora este mensaje: tu contraseña no cambiará.\n"
+		"We received a request to reset the password of your CoreLog account.\n" +
+		"Use this link within the next hour:\n\n" + link + "\n\n" +
+		"If it was not you, ignore this message: your password will not change.\n"
 	page := "<p>" + html.EscapeString(greeting) + "</p>" +
-		"<p>Recibimos una solicitud para restablecer la contraseña de tu cuenta de CoreLog.</p>" +
-		"<p><a href=\"" + html.EscapeString(link) + "\">Restablecer mi contraseña</a> (válido durante una hora)</p>" +
-		"<p>Si no fuiste tú, ignora este mensaje: tu contraseña no cambiará.</p>"
-	return mailer.Message{To: to, Subject: "Restablece tu contraseña de CoreLog", Text: text, HTML: page}
+		"<p>We received a request to reset the password of your CoreLog account.</p>" +
+		"<p><a href=\"" + html.EscapeString(link) + "\">Reset my password</a> (valid for one hour)</p>" +
+		"<p>If it was not you, ignore this message: your password will not change.</p>"
+	return mailer.Message{To: to, Subject: "Reset your CoreLog password", Text: text, HTML: page}
 }
 
 // verificationEmail builds the email verification message (frontend route /verify-email).
@@ -29,20 +29,20 @@ func verificationEmail(to, name, baseURL, token string) mailer.Message {
 	link := actionLink(baseURL, "/verify-email", token)
 	greeting := greetingFor(name)
 	text := greeting + "\n\n" +
-		"Confirma tu correo electrónico para terminar de configurar tu cuenta de CoreLog:\n\n" + link + "\n\n" +
-		"El enlace es válido durante 24 horas. Si no creaste la cuenta, ignora este mensaje.\n"
+		"Confirm your email address to finish setting up your CoreLog account:\n\n" + link + "\n\n" +
+		"The link is valid for 24 hours. If you did not create the account, ignore this message.\n"
 	page := "<p>" + html.EscapeString(greeting) + "</p>" +
-		"<p>Confirma tu correo electrónico para terminar de configurar tu cuenta de CoreLog.</p>" +
-		"<p><a href=\"" + html.EscapeString(link) + "\">Verificar mi correo</a> (válido durante 24 horas)</p>" +
-		"<p>Si no creaste la cuenta, ignora este mensaje.</p>"
-	return mailer.Message{To: to, Subject: "Verifica tu correo de CoreLog", Text: text, HTML: page}
+		"<p>Confirm your email address to finish setting up your CoreLog account.</p>" +
+		"<p><a href=\"" + html.EscapeString(link) + "\">Verify my email</a> (valid for 24 hours)</p>" +
+		"<p>If you did not create the account, ignore this message.</p>"
+	return mailer.Message{To: to, Subject: "Verify your CoreLog email", Text: text, HTML: page}
 }
 
 func greetingFor(name string) string {
 	if name = strings.TrimSpace(name); name != "" {
-		return "Hola " + name + ","
+		return "Hello " + name + ","
 	}
-	return "Hola,"
+	return "Hello,"
 }
 
 func actionLink(baseURL, path, token string) string {
