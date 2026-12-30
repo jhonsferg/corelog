@@ -7,7 +7,7 @@ import { expect, test } from '../../fixtures/test.ts';
 test.describe('accept invitations (/invite/:token)', () => {
   test('unknown token shows the not valid state', async ({ as }) => {
     const page = await as('member');
-    await page.goto(appPath('/invite/token-que-no-existe-e2e'));
+    await page.goto(appPath('/invite/token-that-does-not-exist-e2e'));
     await expect(page.getByText('This link is not valid.')).toBeVisible();
   });
 
