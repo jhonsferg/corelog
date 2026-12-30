@@ -39,7 +39,7 @@ describe('scheme grid', () => {
     expect(diffGrids(before, after, ORDER)).toEqual([
       {
         permission: 'create_issue',
-        label: 'Crear incidencias',
+        label: 'Create issues',
         added: ['viewer'],
         removed: ['contributor'],
       },
