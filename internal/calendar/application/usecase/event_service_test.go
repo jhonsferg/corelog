@@ -39,7 +39,7 @@ func newMemRepo() *memRepo {
 func (m *memRepo) OrganizationFor(_ context.Context, userID, requested uuid.UUID) (uuid.UUID, error) {
 	org, ok := m.orgs[userID]
 	if !ok || (requested != uuid.Nil && requested != org) {
-		return uuid.Nil, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidEvent, "you do not belong to any organization")
+		return uuid.Nil, apperror.WithCode(apperror.KindValidation, domain.CodeInvalidEvent, "no perteneces a ninguna organización")
 	}
 	return org, nil
 }
@@ -205,7 +205,7 @@ func newEnv() *env {
 func viewer(id uuid.UUID) port.Viewer { return port.Viewer{UserID: id, GlobalRole: "user"} }
 
 func (e *env) input() port.EventInput {
-	return port.EventInput{Title: "Meeting", StartsAt: time.Date(2026, 12, 7, 9, 0, 0, 0, time.UTC), EndsAt: time.Date(2026, 12, 7, 10, 0, 0, 0, time.UTC)}
+	return port.EventInput{Title: "Reunión", StartsAt: time.Date(2026, 12, 7, 9, 0, 0, 0, time.UTC), EndsAt: time.Date(2026, 12, 7, 10, 0, 0, 0, time.UTC)}
 }
 
 func wantErr(t *testing.T, err error, kind apperror.Kind, code string) {
@@ -298,7 +298,7 @@ func TestUpdatePermissionsAndExceptionsReset(t *testing.T) {
 		t.Fatal(err)
 	}
 	id := created.Event.ID
-	title := "New"
+	title := "Nuevo"
 
 	// A project member with edit rights can edit; one without gets 403 (the event is visible to them).
 	view, err := e.svc.Update(ctx, viewer(e.member), id, nil, port.EventPatch{Title: &title})
@@ -358,7 +358,7 @@ func TestOccurrenceOverrides(t *testing.T) {
 	created, _ := e.svc.Create(ctx, viewer(e.owner), in)
 	id := created.Event.ID
 	occ := time.Date(2026, 12, 14, 9, 0, 0, 0, time.UTC)
-	title, moved := "This time in room B", time.Date(2026, 12, 14, 15, 0, 0, 0, time.UTC)
+	title, moved := "Esta vez en la sala B", time.Date(2026, 12, 14, 15, 0, 0, 0, time.UTC)
 
 	view, err := e.svc.Update(ctx, viewer(e.owner), id, &occ, port.EventPatch{Title: &title, StartsAt: &moved})
 	if err != nil || len(view.Event.Exceptions) != 1 || *view.Event.Exceptions[0].Override.Title != title {
@@ -396,7 +396,7 @@ func TestOccurrenceOverrides(t *testing.T) {
 	if res.Items[0].Title != title || !res.Items[0].StartsAt.Equal(moved) || res.Items[0].OccurrenceStart == nil || !res.Items[0].OccurrenceStart.Equal(occ) || res.Items[0].Location != loc {
 		t.Fatalf("first item: %+v", res.Items[0])
 	}
-	if !res.Items[1].Recurring || res.Items[1].Title != "Meeting" {
+	if !res.Items[1].Recurring || res.Items[1].Title != "Reunión" {
 		t.Fatalf("second item: %+v", res.Items[1])
 	}
 }
@@ -506,7 +506,7 @@ func TestFeedTokenLifecycle(t *testing.T) {
 		t.Fatal("the raw token must not be stored")
 	}
 	body, err := e.svc.RenderFeed(ctx, first.Token)
-	if err != nil || !strings.HasPrefix(body, "BEGIN:VCALENDAR\r\n") || !strings.Contains(body, "SUMMARY:Meeting") {
+	if err != nil || !strings.HasPrefix(body, "BEGIN:VCALENDAR\r\n") || !strings.Contains(body, "SUMMARY:Reunión") {
 		t.Fatalf("feed: %v\n%s", err, body)
 	}
 	// Rotation invalidates the previous token.
