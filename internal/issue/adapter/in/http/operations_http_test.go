@@ -46,7 +46,7 @@ func (f *fakeOps) MoveIssue(context.Context, uuid.UUID, uuid.UUID, string, issue
 	if f.moveErr != nil {
 		return nil, f.moveErr
 	}
-	return &issueport.MoveResult{Issue: f.issue, Warnings: []string{"warning"}}, nil
+	return &issueport.MoveResult{Issue: f.issue, Warnings: []string{"aviso"}}, nil
 }
 
 func (f *fakeOps) ConvertIssue(context.Context, uuid.UUID, uuid.UUID, string, issueport.ConvertInput) (*issueport.PatchResult, error) {
@@ -61,7 +61,7 @@ func (f *fakeOps) ExportIssues(_ context.Context, _ uuid.UUID, _ string, _ issue
 	return emit(f.batch)
 }
 
-func (f *fakeOps) ExportFileName() string { return "issues-2026-11-27.csv" }
+func (f *fakeOps) ExportFileName() string { return "incidencias-2026-11-27.csv" }
 
 var _ issueport.IssueOperations = (*fakeOps)(nil)
 
@@ -205,7 +205,7 @@ func TestOperationsHTTP_ExportWritesBOMHeaderAndEscapedCells(t *testing.T) {
 	if ct := rec.Header().Get("Content-Type"); !strings.HasPrefix(ct, "text/csv") {
 		t.Fatalf("content type = %q", ct)
 	}
-	if cd := rec.Header().Get("Content-Disposition"); !strings.Contains(cd, "issues-2026-11-27.csv") {
+	if cd := rec.Header().Get("Content-Disposition"); !strings.Contains(cd, "incidencias-2026-11-27.csv") {
 		t.Fatalf("content disposition = %q", cd)
 	}
 	if rec.Header().Get("X-Export-Truncated") != "true" {
@@ -215,7 +215,7 @@ func TestOperationsHTTP_ExportWritesBOMHeaderAndEscapedCells(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Join(rows[0], "|") != "Key|Summary|Reported by|Labels" {
+	if strings.Join(rows[0], "|") != "Clave|Resumen|Reportado por|Etiquetas" {
 		t.Fatalf("header = %v", rows[0])
 	}
 	if rows[1][0] != "CORE-7" || rows[1][1] != "'=HYPERLINK(\"http://x\")" || rows[1][2] != "Ana" || rows[1][3] != "backend, deuda" {
@@ -235,12 +235,12 @@ func TestOperationsHTTP_MoveReturnsWarningsAndMapsErrors(t *testing.T) {
 	r, _ := opsRouter(t, &fakeOps{issue: issue})
 	target := uuid.NewString()
 	rec := do(t, r, http.MethodPost, "/issues/"+issue.ID.String()+"/move", bearer(t, uuid.New()), `{"project_id":"`+target+`"}`)
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"warnings":["warning"]`) {
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"warnings":["aviso"]`) {
 		t.Fatalf("move = %d %s", rec.Code, rec.Body.String())
 	}
 
-	mapping := apperror.WithCode(apperror.KindValidation, "issue.move_mapping_required", "give the mapping").WithDetails(
-		apperror.FieldError{Field: "field_mapping.issue_type.x", Message: "choose a value"})
+	mapping := apperror.WithCode(apperror.KindValidation, "issue.move_mapping_required", "indica el mapeo").WithDetails(
+		apperror.FieldError{Field: "field_mapping.issue_type.x", Message: "elija un valor"})
 	r, _ = opsRouter(t, &fakeOps{moveErr: mapping})
 	rec = do(t, r, http.MethodPost, "/issues/"+issue.ID.String()+"/move", bearer(t, uuid.New()), `{"project_id":"`+target+`"}`)
 	if rec.Code != http.StatusUnprocessableEntity || !strings.Contains(rec.Body.String(), "issue.move_mapping_required") {
