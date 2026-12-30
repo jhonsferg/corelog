@@ -56,7 +56,7 @@ func newFixture(t *testing.T) *fixture {
 	repo.db = countingQuerier{DB: db, n: counter}
 	f := &fixture{t: t, db: db, repo: repo, counter: counter, user: uuid.New(), project: uuid.New(), other: uuid.New()}
 	f.exec(`INSERT INTO users (id, name, display_name, email, password_hash, role) VALUES ($1, 'ana', 'Ana', 'ana@example.test', 'x', 'user')`, f.user)
-	f.exec(`INSERT INTO projects (id, organization_id, key, name, type, template, lead_id, visibility) VALUES ($1, $3, 'RMP', 'Roadmap', 'kanban', 'scrum', $4, 'open'), ($2, $3, 'OTR', 'Otro', 'kanban', 'scrum', $4, 'open')`, f.project, f.other, defaultOrg, f.user)
+	f.exec(`INSERT INTO projects (id, organization_id, key, name, type, template, lead_id, visibility) VALUES ($1, $3, 'RMP', 'Roadmap', 'kanban', 'scrum', $4, 'open'), ($2, $3, 'OTR', 'Other', 'kanban', 'scrum', $4, 'open')`, f.project, f.other, defaultOrg, f.user)
 	return f
 }
 
@@ -89,9 +89,9 @@ func TestEpicsDerivationAndStatementCountPostgres(t *testing.T) {
 	p := f.project
 	first := f.issue(spec{project: p, kind: "epic", summary: "Plataforma", status: "open", start: "2026-01-05", due: "2026-02-20", assignee: f.user})
 	second := f.issue(spec{project: p, kind: "epic", summary: "Pagos", status: "open"})
-	f.issue(spec{project: p, kind: "epic", summary: "Vacía", status: "closed"})
-	f.issue(spec{project: f.other, kind: "epic", summary: "De otro proyecto", status: "open"})
-	f.issue(spec{project: p, kind: "task", summary: "Una tarea no es épica", status: "open"})
+	f.issue(spec{project: p, kind: "epic", summary: "Empty", status: "closed"})
+	f.issue(spec{project: f.other, kind: "epic", summary: "From another project", status: "open"})
+	f.issue(spec{project: p, kind: "task", summary: "A task is not an epic", status: "open"})
 	pt := func(v float64) *float64 { return &v }
 	f.issue(spec{project: p, kind: "story", summary: "h1", status: "closed", parent: &first, start: "2026-01-10", due: "2026-01-20", points: pt(3)})
 	f.issue(spec{project: p, kind: "story", summary: "h2", status: "in_progress", parent: &first, due: "2026-03-30", points: pt(2)})
@@ -131,12 +131,12 @@ func TestEpicsDerivationAndStatementCountPostgres(t *testing.T) {
 		t.Fatalf("derived epic: %+v", pagos)
 	}
 	// The due-only child contributes its due date as the start when it has no start date.
-	f.issue(spec{project: p, kind: "story", summary: "solo fin", status: "open", parent: &second, due: "2026-03-15"})
+	f.issue(spec{project: p, kind: "story", summary: "end only", status: "open", parent: &second, due: "2026-03-15"})
 	if _, rows := measure(); rows[1].ChildStart.Format("2006-01-02") != "2026-03-15" && rows[0].ChildStart.Format("2006-01-02") != "2026-03-15" {
 		t.Fatalf("due-only child start: %+v", rows)
 	}
-	if byKey["Vacía"].StatusCategory != "done" || byKey["Vacía"].Total != 0 || byKey["Vacía"].ChildStart != nil {
-		t.Fatalf("empty epic: %+v", byKey["Vacía"])
+	if byKey["Empty"].StatusCategory != "done" || byKey["Empty"].Total != 0 || byKey["Empty"].ChildStart != nil {
+		t.Fatalf("empty epic: %+v", byKey["Empty"])
 	}
 
 	// The number of statements does not grow with the epics.
