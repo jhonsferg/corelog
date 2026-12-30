@@ -13,7 +13,7 @@ function flatten(value: unknown, prefix: string, out: Map<string, string>): void
   }
   if (Array.isArray(value)) {
     if (value.length === 0 || value.every((item) => typeof item !== 'object' || item === null)) {
-      out.set(prefix || '(value)', value.map((item) => String(item)).join(', ') || '[]');
+      out.set(prefix || '(valor)', value.map((item) => String(item)).join(', ') || '[]');
       return;
     }
     value.forEach((item, index) => flatten(item, `${prefix}[${index}]`, out));
@@ -25,7 +25,7 @@ function flatten(value: unknown, prefix: string, out: Map<string, string>): void
     for (const [key, child] of entries) flatten(child, prefix ? `${prefix}.${key}` : key, out);
     return;
   }
-  out.set(prefix || '(value)', String(value));
+  out.set(prefix || '(valor)', String(value));
 }
 
 /** Key/value rows comparing the state before and after an action. Values are text, never markup. */
