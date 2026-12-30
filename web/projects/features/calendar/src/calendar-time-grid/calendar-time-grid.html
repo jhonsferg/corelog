@@ -10,7 +10,7 @@
         type="button"
         class="calendar-time-grid__day"
         [class.calendar-time-grid__day--today]="column.iso === today"
-        [attr.aria-label]="'View the day ' + headerLabel(column.date)"
+        [attr.aria-label]="'Ver el día ' + headerLabel(column.date)"
         [attr.aria-current]="column.iso === today ? 'date' : null"
         (click)="dayOpened.emit(column.date)"
       >
@@ -21,7 +21,7 @@
   </div>
 
   <div class="calendar-time-grid__allday" role="row" data-testid="calendar-allday">
-    <span class="calendar-time-grid__gutter calendar-time-grid__gutter--label">All day</span>
+    <span class="calendar-time-grid__gutter calendar-time-grid__gutter--label">Todo el día</span>
     @for (column of columns(); track column.iso) {
       <div
         class="calendar-time-grid__allday-cell"
