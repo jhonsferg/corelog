@@ -14,10 +14,10 @@ describe('ProjectRolesPage', () => {
 
   it('explains each role from the scheme', async () => {
     await mountSettingsPage(ProjectRolesPage, settingsEnvironment());
-    expect(card('lead')).toContain('Editar el proyecto');
-    expect(card('viewer')).toContain('Ver el proyecto');
-    expect(card('viewer')).not.toContain('Crear incidencias');
-    expect(document.body.textContent).toContain('permisos estándar');
+    expect(card('lead')).toContain('Edit the project');
+    expect(card('viewer')).toContain('View the project');
+    expect(card('viewer')).not.toContain('Create issues');
+    expect(document.body.textContent).toContain('standard permissions');
   });
 
   it('reflects a customized scheme', async () => {
@@ -27,8 +27,8 @@ describe('ProjectRolesPage', () => {
         scheme: schemeOf({ ...SAMPLE_GRANTS, create_issue: ['lead', 'viewer'] }, false),
       }),
     );
-    expect(card('viewer')).toContain('Crear incidencias');
-    expect(card('contributor')).not.toContain('Crear incidencias');
-    expect(document.body.textContent).toContain('personalizados');
+    expect(card('viewer')).toContain('Create issues');
+    expect(card('contributor')).not.toContain('Create issues');
+    expect(document.body.textContent).toContain('custom');
   });
 });
