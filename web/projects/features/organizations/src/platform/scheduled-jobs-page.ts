@@ -28,12 +28,12 @@ import {
 export const JOBS_REFRESH_SECONDS = 10;
 
 const COLUMNS: DataTableColumn[] = [
-  { key: 'name', title: 'Trabajo', field: 'name', mobilePrimary: true },
-  { key: 'status', title: 'Última ejecución', mobilePrimary: true },
-  { key: 'schedule', title: 'Frecuencia' },
-  { key: 'started', title: 'Empezó' },
-  { key: 'duration', title: 'Duración', align: 'right' },
-  { key: 'success', title: 'Último éxito' },
+  { key: 'name', title: 'Job', field: 'name', mobilePrimary: true },
+  { key: 'status', title: 'Last run', mobilePrimary: true },
+  { key: 'schedule', title: 'Schedule' },
+  { key: 'started', title: 'Started' },
+  { key: 'duration', title: 'Duration', align: 'right' },
+  { key: 'success', title: 'Last success' },
   { key: 'error', title: 'Error', ellipsis: true },
 ];
 
@@ -90,7 +90,7 @@ export class ScheduledJobsPage {
   }
 
   protected statusLabel(job: ScheduledJob): string {
-    return job.lastRun ? RUN_STATUS_LABELS[job.lastRun.status] : 'Sin ejecuciones';
+    return job.lastRun ? RUN_STATUS_LABELS[job.lastRun.status] : 'No runs';
   }
 
   protected statusTone(job: ScheduledJob): Tone {
