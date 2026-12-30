@@ -24,117 +24,117 @@ export interface EventInfo {
 export const EVENT_GROUPS: readonly EventGroup[] = [
   {
     id: 'issues',
-    title: 'Issues',
+    title: 'Incidencias',
     events: [
       {
         event: 'issue_created',
-        label: 'An issue is created',
-        hint: 'Someone reports a new issue.',
+        label: 'Se crea una incidencia',
+        hint: 'Alguien registra una incidencia nueva.',
       },
       {
         event: 'issue_assigned',
-        label: 'An issue is assigned',
-        hint: 'An issue changes assignee.',
+        label: 'Se asigna una incidencia',
+        hint: 'Una incidencia cambia de responsable.',
       },
       {
         event: 'issue_updated',
-        label: 'An issue is edited',
-        hint: 'Fields such as the title, priority or date change.',
+        label: 'Se edita una incidencia',
+        hint: 'Cambian campos como el título, la prioridad o la fecha.',
       },
       {
         event: 'issue_transitioned',
-        label: 'Changes status',
-        hint: 'The issue moves to another status of the workflow.',
+        label: 'Cambia de estado',
+        hint: 'La incidencia pasa a otro estado del flujo.',
       },
       {
         event: 'issue_resolved',
-        label: 'An issue is resolved',
-        hint: 'The issue is marked as resolved.',
+        label: 'Se resuelve una incidencia',
+        hint: 'La incidencia se marca como resuelta.',
       },
     ],
   },
   {
     id: 'comments',
-    title: 'Comments and mentions',
+    title: 'Comentarios y menciones',
     events: [
       {
         event: 'issue_commented',
-        label: 'New comment',
-        hint: 'Someone comments on an issue.',
+        label: 'Nuevo comentario',
+        hint: 'Alguien comenta en una incidencia.',
       },
       {
         event: 'issue_mentioned',
-        label: 'You are mentioned',
-        hint: 'Someone writes a mention with @.',
+        label: 'Te mencionan',
+        hint: 'Alguien escribe una mención con @.',
       },
       {
         event: 'comment_edited',
-        label: 'A comment is edited',
-        hint: 'An already published comment changes.',
+        label: 'Se edita un comentario',
+        hint: 'Un comentario ya publicado cambia.',
       },
     ],
   },
   {
     id: 'time',
-    title: 'Time',
+    title: 'Tiempo',
     events: [
       {
         event: 'worklog_logged',
-        label: 'Time is logged',
-        hint: 'Someone logs time worked on an issue.',
+        label: 'Se registra tiempo',
+        hint: 'Alguien anota tiempo trabajado en una incidencia.',
       },
     ],
   },
   {
     id: 'releases',
-    title: 'Versions and sprints',
+    title: 'Versiones y sprints',
     events: [
       {
         event: 'version_released',
-        label: 'A version is released',
-        hint: 'A version of the project is marked as released.',
+        label: 'Se publica una versión',
+        hint: 'Una versión del proyecto se marca como publicada.',
       },
-      { event: 'sprint_started', label: 'A sprint starts', hint: 'A sprint starts.' },
+      { event: 'sprint_started', label: 'Empieza un sprint', hint: 'Se inicia un sprint.' },
       {
         event: 'sprint_completed',
-        label: 'A sprint ends',
-        hint: 'A sprint is closed.',
+        label: 'Termina un sprint',
+        hint: 'Se cierra un sprint.',
       },
     ],
   },
   {
     id: 'filters',
-    title: 'Filters',
+    title: 'Filtros',
     events: [
       {
         event: 'filter_subscription',
-        label: 'Filter subscription',
-        hint: 'The scheduled summary of a saved filter arrives.',
+        label: 'Suscripción de un filtro',
+        hint: 'Llega el resumen programado de un filtro guardado.',
       },
     ],
   },
 ];
 
 export const CHANNEL_LABELS: Readonly<Record<NotificationChannel, string>> = {
-  in_app: 'In the application',
-  email: 'Email',
+  in_app: 'En la aplicación',
+  email: 'Correo',
 };
 
 /** Recipients that need no extra data, in the order the add menu lists them. */
 export const SIMPLE_RECIPIENTS: readonly { type: NotificationRecipientType; label: string }[] = [
-  { type: 'reporter', label: 'Reporter' },
-  { type: 'assignee', label: 'Assignee' },
-  { type: 'watchers', label: 'Followers' },
-  { type: 'project_lead', label: 'Project lead' },
-  { type: 'component_lead', label: 'Component lead' },
-  { type: 'mentioned', label: 'Mentioned people' },
-  { type: 'reply_target', label: 'Author of the replied comment' },
+  { type: 'reporter', label: 'Quien reportó' },
+  { type: 'assignee', label: 'Responsable' },
+  { type: 'watchers', label: 'Seguidores' },
+  { type: 'project_lead', label: 'Líder del proyecto' },
+  { type: 'component_lead', label: 'Líder del componente' },
+  { type: 'mentioned', label: 'Personas mencionadas' },
+  { type: 'reply_target', label: 'Autor del comentario respondido' },
 ];
 
 export const ROLE_LABELS: Readonly<Record<string, string>> = {
-  lead: 'Project leads',
-  contributor: 'Contributors',
-  viewer: 'Viewers',
+  lead: 'Líderes del proyecto',
+  contributor: 'Colaboradores',
+  viewer: 'Observadores',
 };
 
 /** One row of the matrix while it is being edited. */
@@ -267,9 +267,9 @@ export function recipientLabel(
     case 'user':
       return names.person(recipient.id ?? '');
     case 'team':
-      return `Team ${names.team(recipient.id ?? '')}`;
+      return `Equipo ${names.team(recipient.id ?? '')}`;
     case 'role':
-      return ROLE_LABELS[recipient.role ?? ''] ?? `Role ${recipient.role ?? ''}`;
+      return ROLE_LABELS[recipient.role ?? ''] ?? `Rol ${recipient.role ?? ''}`;
     default:
       return SIMPLE_RECIPIENTS.find((s) => s.type === recipient.type)?.label ?? recipient.type;
   }
