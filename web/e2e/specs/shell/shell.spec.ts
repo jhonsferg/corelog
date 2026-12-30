@@ -79,7 +79,7 @@ test.describe('top navigation and account', () => {
     const page = await context.newPage();
     await loginViaUi(page, user.email, user.password);
     await page.goto(appPath('/issues'));
-    const menu = page.getByRole('button', { name: /^Menu of / });
+    const menu = page.locator('.user-menu__trigger');
     const darkSelected = async () => {
       await menu.click();
       const checked = await page
@@ -141,13 +141,13 @@ test.describe('context sidebar', () => {
     const page = await openProfileSection(as, 'owner');
     const menu = sideMenu(page);
     await expect(menu).toBeVisible();
-    await page.getByRole('button', { name: 'Collapse side menu' }).click();
-    await expect(page.getByRole('button', { name: 'Expand side menu' })).toBeVisible();
+    await page.getByRole('button', { name: 'Collapse menu' }).click();
+    await expect(page.getByRole('button', { name: 'Expand menu' })).toBeVisible();
 
     await page.reload();
-    await expect(page.getByRole('button', { name: 'Expand side menu' })).toBeVisible();
-    await page.getByRole('button', { name: 'Expand side menu' }).click();
-    await expect(page.getByRole('button', { name: 'Collapse side menu' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Expand menu' })).toBeVisible();
+    await page.getByRole('button', { name: 'Expand menu' }).click();
+    await expect(page.getByRole('button', { name: 'Collapse menu' })).toBeVisible();
   });
 
   test.describe('@visual brand header', () => {
@@ -164,7 +164,7 @@ test.describe('context sidebar', () => {
   });
 });
 
-test.describe('navegacion movil', () => {
+test.describe('mobile navigation', () => {
   test.skip(
     ({ viewport }) => (viewport?.width ?? 0) >= 768,
     'drawer navigation is for narrow viewports',
