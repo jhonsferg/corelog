@@ -4,7 +4,7 @@ import { appPath } from '../../lib/paths.ts';
 const OTHER_SESSION = '0d9c6e0a-2f3b-4c55-8d5e-1a2b3c4d5e6f';
 const NEW_LOGIN_ID = '6b1f0c2e-1d1e-4a35-9a54-0f6f4f7a2c11';
 const ISSUE_NOTICE_ID = '11111111-2222-4333-8444-555555555555';
-const MESSAGE = 'Signed in from Chrome on Windows (IP 203.0.113.x) on 11/28/2026 10:00 UTC';
+const MESSAGE = 'Se inició sesión desde Chrome en Windows (IP 203.0.113.x) el 28/11/2026 10:00 UTC';
 
 function notificationFrame(dto: Record<string, unknown>): string {
   return `id: ${String(dto['id'])}\nevent: notification\ndata: ${JSON.stringify(dto)}\n\n`;
@@ -21,12 +21,12 @@ function listBody(): unknown[] {
 /** Body the mocked stream delivers: a plain notice, the security notice and the session event. */
 function streamBody(): string {
   const securityData = {
-    title: 'New sign-in',
+    title: 'Nuevo inicio de sesión',
     session_id: OTHER_SESSION,
-    device: 'Chrome on Windows',
+    device: 'Chrome en Windows',
     actions: [
-      { label: "It wasn't me", method: 'DELETE', path: `/users/me/sessions/${OTHER_SESSION}` },
-      { label: 'View my sessions', link: '/profile/security' },
+      { label: 'No fui yo', method: 'DELETE', path: `/users/me/sessions/${OTHER_SESSION}` },
+      { label: 'Ver mis sesiones', link: '/profile/security' },
     ],
   };
   return [
@@ -34,7 +34,7 @@ function streamBody(): string {
     notificationFrame({
       id: ISSUE_NOTICE_ID,
       kind: 'issue.assigned',
-      message: 'An issue was assigned to you',
+      message: 'Te asignaron una incidencia',
       link: '/projects',
       read: false,
       created_at: '2026-11-28T10:00:00Z',
@@ -95,34 +95,34 @@ test.describe('live notices', () => {
     });
 
     await page.goto(appPath('/projects'));
-    const bell = page.getByRole('button', { name: /^Notifications/ });
-    await expect(bell).toHaveAttribute('aria-label', 'Notifications');
+    const bell = page.getByRole('button', { name: /^Notificaciones/ });
+    await expect(bell).toHaveAttribute('aria-label', 'Notificaciones');
 
     // The server now holds two unread notices and pushes them: the badge follows without polling.
     unread = 2;
     release();
-    await expect(bell).toHaveAttribute('aria-label', 'Notifications, 2 unread');
+    await expect(bell).toHaveAttribute('aria-label', 'Notificaciones, 2 sin leer');
 
     const alert = page.getByTestId('security-alert');
     await expect(alert).toBeVisible();
     await expect(alert).toHaveAttribute('role', 'alert');
-    await expect(alert).toContainText('New sign-in');
-    await expect(alert).toContainText('Chrome on Windows');
-    await expect(alert.getByRole('button', { name: "It wasn't me" })).toBeVisible();
-    await expect(alert.getByRole('button', { name: 'View my sessions' })).toBeVisible();
+    await expect(alert).toContainText('Nuevo inicio de sesión');
+    await expect(alert).toContainText('Chrome en Windows');
+    await expect(alert.getByRole('button', { name: 'No fui yo' })).toBeVisible();
+    await expect(alert.getByRole('button', { name: 'Ver mis sesiones' })).toBeVisible();
 
     // The notification list shows the same alert with its two actions.
     await bell.click();
     const entry = page.getByTestId('notification-security');
-    await expect(entry).toContainText('Chrome on Windows');
-    await expect(entry.getByRole('button', { name: "It wasn't me" })).toBeVisible();
-    await expect(entry.getByRole('button', { name: 'View my sessions' })).toBeVisible();
+    await expect(entry).toContainText('Chrome en Windows');
+    await expect(entry.getByRole('button', { name: 'No fui yo' })).toBeVisible();
+    await expect(entry.getByRole('button', { name: 'Ver mis sesiones' })).toBeVisible();
     await page.keyboard.press('Escape');
 
-    await alert.getByRole('button', { name: "It wasn't me" }).click();
+    await alert.getByRole('button', { name: 'No fui yo' }).click();
     await expect.poll(() => revoked).toBe(1);
-    await expect(alert).toContainText('We closed the unknown session');
-    await alert.getByRole('button', { name: 'Change password' }).click();
+    await expect(alert).toContainText('Cerramos la sesión desconocida');
+    await alert.getByRole('button', { name: 'Cambiar contraseña' }).click();
     await expect(page).toHaveURL(/\/workspace\/profile\/security/);
     await expect(page.getByTestId('security-alert')).toHaveCount(0);
   });
@@ -145,7 +145,7 @@ test.describe('live notices', () => {
     await page.goto(appPath('/projects'));
     await page
       .getByTestId('security-alert')
-      .getByRole('button', { name: 'View my sessions' })
+      .getByRole('button', { name: 'Ver mis sesiones' })
       .click();
     await expect(page).toHaveURL(/\/workspace\/profile\/security/);
   });
