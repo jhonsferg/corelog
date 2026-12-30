@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { ShortcutsDialog, type ShortcutEntry } from './shortcuts-dialog';
 
 const hotkeys: ShortcutEntry[] = [
-  { keys: 'c', description: 'Crear incidencia', group: 'General' },
-  { keys: 'g b', description: 'Ir al tablero del proyecto', group: 'Navegación' },
-  { keys: 'n', description: 'Notas rápidas', group: 'General', comingSoon: true },
+  { keys: 'c', description: 'Create issue', group: 'General' },
+  { keys: 'g b', description: 'Go to the project board', group: 'Navigation' },
+  { keys: 'n', description: 'Quick notes', group: 'General', comingSoon: true },
 ];
 
 function create(options: { open: boolean; hotkeys?: readonly ShortcutEntry[] }) {
@@ -25,27 +25,27 @@ describe('ShortcutsDialog', () => {
     const { el } = create({ open: true, hotkeys });
     const dialog = el.querySelector<HTMLElement>('[role="dialog"]');
     expect(dialog?.getAttribute('aria-labelledby')).toBeTruthy();
-    expect(dialog?.textContent).toContain('Atajos de teclado');
+    expect(dialog?.textContent).toContain('Keyboard shortcuts');
     const headings = Array.from(el.querySelectorAll('h3')).map((heading) =>
       heading.textContent?.trim(),
     );
-    expect(headings).toEqual(['General', 'Navegación']);
-    expect(el.textContent).toContain('Crear incidencia');
-    expect(el.textContent).toContain('luego');
+    expect(headings).toEqual(['General', 'Navigation']);
+    expect(el.textContent).toContain('Create issue');
+    expect(el.textContent).toContain('then');
     const soon = Array.from(el.querySelectorAll('li')).find((li) =>
-      li.textContent?.includes('Notas rápidas'),
+      li.textContent?.includes('Quick notes'),
     );
-    expect(soon?.textContent).toContain('Próximamente');
+    expect(soon?.textContent).toContain('Coming soon');
   });
 
   it('shows an empty message when nothing is registered', () => {
     const { el } = create({ open: true });
-    expect(el.textContent).toContain('No hay atajos disponibles en esta pantalla.');
+    expect(el.textContent).toContain('There are no shortcuts available on this screen.');
   });
 
   it('calls onClose from the dialog close button', () => {
     const { fixture, el } = create({ open: true, hotkeys });
-    el.querySelector<HTMLButtonElement>('button[aria-label="Cerrar"]')?.click();
+    el.querySelector<HTMLButtonElement>('button[aria-label="Close"]')?.click();
     fixture.detectChanges();
     expect(fixture.componentInstance.open()).toBe(false);
   });
