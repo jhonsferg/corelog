@@ -12,7 +12,7 @@ function favoriteDto(id: string, key: string): Record<string, unknown> {
   return {
     type: 'project',
     id,
-    name: `Project ${key}`,
+    name: `Proyecto ${key}`,
     key,
     color: 'blue',
     created_at: '2026-11-01T10:00:00Z',
