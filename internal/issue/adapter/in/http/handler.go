@@ -284,7 +284,7 @@ func (h *Handler) Assign(w http.ResponseWriter, r *http.Request) {
 	}
 	if !req.AssigneeID.Present {
 		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, validation.CodeFailed, "invalid request body").
-			WithDetails(apperror.FieldError{Field: "assignee_id", Message: "is required"}))
+			WithDetails(apperror.FieldError{Field: "assignee_id", Message: "es obligatorio"}))
 		return
 	}
 
@@ -614,7 +614,7 @@ func (h *Handler) issueRef(r *http.Request, param string) (uuid.UUID, error) {
 	if value := r.URL.Query().Get("organization_id"); value != "" {
 		parsed, err := uuid.Parse(value)
 		if err != nil {
-			return uuid.Nil, apperror.WithCode(apperror.KindValidation, "issue.organization_invalid", "organization_id must be a valid UUID")
+			return uuid.Nil, apperror.WithCode(apperror.KindValidation, "issue.organization_invalid", "organization_id debe ser un UUID valido")
 		}
 		orgID = parsed
 	}
