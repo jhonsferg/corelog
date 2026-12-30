@@ -39,7 +39,7 @@ const (
 )
 
 var (
-	ErrNotFound = apperror.WithCode(apperror.KindNotFound, "api_token.not_found", "Token no encontrado")
+	ErrNotFound = apperror.WithCode(apperror.KindNotFound, "api_token.not_found", "Token not found")
 	ErrInvalid  = apperror.WithCode(apperror.KindUnauthorized, "api_token.invalid", "Token not valid")
 	// ErrSessionRequired is returned when a token tries to reach an endpoint that needs a real session.
 	ErrSessionRequired = apperror.WithCode(apperror.KindForbidden, "api_token.session_required", "This action requires signing in; it is not allowed with an access token")
