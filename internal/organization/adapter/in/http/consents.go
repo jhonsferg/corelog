@@ -48,7 +48,7 @@ func (h *Handler) requireConsents(w http.ResponseWriter, r *http.Request, actor 
 	var req acceptRequest
 	if r.Body != nil {
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil && !errors.Is(err, io.EOF) {
-			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "The request body is not valid"))
+			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "validation.failed", "El cuerpo de la peticion no es valido"))
 			return false
 		}
 	}
