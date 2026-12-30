@@ -45,11 +45,11 @@ type UserInRole struct {
 func (UserInRole) Type() string { return "user_in_role" }
 func (c UserInRole) Validate() error {
 	if len(c.Roles) == 0 {
-		return errors.New("give at least one role")
+		return errors.New("indica al menos un rol")
 	}
 	for _, role := range c.Roles {
 		if role != RoleLead && role != RoleContributor && role != RoleViewer {
-			return fmt.Errorf("unknown role %q", role)
+			return fmt.Errorf("rol desconocido %q", role)
 		}
 	}
 	return nil
@@ -91,7 +91,7 @@ type Permission struct {
 func (Permission) Type() string { return "permission" }
 func (c Permission) Validate() error {
 	if !permissionPattern.MatchString(c.Permission) {
-		return errors.New("the permission is not valid")
+		return errors.New("el permiso no es válido")
 	}
 	return nil
 }
@@ -108,7 +108,7 @@ type FieldEquals struct {
 func (FieldEquals) Type() string { return "field_equals" }
 func (c FieldEquals) Validate() error {
 	if !validFieldName(c.Field) {
-		return errors.New("the field name is not valid")
+		return errors.New("el nombre del campo no es válido")
 	}
 	return nil
 }
@@ -127,7 +127,7 @@ type RequiredField struct {
 func (RequiredField) Type() string { return "required_field" }
 func (v RequiredField) Validate() error {
 	if !validFieldName(v.Field) {
-		return errors.New("the field name is not valid")
+		return errors.New("el nombre del campo no es válido")
 	}
 	return nil
 }
@@ -143,7 +143,7 @@ func checkFieldPresent(field string, issue IssueSnapshot, input TransitionInput)
 	if strings.TrimSpace(value) != "" {
 		return nil
 	}
-	return []apperror.FieldError{{Field: "fields." + field, Message: "the field is required for this transition"}}
+	return []apperror.FieldError{{Field: "fields." + field, Message: "el campo es obligatorio para esta transición"}}
 }
 
 // CommentRequired requires a non-blank comment in the input.
@@ -155,7 +155,7 @@ func (CommentRequired) Check(_ IssueSnapshot, input TransitionInput) []apperror.
 	if strings.TrimSpace(input.Comment) != "" {
 		return nil
 	}
-	return []apperror.FieldError{{Field: "comment", Message: "the comment is required for this transition"}}
+	return []apperror.FieldError{{Field: "comment", Message: "el comentario es obligatorio para esta transición"}}
 }
 
 // ResolutionRequired requires a resolution in the input or already on the issue.
@@ -167,7 +167,7 @@ func (ResolutionRequired) Check(issue IssueSnapshot, input TransitionInput) []ap
 	if input.ResolutionID != "" || issue.ResolutionID != "" {
 		return nil
 	}
-	return []apperror.FieldError{{Field: "resolution_id", Message: "the resolution is required for this transition"}}
+	return []apperror.FieldError{{Field: "resolution_id", Message: "la resolución es obligatoria para esta transición"}}
 }
 
 // SubtasksDone requires every subtask to be in a done status.
@@ -179,7 +179,7 @@ func (SubtasksDone) Check(issue IssueSnapshot, _ TransitionInput) []apperror.Fie
 	if issue.OpenSubtasks == 0 {
 		return nil
 	}
-	return []apperror.FieldError{{Field: "subtasks", Message: "all subtasks must be completed"}}
+	return []apperror.FieldError{{Field: "subtasks", Message: "todas las subtareas deben estar completadas"}}
 }
 
 // AssigneeSet requires an assignee on the issue or in the input.
@@ -191,7 +191,7 @@ func (AssigneeSet) Check(issue IssueSnapshot, input TransitionInput) []apperror.
 	if issue.AssigneeID != "" || input.AssigneeID != "" {
 		return nil
 	}
-	return []apperror.FieldError{{Field: "assignee_id", Message: "the issue must have an assignee"}}
+	return []apperror.FieldError{{Field: "assignee_id", Message: "la incidencia debe tener un responsable"}}
 }
 
 // ---- Post-functions ----
@@ -215,7 +215,7 @@ type SetResolution struct {
 func (SetResolution) Type() string { return "set_resolution" }
 func (p SetResolution) Validate() error {
 	if strings.TrimSpace(p.Resolution) == "" {
-		return errors.New("give a resolution or \"done\"")
+		return errors.New("indica una resolución o \"done\"")
 	}
 	return nil
 }
@@ -248,7 +248,7 @@ func (p Assign) Validate() error {
 	case AssignReporter, AssignCurrentUser, AssignLead, AssignUnassigned:
 		return nil
 	}
-	return fmt.Errorf("unknown assignment target %q", p.To)
+	return fmt.Errorf("destino de asignación desconocido %q", p.To)
 }
 func (p Assign) Apply(plan *Result, actor ActorContext, issue IssueSnapshot) {
 	var user string
@@ -277,7 +277,7 @@ type SetField struct {
 func (SetField) Type() string { return "set_field" }
 func (p SetField) Validate() error {
 	if !validFieldName(p.Field) {
-		return errors.New("the field name is not valid")
+		return errors.New("el nombre del campo no es válido")
 	}
 	return nil
 }
@@ -297,10 +297,10 @@ func (AddComment) Type() string { return "add_comment" }
 func (p AddComment) Validate() error {
 	text := strings.TrimSpace(p.Text)
 	if text == "" {
-		return errors.New("the comment text is required")
+		return errors.New("el texto del comentario es obligatorio")
 	}
 	if len([]rune(text)) > MaxCommentLength {
-		return fmt.Errorf("the comment exceeds %d characters", MaxCommentLength)
+		return fmt.Errorf("el comentario supera los %d caracteres", MaxCommentLength)
 	}
 	return nil
 }
@@ -318,7 +318,7 @@ type Emit struct {
 func (Emit) Type() string { return "emit" }
 func (p Emit) Validate() error {
 	if !eventPattern.MatchString(p.Event) {
-		return errors.New("the event name is not valid")
+		return errors.New("el nombre del evento no es válido")
 	}
 	return nil
 }
