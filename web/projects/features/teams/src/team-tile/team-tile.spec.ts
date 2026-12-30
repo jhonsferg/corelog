@@ -10,7 +10,7 @@ import { TeamTile } from './team-tile';
 })
 class Host {
   id = 't-1';
-  name = 'Support Nivel 1';
+  name = 'Soporte Nivel 1';
   color: string | null = null;
 }
 
