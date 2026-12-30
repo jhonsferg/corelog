@@ -7,6 +7,11 @@ require (
 	github.com/golang-jwt/jwt/v5 v5.3.1
 	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.13.0
+	github.com/jhonsferg/corelog/modules/apitoken v0.0.0
+	github.com/jhonsferg/corelog/modules/favorite v0.0.0
+	github.com/jhonsferg/corelog/modules/note v0.0.0
+	github.com/jhonsferg/corelog/modules/webhook v0.0.0
+	github.com/jhonsferg/corelog/modules/worklog v0.0.0
 	github.com/jhonsferg/corelog/platform v0.0.0
 	github.com/jmoiron/sqlx v1.4.0
 	golang.org/x/crypto v0.60.0
@@ -56,3 +61,13 @@ require (
 )
 
 replace github.com/jhonsferg/corelog/platform => ./platform
+
+replace github.com/jhonsferg/corelog/modules/apitoken => ./modules/apitoken
+
+replace github.com/jhonsferg/corelog/modules/favorite => ./modules/favorite
+
+replace github.com/jhonsferg/corelog/modules/note => ./modules/note
+
+replace github.com/jhonsferg/corelog/modules/webhook => ./modules/webhook
+
+replace github.com/jhonsferg/corelog/modules/worklog => ./modules/worklog
