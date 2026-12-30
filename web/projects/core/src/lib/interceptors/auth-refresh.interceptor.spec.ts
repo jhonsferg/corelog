@@ -8,7 +8,7 @@ import { authInterceptor } from './auth.interceptor';
 import { errorInterceptor } from './error.interceptor';
 import { loadingInterceptor } from './loading.interceptor';
 
-const EXPIRED = { error: { message: 'Your session has expired.', code: 'auth.token_expired' } };
+const EXPIRED = { error: { message: 'Tu sesión ha expirado.', code: 'auth.token_expired' } };
 const REFRESH_OK = { data: { token: 'token-2', expires_in: 300, user: {} } };
 
 function setup(recorder: LocationRecorder = recordLocation()) {
