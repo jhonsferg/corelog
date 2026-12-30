@@ -18,8 +18,8 @@ var (
 	ErrReporterNotFound  = apperror.WithCode(apperror.KindValidation, "issue.reporter_not_found", "reporter does not exist")
 	ErrAssigneeNotFound  = apperror.WithCode(apperror.KindValidation, "issue.assignee_not_found", "assignee does not exist")
 	// ErrKeyAmbiguous: the key exists in several organizations the caller can see and no organization_id was given.
-	ErrKeyAmbiguous = apperror.WithCode(apperror.KindConflict, "issue.key_ambiguous", "the key exists in several organizations; give organization_id")
+	ErrKeyAmbiguous = apperror.WithCode(apperror.KindConflict, "issue.key_ambiguous", "la clave existe en varias organizaciones; indica organization_id")
 	// ErrInvalidIssueRef: the path segment is neither a UUID nor a well-formed issue key.
-	ErrInvalidIssueRef     = apperror.WithCode(apperror.KindValidation, "issue.invalid_id", "the issue identifier is neither a UUID nor a valid key")
+	ErrInvalidIssueRef     = apperror.WithCode(apperror.KindValidation, "issue.invalid_id", "el identificador de la incidencia no es un UUID ni una clave valida")
 	ErrCrossTeamAssignment = apperror.WithCode(apperror.KindForbidden, "issue.cross_team_assignment", "the assignee must belong to the same team as the assigner")
 )
