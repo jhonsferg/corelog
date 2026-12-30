@@ -13,8 +13,8 @@ const ISSUE = {
   summary: 'Original',
   description: '',
   status: 'open',
-  priority: { id: 'pr', name: 'Media', icon: 'minus', color: 'amber' },
-  issue_type: { id: 't', name: 'Tarea', icon: 'task', color: 'blue', hierarchy_level: 0 },
+  priority: { id: 'pr', name: 'Medium', icon: 'minus', color: 'amber' },
+  issue_type: { id: 't', name: 'Task', icon: 'task', color: 'blue', hierarchy_level: 0 },
   parent_id: null,
   due_date: null,
   story_points: null,
@@ -75,7 +75,7 @@ describe('IssueViewStore', () => {
     const loading = store.load('COR-9');
     http
       .expectOne('/api/v1/issues/COR-9')
-      .flush({ error: { message: 'No existe' } }, { status: 404, statusText: 'Not Found' });
+      .flush({ error: { message: 'Does not exist' } }, { status: 404, statusText: 'Not Found' });
     await loading;
     expect(store.view()).toBeNull();
     expect(store.error()?.status).toBe(404);
@@ -83,26 +83,26 @@ describe('IssueViewStore', () => {
 
   it('applies the preview at once and sends expected_updated_at', async () => {
     await open();
-    const saving = store.patch({ summary: 'Nuevo' }, { summary: 'Nuevo' });
-    expect(store.view()?.summary).toBe('Nuevo');
+    const saving = store.patch({ summary: 'New' }, { summary: 'New' });
+    expect(store.view()?.summary).toBe('New');
     const patch = http.expectOne('/api/v1/issues/i1');
-    expect(patch.request.body).toEqual({ summary: 'Nuevo', expected_updated_at: ISSUE.updated_at });
-    const updated = { ...ISSUE, summary: 'Nuevo', updated_at: '2026-11-03T00:00:00Z' };
+    expect(patch.request.body).toEqual({ summary: 'New', expected_updated_at: ISSUE.updated_at });
+    const updated = { ...ISSUE, summary: 'New', updated_at: '2026-11-03T00:00:00Z' };
     patch.flush({ data: updated });
     await settle();
     http.expectOne('/api/v1/issues/i1').flush({ data: updated });
     const view = await saving;
-    expect(view.summary).toBe('Nuevo');
+    expect(view.summary).toBe('New');
     expect(store.saving()).toBe(false);
   });
 
   it('rolls the preview back when the server refuses the change', async () => {
     await open();
-    const saving = store.patch({ summary: 'Nuevo' }, { summary: 'Nuevo' });
+    const saving = store.patch({ summary: 'New' }, { summary: 'New' });
     http
       .expectOne('/api/v1/issues/i1')
       .flush(
-        { error: { message: 'Sin permiso', code: 'issue.forbidden' } },
+        { error: { message: 'No permission', code: 'issue.forbidden' } },
         { status: 403, statusText: 'Forbidden' },
       );
     await expect(saving).rejects.toMatchObject({ status: 403 });
@@ -111,19 +111,19 @@ describe('IssueViewStore', () => {
 
   it('reloads the issue when the update is stale and still reports the conflict', async () => {
     await open();
-    const saving = store.patch({ summary: 'Nuevo' }, { summary: 'Nuevo' });
+    const saving = store.patch({ summary: 'New' }, { summary: 'New' });
     http
       .expectOne('/api/v1/issues/i1')
       .flush(
-        { error: { message: 'Cambió', code: ISSUE_STALE_CODE } },
+        { error: { message: 'Changed', code: ISSUE_STALE_CODE } },
         { status: 409, statusText: 'Conflict' },
       );
     await settle();
     http.expectOne('/api/v1/issues/i1').flush({
-      data: { ...ISSUE, summary: 'De otra persona', updated_at: '2026-11-04T00:00:00Z' },
+      data: { ...ISSUE, summary: 'From another person', updated_at: '2026-11-04T00:00:00Z' },
     });
     await expect(saving).rejects.toMatchObject({ code: ISSUE_STALE_CODE });
-    expect(store.view()?.summary).toBe('De otra persona');
+    expect(store.view()?.summary).toBe('From another person');
   });
 
   it('toggles the vote locally and adjusts the counter', async () => {
