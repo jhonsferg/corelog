@@ -64,14 +64,14 @@ describe('ReportApiService', () => {
     request.flush({
       data: {
         kind: 'velocity',
-        title: 'Velocity',
+        title: 'Velocidad',
         generated_at: '2026-11-27T10:00:00Z',
-        series: [{ name: 'Committed', points: [{ x: 'S1', y: 5 }] }],
+        series: [{ name: 'Comprometido', points: [{ x: 'S1', y: 5 }] }],
         table: { columns: [{ key: 'sprint', label: 'Sprint', type: 'text' }], rows: [['S1']] },
         summary: { sprints: 1 },
       },
     });
-    expect(title).toBe('Velocity');
+    expect(title).toBe('Velocidad');
     expect(generatedAt).toBe('2026-11-27T10:00:00Z');
     expect(rows).toBe(1);
   });
@@ -86,7 +86,7 @@ describe('ReportApiService', () => {
     });
     backend
       .expectOne('/api/v1/projects/p-1/reports/workload')
-      .flush({ data: { kind: 'workload', title: 'Load', generated_at: 'x' } });
+      .flush({ data: { kind: 'workload', title: 'Carga', generated_at: 'x' } });
     expect([series, columns]).toEqual([0, 0]);
   });
 
