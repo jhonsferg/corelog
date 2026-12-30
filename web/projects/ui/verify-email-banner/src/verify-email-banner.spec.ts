@@ -73,7 +73,7 @@ describe('VerifyEmailBanner', () => {
     fixture.detectChanges();
     expect(request).toHaveBeenCalledTimes(1);
     expect(el.querySelector('[data-testid="verify-email-feedback"]')?.textContent).toContain(
-      'Te enviamos un correo',
+      'We sent you an email',
     );
   });
 
@@ -85,7 +85,7 @@ describe('VerifyEmailBanner', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     const feedback = el.querySelector('[data-testid="verify-email-feedback"]');
-    expect(feedback?.textContent).toContain('demasiados correos');
+    expect(feedback?.textContent).toContain('too many emails');
     expect(feedback?.getAttribute('role')).toBe('alert');
   });
 
@@ -95,7 +95,7 @@ describe('VerifyEmailBanner', () => {
         () =>
           new HttpErrorResponse({
             status: 409,
-            error: { error: { code: 'auth.email_already_verified', message: 'ya verificado' } },
+            error: { error: { code: 'auth.email_already_verified', message: 'already verified' } },
           }),
       ),
     );
