@@ -168,7 +168,7 @@ describe('LegalStore', () => {
     const loading = store.load();
     http.expectOne('/api/v1/legal/documents').flush({
       data: [
-        { slug: 'privacy_policy', title: 'Privacidad', version: 1, required: true },
+        { slug: 'privacy_policy', title: 'Privacy', version: 1, required: true },
         { slug: 'communications', title: 'Communications', version: 1, required: false },
       ],
     });
@@ -178,10 +178,10 @@ describe('LegalStore', () => {
 
     const first = store.read('privacy_policy');
     http.expectOne('/api/v1/legal/documents/privacy_policy').flush({
-      data: { slug: 'privacy_policy', title: 'Privacidad', version: 1, body_markdown: '# Hola' },
+      data: { slug: 'privacy_policy', title: 'Privacy', version: 1, body_markdown: '# Hola' },
     });
     expect((await first).bodyMarkdown).toBe('# Hola');
-    expect((await store.read('privacy_policy')).title).toBe('Privacidad');
+    expect((await store.read('privacy_policy')).title).toBe('Privacy');
     http.verify();
   });
 
