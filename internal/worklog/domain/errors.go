@@ -14,9 +14,9 @@ const (
 
 // Errors returned by the worklog use cases. Messages are shown to people, so they are Spanish.
 var (
-	ErrWorklogNotFound  = apperror.WithCode(apperror.KindNotFound, CodeWorklogNotFound, "The time entry does not exist")
-	ErrIssueNotFound    = apperror.WithCode(apperror.KindNotFound, CodeIssueNotFound, "The issue does not exist")
-	ErrRangeInvalid     = apperror.WithCode(apperror.KindValidation, CodeRangeInvalid, "The date range is not valid. Use YYYY-MM-DD and at most 366 days")
-	ErrGroupByInvalid   = apperror.WithCode(apperror.KindValidation, CodeGroupByInvalid, "group_by must be user, issue or day")
-	ErrDurationRequired = apperror.WithCode(apperror.KindValidation, CodeDurationRequired, "Give the time as text (time_spent) or in seconds (time_spent_seconds), not both")
+	ErrWorklogNotFound  = apperror.WithCode(apperror.KindNotFound, CodeWorklogNotFound, "El registro de tiempo no existe")
+	ErrIssueNotFound    = apperror.WithCode(apperror.KindNotFound, CodeIssueNotFound, "La incidencia no existe")
+	ErrRangeInvalid     = apperror.WithCode(apperror.KindValidation, CodeRangeInvalid, "El rango de fechas no es valido. Usa AAAA-MM-DD y un maximo de 366 dias")
+	ErrGroupByInvalid   = apperror.WithCode(apperror.KindValidation, CodeGroupByInvalid, "group_by debe ser user, issue o day")
+	ErrDurationRequired = apperror.WithCode(apperror.KindValidation, CodeDurationRequired, "Indica el tiempo como texto (time_spent) o en segundos (time_spent_seconds), no ambos")
 )
