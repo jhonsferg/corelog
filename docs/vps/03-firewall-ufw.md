@@ -1,12 +1,12 @@
 # 03 · Firewall (ufw)
 
-← [02 Users and SSH](02-usuarios-permisos-y-ssh.md) · [Index](README.md) · Next: [04 System hardening](04-endurecimiento-del-sistema.md)
+← [02 Users and SSH](02-users-permissions-and-ssh.md) · [Index](README.md) · Next: [04 System hardening](04-system-hardening.md)
 
 **Goal:** the server only answers on SSH, HTTP and HTTPS, and no container is exposed by accident.
 
 ## 1. Base configuration
 
-Script: [`recursos/scripts/ufw-setup.sh`](recursos/scripts/ufw-setup.sh).
+Script: [`resources/scripts/ufw-setup.sh`](resources/scripts/ufw-setup.sh).
 
 ```bash
 ufw default deny incoming
@@ -34,7 +34,7 @@ Default: deny (incoming), allow (outgoing), deny (routed)
 (+ the same rules for IPv6)
 ```
 
-Port 80 is only used to redirect to HTTPS and for the ACME challenge if `http-01` is used; with the DNS wildcard certificate (document [12](12-dns-y-certificados-tls.md)) it is still needed for the redirect.
+Port 80 is only used to redirect to HTTPS and for the ACME challenge if `http-01` is used; with the DNS wildcard certificate (document [12](12-dns-and-tls-certificates.md)) it is still needed for the redirect.
 
 ## 2. The trap: Docker bypasses ufw
 
@@ -74,7 +74,7 @@ fail2ban uses `banaction = ufw`: each ban becomes a ufw `REJECT` rule with the c
 |---|---|---|
 | Limit SSH attempts | If ufw is preferred over fail2ban | `ufw limit 22/tcp` |
 | SSH over VPN only (WireGuard) | Critical servers | `ufw allow in on wg0 to any port 2222 proto tcp` and do not open public port 22. **This is the reference server's configuration; it was not applied on the new one** |
-| Accept only Cloudflare IPs on 80/443 | If the Cloudflare proxy is enabled | Allow only the ranges published by Cloudflare and configure `real_ip` in Nginx (document [12](12-dns-y-certificados-tls.md)) |
+| Accept only Cloudflare IPs on 80/443 | If the Cloudflare proxy is enabled | Allow only the ranges published by Cloudflare and configure `real_ip` in Nginx (document [12](12-dns-and-tls-certificates.md)) |
 | Provider firewall | Whenever available | Equivalent rules in the panel: a second barrier against a ufw mistake |
 | Logging | Diagnostics | `ufw logging low` (default) |
 
@@ -87,4 +87,4 @@ fail2ban uses `banaction = ufw`: each ban becomes a ufw `REJECT` rule with the c
 | `nmap -Pn -p- <VPS_IP>` (from another machine) | Only 22, 80 and 443 open |
 | New SSH connection | Gets in |
 
-Continue with [04 · System hardening](04-endurecimiento-del-sistema.md).
+Continue with [04 · System hardening](04-system-hardening.md).
