@@ -9,7 +9,7 @@ import { SearchStore } from './search.store';
 const hit = {
   kind: 'issue',
   id: 'i-1',
-  title: 'Exportar',
+  title: 'Export',
   subtitle: 'CORE',
   link: '/browse/i-1',
 } as const;
