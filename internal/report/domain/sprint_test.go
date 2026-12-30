@@ -200,7 +200,7 @@ func TestSprintSummary(t *testing.T) {
 	if r.Summary["completion_percent"] != 60.0 || len(r.Series[0].Points) != 5 || len(r.Table.Rows) != 2 {
 		t.Fatalf("%+v", r)
 	}
-	if r.Table.Rows[0][2] != "Completada" || r.Table.Rows[0][4] != "Yes" || r.Table.Rows[1][3] != nil {
+	if r.Table.Rows[0][2] != "Completed" || r.Table.Rows[0][4] != "Yes" || r.Table.Rows[1][3] != nil {
 		t.Fatalf("rows = %v", r.Table.Rows)
 	}
 	if BuildSprintSummary(SprintSummary{}).Summary["completion_percent"] != nil {
