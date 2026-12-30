@@ -337,7 +337,7 @@ type caller struct {
 func callerOf(w http.ResponseWriter, r *http.Request) (caller, bool) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "no autenticado"))
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authenticated"))
 		return caller{}, false
 	}
 	role, _ := appmw.RoleFromContext(r.Context())
