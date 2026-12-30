@@ -234,7 +234,7 @@ func newEnv(t *testing.T) *env {
 		Repo: e.repo, Access: fakeAccess{admins: map[uuid.UUID]bool{e.admin: true}}, Box: fakeBox{}, Sender: e.sender,
 		Describer: fakeDescriber{ok: true, info: port.EventInfo{OrgID: e.org, ActorName: "Ana",
 			Project: &port.ProjectInfo{ID: project, Key: "CORE", Name: "Core"},
-			Issue:   &port.IssueInfo{ID: uuid.New(), Key: "CORE-1", Summary: "Resumen", Status: "Open", Priority: "High", IssueType: "Task", ReporterID: uuid.New()}}},
+			Issue:   &port.IssueInfo{ID: uuid.New(), Key: "CORE-1", Summary: "Summary", Status: "Open", Priority: "High", IssueType: "Task", ReporterID: uuid.New()}}},
 		Matcher: fakeMatcher{match: true}, Tx: &database.FakeTxManager{}, Publisher: e.pub, Clock: e.clk,
 	})
 	return e
