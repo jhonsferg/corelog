@@ -19,6 +19,7 @@ import {
   GadgetType,
   ProjectApiService,
   gadgetDefinition,
+  injectMessages,
 } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { FieldControl, FieldRow } from '@corelog/ui/field-row';
@@ -27,6 +28,8 @@ import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Textarea } from 'primeng/textarea';
 import { map } from 'rxjs';
+
+import { GADGET_CONFIG_DIALOG_MESSAGES } from './gadget-config-dialog.messages';
 
 /** What the person chose in the configuration dialog of a gadget. */
 export interface GadgetConfigValue {
@@ -73,14 +76,16 @@ export class GadgetConfigDialog {
   readonly applied = output<GadgetConfigValue>();
   readonly closeRequested = output<void>();
 
+  protected readonly t = injectMessages(GADGET_CONFIG_DIALOG_MESSAGES);
   protected readonly titleMax = MAX_TITLE;
   protected readonly definition = computed<GadgetDefinition | null>(() => {
     const type = this.type();
     return type ? gadgetDefinition(type) : null;
   });
   protected readonly heading = computed(() => {
-    const label = this.definition()?.label ?? 'gadget';
-    return this.mode() === 'add' ? `Añadir: ${label}` : `Configurar: ${label}`;
+    const texts = this.t();
+    const label = this.definition()?.label ?? texts.fallbackLabel;
+    return this.mode() === 'add' ? texts.headingAdd(label) : texts.headingEdit(label);
   });
 
   /** Controls are rebuilt for each gadget type: `__title` plus one control per configuration field. */
@@ -190,7 +195,7 @@ export class GadgetConfigDialog {
   private validate(definition: GadgetDefinition): Record<string, string> {
     const problems: Record<string, string> = {};
     const title = String(this.form.controls['__title'].value ?? '');
-    if (title.length > MAX_TITLE) problems['__title'] = `Máximo ${MAX_TITLE} caracteres.`;
+    if (title.length > MAX_TITLE) problems['__title'] = this.t().titleMax(MAX_TITLE);
     for (const field of definition.fields) {
       const value = this.form.controls[field.key]?.value;
       if (field.kind === 'number') {
@@ -201,18 +206,18 @@ export class GadgetConfigDialog {
           !Number.isInteger(number) ||
           number < (field.min ?? 0) ||
           number > (field.max ?? Number.MAX_SAFE_INTEGER);
-        if (out) problems[field.key] = field.help ?? 'Indica un número válido.';
+        if (out) problems[field.key] = field.help ?? this.t().numberInvalid;
       }
     }
     if (definition.type === 'filter_results') {
       const filter = this.form.controls['filter_id']?.value;
       const query = String(this.form.controls['query']?.value ?? '').trim();
-      if (!filter && !query) problems['query'] = 'Elige un filtro guardado o escribe una consulta.';
+      if (!filter && !query) problems['query'] = this.t().queryRequired;
     }
     if (definition.type === 'two_dimensional') {
       const x = this.form.controls['x_axis']?.value;
       const y = this.form.controls['y_axis']?.value;
-      if (x && x === y) problems['y_axis'] = 'Las filas y las columnas deben ser campos distintos.';
+      if (x && x === y) problems['y_axis'] = this.t().axesDistinct;
     }
     return problems;
   }
