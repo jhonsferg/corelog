@@ -8,7 +8,7 @@ import {
   untracked,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import type { DashboardLayout } from '@corelog/core';
+import { type DashboardLayout, injectMessages } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { FieldControl, FieldRow } from '@corelog/ui/field-row';
 import { SelectField, SelectFieldOption } from '@corelog/ui/select-field';
@@ -17,19 +17,31 @@ import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
 import { Textarea } from 'primeng/textarea';
 
+import {
+  DASHBOARD_FORM_DIALOG_MESSAGES,
+  type DashboardFormDialogTexts,
+} from './dashboard-form-dialog.messages';
+
 export interface DashboardFormValue {
   readonly name: string;
   readonly description: string;
   readonly layout: DashboardLayout;
 }
 
-export const LAYOUT_OPTIONS: readonly SelectFieldOption[] = [
-  { value: '1', label: 'Una columna' },
-  { value: '2', label: 'Dos columnas iguales' },
-  { value: '3', label: 'Tres columnas' },
-  { value: '2-1', label: 'Dos columnas, la primera más ancha' },
-  { value: '1-2', label: 'Dos columnas, la segunda más ancha' },
-];
+/** The column layouts a dashboard can use, labelled in the given texts. */
+export function layoutOptionsOf(texts: DashboardFormDialogTexts): readonly SelectFieldOption[] {
+  return [
+    { value: '1', label: texts.layoutOne },
+    { value: '2', label: texts.layoutTwoEqual },
+    { value: '3', label: texts.layoutThree },
+    { value: '2-1', label: texts.layoutFirstWider },
+    { value: '1-2', label: texts.layoutSecondWider },
+  ];
+}
+
+export const LAYOUT_OPTIONS: readonly SelectFieldOption[] = layoutOptionsOf(
+  DASHBOARD_FORM_DIALOG_MESSAGES.es,
+);
 
 const MAX_NAME = 120;
 const MAX_DESCRIPTION = 500;
@@ -63,11 +75,12 @@ export class DashboardFormDialog {
   readonly submitted = output<DashboardFormValue>();
   readonly closeRequested = output<void>();
 
-  protected readonly layoutOptions = LAYOUT_OPTIONS;
+  protected readonly t = injectMessages(DASHBOARD_FORM_DIALOG_MESSAGES);
+  protected readonly layoutOptions = computed(() => layoutOptionsOf(this.t()));
   protected readonly nameMax = MAX_NAME;
   protected readonly descriptionMax = MAX_DESCRIPTION;
   protected readonly heading = computed(() =>
-    this.mode() === 'create' ? 'Crear un panel' : 'Editar el panel',
+    this.mode() === 'create' ? this.t().createHeading : this.t().editHeading,
   );
 
   protected readonly form = new FormGroup({
@@ -99,8 +112,8 @@ export class DashboardFormDialog {
   protected nameError(): string | undefined {
     if (!this.attempted) return undefined;
     const control = this.form.controls.name;
-    if (control.hasError('required')) return 'Escribe un nombre para el panel.';
-    return control.hasError('maxlength') ? `Máximo ${MAX_NAME} caracteres.` : undefined;
+    if (control.hasError('required')) return this.t().nameRequired;
+    return control.hasError('maxlength') ? this.t().nameMax(MAX_NAME) : undefined;
   }
 
   protected submit(): void {
