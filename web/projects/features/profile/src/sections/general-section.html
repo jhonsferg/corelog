@@ -1,11 +1,7 @@
 <div class="general-section">
   <app-section [title]="t().photoTitle" [description]="t().photoDescription" [fill]="true">
     <app-profile-avatar-uploader [user]="user()" (userChange)="userChange.emit($event)">
-      <div
-        class="general-section__identity"
-        [attr.aria-label]="t().summaryLabel"
-        role="group"
-      >
+      <div class="general-section__identity" [attr.aria-label]="t().summaryLabel" role="group">
         <span class="general-section__name">{{ shownName() }}</span>
         <span class="general-section__email">{{ user().email }}</span>
         <div class="general-section__tags">
