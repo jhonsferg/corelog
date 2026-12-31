@@ -192,6 +192,9 @@ func TestMentionsInboxAndCounts(t *testing.T) {
 	_, err = e.svc.Send(ctx, as(owner, org), gid, usecase.SendInput{Body: "@here reunion", Special: domain.SpecialHere})
 	noErr(t, err)
 	send(t, e, as(owner, org), gid, "sin mencion")
+	// A message that names bob and also @here counts once.
+	_, err = e.svc.Send(ctx, as(owner, org), gid, usecase.SendInput{Body: "@bob @here", UserIDs: []uuid.UUID{bob}, Special: domain.SpecialHere})
+	noErr(t, err)
 	gone, err := e.svc.Send(ctx, as(owner, org), gid, usecase.SendInput{Body: "borrado", UserIDs: []uuid.UUID{bob}})
 	noErr(t, err)
 	noErr(t, e.svc.Delete(ctx, as(owner, org), gid, gone.Message.Row.Message.ID))
@@ -200,8 +203,8 @@ func TestMentionsInboxAndCounts(t *testing.T) {
 	// Bob sees his direct mention and the @here of the group; the deleted message is not listed.
 	inbox, err := e.svc.Mentions(ctx, domain.Actor{UserID: bob}, 0)
 	noErr(t, err)
-	if len(inbox) != 2 {
-		t.Fatalf("bob's inbox = %d entries, want 2 (direct and @here)", len(inbox))
+	if len(inbox) != 3 {
+		t.Fatalf("bob's inbox = %d entries, want 3 (direct, @here and both at once)", len(inbox))
 	}
 	for _, row := range inbox {
 		if row.ConversationID != gid || row.AuthorName != "Test" || row.MessageID == gone.Message.Row.Message.ID {
@@ -212,15 +215,15 @@ func TestMentionsInboxAndCounts(t *testing.T) {
 	// The conversation list counts the unread mentions of the actor and its unread messages.
 	rows, err := e.svc.ListConversations(ctx, as(bob, org), &org, nil, 0)
 	noErr(t, err)
-	if len(rows) != 1 || rows[0].MentionCount != 2 || rows[0].UnreadCount != 4 {
-		t.Fatalf("bob's list = %+v, want 2 mentions and 4 unread", rows)
+	if len(rows) != 1 || rows[0].MentionCount != 3 || rows[0].UnreadCount != 5 {
+		t.Fatalf("bob's list = %+v, want 3 mentions and 5 unread", rows)
 	}
 
-	// @here reaches every member: carol has only that one.
+	// @here reaches every member: carol has the two messages that carry it.
 	carolInbox, err := e.svc.Mentions(ctx, domain.Actor{UserID: carol}, 10)
 	noErr(t, err)
-	if len(carolInbox) != 1 {
-		t.Fatalf("carol's inbox = %d, want the @here mention only", len(carolInbox))
+	if len(carolInbox) != 2 {
+		t.Fatalf("carol's inbox = %d, want the two @here mentions", len(carolInbox))
 	}
 
 	// Reading past the messages clears the inbox.
