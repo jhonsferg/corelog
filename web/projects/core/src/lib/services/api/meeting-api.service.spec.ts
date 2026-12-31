@@ -187,20 +187,18 @@ describe('MeetingApiService', () => {
   it('maps the participants of the open session', () => {
     let list: unknown;
     api.listParticipants('abcdefgh2345').subscribe((value) => (list = value));
-    http
-      .expectOne({ method: 'GET', url: '/api/meetings/abcdefgh2345/participants' })
-      .flush({
-        data: [
-          {
-            id: 'p1',
-            name: 'Ana',
-            role: 'host',
-            is_guest: false,
-            joined_at: '2026-01-05T15:01:00Z',
-            connected: true,
-          },
-        ],
-      });
+    http.expectOne({ method: 'GET', url: '/api/meetings/abcdefgh2345/participants' }).flush({
+      data: [
+        {
+          id: 'p1',
+          name: 'Ana',
+          role: 'host',
+          is_guest: false,
+          joined_at: '2026-01-05T15:01:00Z',
+          connected: true,
+        },
+      ],
+    });
     expect(list).toEqual([
       {
         id: 'p1',
