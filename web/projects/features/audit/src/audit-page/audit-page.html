@@ -95,11 +95,7 @@
   }
 
   @if (forbidden()) {
-    <app-error-state
-      [title]="t().forbiddenTitle"
-      [message]="t().forbiddenMessage"
-      [status]="403"
-    />
+    <app-error-state [title]="t().forbiddenTitle" [message]="t().forbiddenMessage" [status]="403" />
   } @else if (store.error() && store.entries().length === 0) {
     <app-error-state [message]="loadFailed" [canRetry]="true" (retry)="store.retry()" />
   } @else if (firstLoad()) {
@@ -116,7 +112,9 @@
     <div class="audit-page__table-wrap" [attr.aria-busy]="store.loading()">
       <table class="audit-page__table" data-testid="audit-table">
         <caption class="u-visually-hidden">
-          {{ t().tableCaption }}
+          {{
+            t().tableCaption
+          }}
         </caption>
         <thead>
           <tr>
@@ -125,7 +123,9 @@
             <th scope="col" class="audit-page__col-action">{{ t().colAction }}</th>
             <th scope="col" class="audit-page__col-entity">{{ t().colEntity }}</th>
             <th scope="col">{{ t().colSummary }}</th>
-            <th scope="col"><span class="u-visually-hidden">{{ t().colDetail }}</span></th>
+            <th scope="col">
+              <span class="u-visually-hidden">{{ t().colDetail }}</span>
+            </th>
           </tr>
         </thead>
         <tbody>
