@@ -8,6 +8,7 @@ import { Section } from '@corelog/ui/section';
 import { ProjectSettingsContext } from '../project-settings-context';
 import { ROLE_ORDER } from '../settings-copy';
 import { SETTINGS_COPY_MESSAGES } from '../settings-copy.messages';
+import { PERMISSION_CATALOG_MESSAGES } from '../permission-catalog.messages';
 import { PROJECT_ROLES_PAGE_MESSAGES } from './project-roles-page.messages';
 import { summarizeRole } from './roles-summary';
 
@@ -24,6 +25,7 @@ export class ProjectRolesPage {
 
   protected readonly t = injectMessages(PROJECT_ROLES_PAGE_MESSAGES);
   protected readonly copy = injectMessages(SETTINGS_COPY_MESSAGES);
+  protected readonly catalog = injectMessages(PERMISSION_CATALOG_MESSAGES);
   protected readonly scheme = this.context.permissions.scheme;
   protected readonly isDefault = this.context.permissions.isDefault;
   protected readonly failed = computed(() => this.context.permissions.schemeError() !== null);
@@ -33,7 +35,7 @@ export class ProjectRolesPage {
 
   protected readonly roles = computed(() => {
     const scheme = this.scheme();
-    return scheme ? ROLE_ORDER.map((role) => summarizeRole(scheme, role)) : [];
+    return scheme ? ROLE_ORDER.map((role) => summarizeRole(scheme, role, this.catalog())) : [];
   });
 
   protected retry(): void {
