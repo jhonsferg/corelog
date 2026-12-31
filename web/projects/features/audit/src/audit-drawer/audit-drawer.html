@@ -1,6 +1,6 @@
 <app-side-panel
   size="lg"
-  heading="Detalle del registro"
+  [heading]="t().heading"
   [open]="entry() !== null"
   (closeRequested)="closeRequested.emit()"
 >
@@ -10,21 +10,21 @@
 
       <dl class="audit-drawer__facts">
         <div class="audit-drawer__fact">
-          <dt>Fecha</dt>
+          <dt>{{ t().date }}</dt>
           <dd>{{ formatDate(item.createdAt) }}</dd>
         </div>
         <div class="audit-drawer__fact">
-          <dt>Persona</dt>
-          <dd>{{ item.actorName || 'Sistema' }}</dd>
+          <dt>{{ t().person }}</dt>
+          <dd>{{ item.actorName || t().system }}</dd>
         </div>
         <div class="audit-drawer__fact">
-          <dt>Acción</dt>
+          <dt>{{ t().action }}</dt>
           <dd>
             <code>{{ item.action }}</code>
           </dd>
         </div>
         <div class="audit-drawer__fact">
-          <dt>Elemento</dt>
+          <dt>{{ t().item }}</dt>
           <dd>
             {{ item.entityType }}
             @if (item.entityId) {
@@ -34,19 +34,19 @@
         </div>
         @if (item.ip) {
           <div class="audit-drawer__fact">
-            <dt>Dirección IP</dt>
+            <dt>{{ t().ip }}</dt>
             <dd>{{ item.ip }}</dd>
           </div>
         }
         @if (item.userAgent) {
           <div class="audit-drawer__fact">
-            <dt>Navegador</dt>
+            <dt>{{ t().browser }}</dt>
             <dd>{{ item.userAgent }}</dd>
           </div>
         }
         @if (item.requestId) {
           <div class="audit-drawer__fact">
-            <dt>Id de la solicitud</dt>
+            <dt>{{ t().requestId }}</dt>
             <dd>
               <code data-testid="audit-request-id">{{ item.requestId }}</code>
             </dd>
@@ -55,16 +55,16 @@
       </dl>
 
       <section aria-labelledby="audit-drawer-changes">
-        <h3 class="audit-drawer__heading" id="audit-drawer-changes">Cambios</h3>
+        <h3 class="audit-drawer__heading" id="audit-drawer-changes">{{ t().changes }}</h3>
         @if (changedRows().length === 0) {
-          <p class="audit-drawer__none">Este registro no guardó valores anteriores ni nuevos.</p>
+          <p class="audit-drawer__none">{{ t().noValues }}</p>
         } @else {
           <table class="audit-drawer__diff" data-testid="audit-diff">
             <thead>
               <tr>
-                <th scope="col">Campo</th>
-                <th scope="col">Antes</th>
-                <th scope="col">Después</th>
+                <th scope="col">{{ t().colField }}</th>
+                <th scope="col">{{ t().colBefore }}</th>
+                <th scope="col">{{ t().colAfter }}</th>
               </tr>
             </thead>
             <tbody>
@@ -83,7 +83,7 @@
         }
         @if (unchangedCount() > 0) {
           <p class="audit-drawer__none">
-            {{ unchangedCount() }} {{ unchangedCount() === 1 ? 'campo' : 'campos' }} sin cambios.
+            {{ t().unchanged(unchangedCount()) }}
           </p>
         }
       </section>
