@@ -20,6 +20,7 @@ import {
   PeopleApiService,
   ProjectApiService,
   TeamApiService,
+  injectMessages,
 } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { SelectField, SelectFieldOption } from '@corelog/ui/select-field';
@@ -27,24 +28,7 @@ import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
 import { map } from 'rxjs';
 
-const TYPE_OPTIONS: readonly SelectFieldOption[] = [
-  { value: 'user', label: 'Una persona' },
-  { value: 'team', label: 'Un equipo' },
-  { value: 'project', label: 'Un proyecto' },
-  { value: 'organization', label: 'Toda la organización' },
-];
-
-const PERMISSION_OPTIONS: readonly SelectFieldOption[] = [
-  { value: 'view', label: 'Puede ver' },
-  { value: 'edit', label: 'Puede editar' },
-];
-
-const TYPE_LABELS: Readonly<Record<DashboardShareType, string>> = {
-  user: 'Persona',
-  team: 'Equipo',
-  project: 'Proyecto',
-  organization: 'Organización',
-};
+import { DASHBOARD_SHARE_DIALOG_MESSAGES } from './share-dialog.messages';
 
 /** Who can see or edit a dashboard: people, teams, projects or the whole organization. */
 @Component({
@@ -74,8 +58,23 @@ export class DashboardShareDialog {
   readonly saved = output<readonly DashboardShareInput[]>();
   readonly closeRequested = output<void>();
 
-  protected readonly typeOptions = TYPE_OPTIONS;
-  protected readonly permissionOptions = PERMISSION_OPTIONS;
+  protected readonly t = injectMessages(DASHBOARD_SHARE_DIALOG_MESSAGES);
+  protected readonly typeOptions = computed<readonly SelectFieldOption[]>(() => {
+    const types = this.t().types;
+    return [
+      { value: 'user', label: types.user },
+      { value: 'team', label: types.team },
+      { value: 'project', label: types.project },
+      { value: 'organization', label: types.organization },
+    ];
+  });
+  protected readonly permissionOptions = computed<readonly SelectFieldOption[]>(() => {
+    const permissions = this.t().permissions;
+    return [
+      { value: 'view', label: permissions.view },
+      { value: 'edit', label: permissions.edit },
+    ];
+  });
 
   protected readonly draft = signal<readonly DashboardShare[]>([]);
   protected readonly newType = signal<DashboardShareType>('user');
@@ -117,7 +116,7 @@ export class DashboardShareDialog {
   }
 
   protected typeLabel(type: DashboardShareType): string {
-    return TYPE_LABELS[type];
+    return this.t().kinds[type];
   }
 
   protected setType(value: string | null): void {
@@ -143,7 +142,7 @@ export class DashboardShareDialog {
     const targetId = type === 'organization' ? this.organizationId() : (this.newTarget() as string);
     const name =
       type === 'organization'
-        ? (organization?.name ?? 'Toda la organización')
+        ? (organization?.name ?? this.t().types.organization)
         : (this.targetOptions().find((option) => option.value === targetId)?.label ?? targetId);
     this.draft.update((list) => [
       ...list.filter((share) => !(share.type === type && share.targetId === targetId)),
