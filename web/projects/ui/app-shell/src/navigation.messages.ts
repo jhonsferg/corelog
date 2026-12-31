@@ -141,6 +141,10 @@ export type NavTexts = typeof NAV_MESSAGES.es;
  * Label of a navigation entry in the current language. Keys the texts do not know (for instance a
  * custom menu of an application) keep the label they were given.
  */
-export function navLabel(table: Readonly<Record<string, string>>, key: string, label: string): string {
+export function navLabel(
+  table: Readonly<Record<string, string>>,
+  key: string,
+  label: string,
+): string {
   return table[key] ?? label;
 }
