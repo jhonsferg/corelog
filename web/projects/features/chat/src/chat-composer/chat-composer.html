@@ -1,0 +1,23 @@
+<div class="chat-composer">
+  <label class="chat-composer__field">
+    <span class="chat-composer__hidden">Escribe un mensaje</span>
+    <textarea
+      pTextarea
+      class="chat-composer__input"
+      rows="1"
+      maxlength="4000"
+      placeholder="Escribe un mensaje"
+      [ngModel]="draft()"
+      (ngModelChange)="draft.set($event)"
+      (keydown)="onKeydown($event)"
+    ></textarea>
+  </label>
+  <p-button
+    class="chat-composer__send"
+    icon="pi pi-send"
+    ariaLabel="Enviar mensaje"
+    [disabled]="!canSend()"
+    [loading]="store.sending()"
+    (onClick)="send()"
+  />
+</div>
