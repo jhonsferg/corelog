@@ -31,7 +31,7 @@
               size="small"
               severity="danger"
               [text]="true"
-              (onClick)="remove(comment.id)"
+              (onClick)="askRemove(comment.id)"
             />
           </div>
         }
@@ -51,4 +51,14 @@
       <p-button label="Comentar" severity="secondary" (onClick)="add(box)" />
     </div>
   }
+
+  <app-confirm-modal
+    [open]="pendingRemove() !== null"
+    title="Eliminar comentario"
+    description="Se eliminará este comentario y no se podrá recuperar."
+    confirmText="Eliminar"
+    [danger]="true"
+    (confirmed)="confirmRemove()"
+    (cancelled)="pendingRemove.set(null)"
+  />
 </section>
