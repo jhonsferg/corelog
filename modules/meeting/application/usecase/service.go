@@ -253,6 +253,35 @@ func (s *Service) CreateRoom(ctx context.Context, actor uuid.UUID, in port.Creat
 	return s.roomView(room, now), nil
 }
 
+// ListRooms returns the rooms of an organization the actor belongs to: the rooms that have not ended and are not
+// expired, newest first, at most port.RoomListLimit. A room of another organization is never listed, and an actor
+// outside the organization gets ErrForbidden, the same answer as CreateRoom.
+func (s *Service) ListRooms(ctx context.Context, actor, orgID uuid.UUID) ([]port.RoomView, error) {
+	if active, ok := orgscope.From(ctx); ok && active != orgID {
+		return nil, domain.ErrForbidden
+	}
+	member, err := s.repo.IsMember(ctx, orgID, actor)
+	if err != nil {
+		return nil, internal("membership", err)
+	}
+	if !member {
+		return nil, domain.ErrForbidden
+	}
+	now := s.now()
+	rooms, err := s.repo.ListRooms(ctx, orgID, now, port.RoomListLimit)
+	if err != nil {
+		return nil, internal("list rooms", err)
+	}
+	views := make([]port.RoomView, 0, len(rooms))
+	for _, room := range rooms {
+		if room.OrganizationID != orgID || room.Ended() || room.Expired(now) {
+			continue
+		}
+		views = append(views, s.roomView(room, now))
+	}
+	return views, nil
+}
+
 // insertWithFreshSlug draws slugs until one is free. Collisions are astronomically rare; five draws is a safety bound.
 func (s *Service) insertWithFreshSlug(ctx context.Context, room *domain.Room) error {
 	for attempt := 0; attempt < 5; attempt++ {
