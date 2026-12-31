@@ -53,7 +53,7 @@
 	}
 
 	# Live notifications: server-sent events. Flush every write immediately and allow a very long read.
-	@sse path /api/v1/notifications/stream
+	@sse path /api/v1/notifications/stream /api/v1/chat/stream
 	handle @sse {
 		reverse_proxy api:8080 {
 			flush_interval -1
