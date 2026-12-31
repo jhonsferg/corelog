@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { WebhookApiService, asApiError, type Webhook } from '@corelog/core';
+import { WebhookApiService, asApiError, injectMessages, type Webhook } from '@corelog/core';
 import { CoreqlField } from '@corelog/ui/coreql-field';
 import { Dialog } from '@corelog/ui/dialog';
 import { SecretReveal } from '@corelog/ui/secret-reveal';
@@ -20,15 +20,18 @@ import { InputText } from 'primeng/inputtext';
 import { ToggleSwitch } from 'primeng/toggleswitch';
 import { firstValueFrom } from 'rxjs';
 
+import { WEBHOOK_DIALOG_MESSAGES } from './webhook-dialog.messages';
 import {
   ALL_EVENTS,
-  EVENT_GROUPS,
+  type EventGroup,
   checkWebhookUrl,
+  eventGroups,
   groupCount,
   isEventSelected,
   toggleAll,
   toggleEvent,
 } from './webhook-rules';
+import { WEBHOOK_RULES_MESSAGES } from './webhook-rules.messages';
 
 export interface ProjectOption {
   readonly id: string;
@@ -67,7 +70,12 @@ export class WebhookDialog {
   readonly saved = output<Webhook>();
   readonly closed = output<void>();
 
-  protected readonly groups = EVENT_GROUPS;
+  protected readonly t = injectMessages(WEBHOOK_DIALOG_MESSAGES);
+  private readonly rulesTexts = injectMessages(WEBHOOK_RULES_MESSAGES);
+  private readonly groupList = computed(() => eventGroups(this.rulesTexts()));
+  protected get groups(): readonly EventGroup[] {
+    return this.groupList();
+  }
   protected readonly allEvents = ALL_EVENTS;
   protected readonly events = signal<readonly string[]>([]);
   protected readonly filter = signal('');
@@ -86,7 +94,9 @@ export class WebhookDialog {
   private readonly urlValue = toSignal(this.form.controls.url.valueChanges, { initialValue: '' });
   private readonly nameValue = toSignal(this.form.controls.name.valueChanges, { initialValue: '' });
   protected readonly urlTouched = signal(false);
-  protected readonly urlCheck = computed(() => checkWebhookUrl(this.urlValue()));
+  protected readonly urlCheck = computed(() =>
+    checkWebhookUrl(this.urlValue(), this.rulesTexts()),
+  );
   protected readonly editing = computed(() => this.webhook() !== null);
   protected readonly canSave = computed(
     () => this.nameValue().trim() !== '' && this.urlCheck().valid && this.events().length > 0,
