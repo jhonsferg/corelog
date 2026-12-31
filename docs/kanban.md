@@ -75,3 +75,6 @@ Editing a board or a card sends its `version`; a stale one gets 409 `kanban.vers
 
 - People newly put in charge of a card are notified, and so are a card's assignees when someone else comments on it.
 - The notification links to `/kanban/<board>?card=<card>`, which opens the card.
+- Due date reminders: every five minutes a periodic job (`kanban-due-reminders`, run by the scheduler, one leader across API instances) notifies each assignee of an open card whose due date is within the next 24 hours or already passed. Due dates count from the start of their day in UTC. The text is `Vence el <date> la tarjeta «<title>»`, and the link is the same as above.
+- Each assignee is reminded once per due date: a changed due date allows a new reminder, and the same date is not reminded again. Completed and archived cards, and cards of archived boards, are skipped. An assignee who cannot see the board is skipped and not marked as reminded, so they are reminded if they get access before the card stops being due.
+- The reminder is recorded in `kanban_card_reminders` before it is sent, in one atomic statement, so several instances never send the same one and a restart does not resend it. A failed delivery is logged and not retried.
