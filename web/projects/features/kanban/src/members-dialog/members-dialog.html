@@ -1,0 +1,58 @@
+<app-dialog [open]="open()" heading="Miembros del tablero" (closeRequested)="closed.emit()">
+  <div class="members-dialog">
+    @if (board().visibility === 'org') {
+      <p class="members-dialog__hint">
+        Toda la organización puede ver este tablero. Para editarlo hace falta el rol de editor.
+      </p>
+    }
+
+    <ul class="members-dialog__list">
+      @for (member of members(); track member.userId) {
+        <li class="members-dialog__row">
+          <span class="members-dialog__name">{{ member.name }}</span>
+          @if (owner()) {
+            <app-select-field
+              class="members-dialog__role"
+              size="compact"
+              [ariaLabel]="'Rol de ' + member.name"
+              [options]="roles"
+              [ngModel]="member.role"
+              (ngModelChange)="setRole(member, $event)"
+            />
+            <p-button
+              icon="pi pi-times"
+              severity="secondary"
+              [text]="true"
+              [ariaLabel]="'Quitar a ' + member.name"
+              (onClick)="remove(member)"
+            />
+          } @else {
+            <span class="members-dialog__role">{{ roleLabel(member.role) }}</span>
+          }
+        </li>
+      }
+    </ul>
+
+    @if (owner()) {
+      <div class="members-dialog__add">
+        <app-select-field
+          class="members-dialog__person"
+          ariaLabel="Persona"
+          placeholder="Añadir una persona"
+          emptyMessage="No queda nadie por añadir"
+          [options]="candidates()"
+          [ngModel]="newUser()"
+          (ngModelChange)="newUser.set($event)"
+        />
+        <app-select-field
+          class="members-dialog__role"
+          ariaLabel="Rol"
+          [options]="roles"
+          [ngModel]="newRole()"
+          (ngModelChange)="newRole.set($event)"
+        />
+        <p-button label="Añadir" [disabled]="newUser() === null" (onClick)="add()" />
+      </div>
+    }
+  </div>
+</app-dialog>
