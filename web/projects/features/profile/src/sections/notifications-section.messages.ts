@@ -12,7 +12,8 @@ export const NOTIFICATIONS_SECTION_MESSAGES = defineMessages(
     emailHint:
       'Inmediato envía un correo por cada aviso. ' +
       'El resumen diario reúne los avisos del día en un solo correo.',
-    digestNote: 'El resumen diario se envía a las 08:00 UTC (hora universal) y no se puede cambiar.',
+    digestNote:
+      'El resumen diario se envía a las 08:00 UTC (hora universal) y no se puede cambiar.',
     ownTitle: 'Notificarme de mis propias acciones',
     ownHint:
       'Por defecto no recibes avisos de lo que haces tú mismo. ' +
