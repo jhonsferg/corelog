@@ -17,7 +17,9 @@
         [canRetry]="true"
         (retry)="reload()"
       />
-      <p class="room-link"><a routerLink="..">{{ t().backToMeetings }}</a></p>
+      <p class="room-link">
+        <a routerLink="..">{{ t().backToMeetings }}</a>
+      </p>
     }
 
     @case ('preview') {
