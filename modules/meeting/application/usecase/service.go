@@ -638,6 +638,30 @@ func (s *Service) Decide(ctx context.Context, actor uuid.UUID, slug string, requ
 	return internal("save lobby", s.repo.SaveLobbyRequest(ctx, req))
 }
 
+// LobbyRequests lists the requests waiting in the lobby of a room, oldest first. Only host and cohost see them. A
+// request past its deadline is left out, even when it is still stored as pending.
+func (s *Service) LobbyRequests(ctx context.Context, actor uuid.UUID, slug string) ([]port.LobbyRequestRow, error) {
+	room, role, err := s.memberRoom(ctx, actor, slug)
+	if err != nil {
+		return nil, err
+	}
+	if !role.CanModerate() {
+		return nil, domain.ErrForbidden
+	}
+	rows, err := s.repo.PendingLobby(ctx, room.ID)
+	if err != nil {
+		return nil, internal("pending lobby", err)
+	}
+	now := s.now()
+	out := make([]port.LobbyRequestRow, 0, len(rows))
+	for _, row := range rows {
+		if row.EffectiveStatus(now) == domain.LobbyPending {
+			out = append(out, row)
+		}
+	}
+	return out, nil
+}
+
 // Participants lists the people in the open session of a room. Any member of the organization may see the list.
 func (s *Service) Participants(ctx context.Context, actor uuid.UUID, slug string) ([]port.ParticipantView, error) {
 	if err := s.requireMedia(); err != nil {
