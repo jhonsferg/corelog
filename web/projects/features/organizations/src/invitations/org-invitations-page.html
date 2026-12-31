@@ -51,7 +51,12 @@
           </div>
         }
         <div class="org-invitations-page__actions">
-          <p-button [label]="t().submit" type="submit" [loading]="busy()" [disabled]="!canManage()" />
+          <p-button
+            [label]="t().submit"
+            type="submit"
+            [loading]="busy()"
+            [disabled]="!canManage()"
+          />
         </div>
       </form>
     </app-section>
