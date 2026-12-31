@@ -26,10 +26,7 @@ func linkParents(projects []external.Project, w *warnings) {
 	for _, start := range refs {
 		var path []string
 		cur := start
-		for {
-			if state[cur] == walkSettled {
-				break
-			}
+		for state[cur] != walkSettled {
 			if state[cur] == walkOnPath {
 				// cur is already on this walk, so the last issue of the path points back into it.
 				last := index[path[len(path)-1]]
