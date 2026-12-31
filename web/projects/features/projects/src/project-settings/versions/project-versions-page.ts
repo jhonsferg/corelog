@@ -22,6 +22,7 @@ import {
   ReleaseVersion,
   VersionApiService,
   asApiError,
+  injectMessages,
   type VersionStatus,
 } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
@@ -38,15 +39,11 @@ import { Textarea } from 'primeng/textarea';
 import { firstValueFrom } from 'rxjs';
 
 import { ProjectSettingsContext } from '../project-settings-context';
+import { PROJECT_VERSIONS_MESSAGES } from './project-versions-page.messages';
 
 type LoadStatus = 'loading' | 'ready' | 'error';
 type MoveChoice = 'keep' | 'new' | 'other';
 
-const STATUS_LABELS: Readonly<Record<VersionStatus, string>> = {
-  unreleased: 'Sin publicar',
-  released: 'Publicada',
-  archived: 'Archivada',
-};
 const STATUS_TONES: Readonly<Record<VersionStatus, Tone>> = {
   unreleased: 'blue',
   released: 'green',
@@ -82,6 +79,8 @@ export class ProjectVersionsPage {
   private readonly current = inject(CurrentProjectStore);
   private readonly api = inject(VersionApiService);
   private readonly notify = inject(NotificationService);
+
+  protected readonly t = injectMessages(PROJECT_VERSIONS_MESSAGES);
 
   protected readonly status = signal<LoadStatus>('loading');
   protected readonly versions = signal<readonly ReleaseVersion[]>([]);
@@ -130,7 +129,7 @@ export class ProjectVersionsPage {
   }
 
   protected statusLabel(status: VersionStatus): string {
-    return STATUS_LABELS[status];
+    return this.t().statusLabels[status];
   }
 
   protected statusTone(status: VersionStatus): Tone {
@@ -144,7 +143,7 @@ export class ProjectVersionsPage {
 
   protected progressLabel(version: ReleaseVersion): string {
     const { total, done } = version.progress;
-    return `${version.name}: ${done} de ${total} incidencias terminadas`;
+    return this.t().progressOf(version.name, done, total);
   }
 
   protected retry(): void {
@@ -181,7 +180,7 @@ export class ProjectVersionsPage {
         editing ? this.api.update(editing.id, payload) : this.api.create(id, payload),
       );
       this.formOpen.set(false);
-      this.notify.success(editing ? 'Versión actualizada' : 'Versión creada');
+      this.notify.success(editing ? this.t().updated : this.t().created);
     });
   }
 
@@ -200,7 +199,7 @@ export class ProjectVersionsPage {
     const choice = this.moveChoice();
     const target = choice === 'new' ? 'new' : choice === 'other' ? this.moveTarget() : null;
     if (choice === 'other' && !target) {
-      this.error.set('Elige la versión que recibirá las incidencias.');
+      this.error.set(this.t().chooseTarget);
       return;
     }
     await this.run(async () => {
@@ -213,9 +212,7 @@ export class ProjectVersionsPage {
       );
       this.releasing.set(null);
       this.notify.success(
-        result.movedIssues > 0
-          ? `Versión publicada. ${result.movedIssues} incidencias pasaron a la siguiente.`
-          : 'Versión publicada',
+        result.movedIssues > 0 ? this.t().publishedMoved(result.movedIssues) : this.t().published,
       );
     });
   }
@@ -239,14 +236,14 @@ export class ProjectVersionsPage {
   protected async archive(version: ReleaseVersion): Promise<void> {
     await this.run(async () => {
       await firstValueFrom(this.api.archive(version.id));
-      this.notify.success('Versión archivada');
+      this.notify.success(this.t().archived);
     });
   }
 
   protected async reopen(version: ReleaseVersion): Promise<void> {
     await this.run(async () => {
       await firstValueFrom(this.api.update(version.id, { reopen: true }));
-      this.notify.success('Versión reabierta');
+      this.notify.success(this.t().reopened);
     });
   }
 
@@ -256,7 +253,7 @@ export class ProjectVersionsPage {
     await this.run(async () => {
       await firstValueFrom(this.api.delete(version.id));
       this.deleting.set(null);
-      this.notify.success('Versión eliminada');
+      this.notify.success(this.t().deleted);
     });
   }
 
