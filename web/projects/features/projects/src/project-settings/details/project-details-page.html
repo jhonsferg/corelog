@@ -1,17 +1,17 @@
 <form
   class="project-details"
-  aria-label="Detalles del proyecto"
+  [attr.aria-label]="t().formLabel"
   novalidate
   [formGroup]="form"
   (ngSubmit)="save()"
 >
   <app-section
-    title="Identidad"
-    description="Cómo se ve el proyecto para el resto de la organización."
-    ariaLabel="Identidad"
+    [title]="t().identityTitle"
+    [description]="t().identityDescription"
+    [ariaLabel]="t().identityLabel"
   >
     <div class="project-details__fields">
-      <app-field-row label="Clave" helper="Aparece en cada incidencia y no se puede cambiar.">
+      <app-field-row [label]="t().keyLabel" [helper]="t().keyHelper">
         <input
           pInputText
           appFieldControl
@@ -21,7 +21,7 @@
           data-testid="details-key"
         />
       </app-field-row>
-      <app-field-row label="Nombre" [required]="true" [error]="errorOf('name')">
+      <app-field-row [label]="t().nameLabel" [required]="true" [error]="errorOf('name')">
         <input
           pInputText
           appFieldControl
@@ -31,8 +31,8 @@
         />
       </app-field-row>
       <app-field-row
-        label="Descripción"
-        helper="Cuéntale al equipo para qué sirve el proyecto."
+        [label]="t().descriptionLabel"
+        [helper]="t().descriptionHelper"
         [error]="errorOf('description')"
       >
         <textarea
@@ -48,49 +48,48 @@
   </app-section>
 
   <app-section
-    title="Apariencia"
-    description="Color e icono con los que se reconoce el proyecto en listas y menús."
-    ariaLabel="Apariencia"
+    [title]="t().appearanceTitle"
+    [description]="t().appearanceDescription"
+    [ariaLabel]="t().appearanceLabel"
   >
     <div class="project-details__fields">
       <div class="project-details__group">
-        <app-color-picker label="Color del proyecto" formControlName="color" />
+        <app-color-picker [label]="t().colorLabel" formControlName="color" />
       </div>
       <div class="project-details__group">
-        <span class="project-details__group-title" id="details-icon-title">Icono</span>
+        <span class="project-details__group-title" id="details-icon-title">{{
+          t().iconTitle
+        }}</span>
         <app-project-icon-picker formControlName="icon" />
       </div>
     </div>
   </app-section>
 
   <app-section
-    title="Responsables"
-    description="Quién lidera el proyecto y a quién se asignan las incidencias nuevas."
-    ariaLabel="Responsables"
+    [title]="t().ownersTitle"
+    [description]="t().ownersDescription"
+    [ariaLabel]="t().ownersLabel"
   >
     <div class="project-details__fields">
       <app-field-row
-        label="Líder del proyecto"
+        [label]="t().leadLabel"
         [required]="true"
-        helper="Elige entre las personas que ya forman parte del proyecto."
+        [helper]="t().leadHelper"
         [error]="errorOf('leadId')"
       >
         <app-select-field
           formControlName="leadId"
-          ariaLabel="Líder del proyecto"
+          [ariaLabel]="t().leadLabel"
           [options]="leadOptions()"
           data-testid="details-lead"
         />
       </app-field-row>
-      <app-field-row
-        label="Incidencias nuevas sin responsable"
-        helper="Qué pasa cuando alguien crea una incidencia y no elige a quién se la asigna."
-      >
+      <app-field-row [label]="t().assigneeLabel" [helper]="t().assigneeHelper">
         <app-select-field
           formControlName="defaultAssigneePolicy"
-          ariaLabel="Responsable por defecto"
+          [ariaLabel]="t().assigneeAriaLabel"
           filter="off"
-          [options]="assigneeOptions"
+          [options]="assigneeOptions()"
           data-testid="details-assignee"
         />
       </app-field-row>
@@ -106,18 +105,18 @@
   @if (canEdit()) {
     <div class="project-details__actions">
       @if (dirty()) {
-        <span class="project-details__dirty" role="status">Tienes cambios sin guardar</span>
+        <span class="project-details__dirty" role="status">{{ t().dirty }}</span>
       }
       <p-button
         type="button"
-        label="Descartar"
+        [label]="t().discard"
         severity="secondary"
         [disabled]="!dirty() || saving()"
         (onClick)="discard()"
       />
       <p-button
         type="submit"
-        label="Guardar cambios"
+        [label]="t().save"
         [disabled]="!dirty()"
         [loading]="saving()"
         data-testid="details-save"
