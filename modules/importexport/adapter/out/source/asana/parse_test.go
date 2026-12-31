@@ -106,7 +106,7 @@ func TestParseProjectExportFixture(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	t.Cleanup(func() { _ = f.Close() })
 	ws, err := Parse(f)
 	if err != nil {
 		t.Fatalf("Parse: %v", err)
