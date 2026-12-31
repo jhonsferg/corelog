@@ -4,11 +4,7 @@
   </app-page-container>
 } @else {
   <app-page-container variant="wide" pageName="reports" [ready]="!loading()" [fill]="true">
-    <app-page-header
-      banner="reports"
-      [title]="t().title"
-      [subtitle]="t().subtitle"
-    />
+    <app-page-header banner="reports" [title]="t().title" [subtitle]="t().subtitle" />
 
     @if (failed()) {
       <app-error-state [message]="errors().loadFailed" [canRetry]="true" (retry)="retry()" />
