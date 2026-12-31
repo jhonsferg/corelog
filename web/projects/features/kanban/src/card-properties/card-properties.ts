@@ -18,6 +18,7 @@ import {
   type KanbanCard,
   type KanbanLabel,
 } from '@corelog/core';
+import { ConfirmModal } from '@corelog/ui/confirm-modal';
 import { DateField } from '@corelog/ui/date-field';
 import { SelectField } from '@corelog/ui/select-field';
 import { Button } from 'primeng/button';
@@ -34,7 +35,7 @@ interface Person {
 /** Labels, people in charge and due date of a card. Every change is saved at once. */
 @Component({
   selector: 'app-card-properties',
-  imports: [Button, DateField, FormsModule, InputText, SelectField],
+  imports: [Button, ConfirmModal, DateField, FormsModule, InputText, SelectField],
   templateUrl: './card-properties.html',
   styleUrl: './card-properties.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -58,6 +59,12 @@ export class CardProperties {
   protected readonly picked = signal<string | null>(null);
   /** Date being typed or picked, saved when the field is left. */
   protected readonly due = signal<string | null>(null);
+  /** Label waiting for confirmation before it is removed from the board. */
+  protected readonly pendingLabel = signal<KanbanLabel | null>(null);
+  protected readonly pendingLabelName = computed(() => {
+    const label = this.pendingLabel();
+    return label ? this.labelText(label) : '';
+  });
 
   protected readonly assignees = computed(() => {
     const byId = new Map(this.people().map((person) => [person.id, person.name]));
@@ -100,8 +107,15 @@ export class CardProperties {
     this.labelName.set('');
   }
 
-  protected deleteLabel(id: string): void {
-    this.apply(this.api.deleteLabel(id));
+  protected askDeleteLabel(label: KanbanLabel): void {
+    this.pendingLabel.set(label);
+  }
+
+  protected confirmDeleteLabel(): void {
+    const label = this.pendingLabel();
+    if (!label) return;
+    this.pendingLabel.set(null);
+    this.apply(this.api.deleteLabel(label.id));
   }
 
   protected assign(userId: string | null): void {
