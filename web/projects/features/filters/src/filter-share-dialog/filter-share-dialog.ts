@@ -18,6 +18,7 @@ import {
   OrganizationStore,
   SearchApiService,
   asApiError,
+  injectMessages,
   type FilterShare,
   type FilterShareType,
   type FilterSharePermission,
@@ -29,6 +30,13 @@ import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { Subject, debounceTime, of, switchMap, catchError } from 'rxjs';
+
+import { FILTER_SHARE_MESSAGES } from './filter-share-dialog.messages';
+
+interface PermissionOption {
+  readonly value: FilterSharePermission;
+  readonly label: string;
+}
 
 interface Candidate {
   readonly type: FilterShareType;
@@ -42,18 +50,6 @@ const KIND_TO_TYPE: Readonly<Partial<Record<SearchKind, FilterShareType>>> = {
   team: 'team',
   project: 'project',
 };
-
-const TYPE_LABELS: Readonly<Record<FilterShareType, string>> = {
-  user: 'Persona',
-  team: 'Equipo',
-  project: 'Proyecto',
-  organization: 'Organización',
-};
-
-const PERMISSIONS: Array<{ value: FilterSharePermission; label: string }> = [
-  { value: 'view', label: 'Puede ver' },
-  { value: 'edit', label: 'Puede editar' },
-];
 
 /** Who a filter is shared with: people, teams, projects or the whole organization, with view or edit access. */
 @Component({
@@ -81,7 +77,14 @@ export class FilterShareDialog {
   protected readonly candidates = signal<readonly Candidate[]>([]);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly permissions = PERMISSIONS;
+  protected readonly t = injectMessages(FILTER_SHARE_MESSAGES);
+  protected readonly permissions = computed<PermissionOption[]>(() => {
+    const labels = this.t().permissions;
+    return [
+      { value: 'view', label: labels.view },
+      { value: 'edit', label: labels.edit },
+    ];
+  });
   protected readonly organization = computed(() => this.organizations.currentOrg());
   protected readonly organizationShared = computed(() =>
     this.shares().some((share) => share.type === 'organization'),
@@ -130,7 +133,7 @@ export class FilterShareDialog {
   }
 
   protected typeLabel(type: FilterShareType): string {
-    return TYPE_LABELS[type];
+    return this.t().types[type];
   }
 
   protected onQuery(value: string): void {
@@ -197,7 +200,7 @@ export class FilterShareDialog {
           permission: s.permission,
         })),
       );
-      this.notify.success('Filtro compartido');
+      this.notify.success(this.t().shared);
       this.changed.emit();
       this.closeRequested.emit();
     } catch (error) {
