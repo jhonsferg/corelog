@@ -98,8 +98,19 @@ func TestCreateRoomLinkedToProjectAndCalendarEvent(t *testing.T) {
 // BUG (not fixed here): a well-formed but unknown calendar_event_id (and likewise an unknown project_id) violates the
 // foreign key of meeting_rooms and answers 500 "unexpected error". It should be a client error (422 or 404). This test
 // documents the expected answer and is skipped until the use case maps the constraint violation.
+func TestCreateRoomRefusesProjectsOfAnotherOrganization(t *testing.T) {
+	a := newAPI(t, withMedia())
+	org, other := a.organization(), a.organization()
+	host := a.person(org, "owner")
+	project := uuid.New()
+	a.exec(`INSERT INTO projects (id, organization_id, key, name) VALUES ($1, $2, 'OTR', 'Other')`, project, other)
+	body := `{"organization_id":"` + org.String() + `","kind":"instant","title":"x","project_id":"` + project.String() + `"}`
+	if code, raw := a.send(host, org, "POST", "/", body, nil); code != http.StatusUnprocessableEntity {
+		t.Fatalf("project of another organization = %d, want 422: %s", code, raw)
+	}
+}
+
 func TestCreateRoomWithUnknownCalendarEventIsAClientError(t *testing.T) {
-	t.Skip("known bug: unknown calendar_event_id answers 500 instead of a client error")
 	a := newAPI(t, withMedia())
 	org := a.organization()
 	host := a.person(org, "owner")
