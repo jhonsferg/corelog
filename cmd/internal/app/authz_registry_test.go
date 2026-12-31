@@ -49,6 +49,22 @@ var validScopes = map[string]bool{
 // parameters normalised to {}. TestAuthzRegistryCoversTheRouter fails for a route that is not listed here and
 // for a line that no longer matches a route, so classify every new route when it is added.
 const authzRegistryText = `
+GET /api/v1/kanban/boards scoped
+POST /api/v1/kanban/boards scoped
+GET /api/v1/kanban/boards/{} scoped
+PATCH /api/v1/kanban/boards/{} scoped
+DELETE /api/v1/kanban/boards/{} scoped
+GET /api/v1/kanban/boards/{}/members scoped
+PUT /api/v1/kanban/boards/{}/members/{} scoped
+DELETE /api/v1/kanban/boards/{}/members/{} scoped
+POST /api/v1/kanban/boards/{}/lists scoped
+PATCH /api/v1/kanban/lists/{} scoped
+POST /api/v1/kanban/lists/{}/move scoped
+POST /api/v1/kanban/lists/{}/cards scoped
+GET /api/v1/kanban/cards/{} scoped
+PATCH /api/v1/kanban/cards/{} scoped
+DELETE /api/v1/kanban/cards/{} scoped
+POST /api/v1/kanban/cards/{}/move scoped
 GET /api/v1/admin/audit plat
 GET /api/v1/admin/audit/export plat
 GET /api/v1/admin/email-outbox plat
