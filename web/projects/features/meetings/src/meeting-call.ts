@@ -1,10 +1,5 @@
 import { signal, computed, type Signal } from '@angular/core';
-import type {
-  Participant,
-  Room,
-  Track,
-  TrackPublication,
-} from 'livekit-client';
+import type { Participant, Room, Track, TrackPublication } from 'livekit-client';
 
 /** State of the media connection of the signed-in member. */
 export type MeetingCallState = 'idle' | 'connecting' | 'connected' | 'reconnecting' | 'closed';
@@ -68,7 +63,9 @@ export class MeetingCall {
   readonly sharing: Signal<boolean> = this.sharingSignal.asReadonly();
   /** Last media problem, in Spanish. Cleared by the next successful action. */
   readonly error: Signal<string | null> = this.errorSignal.asReadonly();
-  readonly participantCount = computed(() => this.tilesSignal().filter((t) => t.kind === 'camera').length);
+  readonly participantCount = computed(
+    () => this.tilesSignal().filter((t) => t.kind === 'camera').length,
+  );
 
   /**
    * Connects to the media server and turns on the devices the member asked for. A device that
@@ -276,7 +273,9 @@ export class MeetingCall {
   }
 
   private isCancelled(error: unknown): boolean {
-    return error instanceof Error && (error.name === 'NotAllowedError' || error.name === 'AbortError');
+    return (
+      error instanceof Error && (error.name === 'NotAllowedError' || error.name === 'AbortError')
+    );
   }
 }
 
