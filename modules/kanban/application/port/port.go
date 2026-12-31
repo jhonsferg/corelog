@@ -15,7 +15,7 @@ type Position struct {
 	Rank string    `db:"rank"`
 }
 
-// BoardWithGrant is a board and the role the user was explicitly given on it.
+// BoardWithGrant is a board and the strongest explicit role of the user on it, given directly or through a team.
 type BoardWithGrant struct {
 	Board domain.Board
 	Grant domain.Role
@@ -37,10 +37,21 @@ type Repository interface {
 	UpdateBoard(ctx context.Context, board domain.Board) error
 	DeleteBoard(ctx context.Context, id uuid.UUID) error
 
+	// Grant returns the direct role of the user on the board, without the roles of their teams.
 	Grant(ctx context.Context, boardID, userID uuid.UUID) (domain.Role, error)
+	// TeamGrant returns the strongest role that a team of the user gives on the board, among the teams of the
+	// board's organization that are not deleted. It is RoleNone when no such team grants one.
+	TeamGrant(ctx context.Context, boardID, userID uuid.UUID) (domain.Role, error)
 	Members(ctx context.Context, boardID uuid.UUID) ([]domain.Member, error)
 	SetMember(ctx context.Context, boardID, userID uuid.UUID, role domain.Role) error
 	RemoveMember(ctx context.Context, boardID, userID uuid.UUID) error
+
+	// TeamOrganization returns the organization of a team that is not deleted, or domain.ErrTeamNotFound.
+	TeamOrganization(ctx context.Context, teamID uuid.UUID) (uuid.UUID, error)
+	TeamGrants(ctx context.Context, boardID uuid.UUID) ([]domain.TeamGrant, error)
+	SetTeamGrant(ctx context.Context, boardID, teamID uuid.UUID, role domain.Role) error
+	// RemoveTeamGrant returns domain.ErrTeamGrantNotFound when the team has no role on the board.
+	RemoveTeamGrant(ctx context.Context, boardID, teamID uuid.UUID) error
 
 	Lists(ctx context.Context, boardID uuid.UUID) ([]domain.List, error)
 	List(ctx context.Context, id uuid.UUID) (domain.List, error)
