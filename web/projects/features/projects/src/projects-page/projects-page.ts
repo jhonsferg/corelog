@@ -188,9 +188,7 @@ export class ProjectsPage implements OnInit {
     () => this.loaded() && !this.failed() && this.total() === 0 && this.items().length === 0,
   );
   protected readonly neverCreated = computed(() => this.isEmpty() && !this.filtersActive());
-  protected readonly errorMessage = computed(
-    () => this.error()?.message ?? this.t().loadFailed,
-  );
+  protected readonly errorMessage = computed(() => this.error()?.message ?? this.t().loadFailed);
   protected readonly pagination = computed(() => ({
     page: this.state().page,
     pageSize: this.state().pageSize,
