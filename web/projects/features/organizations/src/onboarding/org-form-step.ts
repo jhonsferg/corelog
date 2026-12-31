@@ -7,13 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import {
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  ValidatorFn,
-  Validators,
-} from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
@@ -21,6 +15,7 @@ import {
   OrganizationStore,
   applyServerErrors,
   asApiError,
+  injectMessages,
   isValidOrgSlug,
   orgCreateErrorMessage,
   slugFromName,
@@ -28,14 +23,7 @@ import {
 import { FieldControl, FieldRow } from '@corelog/ui/field-row';
 
 import { fieldMessage, ruleOf } from '../shared/field-message';
-
-const SLUG_RULE =
-  'Usa 3 a 40 caracteres: minúsculas, números y guiones, sin guion al principio ni al final.';
-
-const slugValidator: ValidatorFn = ruleOf(
-  (value) => typeof value === 'string' && isValidOrgSlug(value),
-  SLUG_RULE,
-);
+import { ORG_FORM_STEP_MESSAGES } from './org-form-step.messages';
 
 /** Wizard step 2: name and slug of the new organization, with live slug validation and server errors. */
 @Component({
@@ -54,7 +42,7 @@ export class OrgFormStep {
   /** Back to the choice step. */
   readonly back = output<void>();
 
-  protected readonly slugRule = SLUG_RULE;
+  protected readonly t = injectMessages(ORG_FORM_STEP_MESSAGES);
   protected readonly submitting = signal(false);
   protected readonly formError = signal<string | null>(null);
   protected readonly submitted = signal(false);
@@ -67,14 +55,20 @@ export class OrgFormStep {
       validators: [
         ruleOf(
           (value) => typeof value === 'string' && value.trim().length > 0,
-          'El nombre es obligatorio',
+          this.t().nameRequired,
         ),
-        ruleOf((value) => String(value ?? '').length <= 120, 'Usa como máximo 120 caracteres'),
+        ruleOf((value) => String(value ?? '').length <= 120, this.t().nameMax),
       ],
     }),
     slug: new FormControl('', {
       nonNullable: true,
-      validators: [slugValidator, Validators.required],
+      validators: [
+        ruleOf(
+          (value) => typeof value === 'string' && isValidOrgSlug(value),
+          this.t().slugRule,
+        ),
+        Validators.required,
+      ],
     }),
   });
 
@@ -129,15 +123,11 @@ export class OrgFormStep {
           const apiError = asApiError(error);
           if (applyServerErrors(this.form, apiError)) return;
           if (apiError.code === 'org.slug_taken') {
-            this.form.controls.slug.setErrors({
-              server: 'Ese identificador ya está en uso. Elige otro.',
-            });
+            this.form.controls.slug.setErrors({ server: this.t().slugTaken });
             return;
           }
           if (apiError.code === 'org.slug_reserved') {
-            this.form.controls.slug.setErrors({
-              server: 'Ese identificador está reservado. Elige otro.',
-            });
+            this.form.controls.slug.setErrors({ server: this.t().slugReserved });
             return;
           }
           this.formError.set(orgCreateErrorMessage(error));
