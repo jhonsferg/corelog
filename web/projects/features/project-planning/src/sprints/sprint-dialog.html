@@ -16,7 +16,7 @@
       >
     }
 
-    <app-field-row label="Nombre" [required]="true" [error]="nameError()">
+    <app-field-row [label]="t().name" [required]="true" [error]="nameError()">
       <input
         pInputText
         appFieldControl
@@ -31,10 +31,10 @@
     </app-field-row>
 
     <div class="sprint-dialog__dates">
-      <app-field-row #startRow label="Inicio" [optional]="true">
+      <app-field-row #startRow [label]="t().start" [optional]="true">
         <app-date-field [inputId]="startRow.controlId" formControlName="startDate" />
       </app-field-row>
-      <app-field-row #endRow label="Fin" [optional]="true" [error]="dateError()">
+      <app-field-row #endRow [label]="t().end" [optional]="true" [error]="dateError()">
         <app-date-field
           [inputId]="endRow.controlId"
           [min]="form.controls.startDate.value"
@@ -43,7 +43,7 @@
       </app-field-row>
     </div>
 
-    <app-field-row label="Objetivo" [optional]="true">
+    <app-field-row [label]="t().goal" [optional]="true">
       <textarea
         pTextarea
         appFieldControl
@@ -58,7 +58,7 @@
     @if (needsForce()) {
       <label class="sprint-dialog__force" [class.sprint-dialog__force--error]="forceError()">
         <input type="checkbox" formControlName="force" data-testid="sprint-force" />
-        <span>El sprint no tiene incidencias. Quiero iniciarlo así.</span>
+        <span>{{ t().noIssues }}</span>
       </label>
     }
   </form>
@@ -66,7 +66,7 @@
   <p-button
     dialogFooter
     type="button"
-    label="Cancelar"
+    [label]="t().cancel"
     severity="secondary"
     [disabled]="busy()"
     (onClick)="closeRequested.emit()"
