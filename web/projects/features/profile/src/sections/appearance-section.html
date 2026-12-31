@@ -1,10 +1,6 @@
 <div class="appearance-section">
   <app-section [title]="t().themeTitle" [description]="t().themeDescription">
-    <div
-      class="appearance-section__choices"
-      role="radiogroup"
-      [attr.aria-label]="t().themeGroup"
-    >
+    <div class="appearance-section__choices" role="radiogroup" [attr.aria-label]="t().themeGroup">
       @for (option of themeOptions(); track option.value) {
         <label
           class="appearance-section__choice"
@@ -53,11 +49,7 @@
   </app-section>
 
   <app-section [title]="t().densityTitle" [description]="t().densityDescription">
-    <div
-      class="appearance-section__choices"
-      role="radiogroup"
-      [attr.aria-label]="t().densityGroup"
-    >
+    <div class="appearance-section__choices" role="radiogroup" [attr.aria-label]="t().densityGroup">
       @for (option of densityOptions(); track option.value) {
         <label
           class="appearance-section__choice appearance-section__choice--plain"
