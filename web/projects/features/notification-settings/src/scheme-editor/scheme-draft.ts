@@ -44,12 +44,20 @@ export const EVENT_GROUPS: readonly {
   },
   {
     id: 'comments',
-    events: [{ event: 'issue_commented' }, { event: 'issue_mentioned' }, { event: 'comment_edited' }],
+    events: [
+      { event: 'issue_commented' },
+      { event: 'issue_mentioned' },
+      { event: 'comment_edited' },
+    ],
   },
   { id: 'time', events: [{ event: 'worklog_logged' }] },
   {
     id: 'releases',
-    events: [{ event: 'version_released' }, { event: 'sprint_started' }, { event: 'sprint_completed' }],
+    events: [
+      { event: 'version_released' },
+      { event: 'sprint_started' },
+      { event: 'sprint_completed' },
+    ],
   },
   { id: 'filters', events: [{ event: 'filter_subscription' }] },
 ];
