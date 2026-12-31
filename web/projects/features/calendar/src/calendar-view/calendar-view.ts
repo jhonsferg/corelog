@@ -20,10 +20,10 @@ import {
   ProjectStore,
   asApiError,
   browserTimeZone,
+  injectMessages,
   isoDate,
   localDateOf,
   localTimeOf,
-  viewTitle,
   type CalendarEventDetail,
   type CalendarFeedSecret,
   type CalendarItem,
@@ -44,24 +44,13 @@ import { SelectButton } from 'primeng/selectbutton';
 import { firstValueFrom } from 'rxjs';
 
 import { CalendarAgenda } from '../calendar-agenda/calendar-agenda';
-import { GROUP_META } from '../calendar-meta';
+import { injectCalendarLabels } from '../calendar-labels';
 import { CalendarMonth } from '../calendar-month/calendar-month';
 import { CalendarTimeGrid } from '../calendar-time-grid/calendar-time-grid';
 import { EventDialog, type EventSaveRequest, type EventStart } from '../event-dialog/event-dialog';
 import { EventPanel } from '../event-panel/event-panel';
 import { FeedDialog } from '../feed-dialog/feed-dialog';
-
-const DESKTOP_VIEWS: { label: string; value: CalendarViewMode }[] = [
-  { label: 'Mes', value: 'month' },
-  { label: 'Semana', value: 'week' },
-  { label: 'Día', value: 'day' },
-  { label: 'Agenda', value: 'agenda' },
-];
-const MOBILE_VIEWS = DESKTOP_VIEWS.filter(
-  (view) => view.value === 'agenda' || view.value === 'day',
-);
-
-const LOAD_FAILED = 'No se pudo cargar el calendario. Inténtalo de nuevo.';
+import { CALENDAR_VIEW_MESSAGES } from './calendar-view.messages';
 
 /**
  * The calendar: toolbar (navigation, view, filters, new event, ICS subscription), the month, week, day or agenda
@@ -102,11 +91,24 @@ export class CalendarView {
   /** Limits the calendar to one project (the project calendar). */
   readonly projectId = input<string | null>(null);
 
-  protected readonly viewOptions = computed(() => (this.isMobile() ? MOBILE_VIEWS : DESKTOP_VIEWS));
+  protected readonly t = injectMessages(CALENDAR_VIEW_MESSAGES);
+  protected readonly labels = injectCalendarLabels();
+  protected readonly viewOptions = computed<{ label: string; value: CalendarViewMode }[]>(() => {
+    const views = this.t().views;
+    const desktop: { label: string; value: CalendarViewMode }[] = [
+      { label: views.month, value: 'month' },
+      { label: views.week, value: 'week' },
+      { label: views.day, value: 'day' },
+      { label: views.agenda, value: 'agenda' },
+    ];
+    return this.isMobile()
+      ? desktop.filter((view) => view.value === 'agenda' || view.value === 'day')
+      : desktop;
+  });
   protected readonly groups = ALL_KIND_GROUPS;
-  protected readonly groupMeta = GROUP_META;
-  protected readonly title = computed(() => viewTitle(this.store.view(), this.store.anchor()));
-  protected readonly loadFailed = LOAD_FAILED;
+  protected readonly title = computed(() =>
+    this.labels().title(this.store.view(), this.store.anchor()),
+  );
   protected readonly failed = computed(() => this.store.window.error() !== null);
   protected readonly firstLoad = computed(() => !this.failed() && !this.store.window.hasValue());
   protected readonly projectOptions = computed<SelectFieldOption[]>(() =>
