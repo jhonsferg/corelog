@@ -39,7 +39,8 @@ function type(fixture: ComponentFixture<ChatComposer>, text: string): HTMLTextAr
 }
 
 function press(textarea: HTMLTextAreaElement, init: KeyboardEventInit): void {
-  textarea.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }));
+  const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
+  textarea.dispatchEvent(event);
 }
 
 /** Lets the pending writes and the after-render hooks run. */
