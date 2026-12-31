@@ -27,6 +27,7 @@ import {
   EMPTY_BASIC_FILTERS,
   formatOrder,
   hasBasicFilters,
+  injectMessages,
   issueKeyOf,
   issuePath,
   parseOrder,
@@ -70,13 +71,17 @@ import {
   SORT_FIELDS,
   csvCell,
   filtersToParams,
+  navigatorColumns,
   orderedColumns,
   parseColumns,
   paramsToFilters,
+  sortFields as navigatorSortFields,
 } from '../issue-navigator/navigator-state';
+import { NAVIGATOR_FIELD_MESSAGES } from '../issue-navigator/navigator-state.messages';
 import { IssueList } from '../issue-list/issue-list';
 import { BulkKind, IssueBulkDialog } from '../issue-bulk/issue-bulk-dialog';
 import { IssueStatusDialog } from '../status-change/issue-status-dialog';
+import { ISSUES_LIST_PAGE_MESSAGES } from './issues-list-page.messages';
 
 const DEFAULT_PAGE_SIZE = 50;
 /** Delay between the last keystroke of the advanced query and its validation, in milliseconds. */
@@ -141,9 +146,20 @@ export class IssuesListPage {
   private lastRunKey = '';
   private loadedFilterId: string | null = null;
 
+  protected readonly t = injectMessages(ISSUES_LIST_PAGE_MESSAGES);
+  private readonly fieldTitles = injectMessages(NAVIGATOR_FIELD_MESSAGES);
+
   protected readonly modes = MODES;
   protected readonly sortFields = [...SORT_FIELDS];
   protected readonly columnOptions = [...NAVIGATOR_COLUMNS];
+  protected readonly modeOptions = computed<Array<{ value: NavigatorMode; label: string }>>(() => [
+    { value: 'basic', label: this.t().modeBasic },
+    { value: 'advanced', label: this.t().modeAdvanced },
+  ]);
+  protected readonly sortFieldOptions = computed(() => [
+    ...navigatorSortFields(this.fieldTitles()),
+  ]);
+  protected readonly columnChoices = computed(() => navigatorColumns(this.fieldTitles()));
 
   // State kept in the address.
   protected readonly mode = computed<NavigatorMode>(() =>
@@ -191,17 +207,13 @@ export class IssuesListPage {
   protected readonly runError = computed(() => {
     const error = this.results.error();
     if (!error) return null;
-    return error.code.startsWith('search.')
-      ? error.message
-      : 'No se pudieron cargar las incidencias.';
+    return error.code.startsWith('search.') ? error.message : this.t().loadError;
   });
   protected readonly queryError = computed(() => this.runError());
   /** Errors that are not about the query itself (network, server): the list offers a retry. */
   protected readonly loadError = computed(() => {
     const error = this.results.error();
-    return error && !error.code.startsWith('search.')
-      ? 'No se pudieron cargar las incidencias.'
-      : null;
+    return error && !error.code.startsWith('search.') ? this.t().loadError : null;
   });
   /** The advanced editor already lists the problems of the query; the banner is for the rest. */
   protected readonly showQueryBanner = computed(
@@ -236,7 +248,7 @@ export class IssuesListPage {
   protected readonly bulkActions = computed<BulkAction[]>(() => [
     {
       key: 'status',
-      label: 'Cambiar estado',
+      label: this.t().bulkStatus,
       icon: 'pi pi-arrow-right-arrow-left',
       onClick: () => {
         const keys = new Set(this.selectedKeys());
@@ -245,32 +257,32 @@ export class IssuesListPage {
     },
     {
       key: 'assign',
-      label: 'Asignar',
+      label: this.t().bulkAssign,
       icon: 'pi pi-user',
       onClick: () => this.bulkKind.set('assign'),
     },
     {
       key: 'priority',
-      label: 'Prioridad',
+      label: this.t().bulkPriority,
       icon: 'pi pi-flag',
       onClick: () => this.bulkKind.set('set_priority'),
     },
     {
       key: 'move',
-      label: 'Mover',
+      label: this.t().bulkMove,
       icon: 'pi pi-arrow-right',
       onClick: () => this.bulkKind.set('move'),
     },
     {
       key: 'delete',
-      label: 'Eliminar',
+      label: this.t().bulkDelete,
       icon: 'pi pi-trash',
       danger: true,
       onClick: () => this.bulkKind.set('delete'),
     },
     {
       key: 'export',
-      label: 'Exportar selección',
+      label: this.t().bulkExport,
       icon: 'pi pi-download',
       onClick: () => this.exportCsv(true),
     },
@@ -279,19 +291,19 @@ export class IssuesListPage {
   protected readonly rowActions = (issue: Issue): RowMenuItem[] => [
     {
       key: 'open',
-      label: 'Abrir incidencia',
+      label: this.t().rowOpen,
       icon: 'pi pi-external-link',
       onClick: () => this.openIssue(issue),
     },
     {
       key: 'copy',
-      label: 'Copiar clave',
+      label: this.t().rowCopyKey,
       icon: 'pi pi-copy',
       onClick: () => void this.copyKey(issue),
     },
     {
       key: 'status',
-      label: 'Cambiar estado',
+      label: this.t().rowStatus,
       icon: 'pi pi-arrow-right-arrow-left',
       onClick: () => this.openStatusDialog([issue]),
     },
@@ -308,7 +320,8 @@ export class IssuesListPage {
               option.value === option.label ? option.label : `${option.label} (${option.value})`,
             insert: option.value,
             kind: 'value',
-            detail: option.detail && option.detail !== option.value ? option.detail : 'Valor',
+            detail:
+              option.detail && option.detail !== option.value ? option.detail : this.t().valueDetail,
           })),
           ...rest.completions
             .filter((item) => item.kind === 'function')
@@ -316,7 +329,7 @@ export class IssuesListPage {
               label: item.label,
               insert: item.label,
               kind: 'function',
-              detail: 'Función',
+              detail: this.t().functionDetail,
             })),
         ]),
       );
@@ -480,7 +493,7 @@ export class IssuesListPage {
     const keys = new Set(this.selectedKeys());
     const rows = this.issues().filter((issue) => !onlySelected || keys.has(issue.id));
     const columns = this.visibleColumns();
-    const titles = new Map(NAVIGATOR_COLUMNS.map((column) => [column.key, column.title]));
+    const titles = new Map(this.columnChoices().map((column) => [column.key, column.title]));
     const lines = [
       columns.map((key) => csvCell(titles.get(key) ?? key)).join(','),
       ...rows.map((issue) => columns.map((key) => csvCell(this.cellText(issue, key))).join(',')),
@@ -534,7 +547,7 @@ export class IssuesListPage {
             });
       this.loadedFilterId = saved.id;
       this.saveOpen.set(false);
-      this.notify.success('Filtro guardado');
+      this.notify.success(this.t().savedToast);
       this.go({
         mode: 'advanced',
         jql: saved.query,
@@ -620,7 +633,7 @@ export class IssuesListPage {
     } catch {
       return;
     }
-    this.notify.success('Clave copiada');
+    this.notify.success(this.t().keyCopiedToast);
   }
 
   private cellText(issue: Issue, key: string): string {
