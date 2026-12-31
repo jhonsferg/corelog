@@ -49,8 +49,7 @@ export const WEBHOOKS_PAGE_MESSAGES = defineMessages(
   },
   {
     forbiddenTitle: "You don't have access to webhooks",
-    forbiddenDescription:
-      'Only the organization owners and administrators can manage them.',
+    forbiddenDescription: 'Only the organization owners and administrators can manage them.',
     title: 'Webhooks',
     subtitle:
       'Notify other systems when something happens in CoreLog: each notice is signed and you can review its deliveries.',
