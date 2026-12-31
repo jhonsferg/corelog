@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { AuthStore, User, warnBeforeUnload } from '@corelog/core';
+import { AuthStore, User, injectMessages, warnBeforeUnload } from '@corelog/core';
 import { ApiTokensSection } from '@corelog/ui/api-tokens';
 import { PageContainer } from '@corelog/ui/page-container';
 import { PageHeader } from '@corelog/ui/page-header';
@@ -12,44 +12,23 @@ import { ProfileGeneralSection } from '../sections/general-section';
 import { ProfileNotificationsSection } from '../sections/notifications-section';
 import { ProfilePrivacySection } from '../sections/privacy-section';
 import { ProfileSecuritySection } from '../sections/security-section';
+import { PROFILE_PAGE_MESSAGES } from './profile-page.messages';
 
 type SectionKey = 'general' | 'security' | 'notifications' | 'appearance' | 'privacy' | 'tokens';
 
-interface SectionMeta {
-  readonly title: string;
-  readonly description: string;
-}
-
-/** Title and description shown above each section. The shell sidebar is the navigation between them. */
-const SECTIONS: Readonly<Record<SectionKey, SectionMeta>> = {
-  general: {
-    title: 'General',
-    description: 'Tu foto, tus datos personales y tu zona horaria.',
-  },
-  security: {
-    title: 'Seguridad',
-    description: 'Contraseña, sesiones abiertas y eliminación de la cuenta.',
-  },
-  notifications: {
-    title: 'Notificaciones',
-    description: 'Elige cómo quieres recibir los avisos.',
-  },
-  appearance: {
-    title: 'Apariencia',
-    description: 'Tema y densidad de la interfaz en este navegador.',
-  },
-  tokens: {
-    title: 'Tokens de acceso',
-    description: 'Conecta programas y scripts a tu cuenta sin compartir tu contraseña.',
-  },
-  privacy: {
-    title: 'Privacidad y consentimientos',
-    description: 'Los documentos legales que aceptaste y tus autorizaciones opcionales.',
-  },
-};
+const SECTION_KEYS: readonly SectionKey[] = [
+  'general',
+  'security',
+  'notifications',
+  'appearance',
+  'tokens',
+  'privacy',
+];
 
 function sectionOf(value: string | null): SectionKey {
-  return value !== null && Object.hasOwn(SECTIONS, value) ? (value as SectionKey) : 'general';
+  return value !== null && (SECTION_KEYS as readonly string[]).includes(value)
+    ? (value as SectionKey)
+    : 'general';
 }
 
 /** Profile page: shows the section of /profile/:section (general when no section is given). */
@@ -79,8 +58,10 @@ export class ProfilePage {
     { initialValue: this.route.snapshot.paramMap.get('section') },
   );
 
+  protected readonly t = injectMessages(PROFILE_PAGE_MESSAGES);
   protected readonly section = computed(() => sectionOf(this.sectionParam()));
-  protected readonly meta = computed(() => SECTIONS[this.section()]);
+  /** Title and description of the shown section, in the interface language. */
+  protected readonly meta = computed(() => this.t().sections[this.section()]);
   protected readonly user = this.auth.user;
 
   /** Unsaved edits in the general section. Only relevant while that section is shown. */
