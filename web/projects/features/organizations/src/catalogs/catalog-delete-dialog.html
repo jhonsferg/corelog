@@ -1,6 +1,6 @@
 <app-dialog
   size="sm"
-  [heading]="'Eliminar ' + copy().oneBare"
+  [heading]="t().heading(copy().oneBare)"
   [open]="open()"
   (closeRequested)="closeRequested.emit()"
 >
@@ -12,12 +12,11 @@
     @if (item(); as current) {
       @if (inUse()) {
         <p class="catalog-delete-dialog__text" data-testid="catalog-delete-in-use">
-          <strong>{{ current.name }}</strong> está en uso: {{ usage() }} lo usan. Elige a qué
-          elemento se moverán antes de eliminarlo.
+          <strong>{{ current.name }}</strong>{{ t().inUseAfter(usage()) }}
         </p>
-        <app-field-row #targetRow label="Mover las incidencias a" [required]="true">
+        <app-field-row #targetRow [label]="t().moveTo" [required]="true">
           <app-select-field
-            placeholder="Elige un elemento"
+            [placeholder]="t().pickItem"
             [inputId]="targetRow.controlId"
             [ariaLabelledBy]="targetRow.labelId"
             [options]="targets()"
@@ -27,8 +26,7 @@
         </app-field-row>
       } @else {
         <p class="catalog-delete-dialog__text">
-          Vas a eliminar <strong>{{ current.name }}</strong>. Ninguna incidencia lo usa, así que no
-          se moverá nada.
+          {{ t().deleteBefore }} <strong>{{ current.name }}</strong>{{ t().deleteAfter }}
         </p>
       }
     }
@@ -37,7 +35,7 @@
   <p-button
     dialogFooter
     type="button"
-    label="Cancelar"
+    [label]="t().cancel"
     severity="secondary"
     [disabled]="deleting()"
     (onClick)="closeRequested.emit()"
@@ -45,7 +43,7 @@
   <p-button
     dialogFooter
     type="button"
-    label="Eliminar"
+    [label]="t().remove"
     severity="danger"
     [loading]="deleting()"
     [disabled]="!canConfirm()"
