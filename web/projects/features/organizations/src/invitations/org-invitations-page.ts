@@ -18,11 +18,13 @@ import {
   Invitation,
   InvitationScope,
   InvitationStatus,
+  LanguageService,
   NotificationService,
   OrganizationAdminStore,
   OrganizationStore,
   ROLE_LABELS,
   canManageOrg,
+  injectMessages,
   invitableRoles,
 } from '@corelog/core';
 import { ConfirmModal } from '@corelog/ui/confirm-modal';
@@ -35,11 +37,13 @@ import { PageHeader } from '@corelog/ui/page-header';
 import { Section } from '@corelog/ui/section';
 import { SelectField } from '@corelog/ui/select-field';
 
+import { ADMIN_ERROR_MESSAGES } from '../shared/admin-error.messages';
 import { adminErrorMessage } from '../shared/admin-error-message';
 import { fieldMessage } from '../shared/field-message';
 import { formatOrgDate } from '../shared/org-format';
 import { InviteEmailsInput } from './invite-emails-input';
 import { InviteLinksPanel } from './invite-links-panel';
+import { INVITE_FORM_MESSAGES } from './invite-form.messages';
 import {
   InvitableRole,
   MAX_INVITATIONS_PER_REQUEST,
@@ -47,13 +51,7 @@ import {
   inviteItemsOf,
   parseInviteEmails,
 } from './invite-form';
-
-const STATUS_LABELS: Record<InvitationStatus, string> = {
-  pending: 'Pendiente',
-  accepted: 'Aceptada',
-  revoked: 'Revocada',
-  expired: 'Caducada',
-};
+import { ORG_INVITATIONS_PAGE_MESSAGES } from './org-invitations-page.messages';
 
 const STATUS_TONES: Record<InvitationStatus, LozengeTone> = {
   pending: 'info',
@@ -61,19 +59,6 @@ const STATUS_TONES: Record<InvitationStatus, LozengeTone> = {
   revoked: 'danger',
   expired: 'warning',
 };
-
-const SCOPE_OPTIONS: { label: string; value: InvitationScope }[] = [
-  { label: 'Pendientes', value: 'pending' },
-  { label: 'Todas', value: 'all' },
-];
-
-const COLUMNS: DataTableColumn[] = [
-  { key: 'email', title: 'Correo', mobilePrimary: true },
-  { key: 'role', title: 'Rol' },
-  { key: 'status', title: 'Estado', mobilePrimary: true },
-  { key: 'expiresAt', title: 'Caduca' },
-  { key: 'invitedBy', title: 'Invitada por' },
-];
 
 /** Invitations of the active organization. The plain link is shown once, right after creation or resend. */
 @Component({
@@ -107,13 +92,18 @@ export class OrgInvitationsPage {
   private readonly notify = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
 
+  protected readonly t = injectMessages(ORG_INVITATIONS_PAGE_MESSAGES);
+  private readonly formTexts = injectMessages(INVITE_FORM_MESSAGES);
+  private readonly adminTexts = injectMessages(ADMIN_ERROR_MESSAGES);
+  private readonly language = inject(LanguageService).language;
+
   protected readonly org = this.orgs.currentOrg;
   protected readonly role = this.orgs.currentRole;
   protected readonly orgId = computed(() => this.org()?.id ?? null);
   protected readonly canManage = computed(() => canManageOrg(this.role()));
   protected readonly subtitle = computed(() => {
     const current = this.org();
-    return current ? `Personas invitadas a ${current.name}` : undefined;
+    return current ? this.t().subtitle(current.name) : undefined;
   });
 
   protected readonly invitations = this.admin.invitations;
@@ -128,18 +118,32 @@ export class OrgInvitationsPage {
   protected readonly busy = signal(false);
   protected readonly submitted = signal(false);
 
-  protected readonly columns = COLUMNS;
-  protected readonly scopeOptions = SCOPE_OPTIONS;
+  protected readonly columns = computed<DataTableColumn[]>(() => {
+    const t = this.t();
+    return [
+      { key: 'email', title: t.colEmail, mobilePrimary: true },
+      { key: 'role', title: t.colRole },
+      { key: 'status', title: t.colStatus, mobilePrimary: true },
+      { key: 'expiresAt', title: t.colExpires },
+      { key: 'invitedBy', title: t.colInvitedBy },
+    ];
+  });
+  protected readonly scopeOptions = computed<{ label: string; value: InvitationScope }[]>(() => [
+    { label: this.t().scopePending, value: 'pending' },
+    { label: this.t().scopeAll, value: 'all' },
+  ]);
   protected readonly maxInvitations = MAX_INVITATIONS_PER_REQUEST;
-  protected readonly statusLabels = STATUS_LABELS;
-  protected readonly formatDate = formatOrgDate;
+  protected readonly formatDate = (iso: string) => formatOrgDate(iso, this.language());
 
   protected readonly roleOptions = computed(() =>
     invitableRoles(this.role()).map((item) => ({ value: item, label: ROLE_LABELS[item] })),
   );
 
   protected readonly form = new FormGroup({
-    emails: new FormControl('', { nonNullable: true, validators: [inviteEmailsValidator] }),
+    emails: new FormControl('', {
+      nonNullable: true,
+      validators: [inviteEmailsValidator(this.formTexts)],
+    }),
     role: new FormControl<InvitableRole>('member', { nonNullable: true }),
   });
 
@@ -156,7 +160,7 @@ export class OrgInvitationsPage {
   protected readonly error = computed(() => {
     const failure = this.loadError();
     return this.orgId() && this.status() === 'error'
-      ? (failure?.message ?? 'No se pudieron cargar las invitaciones.')
+      ? (failure?.message ?? this.t().loadFallback)
       : null;
   });
 
@@ -171,18 +175,19 @@ export class OrgInvitationsPage {
   /** Field error: the invalid entries first (live), then the rule message after a submit. */
   protected emailsError(): string | undefined {
     const parsed = this.parsed();
-    if (parsed.invalid.length > 0) return `No válidos: ${parsed.invalid.join(', ')}`;
+    if (parsed.invalid.length > 0) return this.t().invalidList(parsed.invalid.join(', '));
     return this.submitted() ? (fieldMessage(this.form.controls.emails) ?? undefined) : undefined;
   }
 
   protected emailsHelper(): string {
     const parsed = this.parsed();
+    const t = this.t();
     if (parsed.duplicates.length > 0) {
-      return `Se omitirán los repetidos: ${parsed.duplicates.join(', ')}`;
+      return t.duplicatesList(parsed.duplicates.join(', '));
     }
     const count = parsed.emails.length;
-    if (count === 0) return 'Aún no hay correos listos para invitar';
-    return count === 1 ? '1 correo listo para invitar' : `${count} correos listos para invitar`;
+    if (count === 0) return t.noneReady;
+    return count === 1 ? t.oneReady : t.manyReady(count);
   }
 
   protected load(next?: InvitationScope): void {
@@ -213,11 +218,13 @@ export class OrgInvitationsPage {
           this.form.reset({ emails: '', role: values.role });
           this.submitted.set(false);
           this.notify.success(
-            items.length === 1 ? 'Invitación creada' : `${items.length} invitaciones creadas`,
+            items.length === 1 ? this.t().created : this.t().createdMany(items.length),
           );
         },
         error: (error: unknown) => {
-          this.submitError.set(adminErrorMessage(error, 'No se pudieron enviar las invitaciones.'));
+          this.submitError.set(
+            adminErrorMessage(error, this.t().submitFallback, this.adminTexts()),
+          );
         },
       });
   }
@@ -229,9 +236,11 @@ export class OrgInvitationsPage {
       .resendInvitation(id, invitation.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => this.notify.success('Nuevo enlace generado. El anterior ya no funciona.'),
+        next: () => this.notify.success(this.t().resent),
         error: (error: unknown) =>
-          this.notify.error(adminErrorMessage(error, 'No se pudo reenviar la invitación.')),
+          this.notify.error(
+            adminErrorMessage(error, this.t().resendFallback, this.adminTexts()),
+          ),
       });
   }
 
@@ -247,12 +256,12 @@ export class OrgInvitationsPage {
         next: () => {
           this.busy.set(false);
           this.revoking.set(null);
-          this.notify.success('Invitación revocada');
+          this.notify.success(this.t().revoked);
         },
         error: (error: unknown) => {
           this.busy.set(false);
           this.revoking.set(null);
-          this.notify.error(adminErrorMessage(error, 'No se pudo revocar la invitación.'));
+          this.notify.error(adminErrorMessage(error, this.t().revokeFallback, this.adminTexts()));
         },
       });
   }
@@ -260,10 +269,10 @@ export class OrgInvitationsPage {
   protected rowActionsFor = (invitation: Invitation): RowMenuItem[] => {
     if (invitation.status !== 'pending') return [];
     return [
-      { key: 'resend', label: 'Reenviar (nuevo enlace)', onClick: () => this.resend(invitation) },
+      { key: 'resend', label: this.t().resendLabel, onClick: () => this.resend(invitation) },
       {
         key: 'revoke',
-        label: 'Revocar',
+        label: this.t().revokeLabel,
         danger: true,
         onClick: () => this.revoking.set(invitation),
       },
@@ -280,7 +289,14 @@ export class OrgInvitationsPage {
   }
 
   protected statusLabel(status: InvitationStatus): string {
-    return STATUS_LABELS[status];
+    const t = this.t();
+    const labels: Record<InvitationStatus, string> = {
+      pending: t.statusPending,
+      accepted: t.statusAccepted,
+      revoked: t.statusRevoked,
+      expired: t.statusExpired,
+    };
+    return labels[status];
   }
 
   protected statusTone(status: InvitationStatus): LozengeTone {
