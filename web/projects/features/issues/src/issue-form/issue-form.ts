@@ -83,18 +83,6 @@ export class IssueForm {
     required: this.t().projectRequired,
   }));
   protected readonly helperText = computed(() => this.t().summaryHelper(ISSUE_SUMMARY_MIN_LENGTH));
-  /** Transitional: the template still reads these until it moves to the computed rules above. */
-  protected readonly summaryMessages = {
-    required: 'Escribe un resumen.',
-    minlength: 'El resumen es demasiado corto',
-    maxlength: `El resumen no puede superar ${ISSUE_SUMMARY_MAX_LENGTH} caracteres.`,
-  };
-  protected readonly descriptionMessages = {
-    required: 'Describe la incidencia.',
-    minlength: 'La descripción es demasiado corta',
-  };
-  protected readonly projectMessages = { required: 'Elige un proyecto.' };
-  protected readonly summaryHelper = `Describe el problema en una frase (mínimo ${ISSUE_SUMMARY_MIN_LENGTH} caracteres).`;
   /** True after the first submit attempt: errors of untouched fields become visible. */
   protected readonly attempted = signal(false);
 
