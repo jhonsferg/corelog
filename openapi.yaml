@@ -10647,6 +10647,151 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /kanban/templates:
+    get:
+      tags: [kanban]
+      operationId: listKanbanTemplates
+      summary: Built-in board layouts
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/KanbanTemplate'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /kanban/boards/{id}/activity:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      tags: [kanban]
+      operationId: listKanbanActivity
+      summary: Latest history of a board or of one card
+      security:
+        - bearerAuth: []
+      parameters:
+        - {name: card_id, in: query, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/KanbanActivity'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /kanban/boards/{id}/export:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      tags: [kanban]
+      operationId: exportKanbanBoard
+      summary: The board as a portable document, without people, comments or files
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/KanbanExport'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /kanban/cards/{id}/attachments:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      tags: [kanban]
+      operationId: uploadKanbanAttachment
+      summary: Attach a file of up to 10 MB (editors)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: {type: string, format: binary}
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/KanbanAttachment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /kanban/attachments/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      tags: [kanban]
+      operationId: downloadKanbanAttachment
+      summary: Download a file
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/octet-stream:
+              schema: {type: string, format: binary}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [kanban]
+      operationId: deleteKanbanAttachment
+      summary: Delete a file (editors)
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Done
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
 components:
   securitySchemes:
     bearerAuth:
@@ -10860,6 +11005,40 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
   schemas:
+    KanbanTemplate:
+      type: object
+      properties:
+        key: {type: string}
+        name: {type: string}
+        description: {type: string}
+        lists: {type: array, items: {type: string}}
+    KanbanActivity:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        card_id: {type: string, format: uuid, nullable: true}
+        actor_name: {type: string}
+        action: {type: string}
+        detail: {type: string}
+        created_at: {type: string, format: date-time}
+    KanbanAttachment:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        file_name: {type: string}
+        content_type: {type: string}
+        size: {type: integer}
+        created_at: {type: string, format: date-time}
+    KanbanExport:
+      type: object
+      properties:
+        format: {type: string}
+        version: {type: integer}
+        name: {type: string}
+        description: {type: string}
+        background: {type: string}
+        labels: {type: array, items: {type: object}}
+        lists: {type: array, items: {type: object}}
     KanbanLabel:
       type: object
       properties:
@@ -10944,6 +11123,10 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/KanbanComment'
+            attachments:
+              type: array
+              items:
+                $ref: '#/components/schemas/KanbanAttachment'
     KanbanBoard:
       type: object
       properties:
@@ -10985,6 +11168,7 @@ components:
     KanbanCard:
       type: object
       properties:
+        files: {type: integer}
         due_date: {type: string, format: date, nullable: true}
         done: {type: boolean}
         label_ids: {type: array, items: {type: string, format: uuid}}
@@ -11011,6 +11195,7 @@ components:
       type: object
       required: [name]
       properties:
+        template: {type: string, description: Key of a built-in layout}
         name: {type: string, maxLength: 120}
         description: {type: string, maxLength: 2000}
         visibility: {type: string, enum: [private, org]}
