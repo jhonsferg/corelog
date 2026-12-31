@@ -171,6 +171,12 @@ describe('admin routes', () => {
     }
   });
 
+  it('hands kanban links, query string included, over to the workspace', async () => {
+    const { router, assign } = setup();
+    await router.navigateByUrl('/kanban/b1?card=c9');
+    expect(assign).toHaveBeenLastCalledWith('/workspace/kanban/b1?card=c9');
+  });
+
   it('shows the not-found page inside the shell for unknown paths', async () => {
     const { router, assign } = setup();
     await router.navigateByUrl('/no-existe');
