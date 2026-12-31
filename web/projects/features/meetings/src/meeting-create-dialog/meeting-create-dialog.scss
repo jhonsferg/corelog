@@ -1,0 +1,36 @@
+.meeting-create {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cl-space-4);
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cl-space-1);
+    min-width: 0;
+  }
+
+  &__label {
+    font-size: var(--cl-font-small);
+    color: var(--cl-text-subtle);
+  }
+
+  &__hint {
+    margin: 0;
+    font-size: var(--cl-font-small);
+    color: var(--cl-text-subtle);
+  }
+
+  &__error {
+    margin: 0;
+    color: var(--cl-danger-text);
+    font-size: var(--cl-font-small);
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--cl-space-2);
+  }
+}
