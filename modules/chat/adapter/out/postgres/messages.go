@@ -305,13 +305,13 @@ func (s *Store) UnreadMentions(ctx context.Context, userID uuid.UUID, limit int)
 	err := sqlx.SelectContext(ctx, s.ex(ctx), &rows, `
 		SELECT c.id AS conversation_id, c.name AS conversation_name, msg.id AS message_id, msg.seq,
 			COALESCE(NULLIF(au.display_name, ''), au.name) AS author_name, msg.created_at
-		FROM chat_message_mentions mm
-		JOIN chat_conversation_members m ON m.conversation_id = mm.conversation_id AND m.user_id = $1 AND m.left_at IS NULL
-		JOIN chat_conversations c ON c.id = mm.conversation_id
+		FROM chat_messages msg
+		JOIN chat_conversation_members m ON m.conversation_id = msg.conversation_id AND m.user_id = $1 AND m.left_at IS NULL
+		JOIN chat_conversations c ON c.id = msg.conversation_id
 		JOIN organization_members om ON om.organization_id = c.organization_id AND om.user_id = $1
-		JOIN chat_messages msg ON msg.id = mm.message_id AND msg.deleted_at IS NULL
 		JOIN users au ON au.id = msg.author_id
-		WHERE (mm.user_id = $1 OR mm.special IS NOT NULL) AND mm.seq > m.last_read_seq
+		WHERE msg.deleted_at IS NULL AND EXISTS (SELECT 1 FROM chat_message_mentions mm WHERE mm.message_id = msg.id
+			AND (mm.user_id = $1 OR mm.special IS NOT NULL) AND mm.seq > m.last_read_seq)
 		ORDER BY msg.created_at DESC, msg.id
 		LIMIT $2`, userID, limit)
 	if err != nil {
