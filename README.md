@@ -30,7 +30,7 @@
   <img alt="OpenAPI" src="https://img.shields.io/badge/OpenAPI-3-6BA539?style=for-the-badge&logo=openapiinitiative&logoColor=white">
 </p>
 
-CoreLog is a work management platform in the spirit of Jira: it organizes people, projects and issues with configurable workflows, kanban and scrum boards, advanced search, reports and automation. It started as an educational project for the "Development Tools" course at Universidad Tecnológica del Perú.
+CoreLog is a work management platform in the spirit of Jira: it organizes people, projects and issues with configurable workflows, kanban and scrum boards, advanced search, reports and automation.
 
 ## Table of contents
 
@@ -47,7 +47,6 @@ CoreLog is a work management platform in the spirit of Jira: it organizes people
 - [Troubleshooting](#troubleshooting)
 - [Documentation](#documentation)
 - [Project conventions](#project-conventions)
-- [Original team](#original-team)
 
 ## Features
 
@@ -335,16 +334,4 @@ Production deployment (compose, variables, upgrading from the previous version, 
 - One adapter, one persistence responsibility: `adapter/out/postgres` maps rows to the domain.
 - Authorization is decided in the use cases; the middleware only authenticates.
 - Frontend: each component has its `.html` template and `.scss` styles in their own files, using BEM and the `--cl-*` tokens; imports use the workspace aliases (`@corelog/core`, `@corelog/ui/<name>`, `@corelog/features/<name>`).
-- Code, commit messages, documentation and user-facing text are written in English.
-
-## Original team
-
-Group 11, Development Tools course (UTP).
-
-| Member | Team role |
-|---|---|
-| Fernandez Gutierrez, Jhon Samuel | Repository owner |
-| Vacas Neyra, Elton Smith | Functional lead |
-| Navarro López, Jonathan Fabrizio | Quality / automation lead |
-| Pariachi Herrera, Dalia Sahomi | Deployment / documentation lead |
-| Correa Ángeles, Daleth | Activity board and frontend improvements |
+- Code, commit messages and documentation are written in English; the user interface is in Spanish.
