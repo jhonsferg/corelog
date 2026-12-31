@@ -33,6 +33,11 @@ function englishRateLimit(error: ApiError): string {
   return `Too many attempts in a row.${suffix}`;
 }
 
+/** The rate limit or lockout copy in the language of the interface. */
+export function rateLimitCopy(error: ApiError, language: Language): string {
+  return language === 'en' ? englishRateLimit(error) : rateLimitMessage(error);
+}
+
 /**
  * The single place that turns a sign-in or sign-up failure into copy for the error banner, in the
  * language of the interface. It maps API codes first, then the English wording the server sends, and
