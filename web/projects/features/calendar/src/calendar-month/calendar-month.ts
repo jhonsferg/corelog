@@ -8,11 +8,11 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { addDays, fullDateLabel, isoDate, monthGridDays, type CalendarItem } from '@corelog/core';
+import { addDays, injectMessages, isoDate, monthGridDays, type CalendarItem } from '@corelog/core';
 
-import { KIND_META, itemAriaLabel, itemColor, timeLabel } from '../calendar-meta';
+import { injectCalendarLabels, itemColor } from '../calendar-labels';
+import { CALENDAR_MONTH_MESSAGES } from './calendar-month.messages';
 
-const WEEKDAY_HEADERS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 const MAX_CHIPS = 3;
 
 /**
@@ -40,7 +40,8 @@ export class CalendarMonth {
   /** Arrow keys left the visible weeks: the host moves the window. */
   readonly outOfRange = output<Date>();
 
-  protected readonly headers = WEEKDAY_HEADERS;
+  protected readonly t = injectMessages(CALENDAR_MONTH_MESSAGES);
+  protected readonly labels = injectCalendarLabels();
   protected readonly today = isoDate(new Date());
   protected readonly focusedIso = signal<string | null>(null);
 
@@ -70,7 +71,6 @@ export class CalendarMonth {
   });
 
   protected readonly maxChips = MAX_CHIPS;
-  protected readonly kindMeta = KIND_META;
 
   protected itemsOf(iso: string): readonly CalendarItem[] {
     return this.itemsByDay()[iso] ?? [];
@@ -81,16 +81,16 @@ export class CalendarMonth {
   }
 
   protected label(item: CalendarItem): string {
-    return itemAriaLabel(item);
+    return this.labels().ariaLabel(item);
   }
 
   protected time(item: CalendarItem): string {
-    return item.allDay ? '' : timeLabel(item).split(' - ')[0];
+    return item.allDay ? '' : this.labels().timeLabel(item).split(' - ')[0];
   }
 
   protected dayLabel(date: Date, count: number): string {
-    const base = fullDateLabel(date);
-    return count === 0 ? base : `${base}, ${count} ${count === 1 ? 'elemento' : 'elementos'}`;
+    const base = this.labels().fullDate(date);
+    return count === 0 ? base : `${base}, ${this.t().dayCount(count)}`;
   }
 
   protected onKeydown(event: KeyboardEvent, date: Date): void {
