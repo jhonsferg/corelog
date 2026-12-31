@@ -1,7 +1,15 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
-import { KanbanApiService, NotificationService, type KanbanAttachment } from '@corelog/core';
+import {
+  KanbanApiService,
+  LanguageService,
+  NotificationService,
+  injectMessages,
+  type KanbanAttachment,
+} from '@corelog/core';
 import { Button } from 'primeng/button';
 import { Observable } from 'rxjs';
+
+import { CARD_ATTACHMENTS_MESSAGES } from './card-attachments.messages';
 
 /** Largest file accepted by the client; the server enforces its own limit too. */
 const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
@@ -22,6 +30,8 @@ export class CardAttachments {
 
   private readonly api = inject(KanbanApiService);
   private readonly notify = inject(NotificationService);
+  private readonly language = inject(LanguageService).language;
+  protected readonly t = injectMessages(CARD_ATTACHMENTS_MESSAGES);
 
   protected upload(event: Event): void {
     const field = event.target as HTMLInputElement;
@@ -29,7 +39,7 @@ export class CardAttachments {
     field.value = '';
     if (!file) return;
     if (file.size > MAX_ATTACHMENT_BYTES) {
-      this.notify.error('El archivo supera el límite de 10 MB.');
+      this.notify.error(this.t().tooLarge);
       return;
     }
     this.apply(this.api.uploadAttachment(this.cardId(), file));
@@ -52,7 +62,7 @@ export class CardAttachments {
   }
 
   private round(value: number): string {
-    return value.toLocaleString('es-ES', { maximumFractionDigits: 1 });
+    return value.toLocaleString(this.language(), { maximumFractionDigits: 1 });
   }
 
   private apply(change: Observable<unknown>): void {
