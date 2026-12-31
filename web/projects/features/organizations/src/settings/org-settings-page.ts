@@ -22,6 +22,7 @@ import {
   OrganizationStore,
   canEditOrgSettings,
   canUseOwnerDangerZone,
+  injectMessages,
   timezoneOptions,
   warnBeforeUnload,
   type UnsavedChangesAware,
@@ -35,10 +36,12 @@ import { PageHeader } from '@corelog/ui/page-header';
 import { Section } from '@corelog/ui/section';
 import { SelectField, SelectFieldOption } from '@corelog/ui/select-field';
 
+import { ADMIN_ERROR_MESSAGES } from '../shared/admin-error.messages';
 import { adminErrorMessage } from '../shared/admin-error-message';
 import { fieldMessage } from '../shared/field-message';
 import { OrgDangerZone } from './org-danger-zone';
 import { OrgLogoField } from './org-logo-field';
+import { ORG_SETTINGS_PAGE_MESSAGES } from './org-settings-page.messages';
 import { PolicyChoice, PolicyChoiceOption } from './policy-choice';
 import {
   SettingsFormValues,
@@ -48,24 +51,6 @@ import {
   settingsPatchOf,
   settingsValuesOf,
 } from './settings-form';
-
-const WHO_CAN_OPTIONS: readonly PolicyChoiceOption[] = [
-  {
-    value: 'members' satisfies OrgWhoCan,
-    label: 'Todos los miembros',
-    hint: 'Cualquier miembro puede crearlos.',
-  },
-  {
-    value: 'admins' satisfies OrgWhoCan,
-    label: 'Solo administradores',
-    hint: 'Solo propietarios y administradores.',
-  },
-];
-
-const VISIBILITY_OPTIONS: readonly (SelectFieldOption & { value: OrgDefaultVisibility })[] = [
-  { value: 'open', label: 'Abierta: visible para todos los miembros' },
-  { value: 'private', label: 'Privada: solo para quienes se añaden' },
-];
 
 const BLANK_VALUES: SettingsFormValues = {
   name: '',
@@ -108,8 +93,27 @@ export class OrgSettingsPage implements UnsavedChangesAware {
   private readonly notify = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly whoOptions = WHO_CAN_OPTIONS;
-  protected readonly visibilityOptions = VISIBILITY_OPTIONS;
+  protected readonly t = injectMessages(ORG_SETTINGS_PAGE_MESSAGES);
+  private readonly adminTexts = injectMessages(ADMIN_ERROR_MESSAGES);
+
+  protected readonly whoOptions = computed<readonly PolicyChoiceOption[]>(() => [
+    {
+      value: 'members' satisfies OrgWhoCan,
+      label: this.t().membersLabel,
+      hint: this.t().membersHint,
+    },
+    {
+      value: 'admins' satisfies OrgWhoCan,
+      label: this.t().adminsLabel,
+      hint: this.t().adminsHint,
+    },
+  ]);
+  protected readonly visibilityOptions = computed<
+    readonly (SelectFieldOption & { value: OrgDefaultVisibility })[]
+  >(() => [
+    { value: 'open', label: this.t().openLabel },
+    { value: 'private', label: this.t().privateLabel },
+  ]);
 
   protected readonly org = this.orgs.currentOrg;
   protected readonly role = this.orgs.currentRole;
@@ -180,7 +184,12 @@ export class OrgSettingsPage implements UnsavedChangesAware {
 
   /** Shows a rule message once the control is touched (blur or submit). */
   protected errorOf(control: AbstractControl): string | undefined {
-    return control.touched ? (fieldMessage(control) ?? undefined) : undefined;
+    if (!control.touched) return undefined;
+    const message = fieldMessage(control);
+    if (message === null) return undefined;
+    // Rule failures carry their message key; server messages are shown as the API sent them.
+    const rules: Readonly<Record<string, string>> = this.t().rules;
+    return rules[message] ?? message;
   }
 
   protected save(): void {
@@ -197,13 +206,15 @@ export class OrgSettingsPage implements UnsavedChangesAware {
         next: () => {
           this.saving.set(false);
           this.orgs.fetchOrgs();
-          this.notify.success('Configuración guardada');
+          this.notify.success(this.t().saved);
         },
         error: (error: unknown) => {
           this.saving.set(false);
           const fieldErrors = settingsFieldErrors(error);
           if (Object.keys(fieldErrors).length === 0) {
-            this.notify.error(adminErrorMessage(error, 'No se pudo guardar la configuración.'));
+            this.notify.error(
+              adminErrorMessage(error, this.t().saveFallback, this.adminTexts()),
+            );
           }
           applySettingsServerErrors(this.form, fieldErrors);
         },
