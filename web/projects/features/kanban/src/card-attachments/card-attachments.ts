@@ -41,7 +41,6 @@ export class CardAttachments {
 
   protected download(attachment: KanbanAttachment): void {
     this.api.downloadAttachment(attachment).subscribe({
-      next: (blob: Blob) => this.save(blob, attachment.fileName),
       error: (error: unknown) => this.notify.error(error),
     });
   }
@@ -54,15 +53,6 @@ export class CardAttachments {
 
   private round(value: number): string {
     return value.toLocaleString('es-ES', { maximumFractionDigits: 1 });
-  }
-
-  private save(blob: Blob, fileName: string): void {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url));
   }
 
   private apply(change: Observable<unknown>): void {
