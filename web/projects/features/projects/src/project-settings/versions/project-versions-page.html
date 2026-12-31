@@ -143,7 +143,12 @@
       <p class="project-versions__error" role="alert">{{ message }}</p>
     }
   </form>
-  <p-button dialogFooter [label]="t().cancel" severity="secondary" (onClick)="formOpen.set(false)" />
+  <p-button
+    dialogFooter
+    [label]="t().cancel"
+    severity="secondary"
+    (onClick)="formOpen.set(false)"
+  />
   <p-button
     dialogFooter
     [label]="t().save"
@@ -219,7 +224,12 @@
       <p class="project-versions__error" role="alert">{{ message }}</p>
     }
   </div>
-  <p-button dialogFooter [label]="t().cancel" severity="secondary" (onClick)="releasing.set(null)" />
+  <p-button
+    dialogFooter
+    [label]="t().cancel"
+    severity="secondary"
+    (onClick)="releasing.set(null)"
+  />
   <p-button
     dialogFooter
     [label]="t().release"
@@ -248,7 +258,12 @@
       </div>
     }
   }
-  <p-button dialogFooter [label]="t().close" severity="secondary" (onClick)="notesOpen.set(false)" />
+  <p-button
+    dialogFooter
+    [label]="t().close"
+    severity="secondary"
+    (onClick)="notesOpen.set(false)"
+  />
 </app-dialog>
 
 <app-dialog
