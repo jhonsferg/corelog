@@ -12,12 +12,12 @@ export const PROJECT_WIZARD_MESSAGES = defineMessages(
       access: 'Acceso',
       review: 'Revisión',
     },
-    progress: (step: number, total: number, label: string) =>
-      `Paso ${step} de ${total}: ${label}`,
+    progress: (step: number, total: number, label: string) => `Paso ${step} de ${total}: ${label}`,
     forbiddenTitle: 'No puedes crear proyectos',
     forbiddenDefault: 'No tienes permiso para crear proyectos.',
     templateQuestion: '¿Cómo trabaja tu equipo?',
-    templateHint: 'La plantilla define las columnas del tablero y los tipos de incidencia iniciales.',
+    templateHint:
+      'La plantilla define las columnas del tablero y los tipos de incidencia iniciales.',
     sprints: 'Sprints',
     issueTypesLabel: 'Tipos de incidencia: ',
     detailsTitle: 'Detalles del proyecto',
