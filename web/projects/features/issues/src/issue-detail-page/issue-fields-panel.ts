@@ -160,7 +160,7 @@ export class IssueFieldsPanel {
       await this.viewStore.patch({ issueTypeId: next });
       this.notify.success('Tipo actualizado');
     } catch (error) {
-      throw new Error(this.messageOf(error));
+      throw new Error(this.messageOf(error), { cause: error });
     }
   };
 
@@ -251,7 +251,7 @@ export class IssueFieldsPanel {
       await this.viewStore.patch(input);
       this.notify.success(message);
     } catch (error) {
-      throw new Error(this.messageOf(error));
+      throw new Error(this.messageOf(error), { cause: error });
     }
   }
 

@@ -268,7 +268,7 @@ export class IssueWorklogsSection {
       void this.viewStore.refresh();
       this.notify.success('Estimación actualizada');
     } catch (error) {
-      throw new Error(asApiError(error).message);
+      throw new Error(asApiError(error).message, { cause: error });
     }
   }
 
