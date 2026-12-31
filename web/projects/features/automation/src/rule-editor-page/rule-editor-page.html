@@ -8,11 +8,7 @@
   } @else if (status() === 'error') {
     <app-error-state [message]="t().loadError" [canRetry]="true" (retry)="retryLoad()" />
   } @else if (status() === 'forbidden') {
-    <app-error-state
-      [title]="t().forbiddenTitle"
-      [message]="t().forbiddenMessage"
-      [status]="403"
-    />
+    <app-error-state [title]="t().forbiddenTitle" [message]="t().forbiddenMessage" [status]="403" />
   } @else {
     <app-section
       [title]="isNew() ? t().newRule : t().editRule"
