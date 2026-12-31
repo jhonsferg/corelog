@@ -13,6 +13,7 @@ import {
   Project,
   ProjectAccessVariant,
   projectPath,
+  injectMessages,
   leadNameOf,
   projectAccessVariantOf,
   pushRecent,
@@ -25,14 +26,11 @@ import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
 import { Lozenge } from '@corelog/ui/lozenge';
 import { ProjectAvatar } from '@corelog/ui/project-avatar';
 import { projectCover } from '../project-cover';
-
-import { TYPE_LABELS, VISIBILITY_LABELS } from '../projects-page/projects-page.utils';
+import { PROJECTS_PAGE_MESSAGES } from '../projects-page/projects-page.messages';
+import { PROJECT_WORKSPACE_MESSAGES } from './project-workspace.messages';
 
 /** Descriptions longer than this show the expand toggle. */
 const DESCRIPTION_PREVIEW_CHARS = 70;
-
-const LOAD_FAILED_MESSAGE =
-  'No se pudo abrir el proyecto. Verifica que tengas acceso e intenta de nuevo.';
 
 type LoadState =
   | { readonly status: 'loading' }
@@ -58,7 +56,8 @@ type LoadState =
 export class ProjectWorkspace {
   private readonly current = inject(CurrentProjectStore);
 
-  protected readonly loadFailedMessage = LOAD_FAILED_MESSAGE;
+  protected readonly t = injectMessages(PROJECT_WORKSPACE_MESSAGES);
+  protected readonly labels = injectMessages(PROJECTS_PAGE_MESSAGES);
 
   /** Loading, failure or the project, derived from the store read of the route project. */
   protected readonly state = computed<LoadState>(() => {
@@ -115,11 +114,11 @@ export class ProjectWorkspace {
   }
 
   protected visibilityLabel(project: Project): string {
-    return VISIBILITY_LABELS[project.visibility];
+    return this.labels().visibility[project.visibility];
   }
 
   protected typeLabel(project: Project): string {
-    return TYPE_LABELS[project.type];
+    return this.labels().type[project.type];
   }
 
   protected isLongDescription(project: Project): boolean {
