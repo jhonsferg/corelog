@@ -77,6 +77,9 @@ func (d DatabaseConfig) DSN() string {
 type AuthConfig struct {
 	JWTSecret     string        `env:"JWT_SECRET" envDefault:"change-me-in-production"`
 	JWTExpiration time.Duration `env:"JWT_EXPIRATION" envDefault:"24h"`
+	// RefreshAbsoluteTTL is how long a sign-in can be renewed; RefreshIdleTTL how long it may go unrenewed.
+	RefreshAbsoluteTTL time.Duration `env:"REFRESH_ABSOLUTE_TTL" envDefault:"720h"`
+	RefreshIdleTTL     time.Duration `env:"REFRESH_IDLE_TTL" envDefault:"168h"`
 	// JWTJWKSURL is the JWKS endpoint of the auth service. Its ES256 keys verify access tokens; the set is cached,
 	// refreshed on unknown key identifiers and kept for at most one hour when the endpoint fails.
 	JWTJWKSURL string `env:"JWT_JWKS_URL"`
