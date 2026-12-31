@@ -1,11 +1,15 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   effect,
   inject,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Button } from 'primeng/button';
@@ -18,7 +22,8 @@ export const MESSAGE_MAX_LENGTH = 4000;
 
 /**
  * Writes and sends a message to the open conversation. On a computer Enter sends and Shift+Enter
- * breaks the line; on touch screens Enter breaks the line and the send button sends.
+ * breaks the line; on touch screens Enter breaks the line and the send button sends. The box grows
+ * with its text and keeps the focus after a message is sent.
  */
 @Component({
   selector: 'app-chat-composer',
@@ -32,6 +37,8 @@ export class ChatComposer {
   protected readonly maxLength = MESSAGE_MAX_LENGTH;
   protected readonly draft = signal('');
   protected readonly canSend = computed(() => this.draft().trim() !== '' && !this.store.sending());
+  private readonly input = viewChild<ElementRef<HTMLTextAreaElement>>('input');
+  private readonly injector = inject(Injector);
   private readonly touch =
     typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 
@@ -41,6 +48,11 @@ export class ChatComposer {
       this.store.selectedId();
       untracked(() => this.draft.set(''));
     });
+  }
+
+  /** Grows the box to fit the text as the user types. */
+  protected onInput(): void {
+    this.resize();
   }
 
   protected onKeydown(event: KeyboardEvent): void {
@@ -57,5 +69,27 @@ export class ChatComposer {
     if (sent && this.draft() === text) {
       this.draft.set('');
     }
+    if (sent) {
+      this.keepFocus();
+    }
+  }
+
+  /** Puts the caret back in the box once the cleared draft is drawn, ready for the next message. */
+  private keepFocus(): void {
+    afterNextRender(
+      () => {
+        this.resize();
+        this.input()?.nativeElement.focus();
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /** Sets the box height to its content; the CSS maximum keeps long messages scrollable. */
+  private resize(): void {
+    const element = this.input()?.nativeElement;
+    if (!element) return;
+    element.style.height = 'auto';
+    element.style.height = `${element.scrollHeight}px`;
   }
 }
