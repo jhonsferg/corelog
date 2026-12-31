@@ -28,6 +28,8 @@ type ParticipantRow struct {
 // Repository stores rooms, sessions, participants, invitations and lobby requests. Methods join the transaction
 // bound to the context, if any. Methods that look up a row return domain.ErrNotFound when it does not exist.
 type Repository interface {
+	// LinksInOrganization reports whether the project and the calendar event, when given, belong to the organization.
+	LinksInOrganization(ctx context.Context, orgID uuid.UUID, projectID, eventID *uuid.UUID) (bool, error)
 	// CreateRoom inserts a room; ErrSlugTaken when its slug exists.
 	CreateRoom(ctx context.Context, r *domain.Room) error
 	// RoomBySlug returns the room with the slug (case-insensitive).
