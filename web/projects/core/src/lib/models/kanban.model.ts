@@ -1,5 +1,18 @@
-export type KanbanRole = 'owner' | 'editor' | 'viewer';
+/** Role on a board, from the weakest to the strongest: viewer, commenter, editor, owner. */
+export type KanbanRole = 'owner' | 'editor' | 'commenter' | 'viewer';
+/** Role a team gets on a board. A team is never an owner. */
+export type KanbanTeamRole = Exclude<KanbanRole, 'owner'>;
 export type KanbanVisibility = 'org' | 'private';
+
+/** Whether a role may comment on the cards of a board (commenters and above). */
+export function canComment(role: KanbanRole): boolean {
+  return role !== 'viewer';
+}
+
+/** Whether a role may change the content of a board (editors and owners). */
+export function canEdit(role: KanbanRole): boolean {
+  return role === 'editor' || role === 'owner';
+}
 export type KanbanBackground =
   'green' | 'yellow' | 'orange' | 'red' | 'purple' | 'blue' | 'sky' | 'lime' | 'pink' | 'black';
 
@@ -108,6 +121,15 @@ export interface KanbanMember {
   readonly userId: string;
   readonly name: string;
   readonly role: KanbanRole;
+}
+
+/** A team of the organization that has a role on the board. */
+export interface KanbanTeam {
+  readonly teamId: string;
+  readonly name: string;
+  readonly role: KanbanTeamRole;
+  /** Active members of the team. */
+  readonly memberCount: number;
 }
 
 export interface KanbanBoardInput {
