@@ -1,4 +1,4 @@
-import type { RoadmapBar, RoadmapGroupBy } from '@corelog/core';
+import type { RoadmapBar } from '@corelog/core';
 import type { TimelineBand, TimelineRow } from '@corelog/ui/timeline';
 
 import { ROADMAP_FORMAT_MESSAGES, type RoadmapFormatTexts } from './roadmap-format.messages';
@@ -72,6 +72,3 @@ export function toBand(bar: RoadmapBar): TimelineBand {
     end: bar.end,
   };
 }
-
-/** Spanish names of the groupings, until the page reads them from its texts. */
-export const GROUP_LABELS: Readonly<Record<RoadmapGroupBy, string>> = DEFAULT_TEXTS.groups;
