@@ -102,9 +102,7 @@
                       </div>
                     } @else {
                       @if (entry.message.deleted) {
-                        <p class="chat-view__text chat-view__text--deleted">
-                          Mensaje eliminado
-                        </p>
+                        <p class="chat-view__text chat-view__text--deleted">Mensaje eliminado</p>
                       } @else {
                         <p class="chat-view__text">
                           {{ entry.message.body }}
