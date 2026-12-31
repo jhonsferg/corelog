@@ -14,6 +14,7 @@ import {
   CurrentProjectStore,
   NotificationService,
   asApiError,
+  injectMessages,
   projectPath,
   type AutomationRule,
 } from '@corelog/core';
@@ -29,6 +30,7 @@ import { ToggleSwitch } from 'primeng/toggleswitch';
 import { firstValueFrom } from 'rxjs';
 
 import { RuleRunsDrawer } from '../rule-runs-drawer/rule-runs-drawer';
+import { AUTOMATION_RULES_PAGE_MESSAGES } from './automation-rules-page.messages';
 
 type LoadStatus = 'loading' | 'ready' | 'error' | 'forbidden';
 
@@ -61,6 +63,7 @@ export class AutomationRulesPage {
   private readonly api = inject(AutomationApiService);
   private readonly current = inject(CurrentProjectStore);
   private readonly notifications = inject(NotificationService);
+  protected readonly t = injectMessages(AUTOMATION_RULES_PAGE_MESSAGES);
 
   protected readonly status = signal<LoadStatus>('loading');
   protected readonly rules = signal<readonly AutomationRule[]>([]);
@@ -126,7 +129,7 @@ export class AutomationRulesPage {
     try {
       const copy = await firstValueFrom(this.api.create(project, duplicateDraft(rule)));
       this.rules.update((list) => [copy, ...list]);
-      this.notifications.success(`Se creó «${copy.name}», desactivada.`);
+      this.notifications.success(this.t().duplicated(copy.name));
     } catch (error) {
       this.notifications.error(asApiError(error));
     } finally {
@@ -141,7 +144,7 @@ export class AutomationRulesPage {
     try {
       await firstValueFrom(this.api.remove(rule.id));
       this.rules.update((list) => list.filter((r) => r.id !== rule.id));
-      this.notifications.success(`Se eliminó la regla «${rule.name}».`);
+      this.notifications.success(this.t().deleted(rule.name));
       this.deleting.set(null);
     } catch (error) {
       this.notifications.error(asApiError(error));
