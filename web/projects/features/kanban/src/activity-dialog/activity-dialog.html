@@ -1,17 +1,17 @@
 <app-dialog
   [open]="open()"
-  heading="Actividad del tablero"
+  [heading]="t().heading"
   size="lg"
   (closeRequested)="closed.emit()"
 >
   <div class="activity-dialog">
     @if (failed()) {
       <p class="activity-dialog__status activity-dialog__status--error" role="alert">
-        No se pudo cargar la actividad.
+        {{ t().failed }}
       </p>
     } @else if (entries(); as list) {
       @if (list.length === 0) {
-        <p class="activity-dialog__status">Todavía no hay actividad en este tablero.</p>
+        <p class="activity-dialog__status">{{ t().empty }}</p>
       } @else {
         <ol class="activity-dialog__list">
           @for (entry of list; track entry.id) {
@@ -28,7 +28,7 @@
         </ol>
       }
     } @else {
-      <p class="activity-dialog__status">Cargando actividad…</p>
+      <p class="activity-dialog__status">{{ t().loading }}</p>
     }
   </div>
 </app-dialog>
