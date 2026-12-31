@@ -2,12 +2,15 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import {
   ORGANIZATION_ID_PROVIDER,
   OrganizationStore,
+  injectMessages,
   type NotificationSchemeScope,
 } from '@corelog/core';
 import { PageContainer } from '@corelog/ui/page-container';
 import { PageHeader } from '@corelog/ui/page-header';
 
 import { SchemeEditor } from '../scheme-editor/scheme-editor';
+
+import { ORG_NOTIFICATIONS_PAGE_MESSAGES } from './org-notifications-page.messages';
 
 /** Default notification scheme of the organization: what projects inherit until they customize it. */
 @Component({
@@ -20,6 +23,7 @@ import { SchemeEditor } from '../scheme-editor/scheme-editor';
 export class OrgNotificationsPage {
   private readonly organizationId = inject(ORGANIZATION_ID_PROVIDER);
   private readonly organizations = inject(OrganizationStore);
+  protected readonly t = injectMessages(ORG_NOTIFICATIONS_PAGE_MESSAGES);
 
   protected readonly scope = computed<NotificationSchemeScope | null>(() => {
     const id = this.organizationId();
