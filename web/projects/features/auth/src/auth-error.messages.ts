@@ -9,8 +9,7 @@ export const AUTH_ERROR_MESSAGES = defineMessages(
   {
     fallbackLogin: 'No se pudo iniciar sesión. Revisa tus datos e inténtalo de nuevo.',
     fallbackRegister: 'No se pudo crear la cuenta. Inténtalo de nuevo en unos minutos.',
-    badCredentials:
-      'El correo o la contraseña no son correctos. Revísalos e inténtalo de nuevo.',
+    badCredentials: 'El correo o la contraseña no son correctos. Revísalos e inténtalo de nuevo.',
     codeInvalid: 'El código no es válido o ya se usó. Revísalo e inténtalo de nuevo.',
     challengeExpired: 'La verificación caducó. Inicia sesión de nuevo.',
     emailTaken: 'Ya existe una cuenta con este correo. Inicia sesión o usa otro correo.',
@@ -18,8 +17,7 @@ export const AUTH_ERROR_MESSAGES = defineMessages(
       'Tu cuenta está desactivada. Pide a un administrador de tu organización que la reactive.',
     weakPassword: 'La contraseña es demasiado débil. Usa al menos 8 caracteres.',
     network: 'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.',
-    forbidden:
-      'No tienes permiso para hacer esto. Pide acceso a quien administra la organización.',
+    forbidden: 'No tienes permiso para hacer esto. Pide acceso a quien administra la organización.',
     notFound: 'No encontramos lo que buscas. Puede que se haya movido o eliminado.',
     emailNotVerified:
       'Tu correo todavía no está verificado. Abre el enlace del mensaje que te enviamos y vuelve a iniciar sesión.',
