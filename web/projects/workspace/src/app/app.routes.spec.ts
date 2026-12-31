@@ -62,6 +62,7 @@ describe('workspace routes', () => {
       'me/dashboard',
       'teams',
       'notes',
+      'kanban',
       'calendar',
       '**',
     ]);
