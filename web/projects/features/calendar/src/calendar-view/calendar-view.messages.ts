@@ -14,7 +14,8 @@ export const CALENDAR_VIEW_MESSAGES = defineMessages(
     allProjects: 'Todos los proyectos',
     filterProjects: 'Filtrar por proyecto',
     truncated:
-      'Hay demasiados elementos en este periodo y solo se muestran los primeros. Acota el periodo o filtra por proyecto.',
+      'Hay demasiados elementos en este periodo y solo se muestran los primeros. ' +
+      'Acota el periodo o filtra por proyecto.',
     loadFailed: 'No se pudo cargar el calendario. Inténtalo de nuevo.',
     emptyTitle: 'No hay nada en este periodo.',
     emptyHint: 'Crea un evento o cambia de mes.',
@@ -27,7 +28,8 @@ export const CALENDAR_VIEW_MESSAGES = defineMessages(
     deleteSeries: 'Toda la serie',
     deleteTitle: 'Eliminar evento',
     deleteDescription:
-      'El evento se eliminará para todas las personas invitadas. Esta acción no se puede deshacer.',
+      'El evento se eliminará para todas las personas invitadas. ' +
+      'Esta acción no se puede deshacer.',
     delete: 'Eliminar',
   },
   {
@@ -43,7 +45,8 @@ export const CALENDAR_VIEW_MESSAGES = defineMessages(
     allProjects: 'All projects',
     filterProjects: 'Filter by project',
     truncated:
-      'There are too many items in this period and only the first ones are shown. Narrow the period or filter by project.',
+      'There are too many items in this period and only the first ones are shown. ' +
+      'Narrow the period or filter by project.',
     loadFailed: 'The calendar could not be loaded. Try again.',
     emptyTitle: 'Nothing in this period.',
     emptyHint: 'Create an event or change the month.',
@@ -56,7 +59,8 @@ export const CALENDAR_VIEW_MESSAGES = defineMessages(
     deleteSeries: 'The whole series',
     deleteTitle: 'Delete event',
     deleteDescription:
-      'The event will be deleted for all invited people. This action cannot be undone.',
+      'The event will be deleted for all invited people. ' +
+      'This action cannot be undone.',
     delete: 'Delete',
   },
 );
