@@ -1,10 +1,10 @@
 <app-auth-layout
   variant="register"
-  title="Crear cuenta"
+  [title]="t().title"
   [subtitle]="subtitle()"
   [fill]="true"
-  switchText="¿Ya tienes cuenta?"
-  switchLabel="Iniciar sesión"
+  [switchText]="t().switchText"
+  [switchLabel]="t().switchLabel"
   switchPath="/login"
   [switchQuery]="loginQuery"
 >
@@ -18,7 +18,7 @@
     [attr.data-direction]="direction()"
     (ngSubmit)="onSubmit()"
   >
-    <app-auth-stepper [steps]="steps" [current]="step()" (select)="goTo($event)" />
+    <app-auth-stepper [steps]="steps()" [current]="step()" (select)="goTo($event)" />
     <p class="register-page__live" aria-live="polite">{{ announcement() }}</p>
 
     <div class="register-page__body">
@@ -29,11 +29,11 @@
       <section class="register-page__step" data-testid="register-step-1" [hidden]="step() !== 0">
         <div class="register-page__names">
           <app-auth-field
-            label="Nombres"
+            [label]="t().firstName"
             icon="pi-user"
             [required]="true"
             [control]="form.controls.firstName"
-            [messages]="firstNameMessages"
+            [messages]="firstNameMessages()"
             [submitted]="attempted()[0]"
             [error]="serverError(form.controls.firstName)"
           >
@@ -47,10 +47,10 @@
           </app-auth-field>
 
           <app-auth-field
-            label="Apellidos"
+            [label]="t().lastName"
             [required]="true"
             [control]="form.controls.lastName"
-            [messages]="lastNameMessages"
+            [messages]="lastNameMessages()"
             [submitted]="attempted()[0]"
             [error]="serverError(form.controls.lastName)"
           >
@@ -65,11 +65,11 @@
         </div>
         <app-auth-field
           #phoneRow
-          label="Teléfono"
+          [label]="t().phone"
           [inset]="true"
           [required]="true"
           [control]="form.controls.phone"
-          [messages]="phoneMessages"
+          [messages]="phoneMessages()"
           [submitted]="attempted()[0]"
           [error]="serverError(form.controls.phone)"
         >
@@ -87,11 +87,11 @@
 
       <section class="register-page__step" data-testid="register-step-2" [hidden]="step() !== 1">
         <app-auth-field
-          label="Correo electrónico"
+          [label]="t().email"
           icon="pi-envelope"
           [required]="true"
           [control]="form.controls.email"
-          [messages]="emailMessages"
+          [messages]="emailMessages()"
           [submitted]="attempted()[1]"
           [error]="serverError(form.controls.email)"
         >
@@ -108,11 +108,11 @@
         </app-auth-field>
         <app-auth-field
           #passwordRow
-          label="Contraseña"
+          [label]="t().password"
           [required]="true"
-          [helper]="passwordHelper"
+          [helper]="passwordHelper()"
           [control]="form.controls.password"
-          [messages]="passwordMessages"
+          [messages]="passwordMessages()"
           [submitted]="attempted()[1]"
           [error]="serverError(form.controls.password)"
         >
@@ -131,10 +131,10 @@
         </app-auth-field>
         <app-auth-field
           #confirmationRow
-          label="Confirmar contraseña"
+          [label]="t().confirmPassword"
           [required]="true"
           [control]="form.controls.passwordConfirmation"
-          [messages]="confirmationMessages"
+          [messages]="confirmationMessages()"
           [submitted]="attempted()[1]"
           [error]="serverError(form.controls.passwordConfirmation)"
         >
@@ -164,7 +164,7 @@
         <p-button
           class="register-page__back"
           type="button"
-          label="Atrás"
+          [label]="t().back"
           severity="secondary"
           [outlined]="true"
           data-testid="register-back"
@@ -176,7 +176,7 @@
           class="register-page__next"
           type="submit"
           [fluid]="true"
-          label="Siguiente"
+          [label]="t().next"
           icon="pi pi-arrow-right"
           iconPos="right"
           data-testid="register-next"
@@ -186,7 +186,7 @@
           class="register-page__next"
           type="submit"
           [fluid]="true"
-          label="Crear cuenta"
+          [label]="t().create"
           data-testid="register-submit"
           [loading]="submitting()"
           [disabled]="form.invalid"
