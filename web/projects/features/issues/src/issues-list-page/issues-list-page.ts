@@ -85,7 +85,6 @@ const DEFAULT_PAGE_SIZE = 50;
 /** Delay between the last keystroke of the advanced query and its validation, in milliseconds. */
 export const VALIDATE_DEBOUNCE_MS = 400;
 
-
 /** Basic parameters cleared when the query moves to the advanced text, and the other way around. */
 const CLEAR_BASIC: Readonly<Record<string, null>> = Object.fromEntries(
   BASIC_PARAM_NAMES.map((name) => [name, null]),
@@ -312,7 +311,9 @@ export class IssuesListPage {
             insert: option.value,
             kind: 'value',
             detail:
-              option.detail && option.detail !== option.value ? option.detail : this.t().valueDetail,
+              option.detail && option.detail !== option.value
+                ? option.detail
+                : this.t().valueDetail,
           })),
           ...rest.completions
             .filter((item) => item.kind === 'function')
