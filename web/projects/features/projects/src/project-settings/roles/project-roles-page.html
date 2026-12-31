@@ -1,34 +1,26 @@
 <div class="project-roles">
   <app-section
-    title="Qué puede hacer cada rol"
-    [description]="
-      isDefault()
-        ? 'Este proyecto usa los permisos estándar.'
-        : 'Este proyecto tiene permisos personalizados: lo que ves aquí ya los refleja.'
-    "
-    ariaLabel="Roles del proyecto"
+    [title]="t().title"
+    [description]="isDefault() ? t().standardPermissions : t().customPermissions"
+    [ariaLabel]="t().sectionLabel"
   >
     @if (loading()) {
       <app-loading-skeleton variant="detail" [rows]="4" />
     } @else if (failed()) {
-      <app-error-state
-        message="No se pudieron cargar los permisos."
-        [canRetry]="true"
-        (retry)="retry()"
-      />
+      <app-error-state [message]="t().loadFailed" [canRetry]="true" (retry)="retry()" />
     } @else {
       <div class="project-roles__grid" data-testid="roles-grid">
         @for (role of roles(); track role.role) {
           <article class="project-roles__card" [attr.data-testid]="'role-' + role.role">
             <header class="project-roles__head">
-              <h3 class="project-roles__title">{{ labels[role.role] }}</h3>
-              <app-lozenge [tone]="role.role === 'lead' ? 'info' : 'neutral'"
-                >{{ role.total }} permisos</app-lozenge
-              >
+              <h3 class="project-roles__title">{{ copy().roleLabels[role.role] }}</h3>
+              <app-lozenge [tone]="role.role === 'lead' ? 'info' : 'neutral'">{{
+                t().permissionCount(role.total)
+              }}</app-lozenge>
             </header>
-            <p class="project-roles__summary">{{ summaries[role.role] }}</p>
+            <p class="project-roles__summary">{{ copy().roleSummaries[role.role] }}</p>
             @if (role.groups.length === 0) {
-              <p class="project-roles__none">Este rol no tiene ningún permiso.</p>
+              <p class="project-roles__none">{{ t().noPermissions }}</p>
             }
             @for (group of role.groups; track group.key) {
               <section class="project-roles__group">
@@ -51,11 +43,7 @@
           </article>
         }
       </div>
-      <p class="project-roles__note">
-        Además, los propietarios y administradores de la organización tienen permisos sobre todos
-        los proyectos, y quien creó una incidencia o es su responsable puede tener permisos sobre
-        esa incidencia. Eso se ajusta en «Permisos».
-      </p>
+      <p class="project-roles__note">{{ t().note }}</p>
     }
   </app-section>
 </div>
