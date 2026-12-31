@@ -94,9 +94,7 @@ export class WebhookDialog {
   private readonly urlValue = toSignal(this.form.controls.url.valueChanges, { initialValue: '' });
   private readonly nameValue = toSignal(this.form.controls.name.valueChanges, { initialValue: '' });
   protected readonly urlTouched = signal(false);
-  protected readonly urlCheck = computed(() =>
-    checkWebhookUrl(this.urlValue(), this.rulesTexts()),
-  );
+  protected readonly urlCheck = computed(() => checkWebhookUrl(this.urlValue(), this.rulesTexts()));
   protected readonly editing = computed(() => this.webhook() !== null);
   protected readonly canSave = computed(
     () => this.nameValue().trim() !== '' && this.urlCheck().valid && this.events().length > 0,
