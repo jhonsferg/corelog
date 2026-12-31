@@ -147,10 +147,13 @@
                 [busy]="store.busy()"
                 [selfId]="store.myParticipantId()"
                 [actionError]="store.actionError()"
+                [waiting]="store.lobbyRequests()"
                 (mute)="mute($event)"
                 (remove)="removeParticipant($event)"
                 (lockChange)="setLocked($event)"
                 (endRequested)="confirmingEnd.set(true)"
+                (admit)="admit($event)"
+                (deny)="deny($event)"
               />
             </aside>
           }
@@ -183,6 +186,7 @@
               icon="pi pi-users"
               severity="secondary"
               [outlined]="panelOpen()"
+              [badge]="waitingBadge()"
               (onClick)="togglePanel()"
             />
           }
