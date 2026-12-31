@@ -1,0 +1,48 @@
+@use '../../../../ui/styles/mixins' as m;
+
+.chat-public {
+  @include m.flex-column(3);
+
+  &__search {
+    @include m.flex-column(1);
+  }
+
+  &__label {
+    font-size: var(--cl-font-small);
+    color: var(--cl-text-subtle);
+  }
+
+  &__list {
+    @include m.flex-column(2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cl-space-2);
+    padding: var(--cl-space-2) 0;
+    border-bottom: 1px solid var(--cl-border);
+  }
+
+  &__info {
+    @include m.flex-column(1);
+    min-width: 0;
+    flex: 1 1 12rem;
+  }
+
+  &__name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  &__topic {
+    font-size: var(--cl-font-small);
+    color: var(--cl-text-subtle);
+    overflow-wrap: anywhere;
+  }
+}
