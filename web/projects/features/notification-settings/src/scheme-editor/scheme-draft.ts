@@ -8,6 +8,13 @@ import type {
   NotificationRuleInput,
 } from '@corelog/core';
 
+import { SCHEME_DRAFT_MESSAGES } from './scheme-draft.messages';
+
+/** Texts of this module; the defaults are Spanish, the editor passes the texts of the current language. */
+export type SchemeDraftTexts = typeof SCHEME_DRAFT_MESSAGES.es;
+
+const SPANISH: SchemeDraftTexts = SCHEME_DRAFT_MESSAGES.es;
+
 export interface EventGroup {
   readonly id: string;
   readonly title: string;
@@ -258,19 +265,67 @@ export function rowErrors(
   return { byEvent, general: byEvent.size > 0 ? null : failure.message };
 }
 
+/** The event groups of the matrix with their texts. */
+export function eventGroups(texts: SchemeDraftTexts = SPANISH): readonly EventGroup[] {
+  const titles: Readonly<Record<string, string>> = texts.groups;
+  const events: Readonly<Record<string, { label: string; hint: string }>> = texts.events;
+  return EVENT_GROUPS.map((group) => ({
+    id: group.id,
+    title: titles[group.id] ?? group.id,
+    events: group.events.map((info) => ({
+      event: info.event,
+      label: events[info.event]?.label ?? info.event,
+      hint: events[info.event]?.hint ?? '',
+    })),
+  }));
+}
+
+/** Names of the channels in the given texts. */
+export function channelLabels(
+  texts: SchemeDraftTexts = SPANISH,
+): Readonly<Record<NotificationChannel, string>> {
+  return texts.channels;
+}
+
+/** Recipients that need no extra data, in the order the add menu lists them. */
+export function simpleRecipients(
+  texts: SchemeDraftTexts = SPANISH,
+): readonly { type: NotificationRecipientType; label: string }[] {
+  const labels: Readonly<Record<string, string>> = texts.recipients;
+  return SIMPLE_RECIPIENT_TYPES.map((type) => ({ type, label: labels[type] ?? type }));
+}
+
+/** Names of the roles in the given texts. */
+export function roleLabels(texts: SchemeDraftTexts = SPANISH): Readonly<Record<string, string>> {
+  return texts.roles;
+}
+
 /** Label of a recipient chip; people and teams are looked up by id. */
 export function recipientLabel(
   recipient: NotificationRecipient,
   names: { person(id: string): string; team(id: string): string },
+  texts: SchemeDraftTexts = SPANISH,
 ): string {
   switch (recipient.type) {
     case 'user':
       return names.person(recipient.id ?? '');
     case 'team':
-      return `Equipo ${names.team(recipient.id ?? '')}`;
+      return texts.team(names.team(recipient.id ?? ''));
     case 'role':
-      return ROLE_LABELS[recipient.role ?? ''] ?? `Rol ${recipient.role ?? ''}`;
+      return roleLabels(texts)[recipient.role ?? ''] ?? texts.role(recipient.role ?? '');
     default:
-      return SIMPLE_RECIPIENTS.find((s) => s.type === recipient.type)?.label ?? recipient.type;
+      return (
+        simpleRecipients(texts).find((s) => s.type === recipient.type)?.label ?? recipient.type
+      );
   }
 }
+
+const SIMPLE_RECIPIENT_TYPES: readonly NotificationRecipientType[] = [
+  'reporter',
+  'assignee',
+  'watchers',
+  'project_lead',
+  'component_lead',
+  'mentioned',
+  'reply_target',
+];
