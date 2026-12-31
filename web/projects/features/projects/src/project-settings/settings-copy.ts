@@ -2,23 +2,7 @@ import { ApiError, ProjectMemberRole, asApiError } from '@corelog/core';
 
 import { SETTINGS_COPY_MESSAGES, SettingsCopy } from './settings-copy.messages';
 
-/** Spanish name of each project role. */
-export const ROLE_LABELS: Record<ProjectMemberRole, string> = {
-  lead: 'Líder',
-  contributor: 'Colaborador',
-  viewer: 'Observador',
-};
-
-/** Short explanation of each project role, for the pickers and the roles page. */
-export const ROLE_SUMMARIES: Record<ProjectMemberRole, string> = {
-  lead: 'Dirige el proyecto: lo configura y gestiona a las personas.',
-  contributor: 'Trabaja en las incidencias del proyecto.',
-  viewer: 'Consulta el proyecto y sigue las incidencias, sin editar.',
-};
-
 export const ROLE_ORDER: readonly ProjectMemberRole[] = ['lead', 'contributor', 'viewer'];
-
-export const ROLE_OPTIONS = ROLE_ORDER.map((role) => ({ value: role, label: ROLE_LABELS[role] }));
 
 /**
  * Message for the person: the copy of the code when known, otherwise the server text, otherwise the
