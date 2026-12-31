@@ -134,7 +134,10 @@ describe('ChatApiService', () => {
         version: 2,
         edited_at: 'd3',
         created_at: 'd2',
-        mentions: [{ user_id: 'u2', special: null }, { user_id: null, special: 'here' }],
+        mentions: [
+          { user_id: 'u2', special: null },
+          { user_id: null, special: 'here' },
+        ],
         reactions: [{ emoji: '👍', count: 2, me: true }],
       },
     });
@@ -178,16 +181,14 @@ describe('ChatApiService', () => {
   });
 
   it('creates a group with its members', () => {
-    api
-      .createGroup({ organizationId: 'o1', name: 'Obra', memberIds: ['u2', 'u3'] })
-      .subscribe();
+    api.createGroup({ organizationId: 'o1', name: 'Obra', memberIds: ['u2', 'u3'] }).subscribe();
     const request = http.expectOne('/api/chat/conversations/groups');
     expect(request.request.body).toEqual({
       organization_id: 'o1',
       name: 'Obra',
       member_ids: ['u2', 'u3'],
     });
-    request.flush({ data: {} });
+    request.flush({ data: { membership: {} } });
   });
 
   it('moves the read marker of a conversation', () => {
