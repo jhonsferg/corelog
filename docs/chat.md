@@ -1,6 +1,6 @@
 # Chat
 
-Direct messages, groups and channels inside an organization. The API lives under `/api/v1/chat`; the web screens are not built yet.
+Direct messages, groups and channels inside an organization. The API lives under `/api/v1/chat`, and the workspace app shows it under `/workspace/chat`.
 
 - Only members of the conversation who still belong to its organization can read or write.
 - Messages are sent over REST. Live events arrive on `GET /api/v1/chat/stream` (Server-Sent Events) and carry identifiers only.
