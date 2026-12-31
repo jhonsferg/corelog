@@ -65,12 +65,12 @@ import { PLANNING_FORMAT_MESSAGES } from '../shared/planning-format.messages';
 import { trackProjectScope } from '../shared/project-scope';
 import { CompleteSprintDialog, CompleteSprintSummary } from '../sprints/complete-sprint-dialog';
 import {
-  BOARD_GRID_MESSAGES,
   BoardCell,
   boardHeaders,
   boardRows,
   estimateText,
 } from './board-grid';
+import { BOARD_GRID_MESSAGES } from './board-grid.messages';
 import { BoardSettingsDrawer } from './board-settings-drawer';
 import { BoardSprintChip, BoardToolbar } from './board-toolbar';
 import { PROJECT_BOARD_PAGE_MESSAGES } from './project-board-page.messages';
