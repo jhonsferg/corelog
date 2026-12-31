@@ -17,13 +17,14 @@
     @include m.visually-hidden;
   }
 
-  // Grows with the text up to a limit, then scrolls.
+  // The height follows the text (see ChatComposer); the maximum keeps long messages scrollable.
   &__input {
     display: block;
     width: 100%;
     min-height: var(--cl-control-h-md);
     max-height: 8rem;
     resize: none;
+    overflow-y: auto;
   }
 
   &__send {
