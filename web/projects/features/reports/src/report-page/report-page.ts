@@ -18,6 +18,7 @@ import {
   ReportStore,
   SprintV2ApiService,
   VersionApiService,
+  injectMessages,
   isoDate,
   projectAccessVariantOf,
   projectPath,
@@ -35,14 +36,18 @@ import { StatTile } from '@corelog/ui/stat-tile';
 import { Button } from 'primeng/button';
 import { map } from 'rxjs';
 
-import { REPORT_META, isReportKind } from '../report-catalog';
+import { injectReportCatalog, isReportKind } from '../report-catalog';
+import { REPORT_CHART_MESSAGES } from '../report-charts.messages';
 import { buildReportChart, isReportEmpty } from '../report-charts';
-import { REPORT_EXPORT_FAILED, isReportParamError, reportErrorMessage } from '../report-errors';
-import { formatDate } from '../report-format';
+import { REPORT_ERROR_MESSAGES } from '../report-errors.messages';
+import { isReportParamError, reportErrorMessage } from '../report-errors';
+import { formatDate, injectReportFormat } from '../report-format';
 import { ReportParamsBar } from '../report-params-bar/report-params-bar';
 import { queryFromParams, queryToParams } from '../report-query';
+import { REPORT_SUMMARY_MESSAGES } from '../report-summary.messages';
 import { summarySubject, summaryTiles } from '../report-summary';
 import { ReportTable } from '../report-table/report-table';
+import { REPORT_PAGE_MESSAGES } from './report-page.messages';
 
 const EMPTY_TABLE = { headers: [], rows: [] };
 
@@ -102,14 +107,22 @@ export class ReportPage {
     return project ? projectPath(project, 'reports') : '/projects';
   });
 
+  protected readonly t = injectMessages(REPORT_PAGE_MESSAGES);
+  protected readonly errors = injectMessages(REPORT_ERROR_MESSAGES);
+  protected readonly chartTexts = injectMessages(REPORT_CHART_MESSAGES);
+  protected readonly summaryTexts = injectMessages(REPORT_SUMMARY_MESSAGES);
+  protected readonly format = injectReportFormat();
+  private readonly reportCatalog = injectReportCatalog();
+
   protected readonly descriptor = computed(() =>
     this.store.catalog.value()?.find((entry) => entry.kind === this.kind()),
   );
-  protected readonly meta = computed(() =>
-    isReportKind(this.kind()) ? REPORT_META[this.kind() as keyof typeof REPORT_META] : null,
-  );
+  protected readonly meta = computed(() => {
+    const kind = this.kind();
+    return isReportKind(kind) ? this.reportCatalog().meta[kind] : null;
+  });
   protected readonly title = computed(
-    () => this.descriptor()?.title ?? this.meta()?.title ?? 'Reporte',
+    () => this.descriptor()?.title ?? this.meta()?.title ?? this.t().fallbackTitle,
   );
   protected readonly description = computed(
     () => this.descriptor()?.description ?? this.meta()?.description ?? '',
@@ -152,7 +165,9 @@ export class ReportPage {
       !this.noVersions() &&
       !this.store.report.hasValue(),
   );
-  protected readonly errorMessage = computed(() => reportErrorMessage(this.reportError()));
+  protected readonly errorMessage = computed(() =>
+    reportErrorMessage(this.errors(), this.reportError()),
+  );
   protected readonly canRetry = computed(() => !isReportParamError(this.reportError()));
   protected readonly isEmpty = computed(() => {
     const report = this.report();
@@ -161,12 +176,16 @@ export class ReportPage {
   protected readonly chart = computed(() => {
     const report = this.report();
     return report && !this.isEmpty()
-      ? buildReportChart(report, { cumulative: this.cumulative() })
+      ? buildReportChart(report, this.chartTexts(), this.format(), {
+          cumulative: this.cumulative(),
+        })
       : null;
   });
   protected readonly tiles = computed(() => {
     const report = this.report();
-    return report ? summaryTiles(report.kind, report.summary) : [];
+    return report
+      ? summaryTiles(report.kind, report.summary, this.summaryTexts(), this.format())
+      : [];
   });
   protected readonly subject = computed(() => {
     const report = this.report();
@@ -174,7 +193,13 @@ export class ReportPage {
   });
   protected readonly generated = computed(() => {
     const at = this.report()?.generatedAt;
-    return at ? formatDate(at) : '';
+    return at ? formatDate(at, this.format()) : '';
+  });
+  protected readonly chartDescription = computed(() => {
+    const subject = this.subject();
+    return subject
+      ? this.t().subjectGenerated(subject, this.generated())
+      : this.t().generatedOn(this.generated());
   });
 
   private catalogRequestedFor: string | null = null;
@@ -248,14 +273,16 @@ export class ReportPage {
         next: (blob) => {
           this.download(
             blob,
-            `${this.current.key() ?? 'proyecto'}-${this.kind()}-${this.today}.csv`,
+            `${this.current.key() ?? this.t().projectFallback}-${this.kind()}-${this.today}.csv`,
           );
           this.exporting.set(false);
         },
         error: (error: unknown) => {
           this.exporting.set(false);
           const code = (error as { error?: { error?: { code?: string } } })?.error?.error?.code;
-          this.notifications.error(reportErrorMessage({ code }, REPORT_EXPORT_FAILED));
+          this.notifications.error(
+            reportErrorMessage(this.errors(), { code }, this.errors().exportFailed),
+          );
         },
       });
   }
@@ -295,7 +322,7 @@ export class ReportPage {
             this.sprints.set(
               [...sprints].reverse().map((sprint) => ({
                 value: sprint.id,
-                label: `${sprint.name}${sprint.status === 'active' ? ' (activo)' : ''}`,
+                label: `${sprint.name}${sprint.status === 'active' ? this.t().activeSuffix : ''}`,
               })),
             ),
           error: () => this.sprints.set([]),
