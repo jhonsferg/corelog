@@ -1,24 +1,24 @@
 <section class="card-history">
   <div class="card-history__header">
-    <h3 class="card-history__title">Historial</h3>
+    <h3 class="card-history__title">{{ t().title }}</h3>
     <button
       type="button"
       class="card-history__toggle"
       [attr.aria-expanded]="expanded()"
       (click)="toggle()"
     >
-      {{ expanded() ? 'Ocultar historial' : 'Ver historial' }}
+      {{ expanded() ? t().hide : t().show }}
     </button>
   </div>
 
   @if (expanded()) {
     @if (failed()) {
       <p class="card-history__status card-history__status--error" role="alert">
-        No se pudo cargar el historial.
+        {{ t().failed }}
       </p>
     } @else if (entries(); as list) {
       @if (list.length === 0) {
-        <p class="card-history__status">Esta tarjeta todavía no tiene historial.</p>
+        <p class="card-history__status">{{ t().empty }}</p>
       } @else {
         <ol class="card-history__list">
           @for (entry of list; track entry.id) {
@@ -35,7 +35,7 @@
         </ol>
       }
     } @else {
-      <p class="card-history__status">Cargando historial…</p>
+      <p class="card-history__status">{{ t().loading }}</p>
     }
   }
 </section>
