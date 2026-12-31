@@ -69,7 +69,7 @@ A container is only routed if it has **both** labels `traefik.enable=true` and `
 
 ```yaml
   issues:
-    image: ghcr.io/utp-devs/corelog-issues:${IMAGE_TAG:-latest}
+    image: ghcr.io/jhonsferg/corelog-issues:${IMAGE_TAG:-latest}
     networks: [default, gateway]            # gateway: the network Traefik knows
     labels:
       traefik.enable: "true"

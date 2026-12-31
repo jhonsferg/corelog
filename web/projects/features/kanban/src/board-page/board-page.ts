@@ -32,8 +32,10 @@ import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Observable, map } from 'rxjs';
 
+import { ActivityDialog } from '../activity-dialog/activity-dialog';
 import { ArchivedDialog } from '../archived-dialog/archived-dialog';
 import { BoardFormDialog } from '../board-form-dialog/board-form-dialog';
+import { CardAttachments } from '../card-attachments/card-attachments';
 import { CardChecklists } from '../card-checklists/card-checklists';
 import { CardComments } from '../card-comments/card-comments';
 import { CardPanel, type CardSave } from '../card-panel/card-panel';
@@ -54,9 +56,11 @@ interface PendingDelete {
 @Component({
   selector: 'app-board-page',
   imports: [
+    ActivityDialog,
     ArchivedDialog,
     BoardFormDialog,
     Button,
+    CardAttachments,
     CardChecklists,
     CardComments,
     CardPanel,
@@ -97,6 +101,7 @@ export class BoardPage {
   protected readonly settingsOpen = signal(false);
   protected readonly membersOpen = signal(false);
   protected readonly archivedOpen = signal(false);
+  protected readonly activityOpen = signal(false);
   protected readonly pendingDelete = signal<PendingDelete | null>(null);
   /** List whose "new card" field is open. */
   protected readonly addingTo = signal<string | null>(null);
@@ -180,6 +185,14 @@ export class BoardPage {
       next: (detail) => {
         if (detail.id === this.openCardId()) this.detail.set(detail);
       },
+      error: (error: unknown) => this.notify.error(error),
+    });
+  }
+
+  protected exportBoard(): void {
+    const board = this.board();
+    if (!board) return;
+    this.api.exportBoard(board.id, board.name).subscribe({
       error: (error: unknown) => this.notify.error(error),
     });
   }

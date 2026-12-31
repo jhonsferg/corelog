@@ -22,6 +22,18 @@
           severity="secondary"
           (onClick)="archivedOpen.set(true)"
         />
+        <p-button
+          label="Actividad"
+          icon="pi pi-history"
+          severity="secondary"
+          (onClick)="activityOpen.set(true)"
+        />
+        <p-button
+          label="Exportar"
+          icon="pi pi-download"
+          severity="secondary"
+          (onClick)="exportBoard()"
+        />
         @if (current.role === 'owner') {
           <p-button
             label="Ajustes"
@@ -134,6 +146,11 @@
                       {{ card.tasksDone }}/{{ card.tasks }}
                     </span>
                   }
+                  @if (card.files > 0) {
+                    <span class="board-page__mark" aria-label="Adjuntos">
+                      <i class="pi pi-paperclip" aria-hidden="true"></i> {{ card.files }}
+                    </span>
+                  }
                   @if (card.commentCount > 0) {
                     <span class="board-page__mark" aria-label="Comentarios">
                       <i class="pi pi-comment" aria-hidden="true"></i> {{ card.commentCount }}
@@ -207,6 +224,12 @@
           (changed)="cardChanged()"
         />
         @if (detail(); as content) {
+          <app-card-attachments
+            [cardId]="content.id"
+            [attachments]="content.attachments"
+            [editable]="editable()"
+            (changed)="cardChanged()"
+          />
           <app-card-checklists
             [cardId]="content.id"
             [checklists]="content.checklists"
@@ -236,6 +259,11 @@
       [board]="current"
       (changed)="load()"
       (closed)="membersOpen.set(false)"
+    />
+    <app-activity-dialog
+      [open]="activityOpen()"
+      [boardId]="current.id"
+      (closed)="activityOpen.set(false)"
     />
     <app-archived-dialog
       [open]="archivedOpen()"

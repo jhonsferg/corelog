@@ -16,6 +16,7 @@ const card = (id: string, listId: string) => ({
   tasks: 0,
   tasksDone: 0,
   commentCount: 0,
+  files: 0,
 });
 
 const lists: KanbanList[] = [

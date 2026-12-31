@@ -32,7 +32,7 @@ func newAPI(t *testing.T) *api {
 	db := testdb.New(t)
 	r := chi.NewRouter()
 	r.Use(orgscope.Middleware)
-	kanban.NewModule(db, secret).Handler.RegisterRoutes(r)
+	kanban.NewModule(db, secret, t.TempDir()).Handler.RegisterRoutes(r)
 	return &api{t: t, db: db, router: r}
 }
 

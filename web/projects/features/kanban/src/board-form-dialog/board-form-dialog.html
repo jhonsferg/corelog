@@ -15,6 +15,16 @@
       <span class="board-form__label">Descripción</span>
       <textarea pTextarea formControlName="description" rows="3" maxlength="2000"></textarea>
     </label>
+    @if (!board()) {
+      <div class="board-form__field">
+        <span class="board-form__label" id="kanban-template">Plantilla</span>
+        <app-select-field
+          formControlName="template"
+          ariaLabelledBy="kanban-template"
+          [options]="templateOptions()"
+        />
+      </div>
+    }
     <div class="board-form__field">
       <span class="board-form__label" id="kanban-visibility">Quién puede verlo</span>
       <app-select-field

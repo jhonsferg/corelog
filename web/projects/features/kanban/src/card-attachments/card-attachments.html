@@ -1,0 +1,36 @@
+<section class="card-attachments" aria-label="Adjuntos">
+  <h3 class="card-attachments__heading">Adjuntos</h3>
+  @if (attachments().length === 0) {
+    <p class="card-attachments__empty">Sin adjuntos</p>
+  }
+  @for (attachment of attachments(); track attachment.id) {
+    <div class="card-attachments__row">
+      <p-button
+        class="card-attachments__file"
+        [label]="attachment.fileName"
+        icon="pi pi-download"
+        severity="secondary"
+        size="small"
+        [text]="true"
+        (onClick)="download(attachment)"
+      />
+      <span class="card-attachments__size">{{ formatSize(attachment.size) }}</span>
+      @if (editable()) {
+        <p-button
+          icon="pi pi-trash"
+          severity="secondary"
+          size="small"
+          [text]="true"
+          [ariaLabel]="'Eliminar el archivo ' + attachment.fileName"
+          (onClick)="remove(attachment.id)"
+        />
+      }
+    </div>
+  }
+  @if (editable()) {
+    <label class="card-attachments__upload">
+      <span>Adjuntar archivo</span>
+      <input type="file" (change)="upload($event)" />
+    </label>
+  }
+</section>

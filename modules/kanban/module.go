@@ -9,6 +9,7 @@ import (
 	"github.com/jhonsferg/corelog/modules/kanban/application/usecase"
 	"github.com/jhonsferg/corelog/platform/clock"
 	"github.com/jhonsferg/corelog/platform/database"
+	"github.com/jhonsferg/corelog/platform/filestorage"
 )
 
 // Module wires the Kanban hexagon.
@@ -17,7 +18,8 @@ type Module struct {
 }
 
 // NewModule builds the module on the shared database.
-func NewModule(db *sqlx.DB, jwtSecret string) *Module {
-	service := usecase.NewService(postgres.NewRepository(db), database.NewTxManager(db), clock.RealClock{})
+// The files of the attachments are kept in filesDir.
+func NewModule(db *sqlx.DB, jwtSecret, filesDir string) *Module {
+	service := usecase.NewService(postgres.NewRepository(db), database.NewTxManager(db), clock.RealClock{}, filestorage.NewDiskStorage(filesDir))
 	return &Module{Handler: httpadapter.NewHandler(service, jwtSecret)}
 }

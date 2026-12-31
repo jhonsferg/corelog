@@ -232,6 +232,7 @@ type cardRow struct {
 	Tasks       int        `db:"tasks"`
 	TasksDone   int        `db:"tasks_done"`
 	Comments    int        `db:"comment_count"`
+	Files       int        `db:"file_count"`
 }
 
 func (c cardRow) card() (domain.Card, error) {
@@ -244,7 +245,7 @@ func (c cardRow) card() (domain.Card, error) {
 		ID: c.ID, BoardID: c.BoardID, ListID: c.ListID, Rank: c.Rank, Title: c.Title, Description: c.Description,
 		ArchivedAt: c.ArchivedAt, Version: c.Version, CreatedAt: c.CreatedAt, UpdatedAt: c.UpdatedAt,
 		DueDate: c.DueDate, Done: c.Done, LabelIDs: labels, AssigneeIDs: assignees,
-		Tasks: c.Tasks, TasksDone: c.TasksDone, CommentCount: c.Comments,
+		Tasks: c.Tasks, TasksDone: c.TasksDone, CommentCount: c.Comments, Files: c.Files,
 	}, err
 }
 
@@ -270,7 +271,8 @@ const cardColumns = `c.id, c.board_id, c.list_id, c.rank, c.title, c.description
 	COALESCE((SELECT string_agg(a.user_id::text, ',' ORDER BY a.user_id) FROM kanban_card_assignees a WHERE a.card_id = c.id), '') AS assignee_ids,
 	(SELECT count(*) FROM kanban_checklists k JOIN kanban_checklist_items i ON i.checklist_id = k.id WHERE k.card_id = c.id) AS tasks,
 	(SELECT count(*) FROM kanban_checklists k JOIN kanban_checklist_items i ON i.checklist_id = k.id WHERE k.card_id = c.id AND i.done) AS tasks_done,
-	(SELECT count(*) FROM kanban_comments m WHERE m.card_id = c.id) AS comment_count`
+	(SELECT count(*) FROM kanban_comments m WHERE m.card_id = c.id) AS comment_count,
+	(SELECT count(*) FROM kanban_attachments f WHERE f.card_id = c.id) AS file_count`
 
 // Cards returns every card of the board, in the order of their lists.
 func (r *Repository) Cards(ctx context.Context, boardID uuid.UUID) ([]domain.Card, error) {

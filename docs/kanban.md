@@ -16,6 +16,8 @@ erDiagram
     kanban_cards ||--o{ kanban_checklists : has
     kanban_checklists ||--o{ kanban_checklist_items : lists
     kanban_cards ||--o{ kanban_comments : discussed
+    kanban_cards ||--o{ kanban_attachments : holds
+    kanban_boards ||--o{ kanban_activity : records
     users ||--o{ kanban_board_members : receives
 ```
 
@@ -61,3 +63,10 @@ sequenceDiagram
 ```
 
 Editing a board or a card sends its `version`; a stale one gets 409 `kanban.version_conflict`. Moves do not need it: the last one wins.
+
+## Files, history, templates and export
+
+- Editors attach files of up to 10 MB to a card, 50 at most. Anyone who can see the board downloads them, always as a file to save.
+- The board keeps a history of what happened to its lists and cards; the last 100 entries are shown.
+- A new board can start from one of five built-in layouts.
+- Export produces a JSON document with lists, cards, labels and checklists. People, comments and files are not included.

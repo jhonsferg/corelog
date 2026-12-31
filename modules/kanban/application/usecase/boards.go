@@ -7,6 +7,7 @@ import (
 
 	"github.com/jhonsferg/corelog/modules/kanban/domain"
 	"github.com/jhonsferg/corelog/platform/orgscope"
+	"github.com/jhonsferg/corelog/platform/rank"
 )
 
 // BoardView is a board as one user sees it.
@@ -29,6 +30,8 @@ type NewBoard struct {
 	Description string
 	Visibility  string
 	Background  string
+	// Template is the key of the layout the board starts with, or empty.
+	Template string
 }
 
 // BoardChange are the fields of a board to change. Nil fields are kept.
@@ -99,7 +102,26 @@ func (s *Service) CreateBoard(ctx context.Context, userID uuid.UUID, in NewBoard
 	if err := board.Validate(); err != nil {
 		return BoardView{}, err
 	}
-	err = s.tx.InTx(ctx, func(ctx context.Context) error { return s.repo.InsertBoard(ctx, board, userID) })
+	var lists []string
+	if in.Template != "" {
+		template, ok := domain.FindTemplate(in.Template)
+		if !ok {
+			return BoardView{}, domain.Invalid("template", "no existe")
+		}
+		lists = template.Lists
+	}
+	err = s.tx.InTx(ctx, func(ctx context.Context) error {
+		if err := s.repo.InsertBoard(ctx, board, userID); err != nil {
+			return err
+		}
+		keys := rank.Rebalance(len(lists))
+		for i, name := range lists {
+			if err := s.repo.InsertList(ctx, domain.List{ID: uuid.New(), BoardID: board.ID, Name: name, Rank: keys[i]}); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
 	if err != nil {
 		return BoardView{}, err
 	}
@@ -193,12 +215,21 @@ func (s *Service) UpdateBoard(ctx context.Context, userID, boardID uuid.UUID, in
 
 // DeleteBoard removes a board and everything in it. Only owners may.
 func (s *Service) DeleteBoard(ctx context.Context, userID, boardID uuid.UUID) error {
-	return s.tx.InTx(ctx, func(ctx context.Context) error {
-		if _, _, err := s.access(ctx, userID, boardID, domain.RoleOwner, true); err != nil {
+	var keys []string
+	err := s.tx.InTx(ctx, func(ctx context.Context) error {
+		_, _, err := s.access(ctx, userID, boardID, domain.RoleOwner, true)
+		if err != nil {
+			return err
+		}
+		if keys, err = s.repo.StorageKeys(ctx, boardID, nil); err != nil {
 			return err
 		}
 		return s.repo.DeleteBoard(ctx, boardID)
 	})
+	if err == nil {
+		s.discard(ctx, keys...)
+	}
+	return err
 }
 
 // Members returns the users with an explicit role on the board.

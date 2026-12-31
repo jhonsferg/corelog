@@ -1,0 +1,57 @@
+@use '../../../../ui/styles/mixins' as m;
+
+.activity-dialog {
+  @include m.flex-column(2);
+
+  &__status {
+    margin: 0;
+    color: var(--cl-text-subtle);
+    text-align: center;
+
+    &--error {
+      color: var(--cl-danger-text);
+    }
+  }
+
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cl-space-1);
+    padding: var(--cl-space-3) 0;
+    border-bottom: 1px solid var(--cl-border);
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--cl-space-2);
+  }
+
+  &__actor {
+    font-weight: var(--cl-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  &__time {
+    color: var(--cl-text-subtle);
+    font-size: var(--cl-font-small);
+    white-space: nowrap;
+  }
+
+  &__text {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
