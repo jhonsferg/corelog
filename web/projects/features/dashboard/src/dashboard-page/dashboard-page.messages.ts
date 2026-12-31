@@ -21,8 +21,7 @@ export const DASHBOARD_PAGE_MESSAGES = defineMessages(
     greeting: (name: string) => `Hola, ${name}`,
     hello: 'Hola',
     todayIs: (date: string) => `Hoy es ${date}.`,
-    readOnly: (owner: string) =>
-      `Panel de ${owner}. Puedes verlo y duplicarlo, pero no editarlo.`,
+    readOnly: (owner: string) => `Panel de ${owner}. Puedes verlo y duplicarlo, pero no editarlo.`,
     layoutAria: 'Diseño del panel',
     columns: 'Columnas',
     emptyTitle: 'Este panel aún no tiene gadgets',
