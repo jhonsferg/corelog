@@ -1,11 +1,67 @@
-import type { ImportJob, ImportJobStatus } from '@corelog/core';
+import type { ImportJob, ImportJobStatus, ImportSource } from '@corelog/core';
 
 /** Largest file the server accepts. */
 export const MAX_IMPORT_BYTES = 10 * 1024 * 1024;
 
-/** Message for a file that cannot be imported, or null when it can be uploaded. */
-export function checkImportFile(file: Pick<File, 'name' | 'size'>): string | null {
-  if (!/\.(csv|txt)$/i.test(file.name)) return 'El archivo debe ser un CSV (extensión .csv).';
+export interface ImportSourceInfo {
+  /** Name shown on the choice. */
+  readonly label: string;
+  /** How to export the file from that tool, in Spanish. */
+  readonly howTo: string;
+  /** Extension of the file the tool produces. */
+  readonly extension: 'csv' | 'json';
+}
+
+/** What the person needs to know for each tool. The generic CSV stays the default. */
+export const IMPORT_SOURCES: Readonly<Record<ImportSource, ImportSourceInfo>> = {
+  csv: {
+    label: 'CSV genérico',
+    howTo: 'Cualquier herramienta que exporte CSV con los títulos en la primera fila.',
+    extension: 'csv',
+  },
+  jira: {
+    label: 'Jira',
+    howTo: 'En Jira, en la búsqueda de incidencias, exporta a «CSV (todos los campos)».',
+    extension: 'csv',
+  },
+  trello: {
+    label: 'Trello',
+    howTo:
+      'En Trello, abre el menú del tablero, elige Imprimir y exportar, y luego «Exportar JSON».',
+    extension: 'json',
+  },
+  linear: {
+    label: 'Linear',
+    howTo: 'En Linear, exporta las incidencias a CSV desde la vista de incidencias.',
+    extension: 'csv',
+  },
+  asana: {
+    label: 'Asana',
+    howTo: 'En Asana, abre el proyecto, elige Exportar/Imprimir y descarga el CSV.',
+    extension: 'csv',
+  },
+  clickup: {
+    label: 'ClickUp',
+    howTo: 'En ClickUp, abre la lista, elige Exportar y después CSV.',
+    extension: 'csv',
+  },
+};
+
+/** Value of the file input's accept attribute for a source. */
+export function acceptFor(source: ImportSource): string {
+  return IMPORT_SOURCES[source].extension === 'json' ? '.json,application/json' : '.csv,text/csv';
+}
+
+/** Message for a file that cannot be imported from `source`, or null when it can be uploaded. */
+export function checkImportFile(
+  file: Pick<File, 'name' | 'size'>,
+  source: ImportSource = 'csv',
+): string | null {
+  if (IMPORT_SOURCES[source].extension === 'json') {
+    if (!/\.json$/i.test(file.name)) return 'El archivo debe ser un JSON (extensión .json).';
+  } else if (!/\.(csv|txt)$/i.test(file.name)) {
+    return 'El archivo debe ser un CSV (extensión .csv).';
+  }
   if (file.size === 0) return 'El archivo está vacío.';
   if (file.size > MAX_IMPORT_BYTES) return 'El archivo supera el máximo de 10 MiB.';
   return null;
