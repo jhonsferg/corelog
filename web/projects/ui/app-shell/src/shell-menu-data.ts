@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import {
   AuthStore,
   FavoritesStore,
+  LanguageService,
   OrganizationStore,
   TeamStore,
   getRecent,
@@ -10,6 +11,7 @@ import {
 
 import { buildMenuModel, type MenuContext, type MenuModel, type MenuStatus } from './menu-model';
 import type { NavMenu } from './navigation';
+import { NAV_MESSAGES } from './navigation.messages';
 
 /** Recent projects read per opening: room for five rows once the starred ones are left out. */
 const MENU_PROJECT_FETCH = 10;
@@ -24,7 +26,9 @@ export class ShellMenuData {
   private readonly favorites = inject(FavoritesStore);
   private readonly orgs = inject(OrganizationStore);
   private readonly teamStore = inject(TeamStore);
+  private readonly languages = inject(LanguageService);
 
+  private readonly texts = computed(() => NAV_MESSAGES[this.languages.language()]);
   private readonly recent = signal<readonly RecentItem[]>(getRecent());
   private teamsRequested = false;
 
@@ -49,7 +53,9 @@ export class ShellMenuData {
       hint:
         team.memberCount === undefined
           ? ''
-          : `${team.memberCount} ${team.memberCount === 1 ? 'persona' : 'personas'}`,
+          : `${team.memberCount} ${
+              team.memberCount === 1 ? this.texts().persons.one : this.texts().persons.many
+            }`,
     })),
     canCreateProject: this.orgs.canCreateProject(),
     canCreateTeam: this.auth.isAuthenticated(),
@@ -69,6 +75,6 @@ export class ShellMenuData {
   }
 
   modelOf(menu: NavMenu): MenuModel {
-    return buildMenuModel(menu, this.context());
+    return buildMenuModel(menu, this.context(), this.texts());
   }
 }
