@@ -1,0 +1,29 @@
+# LiveKit, the media server of the meetings module. Optional layer: add it to COMPOSE_FILE in /opt/corelog/.env.
+# It uses the host network: media needs 7881/tcp and 7882/udp open, and 7880 stays behind the host's TLS proxy.
+# Variables: LIVEKIT_API_KEY and LIVEKIT_API_SECRET (the same ones the api service reads).
+services:
+  livekit:
+    image: livekit/livekit-server:v1.14.1
+    restart: unless-stopped
+    network_mode: host
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    cpus: 2
+    environment:
+      LIVEKIT_CONFIG: |
+        port: 7880
+        rtc:
+          tcp_port: 7881
+          udp_port: 7882
+          use_external_ip: true
+        keys:
+          ${LIVEKIT_API_KEY:?define LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET:?define LIVEKIT_API_SECRET}
+        webhook:
+          api_key: ${LIVEKIT_API_KEY}
+          urls:
+            - http://127.0.0.1:18080/api/v1/meetings/livekit/webhook
+        logging:
+          level: info
