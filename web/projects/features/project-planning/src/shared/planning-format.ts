@@ -7,10 +7,6 @@ const MS_PER_DAY = 86_400_000;
 const SECONDS_PER_HOUR = 3600;
 const DEFAULT_SPRINT_DAYS = 14;
 
-/** Name of each sprint state in Spanish. Screens read the current language from their texts. */
-export const SPRINT_STATUS_LABELS: Readonly<Record<SprintStatus, string>> =
-  PLANNING_FORMAT_MESSAGES.es.sprintStatus;
-
 export const SPRINT_STATUS_TONES: Readonly<Record<SprintStatus, LozengeTone>> = {
   planned: 'info',
   active: 'success',
