@@ -4,7 +4,7 @@
     <span class="project-person__name" [attr.title]="name()">
       {{ name() }}
       @if (isSelf()) {
-        <span class="project-person__you"> (tú)</span>
+        <span class="project-person__you">{{ t().you }}</span>
       }
     </span>
     @if (email()) {
