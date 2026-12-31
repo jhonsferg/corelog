@@ -101,13 +101,50 @@
                 [cdkDragData]="card"
                 (click)="openCardId.set(card.id)"
               >
-                <span class="board-page__card-title">{{ card.title }}</span>
-                @if (card.description) {
-                  <i
-                    class="pi pi-align-left board-page__card-mark"
-                    aria-label="Con descripción"
-                  ></i>
+                @if (card.labelIds.length > 0) {
+                  <span class="board-page__labels">
+                    @for (label of labelsOf(card); track label.id) {
+                      <span class="board-page__label board-page__label--{{ label.color }}">
+                        {{ label.name }}
+                      </span>
+                    }
+                  </span>
                 }
+                <span class="board-page__card-title">{{ card.title }}</span>
+                <span class="board-page__marks">
+                  @if (card.dueDate) {
+                    <span
+                      class="board-page__mark"
+                      [class.board-page__mark--overdue]="overdue(card)"
+                      [class.board-page__mark--done]="card.done"
+                    >
+                      <i class="pi pi-calendar" aria-hidden="true"></i>
+                      {{ card.dueDate | date: 'dd/MM/yyyy' }}
+                      @if (overdue(card)) {
+                        (vencida)
+                      }
+                    </span>
+                  }
+                  @if (card.description) {
+                    <i class="pi pi-align-left board-page__mark" aria-label="Con descripción"></i>
+                  }
+                  @if (card.tasks > 0) {
+                    <span class="board-page__mark" aria-label="Tareas hechas">
+                      <i class="pi pi-check-square" aria-hidden="true"></i>
+                      {{ card.tasksDone }}/{{ card.tasks }}
+                    </span>
+                  }
+                  @if (card.commentCount > 0) {
+                    <span class="board-page__mark" aria-label="Comentarios">
+                      <i class="pi pi-comment" aria-hidden="true"></i> {{ card.commentCount }}
+                    </span>
+                  }
+                  @if (card.assigneeIds.length > 0) {
+                    <span class="board-page__mark" aria-label="Responsables">
+                      <i class="pi pi-user" aria-hidden="true"></i> {{ card.assigneeIds.length }}
+                    </span>
+                  }
+                </span>
               </button>
             }
           </div>
@@ -161,7 +198,31 @@
       (archiveRequested)="archiveCard()"
       (deleteRequested)="askDeleteCard()"
       (closed)="openCardId.set(null)"
-    />
+    >
+      @if (openCard(); as card) {
+        <app-card-properties
+          [board]="current"
+          [card]="card"
+          [editable]="editable()"
+          (changed)="cardChanged()"
+        />
+        @if (detail(); as content) {
+          <app-card-checklists
+            [cardId]="content.id"
+            [checklists]="content.checklists"
+            [editable]="editable()"
+            (changed)="cardChanged()"
+          />
+          <app-card-comments
+            [cardId]="content.id"
+            [comments]="content.comments"
+            [editable]="editable()"
+            [owner]="current.role === 'owner'"
+            (changed)="cardChanged()"
+          />
+        }
+      }
+    </app-card-panel>
     <app-board-form-dialog
       [open]="settingsOpen()"
       [board]="current"
