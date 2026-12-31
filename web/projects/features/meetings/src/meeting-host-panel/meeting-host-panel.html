@@ -1,5 +1,5 @@
 <section class="meeting-host" aria-labelledby="meeting-host-title">
-  <h2 class="meeting-host__title" id="meeting-host-title">Moderación</h2>
+  <h2 class="meeting-host__title" id="meeting-host-title">{{ t().title }}</h2>
 
   @if (actionError(); as message) {
     <p class="meeting-host__error" role="alert">{{ message }}</p>
@@ -7,7 +7,7 @@
 
   <div class="meeting-host__room">
     <p-button
-      [label]="locked() ? 'Desbloquear reunión' : 'Bloquear reunión'"
+      [label]="locked() ? t().unlock : t().lock"
       [icon]="locked() ? 'pi pi-lock-open' : 'pi pi-lock'"
       severity="secondary"
       [disabled]="busy()"
@@ -15,7 +15,7 @@
     />
     @if (isHost()) {
       <p-button
-        label="Terminar para todos"
+        [label]="t().endForAll"
         icon="pi pi-stop-circle"
         severity="danger"
         [disabled]="busy()"
@@ -24,20 +24,20 @@
     }
   </div>
 
-  <h3 class="meeting-host__subtitle">En la sala de espera ({{ waiting().length }})</h3>
+  <h3 class="meeting-host__subtitle">{{ t().waitingTitle(waiting().length) }}</h3>
   @if (waiting().length === 0) {
-    <p class="meeting-host__empty">Nadie espera para entrar.</p>
+    <p class="meeting-host__empty">{{ t().nobodyWaiting }}</p>
   } @else {
     <ul class="meeting-host__list">
       @for (request of waiting(); track request.id) {
         <li class="meeting-host__item">
           <div class="meeting-host__who">
             <span class="meeting-host__name">{{ request.displayName }}</span>
-            <span class="meeting-host__role">Desde {{ formatDate(request.createdAt) }}</span>
+            <span class="meeting-host__role">{{ t().since(formatDate(request.createdAt)) }}</span>
           </div>
           <div class="meeting-host__actions">
             <p-button
-              label="Admitir"
+              [label]="t().admit"
               icon="pi pi-check"
               severity="success"
               size="small"
@@ -45,7 +45,7 @@
               (onClick)="admit.emit(request)"
             />
             <p-button
-              label="Rechazar"
+              [label]="t().deny"
               icon="pi pi-times"
               severity="danger"
               [text]="true"
@@ -59,21 +59,21 @@
     </ul>
   }
 
-  <h3 class="meeting-host__subtitle">Participantes ({{ participants().length }})</h3>
+  <h3 class="meeting-host__subtitle">{{ t().participantsTitle(participants().length) }}</h3>
   @if (others().length === 0) {
-    <p class="meeting-host__empty">Todavía no hay nadie más en la reunión.</p>
+    <p class="meeting-host__empty">{{ t().nobodyElse }}</p>
   } @else {
     <ul class="meeting-host__list">
       @for (participant of others(); track participant.id) {
         <li class="meeting-host__item">
           <div class="meeting-host__who">
             <span class="meeting-host__name">{{ participant.name }}</span>
-            <span class="meeting-host__role">{{ roleLabels[participant.role] }}</span>
+            <span class="meeting-host__role">{{ roleLabel(participant.role) }}</span>
           </div>
           <div class="meeting-host__actions">
             @for (source of mutable; track source) {
               <p-button
-                [label]="trackLabels[source]"
+                [label]="trackLabel(source)"
                 [icon]="source === 'camera' ? 'pi pi-video' : 'pi pi-microphone'"
                 severity="secondary"
                 [text]="true"
@@ -83,7 +83,7 @@
               />
             }
             <p-button
-              label="Quitar"
+              [label]="t().remove"
               icon="pi pi-user-minus"
               severity="danger"
               [text]="true"
