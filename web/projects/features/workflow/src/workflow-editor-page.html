@@ -221,9 +221,7 @@
       [requirements]="pending.requirements"
       [targets]="mappingTargets()"
       [busy]="busy()"
-      [confirmLabel]="
-        pending.purpose === 'remove' ? t().removeStatusAction : t().continueAction
-      "
+      [confirmLabel]="pending.purpose === 'remove' ? t().removeStatusAction : t().continueAction"
       (confirmed)="confirmMapping($event)"
       (closeRequested)="closeMapping()"
     />
