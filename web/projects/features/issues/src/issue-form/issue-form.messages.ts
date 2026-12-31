@@ -5,8 +5,7 @@ export const ISSUE_FORM_MESSAGES = defineMessages(
     formLabel: 'Nueva incidencia',
     mainSection: 'Datos principales',
     summary: 'Resumen',
-    summaryHelper: (min: number) =>
-      `Describe el problema en una frase (mínimo ${min} caracteres).`,
+    summaryHelper: (min: number) => `Describe el problema en una frase (mínimo ${min} caracteres).`,
     summaryRequired: 'Escribe un resumen.',
     summaryMinlength: 'El resumen es demasiado corto',
     summaryMaxlength: (max: number) => `El resumen no puede superar ${max} caracteres.`,
