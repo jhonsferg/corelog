@@ -224,8 +224,7 @@ export class ProjectDetailsPage implements UnsavedChangesAware {
         mapped = true;
       }
     }
-    if (!mapped)
-      this.failure.set(settingsErrorMessage(error, this.t().saveFailed, this.copy()));
+    if (!mapped) this.failure.set(settingsErrorMessage(error, this.t().saveFailed, this.copy()));
   }
 
   protected errorOf(name: 'name' | 'description' | 'leadId'): string | undefined {
