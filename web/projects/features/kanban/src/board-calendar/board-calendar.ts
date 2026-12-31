@@ -1,10 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import { type KanbanCard } from '@corelog/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { type KanbanCard, LanguageService, injectMessages } from '@corelog/core';
 import { toIsoDate } from '@corelog/ui/date-field';
 import { Button } from 'primeng/button';
 
+import { BOARD_CALENDAR_MESSAGES } from './board-calendar.messages';
 import {
-  WEEKDAYS,
   type CalendarDay,
   type YearMonth,
   countUndated,
@@ -36,10 +44,12 @@ export class BoardCalendar {
   readonly cards = input.required<readonly KanbanCard[]>();
   readonly opened = output<string>();
 
-  protected readonly weekdays = WEEKDAYS;
+  private readonly language = inject(LanguageService).language;
+  protected readonly t = injectMessages(BOARD_CALENDAR_MESSAGES);
+  protected readonly weekdays = computed(() => this.t().weekdays);
   private readonly today = toIsoDate(new Date());
   protected readonly anchor = signal<YearMonth>(yearMonthOf(this.today));
-  protected readonly title = computed(() => monthTitle(this.anchor()));
+  protected readonly title = computed(() => monthTitle(this.anchor(), this.language()));
   protected readonly undated = computed(() => countUndated(this.cards()));
   protected readonly days = computed<readonly GridDay[]>(() => {
     const byDay = groupByDueDate(this.cards());
