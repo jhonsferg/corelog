@@ -140,6 +140,8 @@ type authResponse struct {
 	User  userResponse `json:"user"`
 	// PendingConsents lists the required legal documents the user has not accepted at their current version.
 	PendingConsents []pendingConsentResponse `json:"pending_consents"`
+	// ExpiresIn is the lifetime of the access token in seconds.
+	ExpiresIn int64 `json:"expires_in"`
 }
 
 // toUserResponse is the public view of a user: it never carries the phone. toPrivateUserResponse adds it

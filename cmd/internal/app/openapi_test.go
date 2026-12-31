@@ -25,6 +25,7 @@ var publicOperations = map[string]bool{
 	"GET /api/v1/invitations/{}":        true,
 	"POST /api/v1/auth/login":           true,
 	"POST /api/v1/auth/login/2fa":       true,
+	"POST /api/v1/auth/refresh":         true,
 	"POST /api/v1/auth/password/forgot": true,
 	"POST /api/v1/auth/password/reset":  true,
 	"POST /api/v1/auth/email/verify":    true,

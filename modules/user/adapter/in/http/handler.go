@@ -29,6 +29,9 @@ type Handler struct {
 	sec Security
 	// events is nil when the security notifications are not wired.
 	events port.SessionEvents
+	// refresh is nil when sessions are not renewable.
+	refresh         port.RefreshService
+	refreshSettings RefreshSettings
 }
 
 // WithSessionEvents enables the new login alert and the live closing of revoked sessions.
@@ -144,7 +147,8 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	sessionID, err := h.service.OpenSession(r.Context(), user.ID, r.UserAgent(), time.Now().Add(h.jwtExpiration))
+	expiresAt := time.Now().Add(h.sessionTTL())
+	sessionID, err := h.service.OpenSession(r.Context(), user.ID, r.UserAgent(), expiresAt)
 	if err != nil {
 		httpresponse.Error(w, err)
 		return
@@ -158,6 +162,10 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if err := h.startRefresh(w, r, sessionID, expiresAt); err != nil {
+		httpresponse.Error(w, err)
+		return
+	}
 	h.writeSession(w, r, token, user)
 }
 
@@ -368,6 +376,9 @@ func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authenticated"))
 		return
+	}
+	if h.refresh != nil {
+		h.setRefreshCookie(w, "", -1)
 	}
 	if err := h.service.RevokeSession(r.Context(), userID, currentSession(r)); err != nil {
 		httpresponse.Error(w, err)

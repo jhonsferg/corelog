@@ -68,7 +68,7 @@ func (h *Handler) writeSession(w http.ResponseWriter, r *http.Request, token str
 		httpresponse.Error(w, err)
 		return
 	}
-	httpresponse.JSON(w, http.StatusOK, authResponse{Token: token, User: toPrivateUserResponse(user), PendingConsents: pending})
+	httpresponse.JSON(w, http.StatusOK, authResponse{Token: token, User: toPrivateUserResponse(user), PendingConsents: pending, ExpiresIn: int64(h.jwtExpiration.Seconds())})
 }
 
 // writeMe answers the current user with the pending consents.

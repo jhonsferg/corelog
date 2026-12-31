@@ -25,7 +25,7 @@ const AlgES256 = "ES256"
 // DefaultLeeway is the clock skew tolerated when checking the exp claim of an asymmetric token.
 const DefaultLeeway = 30 * time.Second
 
-// ErrTokenExpired reports a validly signed asymmetric token whose exp claim lies in the past (beyond the leeway).
+// ErrTokenExpired reports a validly signed token whose exp claim lies in the past (beyond the leeway).
 // The middleware turns it into the code auth.token_expired so that clients know a refresh can help.
 var ErrTokenExpired = errors.New("authtoken: token expired")
 

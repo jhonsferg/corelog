@@ -69,6 +69,7 @@ POST /api/v1/auth/login/2fa pub
 POST /api/v1/auth/logout self nopos
 POST /api/v1/auth/password/forgot pub
 POST /api/v1/auth/password/reset pub
+POST /api/v1/auth/refresh pub
 POST /api/v1/auth/register pub
 POST /api/v1/automation-rules/validate pM
 DELETE /api/v1/automation-rules/{} pM

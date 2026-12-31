@@ -13,6 +13,7 @@ func (h *Handler) RegisterRoutes(r chi.Router) {
 		r.Post("/register", h.Register)
 		r.Post("/login", h.Login)
 		r.Post("/login/2fa", h.LoginSecondFactor)
+		r.Post("/refresh", h.Refresh)
 		r.Post("/password/forgot", h.ForgotPassword)
 		r.Post("/password/reset", h.ResetPassword)
 		r.Post("/email/verify", h.VerifyEmail)

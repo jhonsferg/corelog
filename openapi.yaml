@@ -150,6 +150,37 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
+  /auth/refresh:
+    post:
+      tags: [auth]
+      summary: Renew the access token with the refresh cookie
+      description: >-
+        Spends the HttpOnly corelog_refresh cookie set at sign-in and sets its successor. A token used again
+        after 10 seconds closes the session.
+      operationId: refreshSession
+      security: []
+      responses:
+        '200':
+          description: A new access token, in the shape of a sign-in
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/AuthSession'
+        '401':
+          description: The cookie is missing, expired or reused, or the session is closed (auth.refresh_invalid)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Another request is renewing the same token; retry (auth.refresh_in_progress)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /auth/login/2fa:
     post:
       tags: [auth]
@@ -12095,6 +12126,9 @@ components:
     AuthSession:
       type: object
       properties:
+        expires_in:
+          type: integer
+          description: Lifetime of the access token in seconds.
         token:
           type: string
           description: A signed JWT access token, valid for the duration configured by JWT_EXPIRATION on the server.

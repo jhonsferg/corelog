@@ -160,7 +160,7 @@ func newAuthzFixture(t *testing.T, opts ...func(*fixtureOptions)) *authzFixture 
 	for _, apply := range opts {
 		apply(&options)
 	}
-	cfg := &config.Config{Auth: config.AuthConfig{JWTSecret: authzSecret, JWTExpiration: time.Hour}}
+	cfg := &config.Config{Auth: config.AuthConfig{JWTSecret: authzSecret, JWTExpiration: time.Hour, RefreshAbsoluteTTL: 24 * time.Hour, RefreshIdleTTL: 12 * time.Hour}}
 	cfg.Server.Env = options.env
 	router, err := buildRouter(cfg, db, options.logger)
 	if err != nil {

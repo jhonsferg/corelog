@@ -262,7 +262,8 @@ func (h *Handler) LoginSecondFactor(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	sessionID, err := h.service.OpenSession(r.Context(), user.ID, r.UserAgent(), time.Now().Add(h.jwtExpiration))
+	expiresAt := time.Now().Add(h.sessionTTL())
+	sessionID, err := h.service.OpenSession(r.Context(), user.ID, r.UserAgent(), expiresAt)
 	if err != nil {
 		httpresponse.Error(w, err)
 		return
@@ -272,6 +273,10 @@ func (h *Handler) LoginSecondFactor(w http.ResponseWriter, r *http.Request) {
 	token, err := authtoken.GenerateWithSession(h.jwtSecret, h.jwtExpiration, user.ID, string(user.Role), sessionID)
 	if err != nil {
 		httpresponse.Error(w, apperror.Wrap(apperror.KindInternal, "failed to issue token", err))
+		return
+	}
+	if err := h.startRefresh(w, r, sessionID, expiresAt); err != nil {
+		httpresponse.Error(w, err)
 		return
 	}
 	h.writeSession(w, r, token, user)

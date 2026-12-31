@@ -41,6 +41,13 @@ func (m *Module) WithPhoneVerification(repo port.PhoneVerificationRepository, se
 	return m
 }
 
+// WithRefresh makes sessions renewable: repo stores the refresh tokens and idleTTL bounds the wait between renewals.
+func (m *Module) WithRefresh(repo port.RefreshTokenRepository, sessions port.SessionRepository, tx database.TxManager,
+	idleTTL time.Duration, settings httpadapter.RefreshSettings) *Module {
+	m.Handler.WithRefresh(usecase.NewRefreshService(repo, sessions, tx, clock.RealClock{}, idleTTL), settings)
+	return m
+}
+
 // NewTwoFactorService wires the TOTP second factor. The cipher encrypts the stored secrets; the publisher
 // records enable, disable and recovery code events inside the transaction of each change.
 func NewTwoFactorService(users port.Repository, repo port.TwoFactorRepository, cipher port.SecretCipher,
