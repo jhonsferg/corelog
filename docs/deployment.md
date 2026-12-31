@@ -347,6 +347,7 @@ The API reads its configuration from the environment (and from a `.env` file if 
 | `SMTP_USER`, `SMTP_PASSWORD` | empty | SMTP credentials. The password is never logged | Environment secrets, not the repository's |
 | `SMTP_FROM` | `CoreLog <no-reply@localhost>` | Sender | An address of the domain with SPF and DKIM configured |
 | `APP_PUBLIC_URL` | `http://localhost:5173` | Public address of the frontend for mail links (recovery, verification, digest) | `https://` and the real domain |
+| `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | empty | Video server of the meetings module; see `docs/meetings.md` | All three or none |
 | `PUBLIC_URL` | empty | Public base address of invitation links and of the calendar ICS subscription. Without it the request origin is used | The same public domain |
 | `EMAIL_DIGEST_SCHEDULE` | `daily at 08:00 UTC` | When the mail digest is sent. Accepts `daily at 08:00 America/Bogota`, `every 10m` or `cron 0 8 * * *` | The local time of most of your users |
 | `AUDIT_RETENTION_DAYS` | `365` | Days the audit is kept | According to the compliance policy |
