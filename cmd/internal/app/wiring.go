@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -15,8 +16,10 @@ import (
 	boardpostgres "github.com/jhonsferg/corelog/modules/board/adapter/out/postgres"
 	"github.com/jhonsferg/corelog/modules/calendar"
 	calendarpostgres "github.com/jhonsferg/corelog/modules/calendar/adapter/out/postgres"
+	"github.com/jhonsferg/corelog/modules/chat"
 	"github.com/jhonsferg/corelog/modules/dashboard"
 	dashboardpostgres "github.com/jhonsferg/corelog/modules/dashboard/adapter/out/postgres"
+	"github.com/jhonsferg/corelog/modules/document"
 	"github.com/jhonsferg/corelog/modules/favorite"
 	favoritepostgres "github.com/jhonsferg/corelog/modules/favorite/adapter/out/postgres"
 	"github.com/jhonsferg/corelog/modules/issue"
@@ -28,6 +31,7 @@ import (
 	"github.com/jhonsferg/corelog/modules/kanban"
 	"github.com/jhonsferg/corelog/modules/legal"
 	legalpostgres "github.com/jhonsferg/corelog/modules/legal/adapter/out/postgres"
+	"github.com/jhonsferg/corelog/modules/meeting"
 	"github.com/jhonsferg/corelog/modules/note"
 	notepostgres "github.com/jhonsferg/corelog/modules/note/adapter/out/postgres"
 	"github.com/jhonsferg/corelog/modules/notification"
@@ -174,6 +178,15 @@ func buildApp(cfg *config.Config, db *sqlx.DB, log *slog.Logger, withRouter bool
 	projectModule.WithRecents(favoriteModule.RecentRecorder)
 	noteModule := note.NewModule(notepostgres.NewRepository(db), notepostgres.NewLinkAccess(db), cfg.Auth.JWTSecret)
 	kanbanModule := kanban.NewModule(db, cfg.Auth.JWTSecret, filepath.Join(attachmentRoot, "kanban"), notificationModule.Service)
+	chatModule := chat.NewModule(db, cfg.Auth.JWTSecret)
+	documentModule := document.NewModule(cfg.Auth.JWTSecret)
+	// Without LIVEKIT_* the meeting module runs and answers 503 where media is needed.
+	meetingModule, err := meeting.NewModule(db, cfg.Auth.JWTSecret, meeting.Config{
+		URL: os.Getenv("LIVEKIT_URL"), APIKey: os.Getenv("LIVEKIT_API_KEY"), APISecret: os.Getenv("LIVEKIT_API_SECRET"),
+	}, meeting.Options{PublicURL: cfg.Security.AppPublicURL, RateLimited: cfg.LimitsEnabled()})
+	if err != nil {
+		return nil, fmt.Errorf("meeting module: %w", err)
+	}
 	wireSearch(searchModule, db, noteModule.Search)
 	calendarModule := calendar.NewModule(calendarpostgres.NewCalendarRepository(db), projectAuthorizer, cfg.Auth.JWTSecret)
 	calendarModule.WithEvents(calendarpostgres.NewCalendarRepository(db), projectAuthorizer, clock.RealClock{}, os.Getenv("PUBLIC_URL"))
@@ -256,7 +269,7 @@ func buildApp(cfg *config.Config, db *sqlx.DB, log *slog.Logger, withRouter bool
 		logo.RegisterRoutes(r)
 		catalogModule.Handler.RegisterCatalogRoutes(r)
 		customFieldModule.Handler.RegisterCustomFieldRoutes(r)
-		httpserver.Mount(r, userModule.Handler, teamModule.Handler, projectModule.Handler, boardModule.Handler, issueModule.Handler, sprintModule.Handler, notificationModule.Handler, calendarModule.Handler, searchModule.Handler, dashboardModule.Handler, favoriteModule.Handler, noteModule.Handler, kanbanModule.Handler, orgModule.Handler, workflowAdmin.Handler, releaseModule.Handler, worklogModule.Handler, legalModule.Handler)
+		httpserver.Mount(r, userModule.Handler, teamModule.Handler, projectModule.Handler, boardModule.Handler, issueModule.Handler, sprintModule.Handler, notificationModule.Handler, calendarModule.Handler, searchModule.Handler, dashboardModule.Handler, favoriteModule.Handler, noteModule.Handler, kanbanModule.Handler, orgModule.Handler, workflowAdmin.Handler, releaseModule.Handler, worklogModule.Handler, legalModule.Handler, chatModule.Handler, documentModule.Handler, meetingModule.Handler)
 		reportModule.Handler.RegisterRoutes(r)
 		roadmapModule.Handler.RegisterRoutes(r)
 		auditModule.Handler.RegisterRoutes(r)
