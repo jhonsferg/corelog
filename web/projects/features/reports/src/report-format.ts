@@ -65,9 +65,7 @@ export function formatCell(
     return type === 'percent' ? format.percent(text) : text;
   }
   // Period labels of a text column (a day) read like the date columns.
-  return ISO_DAY.test(String(value))
-    ? formatDate(String(value), format)
-    : String(value);
+  return ISO_DAY.test(String(value)) ? formatDate(String(value), format) : String(value);
 }
 
 export type SortDirection = 'asc' | 'desc';
