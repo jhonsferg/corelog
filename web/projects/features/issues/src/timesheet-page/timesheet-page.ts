@@ -7,7 +7,16 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Timesheet, WorklogApiService, asApiError, formatDuration, issuePath } from '@corelog/core';
+import {
+  Language,
+  LanguageService,
+  Timesheet,
+  WorklogApiService,
+  asApiError,
+  formatDuration,
+  injectMessages,
+  issuePath,
+} from '@corelog/core';
 import { EmptyState } from '@corelog/ui/empty-state';
 import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
 import { PageContainer } from '@corelog/ui/page-container';
@@ -18,12 +27,12 @@ import { Message } from 'primeng/message';
 import { firstValueFrom } from 'rxjs';
 
 import { buildTimesheetGrid, shiftWeeks, toIsoDate, weekDays } from './timesheet-grid';
+import { TIMESHEET_PAGE_MESSAGES } from './timesheet-page.messages';
 
-const DAY_NAME = new Intl.DateTimeFormat('es', {
-  weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-});
+const DAY_NAMES: Readonly<Record<Language, Intl.DateTimeFormat>> = {
+  es: new Intl.DateTimeFormat('es', { weekday: 'short', day: 'numeric', month: 'short' }),
+  en: new Intl.DateTimeFormat('en', { weekday: 'short', day: 'numeric', month: 'short' }),
+};
 
 /**
  * Personal timesheet: the time the user logged in one week, one row per issue and one column per
@@ -47,6 +56,8 @@ const DAY_NAME = new Intl.DateTimeFormat('es', {
 })
 export class TimesheetPage {
   private readonly api = inject(WorklogApiService);
+  private readonly language = inject(LanguageService).language;
+  protected readonly t = injectMessages(TIMESHEET_PAGE_MESSAGES);
 
   protected readonly reference = signal(new Date());
   protected readonly sheet = signal<Timesheet | null>(null);
@@ -74,7 +85,7 @@ export class TimesheetPage {
   }
 
   protected label(iso: string): string {
-    return DAY_NAME.format(new Date(`${iso}T00:00:00`));
+    return DAY_NAMES[this.language()].format(new Date(`${iso}T00:00:00`));
   }
 
   protected percent(total: number, capacity: number): number {
