@@ -174,14 +174,16 @@ export class KanbanApiService {
 
   /** Saves the board as a JSON file named after the board. */
   exportBoard(boardId: string, boardName: string): Observable<void> {
-    return this.http.get<{ data: unknown }>(`${this.board(boardId)}/export`).pipe(
-      map(({ data }) =>
-        this.saveBlob(
-          new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
-          `${boardName}.json`,
+    return this.http
+      .get<{ data: unknown }>(`${this.board(boardId)}/export`)
+      .pipe(
+        map(({ data }) =>
+          this.saveBlob(
+            new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
+            `${boardName}.json`,
+          ),
         ),
-      ),
-    );
+      );
   }
 
   createBoard(input: KanbanBoardCreateInput): Observable<KanbanBoard> {
