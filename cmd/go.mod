@@ -16,6 +16,9 @@ require (
 	github.com/jhonsferg/corelog/modules/importexport v0.0.0
 	github.com/jhonsferg/corelog/modules/issue v0.0.0
 	github.com/jhonsferg/corelog/modules/kanban v0.0.0
+	github.com/jhonsferg/corelog/modules/meeting v0.0.0
+	github.com/jhonsferg/corelog/modules/document v0.0.0
+	github.com/jhonsferg/corelog/modules/chat v0.0.0
 	github.com/jhonsferg/corelog/modules/legal v0.0.0
 	github.com/jhonsferg/corelog/modules/note v0.0.0
 	github.com/jhonsferg/corelog/modules/notification v0.0.0
@@ -136,3 +139,9 @@ replace github.com/jhonsferg/corelog/modules/webhook => ../modules/webhook
 replace github.com/jhonsferg/corelog/modules/workflow => ../modules/workflow
 
 replace github.com/jhonsferg/corelog/modules/worklog => ../modules/worklog
+
+replace github.com/jhonsferg/corelog/modules/chat => ../modules/chat
+
+replace github.com/jhonsferg/corelog/modules/document => ../modules/document
+
+replace github.com/jhonsferg/corelog/modules/meeting => ../modules/meeting
