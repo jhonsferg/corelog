@@ -1,0 +1,56 @@
+@use '../backgrounds' as b;
+
+.board-filter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cl-space-2);
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cl-space-2);
+  }
+
+  &__search {
+    flex: 1 1 14rem;
+  }
+
+  &__due {
+    flex: 0 1 12rem;
+  }
+
+  &__labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cl-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__label {
+    padding: var(--cl-space-1) var(--cl-space-3);
+    border: 1px solid var(--cl-border);
+    border-left: 0.5rem solid var(--cl-brand);
+    border-radius: var(--cl-radius-sm);
+    background: var(--cl-bg-surface);
+    color: var(--cl-text);
+    font: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      box-shadow: var(--cl-shadow-focus);
+    }
+
+    @each $name, $accent in b.$accents {
+      &--#{$name} {
+        border-left-color: $accent;
+      }
+    }
+
+    &--on {
+      background: var(--cl-bg-selected);
+    }
+  }
+}
