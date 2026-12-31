@@ -25,7 +25,8 @@ export const ISSUES_LIST_PAGE_MESSAGES = defineMessages(
     switchTitle: 'Volver a los filtros básicos',
     switchSubtitle:
       'La consulta avanzada puede tener condiciones que los filtros básicos no pueden mostrar.',
-    switchBody: 'Si continúas, la consulta escrita se descarta y empiezas de nuevo con filtros vacíos.',
+    switchBody:
+      'Si continúas, la consulta escrita se descarta y empiezas de nuevo con filtros vacíos.',
     stayAdvanced: 'Seguir en avanzado',
     discardQuery: 'Descartar la consulta',
     queryProblemTitle: 'La consulta tiene un problema',
@@ -73,7 +74,8 @@ export const ISSUES_LIST_PAGE_MESSAGES = defineMessages(
     issueListLabel: 'Issue list',
     switchTitle: 'Back to basic filters',
     switchSubtitle: 'The advanced query may have conditions that basic filters cannot show.',
-    switchBody: 'If you continue, the written query is discarded and you start again with empty filters.',
+    switchBody:
+      'If you continue, the written query is discarded and you start again with empty filters.',
     stayAdvanced: 'Stay in advanced',
     discardQuery: 'Discard the query',
     queryProblemTitle: 'The query has a problem',
