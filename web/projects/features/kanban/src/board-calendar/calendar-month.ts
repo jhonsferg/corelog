@@ -46,7 +46,7 @@ export function yearMonthOf(iso: string): YearMonth {
 /** The month `steps` months away; negative steps go back. */
 export function shiftMonth(ym: YearMonth, steps: number): YearMonth {
   const index = ym.year * 12 + (ym.month - 1) + steps;
-  return { year: Math.floor(index / 12), month: ((index % 12) + 12) % 12 + 1 };
+  return { year: Math.floor(index / 12), month: (((index % 12) + 12) % 12) + 1 };
 }
 
 /** The title of a month in Spanish, for example "Junio 2026". */
