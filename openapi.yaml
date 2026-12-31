@@ -9652,8 +9652,8 @@ paths:
   /projects/{project}/import/csv:
     post:
       tags: [import-export]
-      summary: "Upload a CSV and get the preview"
-      description: "Multipart with the file field (at most 10 MiB, UTF-8 with or without BOM, delimiter detected). Requires edit_project. Codes are import.file_too_large, import.invalid_encoding, import.empty_file, import.too_many_rows, import.invalid_csv."
+      summary: "Upload a CSV or an export of another tool and get the preview"
+      description: "Multipart with the file field (at most 10 MiB, UTF-8 with or without BOM, delimiter detected). The optional source field names the format: csv (default), or jira, trello, linear, asana, clickup for an export of that tool. An export is converted to the CSV table of the import flow: the preview, start, dry run and error report work the same, and the job keeps the source. Comments and attachments go to the description under Spanish headings. Values with no CoreLog equivalent (users without email, parents, unknown types or priorities, other assignees) are kept in unmapped columns and listed in warnings. Every project of the export goes into the chosen project, with its name in the column Proyecto de origen. Requires edit_project. Codes are import.file_too_large, import.invalid_encoding, import.empty_file, import.too_many_rows, import.invalid_csv, import.unknown_source (422)."
       operationId: uploadImportCsv
       parameters:
         - {name: project, in: path, required: true, schema: {type: string, format: uuid}}
@@ -9666,6 +9666,11 @@ paths:
               required: [file]
               properties:
                 file: {type: string, format: binary}
+                source:
+                  type: string
+                  enum: [csv, jira, trello, linear, asana, clickup]
+                  default: csv
+                  description: "Format of the file. Unknown values are refused with 422."
       responses:
         '201':
           description: "Preview and job created"
@@ -12592,6 +12597,10 @@ components:
         suggested_mapping: {type: object, additionalProperties: {type: string}}
         total_rows: {type: integer}
         delimiter: {type: string}
+        warnings:
+          type: array
+          description: "What the conversion of an export of another tool skipped or kept in unmapped columns. Empty for CSV uploads."
+          items: {type: string}
     ImportJob:
       type: object
       properties:
