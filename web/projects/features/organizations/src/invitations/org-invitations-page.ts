@@ -238,9 +238,7 @@ export class OrgInvitationsPage {
       .subscribe({
         next: () => this.notify.success(this.t().resent),
         error: (error: unknown) =>
-          this.notify.error(
-            adminErrorMessage(error, this.t().resendFallback, this.adminTexts()),
-          ),
+          this.notify.error(adminErrorMessage(error, this.t().resendFallback, this.adminTexts())),
       });
   }
 
