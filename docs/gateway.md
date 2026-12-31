@@ -7,7 +7,7 @@ Guide to CoreLog's **optional** gateway for the VPS: Traefik v3 acts as API gate
 | `deploy/compose/gateway.yml` | Traefik, the Docker socket proxy, the `api` and `ui` labels and the sample service (`--profile sample`) |
 | `deploy/gateway/traefik.yml` | Static configuration (entry points, providers, access log, metrics) |
 | `deploy/gateway/traefik-tracing.yml` | The same plus OTLP traces to the Collector (selected with `GATEWAY_STATIC_CONFIG`) |
-| `deploy/gateway/dynamic/` | Reusable middlewares and transports (reloaded automatically); `forward-auth-identity` placeholder |
+| `deploy/gateway/dynamic/` | Reusable middlewares and transports (reloaded automatically) |
 | `deploy/vps/nginx/` | Templates of the host nginx vhosts and their change procedure |
 | `deploy/compose/observability.yml` | Only the Collector and **Jaeger** (traces only) ([observability.md](observability.md)) |
 
@@ -114,7 +114,6 @@ A container is only routed if it has **both** labels `traefik.enable=true` and `
 | `circuit-breaker` | Opens with more than 30 % network errors or 5xx: 503 for 30 s and tries again |
 | `body-limit` | 25 MB body, 1 MiB in memory (nginx already limits to 20 MB) |
 | `cors-corelog` | Origins `https://*.corelog.utpdevs.dev` and `https://corelog.utpdevs.dev`, credentials yes, never `*`. **Not** used on the current API: it already answers CORS with `CORS_ALLOWED_ORIGINS` and two `Access-Control-Allow-Origin` headers make the browser reject the response. For a microfrontend to call the current API, add its origin to `CORS_ALLOWED_ORIGINS` |
-| `forward-auth-identity` | **Disabled**: `forward-auth-identity.yml.example` describes the call to the future identity service. Enable it by copying it without `.example` |
 
 ### Notification stream (SSE) and timeouts
 

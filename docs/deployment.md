@@ -313,10 +313,9 @@ The API reads its configuration from the environment (and from a `.env` file if 
 | Variable | Default | Purpose | Production |
 |---|---|---|---|
 | `JWT_SECRET` | `change-me-in-production` | Signs session tokens and invitation links | Long random string (32 bytes or more); the default value is not acceptable |
-| `JWT_EXPIRATION` | `24h` | Session lifetime | `8h` to `24h` |
-| `JWT_JWKS_URL` | empty | JWKS of the authentication service to verify ES256 access tokens (cache, reload on unknown `kid`, up to 1 hour of tolerance if the JWKS does not answer) | `https` URL, or `http` only if the host is in `JWT_JWKS_HTTP_ALLOWED_HOSTS`; mutually exclusive with `JWT_PUBLIC_KEYS_PEM` |
-| `JWT_JWKS_HTTP_ALLOWED_HOSTS` | empty | Host names (comma-separated) for which `http` is allowed in `JWT_JWKS_URL`, meant for the internal container network, for example `corelog-service-auth`. Exact case-insensitive match, without wildcards, IP ranges or ports. Without a value, the usual rule applies (`https` or loopback). Requires `JWT_JWKS_URL` and is logged once at startup | Leave empty if the JWKS is served over `https`; do not include public hosts |
-| `JWT_PUBLIC_KEYS_PEM` | empty | Public P-256 keys in PEM to verify ES256 tokens without JWKS (tests or bootstrap) | Mutually exclusive with `JWT_JWKS_URL` |
+| `JWT_EXPIRATION` | `24h` | Access token lifetime; the web client renews it (see `docs/sessions.md`) | `15m` |
+| `REFRESH_ABSOLUTE_TTL` | `720h` | How long a sign-in can be renewed | `720h` or less |
+| `REFRESH_IDLE_TTL` | `168h` | How long a session may go without renewal | `168h` or less |
 | `TWO_FACTOR_ENCRYPTION_KEY` | empty | 32-byte base64 AES key that encrypts the two-step verification secrets. Outside `development` the API does not start without it | `openssl rand -base64 32`; do not rotate it without a plan, because it invalidates stored secrets |
 | `APP_ENCRYPTION_KEY` | empty | 32-byte base64 AES key that encrypts webhook signing secrets. Without it, it is derived from `JWT_SECRET` and a warning is logged | Define it and different from `JWT_SECRET`, so changing `JWT_SECRET` does not invalidate webhooks |
 | `LEGAL_ENFORCEMENT` | `warn` | `warn` only reports pending consents; `block` answers 403 `legal.consent_pending` until the person accepts | `block` if consent is a legal obligation |
@@ -383,28 +382,6 @@ Tick each item before opening the service to real users.
 - [ ] **Background tasks:** with several API replicas, confirm in the log that mail and digest are not sent twice; when in doubt, leave `JOBS_ENABLED=true` on only one.
 - [ ] **Integrations:** `WEBHOOK_ALLOW_PRIVATE` unset; API tokens have an expiry and the minimum scope.
 - [ ] **Observation:** review the API logs after deploying (warnings such as "APP_ENCRYPTION_KEY is not set" indicate pending configuration) and check that `GET /health` answers.
-
-## Internal command API (`/internal`)
-
-Services extracted from the monolith sometimes need commands whose logic is still in monolith modules. For that the API exposes an `/internal` group on the same HTTP server, with these rules:
-
-- **Only mounted with a token.** If `INTERNAL_API_TOKEN` is empty or does not exist, the routes are not registered and answer 404.
-- **Authentication.** Every request carries the `X-Internal-Token` header with the variable's value, compared in constant time. Without the header or with a wrong value it answers 401.
-- **No proxy.** A request with an `X-Forwarded-For` header is rejected with 403: the group must never arrive through a proxy.
-- **Outside the gateway.** Traefik only routes `/api`; never route `/internal` to the public API.
-- **Secret.** Generate the value with `openssl rand -hex 32`, store it in `/opt/corelog/.env` and rotate it by changing the variable and restarting the API.
-
-Commands (all use the API's `data` envelope and the monolith's error envelope):
-
-| Method and path | Body | Effect |
-|---|---|---|
-| `GET /internal/health` | — | Answers 204 while the group is mounted. |
-| `POST /internal/projects/{projectID}/default-board` | — | Creates the default board and its columns as project creation does. If the project already has a board it does nothing. Answers `board_id` and `created`. Idempotent. |
-| `POST /internal/projects/{projectID}/workflow` | `{"template": "..."}` | Provisions the workflow as creation does. The template must match the project's (422 if not). Idempotent. |
-| `POST /internal/organizations/{orgID}/seed-defaults` | — | Seeds the organization's default catalogues (issue types, priorities and resolutions) without touching existing rows. Answers 404 if the organization does not exist. Idempotent. |
-| `POST /internal/projects/{projectID}/components/{fromID}/move-issues` | `{"to_component_id": "..."}` | Links the issues of the source component to the target, as the component merge step does, without deleting the source. Idempotent. |
-
-Each command runs in a single transaction: if any step fails, no half-written row remains. Validation errors (invalid UUID, malformed body, unknown fields) answer 422.
 
 ## Optional observability and edge
 
