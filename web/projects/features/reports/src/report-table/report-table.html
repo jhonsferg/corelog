@@ -8,10 +8,7 @@
   >
     <table class="report-table__table">
       <caption class="report-table__caption" [id]="captionId">
-        Datos de
-        {{
-          title()
-        }}
+        {{ t().caption(title()) }}
       </caption>
       <thead>
         <tr>
@@ -62,7 +59,7 @@
         data-testid="report-show-more"
         (click)="showMore()"
       >
-        Mostrar más ({{ hiddenCount() }} filas restantes)
+        {{ t().showMore(hiddenCount()) }}
       </button>
     </div>
   }
