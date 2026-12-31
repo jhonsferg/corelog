@@ -12,11 +12,7 @@
       <div class="archived-dialog__row">
         <span class="archived-dialog__name">{{ t().card(entry.card.title, entry.list) }}</span>
         @if (editable()) {
-          <p-button
-            [label]="t().restore"
-            [text]="true"
-            (onClick)="cardRestored.emit(entry.card)"
-          />
+          <p-button [label]="t().restore" [text]="true" (onClick)="cardRestored.emit(entry.card)" />
         }
       </div>
     }
