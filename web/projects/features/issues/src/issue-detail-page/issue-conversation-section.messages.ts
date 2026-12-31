@@ -82,7 +82,6 @@ export const ISSUE_CONVERSATION_MESSAGES = defineMessages(
     linkRemoved: (target: string) => `Link removed: ${target}`,
     createdIssue: 'Created the issue',
     commentDeleted: 'Comment deleted',
-    mentionsWarning:
-      'Some mentions were saved as text because the person cannot see the comment.',
+    mentionsWarning: 'Some mentions were saved as text because the person cannot see the comment.',
   },
 );
