@@ -21,18 +21,19 @@ type list struct {
 }
 
 type card struct {
-	ID               string   `json:"id"`
-	Name             string   `json:"name"`
-	Desc             string   `json:"desc"`
-	IDList           string   `json:"idList"`
-	Closed           bool     `json:"closed"`
-	Pos              float64  `json:"pos"`
-	Due              string   `json:"due"`
-	Start            string   `json:"start"`
-	DateLastActivity string   `json:"dateLastActivity"`
-	IDMembers        []string `json:"idMembers"`
-	IDLabels         []string `json:"idLabels"`
-	Labels           []label  `json:"labels"`
+	ID               string       `json:"id"`
+	Name             string       `json:"name"`
+	Desc             string       `json:"desc"`
+	IDList           string       `json:"idList"`
+	Closed           bool         `json:"closed"`
+	Pos              float64      `json:"pos"`
+	Due              string       `json:"due"`
+	Start            string       `json:"start"`
+	DateLastActivity string       `json:"dateLastActivity"`
+	IDMembers        []string     `json:"idMembers"`
+	IDLabels         []string     `json:"idLabels"`
+	Labels           []label      `json:"labels"`
+	Attachments      []attachment `json:"attachments"`
 }
 
 type label struct {
@@ -73,6 +74,7 @@ type action struct {
 }
 
 type attachment struct {
+	ID     string `json:"id"`
 	Name   string `json:"name"`
 	URL    string `json:"url"`
 	IDCard string `json:"idCard"`
