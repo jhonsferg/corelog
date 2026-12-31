@@ -2,10 +2,10 @@ go 1.27.5
 
 use (
 	.
-	./platform
-	./modules/worklog
-	./modules/webhook
-	./modules/note
-	./modules/favorite
 	./modules/apitoken
+	./modules/favorite
+	./modules/note
+	./modules/webhook
+	./modules/worklog
+	./platform
 )
