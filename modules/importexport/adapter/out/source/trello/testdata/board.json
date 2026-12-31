@@ -1,0 +1,176 @@
+{
+  "id": "650000000000000000000001",
+  "name": "Sample board",
+  "desc": "Invented board for tests.",
+  "closed": false,
+  "lists": [
+    {"id": "650000000000000000000b03", "name": "Done", "closed": false, "pos": 3},
+    {"id": "650000000000000000000b01", "name": "To do", "closed": false, "pos": 1},
+    {"id": "650000000000000000000b02", "name": "Doing", "closed": false, "pos": 2},
+    {"id": "650000000000000000000b04", "name": "Old archive", "closed": true, "pos": 0}
+  ],
+  "members": [
+    {"id": "650000000000000000000c01", "fullName": "Ana Example", "username": "ana.example"},
+    {"id": "650000000000000000000c02", "fullName": "Ben Example", "username": "ben.example"},
+    {"id": "650000000000000000000c03", "fullName": "Cy Example", "username": "cy.example"}
+  ],
+  "labels": [
+    {"id": "650000000000000000000d01", "name": "bug", "color": "red"},
+    {"id": "650000000000000000000d02", "name": "backend", "color": "green"},
+    {"id": "650000000000000000000d03", "name": "", "color": "blue"}
+  ],
+  "cards": [
+    {
+      "id": "650000000000000000000e01",
+      "name": "Login page",
+      "desc": "Build the login form.",
+      "idList": "650000000000000000000b01",
+      "closed": false,
+      "pos": 1,
+      "due": "2027-01-15T10:00:00.000Z",
+      "start": "2027-01-10T00:00:00.000Z",
+      "dateLastActivity": "2027-01-02T09:30:00.000Z",
+      "idMembers": ["650000000000000000000c01"],
+      "idLabels": ["650000000000000000000d01", "650000000000000000000d03"],
+      "labels": []
+    },
+    {
+      "id": "650000000000000000000e02",
+      "name": "API tokens",
+      "desc": "",
+      "idList": "650000000000000000000b02",
+      "closed": false,
+      "pos": 1,
+      "due": null,
+      "start": null,
+      "dateLastActivity": "2027-01-04T08:00:00.000Z",
+      "idMembers": ["650000000000000000000c01", "650000000000000000000c02"],
+      "idLabels": ["650000000000000000000d02"],
+      "labels": []
+    },
+    {
+      "id": "650000000000000000000e03",
+      "name": "Old card",
+      "desc": "",
+      "idList": "650000000000000000000b03",
+      "closed": true,
+      "pos": 2,
+      "due": null,
+      "start": null,
+      "dateLastActivity": "2027-01-01T00:00:00.000Z",
+      "idMembers": [],
+      "idLabels": [],
+      "labels": []
+    },
+    {
+      "id": "650000000000000000000e04",
+      "name": "   ",
+      "desc": "",
+      "idList": "650000000000000000000b01",
+      "closed": false,
+      "pos": 2,
+      "due": null,
+      "start": null,
+      "dateLastActivity": "2027-01-01T00:00:00.000Z",
+      "idMembers": [],
+      "idLabels": [],
+      "labels": []
+    },
+    {
+      "id": "650000000000000000000e05",
+      "name": "Ghost list card",
+      "desc": "",
+      "idList": "650000000000000000000b09",
+      "closed": false,
+      "pos": 1,
+      "due": null,
+      "start": null,
+      "dateLastActivity": "2027-01-01T00:00:00.000Z",
+      "idMembers": [],
+      "idLabels": [],
+      "labels": []
+    },
+    {
+      "id": "650000000000000000000e06",
+      "name": "Stale card",
+      "desc": "",
+      "idList": "650000000000000000000b04",
+      "closed": false,
+      "pos": 1,
+      "due": null,
+      "start": null,
+      "dateLastActivity": "2027-01-01T00:00:00.000Z",
+      "idMembers": [],
+      "idLabels": [],
+      "labels": []
+    },
+    {
+      "id": "650000000000000000000e07",
+      "name": "Done task",
+      "desc": "",
+      "idList": "650000000000000000000b03",
+      "closed": false,
+      "pos": 1,
+      "due": "2027-01-20T00:00:00.000Z",
+      "start": null,
+      "dateLastActivity": "2027-01-05T00:00:00.000Z",
+      "idMembers": [],
+      "idLabels": [],
+      "labels": []
+    }
+  ],
+  "checklists": [
+    {
+      "id": "650000000000000000000f01",
+      "idCard": "650000000000000000000e01",
+      "name": "Form",
+      "checkItems": [
+        {"id": "650000000000000000000f11", "name": "Email field", "state": "complete", "pos": 2},
+        {"id": "650000000000000000000f12", "name": "Password field", "state": "incomplete", "pos": 1}
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "650000000000000000000a01",
+      "type": "commentCard",
+      "date": "2027-01-03T12:00:00.000Z",
+      "idMemberCreator": "650000000000000000000c02",
+      "memberCreator": {"id": "650000000000000000000c02", "fullName": "Ben Example", "username": "ben.example"},
+      "data": {"text": "Looks good", "card": {"id": "650000000000000000000e01", "name": "Login page"}}
+    },
+    {
+      "id": "650000000000000000000a02",
+      "type": "updateCard",
+      "date": "2027-01-02T10:00:00.000Z",
+      "idMemberCreator": "650000000000000000000c01",
+      "data": {"card": {"id": "650000000000000000000e01", "name": "Login page"}}
+    },
+    {
+      "id": "650000000000000000000a03",
+      "type": "commentCard",
+      "date": "2027-01-02T12:00:00.000Z",
+      "idMemberCreator": "650000000000000000000c01",
+      "memberCreator": {"id": "650000000000000000000c01", "fullName": "Ana Example", "username": "ana.example"},
+      "data": {"text": "First draft", "card": {"id": "650000000000000000000e01", "name": "Login page"}}
+    },
+    {
+      "id": "650000000000000000000a04",
+      "type": "commentCard",
+      "date": "2027-01-04T08:00:00.000Z",
+      "idMemberCreator": "650000000000000000000c09",
+      "memberCreator": {"id": "650000000000000000000c09", "fullName": "Dee Example", "username": "dee.example"},
+      "data": {"text": "Ship it", "card": {"id": "650000000000000000000e02", "name": "API tokens"}}
+    },
+    {
+      "id": "650000000000000000000a05",
+      "type": "commentCard",
+      "date": "2027-01-04T09:00:00.000Z",
+      "idMemberCreator": "650000000000000000000c01",
+      "data": {"text": "   ", "card": {"id": "650000000000000000000e02", "name": "API tokens"}}
+    }
+  ],
+  "attachments": [
+    {"id": "650000000000000000000ad1", "name": "spec.pdf", "url": "https://example.invalid/spec.pdf", "idCard": "650000000000000000000e01"}
+  ]
+}
