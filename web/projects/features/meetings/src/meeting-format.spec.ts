@@ -22,12 +22,19 @@ describe('meeting-format', () => {
 
   it('keeps a Spanish message from the server and falls back when there is none', () => {
     expect(
-      meetingErrorMessage({ status: 409, code: 'meeting.locked', message: 'La reunión está bloqueada', details: [] }),
+      meetingErrorMessage({
+        status: 409,
+        code: 'meeting.locked',
+        message: 'La reunión está bloqueada',
+        details: [],
+      }),
     ).toBe('La reunión está bloqueada');
-    expect(isMediaUnavailable({ status: 409, code: 'meeting.locked', message: '', details: [] })).toBe(false);
-    expect(meetingErrorMessage({ status: 500, code: 'http.500', message: ' ', details: [] })).toContain(
-      'Inténtalo de nuevo',
-    );
+    expect(
+      isMediaUnavailable({ status: 409, code: 'meeting.locked', message: '', details: [] }),
+    ).toBe(false);
+    expect(
+      meetingErrorMessage({ status: 500, code: 'http.500', message: ' ', details: [] }),
+    ).toContain('Inténtalo de nuevo');
   });
 
   it('gives moderation to hosts and co-hosts, and ending to the host only', () => {
