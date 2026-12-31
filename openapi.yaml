@@ -10025,10 +10025,6 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/KanbanList'
-            labels:
-              type: array
-              items:
-                $ref: '#/components/schemas/KanbanLabel'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -10971,6 +10967,10 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/KanbanList'
+            labels:
+              type: array
+              items:
+                $ref: '#/components/schemas/KanbanLabel'
     KanbanList:
       type: object
       properties:
