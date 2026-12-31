@@ -67,6 +67,17 @@ export type MeetingJoinResult =
       readonly lobbyTicket: string;
     };
 
+/**
+ * A request waiting in the lobby, as hosts and co-hosts see it. It carries no ticket: the ticket
+ * stays with the person who is waiting.
+ */
+export interface MeetingLobbyRequest {
+  readonly id: string;
+  /** Account name of a member, or the name a guest gave when knocking. */
+  readonly displayName: string;
+  readonly createdAt: string;
+}
+
 /** A participant as moderators see it. The id is also the LiveKit identity of the participant. */
 export interface MeetingParticipant {
   readonly id: string;
