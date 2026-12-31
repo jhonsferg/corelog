@@ -15,6 +15,7 @@ import {
   PermissionHolder,
   UnsavedChangesAware,
   asApiError,
+  injectMessages,
   warnBeforeUnload,
 } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
@@ -26,23 +27,27 @@ import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
 
 import { groupPermissions, permissionCopy } from '../permission-catalog';
+import { PERMISSION_CATALOG_MESSAGES } from '../permission-catalog.messages';
 import { ProjectSettingsContext } from '../project-settings-context';
 import { settingsErrorMessage } from '../settings-copy';
+import { SETTINGS_COPY_MESSAGES } from '../settings-copy.messages';
 import {
   GridChange,
-  HOLDER_COLUMNS,
   HolderColumn,
-  LEAD_LOCKED,
   SchemeGrid,
   defaultGrid,
   diffGrids,
   gridOf,
   grantsOf,
   hasHolder,
+  holderColumns,
   holderLabel,
+  leadLockedReason,
   schemeProblems,
   toggleHolder,
 } from '../scheme-grid';
+import { SCHEME_GRID_MESSAGES } from '../scheme-grid.messages';
+import { PERMISSIONS_MATRIX_MESSAGES } from './project-permissions-matrix-page.messages';
 
 type Pending = 'save' | 'reset' | null;
 
@@ -59,7 +64,12 @@ export class ProjectPermissionsMatrixPage implements UnsavedChangesAware {
   private readonly notify = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly columns = HOLDER_COLUMNS;
+  protected readonly t = injectMessages(PERMISSIONS_MATRIX_MESSAGES);
+  protected readonly copy = injectMessages(SETTINGS_COPY_MESSAGES);
+  protected readonly gridCopy = injectMessages(SCHEME_GRID_MESSAGES);
+  protected readonly catalog = injectMessages(PERMISSION_CATALOG_MESSAGES);
+
+  protected readonly columns = computed<HolderColumn[]>(() => holderColumns(this.gridCopy()));
   protected readonly canEdit = this.context.canEditNow;
   protected readonly isDefault = this.context.permissions.isDefault;
   protected readonly scheme = this.context.permissions.scheme;
@@ -75,18 +85,20 @@ export class ProjectPermissionsMatrixPage implements UnsavedChangesAware {
   private readonly order = computed(
     () => this.scheme()?.grants.map((grant) => grant.permission) ?? [],
   );
-  protected readonly groups = computed(() => groupPermissions(this.order()));
+  protected readonly groups = computed(() => groupPermissions(this.order(), this.catalog()));
 
   private readonly saved = computed<SchemeGrid>(() => gridOf(this.scheme()?.grants ?? []));
   protected readonly draft = signal<SchemeGrid>(new Map());
 
-  protected readonly changes = computed(() => diffGrids(this.saved(), this.draft(), this.order()));
+  protected readonly changes = computed(() =>
+    diffGrids(this.saved(), this.draft(), this.order(), this.catalog()),
+  );
   readonly dirty: Signal<boolean> = computed(() => this.changes().length > 0);
-  protected readonly problems = computed(() => schemeProblems(this.draft()));
+  protected readonly problems = computed(() => schemeProblems(this.draft(), this.gridCopy()));
 
   /** What restoring the standard permissions would change compared with what is saved now. */
   protected readonly resetChanges = computed(() =>
-    diffGrids(this.saved(), defaultGrid(this.order()), this.order()),
+    diffGrids(this.saved(), defaultGrid(this.order()), this.order(), this.catalog()),
   );
   protected readonly canReset = computed(() => !this.isDefault() || this.dirty());
 
@@ -109,7 +121,7 @@ export class ProjectPermissionsMatrixPage implements UnsavedChangesAware {
   }
 
   protected copyOf(permission: string): { label: string; description: string } {
-    return permissionCopy(permission);
+    return permissionCopy(permission, this.catalog());
   }
 
   protected has(permission: string, holder: PermissionHolder): boolean {
@@ -119,7 +131,7 @@ export class ProjectPermissionsMatrixPage implements UnsavedChangesAware {
   /** Reason a box cannot change, or null when it can. */
   protected lockReason(permission: string, holder: PermissionHolder): string | null {
     if (!this.canEdit()) return null;
-    return holder === 'lead' ? (LEAD_LOCKED[permission] ?? null) : null;
+    return holder === 'lead' ? leadLockedReason(permission, this.gridCopy()) : null;
   }
 
   protected toggle(permission: string, holder: PermissionHolder, checked: boolean): void {
@@ -129,11 +141,11 @@ export class ProjectPermissionsMatrixPage implements UnsavedChangesAware {
   }
 
   protected checkboxLabel(column: HolderColumn, permission: string): string {
-    return `${column.label}: ${permissionCopy(permission).label}`;
+    return `${column.label}: ${permissionCopy(permission, this.catalog()).label}`;
   }
 
   protected namesOf(holders: readonly PermissionHolder[]): string {
-    return holders.map((holder) => holderLabel(holder)).join(', ');
+    return holders.map((holder) => holderLabel(holder, this.gridCopy())).join(', ');
   }
 
   protected discard(): void {
@@ -169,9 +181,7 @@ export class ProjectPermissionsMatrixPage implements UnsavedChangesAware {
       next: () => {
         this.busy.set(false);
         this.pending.set(null);
-        this.notify.success(
-          action === 'save' ? 'Permisos guardados' : 'Se restauraron los permisos estándar',
-        );
+        this.notify.success(action === 'save' ? this.t().saved : this.t().resetDone);
         // The caller's own rights may have moved with the new scheme.
         this.context.refreshOwnPermissions();
       },
@@ -181,8 +191,8 @@ export class ProjectPermissionsMatrixPage implements UnsavedChangesAware {
         const apiError = asApiError(error);
         this.failure.set(
           apiError.code === 'authorization.invalid_scheme'
-            ? `Los permisos no son válidos: ${apiError.message}`
-            : settingsErrorMessage(error, 'No se pudieron guardar los permisos.'),
+            ? this.t().invalidScheme(apiError.message)
+            : settingsErrorMessage(error, this.t().saveFailed, this.copy()),
         );
       },
     });
