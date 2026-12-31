@@ -181,6 +181,24 @@ func (r *Repository) RoomByID(ctx context.Context, id uuid.UUID) (*domain.Room, 
 	return row.toDomain(), nil
 }
 
+// ListRooms implements port.Repository. Ended rooms and rooms expired at now are left out; the newest come first.
+func (r *Repository) ListRooms(ctx context.Context, orgID uuid.UUID, now time.Time, limit int) ([]domain.Room, error) {
+	var rows []roomRow
+	err := sqlx.SelectContext(ctx, r.q(ctx), &rows, `
+SELECT `+roomColumns+` FROM meeting_rooms
+WHERE organization_id = $1 AND ended_at IS NULL AND (expires_at IS NULL OR expires_at > $2)
+ORDER BY created_at DESC, id DESC
+LIMIT $3`, orgID, now, limit)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]domain.Room, 0, len(rows))
+	for _, row := range rows {
+		out = append(out, *row.toDomain())
+	}
+	return out, nil
+}
+
 // SaveRoom implements port.Repository. It writes the fields a use case changes after creation.
 func (r *Repository) SaveRoom(ctx context.Context, room *domain.Room) error {
 	_, err := r.q(ctx).ExecContext(ctx, `
