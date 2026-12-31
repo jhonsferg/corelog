@@ -1,9 +1,16 @@
+import { TestBed } from '@angular/core/testing';
+
 import { DASHBOARDS_ROUTES, DASHBOARD_ROUTES } from './dashboard.routes';
+
+/** The title of a route is read in the current language, so it is resolved in an injection context. */
+function titleOf(title: unknown): string {
+  return TestBed.runInInjectionContext(() => (title as () => string)());
+}
 
 describe('dashboard routes', () => {
   it('serves the personal dashboard at the mount point', async () => {
     expect(DASHBOARD_ROUTES.map((route) => route.path)).toEqual(['']);
-    expect(DASHBOARD_ROUTES[0]?.title).toBe('Mi resumen');
+    expect(titleOf(DASHBOARD_ROUTES[0]?.title)).toBe('Mi resumen');
     expect(await DASHBOARD_ROUTES[0]?.loadComponent?.()).toBeDefined();
   });
 
