@@ -120,10 +120,12 @@ export class IssueList {
   protected readonly columns = computed<DataTableColumn[]>(() => {
     const chosen = this.columnKeys();
     const wanted = new Set(chosen ?? DEFAULT_COLUMN_KEYS);
-    return allColumns(this.t().columns).filter(
-      (column) =>
-        wanted.has(column.key) && !(chosen === null && this.narrow() && column.key === 'updated'),
-    ).map((column) => (chosen === null ? column : { ...column, hideable: false }));
+    return allColumns(this.t().columns)
+      .filter(
+        (column) =>
+          wanted.has(column.key) && !(chosen === null && this.narrow() && column.key === 'updated'),
+      )
+      .map((column) => (chosen === null ? column : { ...column, hideable: false }));
   });
 
   protected statusLabel(issue: Issue): string {
