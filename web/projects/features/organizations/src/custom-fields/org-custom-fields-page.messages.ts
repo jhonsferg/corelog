@@ -113,8 +113,7 @@ export const ORG_CUSTOM_FIELDS_PAGE_MESSAGES = defineMessages(
     removeContextAria: (position: number) => `Remove context ${position}`,
     addContext: 'Add context',
     deleteTitle: 'Delete the field',
-    deleteDescription: (name: string) =>
-      `“${name}” and its values in all issues will be deleted.`,
+    deleteDescription: (name: string) => `“${name}” and its values in all issues will be deleted.`,
     errName: 'Enter a name for the field.',
     errOption: 'Add at least one option.',
     errLimits: 'The limits must be numbers.',
