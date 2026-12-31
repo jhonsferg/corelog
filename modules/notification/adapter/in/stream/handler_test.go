@@ -80,11 +80,22 @@ func (m *manualTicks) ticker(d time.Duration) (<-chan time.Time, func()) {
 	return ch, func() {}
 }
 
+// fire waits for the handler to create the ticker: the client receives the first frame before the loop starts.
 func (m *manualTicks) fire(d time.Duration) {
-	m.mu.Lock()
-	ch := m.chans[d]
-	m.mu.Unlock()
-	ch <- time.Now()
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		m.mu.Lock()
+		ch := m.chans[d]
+		m.mu.Unlock()
+		if ch != nil {
+			ch <- time.Now()
+			return
+		}
+		if time.Now().After(deadline) {
+			panic("no ticker for " + d.String())
+		}
+		time.Sleep(time.Millisecond)
+	}
 }
 
 type env struct {
