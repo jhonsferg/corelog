@@ -39,6 +39,8 @@ import {
   shortIssueKeyOf,
   issuePath,
   projectPath,
+  LanguageService,
+  injectMessages,
 } from '@corelog/core';
 import { ArchivedNotice } from '@corelog/ui/archived-notice';
 import { BreadcrumbItem, Breadcrumbs } from '@corelog/ui/breadcrumbs';
@@ -76,9 +78,8 @@ import { IssueRelationsSection } from './issue-relations-section';
 import { IssueWorklogsSection } from './issue-worklogs-section';
 import { IssueDescriptionSection } from './issue-description-section';
 import { IssueNotesSection } from './issue-notes-section';
+import { ISSUE_DETAIL_MESSAGES } from './issue-detail-page.messages';
 
-const ARCHIVED_REASON = 'El proyecto está archivado y es de solo lectura.';
-const NO_PERMISSION_TO_ASSIGN = 'No tienes permiso para cambiar el responsable.';
 /** Same breakpoints as the page container: the side panel stacks below 992 px, phones are below 768 px. */
 const STACKED_QUERY = '(max-width: 991.98px)';
 const PHONE_QUERY = '(max-width: 767.98px)';
@@ -144,7 +145,9 @@ export class IssueDetailPage {
   private readonly notify = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly breakpoints = inject(BreakpointService);
+  private readonly language = inject(LanguageService).language;
 
+  protected readonly t = injectMessages(ISSUE_DETAIL_MESSAGES);
   protected readonly names = injectMemberNames();
   protected readonly teammates = injectTeammateSearch();
   protected readonly mentionSearch = inject(MentionSearch).search;
@@ -190,7 +193,10 @@ export class IssueDetailPage {
   protected readonly priorityOptions = computed<InlineEditOption[]>(() =>
     this.catalog.priorities().map((item) => ({ value: item.id, label: item.name })),
   );
-  protected readonly noAssignPermission = NO_PERMISSION_TO_ASSIGN;
+  /** Strings are compared by value in the template, so reading them through a getter is safe. */
+  protected get noAssignPermission(): string {
+    return this.t().noAssignPermission;
+  }
 
   // Workflow transitions of the issue: loaded again whenever its status changes.
   protected readonly runner = viewChild(TransitionRunner);
@@ -235,7 +241,7 @@ export class IssueDetailPage {
     const issue = this.detail();
     if (!issue) return [];
     return [
-      { label: this.project()?.name ?? 'Proyecto', to: this.projectPath() },
+      { label: this.project()?.name ?? this.t().projectCrumb, to: this.projectPath() },
       { label: this.shortKeyOf(issue) },
     ];
   });
@@ -253,61 +259,62 @@ export class IssueDetailPage {
     const writable = !this.archived();
     const can = (permission: IssuePermission): boolean =>
       writable && this.viewStore.can(permission);
+    const texts = this.t();
     return [
-      { label: 'Copiar enlace', icon: 'pi pi-link', command: () => void this.copyLink() },
-      { label: 'Copiar clave', icon: 'pi pi-copy', command: () => void this.copyKey(issue) },
+      { label: texts.copyLink, icon: 'pi pi-link', command: () => void this.copyLink() },
+      { label: texts.copyKey, icon: 'pi pi-copy', command: () => void this.copyKey(issue) },
       { separator: true },
       {
-        label: 'Adjuntar archivo',
+        label: texts.attachFile,
         icon: 'pi pi-paperclip',
         visible: can('add_attachment'),
         command: () => this.fileInput()?.nativeElement.click(),
       },
       {
-        label: 'Añadir subtarea',
+        label: texts.addSubtask,
         icon: 'pi pi-sitemap',
         visible: can('edit_issue') && issue.issueType.hierarchyLevel !== -1,
         command: () => this.focusSubtask(),
       },
       {
-        label: 'Vincular incidencia',
+        label: texts.linkIssue,
         icon: 'pi pi-share-alt',
         visible: can('link_issue'),
         command: () => this.linkRequest.update((n) => n + 1),
       },
       {
-        label: 'Clonar',
+        label: texts.clone,
         icon: 'pi pi-clone',
         visible: writable,
         command: () => this.operation.set('clone'),
       },
       {
-        label: 'Mover a otro proyecto',
+        label: texts.moveToProject,
         icon: 'pi pi-arrow-right-arrow-left',
         visible: can('edit_issue'),
         command: () => this.operation.set('move'),
       },
       {
-        label: 'Convertir tipo',
+        label: texts.convertType,
         icon: 'pi pi-sync',
         visible: can('edit_issue'),
         command: () => this.operation.set('convert'),
       },
       { separator: true },
       {
-        label: 'Ver el proyecto',
+        label: texts.viewProject,
         icon: 'pi pi-folder-open',
         command: () => void this.router.navigateByUrl(this.projectPath()),
       },
       {
-        label: 'Eliminar incidencia',
+        label: texts.deleteTitle,
         icon: 'pi pi-trash',
         visible: can('delete_issue'),
         command: () => this.deleteOpen.set(true),
       },
       { separator: true },
       {
-        label: 'Volver a incidencias',
+        label: texts.backToIssues,
         icon: 'pi pi-arrow-left',
         command: () => this.back(),
       },
@@ -350,7 +357,9 @@ export class IssueDetailPage {
     );
   });
   /** Why an archived project blocks every edit. */
-  protected readonly archivedReason = ARCHIVED_REASON;
+  protected get archivedReason(): string {
+    return this.t().archivedReason;
+  }
   protected readonly assigning = signal(false);
   protected readonly assignAnnouncement = signal('');
   protected readonly currentUser = computed(() => {
@@ -390,7 +399,7 @@ export class IssueDetailPage {
   );
   protected readonly watcherError = computed(() => {
     const error = this.store.watchers.error();
-    return error ? errorMessage(error, 'No se pudo cargar el seguimiento') : undefined;
+    return error ? errorMessage(error, this.t().watchersLoadFailed) : undefined;
   });
   protected readonly watcherCount = computed(() => this.watcherState()?.count ?? 0);
   protected readonly watcherBusy = signal(false);
@@ -403,7 +412,7 @@ export class IssueDetailPage {
   );
   protected readonly attachmentError = computed(() => {
     const error = this.store.attachments.error();
-    return error ? errorMessage(error, 'No se pudieron cargar los archivos') : undefined;
+    return error ? errorMessage(error, this.t().attachmentsLoadFailed) : undefined;
   });
   protected readonly visibleAttachments = computed<readonly IssueAttachment[]>(() =>
     this.attachmentsLoading() || this.attachmentError()
@@ -508,19 +517,19 @@ export class IssueDetailPage {
     const issue = this.detail();
     if (!issue) return;
     const summary = next?.trim();
-    if (!summary) throw new Error('El resumen es obligatorio');
+    if (!summary) throw new Error(this.t().summaryRequired);
     await firstValueFrom(this.store.updateDetails(issue.id, payloadFrom(issue, { summary })));
-    this.notify.success('Resumen actualizado');
+    this.notify.success(this.t().summaryUpdated);
   };
 
   protected readonly savePriority = async (next: string | null): Promise<void> => {
     const issue = this.detail();
     if (!issue) return;
-    if (!next) throw new Error('La prioridad es obligatoria');
+    if (!next) throw new Error(this.t().priorityRequired);
     await firstValueFrom(
       this.store.updateDetails(issue.id, payloadFrom(issue, { priorityId: next })),
     );
-    this.notify.success('Prioridad actualizada');
+    this.notify.success(this.t().priorityUpdated);
   };
 
   protected readonly saveDetails = async (input: UpdateIssueDetailsInput): Promise<boolean> => {
@@ -528,10 +537,10 @@ export class IssueDetailPage {
     if (!issue) return false;
     try {
       await firstValueFrom(this.store.updateDetails(issue.id, input));
-      this.notify.success('Incidencia actualizada');
+      this.notify.success(this.t().issueUpdated);
       return true;
     } catch (error) {
-      this.notify.error(errorMessage(error, 'No se pudo actualizar la incidencia'));
+      this.notify.error(errorMessage(error, this.t().updateFailed));
       return false;
     }
   };
@@ -546,12 +555,12 @@ export class IssueDetailPage {
       next: () => {
         this.assigning.set(false);
         this.store.fetchWatchers(issue.id);
-        this.notify.success('Incidencia asignada');
-        this.assignAnnouncement.set('Responsable actualizado');
+        this.notify.success(this.t().assigned);
+        this.assignAnnouncement.set(this.t().assignedAnnouncement);
       },
       error: (error: unknown) => {
         this.assigning.set(false);
-        this.notify.error(errorMessage(error, 'No se pudo asignar la incidencia'));
+        this.notify.error(errorMessage(error, this.t().assignFailed));
       },
     });
   }
@@ -568,12 +577,12 @@ export class IssueDetailPage {
       next: () => {
         this.assigning.set(false);
         this.store.fetchWatchers(issue.id);
-        this.notify.success('Responsable quitado');
-        this.assignAnnouncement.set('Sin asignar');
+        this.notify.success(this.t().assigneeRemoved);
+        this.assignAnnouncement.set(this.t().unassigned);
       },
       error: (error: unknown) => {
         this.assigning.set(false);
-        this.notify.error(errorMessage(error, 'No se pudo quitar el responsable'));
+        this.notify.error(errorMessage(error, this.t().unassignFailed));
       },
     });
   }
@@ -590,7 +599,7 @@ export class IssueDetailPage {
       await firstValueFrom(this.viewApi.vote(view.id, next));
     } catch (error) {
       this.viewStore.setVoted(!next);
-      this.notify.error(errorMessage(error, 'No se pudo registrar el voto'));
+      this.notify.error(errorMessage(error, this.t().voteFailed));
     } finally {
       this.voteBusy.set(false);
     }
@@ -603,11 +612,11 @@ export class IssueDetailPage {
     try {
       await firstValueFrom(this.viewApi.delete(issue.id));
       this.deleteOpen.set(false);
-      this.notify.success('Incidencia eliminada');
+      this.notify.success(this.t().deleted);
       void this.router.navigateByUrl(this.projectPath());
     } catch (error) {
       this.deleteOpen.set(false);
-      this.notify.error(errorMessage(error, 'No se pudo eliminar la incidencia'));
+      this.notify.error(errorMessage(error, this.t().deleteFailed));
     } finally {
       this.deleteBusy.set(false);
     }
@@ -640,13 +649,11 @@ export class IssueDetailPage {
     request.subscribe({
       next: (next) => {
         this.watcherBusy.set(false);
-        this.notify.success(
-          next.isWatching ? 'Seguirás esta incidencia' : 'Dejaste de seguir esta incidencia',
-        );
+        this.notify.success(next.isWatching ? this.t().nowWatching : this.t().nowNotWatching);
       },
       error: (error: unknown) => {
         this.watcherBusy.set(false);
-        this.notify.error(errorMessage(error, 'No se pudo actualizar el seguimiento'));
+        this.notify.error(errorMessage(error, this.t().watchFailed));
       },
     });
   }
@@ -660,9 +667,8 @@ export class IssueDetailPage {
     const issue = this.detail();
     if (!issue || !file) return;
     this.store.uploadAttachment(issue.id, file).subscribe({
-      next: () => this.notify.success('Archivo adjuntado'),
-      error: (error: unknown) =>
-        this.notify.error(errorMessage(error, 'No se pudo adjuntar el archivo')),
+      next: () => this.notify.success(this.t().attached),
+      error: (error: unknown) => this.notify.error(errorMessage(error, this.t().attachFailed)),
     });
   }
 
@@ -670,8 +676,7 @@ export class IssueDetailPage {
     const issue = this.detail();
     if (!issue) return;
     this.store.downloadAttachment(issue.id, attachment).subscribe({
-      error: (error: unknown) =>
-        this.notify.error(errorMessage(error, 'No se pudo descargar el archivo')),
+      error: (error: unknown) => this.notify.error(errorMessage(error, this.t().downloadFailed)),
     });
   }
 
@@ -695,11 +700,11 @@ export class IssueDetailPage {
   }
 
   protected async copyLink(): Promise<void> {
-    await this.copyText(window.location.href, 'Enlace copiado');
+    await this.copyText(window.location.href, this.t().linkCopied);
   }
 
   protected async copyKey(issue: Issue): Promise<void> {
-    await this.copyText(issueKeyOf(issue), 'Clave copiada');
+    await this.copyText(issueKeyOf(issue), this.t().keyCopied);
   }
 
   protected pathOf(issue: Issue): string {
@@ -765,18 +770,18 @@ export class IssueDetailPage {
   }
 
   protected ago(iso: string): string {
-    return timeAgo(iso);
+    return timeAgo(iso, this.language());
   }
 
   protected exact(iso: string): string {
-    return exactDate(iso);
+    return exactDate(iso, this.language());
   }
 
   private async copyText(text: string, done: string): Promise<void> {
     try {
       await navigator.clipboard.writeText(text);
     } catch {
-      this.notify.error('No se pudo copiar. Cópialo manualmente.');
+      this.notify.error(this.t().copyFailed);
       return;
     }
     this.notify.success(done);
