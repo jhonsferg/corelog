@@ -18,6 +18,7 @@ import {
   NotificationService,
   StatusCatalogStore,
   asApiError,
+  injectMessages,
   transitionErrorMessage,
   workflowCategoryVisual,
 } from '@corelog/core';
@@ -25,6 +26,8 @@ import { Dialog } from '@corelog/ui/dialog';
 import { TransitionRunner } from '@corelog/ui/transition-dialog';
 import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
+
+import { ISSUE_STATUS_DIALOG_MESSAGES } from './issue-status-dialog.messages';
 
 interface Choice {
   /** Transition id, or status id when the issues do not share a source status. */
@@ -54,6 +57,8 @@ export class IssueStatusDialog {
   private readonly catalog = inject(StatusCatalogStore);
   private readonly notify = inject(NotificationService);
   private readonly runner = viewChild(TransitionRunner);
+
+  protected readonly t = injectMessages(ISSUE_STATUS_DIALOG_MESSAGES);
 
   readonly open = input(false);
   readonly issues = input.required<readonly Issue[]>();
@@ -101,7 +106,7 @@ export class IssueStatusDialog {
   });
 
   protected readonly heading = computed(() =>
-    this.bulk() ? `Cambiar el estado de ${this.issues().length} incidencias` : 'Cambiar estado',
+    this.bulk() ? this.t().headingBulk(this.issues().length) : this.t().heading,
   );
   protected readonly subtitle = computed(() => {
     const issue = this.single();
@@ -152,8 +157,8 @@ export class IssueStatusDialog {
           if (outcome.failed.length === 0) {
             this.notify.success(
               outcome.succeeded.length === 1
-                ? 'Se cambió el estado de 1 incidencia'
-                : `Se cambió el estado de ${outcome.succeeded.length} incidencias`,
+                ? this.t().changedOne
+                : this.t().changedMany(outcome.succeeded.length),
             );
             this.closeRequested.emit();
           }
