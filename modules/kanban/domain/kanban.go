@@ -141,6 +141,7 @@ type Card struct {
 	Tasks        int
 	TasksDone    int
 	CommentCount int
+	Files        int
 }
 
 // Member is a user with a role on a board.
