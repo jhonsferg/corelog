@@ -12,9 +12,11 @@ import {
 import { FormsModule } from '@angular/forms';
 import {
   KanbanApiService,
+  LanguageService,
   NotificationService,
   OrganizationApiService,
   TeamApiService,
+  injectMessages,
   type KanbanBoardContent,
   type KanbanCard,
   type KanbanLabel,
@@ -28,7 +30,8 @@ import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 
-import { KANBAN_BACKGROUNDS } from '../board-form-dialog/board-form-dialog';
+import { backgroundOptions, colourName } from '../board-form-dialog/board-form-dialog.messages';
+import { CARD_PROPERTIES_MESSAGES } from './card-properties.messages';
 
 interface Person {
   readonly id: string;
@@ -53,8 +56,10 @@ export class CardProperties {
   private readonly organizations = inject(OrganizationApiService);
   private readonly teams = inject(TeamApiService);
   private readonly notify = inject(NotificationService);
+  private readonly language = inject(LanguageService).language;
+  protected readonly t = injectMessages(CARD_PROPERTIES_MESSAGES);
 
-  protected readonly colors = KANBAN_BACKGROUNDS;
+  protected readonly colors = computed(() => backgroundOptions(this.language()));
   /** Who can see the board, and so can be put in charge of a card. */
   private readonly people = signal<Person[]>([]);
   protected readonly labelName = signal('');
@@ -72,7 +77,10 @@ export class CardProperties {
 
   protected readonly assignees = computed(() => {
     const byId = new Map(this.people().map((person) => [person.id, person.name]));
-    return this.card().assigneeIds.map((id) => ({ id, name: byId.get(id) ?? 'Otra persona' }));
+    return this.card().assigneeIds.map((id) => ({
+      id,
+      name: byId.get(id) ?? this.t().unknownPerson,
+    }));
   });
   protected readonly candidates = computed(() =>
     this.people()
@@ -97,7 +105,7 @@ export class CardProperties {
   }
 
   protected labelText(label: KanbanLabel): string {
-    return label.name || (this.colors.find((c) => c.value === label.color)?.label ?? label.color);
+    return label.name || colourName(label.color, this.language());
   }
 
   protected toggleLabel(id: string): void {
