@@ -1,6 +1,8 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { InvitationItemInput, OrgRole } from '@corelog/core';
 
+import type { InviteFormTexts } from './invite-form.messages';
+
 /** Maximum invitations per request, as enforced by the API (invitations maxItems). */
 export const MAX_INVITATIONS_PER_REQUEST = 50;
 
@@ -44,25 +46,23 @@ export type InvitableRole = Exclude<OrgRole, 'owner'>;
 
 /**
  * Rules for the emails field, checked in order: at least one email, no invalid entry, at most the API
- * limit. Each failure carries its Spanish message under the `message` key.
+ * limit. Each failure carries its message under the `message` key, in the language given by `texts`.
  */
-export const inviteEmailsValidator: ValidatorFn = (
-  control: AbstractControl,
-): ValidationErrors | null => {
-  const parsed = parseInviteEmails(String(control.value ?? ''));
-  if (parsed.emails.length === 0) {
-    return { message: 'Introduce al menos un correo electrónico' };
-  }
-  if (parsed.invalid.length > 0) {
-    return { message: 'Revisa los correos: alguno no tiene un formato válido' };
-  }
-  if (parsed.emails.length > MAX_INVITATIONS_PER_REQUEST) {
-    return {
-      message: `Puedes invitar a ${MAX_INVITATIONS_PER_REQUEST} personas como máximo por envío`,
-    };
-  }
-  return null;
-};
+export function inviteEmailsValidator(texts: InviteFormTexts): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const parsed = parseInviteEmails(String(control.value ?? ''));
+    if (parsed.emails.length === 0) {
+      return { message: texts.noEmail };
+    }
+    if (parsed.invalid.length > 0) {
+      return { message: texts.invalidEmail };
+    }
+    if (parsed.emails.length > MAX_INVITATIONS_PER_REQUEST) {
+      return { message: texts.tooMany(MAX_INVITATIONS_PER_REQUEST) };
+    }
+    return null;
+  };
+}
 
 export interface InviteFormValues {
   readonly emails: string;
