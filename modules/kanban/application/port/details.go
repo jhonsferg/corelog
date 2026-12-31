@@ -2,6 +2,7 @@ package port
 
 import (
 	"context"
+	"io"
 
 	"github.com/google/uuid"
 
@@ -34,4 +35,25 @@ type Details interface {
 	InsertComment(ctx context.Context, comment domain.Comment) error
 	UpdateComment(ctx context.Context, comment domain.Comment) error
 	DeleteComment(ctx context.Context, id uuid.UUID) error
+}
+
+// Files stores the bytes of the attachments.
+type Files interface {
+	Save(ctx context.Context, key string, r io.Reader) error
+	Open(ctx context.Context, key string) (io.ReadCloser, error)
+	Delete(ctx context.Context, key string) error
+}
+
+// History stores attachments and the activity of the boards.
+type History interface {
+	Attachments(ctx context.Context, cardID uuid.UUID) ([]domain.Attachment, error)
+	Attachment(ctx context.Context, id uuid.UUID) (domain.Attachment, error)
+	InsertAttachment(ctx context.Context, attachment domain.Attachment) error
+	DeleteAttachment(ctx context.Context, id uuid.UUID) error
+	// StorageKeys returns the keys of the files of a board, or of one card when cardID is not nil.
+	StorageKeys(ctx context.Context, boardID uuid.UUID, cardID *uuid.UUID) ([]string, error)
+
+	Record(ctx context.Context, activity domain.Activity) error
+	// Activity returns the latest entries of a board, newest first, only of one card when cardID is not nil.
+	Activity(ctx context.Context, boardID uuid.UUID, cardID *uuid.UUID, limit int) ([]domain.Activity, error)
 }
