@@ -1,17 +1,24 @@
+# Quick install of CoreLog on one machine. Start with scripts/install.sh (or scripts/install.ps1 on Windows),
+# which creates .env and generates its secrets. Docs: README.md ("Quick install") and docs/deployment.md.
+#
+# Nothing here is a usable default for a secret: every compose variable marked with :? must come from .env,
+# and compose refuses to start when one is missing. Only the web application is published, on 127.0.0.1 by
+# default; PostgreSQL and the API stay on the compose network. Video meetings are optional: with LIVEKIT_URL
+# empty they are disabled (see docs/meetings.md).
+name: corelog
+
 services:
   db:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${DB_USER:-corelog}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-corelog}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is not set; run scripts/install.sh to generate .env}
       POSTGRES_DB: ${DB_NAME:-corelog}
-    ports:
-      - "${DB_PORT:-5432}:5432"
     volumes:
       - corelog_db_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-corelog}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-corelog} -d ${DB_NAME:-corelog}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -26,7 +33,7 @@ services:
       - ./migrations/postgres:/migrations:ro
     command:
       - "-path=/migrations"
-      - "-database=postgres://${DB_USER:-corelog}:${DB_PASSWORD:-corelog}@db:5432/${DB_NAME:-corelog}?sslmode=disable"
+      - "-database=postgres://${DB_USER:-corelog}:${DB_PASSWORD:?DB_PASSWORD is not set; run scripts/install.sh to generate .env}@db:5432/${DB_NAME:-corelog}?sslmode=disable"
       - "up"
 
   api:
@@ -40,37 +47,72 @@ services:
       migrate:
         condition: service_completed_successfully
     environment:
-      APP_ENV: development
+      # production (default) enforces the secrets below and the rate limits. Use development only on a
+      # throwaway machine: it relaxes the checks and makes the session cookie non-Secure.
+      APP_ENV: ${CORELOG_APP_ENV:-production}
       SERVER_PORT: 8080
-      CORS_ALLOWED_ORIGIN: http://localhost:5173
       DB_HOST: db
       DB_PORT: 5432
       DB_USER: ${DB_USER:-corelog}
-      DB_PASSWORD: ${DB_PASSWORD:-corelog}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is not set; run scripts/install.sh to generate .env}
       DB_NAME: ${DB_NAME:-corelog}
       DB_SSLMODE: disable
-      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
-      JWT_EXPIRATION: 24h
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is not set; run scripts/install.sh to generate .env}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-24h}
+      TWO_FACTOR_ENCRYPTION_KEY: ${TWO_FACTOR_ENCRYPTION_KEY:?TWO_FACTOR_ENCRYPTION_KEY is not set; run scripts/install.sh}
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?APP_ENCRYPTION_KEY is not set; run scripts/install.sh}
+      # Public address of the web application (links in mails and invitations). The default works on this machine.
+      APP_PUBLIC_URL: ${CORELOG_PUBLIC_URL:-http://localhost:${CORELOG_WEB_PORT:-5173}}
+      PUBLIC_URL: ${CORELOG_PUBLIC_URL:-http://localhost:${CORELOG_WEB_PORT:-5173}}
+      CORS_ALLOWED_ORIGINS: ${CORELOG_PUBLIC_URL:-http://localhost:${CORELOG_WEB_PORT:-5173}}
+      # The web container is the only client; its address is on the Docker bridge network.
+      TRUSTED_PROXIES: "172.16.0.0/12"
       ATTACHMENTS_DIR: /var/lib/corelog/attachments
-    ports:
-      - "8080:8080"
+      AVATARS_DIR: /var/lib/corelog/avatars
+      LOGOS_DIR: /var/lib/corelog/logos
+      IMPORTS_DIR: /var/lib/corelog/imports
+      # Outgoing mail. Without SMTP_HOST the mails are only written to the log.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: "${SMTP_FROM:-CoreLog <no-reply@localhost>}"
+      # Video meetings (optional). Leave empty to disable them; both must be set together with LIVEKIT_URL.
+      LIVEKIT_URL: ${LIVEKIT_URL:-}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
     volumes:
       - corelog_attachments:/var/lib/corelog/attachments
+      - corelog_avatars:/var/lib/corelog/avatars
+      - corelog_logos:/var/lib/corelog/logos
+      - corelog_imports:/var/lib/corelog/imports
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
 
   ui:
     build:
       context: ./web
       dockerfile: Dockerfile
       args:
-        BUILD_CONFIGURATION: ${WEB_BUILD_CONFIGURATION:-production}
+        BUILD_CONFIGURATION: production
     restart: unless-stopped
     environment:
       API_UPSTREAM: http://api:8080
     depends_on:
-      - api
+      api:
+        condition: service_healthy
     ports:
-      - "5173:8080"
+      # 127.0.0.1 keeps the install off the network. To serve other machines set CORELOG_BIND_ADDRESS=0.0.0.0
+      # and put TLS in front of it (see docs/deployment.md).
+      - "${CORELOG_BIND_ADDRESS:-127.0.0.1}:${CORELOG_WEB_PORT:-5173}:8080"
 
 volumes:
   corelog_db_data:
   corelog_attachments:
+  corelog_avatars:
+  corelog_logos:
+  corelog_imports:
