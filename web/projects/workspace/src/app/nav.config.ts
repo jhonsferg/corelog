@@ -9,6 +9,7 @@ export const WORKSPACE_NAV: ShellNavConfig = {
     { key: 'projects', label: 'Proyectos', path: '/projects' },
     { key: 'filters', label: 'Filtros', path: '/issues' },
     { key: 'kanban', label: 'Kanban', path: '/kanban' },
+    { key: 'chat', label: 'Chat', path: '/chat' },
     {
       key: 'dashboards',
       label: 'Paneles',
