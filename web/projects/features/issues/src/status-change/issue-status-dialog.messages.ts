@@ -29,7 +29,8 @@ export const ISSUE_STATUS_DIALOG_MESSAGES = defineMessages(
     noTransitions: 'No transitions are available from this status.',
     newStatusGroup: 'New status',
     needsData: 'Asks for data: may fail',
-    resultSummary: (changed: number, failed: number) => `${changed} changed, ${failed} with errors.`,
+    resultSummary: (changed: number, failed: number) =>
+      `${changed} changed, ${failed} with errors.`,
     close: 'Close',
     cancel: 'Cancel',
     changeStatus: 'Change status',
