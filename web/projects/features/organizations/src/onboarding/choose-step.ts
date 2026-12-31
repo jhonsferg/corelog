@@ -3,8 +3,10 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
-import { parseInvitationToken } from '@corelog/core';
+import { injectMessages, parseInvitationToken } from '@corelog/core';
 import { FieldControl, FieldRow } from '@corelog/ui/field-row';
+
+import { CHOOSE_STEP_MESSAGES } from './choose-step.messages';
 
 /** Wizard step 1: create an organization, or join one with an invitation link or token. */
 @Component({
@@ -16,6 +18,8 @@ import { FieldControl, FieldRow } from '@corelog/ui/field-row';
 })
 export class ChooseStep {
   private readonly router = inject(Router);
+
+  protected readonly t = injectMessages(CHOOSE_STEP_MESSAGES);
 
   /** Starts the organization form (step 2). */
   readonly create = output<void>();
@@ -31,7 +35,7 @@ export class ChooseStep {
   protected join(): void {
     const token = parseInvitationToken(this.link());
     if (!token) {
-      this.error.set('Introduce un enlace de invitación válido.');
+      this.error.set(this.t().invalidLink);
       return;
     }
     void this.router.navigateByUrl(`/invite/${encodeURIComponent(token)}`);
