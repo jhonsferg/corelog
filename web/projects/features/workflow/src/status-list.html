@@ -3,7 +3,7 @@
     class="status-list__items"
     cdkDropList
     cdkDropListLockAxis="y"
-    aria-label="Estados del flujo"
+    [attr.aria-label]="t().listAria"
     data-testid="workflow-statuses"
     [cdkDropListDisabled]="!canEdit() || busy()"
     (cdkDropListDropped)="drop($event)"
@@ -39,7 +39,7 @@
                 maxlength="60"
                 data-autofocus
                 autofocus
-                [attr.aria-label]="'Nombre del estado ' + status.name"
+                [attr.aria-label]="t().renameNameAria(status.name)"
                 [value]="status.name"
                 (keydown)="onRenameKey($event, status, nameInput)"
                 (blur)="commitRename(status, nameInput.value)"
@@ -57,7 +57,7 @@
               >
               @if (status.ref === initialRef()) {
                 <span class="status-list__initial" data-testid="workflow-initial-badge"
-                  >Inicial</span
+                  >{{ t().initialBadge }}</span
                 >
               }
               <span class="status-list__count">{{ countText(status) }}</span>
@@ -72,8 +72,8 @@
                   severity="secondary"
                   [text]="true"
                   class="touch-target"
-                  [ariaLabel]="'Renombrar ' + status.name"
-                  appTooltip="Renombrar"
+                  [ariaLabel]="t().renameNamed(status.name)"
+                  [appTooltip]="t().rename"
                   [disabled]="busy()"
                   (onClick)="startRename(status)"
                 />
@@ -83,8 +83,8 @@
                 severity="secondary"
                 [text]="true"
                 class="touch-target"
-                [ariaLabel]="'Subir ' + status.name"
-                appTooltip="Subir"
+                [ariaLabel]="t().moveUpNamed(status.name)"
+                [appTooltip]="t().moveUp"
                 [disabled]="first || busy()"
                 (onClick)="move(index, -1)"
               />
@@ -93,8 +93,8 @@
                 severity="secondary"
                 [text]="true"
                 class="touch-target"
-                [ariaLabel]="'Bajar ' + status.name"
-                appTooltip="Bajar"
+                [ariaLabel]="t().moveDownNamed(status.name)"
+                [appTooltip]="t().moveDown"
                 [disabled]="last || busy()"
                 (onClick)="move(index, 1)"
               />
@@ -104,8 +104,8 @@
                   severity="secondary"
                   [text]="true"
                   class="touch-target"
-                  [ariaLabel]="'Usar ' + status.name + ' como estado inicial'"
-                  appTooltip="Marcar como inicial"
+                  [ariaLabel]="t().makeInitialNamed(status.name)"
+                  [appTooltip]="t().makeInitial"
                   [disabled]="busy()"
                   (onClick)="initialChanged.emit(status.ref)"
                 />
@@ -115,8 +115,8 @@
                 severity="danger"
                 [text]="true"
                 class="touch-target"
-                [ariaLabel]="'Eliminar ' + status.name"
-                appTooltip="Quitar del flujo"
+                [ariaLabel]="t().removeNamed(status.name)"
+                [appTooltip]="t().remove"
                 [disabled]="busy() || statuses().length <= 1"
                 (onClick)="removed.emit(status.ref)"
               />
@@ -128,7 +128,7 @@
           <div class="status-list__category">
             <app-select-field
               size="compact"
-              [ariaLabel]="'Categoría de ' + status.name"
+              [ariaLabel]="t().categoryOf(status.name)"
               [options]="categoryOptions"
               [ngModel]="status.category"
               (ngModelChange)="categoryChanged.emit({ ref: status.ref, category: $event })"
@@ -144,11 +144,11 @@
       <form class="status-list__add" (submit)="$event.preventDefault(); confirmAdd()">
         @if (mode === 'catalog') {
           @if (available().length === 0) {
-            <p class="status-list__empty">Todos los estados del catálogo ya están en el flujo.</p>
+            <p class="status-list__empty">{{ t().catalogEmpty }}</p>
           } @else {
             <app-select-field
-              ariaLabel="Estado del catálogo"
-              placeholder="Elige un estado del catálogo"
+              [ariaLabel]="t().catalogAria"
+              [placeholder]="t().catalogPlaceholder"
               [options]="available()"
               [ngModel]="catalogChoice()"
               [ngModelOptions]="{ standalone: true }"
@@ -161,8 +161,8 @@
             type="text"
             maxlength="60"
             autocomplete="off"
-            aria-label="Nombre del estado nuevo"
-            placeholder="Nombre del estado"
+            [attr.aria-label]="t().newNameAria"
+            [attr.placeholder]="t().newNamePlaceholder"
             data-testid="workflow-new-status-name"
             data-autofocus
             [ngModel]="newName()"
@@ -170,7 +170,7 @@
             (ngModelChange)="newName.set($event)"
           />
           <app-select-field
-            ariaLabel="Categoría del estado nuevo"
+            [ariaLabel]="t().newCategoryAria"
             [options]="categoryOptions"
             [ngModel]="newCategory()"
             [ngModelOptions]="{ standalone: true }"
@@ -180,7 +180,7 @@
         <div class="status-list__add-actions">
           <p-button
             type="button"
-            label="Cancelar"
+            [label]="t().cancel"
             severity="secondary"
             size="small"
             [text]="true"
@@ -188,7 +188,7 @@
           />
           <p-button
             type="submit"
-            label="Añadir"
+            [label]="t().add"
             size="small"
             data-testid="workflow-add-status-confirm"
             [disabled]="mode === 'catalog' ? !catalogChoice() : newName().trim() === ''"
@@ -199,7 +199,7 @@
       <div class="status-list__add-buttons">
         <p-button
           icon="pi pi-plus"
-          label="Estado nuevo"
+          [label]="t().newStatus"
           severity="secondary"
           [outlined]="true"
           size="small"
@@ -208,7 +208,7 @@
         />
         <p-button
           icon="pi pi-list"
-          label="Del catálogo"
+          [label]="t().fromCatalog"
           severity="secondary"
           [outlined]="true"
           size="small"
