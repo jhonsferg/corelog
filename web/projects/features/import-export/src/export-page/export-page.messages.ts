@@ -3,7 +3,8 @@ import { defineMessages } from '@corelog/core';
 export const EXPORT_PAGE_MESSAGES = defineMessages(
   {
     sectionTitle: 'Exportar',
-    sectionDescription: 'Descarga las incidencias del proyecto o una copia completa para guardarla.',
+    sectionDescription:
+      'Descarga las incidencias del proyecto o una copia completa para guardarla.',
     sectionAria: 'Exportar el proyecto',
     forbiddenTitle: 'No puedes exportar este proyecto',
     forbiddenText: 'Pide a un líder del proyecto que te dé el permiso de exportación.',
@@ -62,8 +63,7 @@ export const EXPORT_PAGE_MESSAGES = defineMessages(
     jsonDone: (name: string, size: string) => `Downloaded ${name} (${size}).`,
     exportJson: 'Download full copy (JSON)',
     noJsonPermission: 'Only project leads can download the full copy.',
-    tooLarge:
-      'The project is too large to export at once. Use a filter to reduce the issues.',
+    tooLarge: 'The project is too large to export at once. Use a filter to reduce the issues.',
     invalidFilter: (fallback: string) => `${fallback} Check the CoreQL filter.`,
     forbidden: "You don't have permission to export this project.",
   },
