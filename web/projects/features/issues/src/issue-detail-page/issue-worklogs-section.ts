@@ -41,13 +41,6 @@ import { firstValueFrom } from 'rxjs';
 import { exactDate } from '../shared/time';
 import { ISSUE_WORKLOGS_MESSAGES } from './issue-worklogs-section.messages';
 
-const MODE_OPTIONS: readonly { value: RemainingMode; label: string }[] = [
-  { value: 'auto', label: 'Reducir automáticamente' },
-  { value: 'set', label: 'Fijar un valor nuevo' },
-  { value: 'reduce', label: 'Reducir en una cantidad' },
-  { value: 'leave', label: 'No cambiar' },
-];
-
 function todayIso(): string {
   const now = new Date();
   const pad = (n: number): string => String(n).padStart(2, '0');
@@ -111,7 +104,6 @@ export class IssueWorklogsSection {
   protected readonly formError = signal<string | null>(null);
   protected readonly deleting = signal<Worklog | null>(null);
 
-  protected readonly modeOptions = MODE_OPTIONS;
   protected readonly modeChoices = computed(() => {
     const texts = this.t();
     return [
