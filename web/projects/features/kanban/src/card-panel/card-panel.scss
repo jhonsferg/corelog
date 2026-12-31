@@ -1,0 +1,24 @@
+@use '../../../../ui/styles/mixins' as m;
+
+.card-panel {
+  @include m.flex-column(4);
+
+  &__field {
+    @include m.flex-column(1);
+  }
+
+  &__label {
+    font-weight: var(--cl-weight-semibold);
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cl-space-2);
+    width: 100%;
+  }
+
+  &__spacer {
+    flex: 1 1 auto;
+  }
+}
