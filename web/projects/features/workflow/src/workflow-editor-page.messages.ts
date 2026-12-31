@@ -43,8 +43,7 @@ export const WORKFLOW_EDITOR_MESSAGES = defineMessages(
   },
   {
     title: 'Workflow',
-    lead:
-      'Define the statuses an issue goes through and the transitions allowed between them.',
+    lead: 'Define the statuses an issue goes through and the transitions allowed between them.',
     restoreTemplate: 'Restore template',
     readonlyTitle: 'Read only',
     readonlyText: 'Only people who manage the workflow can change it.',
