@@ -1,11 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { BoardDetail, BoardEstimation, BoardSummary, BoardSwimlaneMode } from '@corelog/core';
+import {
+  BoardDetail,
+  BoardEstimation,
+  BoardSummary,
+  BoardSwimlaneMode,
+  injectMessages,
+} from '@corelog/core';
 import { DropdownMenu } from '@corelog/ui/app-shell';
 import { SelectField, SelectFieldOption } from '@corelog/ui/select-field';
 import { AppTooltip } from '@corelog/ui/tooltip';
 import { Button } from 'primeng/button';
+
+import { BOARD_TOOLBAR_MESSAGES } from './board-toolbar.messages';
 
 /** The active sprint as the board header shows it. */
 export interface BoardSprintChip {
@@ -30,6 +38,12 @@ const ESTIMATIONS: readonly { value: BoardEstimation; label: string }[] = [
   { value: 'issue_count', label: 'Incidencias' },
   { value: 'time', label: 'Horas' },
 ];
+
+/** One choice of the estimation toggle. */
+interface EstimationOption {
+  readonly value: BoardEstimation;
+  readonly label: string;
+}
 
 /**
  * Header of the board: board switcher, sprint chip with "Completar sprint", quick filters, swimlane choice,
@@ -67,8 +81,27 @@ export class BoardToolbar {
   readonly createBoardRequested = output<void>();
   readonly deleteBoardRequested = output<void>();
 
+  protected readonly t = injectMessages(BOARD_TOOLBAR_MESSAGES);
   protected readonly swimlaneOptions = SWIMLANE_OPTIONS;
   protected readonly estimations = ESTIMATIONS;
+  protected readonly swimlaneChoices = computed<readonly SelectFieldOption[]>(() => {
+    const labels = this.t().swimlanes;
+    return [
+      { value: 'none', label: labels.none },
+      { value: 'assignee', label: labels.assignee },
+      { value: 'epic', label: labels.epic },
+      { value: 'story', label: labels.story },
+      { value: 'query', label: labels.query },
+    ];
+  });
+  protected readonly estimationChoices = computed<readonly EstimationOption[]>(() => {
+    const labels = this.t().estimations;
+    return [
+      { value: 'story_points', label: labels.points },
+      { value: 'issue_count', label: labels.issues },
+      { value: 'time', label: labels.hours },
+    ];
+  });
   protected readonly boardOptions = computed<SelectFieldOption[]>(() =>
     this.boards().map((item) => ({ value: item.id, label: item.name })),
   );
