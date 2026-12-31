@@ -38,8 +38,7 @@ export const WEBHOOK_DIALOG_MESSAGES = defineMessages(
     createdHeading: 'Webhook created',
     editHeading: 'Edit webhook',
     newHeading: 'New webhook',
-    subtitle:
-      'CoreLog will send a signed notice to this address when the chosen events happen.',
+    subtitle: 'CoreLog will send a signed notice to this address when the chosen events happen.',
     secretLabel: 'The signing secret',
     secretWarning:
       'You will not see this secret again. Use it to verify the X-CoreLog-Signature of each notice.',
