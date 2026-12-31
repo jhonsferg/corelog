@@ -114,9 +114,7 @@ export class GlobalSearch {
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   protected readonly hits = this.store.hits;
-  protected readonly sections = computed(() =>
-    sectionsOf(this.hits(), this.t().sections),
-  );
+  protected readonly sections = computed(() => sectionsOf(this.hits(), this.t().sections));
   protected readonly message = computed<string | null>(() => {
     if (this.store.results.loading()) return null;
     if (this.store.results.error() !== null) return this.t().searchFailed;
