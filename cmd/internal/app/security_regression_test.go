@@ -64,7 +64,7 @@ func TestSecurityHeadersOnEveryRoute(t *testing.T) {
 		if token != "" {
 			req.Header.Set("Authorization", "Bearer "+token)
 		}
-		if strings.Contains(target, "/notifications/stream") { // never ends by itself
+		if strings.Contains(target, "/notifications/stream") || strings.Contains(target, "/chat/stream") { // never end by themselves
 			ctx, cancel := context.WithTimeout(req.Context(), 300*time.Millisecond)
 			defer cancel()
 			req = req.WithContext(ctx)
