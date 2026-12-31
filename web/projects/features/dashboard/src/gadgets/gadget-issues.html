@@ -6,7 +6,9 @@
       <div class="gadget-issues__scroll" data-scroll-x>
         <table class="gadget-issues__table">
           <caption class="gadget-issues__caption">
-            {{ title() ?? t().issues }}
+            {{
+              title() ?? t().issues
+            }}
           </caption>
           <thead>
             <tr>
