@@ -8,6 +8,8 @@ Lightweight boards of an organization, for teams that do not need projects, issu
 erDiagram
     organizations ||--o{ kanban_boards : owns
     kanban_boards ||--o{ kanban_board_members : grants
+    kanban_boards ||--o{ kanban_board_teams : grants
+    teams ||--o{ kanban_board_teams : receives
     kanban_boards ||--o{ kanban_lists : has
     kanban_lists ||--o{ kanban_cards : holds
     kanban_boards ||--o{ kanban_labels : defines
@@ -25,25 +27,55 @@ erDiagram
 
 A board belongs to one organization and only answers while that organization is the active one (`X-Organization-ID`). Someone who cannot see a board gets 404.
 
+A person's role on a board is the strongest of three:
+
+1. the role given to them directly on the board;
+2. the role given to each team they belong to. Only teams of the board's organization count, only while the person is still a member of that organization, and never a deleted team. Team grants also apply to private boards;
+3. on an organization board, the organization default: owners and admins manage it, members read it, and guests get only what is granted to them.
+
 ```mermaid
 flowchart TD
     A[Request] --> B{Member of the organization?}
     B -- no --> N[No access]
-    B -- yes --> C{Board visibility}
-    C -- private --> G[Role given on the board, if any]
+    B -- yes --> T[Strongest of: direct role, roles of their teams]
+    T --> C{Board visibility}
+    C -- private --> P[That role, if any]
     C -- org --> D{Organization role}
     D -- owner or admin --> O[Owner]
-    D -- member --> V[Viewer, or the role given on the board if higher]
-    D -- guest --> G
+    D -- member --> V[Viewer, or the role above if higher]
+    D -- guest --> P
 ```
 
 | Role | Can |
 | --- | --- |
-| viewer | read the board, its cards and its members |
-| editor | add, change, move and archive lists, add, change, move, archive and delete cards, with their labels, people, dates, checklists and comments |
-| owner | change, archive and delete the board and manage its members |
+| viewer | read the board, its cards, its members and its teams |
+| commenter | everything a viewer does, and comment on cards; edit or delete its own comments, and nothing else |
+| editor | everything a commenter does, and add, change, move and archive lists, add, change, move, archive and delete cards, with their labels, people, dates and checklists |
+| owner | change, archive and delete the board, and manage its members and its team grants |
 
-Only editors comment; authors edit their comments, and board owners may delete any. A person can be put in charge of a card only if they can see the board. Guests cannot create boards. The creator of a board owns it, and a board always keeps at least one explicit owner.
+Commenters see the comment box and no editing controls on the card, apart from their own comments. Board owners may delete any comment. A person can be put in charge of a card only if they can see the board, including through a team. Guests cannot create boards. The creator of a board owns it, and a board always keeps at least one explicit owner.
+
+### Team grants
+
+An owner gives a team the role of viewer, commenter or editor on a board, with `PUT /kanban/boards/{id}/teams/{team_id}`, and takes it away with `DELETE` on the same path. `GET /kanban/boards/{id}/teams` lists them with the number of active members. A team is never an owner. Organization guests can never be owner, neither directly nor by a team, and granting it is rejected. A team of another organization, or a deleted one, is reported as not found, the same as a team that does not exist, so the answer does not reveal that the team exists.
+
+```mermaid
+sequenceDiagram
+    participant O as Owner
+    participant S as Service
+    participant DB as PostgreSQL
+    O->>S: PUT /kanban/boards/{id}/teams/{team_id} {role: commenter}
+    S->>DB: begin, lock the board (FOR UPDATE), check the owner role
+    S->>DB: read the organization of the team (not deleted)
+    alt team of another organization or deleted
+        S-->>O: 404 kanban.team_not_found
+    else same organization
+        S->>DB: upsert the team grant in kanban_board_teams
+        S-->>O: 204
+    end
+```
+
+Once granted, every member of the team gets the role on the board from then on; joining or leaving the team, or the organization, changes it with no other step.
 
 ## Order and concurrency
 
@@ -73,7 +105,7 @@ Editing a board or a card sends its `version`; a stale one gets 409 `kanban.vers
 
 ## Notifications
 
-- People newly put in charge of a card are notified, and so are a card's assignees when someone else comments on it.
+- People newly put in charge of a card are notified, and so are a card's assignees when someone else comments on it. Who can see the board is decided as in [Access](#access), so a team member who sees the board through a team is notified like anyone else, and an assignee who loses the access, directly or through their team, is skipped.
 - The notification links to `/kanban/<board>?card=<card>`, which opens the card.
 - Due date reminders: every five minutes a periodic job (`kanban-due-reminders`, run by the scheduler, one leader across API instances) notifies each assignee of an open card whose due date is within the next 24 hours or already passed. Due dates count from the start of their day in UTC. The text is `Vence el <date> la tarjeta «<title>»`, and the link is the same as above.
 - Each assignee is reminded once per due date: a changed due date allows a new reminder, and the same date is not reminded again. Completed and archived cards, and cards of archived boards, are skipped. An assignee who cannot see the board is skipped and not marked as reminded, so they are reminded if they get access before the card stops being due.
