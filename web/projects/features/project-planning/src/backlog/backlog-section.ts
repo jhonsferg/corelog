@@ -25,6 +25,7 @@ import {
   BacklogSection,
   SelectionMode,
   anchorAt,
+  injectMessages,
   issuePath,
 } from '@corelog/core';
 import { DropdownMenu } from '@corelog/ui/app-shell';
@@ -35,8 +36,8 @@ import { UserAvatar } from '@corelog/ui/user-avatar';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 
+import { BACKLOG_SECTION_MESSAGES } from './backlog-section.messages';
 import {
-  SPRINT_STATUS_LABELS,
   SPRINT_STATUS_TONES,
   categoryShares,
   hoursLabel,
@@ -44,6 +45,7 @@ import {
   pointsLabel,
   sprintDatesOf,
 } from '../shared/planning-format';
+import { PLANNING_FORMAT_MESSAGES } from '../shared/planning-format.messages';
 
 /** A section the issues of a row can be sent to from its menu. */
 export interface BacklogDestination {
@@ -63,12 +65,6 @@ const CATEGORY_LOZENGE: Readonly<Record<string, LozengeCategory>> = {
   todo: 'todo',
   in_progress: 'progress',
   done: 'done',
-};
-
-const CATEGORY_NAMES: Readonly<Record<string, string>> = {
-  todo: 'Por hacer',
-  in_progress: 'En curso',
-  done: 'Hecho',
 };
 
 const MAX_LABELS = 2;
@@ -124,6 +120,9 @@ export class BacklogSectionView {
   readonly pointsChanged = output<{ id: string; points: number | null }>();
   readonly createRequested = output<string>();
 
+  protected readonly t = injectMessages(BACKLOG_SECTION_MESSAGES);
+  private readonly planning = injectMessages(PLANNING_FORMAT_MESSAGES);
+
   protected readonly collapsed = signal(false);
   protected readonly editingPoints = signal<string | null>(null);
   protected readonly pointsDraft = signal<number | null>(null);
@@ -132,11 +131,11 @@ export class BacklogSectionView {
   protected readonly createError = signal<string | null>(null);
 
   protected readonly sprint = computed(() => this.section().sprint);
-  protected readonly title = computed(() => this.sprint()?.name ?? 'Backlog');
+  protected readonly title = computed(() => this.sprint()?.name ?? this.t().backlog);
   protected readonly isBacklog = computed(() => this.section().kind === 'backlog');
   protected readonly statusLabel = computed(() => {
     const sprint = this.sprint();
-    return sprint ? SPRINT_STATUS_LABELS[sprint.status] : '';
+    return sprint ? this.planning().sprintStatus[sprint.status] : '';
   });
   protected readonly statusTone = computed(() => {
     const sprint = this.sprint();
@@ -144,16 +143,22 @@ export class BacklogSectionView {
   });
   protected readonly dates = computed(() => {
     const sprint = this.sprint();
-    return sprint && (sprint.startDate || sprint.endDate) ? sprintDatesOf(sprint) : '';
+    return sprint && (sprint.startDate || sprint.endDate)
+      ? sprintDatesOf(sprint, this.planning())
+      : '';
   });
-  protected readonly countText = computed(() => issuesLabel(this.section().totals.issues));
-  protected readonly pointsText = computed(() => pointsLabel(this.section().totals.points));
+  protected readonly countText = computed(() =>
+    issuesLabel(this.section().totals.issues, this.planning()),
+  );
+  protected readonly pointsText = computed(() =>
+    pointsLabel(this.section().totals.points, this.planning()),
+  );
   protected readonly shares = computed(() => categoryShares(this.section().totals));
   protected readonly categories = computed(() => {
     const by = this.section().totals.byCategory;
     return (['todo', 'in_progress', 'done'] as const).map((category) => ({
       category,
-      label: CATEGORY_NAMES[category],
+      label: this.t().categories[category],
       lozenge: CATEGORY_LOZENGE[category],
       points: by[category]?.points ?? 0,
       issues: by[category]?.issues ?? 0,
@@ -189,7 +194,7 @@ export class BacklogSectionView {
   }
 
   protected hoursOf(issue: BacklogIssue): string {
-    return hoursLabel(issue.originalEstimateSeconds ?? 0);
+    return hoursLabel(issue.originalEstimateSeconds ?? 0, this.planning());
   }
 
   /** Destinations other than this section, for the row menu. */
@@ -324,7 +329,7 @@ export class BacklogSectionView {
   protected submitCreate(): void {
     const summary = this.draft().trim();
     if (summary.length < MIN_SUMMARY) {
-      this.createError.set('Escribe al menos 3 caracteres.');
+      this.createError.set(this.t().minSummary);
       return;
     }
     this.createError.set(null);
