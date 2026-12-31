@@ -31,9 +31,7 @@ export class ChatComposer {
   protected readonly store = inject(ChatStore);
   protected readonly maxLength = MESSAGE_MAX_LENGTH;
   protected readonly draft = signal('');
-  protected readonly canSend = computed(
-    () => this.draft().trim() !== '' && !this.store.sending(),
-  );
+  protected readonly canSend = computed(() => this.draft().trim() !== '' && !this.store.sending());
   private readonly touch =
     typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 
