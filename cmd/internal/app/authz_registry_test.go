@@ -122,6 +122,9 @@ DELETE /api/v1/kanban/boards/{} scoped
 GET /api/v1/kanban/boards/{}/members scoped
 PUT /api/v1/kanban/boards/{}/members/{} scoped
 DELETE /api/v1/kanban/boards/{}/members/{} scoped
+GET /api/v1/kanban/boards/{}/teams scoped
+PUT /api/v1/kanban/boards/{}/teams/{} scoped
+DELETE /api/v1/kanban/boards/{}/teams/{} scoped
 POST /api/v1/kanban/boards/{}/lists scoped
 PATCH /api/v1/kanban/lists/{} scoped
 POST /api/v1/kanban/lists/{}/move scoped
