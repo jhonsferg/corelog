@@ -6,8 +6,10 @@ import {
   ProjectStore,
   WebhookApiService,
   asApiError,
+  injectMessages,
   type Webhook,
   type WebhookDelivery,
+  type WebhookDeliveryStatus,
 } from '@corelog/core';
 import { ConfirmDangerModal } from '@corelog/ui/confirm-danger-modal';
 import { ConfirmModal } from '@corelog/ui/confirm-modal';
@@ -27,7 +29,9 @@ import { firstValueFrom } from 'rxjs';
 
 import { WebhookDeliveriesDrawer } from './webhook-deliveries-drawer';
 import { WebhookDialog, type ProjectOption } from './webhook-dialog';
-import { DELIVERY_LABELS, DELIVERY_TONES, eventLabel, hostOf } from './webhook-rules';
+import { WEBHOOKS_PAGE_MESSAGES } from './webhooks-page.messages';
+import { DELIVERY_TONES, deliveryLabels, eventLabel, hostOf } from './webhook-rules';
+import { WEBHOOK_RULES_MESSAGES } from './webhook-rules.messages';
 
 type LoadStatus = 'loading' | 'ready' | 'error' | 'forbidden';
 
@@ -90,9 +94,16 @@ export class WebhooksPage {
     this.projectStore.projects().map((p) => ({ id: p.id, name: `${p.name} (${p.key})` })),
   );
 
-  protected readonly labels = DELIVERY_LABELS;
+  protected readonly t = injectMessages(WEBHOOKS_PAGE_MESSAGES);
+  private readonly rulesTexts = injectMessages(WEBHOOK_RULES_MESSAGES);
+  private readonly statusLabels = computed(() => deliveryLabels(this.rulesTexts()));
+  protected get labels(): Readonly<Record<WebhookDeliveryStatus, string>> {
+    return this.statusLabels();
+  }
   protected readonly tones = DELIVERY_TONES;
-  protected readonly eventLabel = eventLabel;
+  protected eventLabel(value: string): string {
+    return eventLabel(value, this.rulesTexts());
+  }
   protected readonly hostOf = hostOf;
 
   constructor() {
@@ -102,8 +113,11 @@ export class WebhooksPage {
 
   protected eventsText(hook: Webhook): readonly string[] {
     return hook.events.length > 3
-      ? [...hook.events.slice(0, 3).map(eventLabel), `+${hook.events.length - 3} más`]
-      : hook.events.map(eventLabel);
+      ? [
+          ...hook.events.slice(0, 3).map((value) => this.eventLabel(value)),
+          this.t().moreEvents(hook.events.length - 3),
+        ]
+      : hook.events.map((value) => this.eventLabel(value));
   }
 
   protected load(): void {
@@ -205,7 +219,7 @@ export class WebhooksPage {
     try {
       await firstValueFrom(this.api.remove(org, hook.id));
       this.webhooks.update((list) => list.filter((h) => h.id !== hook.id));
-      this.notifications.success(`Se eliminó el webhook «${hook.name}».`);
+      this.notifications.success(this.t().deleted(hook.name));
       this.deleting.set(null);
     } catch (error) {
       this.notifications.error(asApiError(error));
