@@ -10158,7 +10158,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/KanbanCard'
+                    $ref: '#/components/schemas/KanbanCardDetail'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -10247,6 +10247,406 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/ValidationError'
+  /kanban/boards/{id}/labels:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      tags: [kanban]
+      operationId: createKanbanLabel
+      summary: Add a label to a board (editors)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KanbanLabelBody'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/KanbanLabel'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /kanban/labels/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    patch:
+      tags: [kanban]
+      operationId: updateKanbanLabel
+      summary: Rename or recolour a label (editors)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KanbanLabelBody'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/KanbanLabel'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [kanban]
+      operationId: deleteKanbanLabel
+      summary: Delete a label (editors)
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Done
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /kanban/cards/{id}/labels:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    put:
+      tags: [kanban]
+      operationId: setKanbanCardLabels
+      summary: Replace the labels of a card (editors)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KanbanCardLabels'
+      responses:
+        '204':
+          description: Done
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /kanban/cards/{id}/assignees:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    put:
+      tags: [kanban]
+      operationId: setKanbanCardAssignees
+      summary: Replace the people in charge of a card (editors)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KanbanCardAssignees'
+      responses:
+        '204':
+          description: Done
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /kanban/cards/{id}/due:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    put:
+      tags: [kanban]
+      operationId: setKanbanCardDue
+      summary: Set or clear the due date and the done mark (editors)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KanbanCardDue'
+      responses:
+        '204':
+          description: Done
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /kanban/cards/{id}/checklists:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      tags: [kanban]
+      operationId: createKanbanChecklist
+      summary: Add a checklist to a card (editors)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KanbanChecklistCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/KanbanChecklist'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /kanban/checklists/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    delete:
+      tags: [kanban]
+      operationId: deleteKanbanChecklist
+      summary: Delete a checklist (editors)
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Done
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /kanban/checklists/{id}/items:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      tags: [kanban]
+      operationId: createKanbanChecklistItem
+      summary: Add a task to a checklist (editors)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KanbanItemCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/KanbanChecklistItem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /kanban/checklist-items/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    patch:
+      tags: [kanban]
+      operationId: updateKanbanChecklistItem
+      summary: Change a task or mark it done (editors)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KanbanItemUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/KanbanChecklistItem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [kanban]
+      operationId: deleteKanbanChecklistItem
+      summary: Delete a task (editors)
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Done
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /kanban/cards/{id}/comments:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      tags: [kanban]
+      operationId: createKanbanComment
+      summary: Comment on a card (editors)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KanbanCommentBody'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/KanbanComment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /kanban/comments/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    patch:
+      tags: [kanban]
+      operationId: updateKanbanComment
+      summary: Edit a comment (its author)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KanbanCommentBody'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/KanbanComment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [kanban]
+      operationId: deleteKanbanComment
+      summary: Delete a comment (its author or a board owner)
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Done
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
 components:
   securitySchemes:
     bearerAuth:
@@ -10460,6 +10860,90 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
   schemas:
+    KanbanLabel:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        color: {type: string, enum: [green, yellow, orange, red, purple, blue, sky, lime, pink, black]}
+    KanbanLabelBody:
+      type: object
+      required: [color]
+      properties:
+        name: {type: string, maxLength: 40}
+        color: {type: string, enum: [green, yellow, orange, red, purple, blue, sky, lime, pink, black]}
+    KanbanCardLabels:
+      type: object
+      required: [label_ids]
+      properties:
+        label_ids: {type: array, items: {type: string, format: uuid}}
+    KanbanCardAssignees:
+      type: object
+      required: [user_ids]
+      properties:
+        user_ids: {type: array, items: {type: string, format: uuid}}
+    KanbanCardDue:
+      type: object
+      properties:
+        due_date: {type: string, format: date, nullable: true}
+        done: {type: boolean}
+    KanbanChecklistItem:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        text: {type: string}
+        done: {type: boolean}
+    KanbanChecklist:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        title: {type: string}
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/KanbanChecklistItem'
+    KanbanChecklistCreate:
+      type: object
+      required: [title]
+      properties:
+        title: {type: string, maxLength: 120}
+    KanbanItemCreate:
+      type: object
+      required: [text]
+      properties:
+        text: {type: string, maxLength: 500}
+    KanbanItemUpdate:
+      type: object
+      properties:
+        text: {type: string, maxLength: 500}
+        done: {type: boolean}
+    KanbanComment:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        author_id: {type: string, format: uuid, nullable: true}
+        author_name: {type: string}
+        body: {type: string}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+    KanbanCommentBody:
+      type: object
+      required: [body]
+      properties:
+        body: {type: string, maxLength: 2000}
+    KanbanCardDetail:
+      allOf:
+        - $ref: '#/components/schemas/KanbanCard'
+        - type: object
+          properties:
+            checklists:
+              type: array
+              items:
+                $ref: '#/components/schemas/KanbanChecklist'
+            comments:
+              type: array
+              items:
+                $ref: '#/components/schemas/KanbanComment'
     KanbanBoard:
       type: object
       properties:
@@ -10483,6 +10967,10 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/KanbanList'
+            labels:
+              type: array
+              items:
+                $ref: '#/components/schemas/KanbanLabel'
     KanbanList:
       type: object
       properties:
@@ -10497,6 +10985,13 @@ components:
     KanbanCard:
       type: object
       properties:
+        due_date: {type: string, format: date, nullable: true}
+        done: {type: boolean}
+        label_ids: {type: array, items: {type: string, format: uuid}}
+        assignee_ids: {type: array, items: {type: string, format: uuid}}
+        tasks: {type: integer}
+        tasks_done: {type: integer}
+        comment_count: {type: integer}
         id: {type: string, format: uuid}
         board_id: {type: string, format: uuid}
         list_id: {type: string, format: uuid}

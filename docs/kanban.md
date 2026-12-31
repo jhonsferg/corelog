@@ -10,6 +10,12 @@ erDiagram
     kanban_boards ||--o{ kanban_board_members : grants
     kanban_boards ||--o{ kanban_lists : has
     kanban_lists ||--o{ kanban_cards : holds
+    kanban_boards ||--o{ kanban_labels : defines
+    kanban_cards }o--o{ kanban_labels : carries
+    kanban_cards }o--o{ users : assigned
+    kanban_cards ||--o{ kanban_checklists : has
+    kanban_checklists ||--o{ kanban_checklist_items : lists
+    kanban_cards ||--o{ kanban_comments : discussed
     users ||--o{ kanban_board_members : receives
 ```
 
@@ -32,10 +38,10 @@ flowchart TD
 | Role | Can |
 | --- | --- |
 | viewer | read the board, its cards and its members |
-| editor | add, change, move, archive and delete lists and cards |
+| editor | add, change, move, archive and delete lists and cards, with their labels, people, dates, checklists and comments |
 | owner | change, archive and delete the board and manage its members |
 
-Guests cannot create boards. The creator of a board owns it, and a board always keeps at least one explicit owner.
+Only editors comment; authors edit their comments, and board owners may delete any. A person can be put in charge of a card only if they can see the board. Guests cannot create boards. The creator of a board owns it, and a board always keeps at least one explicit owner.
 
 ## Order and concurrency
 

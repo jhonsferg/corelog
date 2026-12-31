@@ -1,0 +1,65 @@
+<section class="card-checklists" aria-label="Listas de tareas">
+  <h3 class="card-checklists__heading">Listas de tareas</h3>
+  @for (checklist of checklists(); track checklist.id) {
+    <div class="card-checklists__list">
+      <div class="card-checklists__row">
+        <span class="card-checklists__title">
+          {{ checklist.title }} ({{ done(checklist) }}/{{ checklist.items.length }})
+        </span>
+        @if (editable()) {
+          <p-button
+            icon="pi pi-trash"
+            severity="secondary"
+            size="small"
+            [text]="true"
+            [ariaLabel]="'Eliminar la lista ' + checklist.title"
+            (onClick)="removeChecklist(checklist.id)"
+          />
+        }
+      </div>
+      @for (item of checklist.items; track item.id) {
+        <div class="card-checklists__row">
+          <label class="card-checklists__item" [class.card-checklists__item--done]="item.done">
+            <input
+              type="checkbox"
+              [checked]="item.done"
+              [disabled]="!editable()"
+              (change)="toggle(item.id, $any($event.target).checked)"
+            />
+            {{ item.text }}
+          </label>
+          @if (editable()) {
+            <p-button
+              icon="pi pi-times"
+              severity="secondary"
+              size="small"
+              [text]="true"
+              [ariaLabel]="'Eliminar la tarea ' + item.text"
+              (onClick)="removeItem(item.id)"
+            />
+          }
+        </div>
+      }
+      @if (editable()) {
+        <input
+          #item
+          pInputText
+          placeholder="Nueva tarea y Enter"
+          [attr.aria-label]="'Nueva tarea en ' + checklist.title"
+          maxlength="500"
+          (keydown.enter)="addItem(checklist.id, item)"
+        />
+      }
+    </div>
+  }
+  @if (editable()) {
+    <input
+      #title
+      pInputText
+      placeholder="Nueva lista de tareas y Enter"
+      aria-label="Título de la lista de tareas nueva"
+      maxlength="120"
+      (keydown.enter)="addChecklist(title)"
+    />
+  }
+</section>

@@ -1,4 +1,5 @@
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
+import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -17,8 +18,11 @@ import {
   type KanbanBoardContent,
   type KanbanBoardInput,
   type KanbanCard,
+  type KanbanCardDetail,
+  type KanbanLabel,
   type KanbanList,
 } from '@corelog/core';
+import { toIsoDate } from '@corelog/ui/date-field';
 import { ConfirmModal } from '@corelog/ui/confirm-modal';
 import { ErrorState } from '@corelog/ui/error-state';
 import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
@@ -30,7 +34,10 @@ import { Observable, map } from 'rxjs';
 
 import { ArchivedDialog } from '../archived-dialog/archived-dialog';
 import { BoardFormDialog } from '../board-form-dialog/board-form-dialog';
+import { CardChecklists } from '../card-checklists/card-checklists';
+import { CardComments } from '../card-comments/card-comments';
 import { CardPanel, type CardSave } from '../card-panel/card-panel';
+import { CardProperties } from '../card-properties/card-properties';
 import { MembersDialog } from '../members-dialog/members-dialog';
 import { afterIdAt, moveCard, moveList } from './board-moves';
 
@@ -50,11 +57,15 @@ interface PendingDelete {
     ArchivedDialog,
     BoardFormDialog,
     Button,
+    CardChecklists,
+    CardComments,
     CardPanel,
+    CardProperties,
     CdkDrag,
     CdkDragHandle,
     CdkDropList,
     ConfirmModal,
+    DatePipe,
     ErrorState,
     InputText,
     LoadingSkeleton,
@@ -108,7 +119,17 @@ export class BoardPage {
         .find((card) => card.id === this.openCardId()) ?? null,
   );
 
+  /** Checklists and comments of the open card. */
+  protected readonly detail = signal<KanbanCardDetail | null>(null);
+
   constructor() {
+    effect(() => {
+      this.openCardId();
+      untracked(() => {
+        this.detail.set(null);
+        this.loadDetail();
+      });
+    });
     effect(() => {
       this.boardId();
       untracked(() => {
@@ -135,6 +156,31 @@ export class BoardPage {
         if (board.id === this.boardId()) this.board.set(board);
       },
       error: () => this.failed.set(true),
+    });
+  }
+
+  /** Reloads the open card and the board, whose tiles summarise it. */
+  protected cardChanged(): void {
+    this.loadDetail();
+    this.load();
+  }
+
+  protected labelsOf(card: KanbanCard): KanbanLabel[] {
+    return (this.board()?.labels ?? []).filter((label) => card.labelIds.includes(label.id));
+  }
+
+  protected overdue(card: KanbanCard): boolean {
+    return !card.done && card.dueDate !== null && card.dueDate < toIsoDate(new Date());
+  }
+
+  private loadDetail(): void {
+    const id = this.openCardId();
+    if (!id) return;
+    this.api.getCard(id).subscribe({
+      next: (detail) => {
+        if (detail.id === this.openCardId()) this.detail.set(detail);
+      },
+      error: (error: unknown) => this.notify.error(error),
     });
   }
 

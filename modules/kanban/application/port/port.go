@@ -23,6 +23,8 @@ type BoardWithGrant struct {
 
 // Repository stores boards, lists and cards. Every method joins the transaction of the context.
 type Repository interface {
+	Details
+
 	OrgRole(ctx context.Context, organizationID, userID uuid.UUID) (string, error)
 
 	ListBoards(ctx context.Context, organizationID, userID uuid.UUID, archived bool) ([]BoardWithGrant, error)

@@ -132,6 +132,15 @@ type Card struct {
 	Version     int
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
+	// DueDate is a calendar day (DateLayout), or nil.
+	DueDate *string
+	Done    bool
+
+	LabelIDs     []uuid.UUID
+	AssigneeIDs  []uuid.UUID
+	Tasks        int
+	TasksDone    int
+	CommentCount int
 }
 
 // Member is a user with a role on a board.

@@ -9,6 +9,13 @@ const card = (id: string, listId: string) => ({
   description: '',
   archived: false,
   version: 1,
+  dueDate: null,
+  done: false,
+  labelIds: [],
+  assigneeIds: [],
+  tasks: 0,
+  tasksDone: 0,
+  commentCount: 0,
 });
 
 const lists: KanbanList[] = [

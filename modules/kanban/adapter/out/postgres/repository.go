@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -224,19 +225,66 @@ type cardRow struct {
 	Version     int        `db:"version"`
 	CreatedAt   time.Time  `db:"created_at"`
 	UpdatedAt   time.Time  `db:"updated_at"`
+	DueDate     *string    `db:"due_date"`
+	Done        bool       `db:"done"`
+	LabelIDs    string     `db:"label_ids"`
+	AssigneeIDs string     `db:"assignee_ids"`
+	Tasks       int        `db:"tasks"`
+	TasksDone   int        `db:"tasks_done"`
+	Comments    int        `db:"comment_count"`
 }
 
-const cardColumns = `id, board_id, list_id, rank, title, description, archived_at, version, created_at, updated_at`
+func (c cardRow) card() (domain.Card, error) {
+	labels, err := parseIDs(c.LabelIDs)
+	if err != nil {
+		return domain.Card{}, err
+	}
+	assignees, err := parseIDs(c.AssigneeIDs)
+	return domain.Card{
+		ID: c.ID, BoardID: c.BoardID, ListID: c.ListID, Rank: c.Rank, Title: c.Title, Description: c.Description,
+		ArchivedAt: c.ArchivedAt, Version: c.Version, CreatedAt: c.CreatedAt, UpdatedAt: c.UpdatedAt,
+		DueDate: c.DueDate, Done: c.Done, LabelIDs: labels, AssigneeIDs: assignees,
+		Tasks: c.Tasks, TasksDone: c.TasksDone, CommentCount: c.Comments,
+	}, err
+}
+
+// parseIDs reads the comma separated identifiers of an aggregated column.
+func parseIDs(joined string) ([]uuid.UUID, error) {
+	ids := []uuid.UUID{}
+	if joined == "" {
+		return ids, nil
+	}
+	for _, part := range strings.Split(joined, ",") {
+		id, err := uuid.Parse(part)
+		if err != nil {
+			return nil, err
+		}
+		ids = append(ids, id)
+	}
+	return ids, nil
+}
+
+const cardColumns = `c.id, c.board_id, c.list_id, c.rank, c.title, c.description, c.archived_at, c.version, c.created_at, c.updated_at,
+	to_char(c.due_date, 'YYYY-MM-DD') AS due_date, c.done,
+	COALESCE((SELECT string_agg(cl.label_id::text, ',' ORDER BY cl.label_id) FROM kanban_card_labels cl WHERE cl.card_id = c.id), '') AS label_ids,
+	COALESCE((SELECT string_agg(a.user_id::text, ',' ORDER BY a.user_id) FROM kanban_card_assignees a WHERE a.card_id = c.id), '') AS assignee_ids,
+	(SELECT count(*) FROM kanban_checklists k JOIN kanban_checklist_items i ON i.checklist_id = k.id WHERE k.card_id = c.id) AS tasks,
+	(SELECT count(*) FROM kanban_checklists k JOIN kanban_checklist_items i ON i.checklist_id = k.id WHERE k.card_id = c.id AND i.done) AS tasks_done,
+	(SELECT count(*) FROM kanban_comments m WHERE m.card_id = c.id) AS comment_count`
 
 // Cards returns every card of the board, in the order of their lists.
 func (r *Repository) Cards(ctx context.Context, boardID uuid.UUID) ([]domain.Card, error) {
 	var rows []cardRow
-	if err := sqlx.SelectContext(ctx, r.q(ctx), &rows, `SELECT `+cardColumns+` FROM kanban_cards WHERE board_id = $1 ORDER BY list_id, rank`, boardID); err != nil {
+	if err := sqlx.SelectContext(ctx, r.q(ctx), &rows, `SELECT `+cardColumns+` FROM kanban_cards c WHERE c.board_id = $1 ORDER BY c.list_id, c.rank`, boardID); err != nil {
 		return nil, err
 	}
 	cards := make([]domain.Card, len(rows))
 	for i, row := range rows {
-		cards[i] = domain.Card(row)
+		card, err := row.card()
+		if err != nil {
+			return nil, err
+		}
+		cards[i] = card
 	}
 	return cards, nil
 }
@@ -244,8 +292,11 @@ func (r *Repository) Cards(ctx context.Context, boardID uuid.UUID) ([]domain.Car
 // Card returns one card.
 func (r *Repository) Card(ctx context.Context, id uuid.UUID) (domain.Card, error) {
 	var row cardRow
-	err := r.one(ctx, &row, domain.ErrCardNotFound, `SELECT `+cardColumns+` FROM kanban_cards WHERE id = $1`, id)
-	return domain.Card(row), err
+	err := r.one(ctx, &row, domain.ErrCardNotFound, `SELECT `+cardColumns+` FROM kanban_cards c WHERE c.id = $1`, id)
+	if err != nil {
+		return domain.Card{}, err
+	}
+	return row.card()
 }
 
 // CardPositions returns the order of the cards of a list, archived ones included.
