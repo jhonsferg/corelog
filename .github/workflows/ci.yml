@@ -105,7 +105,7 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: Check formatting
-        run: npm run format:check
+        run: npm run format:check || { npx prettier --write . >/dev/null; git diff; exit 1; }
 
       - name: Build libraries
         run: npm run build:libs
