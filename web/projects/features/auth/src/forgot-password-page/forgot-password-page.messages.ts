@@ -6,8 +6,7 @@ export const FORGOT_PASSWORD_MESSAGES = defineMessages(
     subtitle: 'Te enviaremos un enlace para elegir una contraseña nueva.',
     switchText: '¿Ya la recordaste?',
     switchLabel: 'Iniciar sesión',
-    sent:
-      'Si el correo está registrado, recibirás un mensaje con las instrucciones. Revisa también la carpeta de correo no deseado.',
+    sent: 'Si el correo está registrado, recibirás un mensaje con las instrucciones. Revisa también la carpeta de correo no deseado.',
     resendIn: (seconds: number) => `Reenviar en ${seconds} s`,
     resend: 'Reenviar el correo',
     useAnotherEmail: 'Usar otro correo',
@@ -22,8 +21,7 @@ export const FORGOT_PASSWORD_MESSAGES = defineMessages(
     subtitle: "We'll send you a link to choose a new password.",
     switchText: 'Remember it now?',
     switchLabel: 'Sign in',
-    sent:
-      'If the email is registered, you will receive a message with instructions. Check your spam folder too.',
+    sent: 'If the email is registered, you will receive a message with instructions. Check your spam folder too.',
     resendIn: (seconds: number) => `Resend in ${seconds} s`,
     resend: 'Resend the email',
     useAnotherEmail: 'Use another email',
