@@ -1,35 +1,29 @@
 <div class="project-matrix">
   <app-section
-    title="Permisos del proyecto"
-    description="Marca qué puede hacer cada rol. Los cambios no se aplican hasta que los guardes."
-    ariaLabel="Permisos del proyecto"
+    [title]="t().title"
+    [description]="t().description"
+    [ariaLabel]="t().ariaLabel"
   >
     @if (loading()) {
       <app-loading-skeleton variant="table" [rows]="8" />
     } @else if (failed()) {
-      <app-error-state
-        message="No se pudieron cargar los permisos."
-        [canRetry]="true"
-        (retry)="retry()"
-      />
+      <app-error-state [message]="t().loadFailed" [canRetry]="true" (retry)="retry()" />
     } @else {
       <div class="project-matrix__bar">
         <span class="project-matrix__state" data-testid="permissions-default-state">
           @if (isDefault()) {
-            <app-lozenge tone="success">Permisos estándar</app-lozenge>
-            <span class="project-matrix__state-text">Este proyecto no tiene cambios propios.</span>
+            <app-lozenge tone="success">{{ t().standard }}</app-lozenge>
+            <span class="project-matrix__state-text">{{ t().noOwnChanges }}</span>
           } @else {
-            <app-lozenge tone="warning">Personalizados</app-lozenge>
-            <span class="project-matrix__state-text"
-              >Este proyecto se aparta de los permisos estándar.</span
-            >
+            <app-lozenge tone="warning">{{ t().custom }}</app-lozenge>
+            <span class="project-matrix__state-text">{{ t().customText }}</span>
           }
         </span>
         @if (canEdit()) {
           <span class="project-matrix__actions">
             <p-button
               type="button"
-              label="Restaurar estándar"
+              [label]="t().restoreStandard"
               icon="pi pi-refresh"
               severity="secondary"
               [disabled]="!canReset() || busy()"
@@ -38,14 +32,14 @@
             />
             <p-button
               type="button"
-              label="Descartar"
+              [label]="t().discard"
               severity="secondary"
               [disabled]="!dirty() || busy()"
               (onClick)="discard()"
             />
             <p-button
               type="button"
-              label="Guardar cambios"
+              [label]="t().save"
               [disabled]="!dirty() || problems().length > 0 || busy()"
               (onClick)="askSave()"
               data-testid="permissions-save"
@@ -74,22 +68,20 @@
       }
       @if (dirty()) {
         <p class="project-matrix__dirty" role="status">
-          Tienes {{ changes().length }}
-          {{ changes().length === 1 ? 'permiso modificado' : 'permisos modificados' }} sin guardar.
+          {{
+            changes().length === 1
+              ? t().dirtyOne(changes().length)
+              : t().dirtyMany(changes().length)
+          }}
         </p>
       }
 
-      <div
-        class="project-matrix__scroll"
-        tabindex="0"
-        role="region"
-        aria-label="Matriz de permisos"
-      >
+      <div class="project-matrix__scroll" tabindex="0" role="region" [attr.aria-label]="t().matrixRegion">
         <table class="project-matrix__table" data-testid="permissions-matrix">
           <thead>
             <tr>
-              <th scope="col" class="project-matrix__corner">Permiso</th>
-              @for (column of columns; track column.key) {
+              <th scope="col" class="project-matrix__corner">{{ t().permissionHeader }}</th>
+              @for (column of columns(); track column.key) {
                 <th
                   scope="col"
                   class="project-matrix__col"
@@ -106,7 +98,7 @@
               <tr>
                 <th
                   scope="colgroup"
-                  [attr.colspan]="columns.length + 1"
+                  [attr.colspan]="columns().length + 1"
                   class="project-matrix__group"
                 >
                   {{ group.label }}
@@ -124,7 +116,7 @@
                       }}</span>
                     }
                   </th>
-                  @for (column of columns; track column.key; let col = $index) {
+                  @for (column of columns(); track column.key; let col = $index) {
                     <td
                       class="project-matrix__cell"
                       [class.project-matrix__cell--special]="column.special"
@@ -150,30 +142,19 @@
           }
         </table>
       </div>
-      <p class="project-matrix__legend">
-        Las últimas tres columnas solo aplican sobre cada incidencia: quien la creó, su responsable
-        o quien la sigue. Los candados indican permisos que el líder siempre conserva.
-      </p>
+      <p class="project-matrix__legend">{{ t().legend }}</p>
     }
   </app-section>
 
   <app-dialog
     size="md"
     [open]="pending() !== null"
-    [heading]="
-      pending() === 'reset'
-        ? 'Restaurar los permisos estándar'
-        : 'Revisa los cambios antes de guardar'
-    "
-    [subtitle]="
-      pending() === 'reset'
-        ? 'Se descartan las reglas propias del proyecto y vuelven las estándar.'
-        : 'Esto es lo que cambia para el proyecto.'
-    "
+    [heading]="pending() === 'reset' ? t().resetHeading : t().saveHeading"
+    [subtitle]="pending() === 'reset' ? t().resetSubtitle : t().saveSubtitle"
     (closeRequested)="cancelPending()"
   >
     @if (previewChanges().length === 0) {
-      <p class="project-matrix__empty">No hay diferencias con lo que ya está guardado.</p>
+      <p class="project-matrix__empty">{{ t().noDifferences }}</p>
     } @else {
       <ul class="project-matrix__diff" data-testid="permissions-diff">
         @for (change of previewChanges(); track change.permission) {
@@ -182,13 +163,13 @@
             @if (change.added.length > 0) {
               <span class="project-matrix__diff-line project-matrix__diff-line--added">
                 <i class="pi pi-plus" aria-hidden="true"></i>
-                <span>Ahora pueden: {{ namesOf(change.added) }}</span>
+                <span>{{ t().nowAllowed(namesOf(change.added)) }}</span>
               </span>
             }
             @if (change.removed.length > 0) {
               <span class="project-matrix__diff-line project-matrix__diff-line--removed">
                 <i class="pi pi-minus" aria-hidden="true"></i>
-                <span>Dejan de poder: {{ namesOf(change.removed) }}</span>
+                <span>{{ t().noLonger(namesOf(change.removed)) }}</span>
               </span>
             }
           </li>
@@ -197,14 +178,14 @@
     }
     <p-button
       dialogFooter
-      label="Cancelar"
+      [label]="t().cancel"
       severity="secondary"
       [disabled]="busy()"
       (onClick)="cancelPending()"
     />
     <p-button
       dialogFooter
-      [label]="pending() === 'reset' ? 'Restaurar' : 'Guardar cambios'"
+      [label]="pending() === 'reset' ? t().restore : t().save"
       [loading]="busy()"
       (onClick)="confirm()"
       data-testid="permissions-confirm"
