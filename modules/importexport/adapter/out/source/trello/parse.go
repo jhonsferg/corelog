@@ -140,7 +140,7 @@ func convert(b *board) (external.Workspace, error) {
 		index[iss.Ref] = i
 	}
 	c.attachComments(issues, index, b.Actions)
-	attachFiles(issues, index, b.Attachments)
+	attachFiles(issues, index, attachmentsOf(b))
 
 	name := oneLine(b.Name)
 	if name == "" {
@@ -436,14 +436,39 @@ func (c *converter) author(id string, creator *member) string {
 	return id
 }
 
-// attachFiles lists the attachments of the issues. Files are never downloaded.
+// attachmentsOf gathers the attachments of every card: the board-level array first, then the per-card arrays.
+// Each entry carries the id of its card in IDCard.
+func attachmentsOf(b *board) []attachment {
+	out := append([]attachment(nil), b.Attachments...)
+	for _, cd := range b.Cards {
+		for _, at := range cd.Attachments {
+			at.IDCard = cd.ID
+			out = append(out, at)
+		}
+	}
+	return out
+}
+
+// attachFiles lists the attachments of the issues. The same attachment can appear at board level and inside its
+// card, so entries are deduplicated by card and attachment id, or by card, name and URL when there is no id.
+// Files are never downloaded.
 func attachFiles(issues []external.Issue, index map[string]int, files []attachment) {
+	type key struct{ card, id, name, url string }
+	seen := map[key]bool{}
 	for _, at := range files {
 		i, ok := index[at.IDCard]
 		name, url := oneLine(at.Name), clean(at.URL)
 		if !ok || (name == "" && url == "") {
 			continue
 		}
+		k := key{card: at.IDCard, id: at.ID}
+		if at.ID == "" {
+			k = key{card: at.IDCard, name: name, url: url}
+		}
+		if seen[k] {
+			continue
+		}
+		seen[k] = true
 		issues[i].Attachments = append(issues[i].Attachments, external.Attachment{Name: name, URL: url})
 	}
 }
