@@ -50,10 +50,7 @@ export function accessRowsOf(
     );
 }
 
-export function teamRowsOf(
-  teamRoles: readonly ProjectTeamRole[],
-  locale = 'es',
-): TeamAccessRow[] {
+export function teamRowsOf(teamRoles: readonly ProjectTeamRole[], locale = 'es'): TeamAccessRow[] {
   return teamRoles
     .map((item) => ({ teamId: item.teamId, name: item.teamName, role: item.role }))
     .sort((a, b) => a.name.localeCompare(b.name, locale));
