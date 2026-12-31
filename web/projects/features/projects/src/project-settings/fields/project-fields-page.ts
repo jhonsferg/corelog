@@ -242,7 +242,8 @@ export class ProjectFieldsPage {
         layout.items.map((item) => ({
           kind: item.kind,
           key: (item.kind === 'system' ? item.key : item.fieldId) ?? '',
-          name: item.kind === 'system' ? this.systemLabel(item.key ?? undefined, item.name) : item.name,
+          name:
+            item.kind === 'system' ? this.systemLabel(item.key ?? undefined, item.name) : item.name,
           required: item.required,
         })),
       );
