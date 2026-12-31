@@ -10,11 +10,13 @@ export const NOTIFICATIONS_SECTION_MESSAGES = defineMessages(
     loading: 'Cargando preferencias...',
     emailTitle: 'Correo',
     emailHint:
-      'Inmediato envía un correo por cada aviso. El resumen diario reúne los avisos del día en un solo correo.',
+      'Inmediato envía un correo por cada aviso. ' +
+      'El resumen diario reúne los avisos del día en un solo correo.',
     digestNote: 'El resumen diario se envía a las 08:00 UTC (hora universal) y no se puede cambiar.',
     ownTitle: 'Notificarme de mis propias acciones',
     ownHint:
-      'Por defecto no recibes avisos de lo que haces tú mismo. Actívalo si quieres verlos también.',
+      'Por defecto no recibes avisos de lo que haces tú mismo. ' +
+      'Actívalo si quieres verlos también.',
     modes: {
       immediate: 'Inmediato',
       daily: 'Resumen diario',
@@ -36,11 +38,13 @@ export const NOTIFICATIONS_SECTION_MESSAGES = defineMessages(
     loading: 'Loading preferences...',
     emailTitle: 'Email',
     emailHint:
-      'Immediate sends one email for each notice. The daily summary gathers the day’s notices into one email.',
+      'Immediate sends one email for each notice. ' +
+      'The daily summary gathers the day’s notices into one email.',
     digestNote: 'The daily summary is sent at 08:00 UTC (universal time) and cannot be changed.',
     ownTitle: 'Notify me about my own actions',
     ownHint:
-      'By default you do not get notices about what you do yourself. Turn it on if you want to see them too.',
+      'By default you do not get notices about what you do yourself. ' +
+      'Turn it on if you want to see them too.',
     modes: {
       immediate: 'Immediate',
       daily: 'Daily summary',
