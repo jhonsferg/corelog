@@ -9,6 +9,7 @@ import {
   RuleParamSpec,
   STANDARD_FIELD_OPTIONS,
   WorkflowRule,
+  injectMessages,
   newRule,
   ruleFieldError,
   ruleSpec,
@@ -19,6 +20,8 @@ import { AppTooltip } from '@corelog/ui/tooltip';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Textarea } from 'primeng/textarea';
+
+import { RULE_LIST_MESSAGES } from './rule-list.messages';
 
 let nextRuleListId = 0;
 
@@ -45,6 +48,7 @@ export class WorkflowRuleList {
 
   readonly rulesChange = output<readonly WorkflowRule[]>();
 
+  protected readonly t = injectMessages(RULE_LIST_MESSAGES);
   protected readonly listId = `workflow-rules-${nextRuleListId++}`;
   protected readonly roleOptions = PROJECT_ROLE_OPTIONS;
   protected readonly permissionOptions: readonly SelectFieldOption[] = PERMISSION_OPTIONS;
@@ -56,7 +60,7 @@ export class WorkflowRuleList {
     specsOfKind(this.kind()).map((spec) => ({ value: spec.type, label: spec.label })),
   );
   protected readonly resolutionOptions = computed<SelectFieldOption[]>(() => [
-    { value: DEFAULT_DONE_RESOLUTION, label: 'Hecho (resolución predeterminada)' },
+    { value: DEFAULT_DONE_RESOLUTION, label: this.t().resolutionDefault },
     ...this.resolutions(),
   ]);
 
