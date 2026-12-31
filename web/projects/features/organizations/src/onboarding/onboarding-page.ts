@@ -8,24 +8,25 @@ import {
   signal,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AuthStore, LOCATION_ASSIGN, OrganizationStore } from '@corelog/core';
+import { AuthStore, LOCATION_ASSIGN, OrganizationStore, injectMessages } from '@corelog/core';
 import { PageContainer } from '@corelog/ui/page-container';
 import { Button } from 'primeng/button';
 
 import { ChooseStep } from './choose-step';
 import { InviteStep } from './invite-step';
+import { ONBOARDING_PAGE_MESSAGES } from './onboarding-page.messages';
 import { OrgFormStep } from './org-form-step';
 
 interface StepInfo {
-  readonly title: string;
+  readonly key: 'stepChoose' | 'stepOrganization' | 'stepTeam' | 'stepFinish';
   readonly optional: boolean;
 }
 
 const STEPS: readonly StepInfo[] = [
-  { title: 'Elegir', optional: false },
-  { title: 'Organización', optional: false },
-  { title: 'Equipo', optional: true },
-  { title: 'Finalizar', optional: false },
+  { key: 'stepChoose', optional: false },
+  { key: 'stepOrganization', optional: false },
+  { key: 'stepTeam', optional: true },
+  { key: 'stepFinish', optional: false },
 ];
 
 /** Photograph beside each step of the wizard. */
@@ -61,7 +62,13 @@ export class OnboardingPage {
   private readonly orgs = inject(OrganizationStore);
   private readonly route = inject(ActivatedRoute);
 
-  protected readonly steps = STEPS;
+  protected readonly t = injectMessages(ONBOARDING_PAGE_MESSAGES);
+  protected readonly steps = computed(() =>
+    STEPS.map((step) => ({
+      title: this.t()[step.key],
+      optional: step.optional,
+    })),
+  );
   protected readonly org = this.orgs.currentOrg;
   /** Opened from the organization switcher: the user already has a workspace to go back to. */
   protected readonly canCancel = this.route.snapshot.queryParamMap.get('new') !== null;
@@ -70,8 +77,8 @@ export class OnboardingPage {
   protected readonly phone = signal(false);
   protected readonly art = computed(() => ART[this.step()]);
   protected readonly orgName = computed(() => this.org()?.name ?? null);
-  protected readonly stepLabel = computed(
-    () => `Paso ${this.step() + 1} de ${STEPS.length}: ${STEPS[this.step()].title}`,
+  protected readonly stepLabel = computed(() =>
+    this.t().stepLabel(this.step() + 1, STEPS.length, this.steps()[this.step()].title),
   );
 
   constructor() {
