@@ -41,12 +41,41 @@
       @switch (step()) {
         @case (0) {
           <div class="import-page__step" data-testid="import-step-upload">
+            <fieldset class="import-page__sources" data-testid="import-sources">
+              <legend class="import-page__legend">{{ t().sourceQuestion }}</legend>
+              <div class="import-page__choices">
+                @for (option of sources; track option) {
+                  <label
+                    class="import-page__choice"
+                    [class.import-page__choice--selected]="source() === option"
+                  >
+                    <input
+                      class="import-page__radio"
+                      type="radio"
+                      name="import-source"
+                      [value]="option"
+                      [checked]="source() === option"
+                      [disabled]="busy()"
+                      [attr.data-testid]="'import-source-' + option"
+                      (change)="selectSource(option)"
+                    />
+                    <span class="import-page__choice-label">
+                      {{ option === 'csv' ? flowTexts().genericCsv : sourceInfo[option].label }}
+                    </span>
+                  </label>
+                }
+              </div>
+              <p class="import-page__note" data-testid="import-source-help">
+                {{ flowTexts().howTo[source()] }}
+              </p>
+            </fieldset>
+
             <div
               class="import-page__drop"
               [class.import-page__drop--active]="dragging()"
               [class.import-page__drop--busy]="busy()"
               role="group"
-              [attr.aria-label]="t().dropAria"
+              [attr.aria-label]="t().dropAria(fileKind())"
               data-testid="import-drop"
               (click)="openPicker()"
               (dragover)="onDragOver($event)"
@@ -57,7 +86,7 @@
               @if (busy()) {
                 <p class="import-page__drop-title">{{ t().reading }}</p>
               } @else {
-                <p class="import-page__drop-title">{{ t().dropTitle }}</p>
+                <p class="import-page__drop-title">{{ t().dropTitle(fileKind()) }}</p>
                 <p class="import-page__drop-text">{{ t().dropText }}</p>
               }
               <p-button
@@ -73,14 +102,18 @@
               #picker
               class="import-page__input"
               type="file"
-              accept=".csv,text/csv"
+              [attr.accept]="accept()"
               tabindex="-1"
               aria-hidden="true"
               data-testid="import-file"
               (change)="onPicked($event)"
             />
             <ul class="import-page__rules">
-              <li>{{ t().rulesFormat }}</li>
+              @if (source() === 'csv') {
+                <li>{{ t().rulesFormat }}</li>
+              } @else {
+                <li>{{ t().rulesExport(fileKind(), sourceInfo[source()].label) }}</li>
+              }
               <li>{{ t().rulesMaxSize(maxText) }}</li>
               <li>{{ t().rulesSummary }}</li>
             </ul>
@@ -97,6 +130,27 @@
                   >{{ formatBytes(chosen.size) }} · {{ preview()?.totalRows }} {{ t().rows }}</span
                 >
               </p>
+            }
+            @if (fileSource() !== 'csv') {
+              <p class="import-page__note" data-testid="import-source-note">
+                {{ t().sourceNote }}
+              </p>
+            }
+            @if (warnings().length > 0) {
+              <details
+                class="import-page__warnings"
+                data-testid="import-warnings"
+                [open]="!longWarnings()"
+              >
+                <summary class="import-page__warnings-summary">
+                  {{ t().warningsTitle(warnings().length) }}
+                </summary>
+                <ul class="import-page__warnings-list">
+                  @for (warning of warnings(); track $index) {
+                    <li>{{ warning }}</li>
+                  }
+                </ul>
+              </details>
             }
             @if (preview(); as data) {
               <app-mapping-table

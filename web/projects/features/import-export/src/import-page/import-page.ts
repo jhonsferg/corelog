@@ -18,6 +18,7 @@ import {
   type ImportJob,
   type ImportJobStatus,
   type ImportPreview,
+  type ImportSource,
 } from '@corelog/core';
 import { EmptyState } from '@corelog/ui/empty-state';
 import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
@@ -35,7 +36,9 @@ import { firstValueFrom } from 'rxjs';
 
 import { IMPORT_FLOW_MESSAGES } from '../import-flow.messages';
 import {
+  IMPORT_SOURCES,
   MAX_IMPORT_BYTES,
+  acceptFor,
   checkImportFile,
   formatBytes,
   importIssuesQuery,
@@ -48,6 +51,19 @@ import { IMPORT_PAGE_MESSAGES } from './import-page.messages';
 
 type Step = 0 | 1 | 2 | 3;
 
+/** Order of the source choices; the generic CSV comes first because it is the default. */
+const SOURCE_ORDER: readonly ImportSource[] = [
+  'csv',
+  'jira',
+  'trello',
+  'linear',
+  'asana',
+  'clickup',
+];
+
+/** Warnings shown expanded up to this count; a longer list starts collapsed. */
+const WARNINGS_OPEN_MAX = 3;
+
 /** Consecutive failed progress reads tolerated before the person is told. */
 const MAX_POLL_FAILURES = 3;
 
@@ -56,9 +72,10 @@ function sleep(ms: number): Promise<void> {
 }
 
 /**
- * Import of issues from a CSV file in four steps: upload, map the columns, review a dry run (counts and the rows
- * that would fail) and the real import with live progress. A file is validated by the server once: the dry run
- * and the real import are two jobs over the same file, so the wizard keeps the file until it ends.
+ * Import of issues from a CSV file or another tool's export, in four steps: choose the source and upload,
+ * map the columns, review a dry run (counts and the rows that would fail) and the real import with live
+ * progress. A file is validated by the server once: the dry run and the real import are two jobs over the
+ * same file, so the wizard keeps the file until it ends.
  */
 @Component({
   selector: 'app-import-page',
@@ -105,11 +122,18 @@ export class ImportPage {
   protected get statusText(): Readonly<Record<ImportJobStatus, string>> {
     return this.statusTexts();
   }
+  protected readonly flowTexts = this.flow;
+  protected readonly sources = SOURCE_ORDER;
+  protected readonly sourceInfo = IMPORT_SOURCES;
   protected readonly maxText = formatBytes(MAX_IMPORT_BYTES);
   protected readonly formatBytes = formatBytes;
   protected readonly percent = progressPercent;
 
   protected readonly step = signal<Step>(0);
+  /** Tool chosen on the first step; the file must come from it. */
+  protected readonly source = signal<ImportSource>('csv');
+  /** Tool the uploaded file was checked against; the real import reuses it. */
+  protected readonly fileSource = signal<ImportSource>('csv');
   protected readonly file = signal<File | null>(null);
   protected readonly preview = signal<ImportPreview | null>(null);
   protected readonly mapping = signal<FieldMapping>({});
@@ -126,6 +150,12 @@ export class ImportPage {
   protected readonly archived = this.current.isArchived;
   protected readonly ready = computed(() => this.current.permissionsLoaded());
   protected readonly mappingReady = computed(() => missingRequired(this.mapping()).length === 0);
+  protected readonly accept = computed(() => acceptFor(this.source()));
+  protected readonly fileKind = computed(() =>
+    IMPORT_SOURCES[this.source()].extension === 'json' ? 'JSON' : 'CSV',
+  );
+  protected readonly warnings = computed(() => this.preview()?.warnings ?? []);
+  protected readonly longWarnings = computed(() => this.warnings().length > WARNINGS_OPEN_MAX);
   protected readonly issuesLink = computed(() => {
     const project = this.current.project();
     const job = this.result();
@@ -137,6 +167,12 @@ export class ImportPage {
   }
 
   // Step 1.
+
+  protected selectSource(source: ImportSource): void {
+    if (this.busy()) return;
+    this.source.set(source);
+    this.error.set(null);
+  }
 
   protected openPicker(): void {
     this.picker()?.nativeElement.click();
@@ -164,7 +200,8 @@ export class ImportPage {
   protected async upload(file: File): Promise<void> {
     const project = this.current.projectId();
     if (!project || this.busy()) return;
-    const problem = checkImportFile(file, this.flow());
+    const source = this.source();
+    const problem = checkImportFile(file, source, this.flow());
     if (problem) {
       this.error.set(problem);
       return;
@@ -172,8 +209,9 @@ export class ImportPage {
     this.busy.set(true);
     this.error.set(null);
     try {
-      const preview = await firstValueFrom(this.api.upload(project, file));
+      const preview = await firstValueFrom(this.api.upload(project, file, source));
       this.file.set(file);
+      this.fileSource.set(source);
       this.preview.set(preview);
       this.mapping.set(pruneMapping(preview.suggestedMapping, preview.columns));
       this.step.set(1);
@@ -225,7 +263,7 @@ export class ImportPage {
     this.step.set(3);
     try {
       // The dry run consumed the first job: the same file becomes a new one for the real import.
-      const preview = await firstValueFrom(this.api.upload(project, file));
+      const preview = await firstValueFrom(this.api.upload(project, file, this.fileSource()));
       const started = await firstValueFrom(
         this.api.start(
           project,

@@ -19,6 +19,7 @@ const PREVIEW: ImportPreview = {
   suggestedMapping: { summary: 'Titulo', priority: 'Prioridad', labels: 'Inexistente' },
   totalRows: 3,
   delimiter: ',',
+  warnings: [],
 };
 
 function job(patch: Partial<ImportJob> = {}): ImportJob {
@@ -128,6 +129,41 @@ describe('ImportPage', () => {
     );
     expect(el.querySelector('[data-testid="import-created"]')?.textContent).toContain('2');
     expect(el.querySelector('[data-testid="import-open-issues"]')).not.toBeNull();
+  });
+
+  it('uploads a Trello export with its source, refuses a CSV and shows the warnings', async () => {
+    const { fixture, api, el } = setup();
+    api.upload.mockReturnValueOnce(
+      of({ ...PREVIEW, warnings: ['Las etiquetas de la tarjeta 2 no se importan.'] }),
+    );
+    el.querySelector<HTMLInputElement>('[data-testid="import-source-trello"]')!.click();
+    await settle(fixture);
+    const input = el.querySelector<HTMLInputElement>('[data-testid="import-file"]');
+    expect(input?.getAttribute('accept')).toBe('.json,application/json');
+
+    pick(el, new File(['a,b'], 'tablero.csv'));
+    await settle(fixture);
+    expect(api.upload).not.toHaveBeenCalled();
+    expect(el.querySelector('[data-testid="import-error"]')?.textContent).toContain('JSON');
+
+    pick(el, new File(['{}'], 'tablero.json'));
+    await settle(fixture);
+    expect(api.upload).toHaveBeenCalledWith('p1', expect.any(File), 'trello');
+    expect(el.querySelector('[data-testid="import-source-note"]')).not.toBeNull();
+    const warnings = el.querySelector<HTMLDetailsElement>('[data-testid="import-warnings"]');
+    expect(warnings?.textContent).toContain('etiquetas');
+    expect(warnings?.open).toBe(true);
+  });
+
+  it('starts a long warning list collapsed', async () => {
+    const { fixture, api, el } = setup();
+    api.upload.mockReturnValueOnce(of({ ...PREVIEW, warnings: ['a', 'b', 'c', 'd'] }));
+    pick(el, new File(['a,b\n1,2'], 'a.csv'));
+    await settle(fixture);
+    const warnings = el.querySelector<HTMLDetailsElement>('[data-testid="import-warnings"]');
+    expect(warnings?.querySelectorAll('li').length).toBe(4);
+    expect(warnings?.open).toBe(false);
+    expect(el.querySelector('[data-testid="import-source-note"]')).toBeNull();
   });
 
   it('tells people without permission that they cannot import', () => {

@@ -10,6 +10,7 @@ import type {
   ImportJobStatus,
   ImportPreview,
   ImportRowError,
+  ImportSource,
 } from '../../models';
 import { backgroundRequest, silentRequest } from '../../utils/silent-request';
 
@@ -34,6 +35,7 @@ interface PreviewDto {
   suggested_mapping?: Record<string, string>;
   total_rows?: number;
   delimiter?: string;
+  warnings?: string[] | null;
 }
 
 function toJob(dto: JobDto): ImportJob {
@@ -100,9 +102,11 @@ export class ImportExportApiService {
     return `${this.baseUrl}/projects/${encodeURIComponent(project)}`;
   }
 
-  upload(project: string, file: File): Observable<ImportPreview> {
+  /** Uploads a file exported from `source`; the server reads it according to that tool's format. */
+  upload(project: string, file: File, source: ImportSource = 'csv'): Observable<ImportPreview> {
     const form = new FormData();
     form.append('file', file, file.name);
+    form.append('source', source);
     return this.http
       .post<{ data: PreviewDto }>(`${this.path(project)}/import/csv`, form, {
         context: silentRequest(),
@@ -115,6 +119,7 @@ export class ImportExportApiService {
           suggestedMapping: data.suggested_mapping ?? {},
           totalRows: data.total_rows ?? 0,
           delimiter: data.delimiter ?? ',',
+          warnings: data.warnings ?? [],
         })),
       );
   }
