@@ -3,30 +3,30 @@ go 1.27.5
 use (
 	.
 	./cmd
-	./platform
-	./modules/project
-	./modules/issue
-	./modules/board
-	./modules/authorization
-	./modules/workflow
-	./modules/user
-	./modules/team
-	./modules/sprint
-	./modules/search
-	./modules/roadmap
-	./modules/report
-	./modules/release
-	./modules/organization
-	./modules/notification
-	./modules/legal
-	./modules/importexport
-	./modules/dashboard
-	./modules/calendar
-	./modules/automation
-	./modules/audit
-	./modules/worklog
-	./modules/webhook
-	./modules/note
-	./modules/favorite
 	./modules/apitoken
+	./modules/audit
+	./modules/authorization
+	./modules/automation
+	./modules/board
+	./modules/calendar
+	./modules/dashboard
+	./modules/favorite
+	./modules/importexport
+	./modules/issue
+	./modules/legal
+	./modules/note
+	./modules/notification
+	./modules/organization
+	./modules/project
+	./modules/release
+	./modules/report
+	./modules/roadmap
+	./modules/search
+	./modules/sprint
+	./modules/team
+	./modules/user
+	./modules/webhook
+	./modules/workflow
+	./modules/worklog
+	./platform
 )
