@@ -173,7 +173,7 @@ func buildApp(cfg *config.Config, db *sqlx.DB, log *slog.Logger, withRouter bool
 	favoriteModule := favorite.NewModule(favoritepostgres.NewRepository(db), favoritepostgres.NewProjectVisibility(db), cfg.Auth.JWTSecret)
 	projectModule.WithRecents(favoriteModule.RecentRecorder)
 	noteModule := note.NewModule(notepostgres.NewRepository(db), notepostgres.NewLinkAccess(db), cfg.Auth.JWTSecret)
-	kanbanModule := kanban.NewModule(db, cfg.Auth.JWTSecret, filepath.Join(attachmentRoot, "kanban"))
+	kanbanModule := kanban.NewModule(db, cfg.Auth.JWTSecret, filepath.Join(attachmentRoot, "kanban"), notificationModule.Service)
 	wireSearch(searchModule, db, noteModule.Search)
 	calendarModule := calendar.NewModule(calendarpostgres.NewCalendarRepository(db), projectAuthorizer, cfg.Auth.JWTSecret)
 	calendarModule.WithEvents(calendarpostgres.NewCalendarRepository(db), projectAuthorizer, clock.RealClock{}, os.Getenv("PUBLIC_URL"))
