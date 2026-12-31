@@ -9,11 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import {
-  ChatApiService,
-  type ChatPublicChannel,
-  OrganizationStore,
-} from '@corelog/core';
+import { ChatApiService, type ChatPublicChannel, OrganizationStore } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { EmptyState } from '@corelog/ui/empty-state';
 import { ErrorState } from '@corelog/ui/error-state';
