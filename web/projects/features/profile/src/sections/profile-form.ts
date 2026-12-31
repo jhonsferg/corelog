@@ -65,7 +65,7 @@ function namesOf(user: User): { firstName: string; lastName: string } {
   if (user.firstName || user.lastName) {
     return { firstName: user.firstName ?? '', lastName: user.lastName ?? '' };
   }
-  const [first = '', ...rest] = user.name.trim().split(/s+/);
+  const [first = '', ...rest] = user.name.trim().split(/\s+/);
   return { firstName: first, lastName: rest.join(' ') };
 }
 
