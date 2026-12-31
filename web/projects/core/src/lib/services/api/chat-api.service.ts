@@ -169,13 +169,11 @@ function toMessage(dto: MessageDto): ChatMessage {
     editedAt: dto.edited_at ?? null,
     createdAt: dto.created_at,
     mentions: (dto.mentions ?? []).map(toMention),
-    reactions: (dto.reactions ?? []).map(
-      (reaction): ChatReaction => ({
-        emoji: reaction.emoji,
-        count: reaction.count,
-        me: reaction.me,
-      }),
-    ),
+    reactions: (dto.reactions ?? []).map((reaction): ChatReaction => ({
+      emoji: reaction.emoji,
+      count: reaction.count,
+      me: reaction.me,
+    })),
   };
 }
 
