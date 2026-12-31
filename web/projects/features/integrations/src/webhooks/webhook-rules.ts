@@ -1,6 +1,11 @@
 import type { WebhookDeliveryStatus } from '@corelog/core';
 import type { Tone } from '@corelog/ui/tone-tag';
 
+import { WEBHOOK_RULES_MESSAGES } from './webhook-rules.messages';
+
+/** Texts of this module; the defaults are Spanish, the pages pass the texts of the current language. */
+export type WebhookRulesTexts = typeof WEBHOOK_RULES_MESSAGES.es;
+
 export interface EventOption {
   readonly value: string;
   readonly label: string;
@@ -49,14 +54,28 @@ export const EVENT_GROUPS: readonly EventGroup[] = [
 
 const ALL_VALUES: readonly string[] = EVENT_GROUPS.flatMap((g) => g.events.map((e) => e.value));
 
-export function eventLabel(value: string): string {
-  if (value === ALL_EVENTS) return 'Todos los eventos';
-  if (value === 'ping') return 'Prueba (ping)';
-  for (const group of EVENT_GROUPS) {
-    const found = group.events.find((e) => e.value === value);
-    if (found) return found.label;
-  }
-  return value;
+export function eventLabel(
+  value: string,
+  texts: WebhookRulesTexts = WEBHOOK_RULES_MESSAGES.es,
+): string {
+  if (value === ALL_EVENTS) return texts.allEvents;
+  if (value === 'ping') return texts.pingEvent;
+  const labels: Readonly<Record<string, string>> = texts.events;
+  return labels[value] ?? value;
+}
+
+/** The event groups with their labels in the given texts. */
+export function eventGroups(texts: WebhookRulesTexts = WEBHOOK_RULES_MESSAGES.es): EventGroup[] {
+  const groupLabels: Readonly<Record<string, string>> = texts.groups;
+  const eventLabels: Readonly<Record<string, string>> = texts.events;
+  return EVENT_GROUPS.map((group) => ({
+    key: group.key,
+    label: groupLabels[group.key] ?? group.key,
+    events: group.events.map((event) => ({
+      value: event.value,
+      label: eventLabels[event.value] ?? event.value,
+    })),
+  }));
 }
 
 /** Selection after toggling one event. Choosing every single event is stored as the wildcard. */
@@ -109,27 +128,22 @@ export function isPrivateHost(host: string): boolean {
 }
 
 /** Live check of the address field. An empty field is not an error yet (the form stays invalid). */
-export function checkWebhookUrl(raw: string): UrlCheck {
+export function checkWebhookUrl(
+  raw: string,
+  texts: WebhookRulesTexts = WEBHOOK_RULES_MESSAGES.es,
+): UrlCheck {
   const text = raw.trim();
   if (text === '') return { valid: false, message: null };
   let url: URL;
   try {
     url = new URL(text);
   } catch {
-    return {
-      valid: false,
-      message: 'Escribe una dirección completa, como https://ejemplo.com/hook.',
-    };
+    return { valid: false, message: texts.urlFormat };
   }
   if (url.protocol !== 'https:' && url.protocol !== 'http:')
-    return { valid: false, message: 'La dirección debe empezar por https:// o http://.' };
-  if (url.username || url.password)
-    return { valid: false, message: 'La dirección no puede incluir usuario ni contraseña.' };
-  if (isPrivateHost(url.hostname))
-    return {
-      valid: false,
-      message: 'No se permiten direcciones privadas ni locales (localhost, 192.168.x.x, 10.x.x.x).',
-    };
+    return { valid: false, message: texts.urlProtocol };
+  if (url.username || url.password) return { valid: false, message: texts.urlCredentials };
+  if (isPrivateHost(url.hostname)) return { valid: false, message: texts.urlPrivate };
   return { valid: true, message: null };
 }
 
@@ -148,6 +162,12 @@ export const DELIVERY_LABELS: Readonly<Record<WebhookDeliveryStatus, string>> = 
   failed: 'Fallida',
   dead: 'Agotada',
 };
+
+export function deliveryLabels(
+  texts: WebhookRulesTexts = WEBHOOK_RULES_MESSAGES.es,
+): Readonly<Record<WebhookDeliveryStatus, string>> {
+  return texts.deliveries;
+}
 
 export const DELIVERY_TONES: Readonly<Record<WebhookDeliveryStatus, Tone>> = {
   pending: 'gold',
