@@ -1,4 +1,9 @@
-<app-dialog [open]="open()" heading="Actividad del tablero" size="lg" (closeRequested)="closed.emit()">
+<app-dialog
+  [open]="open()"
+  heading="Actividad del tablero"
+  size="lg"
+  (closeRequested)="closed.emit()"
+>
   <div class="activity-dialog">
     @if (failed()) {
       <p class="activity-dialog__status activity-dialog__status--error" role="alert">
