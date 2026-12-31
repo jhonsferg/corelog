@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { injectMessages } from '@corelog/core';
 import { ErrorState } from '@corelog/ui/error-state';
 import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
 import { Lozenge } from '@corelog/ui/lozenge';
@@ -6,6 +7,8 @@ import { Section } from '@corelog/ui/section';
 
 import { ProjectSettingsContext } from '../project-settings-context';
 import { ROLE_LABELS, ROLE_ORDER, ROLE_SUMMARIES } from '../settings-copy';
+import { SETTINGS_COPY_MESSAGES } from '../settings-copy.messages';
+import { PROJECT_ROLES_PAGE_MESSAGES } from './project-roles-page.messages';
 import { summarizeRole } from './roles-summary';
 
 /** What each project role can do, explained from the permission scheme of the project. */
@@ -21,6 +24,8 @@ export class ProjectRolesPage {
 
   protected readonly labels = ROLE_LABELS;
   protected readonly summaries = ROLE_SUMMARIES;
+  protected readonly t = injectMessages(PROJECT_ROLES_PAGE_MESSAGES);
+  protected readonly copy = injectMessages(SETTINGS_COPY_MESSAGES);
   protected readonly scheme = this.context.permissions.scheme;
   protected readonly isDefault = this.context.permissions.isDefault;
   protected readonly failed = computed(() => this.context.permissions.schemeError() !== null);
