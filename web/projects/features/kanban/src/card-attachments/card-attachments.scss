@@ -1,0 +1,41 @@
+@use '../../../../ui/styles/mixins' as m;
+
+.card-attachments {
+  @include m.flex-column(3);
+  margin-top: var(--cl-space-4);
+
+  &__heading {
+    margin: 0;
+    font-size: var(--cl-font-body);
+    font-weight: var(--cl-weight-semibold);
+  }
+
+  &__empty,
+  &__size {
+    color: var(--cl-text-subtle);
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cl-space-2);
+  }
+
+  &__file {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__size {
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  &__upload {
+    display: inline-flex;
+    flex-direction: column;
+    gap: var(--cl-space-1);
+    cursor: pointer;
+  }
+}
