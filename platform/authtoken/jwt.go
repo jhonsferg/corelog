@@ -3,6 +3,7 @@ package authtoken
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -79,6 +80,10 @@ func ParseContext(ctx context.Context, secret, tokenString string) (*Claims, err
 		}
 		return []byte(secret), nil
 	})
+	if errors.Is(err, jwt.ErrTokenExpired) && !errors.Is(err, jwt.ErrTokenSignatureInvalid) {
+		// Still an invalid token; the second error tells the middleware that a refresh can help.
+		return nil, fmt.Errorf("%w: %w", ErrInvalidToken, ErrTokenExpired)
+	}
 	if err != nil || !token.Valid {
 		return nil, ErrInvalidToken
 	}
