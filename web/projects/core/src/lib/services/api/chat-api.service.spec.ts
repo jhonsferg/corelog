@@ -68,14 +68,14 @@ describe('ChatApiService', () => {
       },
     });
     expect(summary).toEqual({
-      first: jasmine.objectContaining({
+      first: expect.objectContaining({
         id: 'c1',
         organizationId: 'o1',
         unreadCount: 3,
         mentionCount: 1,
         lastSeq: 7,
         teamId: null,
-        membership: jasmine.objectContaining({
+        membership: expect.objectContaining({
           role: 'owner',
           notifyLevel: 'all',
           lastReadSeq: 4,
@@ -139,7 +139,7 @@ describe('ChatApiService', () => {
       },
     });
     expect(message).toEqual(
-      jasmine.objectContaining({
+      expect.objectContaining({
         id: 'm1',
         conversationId: 'c1',
         author: { id: 'u1', name: 'Ana' },
