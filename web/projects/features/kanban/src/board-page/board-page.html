@@ -61,6 +61,10 @@
       <p class="board-page__notice" role="status">Este tablero está archivado.</p>
     } @else if (current.role === 'viewer') {
       <p class="board-page__notice" role="status">Puedes ver este tablero, pero no modificarlo.</p>
+    } @else if (current.role === 'commenter') {
+      <p class="board-page__notice" role="status">
+        Puedes ver este tablero y comentar en sus tarjetas, pero no modificarlo.
+      </p>
     }
 
     <app-board-filter
@@ -257,7 +261,7 @@
           <app-card-comments
             [cardId]="content.id"
             [comments]="content.comments"
-            [editable]="editable()"
+            [commentable]="commentable()"
             [owner]="current.role === 'owner'"
             (changed)="cardChanged()"
           />
