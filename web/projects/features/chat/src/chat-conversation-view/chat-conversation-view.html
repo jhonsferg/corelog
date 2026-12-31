@@ -2,7 +2,9 @@
   <app-empty-state
     title="Elige una conversación"
     description="Las conversaciones de la organización aparecen a la izquierda."
-  />
+  >
+    <i class="pi pi-comments" icon aria-hidden="true"></i>
+  </app-empty-state>
 } @else if (store.selected(); as conversation) {
   <section class="chat-view" aria-labelledby="chat-view-title">
     <header class="chat-view__header">
@@ -53,7 +55,9 @@
             <app-empty-state
               title="Sin mensajes todavía"
               description="Escribe el primero para empezar la conversación."
-            />
+            >
+              <i class="pi pi-comments" icon aria-hidden="true"></i>
+            </app-empty-state>
           } @else {
             <ol class="chat-view__messages">
               @for (entry of timeline(); track entry.key) {
@@ -141,6 +145,17 @@
             </ol>
           }
         }
+      }
+
+      @if (unseen() > 0) {
+        <div class="chat-view__jump-slot">
+          <p-button
+            class="chat-view__jump"
+            label="Mensajes nuevos"
+            icon="pi pi-arrow-down"
+            (onClick)="jumpToNewest()"
+          />
+        </div>
       }
     </div>
 
