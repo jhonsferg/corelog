@@ -105,10 +105,11 @@ Repository layout:
 
 ```
 corelog/
-├── cmd/
+├── cmd/                      Go module of the binaries
 │   ├── api/                  API composition point and HTTP server
 │   ├── internal/app/         composition root shared by the api and worker binaries
 │   ├── worker/               background runtimes without the public HTTP server
+│   ├── scheduler/            periodic jobs only
 │   ├── seed/                 deterministic data seeding
 │   └── coverage-check/       checks the coverage threshold
 ├── go.work                   Go workspace listing the modules of the repository
@@ -132,7 +133,7 @@ corelog/
 └── openapi.yaml              API contract (OpenAPI 3)
 ```
 
-The repository is a Go workspace: the application (root `go.mod`), `platform/` and one module per feature under `modules/`. `platform/` imports nothing from them, and features live in their own modules. `./...` stops at module boundaries, so use the `work` pattern (`go build work`) to cover every module. After changing dependencies, run `go mod tidy` in each module.
+The repository is a Go workspace: the binaries (`cmd/`), the root module (contracts and migration tests), `platform/` and one module per feature under `modules/`. `platform/` imports nothing from them, and features live in their own modules. `./...` stops at module boundaries, so use the `work` pattern (`go build work`) to cover every module. After changing dependencies, run `go mod tidy` in each module.
 
 Functional modules do not import each other's adapters: each one declares the ports it needs, and `cmd/internal/app` (the composition root shared by `cmd/api` and `cmd/worker`) connects the adapters. Domain events are published to an *outbox* table within the same transaction; background jobs (email, digest, subscriptions, purging) and the SSE stream consume them. Frontend details are in [`web/README.md`](web/README.md).
 
@@ -225,7 +226,7 @@ Backend, from the root `Makefile`:
 
 | Command | Description |
 |---|---|
-| `make run` / `make build` | Runs the API with `go run ./cmd/api` / builds `bin/api` |
+| `make run` / `make build` | Runs the API with `go run ./cmd/api` / builds the three binaries in `bin/` |
 | `make test` | Go tests (every module of the workspace) |
 | `make test-race`, `make test-coverage` | With the race detector and `-p 2` / with coverage and a 70% threshold |
 | `make authz-audit`, `make perf-check` | Route authorization audit and performance with 20,000 issues (they need `CORELOG_TEST_DATABASE_URL`) |

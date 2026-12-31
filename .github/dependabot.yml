@@ -3,6 +3,7 @@ updates:
   - package-ecosystem: gomod
     directories:
       - "/"
+      - "/cmd"
       - "/platform"
       - "/modules/*"
     schedule:

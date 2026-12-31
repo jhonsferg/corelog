@@ -12,7 +12,7 @@ run:
 	go run ./cmd/api
 
 build:
-	go build -o bin/api ./cmd/api
+	go build -o bin/ ./cmd/api ./cmd/worker ./cmd/scheduler
 
 test:
 	go test $(PKGS)

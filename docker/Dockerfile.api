@@ -6,22 +6,24 @@ WORKDIR /src
 COPY go.work go.mod go.sum ./
 COPY platform ./platform
 COPY modules ./modules
+COPY cmd ./cmd
 RUN go mod download
 
-COPY cmd ./cmd
 COPY internal ./internal
 COPY migrations ./migrations
 
-RUN CGO_ENABLED=0 GOOS=linux go build -o /out/api ./cmd/api
+RUN CGO_ENABLED=0 GOOS=linux go build -o /out/ ./cmd/api ./cmd/worker ./cmd/scheduler
 
 FROM alpine:3.20 AS runtime
 RUN apk add --no-cache ca-certificates
 WORKDIR /app
 
-COPY --from=build /out/api ./api
+COPY --from=build /out/ ./
 COPY migrations ./migrations
 
 EXPOSE 8080
 # The same image runs every role: ROLE=all (default), ROLE=http or ROLE=worker (or RUNTIMES=a,b). A process without http serves only /health and
 # /ready on WORKER_HTTP_ADDR (default :8081), so its healthcheck is: wget -q -O /dev/null http://localhost:8081/ready
+# The image also holds ./worker (background runtimes only) and ./scheduler (periodic jobs only): set the
+# entrypoint of a service to run one of them.
 ENTRYPOINT ["./api"]
