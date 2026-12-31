@@ -13,6 +13,7 @@ import {
   KanbanApiService,
   NotificationService,
   OrganizationStore,
+  injectMessages,
   type KanbanBoard,
   type KanbanBoardInput,
 } from '@corelog/core';
@@ -25,6 +26,7 @@ import { Button } from 'primeng/button';
 import { Subscription } from 'rxjs';
 
 import { BoardFormDialog } from '../board-form-dialog/board-form-dialog';
+import { BOARDS_PAGE_MESSAGES } from './boards-page.messages';
 
 /** Kanban boards of the active organization. */
 @Component({
@@ -52,6 +54,7 @@ export class BoardsPage {
   private readonly destroyRef = inject(DestroyRef);
   private request?: Subscription;
 
+  protected readonly t = injectMessages(BOARDS_PAGE_MESSAGES);
   protected readonly boards = signal<KanbanBoard[] | null>(null);
   protected readonly failed = signal(false);
   protected readonly archived = signal(false);
