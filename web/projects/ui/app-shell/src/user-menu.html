@@ -1,11 +1,11 @@
 @if (user(); as current) {
-  <app-dropdown-menu [label]="'Cuenta de ' + current.name" align="end">
+  <app-dropdown-menu [label]="t().account(current.name)" align="end">
     <button
       appMenuTrigger
       type="button"
       class="user-menu__trigger"
-      [attr.aria-label]="'Menú de ' + current.name"
-      appTooltip="Tu cuenta"
+      [attr.aria-label]="t().menuOf(current.name)"
+      [appTooltip]="t().yourAccount"
     >
       <app-avatar
         [id]="current.id"
@@ -35,14 +35,14 @@
 
     <button type="button" class="user-menu__item" role="menuitem" (click)="goToProfile()">
       <app-shell-icon class="user-menu__icon" name="profile" />
-      <span class="user-menu__label">Mi perfil</span>
+      <span class="user-menu__label">{{ t().profile }}</span>
     </button>
 
     <div class="user-menu__separator" role="separator"></div>
 
     <div class="user-menu__row" role="presentation">
-      <span class="user-menu__row-label">Tema</span>
-      <div class="user-menu__segments" role="group" aria-label="Tema">
+      <span class="user-menu__row-label">{{ t().theme }}</span>
+      <div class="user-menu__segments" role="group" [attr.aria-label]="t().theme">
         @for (choice of themeChoices; track choice.mode) {
           <button
             type="button"
@@ -53,10 +53,15 @@
             (click)="setTheme(choice.mode)"
           >
             <app-shell-icon [name]="choice.icon" />
-            <span>{{ choice.label }}</span>
+            <span>{{ themeLabels()[choice.mode] }}</span>
           </button>
         }
       </div>
+    </div>
+
+    <div class="user-menu__row" role="presentation">
+      <span class="user-menu__row-label">Idioma / Language</span>
+      <app-language-switch />
     </div>
 
     <button
@@ -68,7 +73,7 @@
       (click)="toggleDensity()"
     >
       <app-shell-icon class="user-menu__icon" name="density" />
-      <span class="user-menu__label">Densidad compacta</span>
+      <span class="user-menu__label">{{ t().compactDensity }}</span>
       <span
         class="user-menu__switch"
         [class.user-menu__switch--on]="compact()"
@@ -78,7 +83,7 @@
 
     <button type="button" class="user-menu__item" role="menuitem" (click)="openShortcuts.emit()">
       <app-shell-icon class="user-menu__icon" name="keyboard" />
-      <span class="user-menu__label">Atajos de teclado</span>
+      <span class="user-menu__label">{{ t().shortcuts }}</span>
       <kbd class="user-menu__trail">?</kbd>
     </button>
 
@@ -91,7 +96,7 @@
       (click)="signOut()"
     >
       <app-shell-icon name="logout" />
-      <span class="user-menu__label">Cerrar sesión</span>
+      <span class="user-menu__label">{{ t().signOut }}</span>
     </button>
   </app-dropdown-menu>
 }
