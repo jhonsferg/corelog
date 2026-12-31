@@ -9,11 +9,18 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { KanbanApiService, NotificationService, type KanbanActivity } from '@corelog/core';
+import {
+  KanbanApiService,
+  LanguageService,
+  NotificationService,
+  injectMessages,
+  type KanbanActivity,
+} from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { Subscription } from 'rxjs';
 
-import { UNKNOWN_ACTOR, describeActivity } from './activity-sentences';
+import { ACTIVITY_MESSAGES } from './activity-dialog.messages';
+import { describeActivity, unknownActor } from './activity-sentences';
 
 /** Activity feed of a board, newest first. Loads each time it opens. */
 @Component({
@@ -30,6 +37,8 @@ export class ActivityDialog {
 
   private readonly api = inject(KanbanApiService);
   private readonly notify = inject(NotificationService);
+  private readonly language = inject(LanguageService).language;
+  protected readonly t = injectMessages(ACTIVITY_MESSAGES);
   private request?: Subscription;
 
   /** Null while loading; the feed, newest first, once the server answers. */
@@ -49,10 +58,12 @@ export class ActivityDialog {
 
   /** The name of who did it, or the placeholder once the account is gone. */
   protected actor(entry: KanbanActivity): string {
-    return entry.actorName || UNKNOWN_ACTOR;
+    return entry.actorName || unknownActor(this.language());
   }
 
-  protected readonly describe = describeActivity;
+  protected describe(entry: KanbanActivity): string {
+    return describeActivity(entry, this.language());
+  }
 
   private load(boardId: string): void {
     this.request?.unsubscribe();
