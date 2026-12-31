@@ -77,11 +77,7 @@ export class ProjectDangerPage {
         this.archiveOpen.set(false);
         const t = this.t();
         this.failure.set(
-          settingsErrorMessage(
-            error,
-            archiving ? t.archiveFailed : t.restoreFailed,
-            this.copy(),
-          ),
+          settingsErrorMessage(error, archiving ? t.archiveFailed : t.restoreFailed, this.copy()),
         );
       },
     });
@@ -104,9 +100,7 @@ export class ProjectDangerPage {
         error: (error: unknown) => {
           this.busy.set(false);
           this.deleteOpen.set(false);
-          this.failure.set(
-            settingsErrorMessage(error, this.t().deleteFailed, this.copy()),
-          );
+          this.failure.set(settingsErrorMessage(error, this.t().deleteFailed, this.copy()));
         },
       });
   }
