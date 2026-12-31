@@ -4,7 +4,8 @@ import { defineMessages } from '@corelog/core';
 export const MEMBERS_MESSAGES = defineMessages(
   {
     heading: 'Miembros del tablero',
-    orgHint: 'Toda la organización puede ver este tablero. Para editarlo hace falta el rol de editor.',
+    orgHint:
+      'Toda la organización puede ver este tablero. Para editarlo hace falta el rol de editor.',
     people: 'Personas',
     roleOf: (name: string) => `Rol de ${name}`,
     remove: (name: string) => `Quitar a ${name}`,
@@ -44,8 +45,7 @@ export const MEMBERS_MESSAGES = defineMessages(
     role: 'Role',
     add: 'Add',
     teams: 'Teams',
-    teamHint:
-      'Each member of the team has the team role on this board. A team is never the owner.',
+    teamHint: 'Each member of the team has the team role on this board. A team is never the owner.',
     noTeams: 'No team has a role on this board.',
     teamRoleOf: (name: string) => `Team role of ${name}`,
     removeTeam: (name: string) => `Remove the team ${name}`,
