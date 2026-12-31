@@ -8,7 +8,13 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { AuthStore, NotificationService, ProjectMemberRole } from '@corelog/core';
+import {
+  AuthStore,
+  LanguageService,
+  NotificationService,
+  ProjectMemberRole,
+  injectMessages,
+} from '@corelog/core';
 import { ConfirmModal } from '@corelog/ui/confirm-modal';
 import { DataTable, DataTableCell, DataTableColumn } from '@corelog/ui/data-table';
 import { EmptyState } from '@corelog/ui/empty-state';
@@ -22,22 +28,11 @@ import { Message } from 'primeng/message';
 import { NgTemplateOutlet } from '@angular/common';
 
 import { ProjectSettingsContext } from '../project-settings-context';
-import { ROLE_LABELS, ROLE_OPTIONS, settingsErrorMessage } from '../settings-copy';
+import { ROLE_ORDER, settingsErrorMessage } from '../settings-copy';
+import { SETTINGS_COPY_MESSAGES } from '../settings-copy.messages';
 import { AccessRow, TeamAccessRow, accessRowsOf, teamRowsOf } from './access-rows';
+import { PROJECT_ACCESS_PAGE_MESSAGES } from './project-access-page.messages';
 import { ProjectPerson } from './project-person';
-
-const PEOPLE_COLUMNS: DataTableColumn[] = [
-  { key: 'person', title: 'Persona' },
-  { key: 'source', title: 'Cómo llega' },
-  { key: 'role', title: 'Rol' },
-  { key: 'actions', title: 'Acciones', align: 'right' },
-];
-
-const TEAM_COLUMNS: DataTableColumn[] = [
-  { key: 'team', title: 'Equipo' },
-  { key: 'role', title: 'Rol' },
-  { key: 'actions', title: 'Acciones', align: 'right' },
-];
 
 type Removal =
   | { readonly kind: 'person'; readonly row: AccessRow }
@@ -72,18 +67,39 @@ export class ProjectAccessPage {
   private readonly auth = inject(AuthStore);
   private readonly notify = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly languages = inject(LanguageService);
 
-  protected readonly peopleColumns = PEOPLE_COLUMNS;
-  protected readonly teamColumns = TEAM_COLUMNS;
-  protected readonly roleOptions: readonly SelectFieldOption[] = ROLE_OPTIONS;
+  protected readonly t = injectMessages(PROJECT_ACCESS_PAGE_MESSAGES);
+  protected readonly copy = injectMessages(SETTINGS_COPY_MESSAGES);
+
+  protected readonly peopleColumns = computed<DataTableColumn[]>(() => [
+    { key: 'person', title: this.t().colPerson },
+    { key: 'source', title: this.t().colSource },
+    { key: 'role', title: this.t().colRole },
+    { key: 'actions', title: this.t().colActions, align: 'right' },
+  ]);
+  protected readonly teamColumns = computed<DataTableColumn[]>(() => [
+    { key: 'team', title: this.t().colTeam },
+    { key: 'role', title: this.t().colRole },
+    { key: 'actions', title: this.t().colActions, align: 'right' },
+  ]);
+  protected readonly roleOptions = computed<SelectFieldOption[]>(() =>
+    ROLE_ORDER.map((role) => ({ value: role, label: this.copy().roleLabels[role] })),
+  );
 
   protected readonly canManage = this.context.canManageMembersNow;
   protected readonly myId = computed(() => this.auth.user()?.id ?? '');
 
   protected readonly rows = computed(() =>
-    accessRowsOf(this.context.members(), (id) => this.context.personOf(id)),
+    accessRowsOf(
+      this.context.members(),
+      (id) => this.context.personOf(id),
+      this.languages.language(),
+    ),
   );
-  protected readonly teamRows = computed(() => teamRowsOf(this.context.teamRoles()));
+  protected readonly teamRows = computed(() =>
+    teamRowsOf(this.context.teamRoles(), this.languages.language()),
+  );
   protected readonly loading = computed(
     () => this.context.projects.status() === 'loading' && this.context.members().length === 0,
   );
@@ -125,7 +141,7 @@ export class ProjectAccessPage {
   private readonly roleControls = new Map<string, FormControl<ProjectMemberRole>>();
 
   protected roleLabel(role: ProjectMemberRole): string {
-    return ROLE_LABELS[role];
+    return this.copy().roleLabels[role];
   }
 
   protected isSelf(row: AccessRow): boolean {
@@ -176,12 +192,12 @@ export class ProjectAccessPage {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.done(`Rol de ${row.name} actualizado`);
+          this.done(this.t().roleChanged(row.name));
           this.context.reloadProjectData(id);
         },
         error: (error: unknown) => {
           this.revert(`u:${row.userId}`, row.directRole ?? row.effectiveRole);
-          this.fail(error, 'No se pudo cambiar el rol.');
+          this.fail(error, this.t().failChangeRole);
         },
       });
   }
@@ -195,12 +211,12 @@ export class ProjectAccessPage {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.done(`Rol del equipo ${row.name} actualizado`);
+          this.done(this.t().teamRoleChanged(row.name));
           this.context.reloadProjectData(id);
         },
         error: (error: unknown) => {
           this.revert(`t:${row.teamId}`, row.role);
-          this.fail(error, 'No se pudo cambiar el rol del equipo.');
+          this.fail(error, this.t().failChangeTeamRole);
         },
       });
   }
@@ -217,10 +233,10 @@ export class ProjectAccessPage {
       .subscribe({
         next: () => {
           this.newUserId.set(undefined);
-          this.done(`${name} ya forma parte del proyecto`);
+          this.done(this.t().personAdded(name));
           this.context.reloadProjectData(id);
         },
-        error: (error: unknown) => this.fail(error, 'No se pudo agregar a la persona.'),
+        error: (error: unknown) => this.fail(error, this.t().failAddPerson),
       });
   }
 
@@ -228,7 +244,8 @@ export class ProjectAccessPage {
     const id = this.context.projectId();
     const teamId = this.newTeamId();
     if (!id || !teamId) return;
-    const name = this.teamOptions().find((option) => option.value === teamId)?.label ?? 'El equipo';
+    const name =
+      this.teamOptions().find((option) => option.value === teamId)?.label ?? this.t().unnamedTeam;
     this.begin();
     this.context.permissions
       .setTeamRole(id, teamId, this.newTeamRole.value)
@@ -236,10 +253,10 @@ export class ProjectAccessPage {
       .subscribe({
         next: () => {
           this.newTeamId.set(null);
-          this.done(`${name} ya tiene acceso al proyecto`);
+          this.done(this.t().teamAdded(name));
           this.context.reloadProjectData(id);
         },
-        error: (error: unknown) => this.fail(error, 'No se pudo dar acceso al equipo.'),
+        error: (error: unknown) => this.fail(error, this.t().failAddTeam),
       });
   }
 
@@ -258,13 +275,13 @@ export class ProjectAccessPage {
         this.removing.set(null);
         this.roleControls.clear();
         this.done(
-          removal.kind === 'person' ? `${name} salió del proyecto` : `${name} ya no tiene acceso`,
+          removal.kind === 'person' ? this.t().personRemoved(name) : this.t().teamRemoved(name),
         );
         this.context.reloadProjectData(id);
       },
       error: (error: unknown) => {
         this.removing.set(null);
-        this.fail(error, 'No se pudo quitar el acceso.');
+        this.fail(error, this.t().failRemove);
       },
     });
   }
@@ -273,16 +290,14 @@ export class ProjectAccessPage {
     const removal = this.removing();
     if (!removal) return '';
     return removal.kind === 'person'
-      ? `¿Quitar a ${removal.row.name} del proyecto?`
-      : `¿Quitar el acceso del equipo ${removal.row.name}?`;
+      ? this.t().removalPersonTitle(removal.row.name)
+      : this.t().removalTeamTitle(removal.row.name);
   }
 
   protected removalText(): string {
     const removal = this.removing();
     if (!removal) return '';
-    return removal.kind === 'person'
-      ? 'Perderá el acceso que se le dio directamente. Si pertenece a un equipo con acceso, seguirá entrando por el equipo. Sus incidencias no se borran.'
-      : 'Sus integrantes pierden el acceso que les daba el equipo. Quienes tengan un rol propio en el proyecto lo conservan.';
+    return removal.kind === 'person' ? this.t().removalPersonText : this.t().removalTeamText;
   }
 
   private begin(): void {
@@ -299,6 +314,6 @@ export class ProjectAccessPage {
 
   private fail(error: unknown, fallback: string): void {
     this.busy.set(false);
-    this.failure.set(settingsErrorMessage(error, fallback));
+    this.failure.set(settingsErrorMessage(error, fallback, this.copy()));
   }
 }
