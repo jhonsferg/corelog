@@ -34,7 +34,10 @@
       [attr.data-view]="store.selectedId() === null ? 'list' : 'conversation'"
     >
       <div class="chat-page__list">
-        <app-chat-conversation-list />
+        <app-chat-conversation-list
+          (newConversation)="creating.set(true)"
+          (browseChannels)="browsing.set(true)"
+        />
       </div>
       <div class="chat-page__view">
         <app-chat-conversation-view />
