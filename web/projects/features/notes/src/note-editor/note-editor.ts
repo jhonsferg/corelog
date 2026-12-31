@@ -15,7 +15,7 @@ import {
   NOTE_BODY_MAX,
   NOTE_TITLE_MAX,
   NotesStore,
-  noteHeadline,
+  injectMessages,
   type Note,
   type NoteColor,
 } from '@corelog/core';
@@ -27,6 +27,8 @@ import { InputText } from 'primeng/inputtext';
 import { NoteColorPalette } from '../note-color-palette/note-color-palette';
 import { NoteIssueLink } from '../note-issue-link/note-issue-link';
 import { NoteTagsInput } from '../note-tags-input/note-tags-input';
+import { localNoteHeadline } from '../shared/note-headline';
+import { NOTE_EDITOR_MESSAGES } from './note-editor.messages';
 
 /**
  * Editor of one note in a side panel. Every change is saved on its own after a short pause
@@ -66,9 +68,10 @@ export class NoteEditor {
   protected readonly issueId = signal<string | null>(null);
   protected readonly pinned = signal(false);
   protected readonly saveState = this.store.saveState;
+  protected readonly t = injectMessages(NOTE_EDITOR_MESSAGES);
   protected readonly heading = computed(() => {
     const current = this.note();
-    return current ? noteHeadline(current) : 'Nota';
+    return current ? localNoteHeadline(current, this.t().untitled) : this.t().fallbackHeading;
   });
 
   protected readonly form = new FormGroup({
