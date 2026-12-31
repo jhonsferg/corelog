@@ -10,10 +10,10 @@
     }
 
     <app-field-row
-      label="Nombre"
+      [label]="t().nameLabel"
       [required]="true"
       [control]="form.controls.name"
-      [messages]="nameMessages"
+      [messages]="nameMessages()"
       [submitted]="submitted()"
     >
       <input
@@ -28,7 +28,7 @@
       />
     </app-field-row>
 
-    <app-field-row label="Descripción" [optional]="true">
+    <app-field-row [label]="t().descriptionLabel" [optional]="true">
       <textarea
         pTextarea
         appFieldControl
@@ -40,18 +40,18 @@
     </app-field-row>
 
     @if (copy().hasIcon) {
-      <app-field-row label="Color" [required]="true">
+      <app-field-row [label]="t().colorLabel" [required]="true">
         <app-palette-picker
           kind="color"
-          label="Color"
+          [label]="t().colorLabel"
           [value]="color()"
           (valueChange)="form.controls.color.setValue($event)"
         />
       </app-field-row>
-      <app-field-row label="Icono" [required]="true">
+      <app-field-row [label]="t().iconLabel" [required]="true">
         <app-palette-picker
           kind="icon"
-          label="Icono"
+          [label]="t().iconLabel"
           [tint]="color()"
           [value]="icon()"
           (valueChange)="form.controls.icon.setValue($event)"
@@ -61,17 +61,23 @@
 
     <label class="catalog-form-dialog__default">
       <input type="checkbox" formControlName="isDefault" />
-      <span>Usar como predeterminado</span>
+      <span>{{ t().defaultFlag }}</span>
     </label>
   </form>
 
   <p-button
     dialogFooter
     type="button"
-    label="Cancelar"
+    [label]="t().cancel"
     severity="secondary"
     [disabled]="saving()"
     (onClick)="closeRequested.emit()"
   />
-  <p-button dialogFooter type="button" label="Guardar" [loading]="saving()" (onClick)="submit()" />
+  <p-button
+    dialogFooter
+    type="button"
+    [label]="t().save"
+    [loading]="saving()"
+    (onClick)="submit()"
+  />
 </app-dialog>
