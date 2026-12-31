@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  computed,
   inject,
   input,
   signal,
@@ -16,6 +17,7 @@ import {
 } from '@angular/forms';
 import {
   ChangePasswordPayload,
+  injectMessages,
   passwordMatchValidator,
   revalidateOnPasswordChange,
 } from '@corelog/core';
@@ -24,16 +26,17 @@ import { PasswordInput } from '@corelog/ui/password-input';
 import { PasswordStrength } from '@corelog/ui/password-strength';
 import { Button } from 'primeng/button';
 
+import { PASSWORD_FORM_MESSAGES } from './password-form.messages';
+
 const MIN_NEW_PASSWORD_LENGTH = 8;
 
+// The validators flag the error; the template maps the flag to the text of the current language.
 function requiredCurrent(control: AbstractControl<string>): ValidationErrors | null {
-  return control.value ? null : { invalid: 'La contraseña actual es obligatoria' };
+  return control.value ? null : { invalid: true };
 }
 
 function minimumNew(control: AbstractControl<string>): ValidationErrors | null {
-  return control.value.length >= MIN_NEW_PASSWORD_LENGTH
-    ? null
-    : { invalid: 'La nueva contraseña debe tener al menos 8 caracteres' };
+  return control.value.length >= MIN_NEW_PASSWORD_LENGTH ? null : { invalid: true };
 }
 
 /** Password change form. The form is cleared after a successful change and keeps its values after a failure. */
@@ -49,6 +52,8 @@ export class ProfilePasswordForm {
   /** Rejects when the change fails; the caller reports the failure. */
   readonly save = input.required<(payload: ChangePasswordPayload) => Promise<void>>();
 
+  protected readonly t = injectMessages(PASSWORD_FORM_MESSAGES);
+
   protected readonly form = new FormGroup({
     currentPassword: new FormControl('', { nonNullable: true, validators: [requiredCurrent] }),
     newPassword: new FormControl('', { nonNullable: true, validators: [minimumNew] }),
@@ -58,10 +63,12 @@ export class ProfilePasswordForm {
     }),
   });
 
-  protected readonly confirmationMessages = {
-    required: 'Confirma la nueva contraseña',
-    mismatch: 'Las contraseñas no coinciden',
-  };
+  protected readonly currentMessages = computed(() => ({ invalid: this.t().currentRequired }));
+  protected readonly newMessages = computed(() => ({ invalid: this.t().newMinimum }));
+  protected readonly confirmationMessages = computed(() => ({
+    required: this.t().confirmRequired,
+    mismatch: this.t().mismatch,
+  }));
 
   constructor() {
     revalidateOnPasswordChange(
