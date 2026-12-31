@@ -1,9 +1,5 @@
 <div class="privacy-section">
-  <app-section
-    [title]="t().documentsTitle"
-    [fill]="true"
-    [description]="t().documentsDescription"
-  >
+  <app-section [title]="t().documentsTitle" [fill]="true" [description]="t().documentsDescription">
     @if (!ready()) {
       <p class="privacy-section__hint" role="status">{{ t().loadingConsents }}</p>
     } @else {
