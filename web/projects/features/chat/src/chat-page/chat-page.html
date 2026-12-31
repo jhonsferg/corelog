@@ -1,0 +1,47 @@
+<app-page-container variant="wide" pageName="chat" [ready]="ready()" [fill]="true">
+  <app-page-header
+    title="Chat"
+    subtitle="Mensajes directos, grupos y canales de tu organización."
+  >
+    <div appPageHeaderActions class="chat-page__actions">
+      <p-button
+        label="Canales públicos"
+        icon="pi pi-hashtag"
+        severity="secondary"
+        [text]="true"
+        [disabled]="!hasOrganization()"
+        (onClick)="browsing.set(true)"
+      />
+      <p-button
+        label="Nueva conversación"
+        icon="pi pi-plus"
+        [disabled]="!hasOrganization()"
+        (onClick)="creating.set(true)"
+      />
+    </div>
+  </app-page-header>
+
+  @if (!hasOrganization()) {
+    <app-empty-state
+      title="Elige una organización"
+      description="El chat pertenece a una organización. Selecciona una para ver sus conversaciones."
+    />
+  } @else {
+    @if (!store.live()) {
+      <p class="chat-page__offline" role="status">
+        Sin conexión en tiempo real: los mensajes nuevos llegarán al reconectar.
+      </p>
+    }
+    <div class="chat-page__layout" [attr.data-view]="store.selectedId() === null ? 'list' : 'conversation'">
+      <div class="chat-page__list">
+        <app-chat-conversation-list />
+      </div>
+      <div class="chat-page__view">
+        <app-chat-conversation-view />
+      </div>
+    </div>
+  }
+</app-page-container>
+
+<app-chat-new-conversation-dialog [open]="creating()" (closed)="creating.set(false)" />
+<app-chat-public-channels-dialog [open]="browsing()" (closed)="browsing.set(false)" />
