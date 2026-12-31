@@ -11348,7 +11348,7 @@ paths:
           application/json:
             schema: {$ref: '#/components/schemas/LiveKitWebhook'}
       responses:
-        '200': {description: Webhook accepted, empty body}
+        '200': {description: 'Webhook accepted, empty body'}
         '401': {$ref: '#/components/responses/WebhookSignatureInvalid'}
         '503': {$ref: '#/components/responses/MediaUnavailable'}
   /meetings/{slug}:
@@ -16519,7 +16519,7 @@ components:
         request_id: {type: string, format: uuid, description: Present when pending}
         lobby_ticket: {type: string, description: Present when pending}
         ws_url: {type: string, format: uri, description: Present when joined}
-        token: {type: string, description: Media access token, present when joined}
+        token: {type: string, description: 'Media access token, present when joined'}
         expires_at: {type: string, format: date-time}
         participant_id: {type: string, format: uuid}
     MeetingParticipant:
