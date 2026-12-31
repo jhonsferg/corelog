@@ -35,7 +35,9 @@ export const PROJECT_ROUTE_MESSAGES = defineMessages(
 );
 
 /** Title of a route in the language in use when the route is opened. */
-export function routeTitle(pick: (copy: typeof PROJECT_ROUTE_MESSAGES.es) => string): ResolveFn<string> {
+export function routeTitle(
+  pick: (copy: typeof PROJECT_ROUTE_MESSAGES.es) => string,
+): ResolveFn<string> {
   return () => {
     const languages = inject(LanguageService);
     return pick(PROJECT_ROUTE_MESSAGES[languages.language()]);
