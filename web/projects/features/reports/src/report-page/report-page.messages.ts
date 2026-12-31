@@ -8,7 +8,8 @@ export const REPORT_PAGE_MESSAGES = defineMessages(
     showCumulative: 'Mostrar acumulado',
     summaryLabel: 'Resumen',
     noVersionsTitle: 'Este proyecto aún no tiene versiones',
-    noVersionsDescription: 'Crea una versión en la configuración del proyecto para ver su progreso.',
+    noVersionsDescription:
+      'Crea una versión en la configuración del proyecto para ver su progreso.',
     emptyTitle: 'Sin datos en este periodo',
     emptyDescription: 'Prueba con otro rango de fechas, otro sprint o quita el filtro.',
     dataTitle: 'Datos',
