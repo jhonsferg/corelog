@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  computed,
   inject,
   input,
   output,
@@ -19,19 +20,18 @@ import {
   OrganizationStore,
   ROLE_LABELS,
   OrgRole,
+  injectMessages,
   isApiError,
 } from '@corelog/core';
 import { FieldControl, FieldRow } from '@corelog/ui/field-row';
 import { AppTooltip } from '@corelog/ui/tooltip';
 
 import { copyText } from '../shared/copy-text';
+import { INVITE_ROWS_MESSAGES } from './invite-rows.messages';
 import { InviteRow, InviteRowErrors, validateInviteRows } from './invite-rows';
+import { INVITE_STEP_MESSAGES } from './invite-step.messages';
 
-const INVITABLE_ROLE_OPTIONS: { value: OrgRole; label: string }[] = [
-  { value: 'admin', label: ROLE_LABELS.admin },
-  { value: 'member', label: ROLE_LABELS.member },
-  { value: 'guest', label: ROLE_LABELS.guest },
-];
+const INVITABLE_ROLES: readonly OrgRole[] = ['admin', 'member', 'guest'];
 
 /** Wizard step 3 (optional): invitation emails with roles. No email is sent; the accept links are shown to copy. */
 @Component({
@@ -53,7 +53,12 @@ export class InviteStep {
   readonly back = output<void>();
   readonly continued = output<void>();
 
-  protected readonly roleOptions = INVITABLE_ROLE_OPTIONS;
+  protected readonly t = injectMessages(INVITE_STEP_MESSAGES);
+  private readonly rowTexts = injectMessages(INVITE_ROWS_MESSAGES);
+
+  protected readonly roleOptions = computed(() =>
+    INVITABLE_ROLES.map((role) => ({ value: role, label: ROLE_LABELS[role] })),
+  );
   protected readonly rows = signal<InviteRow[]>([{ id: 1, email: '', role: 'member' }]);
   protected readonly rowErrors = signal<InviteRowErrors>({});
   protected readonly submitting = signal(false);
@@ -92,7 +97,7 @@ export class InviteStep {
 
   protected submit(): void {
     this.serverError.set(null);
-    const { items, errors } = validateInviteRows(this.rows());
+    const { items, errors } = validateInviteRows(this.rows(), this.rowTexts());
     this.rowErrors.set(errors);
     if (Object.keys(errors).length > 0) return;
     if (items.length === 0) {
@@ -111,20 +116,16 @@ export class InviteStep {
         },
         error: (error: unknown) => {
           this.submitting.set(false);
-          this.serverError.set(
-            isApiError(error)
-              ? error.message
-              : 'No se pudieron crear las invitaciones. Inténtalo de nuevo.',
-          );
+          this.serverError.set(isApiError(error) ? error.message : this.t().genericError);
         },
       });
   }
 
   protected async copyLink(url: string): Promise<void> {
     if (await copyText(url)) {
-      this.notify.success('Enlace copiado');
+      this.notify.success(this.t().copied);
     } else {
-      this.notify.error('No se pudo copiar el enlace. Selecciónalo y cópialo manualmente.');
+      this.notify.error(this.t().copyFailed);
     }
   }
 }
