@@ -1,0 +1,103 @@
+// The table scrolls sideways on narrow screens; the page does not.
+.board-table {
+  &__scroll {
+    overflow-x: auto;
+  }
+
+  &__table {
+    width: 100%;
+    min-width: 40rem;
+    border-collapse: collapse;
+    font-size: var(--cl-font-small);
+  }
+
+  &__caption {
+    padding-bottom: var(--cl-space-2);
+    color: var(--cl-text-subtle);
+    text-align: left;
+  }
+
+  &__head {
+    padding: var(--cl-space-2);
+    border-bottom: 1px solid var(--cl-border);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  &__sort {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cl-space-1);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--cl-weight-semibold);
+    cursor: pointer;
+
+    &:focus-visible {
+      border-radius: var(--cl-radius-sm);
+      box-shadow: var(--cl-shadow-focus);
+    }
+  }
+
+  &__row {
+    cursor: pointer;
+
+    &:hover {
+      background: var(--cl-bg-sunken);
+    }
+  }
+
+  &__cell {
+    padding: var(--cl-space-2);
+    border-bottom: 1px solid var(--cl-border);
+    vertical-align: top;
+
+    &--overdue {
+      color: var(--cl-danger-text);
+    }
+  }
+
+  &__title {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--cl-text);
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+
+    &:focus-visible {
+      border-radius: var(--cl-radius-sm);
+      box-shadow: var(--cl-shadow-focus);
+    }
+
+    &--done {
+      color: var(--cl-text-subtle);
+      text-decoration: line-through;
+    }
+  }
+
+  &__labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cl-space-1);
+  }
+
+  &__label {
+    padding: 0 var(--cl-space-2);
+    border-left: 0.5rem solid var(--cl-brand);
+    border-radius: var(--cl-radius-sm);
+    background: var(--cl-bg-sunken);
+    font-size: var(--cl-font-caption);
+  }
+
+  &__empty {
+    padding: var(--cl-space-4);
+    color: var(--cl-text-subtle);
+    text-align: center;
+  }
+}

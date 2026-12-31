@@ -66,6 +66,19 @@
     margin: 0 auto var(--cl-space-2);
   }
 
+  // Sticks to the bottom of the scrolled list while newer messages wait below.
+  &__jump-slot {
+    position: sticky;
+    bottom: var(--cl-space-2);
+    display: flex;
+    justify-content: center;
+    margin-top: var(--cl-space-2);
+  }
+
+  &__jump {
+    box-shadow: var(--cl-elev-raised);
+  }
+
   &__messages {
     @include m.flex-column(1);
     margin: 0;

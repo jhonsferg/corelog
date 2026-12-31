@@ -90,6 +90,11 @@ export function buildTimeline(messages: readonly ChatMessage[], now: Date): Chat
   return entries;
 }
 
+/** The messages whose seq is above the given one: the ones that arrived after it. */
+export function arrivedAfter(messages: readonly ChatMessage[], seq: number): ChatMessage[] {
+  return messages.filter((message) => message.seq > seq);
+}
+
 /** Text of the unread badge. The caller shows the badge only when the count is above zero. */
 export function unreadLabel(count: number): string {
   return count > 99 ? '99+' : String(count);

@@ -3,12 +3,14 @@
     <span class="chat-composer__hidden">Escribe un mensaje</span>
     <textarea
       pTextarea
+      #input
       class="chat-composer__input"
       rows="1"
-      maxlength="4000"
+      [attr.maxlength]="maxLength"
       placeholder="Escribe un mensaje"
       [ngModel]="draft()"
       (ngModelChange)="draft.set($event)"
+      (input)="onInput()"
       (keydown)="onKeydown($event)"
     ></textarea>
   </label>

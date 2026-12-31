@@ -1,6 +1,7 @@
 import type { ChatConversation, ChatMessage } from '@corelog/core';
 
 import {
+  arrivedAfter,
   buildTimeline,
   conversationTitle,
   dayLabel,
@@ -97,6 +98,14 @@ describe('chat-format', () => {
     expect(conversationTitle({ kind: 'channel', name: 'general' } as ChatConversation, null)).toBe(
       'general',
     );
+  });
+
+  it('lists only the messages newer than the given seq', () => {
+    const at = new Date(2026, 11, 31, 9, 0);
+    const messages = [message('a', 1, at), message('b', 2, at), message('c', 3, at)];
+    expect(arrivedAfter(messages, 1).map((item) => item.id)).toEqual(['b', 'c']);
+    expect(arrivedAfter(messages, 3)).toEqual([]);
+    expect(arrivedAfter([], 0)).toEqual([]);
   });
 
   it('caps the unread badge at 99+', () => {

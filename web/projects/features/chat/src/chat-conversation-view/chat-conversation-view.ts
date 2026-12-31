@@ -21,7 +21,7 @@ import { Button } from 'primeng/button';
 import { Textarea } from 'primeng/textarea';
 
 import { ChatComposer, MESSAGE_MAX_LENGTH } from '../chat-composer/chat-composer';
-import { CHAT_KIND_LABELS, buildTimeline, timeLabel } from '../chat-format';
+import { CHAT_KIND_LABELS, arrivedAfter, buildTimeline, timeLabel } from '../chat-format';
 import { ChatStore } from '../chat-store';
 
 /** A scroll within this distance of the end keeps the view pinned to the newest message. */
@@ -60,14 +60,20 @@ export class ChatConversationView {
   /** The scrolling list of messages, present while a conversation is open. */
   private readonly bodyRef = viewChild<ElementRef<HTMLElement>>('body');
 
+  /** Messages that arrived while scrolled up; the "Mensajes nuevos" button shows them. */
+  protected readonly unseen = signal(0);
+
   /** Whether the view follows new messages (the user has not scrolled up). */
   private pinned = true;
+  /** Conversation and newest seq handled by the last run of the effect. */
+  private shownConversationId: string | null = null;
+  private shownNewestSeq = 0;
 
   constructor() {
-    // New messages scroll into view only when the user is already at the end.
     effect(() => {
-      this.store.messages();
-      untracked(() => afterNextRender(() => this.followEnd(), { injector: this.injector }));
+      const conversationId = this.store.selectedId();
+      const messages = this.store.messages();
+      untracked(() => this.onMessagesChanged(conversationId, messages));
     });
   }
 
@@ -95,6 +101,16 @@ export class ChatConversationView {
     const element = event.target as HTMLElement;
     this.pinned =
       element.scrollHeight - element.scrollTop - element.clientHeight < PIN_THRESHOLD_PX;
+    if (this.pinned) {
+      this.unseen.set(0);
+    }
+  }
+
+  /** Scrolls to the newest message and hides the "Mensajes nuevos" button. */
+  protected jumpToNewest(): void {
+    this.pinned = true;
+    this.unseen.set(0);
+    this.followEnd();
   }
 
   protected startEdit(message: ChatMessage): void {
@@ -129,6 +145,31 @@ export class ChatConversationView {
     this.deleteBusy.set(false);
     if (removed) {
       this.deleting.set(null);
+    }
+  }
+
+  /**
+   * Follows the newest message: a new message scrolls into view when the user is at the end or
+   * wrote it; otherwise it only counts towards the "Mensajes nuevos" button.
+   */
+  private onMessagesChanged(conversationId: string | null, messages: readonly ChatMessage[]): void {
+    if (conversationId !== this.shownConversationId) {
+      // Another conversation opens at its newest message.
+      this.shownConversationId = conversationId;
+      this.shownNewestSeq = 0;
+      this.pinned = true;
+      this.unseen.set(0);
+    }
+    const newestSeq = messages.length === 0 ? 0 : messages[messages.length - 1].seq;
+    if (newestSeq <= this.shownNewestSeq) return;
+    const arrived = arrivedAfter(messages, this.shownNewestSeq);
+    this.shownNewestSeq = newestSeq;
+    if (this.pinned || arrived.some((message) => this.isOwn(message))) {
+      this.pinned = true;
+      this.unseen.set(0);
+      afterNextRender(() => this.followEnd(), { injector: this.injector });
+    } else {
+      this.unseen.update((count) => count + arrived.length);
     }
   }
 

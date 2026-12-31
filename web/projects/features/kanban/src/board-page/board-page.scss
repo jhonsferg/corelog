@@ -13,6 +13,33 @@
     color: var(--cl-text-subtle);
   }
 
+  &__views {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cl-space-1);
+    margin-bottom: var(--cl-space-3);
+  }
+
+  &__view {
+    padding: var(--cl-space-1) var(--cl-space-3);
+    border: 1px solid var(--cl-border-strong);
+    border-radius: var(--cl-radius-sm);
+    background: var(--cl-bg-surface);
+    color: var(--cl-text);
+    font: inherit;
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      border-color: var(--cl-brand);
+      background: var(--cl-brand);
+      color: var(--cl-text-on-brand);
+    }
+
+    &:focus-visible {
+      box-shadow: var(--cl-shadow-focus);
+    }
+  }
+
   // The lists scroll sideways; the page does not.
   &__lists {
     display: flex;

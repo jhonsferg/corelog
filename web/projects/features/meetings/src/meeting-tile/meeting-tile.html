@@ -5,6 +5,11 @@
   [attr.data-kind]="tile().kind"
 >
   <div class="meeting-tile__media">
+    <!-- The placeholder stays under the video: until the first frame arrives the square shows the
+         initial instead of an empty black box. -->
+    <div class="meeting-tile__placeholder" aria-hidden="true">
+      <span class="meeting-tile__initial">{{ initial() }}</span>
+    </div>
     @if (tile().video) {
       <video
         #video
@@ -15,10 +20,6 @@
         muted
         [attr.aria-label]="label()"
       ></video>
-    } @else {
-      <div class="meeting-tile__placeholder" aria-hidden="true">
-        <span class="meeting-tile__initial">{{ initial() }}</span>
-      </div>
     }
     @if (tile().audio) {
       <audio #audio autoplay></audio>

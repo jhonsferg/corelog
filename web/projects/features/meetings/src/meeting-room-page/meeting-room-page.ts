@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DOCUMENT,
   computed,
   effect,
   inject,
@@ -13,12 +14,14 @@ import {
   type MeetingLobbyRequest,
   type MeetingParticipant,
   type MeetingTrackSource,
+  NotificationService,
   OrganizationStore,
 } from '@corelog/core';
 import { ConfirmModal } from '@corelog/ui/confirm-modal';
 import { ErrorState } from '@corelog/ui/error-state';
 import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
 import { PageContainer } from '@corelog/ui/page-container';
+import { AppTooltip } from '@corelog/ui/tooltip';
 import { Button } from 'primeng/button';
 import { map } from 'rxjs';
 
@@ -31,6 +34,7 @@ import {
   isModerator,
   meetingErrorMessage,
 } from '../meeting-format';
+import { meetingJoinLink } from '../meeting-link';
 import { MeetingRoomStore } from '../meeting-room-store';
 
 /** What the screen shows: the stages of one visit to a room. */
@@ -44,6 +48,7 @@ type RoomView = 'loading' | 'failed' | 'preview' | 'waiting' | 'call' | 'exit';
 @Component({
   selector: 'app-meeting-room-page',
   imports: [
+    AppTooltip,
     Button,
     ConfirmModal,
     ErrorState,
@@ -62,6 +67,8 @@ export class MeetingRoomPage {
   protected readonly store = inject(MeetingRoomStore);
   private readonly route = inject(ActivatedRoute);
   private readonly organizations = inject(OrganizationStore);
+  private readonly notify = inject(NotificationService);
+  private readonly document = inject(DOCUMENT);
 
   protected readonly call = this.store.call;
   protected readonly kindLabels = MEETING_KIND_LABELS;
@@ -123,6 +130,33 @@ export class MeetingRoomPage {
     this.phase() === 'ended' ? 'Reunión cerrada' : 'Saliste de la reunión',
   );
 
+  /** Address other people open to join this room. */
+  protected readonly joinLink = computed(() =>
+    meetingJoinLink(this.document.location.origin, this.slug()),
+  );
+  /** Shared screens come first, so a shared screen takes the top row of the grid. */
+  protected readonly tiles = computed(() =>
+    [...this.store.tiles()].sort(
+      (a, b) => Number(b.kind === 'screen') - Number(a.kind === 'screen'),
+    ),
+  );
+  protected readonly hasScreen = computed(() =>
+    this.store.tiles().some((tile) => tile.kind === 'screen'),
+  );
+  /** More than two people: phones show two columns instead of one. */
+  protected readonly crowded = computed(() => this.call.participantCount() > 2);
+  /** Only the member is in the room (the camera tile count includes the member's own). */
+  protected readonly alone = computed(() => this.call.participantCount() === 1);
+  protected readonly micLabel = computed(() =>
+    this.call.micOn() ? 'Silenciar micrófono' : 'Activar micrófono',
+  );
+  protected readonly cameraLabel = computed(() =>
+    this.call.cameraOn() ? 'Apagar cámara' : 'Encender cámara',
+  );
+  protected readonly screenLabel = computed(() =>
+    this.call.sharing() ? 'Dejar de compartir' : 'Compartir pantalla',
+  );
+
   constructor() {
     // A new room, or another organization, starts the screen again: the call of the previous one
     // is left and the preflight is read again.
@@ -162,6 +196,15 @@ export class MeetingRoomPage {
 
   protected async leave(): Promise<void> {
     await this.store.leave();
+  }
+
+  protected async copyLink(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this.joinLink());
+      this.notify.success('Enlace copiado. Compártelo para que otras personas se unan.');
+    } catch {
+      this.notify.error('No se pudo copiar el enlace. Revisa los permisos del navegador.');
+    }
   }
 
   protected toggleMic(): void {

@@ -152,18 +152,47 @@
     gap: var(--cl-space-3);
   }
 
+  // Phones (portrait): one or two people stack in one column, so each square gets the full width;
+  // three or more people use two columns. A shared screen spans the whole first row.
   &__grid {
     display: grid;
     flex: 1 1 auto;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: var(--cl-space-2);
     min-width: 0;
     overflow-y: auto;
 
+    @include m.respond-down(768px) {
+      &--crowded {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
     @include m.respond-up(768px) {
       grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
     }
+
+    .meeting-tile-host--screen {
+      grid-column: 1 / -1;
+    }
+  }
+
+  &__alone {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cl-space-2) var(--cl-space-3);
+    padding: var(--cl-space-2) var(--cl-space-3);
+    border-radius: var(--cl-radius-md);
+    background: var(--cl-bg-sunken);
+  }
+
+  &__alone-text {
+    margin: 0;
+    font-size: var(--cl-font-small);
+    color: var(--cl-text-subtle);
   }
 
   // Phones: the panel is a sheet over the grid, closed by its own toggle.
@@ -186,7 +215,8 @@
     }
   }
 
-  // The controls wrap on narrow screens and keep 44 px targets for touch.
+  // The controls wrap on narrow screens and keep 44 px targets for touch. On phones they are
+  // icon-only (the name is in aria-label and the tooltip); from 768 px the words show too.
   &__controls {
     display: flex;
     flex-wrap: wrap;
@@ -194,5 +224,85 @@
     gap: var(--cl-space-2);
     padding: var(--cl-space-2) 0;
     border-top: 1px solid var(--cl-border);
+  }
+
+  &__control {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--cl-space-2);
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 var(--cl-space-3);
+    border: 1px solid var(--cl-border);
+    border-radius: var(--cl-radius-full);
+    background: var(--cl-bg-surface);
+    color: var(--cl-text);
+    font: inherit;
+    font-size: var(--cl-font-small);
+    font-weight: var(--cl-weight-semibold);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--cl-bg-sunken);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--cl-shadow-focus);
+    }
+
+    .pi {
+      font-size: 1.1rem;
+    }
+
+    // Camera or microphone off, and the leave button: the danger tone of the design system.
+    &--off,
+    &--leave {
+      border-color: var(--cl-danger);
+      background: var(--cl-danger-bg);
+      color: var(--cl-danger-text);
+
+      &:hover {
+        background: var(--cl-danger-bg);
+        filter: brightness(0.96);
+      }
+    }
+
+    &--active {
+      border-color: var(--cl-brand);
+      color: var(--cl-brand);
+    }
+
+    // Phones: icon only. The text stays in the accessible name.
+    @include m.respond-down(768px) {
+      padding: 0;
+      width: 2.75rem;
+    }
+  }
+
+  &__control-text {
+    @include m.respond-down(768px) {
+      @include m.visually-hidden;
+    }
+  }
+
+  // The waiting count sits on the corner of the moderation button, so it does not widen it.
+  &__badge {
+    position: absolute;
+    top: -0.3rem;
+    right: -0.3rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 var(--cl-space-1);
+    border-radius: var(--cl-radius-full);
+    background: var(--cl-brand);
+    color: var(--cl-text-on-brand);
+    font-size: 0.75rem;
+    font-weight: var(--cl-weight-semibold);
   }
 }

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, output } from '@angular/core';
 import { EmptyState } from '@corelog/ui/empty-state';
 import { ErrorState } from '@corelog/ui/error-state';
 import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
@@ -19,4 +19,8 @@ export class ChatConversationList {
   protected readonly store = inject(ChatStore);
   protected readonly kindLabels = CHAT_KIND_LABELS;
   protected readonly unreadLabel = unreadLabel;
+  /** Asks the page to open the new-conversation dialog (from the empty state). */
+  readonly newConversation = output<void>();
+  /** Asks the page to open the public channels dialog (from the empty state). */
+  readonly browseChannels = output<void>();
 }

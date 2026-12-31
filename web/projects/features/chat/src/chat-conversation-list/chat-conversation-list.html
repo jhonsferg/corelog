@@ -12,7 +12,23 @@
       <app-empty-state
         title="Aún no tienes conversaciones"
         description="Empieza un mensaje directo, crea un grupo o un canal, o únete a un canal público."
-      />
+      >
+        <i class="pi pi-comments" icon aria-hidden="true"></i>
+        <div class="chat-list__actions" action>
+          <p-button
+            label="Nueva conversación"
+            icon="pi pi-plus"
+            (onClick)="newConversation.emit()"
+          />
+          <p-button
+            label="Canales públicos"
+            icon="pi pi-hashtag"
+            severity="secondary"
+            [text]="true"
+            (onClick)="browseChannels.emit()"
+          />
+        </div>
+      </app-empty-state>
     } @else {
       <ul class="chat-list__items">
         @for (conversation of list; track conversation.id) {
