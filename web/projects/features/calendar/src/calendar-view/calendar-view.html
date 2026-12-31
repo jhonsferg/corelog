@@ -197,12 +197,7 @@
     @if (deleteError(); as message) {
       <p class="calendar-view__error" role="alert">{{ message }}</p>
     }
-    <p-button
-      dialogFooter
-      [label]="t().cancel"
-      severity="secondary"
-      (onClick)="cancelDelete()"
-    />
+    <p-button dialogFooter [label]="t().cancel" severity="secondary" (onClick)="cancelDelete()" />
     <p-button
       dialogFooter
       [label]="t().deleteOccurrence"
