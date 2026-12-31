@@ -14,6 +14,7 @@ import {
   NotificationService,
   WebhookApiService,
   asApiError,
+  injectMessages,
   type Webhook,
   type WebhookDelivery,
   type WebhookDeliveryStatus,
@@ -26,13 +27,15 @@ import { ToneTag } from '@corelog/ui/tone-tag';
 import { Button } from 'primeng/button';
 import { firstValueFrom } from 'rxjs';
 
+import { WEBHOOK_DELIVERIES_MESSAGES } from './webhook-deliveries-drawer.messages';
 import {
-  DELIVERY_LABELS,
   DELIVERY_TONES,
   canRedeliver,
+  deliveryLabels,
   eventLabel,
   prettyPayload,
 } from './webhook-rules';
+import { WEBHOOK_RULES_MESSAGES } from './webhook-rules.messages';
 
 type Filter = 'all' | WebhookDeliveryStatus;
 type LoadStatus = 'loading' | 'ready' | 'error';
@@ -59,17 +62,27 @@ export class WebhookDeliveriesDrawer {
   protected readonly expanded = signal<ReadonlySet<string>>(new Set());
   protected readonly busy = signal<string | null>(null);
 
-  protected readonly filters: readonly { value: Filter; label: string }[] = [
-    { value: 'all', label: 'Todas' },
-    { value: 'success', label: 'Correctas' },
-    { value: 'failed', label: 'Fallidas' },
-    { value: 'dead', label: 'Agotadas' },
-    { value: 'pending', label: 'Pendientes' },
-  ];
-  protected readonly labels = DELIVERY_LABELS;
+  protected readonly t = injectMessages(WEBHOOK_DELIVERIES_MESSAGES);
+  private readonly rulesTexts = injectMessages(WEBHOOK_RULES_MESSAGES);
+  private readonly filterOptions = computed<readonly { value: Filter; label: string }[]>(() => [
+    { value: 'all', label: this.t().filterAll },
+    { value: 'success', label: this.t().filterSuccess },
+    { value: 'failed', label: this.t().filterFailed },
+    { value: 'dead', label: this.t().filterDead },
+    { value: 'pending', label: this.t().filterPending },
+  ]);
+  private readonly statusLabels = computed(() => deliveryLabels(this.rulesTexts()));
+  protected get filters(): readonly { value: Filter; label: string }[] {
+    return this.filterOptions();
+  }
+  protected get labels(): Readonly<Record<WebhookDeliveryStatus, string>> {
+    return this.statusLabels();
+  }
   protected readonly tones = DELIVERY_TONES;
   protected readonly canRedeliver = canRedeliver;
-  protected readonly eventLabel = eventLabel;
+  protected eventLabel(value: string): string {
+    return eventLabel(value, this.rulesTexts());
+  }
   protected readonly prettyPayload = prettyPayload;
 
   protected readonly visible = computed(() => {
@@ -121,7 +134,7 @@ export class WebhookDeliveriesDrawer {
         this.api.redeliver(this.organizationId(), hook.id, delivery.id),
       );
       this.deliveries.update((list) => [queued, ...list]);
-      this.notifications.success('El envío quedó en cola.');
+      this.notifications.success(this.t().queued);
     } catch (error) {
       this.notifications.error(asApiError(error));
     } finally {
