@@ -7,9 +7,11 @@ export const CREATE_ISSUE_FORM_MESSAGES = defineMessages(
     subtitle: 'Registra un problema o una tarea para tu equipo.',
     dialogLabel: 'Crear incidencia',
     loading: 'Cargando proyectos…',
-    failedProjects: 'No se pudieron cargar tus proyectos. Revisa tu conexión e inténtalo de nuevo.',
+    failedProjects:
+      'No se pudieron cargar tus proyectos. Revisa tu conexión e inténtalo de nuevo.',
     noProjects: 'Aún no hay proyectos',
-    noProjectsCanCreate: 'Las incidencias viven dentro de un proyecto. Crea el primero para empezar.',
+    noProjectsCanCreate:
+      'Las incidencias viven dentro de un proyecto. Crea el primero para empezar.',
     noProjectsCannotCreate:
       'Las incidencias viven dentro de un proyecto y todavía no hay ninguno al que puedas agregar incidencias. Pide a quien administra la organización que cree uno o que te agregue a uno existente.',
     project: 'Proyecto',
@@ -50,9 +52,11 @@ export const CREATE_ISSUE_FORM_MESSAGES = defineMessages(
     subtitle: 'Log a problem or a task for your team.',
     dialogLabel: 'Create issue',
     loading: 'Loading projects…',
-    failedProjects: 'Your projects could not be loaded. Check your connection and try again.',
+    failedProjects:
+      'Your projects could not be loaded. Check your connection and try again.',
     noProjects: 'No projects yet',
-    noProjectsCanCreate: 'Issues live inside a project. Create the first one to get started.',
+    noProjectsCanCreate:
+      'Issues live inside a project. Create the first one to get started.',
     noProjectsCannotCreate:
       'Issues live inside a project, and there is none yet you can add issues to. Ask whoever manages the organization to create one or to add you to an existing one.',
     project: 'Project',
@@ -61,7 +65,8 @@ export const CREATE_ISSUE_FORM_MESSAGES = defineMessages(
     summary: 'Summary',
     summaryHelper: 'Describe the problem or the task in one sentence.',
     description: 'Description',
-    descriptionPlaceholder: 'What happens, how to reproduce it and what you expected. Use @ to mention.',
+    descriptionPlaceholder:
+      'What happens, how to reproduce it and what you expected. Use @ to mention.',
     priority: 'Priority',
     assignee: 'Assign to',
     unassigned: 'Unassigned',
