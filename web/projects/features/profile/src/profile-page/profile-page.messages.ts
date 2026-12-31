@@ -22,8 +22,7 @@ export const PROFILE_PAGE_MESSAGES = defineMessages(
       },
       tokens: {
         title: 'Tokens de acceso',
-        description:
-          'Conecta programas y scripts a tu cuenta sin compartir tu contraseña.',
+        description: 'Conecta programas y scripts a tu cuenta sin compartir tu contraseña.',
       },
       privacy: {
         title: 'Privacidad y consentimientos',
@@ -52,8 +51,7 @@ export const PROFILE_PAGE_MESSAGES = defineMessages(
       },
       tokens: {
         title: 'Access tokens',
-        description:
-          'Connect programs and scripts to your account without sharing your password.',
+        description: 'Connect programs and scripts to your account without sharing your password.',
       },
       privacy: {
         title: 'Privacy and consents',
