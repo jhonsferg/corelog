@@ -7,12 +7,12 @@ import (
 
 	"github.com/google/uuid"
 
-	calendarport "github.com/jhonsferg/corelog/internal/calendar/application/port"
-	dashboardport "github.com/jhonsferg/corelog/internal/dashboard/application/port"
-	dashboarddomain "github.com/jhonsferg/corelog/internal/dashboard/domain"
-	"github.com/jhonsferg/corelog/internal/search"
-	searchport "github.com/jhonsferg/corelog/internal/search/application/port"
-	searchdomain "github.com/jhonsferg/corelog/internal/search/domain"
+	calendarport "github.com/jhonsferg/corelog/modules/calendar/application/port"
+	dashboardport "github.com/jhonsferg/corelog/modules/dashboard/application/port"
+	dashboarddomain "github.com/jhonsferg/corelog/modules/dashboard/domain"
+	"github.com/jhonsferg/corelog/modules/search"
+	searchport "github.com/jhonsferg/corelog/modules/search/application/port"
+	searchdomain "github.com/jhonsferg/corelog/modules/search/domain"
 	"github.com/jhonsferg/corelog/platform/apperror"
 )
 

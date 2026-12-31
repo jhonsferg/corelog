@@ -12,7 +12,7 @@ import (
 
 	"encoding/base64"
 	"github.com/google/uuid"
-	"github.com/jhonsferg/corelog/internal/legal/defaults"
+	"github.com/jhonsferg/corelog/modules/legal/defaults"
 	"github.com/jhonsferg/corelog/platform/authtoken"
 	"github.com/jhonsferg/corelog/platform/config"
 	"github.com/jhonsferg/corelog/platform/crypto"

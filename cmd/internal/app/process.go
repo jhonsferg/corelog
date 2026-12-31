@@ -13,7 +13,7 @@ import (
 
 	"github.com/jmoiron/sqlx"
 
-	userpostgres "github.com/jhonsferg/corelog/internal/user/adapter/out/postgres"
+	userpostgres "github.com/jhonsferg/corelog/modules/user/adapter/out/postgres"
 	"github.com/jhonsferg/corelog/platform/config"
 	"github.com/jhonsferg/corelog/platform/database"
 	"github.com/jhonsferg/corelog/platform/httpserver"

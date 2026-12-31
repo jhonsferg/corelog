@@ -5,7 +5,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/jhonsferg/corelog/internal/search/domain/coreql"
+	"github.com/jhonsferg/corelog/modules/search/domain/coreql"
 )
 
 // TestSeededFiltersAreValidCoreQL parses and validates every query the seed stores, so a typo in a demo

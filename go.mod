@@ -4,13 +4,28 @@ go 1.27.5
 
 require (
 	github.com/go-chi/chi/v5 v5.5.0
-	github.com/golang-jwt/jwt/v5 v5.3.1
 	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/jhonsferg/corelog/modules/apitoken v0.0.0
+	github.com/jhonsferg/corelog/modules/audit v0.0.0
+	github.com/jhonsferg/corelog/modules/automation v0.0.0
+	github.com/jhonsferg/corelog/modules/calendar v0.0.0
+	github.com/jhonsferg/corelog/modules/dashboard v0.0.0
 	github.com/jhonsferg/corelog/modules/favorite v0.0.0
+	github.com/jhonsferg/corelog/modules/importexport v0.0.0
+	github.com/jhonsferg/corelog/modules/legal v0.0.0
 	github.com/jhonsferg/corelog/modules/note v0.0.0
+	github.com/jhonsferg/corelog/modules/notification v0.0.0
+	github.com/jhonsferg/corelog/modules/organization v0.0.0
+	github.com/jhonsferg/corelog/modules/release v0.0.0
+	github.com/jhonsferg/corelog/modules/report v0.0.0
+	github.com/jhonsferg/corelog/modules/roadmap v0.0.0
+	github.com/jhonsferg/corelog/modules/search v0.0.0
+	github.com/jhonsferg/corelog/modules/sprint v0.0.0
+	github.com/jhonsferg/corelog/modules/team v0.0.0
+	github.com/jhonsferg/corelog/modules/user v0.0.0
 	github.com/jhonsferg/corelog/modules/webhook v0.0.0
+	github.com/jhonsferg/corelog/modules/workflow v0.0.0
 	github.com/jhonsferg/corelog/modules/worklog v0.0.0
 	github.com/jhonsferg/corelog/platform v0.0.0
 	github.com/jmoiron/sqlx v1.4.0
@@ -30,6 +45,7 @@ require (
 	github.com/go-playground/locales v0.14.2 // indirect
 	github.com/go-playground/universal-translator v0.18.2 // indirect
 	github.com/go-playground/validator/v10 v10.30.6 // indirect
+	github.com/golang-jwt/jwt/v5 v5.3.1 // indirect
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.30.0 // indirect
 	github.com/jackc/pgpassfile v1.0.0 // indirect
 	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
@@ -71,3 +87,35 @@ replace github.com/jhonsferg/corelog/modules/note => ./modules/note
 replace github.com/jhonsferg/corelog/modules/webhook => ./modules/webhook
 
 replace github.com/jhonsferg/corelog/modules/worklog => ./modules/worklog
+
+replace github.com/jhonsferg/corelog/modules/audit => ./modules/audit
+
+replace github.com/jhonsferg/corelog/modules/automation => ./modules/automation
+
+replace github.com/jhonsferg/corelog/modules/calendar => ./modules/calendar
+
+replace github.com/jhonsferg/corelog/modules/dashboard => ./modules/dashboard
+
+replace github.com/jhonsferg/corelog/modules/importexport => ./modules/importexport
+
+replace github.com/jhonsferg/corelog/modules/legal => ./modules/legal
+
+replace github.com/jhonsferg/corelog/modules/notification => ./modules/notification
+
+replace github.com/jhonsferg/corelog/modules/organization => ./modules/organization
+
+replace github.com/jhonsferg/corelog/modules/release => ./modules/release
+
+replace github.com/jhonsferg/corelog/modules/report => ./modules/report
+
+replace github.com/jhonsferg/corelog/modules/roadmap => ./modules/roadmap
+
+replace github.com/jhonsferg/corelog/modules/search => ./modules/search
+
+replace github.com/jhonsferg/corelog/modules/sprint => ./modules/sprint
+
+replace github.com/jhonsferg/corelog/modules/team => ./modules/team
+
+replace github.com/jhonsferg/corelog/modules/user => ./modules/user
+
+replace github.com/jhonsferg/corelog/modules/workflow => ./modules/workflow

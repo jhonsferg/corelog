@@ -5,10 +5,10 @@ import (
 
 	"github.com/google/uuid"
 
-	legalport "github.com/jhonsferg/corelog/internal/legal/application/port"
-	legaldomain "github.com/jhonsferg/corelog/internal/legal/domain"
-	organizationhttp "github.com/jhonsferg/corelog/internal/organization/adapter/in/http"
-	userport "github.com/jhonsferg/corelog/internal/user/application/port"
+	legalport "github.com/jhonsferg/corelog/modules/legal/application/port"
+	legaldomain "github.com/jhonsferg/corelog/modules/legal/domain"
+	organizationhttp "github.com/jhonsferg/corelog/modules/organization/adapter/in/http"
+	userport "github.com/jhonsferg/corelog/modules/user/application/port"
 )
 
 // userConsentGate adapts the legal service to the consent port of the user module.

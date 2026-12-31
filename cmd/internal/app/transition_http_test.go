@@ -12,8 +12,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 
-	workflowpostgres "github.com/jhonsferg/corelog/internal/workflow/adapter/out/postgres"
-	workflowdomain "github.com/jhonsferg/corelog/internal/workflow/domain"
+	workflowpostgres "github.com/jhonsferg/corelog/modules/workflow/adapter/out/postgres"
+	workflowdomain "github.com/jhonsferg/corelog/modules/workflow/domain"
 	"github.com/jhonsferg/corelog/platform/authtoken"
 	"github.com/jhonsferg/corelog/platform/config"
 	"github.com/jhonsferg/corelog/platform/database/testdb"

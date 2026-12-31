@@ -7,7 +7,7 @@ import (
 
 	"github.com/jmoiron/sqlx"
 
-	"github.com/jhonsferg/corelog/internal/legal/defaults"
+	"github.com/jhonsferg/corelog/modules/legal/defaults"
 )
 
 // ensureLegalDocuments publishes the drafted legal documents as version 1 for every slug that has no

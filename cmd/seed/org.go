@@ -6,7 +6,7 @@ import (
 
 	"github.com/google/uuid"
 
-	userdomain "github.com/jhonsferg/corelog/internal/user/domain"
+	userdomain "github.com/jhonsferg/corelog/modules/user/domain"
 )
 
 // defaultOrgID is the fixed id of the organization "corelog" that migration 000024

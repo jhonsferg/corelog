@@ -10,9 +10,9 @@ import (
 
 	authpostgres "github.com/jhonsferg/corelog/internal/authorization/adapter/out/postgres"
 	authusecase "github.com/jhonsferg/corelog/internal/authorization/application/usecase"
-	notificationpostgres "github.com/jhonsferg/corelog/internal/notification/adapter/out/postgres"
-	notificationport "github.com/jhonsferg/corelog/internal/notification/application/port"
-	notificationusecase "github.com/jhonsferg/corelog/internal/notification/application/usecase"
+	notificationpostgres "github.com/jhonsferg/corelog/modules/notification/adapter/out/postgres"
+	notificationport "github.com/jhonsferg/corelog/modules/notification/application/port"
+	notificationusecase "github.com/jhonsferg/corelog/modules/notification/application/usecase"
 	"github.com/jhonsferg/corelog/platform/config"
 	"github.com/jhonsferg/corelog/platform/events"
 )

@@ -6,8 +6,8 @@ import (
 
 	"github.com/google/uuid"
 
-	calendardomain "github.com/jhonsferg/corelog/internal/calendar/domain"
-	dashboarddomain "github.com/jhonsferg/corelog/internal/dashboard/domain"
+	calendardomain "github.com/jhonsferg/corelog/modules/calendar/domain"
+	dashboarddomain "github.com/jhonsferg/corelog/modules/dashboard/domain"
 )
 
 // TestPlanningSeedMatchesTheDomainRules checks that the seeded gadgets are in the canonical form the API would

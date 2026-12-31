@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jhonsferg/corelog/internal/user/domain"
+	"github.com/jhonsferg/corelog/modules/user/domain"
 	"github.com/jhonsferg/corelog/platform/config"
 	"github.com/jhonsferg/corelog/platform/crypto"
 	"github.com/jhonsferg/corelog/platform/database/testdb"

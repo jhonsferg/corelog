@@ -8,8 +8,8 @@ import (
 
 	"github.com/google/uuid"
 
-	notificationpostgres "github.com/jhonsferg/corelog/internal/notification/adapter/out/postgres"
-	notificationdomain "github.com/jhonsferg/corelog/internal/notification/domain"
+	notificationpostgres "github.com/jhonsferg/corelog/modules/notification/adapter/out/postgres"
+	notificationdomain "github.com/jhonsferg/corelog/modules/notification/domain"
 	"github.com/jhonsferg/corelog/platform/sse"
 )
 
