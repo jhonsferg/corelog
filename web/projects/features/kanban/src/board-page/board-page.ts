@@ -38,9 +38,11 @@ import { Observable, map } from 'rxjs';
 
 import { ActivityDialog } from '../activity-dialog/activity-dialog';
 import { ArchivedDialog } from '../archived-dialog/archived-dialog';
+import { BoardCalendar } from '../board-calendar/board-calendar';
 import { BoardFilter } from '../board-filter/board-filter';
 import { EMPTY_CARD_FILTER, isFiltering, matchesFilter } from '../board-filter/card-filter';
 import { BoardFormDialog } from '../board-form-dialog/board-form-dialog';
+import { BoardTable } from '../board-table/board-table';
 import { CardAttachments } from '../card-attachments/card-attachments';
 import { CardChecklists } from '../card-checklists/card-checklists';
 import { CardComments } from '../card-comments/card-comments';
@@ -50,6 +52,7 @@ import { CardProperties } from '../card-properties/card-properties';
 import { MembersDialog } from '../members-dialog/members-dialog';
 import { buildBoardExport, MAX_ROWS } from './board-export';
 import { afterIdAt, moveCard, moveList } from './board-moves';
+import { BOARD_VIEW_OPTIONS, type BoardView, parseBoardView, viewQueryParam } from './board-view';
 
 interface PendingDelete {
   readonly kind: 'board' | 'card';
@@ -66,8 +69,10 @@ interface PendingDelete {
   imports: [
     ActivityDialog,
     ArchivedDialog,
+    BoardCalendar,
     BoardFilter,
     BoardFormDialog,
+    BoardTable,
     Button,
     CardAttachments,
     CardChecklists,
@@ -111,6 +116,11 @@ export class BoardPage {
   );
   /** Card from the URL already handled, so that closing its panel does not open it again. */
   private handledCard: string | null = null;
+  /** The `view` query parameter, read back as the view shown. */
+  private readonly viewParam = toSignal(
+    this.route.queryParamMap.pipe(map((params) => params.get('view'))),
+    { initialValue: null },
+  );
 
   /** The board with everything, archived content included. */
   protected readonly board = signal<KanbanBoardContent | null>(null);
@@ -151,6 +161,11 @@ export class BoardPage {
       cards: list.cards.filter((card) => matchesFilter(card, this.filter(), today)),
     }));
   });
+  /** The cards as shown, in every view: the table and the calendar read them from here. */
+  protected readonly shownCards = computed(() => this.shownLists().flatMap((list) => list.cards));
+  protected readonly viewOptions = BOARD_VIEW_OPTIONS;
+  /** The view shown. The board is the default; the `view` query parameter keeps the others. */
+  protected readonly view = computed(() => parseBoardView(this.viewParam()));
   protected readonly listIds = computed(() => this.lists().map((list) => `cards-${list.id}`));
   protected readonly openCard = computed(
     () =>
@@ -230,6 +245,16 @@ export class BoardPage {
         if (board.id === this.boardId()) this.board.set(board);
       },
       error: () => this.failed.set(true),
+    });
+  }
+
+  /** Shows another view. The choice goes into the URL, so a reload or a shared link keeps it. */
+  protected setView(view: BoardView): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { view: viewQueryParam(view) },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
     });
   }
 
