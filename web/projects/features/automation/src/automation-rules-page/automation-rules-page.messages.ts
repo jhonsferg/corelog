@@ -31,8 +31,7 @@ export const AUTOMATION_RULES_PAGE_MESSAGES = defineMessages(
     duplicate: 'Duplicar',
     remove: 'Eliminar',
     deleteTitle: (name: string) => `¿Eliminar la regla «${name}»?`,
-    deleteDescription:
-      'La regla y su historial de ejecuciones se eliminan. No se puede deshacer.',
+    deleteDescription: 'La regla y su historial de ejecuciones se eliminan. No se puede deshacer.',
     deleteConfirm: 'Eliminar regla',
     duplicated: (name: string) => `Se creó «${name}», desactivada.`,
     deleted: (name: string) => `Se eliminó la regla «${name}».`,
