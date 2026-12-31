@@ -233,20 +233,16 @@ export class MeetingApiService {
 
   /** Host or co-host: admits a pending lobby request. */
   admit(slug: string, requestId: string): Observable<void> {
-    return this.http.post<void>(
-      `${this.baseUrl}/${slug}/lobby/${requestId}/admit`,
-      null,
-      { context: silentRequest() },
-    );
+    return this.http.post<void>(`${this.baseUrl}/${slug}/lobby/${requestId}/admit`, null, {
+      context: silentRequest(),
+    });
   }
 
   /** Host or co-host: denies a pending lobby request. */
   deny(slug: string, requestId: string): Observable<void> {
-    return this.http.post<void>(
-      `${this.baseUrl}/${slug}/lobby/${requestId}/deny`,
-      null,
-      { context: silentRequest() },
-    );
+    return this.http.post<void>(`${this.baseUrl}/${slug}/lobby/${requestId}/deny`, null, {
+      context: silentRequest(),
+    });
   }
 
   /** Host or co-host: locks the room, which refuses new entries of non-moderators. */
