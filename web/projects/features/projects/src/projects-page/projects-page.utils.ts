@@ -3,19 +3,7 @@ import type {
   ProjectListFilters,
   ProjectSortColumn,
   ProjectTemplate,
-  ProjectType,
-  ProjectVisibility,
 } from '@corelog/core';
-
-export const VISIBILITY_LABELS: Record<ProjectVisibility, string> = {
-  open: 'Abierto',
-  private: 'Privado',
-};
-
-export const TYPE_LABELS: Record<ProjectType, string> = {
-  kanban: 'Kanban',
-  scrum: 'Scrum',
-};
 
 /** Value of a filter select that means "no filter". */
 export const ALL = 'all';
@@ -46,25 +34,6 @@ export const INITIAL_LIST_STATE: ProjectListState = {
   page: 1,
   pageSize: DEFAULT_PAGE_SIZE,
 };
-
-export interface SortOption {
-  readonly value: string;
-  readonly label: string;
-}
-
-export const SORT_OPTIONS: readonly SortOption[] = [
-  { value: 'name:asc', label: 'Nombre (A a Z)' },
-  { value: 'name:desc', label: 'Nombre (Z a A)' },
-  { value: 'updated_at:desc', label: 'Actividad reciente' },
-  { value: 'created_at:desc', label: 'Creados recientemente' },
-  { value: 'key:asc', label: 'Clave (A a Z)' },
-];
-
-export const ARCHIVED_OPTIONS: readonly { value: ProjectArchiveFilter; label: string }[] = [
-  { value: 'exclude', label: 'Solo activos' },
-  { value: 'include', label: 'Activos y archivados' },
-  { value: 'only', label: 'Solo archivados' },
-];
 
 /** Whether any filter differs from the default list (sorting and paging do not count). */
 export function hasActiveFilters(state: ProjectListState): boolean {
