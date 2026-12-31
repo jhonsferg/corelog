@@ -26,7 +26,9 @@ export const LOBBY_POLL_INTERVAL_MS = 3000;
 /** Where the member is in the screen. */
 export type MeetingPhase = 'preview' | 'joining' | 'waiting' | 'in-call' | 'left' | 'ended';
 
-const LOBBY_MESSAGES: Readonly<Record<Exclude<MeetingLobbyStatus, 'pending' | 'admitted'>, string>> = {
+const LOBBY_MESSAGES: Readonly<
+  Record<Exclude<MeetingLobbyStatus, 'pending' | 'admitted'>, string>
+> = {
   denied: 'Un anfitrión ha rechazado tu entrada.',
   expired: 'La solicitud de entrada ha caducado. Vuelve a intentar entrar.',
   cancelled: 'La solicitud de entrada se canceló.',
@@ -91,6 +93,8 @@ export class MeetingRoomStore implements OnDestroy {
   readonly busy = this.busyState.asReadonly();
   readonly actionError = this.actionErrorState.asReadonly();
   readonly participants = this.participantsState.asReadonly();
+  /** Participant id of the signed-in member in the open session. */
+  readonly myParticipantId = this.myParticipantIdState.asReadonly();
   readonly previewStream = this.previewStreamState.asReadonly();
   readonly previewCamera = this.previewCameraState.asReadonly();
   readonly previewError = this.previewErrorState.asReadonly();
@@ -234,8 +238,9 @@ export class MeetingRoomStore implements OnDestroy {
 
   /** Host or co-host: locks or unlocks the room for new entries. */
   async setLocked(locked: boolean): Promise<void> {
-    await this.moderate(() => (locked ? this.api.lock(this.slug) : this.api.unlock(this.slug)), () =>
-      this.lockedState.set(locked),
+    await this.moderate(
+      () => (locked ? this.api.lock(this.slug) : this.api.unlock(this.slug)),
+      () => this.lockedState.set(locked),
     );
   }
 
@@ -246,8 +251,9 @@ export class MeetingRoomStore implements OnDestroy {
 
   /** Host or co-host: removes a participant from the meeting. */
   async remove(participant: MeetingParticipant): Promise<void> {
-    await this.moderate(() => this.api.removeParticipant(this.slug, participant.id), () =>
-      this.refreshParticipants(),
+    await this.moderate(
+      () => this.api.removeParticipant(this.slug, participant.id),
+      () => this.refreshParticipants(),
     );
   }
 
@@ -301,7 +307,12 @@ export class MeetingRoomStore implements OnDestroy {
   }
 
   /** Connects the media call. The caller has already left the waiting state (see pollLobby). */
-  private async enter(wsUrl: string, token: string, participantId: string, epoch: number): Promise<void> {
+  private async enter(
+    wsUrl: string,
+    token: string,
+    participantId: string,
+    epoch: number,
+  ): Promise<void> {
     this.lobbyTicket = null;
     this.phaseState.set('joining');
     this.myParticipantIdState.set(participantId);
