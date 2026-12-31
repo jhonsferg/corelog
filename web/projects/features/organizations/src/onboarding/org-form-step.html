@@ -4,11 +4,7 @@
   novalidate
   (submit)="$event.preventDefault(); submit()"
 >
-  <app-field-row
-    [label]="t().nameLabel"
-    [required]="true"
-    [error]="errorOf(form.controls.name)"
-  >
+  <app-field-row [label]="t().nameLabel" [required]="true" [error]="errorOf(form.controls.name)">
     <input
       pInputText
       appFieldControl
