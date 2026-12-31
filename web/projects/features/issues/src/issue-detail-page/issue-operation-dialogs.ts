@@ -35,13 +35,6 @@ import { ISSUE_OPERATION_MESSAGES } from './issue-operation-dialogs.messages';
 
 export type IssueOperation = 'clone' | 'move' | 'convert';
 
-const CLONE_OPTIONS: readonly { value: CloneInclude; label: string }[] = [
-  { value: 'subtasks', label: 'Subtareas' },
-  { value: 'links', label: 'Vínculos' },
-  { value: 'attachments', label: 'Archivos adjuntos' },
-  { value: 'watchers', label: 'Seguidores' },
-];
-
 const MAPPING_CODE = 'issue.move_mapping_required';
 
 /**
@@ -72,7 +65,6 @@ export class IssueOperationDialogs {
   /** The operation finished; the owner reloads the issue. */
   readonly completed = output<IssueOperation>();
 
-  protected readonly cloneOptions = CLONE_OPTIONS;
   protected readonly cloneChoices = computed<{ value: CloneInclude; label: string }[]>(() => {
     const texts = this.t();
     return [
