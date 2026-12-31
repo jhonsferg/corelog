@@ -27,122 +27,32 @@ export interface EventInfo {
   readonly hint: string;
 }
 
-/** The 13 events grouped for the matrix, in the order they are shown. */
-export const EVENT_GROUPS: readonly EventGroup[] = [
+/** The 13 events grouped for the matrix, in the order they are shown; their texts come from `eventGroups`. */
+export const EVENT_GROUPS: readonly {
+  readonly id: string;
+  readonly events: readonly { readonly event: NotificationEvent }[];
+}[] = [
   {
     id: 'issues',
-    title: 'Incidencias',
     events: [
-      {
-        event: 'issue_created',
-        label: 'Se crea una incidencia',
-        hint: 'Alguien registra una incidencia nueva.',
-      },
-      {
-        event: 'issue_assigned',
-        label: 'Se asigna una incidencia',
-        hint: 'Una incidencia cambia de responsable.',
-      },
-      {
-        event: 'issue_updated',
-        label: 'Se edita una incidencia',
-        hint: 'Cambian campos como el título, la prioridad o la fecha.',
-      },
-      {
-        event: 'issue_transitioned',
-        label: 'Cambia de estado',
-        hint: 'La incidencia pasa a otro estado del flujo.',
-      },
-      {
-        event: 'issue_resolved',
-        label: 'Se resuelve una incidencia',
-        hint: 'La incidencia se marca como resuelta.',
-      },
+      { event: 'issue_created' },
+      { event: 'issue_assigned' },
+      { event: 'issue_updated' },
+      { event: 'issue_transitioned' },
+      { event: 'issue_resolved' },
     ],
   },
   {
     id: 'comments',
-    title: 'Comentarios y menciones',
-    events: [
-      {
-        event: 'issue_commented',
-        label: 'Nuevo comentario',
-        hint: 'Alguien comenta en una incidencia.',
-      },
-      {
-        event: 'issue_mentioned',
-        label: 'Te mencionan',
-        hint: 'Alguien escribe una mención con @.',
-      },
-      {
-        event: 'comment_edited',
-        label: 'Se edita un comentario',
-        hint: 'Un comentario ya publicado cambia.',
-      },
-    ],
+    events: [{ event: 'issue_commented' }, { event: 'issue_mentioned' }, { event: 'comment_edited' }],
   },
-  {
-    id: 'time',
-    title: 'Tiempo',
-    events: [
-      {
-        event: 'worklog_logged',
-        label: 'Se registra tiempo',
-        hint: 'Alguien anota tiempo trabajado en una incidencia.',
-      },
-    ],
-  },
+  { id: 'time', events: [{ event: 'worklog_logged' }] },
   {
     id: 'releases',
-    title: 'Versiones y sprints',
-    events: [
-      {
-        event: 'version_released',
-        label: 'Se publica una versión',
-        hint: 'Una versión del proyecto se marca como publicada.',
-      },
-      { event: 'sprint_started', label: 'Empieza un sprint', hint: 'Se inicia un sprint.' },
-      {
-        event: 'sprint_completed',
-        label: 'Termina un sprint',
-        hint: 'Se cierra un sprint.',
-      },
-    ],
+    events: [{ event: 'version_released' }, { event: 'sprint_started' }, { event: 'sprint_completed' }],
   },
-  {
-    id: 'filters',
-    title: 'Filtros',
-    events: [
-      {
-        event: 'filter_subscription',
-        label: 'Suscripción de un filtro',
-        hint: 'Llega el resumen programado de un filtro guardado.',
-      },
-    ],
-  },
+  { id: 'filters', events: [{ event: 'filter_subscription' }] },
 ];
-
-export const CHANNEL_LABELS: Readonly<Record<NotificationChannel, string>> = {
-  in_app: 'En la aplicación',
-  email: 'Correo',
-};
-
-/** Recipients that need no extra data, in the order the add menu lists them. */
-export const SIMPLE_RECIPIENTS: readonly { type: NotificationRecipientType; label: string }[] = [
-  { type: 'reporter', label: 'Quien reportó' },
-  { type: 'assignee', label: 'Responsable' },
-  { type: 'watchers', label: 'Seguidores' },
-  { type: 'project_lead', label: 'Líder del proyecto' },
-  { type: 'component_lead', label: 'Líder del componente' },
-  { type: 'mentioned', label: 'Personas mencionadas' },
-  { type: 'reply_target', label: 'Autor del comentario respondido' },
-];
-
-export const ROLE_LABELS: Readonly<Record<string, string>> = {
-  lead: 'Líderes del proyecto',
-  contributor: 'Colaboradores',
-  viewer: 'Observadores',
-};
 
 /** One row of the matrix while it is being edited. */
 export interface DraftRule {
