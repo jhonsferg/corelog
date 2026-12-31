@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { DASHBOARDS_ROUTES, DASHBOARD_ROUTES } from './dashboard.routes';
 
-/** The title of a route is read in the current language, so it is resolved in an injection context. */
+/** Titles follow the current language, so they are read in an injection context. */
 function titleOf(title: unknown): string {
   return TestBed.runInInjectionContext(() => (title as () => string)());
 }
