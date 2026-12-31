@@ -75,7 +75,8 @@ export class ActivityDialog {
   /** The Spanish sentence for the entry. Unknown actions show the raw code, so nothing is hidden. */
   protected describe(entry: KanbanActivity): string {
     const sentence = ACTIVITY_SENTENCES[entry.action];
-    if (sentence === undefined) return entry.detail ? `${entry.action} ${entry.detail}` : entry.action;
+    if (sentence === undefined)
+      return entry.detail ? `${entry.action} ${entry.detail}` : entry.action;
     return sentence(entry.detail ?? '');
   }
 
