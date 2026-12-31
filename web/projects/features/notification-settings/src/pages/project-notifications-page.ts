@@ -1,10 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { CurrentProjectStore, type NotificationSchemeScope } from '@corelog/core';
+import {
+  CurrentProjectStore,
+  injectMessages,
+  type NotificationSchemeScope,
+} from '@corelog/core';
 import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
 import { Section } from '@corelog/ui/section';
 import { Message } from 'primeng/message';
 
 import { SchemeEditor } from '../scheme-editor/scheme-editor';
+
+import { PROJECT_NOTIFICATIONS_PAGE_MESSAGES } from './project-notifications-page.messages';
 
 /** Notification section of the project settings: who is told about what, and by which channel. */
 @Component({
@@ -16,6 +22,7 @@ import { SchemeEditor } from '../scheme-editor/scheme-editor';
 })
 export class ProjectNotificationsPage {
   private readonly current = inject(CurrentProjectStore);
+  protected readonly t = injectMessages(PROJECT_NOTIFICATIONS_PAGE_MESSAGES);
 
   protected readonly loaded = computed(
     () => this.current.project() !== null && this.current.permissionsLoaded(),
