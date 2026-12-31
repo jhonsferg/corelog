@@ -1,8 +1,5 @@
 <app-page-container variant="wide" pageName="dashboards" [ready]="ready()" [fill]="true">
-  <app-page-header
-    title="Paneles"
-    subtitle="Crea paneles con los gadgets que necesitas y compártelos con tu equipo."
-  >
+  <app-page-header [title]="t().title" [subtitle]="t().subtitle">
     <div appPageHeaderActions>
       <button
         type="button"
@@ -11,14 +8,14 @@
         (click)="createOpen.set(true)"
       >
         <i class="pi pi-plus" aria-hidden="true"></i>
-        <span>Crear panel</span>
+        <span>{{ t().create }}</span>
       </button>
     </div>
   </app-page-header>
 
   <div class="dashboards__toolbar">
-    <div class="dashboards__tabs" role="group" aria-label="Qué paneles ver">
-      @for (choice of tabs; track choice.value) {
+    <div class="dashboards__tabs" role="group" [attr.aria-label]="t().viewFilter">
+      @for (choice of tabs(); track choice.value) {
         <button
           type="button"
           class="dashboards__tab"
@@ -33,8 +30,8 @@
     </div>
     <div class="dashboards__search">
       <app-search-input
-        placeholder="Buscar paneles"
-        ariaLabel="Buscar paneles"
+        [placeholder]="t().searchPlaceholder"
+        [ariaLabel]="t().searchPlaceholder"
         [value]="query()"
         (valueChange)="query.set($event)"
       />
@@ -48,20 +45,17 @@
   } @else if (visible().length === 0) {
     <div class="dashboards__empty">
       @if (isFiltering()) {
-        <app-empty-state
-          title="No hay paneles que coincidan"
-          description="Prueba con otra búsqueda o cambia de pestaña."
-        />
+        <app-empty-state [title]="t().noMatchTitle" [description]="t().noMatchDescription" />
       } @else {
         <app-empty-state
           image="empty-issues"
-          title="Aún no tienes paneles"
-          description="Crea tu primer panel para reunir en un solo sitio lo que más te importa."
+          [title]="t().emptyTitle"
+          [description]="t().emptyDescription"
         />
       }
     </div>
   } @else {
-    <ul class="dashboards__list" aria-label="Paneles" data-testid="dashboards-list">
+    <ul class="dashboards__list" [attr.aria-label]="t().listAria" data-testid="dashboards-list">
       @for (dashboard of visible(); track dashboard.id) {
         <li class="dashboards__item" [attr.data-testid]="'dashboard-row-' + dashboard.id">
           <button
@@ -69,11 +63,8 @@
             class="dashboards__star"
             [class.dashboards__star--on]="dashboard.isFavorite"
             [attr.aria-pressed]="dashboard.isFavorite"
-            [attr.aria-label]="
-              (dashboard.isFavorite ? 'Quitar de favoritos ' : 'Marcar como favorito ') +
-              dashboard.name
-            "
-            [appTooltip]="dashboard.isFavorite ? 'Quitar de favoritos' : 'Marcar como favorito'"
+            [attr.aria-label]="t().starLabel(dashboard.isFavorite, dashboard.name)"
+            [appTooltip]="dashboard.isFavorite ? t().removeFavorite : t().addFavorite"
             (click)="toggleFavorite(dashboard)"
           >
             <i
@@ -87,9 +78,7 @@
               dashboard.name
             }}</a>
             <span class="dashboards__meta">
-              {{ dashboard.gadgetCount }}
-              {{ dashboard.gadgetCount === 1 ? 'gadget' : 'gadgets' }}
-              - de {{ dashboard.ownerName }} - actualizado el {{ date(dashboard.updatedAt) }}
+              {{ t().meta(dashboard.gadgetCount, dashboard.ownerName, date(dashboard.updatedAt)) }}
             </span>
             @if (dashboard.description) {
               <span class="dashboards__description">{{ dashboard.description }}</span>
@@ -97,21 +86,21 @@
           </div>
           <span class="dashboards__badges">
             @if (dashboard.isDefault) {
-              <span class="dashboards__badge dashboards__badge--brand">Principal</span>
+              <span class="dashboards__badge dashboards__badge--brand">{{ t().principal }}</span>
             }
             @if (dashboard.shared) {
-              <span class="dashboards__badge">Compartido</span>
+              <span class="dashboards__badge">{{ t().shareBadge }}</span>
             }
             @if (!dashboard.canEdit) {
-              <span class="dashboards__badge">Solo lectura</span>
+              <span class="dashboards__badge">{{ t().readOnly }}</span>
             }
           </span>
           <button
             type="button"
             class="dashboards__more"
             aria-haspopup="menu"
-            [attr.aria-label]="'Acciones de ' + dashboard.name"
-            appTooltip="Acciones"
+            [attr.aria-label]="t().actionsOf(dashboard.name)"
+            [appTooltip]="t().actions"
             [attr.data-testid]="'dashboard-actions-' + dashboard.id"
             (click)="openMenu($event, dashboard, rowMenu)"
           >
@@ -154,10 +143,10 @@
   />
   <app-confirm-danger-modal
     [open]="deleting() !== null"
-    title="Eliminar el panel"
-    description="Se borrará el panel con todos sus gadgets y dejará de estar compartido. No se puede deshacer."
+    [title]="t().deleteTitle"
+    [description]="t().deleteDescription"
     [confirmation]="deleting()?.name ?? ''"
-    confirmText="Eliminar panel"
+    [confirmText]="t().deleteConfirm"
     [loading]="deleteBusy()"
     (confirmed)="confirmDelete()"
     (cancelled)="deleting.set(null)"
