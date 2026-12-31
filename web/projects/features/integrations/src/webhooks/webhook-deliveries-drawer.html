@@ -1,13 +1,13 @@
 <app-side-panel
   size="lg"
   [open]="webhook() !== null"
-  [heading]="'Entregas de ' + (webhook()?.name ?? '')"
-  subtitle="Los últimos avisos enviados a esta dirección."
+  [heading]="t().heading(webhook()?.name ?? '')"
+  [subtitle]="t().subtitle"
   (closeRequested)="closed.emit()"
 >
   <div class="deliveries">
     <div class="deliveries__toolbar">
-      <div class="deliveries__filters" role="group" aria-label="Filtrar por estado">
+      <div class="deliveries__filters" role="group" [attr.aria-label]="t().filterAria">
         @for (option of filters; track option.value) {
           <button
             type="button"
@@ -22,7 +22,7 @@
         }
       </div>
       <p-button
-        label="Actualizar"
+        [label]="t().refresh"
         icon="pi pi-refresh"
         severity="secondary"
         [outlined]="true"
@@ -32,20 +32,14 @@
     </div>
 
     @if (status() === 'error') {
-      <app-error-state
-        message="No se pudo cargar el historial de entregas."
-        [canRetry]="true"
-        (retry)="load()"
-      />
+      <app-error-state [message]="t().loadError" [canRetry]="true" (retry)="load()" />
     } @else if (status() === 'loading') {
       <app-loading-skeleton variant="detail" [rows]="4" />
     } @else if (visible().length === 0) {
       <app-empty-state
-        [title]="deliveries().length === 0 ? 'Aún no hay entregas' : 'Ninguna entrega coincide'"
+        [title]="deliveries().length === 0 ? t().emptyTitle : t().noMatchTitle"
         [description]="
-          deliveries().length === 0
-            ? 'Cuando ocurra un evento suscrito, o al enviar una prueba, el aviso aparecerá aquí.'
-            : 'Prueba con otro estado.'
+          deliveries().length === 0 ? t().emptyDescription : t().noMatchDescription
         "
       />
     } @else {
@@ -65,15 +59,15 @@
             </div>
             <dl class="deliveries__facts">
               <div>
-                <dt>Intentos</dt>
+                <dt>{{ t().attempts }}</dt>
                 <dd>{{ delivery.attempts }}</dd>
               </div>
               <div>
-                <dt>Respuesta HTTP</dt>
-                <dd>{{ delivery.responseStatus ?? 'Sin respuesta' }}</dd>
+                <dt>{{ t().httpResponse }}</dt>
+                <dd>{{ delivery.responseStatus ?? t().noResponse }}</dd>
               </div>
               <div>
-                <dt>Duración</dt>
+                <dt>{{ t().duration }}</dt>
                 <dd>{{ delivery.durationMs }} ms</dd>
               </div>
             </dl>
@@ -94,11 +88,11 @@
                   "
                   aria-hidden="true"
                 ></i>
-                {{ expanded().has(delivery.id) ? 'Ocultar contenido' : 'Ver contenido enviado' }}
+                {{ expanded().has(delivery.id) ? t().hideContent : t().showContent }}
               </button>
               @if (canRedeliver(delivery.status)) {
                 <p-button
-                  label="Reenviar"
+                  [label]="t().redeliver"
                   icon="pi pi-replay"
                   severity="secondary"
                   [outlined]="true"
@@ -110,7 +104,7 @@
               }
             </div>
             @if (expanded().has(delivery.id)) {
-              <pre class="deliveries__payload" tabindex="0" aria-label="Contenido enviado">{{
+              <pre class="deliveries__payload" tabindex="0" [attr.aria-label]="t().payloadAria">{{
                 prettyPayload(delivery.payload)
               }}</pre>
             }
@@ -119,5 +113,5 @@
       </ul>
     }
   </div>
-  <p-button panelFooter label="Cerrar" severity="secondary" (onClick)="closed.emit()" />
+  <p-button panelFooter [label]="t().close" severity="secondary" (onClick)="closed.emit()" />
 </app-side-panel>
