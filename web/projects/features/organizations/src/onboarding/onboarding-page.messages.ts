@@ -42,8 +42,7 @@ export const ONBOARDING_PAGE_MESSAGES = defineMessages(
     cancel: 'Cancel',
     signOut: 'Sign out',
     orgPanelTitle: 'Organization details',
-    orgPanelLead:
-      'An organization groups your projects, teams and issues. You will be its owner.',
+    orgPanelLead: 'An organization groups your projects, teams and issues. You will be its owner.',
     inviteTitle: 'Invite your team',
     inviteBadge: 'Optional',
     noActiveOrg: 'There is no active organization. Go back to the previous step.',
