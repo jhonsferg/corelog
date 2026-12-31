@@ -58,8 +58,7 @@ export class InviteAcceptPage {
   protected readonly sessionChecked = this.auth.sessionChecked;
   protected readonly user = this.auth.user;
   protected readonly t = injectMessages(INVITE_ACCEPT_MESSAGES);
-  protected readonly roleLabel = (role: InvitationPreview['role']): string =>
-    this.t().roles[role];
+  protected readonly roleLabel = (role: InvitationPreview['role']): string => this.t().roles[role];
 
   protected readonly token = signal('');
   protected readonly state = signal<PreviewState>({ kind: 'loading' });
@@ -94,9 +93,7 @@ export class InviteAcceptPage {
         ? invitationSentence(preview, this.t())
         : this.t().noLongerAccepted;
     }
-    return this.state().kind === 'loading'
-      ? this.t().checking
-      : this.t().couldNotOpen;
+    return this.state().kind === 'loading' ? this.t().checking : this.t().couldNotOpen;
   });
 
   protected readonly returnPath = computed(() => `/invite/${encodeURIComponent(this.token())}`);
