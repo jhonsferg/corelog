@@ -42,6 +42,7 @@ export class TwoFactorApiService {
     return this.http
       .post<Envelope<AuthResponseDto>>(`${this.baseUrl}/login/2fa`, body, {
         context: publicRequest(),
+        withCredentials: true,
       })
       .pipe(map((response) => mapAuthSession(response.data)));
   }
