@@ -1,11 +1,6 @@
 <app-page-container variant="wide" pageName="issues" [ready]="!loading()" [fill]="true">
   <app-page-header banner="issues" [title]="t().title" [subtitle]="t().subtitle">
-    <p-button
-      appPageHeaderActions
-      [label]="t().newIssue"
-      icon="pi pi-plus"
-      (onClick)="openNew()"
-    />
+    <p-button appPageHeaderActions [label]="t().newIssue" icon="pi pi-plus" (onClick)="openNew()" />
   </app-page-header>
 
   <div class="issues-list-page__layout">
@@ -45,9 +40,7 @@
           (ngModelChange)="setMode($event)"
           data-testid="navigator-mode"
         />
-        <span id="issues-mode-label" class="issues-list-page__mode-label">{{
-          t().modeLabel
-        }}</span>
+        <span id="issues-mode-label" class="issues-list-page__mode-label">{{ t().modeLabel }}</span>
         <span class="issues-list-page__spacer"></span>
         @if (currentFilter(); as filter) {
           <span class="issues-list-page__current" data-testid="current-filter"
@@ -97,9 +90,7 @@
               data-testid="run-query"
               (onClick)="runAdvanced()"
             />
-            <span class="issues-list-page__hint"
-              >{{ t().advancedHint }}</span
-            >
+            <span class="issues-list-page__hint">{{ t().advancedHint }}</span>
           </div>
         </div>
       }
@@ -245,7 +236,12 @@
       [description]="t().noMatchDescription"
     >
       @if (mode() === 'basic') {
-        <p-button action [label]="t().clearFilters" severity="secondary" (onClick)="clearFilters()" />
+        <p-button
+          action
+          [label]="t().clearFilters"
+          severity="secondary"
+          (onClick)="clearFilters()"
+        />
       }
     </app-empty-state>
   } @else {
