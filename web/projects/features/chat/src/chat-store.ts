@@ -9,6 +9,7 @@ import {
   type ChatMessage,
   type ChatVisibility,
   ChatStream,
+  LanguageService,
   NotificationService,
 } from '@corelog/core';
 
@@ -44,6 +45,7 @@ export class ChatStore implements OnDestroy {
   private readonly stream = inject(ChatStream);
   private readonly notify = inject(NotificationService);
   private readonly auth = inject(AuthStore);
+  private readonly language = inject(LanguageService).language;
 
   /** Organization the state belongs to. Null while none is selected. */
   private orgId: string | null = null;
@@ -108,7 +110,7 @@ export class ChatStore implements OnDestroy {
   /** Display name of a conversation: a direct message shows the other person. */
   titleOf(conversation: ChatConversation): string {
     const partner = this.partnerNamesState()[conversation.id] || null;
-    return conversationTitle(conversation, partner);
+    return conversationTitle(conversation, partner, this.language());
   }
 
   /**
