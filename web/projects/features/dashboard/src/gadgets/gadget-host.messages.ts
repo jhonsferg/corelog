@@ -1,0 +1,38 @@
+import { defineMessages } from '@corelog/core';
+
+export const GADGET_HOST_MESSAGES = defineMessages(
+  {
+    dragToMove: 'Arrastra para mover',
+    optionsOf: (title: string) => `Opciones de ${title}`,
+    options: 'Opciones',
+    refreshOf: (title: string) => `Actualizar ${title}`,
+    refresh: 'Actualizar',
+    configure: 'Configurar',
+    moveUp: 'Subir',
+    moveDown: 'Bajar',
+    moveToColumn: (column: number) => `Mover a la columna ${column}`,
+    remove: 'Quitar del panel',
+    noAccess: 'No tienes acceso a los datos de este gadget.',
+    loadError: 'No se pudo cargar este gadget. Intenta de nuevo.',
+    updatedAt: (time: string) => `Actualizado a las ${time}`,
+    noText: 'Este gadget no tiene texto todavía.',
+    saveToSee: 'Guarda el panel para ver los datos de este gadget.',
+  },
+  {
+    dragToMove: 'Drag to move',
+    optionsOf: (title: string) => `Options for ${title}`,
+    options: 'Options',
+    refreshOf: (title: string) => `Refresh ${title}`,
+    refresh: 'Refresh',
+    configure: 'Configure',
+    moveUp: 'Move up',
+    moveDown: 'Move down',
+    moveToColumn: (column: number) => `Move to column ${column}`,
+    remove: 'Remove from the dashboard',
+    noAccess: 'You do not have access to the data of this gadget.',
+    loadError: 'This gadget could not be loaded. Try again.',
+    updatedAt: (time: string) => `Updated at ${time}`,
+    noText: 'This gadget has no text yet.',
+    saveToSee: 'Save the dashboard to see the data of this gadget.',
+  },
+);
