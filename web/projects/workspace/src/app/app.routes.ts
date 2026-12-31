@@ -12,6 +12,7 @@ import { DASHBOARDS_ROUTES, DASHBOARD_ROUTES } from '@corelog/features/dashboard
 import { FILTERS_ROUTES } from '@corelog/features/filters';
 import { KANBAN_ROUTES } from '@corelog/features/kanban';
 import { CHAT_ROUTES } from '@corelog/features/chat';
+import { MEETINGS_ROUTES } from '@corelog/features/meetings';
 import { NOTES_ROUTES } from '@corelog/features/notes';
 import { PEOPLE_ROUTES } from '@corelog/features/people';
 import { PROFILE_ROUTES } from '@corelog/features/profile';
@@ -109,6 +110,7 @@ export const routes: Routes = [
       { path: 'notes', children: NOTES_ROUTES },
       { path: 'kanban', children: KANBAN_ROUTES },
       { path: 'chat', children: CHAT_ROUTES },
+      { path: 'meetings', children: MEETINGS_ROUTES },
       { path: 'calendar', children: CALENDAR_ROUTES },
       {
         path: '**',
