@@ -26,6 +26,7 @@ function quote(detail: string): string {
 /** The Spanish sentence for an entry. Unknown actions show the raw code, so nothing is hidden. */
 export function describeActivity(entry: KanbanActivity): string {
   const sentence = ACTIVITY_SENTENCES[entry.action];
-  if (sentence === undefined) return entry.detail ? `${entry.action} ${entry.detail}` : entry.action;
+  if (sentence === undefined)
+    return entry.detail ? `${entry.action} ${entry.detail}` : entry.action;
   return sentence(entry.detail ?? '');
 }
