@@ -9,42 +9,24 @@ import {
   untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import type { ReportQuery } from '@corelog/core';
+import { injectMessages, type ReportQuery } from '@corelog/core';
 import { CoreqlInput } from '@corelog/ui/coreql-input';
 import { DateField } from '@corelog/ui/date-field';
 import { SelectField, type SelectFieldOption } from '@corelog/ui/select-field';
 
 import { RANGE_PRESETS, activePreset, effectiveRange, rangeForDays } from '../report-query';
+import { REPORT_PARAMS_MESSAGES } from './report-params-bar.messages';
 
-const GROUP_BY_OPTIONS: Readonly<Record<string, readonly SelectFieldOption[]>> = {
-  burndown: [
-    { value: 'points', label: 'Puntos de historia' },
-    { value: 'issues', label: 'Número de incidencias' },
-  ],
-  burnup: [
-    { value: 'points', label: 'Puntos de historia' },
-    { value: 'issues', label: 'Número de incidencias' },
-  ],
-  'time-tracking': [
-    { value: 'issue', label: 'Por incidencia' },
-    { value: 'user', label: 'Por persona' },
-  ],
-  'resolution-time': [
-    { value: 'type', label: 'Por tipo' },
-    { value: 'priority', label: 'Por prioridad' },
-  ],
+/** Values of the grouping options of each report; their labels come from the messages. */
+const GROUP_BY_VALUES: Readonly<Record<string, readonly string[]>> = {
+  burndown: ['points', 'issues'],
+  burnup: ['points', 'issues'],
+  'time-tracking': ['issue', 'user'],
+  'resolution-time': ['type', 'priority'],
 };
 
-const INTERVAL_OPTIONS: readonly SelectFieldOption[] = [
-  { value: 'day', label: 'Por día' },
-  { value: 'week', label: 'Por semana' },
-  { value: 'month', label: 'Por mes' },
-];
-
-const LIMIT_OPTIONS: readonly SelectFieldOption[] = ['3', '6', '10', '20'].map((value) => ({
-  value,
-  label: `Últimos ${value} sprints`,
-}));
+const INTERVAL_VALUES = ['day', 'week', 'month'] as const;
+const LIMIT_VALUES = ['3', '6', '10', '20'] as const;
 
 const DEFAULT_LIMIT = '6';
 
@@ -76,9 +58,15 @@ export class ReportParamsBar {
 
   readonly queryChange = output<ReportQuery>();
 
+  protected readonly t = injectMessages(REPORT_PARAMS_MESSAGES);
   protected readonly presets = RANGE_PRESETS;
-  protected readonly intervalOptions = INTERVAL_OPTIONS;
-  protected readonly limitOptions = LIMIT_OPTIONS;
+  protected readonly intervalOptions = computed<SelectFieldOption[]>(() => {
+    const labels: Readonly<Record<string, string>> = this.t().intervalLabels;
+    return INTERVAL_VALUES.map((value) => ({ value, label: labels[value] }));
+  });
+  protected readonly limitOptions = computed<SelectFieldOption[]>(() =>
+    LIMIT_VALUES.map((value) => ({ value, label: this.t().lastSprints(Number(value)) })),
+  );
   protected readonly filterDraft = signal('');
 
   protected readonly hasRange = computed(
@@ -87,7 +75,13 @@ export class ReportParamsBar {
   protected readonly has = (name: string): boolean => this.params().includes(name);
   protected readonly range = computed(() => effectiveRange(this.query(), this.today()));
   protected readonly preset = computed(() => activePreset(this.query(), this.today()));
-  protected readonly groupOptions = computed(() => GROUP_BY_OPTIONS[this.kind()] ?? []);
+  protected readonly groupOptions = computed<SelectFieldOption[]>(() => {
+    const labels: Readonly<Record<string, string>> = this.t().groupLabels;
+    return (GROUP_BY_VALUES[this.kind()] ?? []).map((value) => ({
+      value,
+      label: labels[value],
+    }));
+  });
   protected readonly groupValue = computed(
     () => this.query().groupBy ?? this.groupOptions()[0]?.value ?? null,
   );
@@ -95,7 +89,7 @@ export class ReportParamsBar {
   protected readonly limitValue = computed(() => String(this.query().limit ?? DEFAULT_LIMIT));
   /** Without a sprint the server uses the active one, or the last started; time tracking then covers the whole range. */
   protected readonly sprintPlaceholder = computed(() =>
-    this.kind() === 'time-tracking' ? 'Todos los sprints' : 'Sprint activo o último',
+    this.kind() === 'time-tracking' ? this.t().allSprints : this.t().activeSprint,
   );
   protected readonly filterDirty = computed(
     () => this.filterDraft() !== (this.query().filter ?? ''),
