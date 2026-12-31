@@ -18,8 +18,9 @@ type BoardView struct {
 // BoardContent is a board with its lists and cards, in order.
 type BoardContent struct {
 	BoardView
-	Lists []domain.List
-	Cards []domain.Card
+	Lists  []domain.List
+	Cards  []domain.Card
+	Labels []domain.Label
 }
 
 // NewBoard are the fields of a board to create.
@@ -119,7 +120,11 @@ func (s *Service) Board(ctx context.Context, userID, boardID uuid.UUID, includeA
 	if err != nil {
 		return BoardContent{}, err
 	}
-	content := BoardContent{BoardView: BoardView{Board: board, Role: role}}
+	labels, err := s.repo.Labels(ctx, boardID)
+	if err != nil {
+		return BoardContent{}, err
+	}
+	content := BoardContent{BoardView: BoardView{Board: board, Role: role}, Labels: labels}
 	for _, l := range lists {
 		if includeArchived || l.ArchivedAt == nil {
 			content.Lists = append(content.Lists, l)
