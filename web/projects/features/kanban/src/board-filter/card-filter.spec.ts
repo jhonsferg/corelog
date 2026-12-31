@@ -45,7 +45,9 @@ describe('card filter', () => {
 
   it('ignores surrounding spaces in the text', () => {
     expect(matchesFilter(card({ title: 'Compras' }), filter({ text: '   ' }), TODAY)).toBe(true);
-    expect(matchesFilter(card({ title: 'Compras' }), filter({ text: ' compra ' }), TODAY)).toBe(true);
+    expect(matchesFilter(card({ title: 'Compras' }), filter({ text: ' compra ' }), TODAY)).toBe(
+      true,
+    );
   });
 
   it('matches a card with any of the selected labels', () => {
@@ -65,7 +67,9 @@ describe('card filter', () => {
   });
 
   it('finds cards with a due date and completed cards', () => {
-    expect(matchesFilter(card({ dueDate: '2026-07-01' }), filter({ due: 'with' }), TODAY)).toBe(true);
+    expect(matchesFilter(card({ dueDate: '2026-07-01' }), filter({ due: 'with' }), TODAY)).toBe(
+      true,
+    );
     expect(matchesFilter(card(), filter({ due: 'with' }), TODAY)).toBe(false);
     expect(matchesFilter(card({ done: true }), filter({ due: 'done' }), TODAY)).toBe(true);
     expect(matchesFilter(card(), filter({ due: 'done' }), TODAY)).toBe(false);
