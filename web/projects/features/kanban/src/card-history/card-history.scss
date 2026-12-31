@@ -1,0 +1,86 @@
+@use '../../../../ui/styles/mixins' as m;
+
+.card-history {
+  @include m.flex-column(2);
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cl-space-2);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--cl-font-small);
+    font-weight: var(--cl-weight-semibold);
+  }
+
+  &__toggle {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--cl-brand);
+    font: inherit;
+    font-size: var(--cl-font-small);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--cl-brand-hover);
+      text-decoration: underline;
+    }
+  }
+
+  &__status {
+    margin: 0;
+    color: var(--cl-text-subtle);
+    font-size: var(--cl-font-small);
+
+    &--error {
+      color: var(--cl-danger-text);
+    }
+  }
+
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cl-space-1);
+    padding: var(--cl-space-2) 0;
+    border-bottom: 1px solid var(--cl-border);
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--cl-space-2);
+  }
+
+  &__actor {
+    font-weight: var(--cl-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  &__time {
+    color: var(--cl-text-subtle);
+    font-size: var(--cl-font-small);
+    white-space: nowrap;
+  }
+
+  &__text {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
