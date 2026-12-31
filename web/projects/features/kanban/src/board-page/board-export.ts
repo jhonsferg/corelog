@@ -1,11 +1,15 @@
-import { type DocumentTable } from '@corelog/core';
+import { type DocumentTable, type Language } from '@corelog/core';
+
+import { BOARD_EXPORT_MESSAGES } from './board-export.messages';
 
 /** Limits of the documents API (openapi.yaml, DocumentGenerateRequest): runes per cell and rows. */
 export const MAX_CELL_RUNES = 500;
 export const MAX_ROWS = 5000;
 
-/** Columns of the exported table, one row per card. */
-export const BOARD_EXPORT_COLUMNS: readonly string[] = ['Lista', 'Tarjeta', 'Vence', 'Etiquetas'];
+/** Columns of the exported table, one row per card, in the given language. */
+export function boardExportColumns(language: Language = 'es'): readonly string[] {
+  return BOARD_EXPORT_MESSAGES[language].columns;
+}
 
 export interface BoardExportLabel {
   readonly id: string;
@@ -52,7 +56,10 @@ export function formatDueDate(dueDate: string | null): string {
  * The board as a table: one row per card, lists in order. Only what the board already holds goes
  * in, so members are left out: the board carries their ids, not their names.
  */
-export function buildBoardExport(input: BoardExportInput): BoardExportResult {
+export function buildBoardExport(
+  input: BoardExportInput,
+  language: Language = 'es',
+): BoardExportResult {
   const labelNames = new Map(input.labels.map((label) => [label.id, label.name]));
   const cards = input.lists.flatMap((list) =>
     list.cards.map((card) => [
@@ -70,7 +77,7 @@ export function buildBoardExport(input: BoardExportInput): BoardExportResult {
   return {
     table: {
       title: fitCell(input.name),
-      columns: BOARD_EXPORT_COLUMNS,
+      columns: boardExportColumns(language),
       rows: cards.slice(0, MAX_ROWS),
     },
     omitted: Math.max(0, cards.length - MAX_ROWS),
