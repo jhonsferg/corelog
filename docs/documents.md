@@ -14,3 +14,5 @@ flowchart LR
   PDF --> Download
   XLSX --> Download
 ```
+
+The Kanban board uses it to download itself as PDF or Excel.
