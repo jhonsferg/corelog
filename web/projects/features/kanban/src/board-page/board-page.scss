@@ -1,3 +1,4 @@
+@use '../backgrounds' as b;
 @use '../../../../ui/styles/mixins' as m;
 
 .board-page {
@@ -43,6 +44,7 @@
   &__list-name {
     flex: 1 1 auto;
     margin: 0;
+    font-size: var(--cl-font-body);
     font-weight: var(--cl-weight-semibold);
     overflow-wrap: anywhere;
   }
@@ -58,8 +60,8 @@
 
   &__card {
     display: flex;
+    flex-direction: column;
     align-items: flex-start;
-    justify-content: space-between;
     gap: var(--cl-space-2);
     width: 100%;
     padding: var(--cl-space-3);
@@ -81,7 +83,43 @@
     overflow-wrap: anywhere;
   }
 
-  &__card-mark {
+  &__labels,
+  &__marks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cl-space-2);
+  }
+
+  &__marks:empty {
+    display: none;
+  }
+
+  &__label {
+    min-width: 2.5rem;
+    min-height: 0.5rem;
+    padding: 0 var(--cl-space-2);
+    border-left: 0.5rem solid var(--cl-brand);
+    border-radius: var(--cl-radius-sm);
+    background: var(--cl-bg-sunken);
+    font-size: var(--cl-font-caption);
+
+    @each $name, $accent in b.$accents {
+      &--#{$name} {
+        border-left-color: $accent;
+      }
+    }
+  }
+
+  &__mark {
     color: var(--cl-text-subtle);
+    font-size: var(--cl-font-small);
+
+    &--overdue {
+      color: var(--cl-danger-text);
+    }
+
+    &--done {
+      text-decoration: line-through;
+    }
   }
 }
