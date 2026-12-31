@@ -327,13 +327,13 @@ func (m *memRepo) ConsumeLobbyRequest(_ context.Context, id uuid.UUID, at time.T
 	return true, nil
 }
 
-func (m *memRepo) PendingLobby(_ context.Context, room uuid.UUID) ([]domain.LobbyRequest, error) {
+func (m *memRepo) PendingLobby(_ context.Context, room uuid.UUID) ([]port.LobbyRequestRow, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	var out []domain.LobbyRequest
+	var out []port.LobbyRequestRow
 	for _, r := range m.lobby {
 		if r.RoomID == room && r.Status == domain.LobbyPending {
-			out = append(out, *r)
+			out = append(out, port.LobbyRequestRow{LobbyRequest: *r, Name: r.GuestName})
 		}
 	}
 	return out, nil
