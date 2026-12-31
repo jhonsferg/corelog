@@ -1,6 +1,6 @@
 # Meetings
 
-Video rooms of an organization, with invited roles, a lobby for guests and host moderation. The API lives under `/api/v1/meetings`; the web screens are not built yet.
+Video rooms of an organization, with invited roles, a lobby for guests and host moderation. The API lives under `/api/v1/meetings`; the screens are under `/workspace/meetings`, and an invitation link (`/m/{slug}`) opens the room there. Joining needs an account for now.
 
 Media is served by [LiveKit](https://livekit.io). Set `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` together, and point the LiveKit webhook at `/api/v1/meetings/livekit/webhook`. Without them the module starts and answers 503 where media is needed.
 
@@ -26,3 +26,5 @@ sequenceDiagram
 3. Set `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` in `.env`, and add the file to `COMPOSE_FILE`.
 
 There is no TURN server, so networks that block both media ports cannot join.
+
+The page that shows the room needs `Permissions-Policy: camera=(self), microphone=(self)` in every proxy that sets that header.
