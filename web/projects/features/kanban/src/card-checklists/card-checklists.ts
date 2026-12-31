@@ -7,11 +7,18 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { KanbanApiService, NotificationService, type KanbanChecklist } from '@corelog/core';
+import {
+  KanbanApiService,
+  NotificationService,
+  injectMessages,
+  type KanbanChecklist,
+} from '@corelog/core';
 import { ConfirmModal } from '@corelog/ui/confirm-modal';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Observable } from 'rxjs';
+
+import { CARD_CHECKLISTS_MESSAGES } from './card-checklists.messages';
 
 /** Checklists of a card. Deleting a checklist asks first; single tasks are removed at once. */
 @Component({
@@ -30,15 +37,14 @@ export class CardChecklists {
   private readonly api = inject(KanbanApiService);
   private readonly notify = inject(NotificationService);
 
+  protected readonly t = injectMessages(CARD_CHECKLISTS_MESSAGES);
+
   /** Checklist waiting for confirmation before it is deleted with its tasks. */
   protected readonly pendingChecklist = signal<KanbanChecklist | null>(null);
   protected readonly pendingDescription = computed(() => {
     const checklist = this.pendingChecklist();
     if (!checklist) return '';
-    const count = checklist.items.length;
-    if (count === 0) return `Se eliminará «${checklist.title}» y no se podrá recuperar.`;
-    const tasks = count === 1 ? 'su tarea' : `sus ${count} tareas`;
-    return `Se eliminará «${checklist.title}» con ${tasks} y no se podrá recuperar.`;
+    return this.t().deletePrompt(checklist.title, checklist.items.length);
   });
 
   protected done(checklist: KanbanChecklist): number {
