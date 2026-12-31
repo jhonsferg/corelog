@@ -9,8 +9,10 @@ import {
   viewChild,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { injectMessages } from '@corelog/core';
 
 import { EMAIL_PATTERN } from './invite-form';
+import { INVITE_EMAILS_INPUT_MESSAGES } from './invite-emails-input.messages';
 
 /** Characters that end an address while typing or pasting. */
 const SEPARATORS = /[\s,;]+/;
@@ -44,10 +46,13 @@ export class InviteEmailsInput implements ControlValueAccessor {
 
   /** Id of the native input, so the label of the field row points at it. */
   readonly inputId = input.required<string>();
-  readonly placeholder = input('ana@empresa.com');
+  /** Overrides the example address shown while the field is empty. */
+  readonly placeholder = input<string | null>(null);
   readonly invalid = input(false);
   /** Id of the text that describes the field (counter or error). */
   readonly describedBy = input<string | null>(null);
+
+  protected readonly t = injectMessages(INVITE_EMAILS_INPUT_MESSAGES);
 
   private readonly addresses = signal<string[]>([]);
   protected readonly draft = signal('');
