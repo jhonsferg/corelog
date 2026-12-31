@@ -5,6 +5,7 @@ import { InputNumber } from 'primeng/inputnumber';
 import { InputText } from 'primeng/inputtext';
 import {
   injectIssueCatalogOptions,
+  injectMessages,
   toCatalogOption,
   MentionUser,
   Issue,
@@ -18,6 +19,7 @@ import { Section, SectionActions } from '@corelog/ui/section';
 import { SelectField } from '@corelog/ui/select-field';
 
 import { payloadFrom } from '../shared/issue-payload';
+import { ISSUE_DESCRIPTION_MESSAGES } from './issue-description-section.messages';
 
 /**
  * Description of an issue: rendered text by default, and an edit form with the detail fields
@@ -51,6 +53,7 @@ export class IssueDescriptionSection {
   readonly readOnly = input(false);
   readonly searchUsers = input<(query: string) => Promise<MentionUser[]>>();
 
+  protected readonly t = injectMessages(ISSUE_DESCRIPTION_MESSAGES);
   private readonly catalog = injectIssueCatalogOptions(() => this.issue().projectId, undefined, {
     allowSubtasks: true,
   });
