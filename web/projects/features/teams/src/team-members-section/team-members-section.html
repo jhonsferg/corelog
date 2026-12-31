@@ -1,7 +1,4 @@
-<app-section
-  [title]="t().title"
-  [description]="canManage() ? t().addDescription : t().readOnly"
->
+<app-section [title]="t().title" [description]="canManage() ? t().addDescription : t().readOnly">
   @if (canManage()) {
     <div class="team-members-section__add" role="group" [attr.aria-label]="t().addGroup">
       <div class="team-members-section__picker">
