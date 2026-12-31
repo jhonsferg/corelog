@@ -63,10 +63,7 @@ export class OrgFormStep {
     slug: new FormControl('', {
       nonNullable: true,
       validators: [
-        ruleOf(
-          (value) => typeof value === 'string' && isValidOrgSlug(value),
-          this.t().slugRule,
-        ),
+        ruleOf((value) => typeof value === 'string' && isValidOrgSlug(value), this.t().slugRule),
         Validators.required,
       ],
     }),
