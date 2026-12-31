@@ -97,6 +97,9 @@ func TestCommentNotifiesAssigneesExceptAuthor(t *testing.T) {
 	a.call(owner, org, "PUT", path+"/assignees", `{"user_ids":["`+alice.String()+`","`+bob.String()+`"]}`, 204, nil)
 	n.reset()
 
+	// Org members only read an organization board: bob needs to be an editor to comment.
+	a.call(owner, org, "PUT", "/boards/"+board.ID.String()+"/members/"+bob.String(), `{"role":"editor"}`, 204, nil)
+
 	// Bob writes: alice is notified, bob (the author) is not, and the owner is not an assignee.
 	a.call(bob, org, "POST", path+"/comments", `{"body":"hola"}`, 201, &comment)
 	if len(n.sent) != 1 || n.sent[0].user != alice {
