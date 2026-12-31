@@ -4,7 +4,8 @@ export const PRIVACY_SECTION_MESSAGES = defineMessages(
   {
     documentsTitle: 'Documentos legales',
     documentsDescription:
-      'Las versiones que aceptaste. Los documentos obligatorios no se pueden revocar mientras uses la cuenta.',
+      'Las versiones que aceptaste. ' +
+      'Los documentos obligatorios no se pueden revocar mientras uses la cuenta.',
     loadingConsents: 'Cargando tus consentimientos...',
     acceptedVersion: (version: number) => `Aceptaste la versión ${version} el`,
     newerVersion: (version: number) => `Hay una versión más reciente (${version}).`,
