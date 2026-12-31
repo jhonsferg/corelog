@@ -104,7 +104,12 @@
       <p class="project-components__error" role="alert">{{ message }}</p>
     }
   </form>
-  <p-button dialogFooter [label]="t().cancel" severity="secondary" (onClick)="formOpen.set(false)" />
+  <p-button
+    dialogFooter
+    [label]="t().cancel"
+    severity="secondary"
+    (onClick)="formOpen.set(false)"
+  />
   <p-button
     dialogFooter
     [label]="t().save"
