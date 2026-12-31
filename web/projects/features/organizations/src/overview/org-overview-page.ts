@@ -27,10 +27,7 @@ import { StatTile } from '@corelog/ui/stat-tile';
 import { firstValueFrom } from 'rxjs';
 
 import { relativeTimeLabel } from '../platform/platform-format';
-import {
-  ORG_OVERVIEW_PAGE_MESSAGES,
-  OrgOverviewShortcutKey,
-} from './org-overview-page.messages';
+import { ORG_OVERVIEW_PAGE_MESSAGES, OrgOverviewShortcutKey } from './org-overview-page.messages';
 
 interface Shortcut {
   readonly key: OrgOverviewShortcutKey;
