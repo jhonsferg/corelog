@@ -92,10 +92,8 @@ export class ProfileNotificationsSection {
   protected toggleOwnActions(checked: boolean): void {
     const previous = this.notifyOwnActions();
     this.notifyOwnActions.set(checked);
-    this.save(
-      { notifyOwnActions: checked },
-      checked ? this.t().ownOn : this.t().ownOff,
-      () => this.notifyOwnActions.set(previous),
+    this.save({ notifyOwnActions: checked }, checked ? this.t().ownOn : this.t().ownOff, () =>
+      this.notifyOwnActions.set(previous),
     );
   }
 
