@@ -24,13 +24,6 @@ type Config struct {
 	// Telemetry drives OpenTelemetry traces and metrics (off by default).
 	Telemetry TelemetryConfig
 	// Internal drives the internal command API (/internal). It is mounted only when a token is set.
-	Internal InternalConfig
-}
-
-// InternalConfig holds the secret of the internal command API used by the extracted services.
-type InternalConfig struct {
-	// Token (INTERNAL_API_TOKEN) authenticates the X-Internal-Token header. Empty leaves the group unmounted.
-	Token string `env:"INTERNAL_API_TOKEN"`
 }
 
 type ServerConfig struct {
@@ -80,15 +73,6 @@ type AuthConfig struct {
 	// RefreshAbsoluteTTL is how long a sign-in can be renewed; RefreshIdleTTL how long it may go unrenewed.
 	RefreshAbsoluteTTL time.Duration `env:"REFRESH_ABSOLUTE_TTL" envDefault:"720h"`
 	RefreshIdleTTL     time.Duration `env:"REFRESH_IDLE_TTL" envDefault:"168h"`
-	// JWTJWKSURL is the JWKS endpoint of the auth service. Its ES256 keys verify access tokens; the set is cached,
-	// refreshed on unknown key identifiers and kept for at most one hour when the endpoint fails.
-	JWTJWKSURL string `env:"JWT_JWKS_URL"`
-	// JWTPublicKeysPEM is a static list of PEM "PUBLIC KEY" blocks (P-256) for tests and bootstrap. Use either
-	// this or JWT_JWKS_URL.
-	JWTPublicKeysPEM string `env:"JWT_PUBLIC_KEYS_PEM"`
-	// JWTJWKSHTTPAllowedHosts lists the host names that JWT_JWKS_URL may use over plain http, for the internal
-	// network of a container platform. Exact names only; empty keeps the https-or-loopback rule.
-	JWTJWKSHTTPAllowedHosts string `env:"JWT_JWKS_HTTP_ALLOWED_HOSTS"`
 	// TwoFactorEncryptionKey is a base64 encoded 32 byte key for the stored TOTP secrets. When empty, a key is
 	// derived from JWTSecret in development; outside development the server refuses to start without it.
 	TwoFactorEncryptionKey string `env:"TWO_FACTOR_ENCRYPTION_KEY"`

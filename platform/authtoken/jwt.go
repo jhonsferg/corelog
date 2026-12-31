@@ -10,6 +10,10 @@ import (
 	"github.com/google/uuid"
 )
 
+// ErrTokenExpired reports a validly signed token whose exp claim lies in the past. The middleware turns it into
+// the code auth.token_expired so that clients know a refresh can help.
+var ErrTokenExpired = errors.New("authtoken: token expired")
+
 type Claims struct {
 	UserID uuid.UUID `json:"sub"`
 	Role   string    `json:"role"`
@@ -56,22 +60,13 @@ func sessionIDClaim(id uuid.UUID) string {
 	return id.String()
 }
 
-// Parse verifies an access token. ES256 tokens are checked by the registered asymmetric verifier; every other
-// token is checked as HS256 with secret, exactly as before asymmetric keys existed.
+// Parse verifies an HS256 access token. An expired one also matches ErrTokenExpired.
 func Parse(secret, tokenString string) (*Claims, error) {
 	return ParseContext(context.Background(), secret, tokenString)
 }
 
-// ParseContext is Parse with a context that bounds the JWKS lookup of ES256 tokens.
-func ParseContext(ctx context.Context, secret, tokenString string) (*Claims, error) {
-	if tokenAlg(tokenString) == AlgES256 {
-		v := asymmetric.Load()
-		if v == nil {
-			return nil, ErrInvalidToken
-		}
-		return v.Verify(ctx, tokenString)
-	}
-
+// ParseContext is Parse for callers that carry a request context.
+func ParseContext(_ context.Context, secret, tokenString string) (*Claims, error) {
 	claims := &Claims{}
 
 	token, err := jwt.ParseWithClaims(tokenString, claims, func(t *jwt.Token) (any, error) {
