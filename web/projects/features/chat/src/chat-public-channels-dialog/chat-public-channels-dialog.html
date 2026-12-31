@@ -1,0 +1,57 @@
+<app-dialog
+  [open]="open()"
+  heading="Canales públicos"
+  subtitle="Cualquier persona de la organización puede unirse."
+  (closeRequested)="closed.emit()"
+>
+  <div class="chat-public">
+    <label class="chat-public__search">
+      <span class="chat-public__label">Buscar</span>
+      <input
+        pInputText
+        type="search"
+        placeholder="Nombre del canal"
+        autocomplete="off"
+        [ngModel]="query()"
+        (ngModelChange)="onQuery($event)"
+      />
+    </label>
+
+    @if (failed()) {
+      <app-error-state
+        message="No se pudieron cargar los canales."
+        [canRetry]="true"
+        (retry)="reload()"
+      />
+    } @else if (channels(); as list) {
+      @if (list.length === 0) {
+        <app-empty-state
+          title="No hay canales públicos"
+          description="Cuando se cree un canal público aparecerá aquí."
+        />
+      } @else {
+        <ul class="chat-public__list">
+          @for (channel of list; track channel.id) {
+            <li class="chat-public__row">
+              <div class="chat-public__info">
+                <span class="chat-public__name"># {{ channel.name }}</span>
+                @if (channel.topic) {
+                  <span class="chat-public__topic">{{ channel.topic }}</span>
+                }
+              </div>
+              <p-button
+                [label]="isMember(channel.id) ? 'Abrir' : 'Unirse'"
+                [severity]="isMember(channel.id) ? 'secondary' : undefined"
+                [loading]="busyId() === channel.id"
+                [disabled]="busyId() !== null"
+                (onClick)="openChannel(channel)"
+              />
+            </li>
+          }
+        </ul>
+      }
+    } @else {
+      <app-loading-skeleton variant="card" />
+    }
+  </div>
+</app-dialog>
