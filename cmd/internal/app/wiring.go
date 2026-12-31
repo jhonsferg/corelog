@@ -106,6 +106,8 @@ func buildApp(cfg *config.Config, db *sqlx.DB, log *slog.Logger, withRouter bool
 	issueCatalogRepo := issuepostgres.NewCatalogRepository(db)
 
 	userModule := user.NewModule(userRepo, sessionRepo, database.NewTxManager(db), userpostgres.NewMembershipDetacher(db), cfg.Auth.JWTSecret, cfg.Auth.JWTExpiration)
+	userModule.WithRefresh(userpostgres.NewRefreshTokenRepository(db), sessionRepo, database.NewTxManager(db), cfg.Auth.RefreshIdleTTL,
+		userhttp.RefreshSettings{Lifetime: cfg.Auth.RefreshAbsoluteTTL, SecureCookie: cfg.Server.Env != "development"})
 	legalModule := legal.NewModule(legalpostgres.NewRepository(db), database.NewTxManager(db),
 		events.NewPostgresPublisher(func(ctx context.Context) sqlx.ExtContext { return database.Executor(ctx, db) }),
 		clock.RealClock{}, cfg.Auth.JWTSecret, cfg.Legal.Enforcement)
