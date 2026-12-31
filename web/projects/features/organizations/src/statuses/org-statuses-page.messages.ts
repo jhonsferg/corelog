@@ -68,8 +68,7 @@ export const ORG_STATUSES_PAGE_MESSAGES = defineMessages(
     created: (name: string) => `${name} was created`,
     deleteTitle: 'Delete status',
     deleteBefore: 'You are about to delete',
-    deleteAfter:
-      '. If issues or workflows use it, choose the status they move to.',
+    deleteAfter: '. If issues or workflows use it, choose the status they move to.',
     moveTo: 'Move the issues to',
     pickStatus: 'Choose a status',
     remove: 'Delete',
