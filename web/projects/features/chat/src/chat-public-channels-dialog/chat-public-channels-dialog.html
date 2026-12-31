@@ -1,4 +1,9 @@
-<app-dialog [open]="open()" [heading]="t().heading" [subtitle]="t().subtitle" (closeRequested)="closed.emit()">
+<app-dialog
+  [open]="open()"
+  [heading]="t().heading"
+  [subtitle]="t().subtitle"
+  (closeRequested)="closed.emit()"
+>
   <div class="chat-public">
     <label class="chat-public__search">
       <span class="chat-public__label">{{ t().search }}</span>
