@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { type KanbanCard, type KanbanList } from '@corelog/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -43,10 +43,10 @@ const BOARD_LISTS: readonly KanbanList[] = [
 
 @Component({
   imports: [BoardTable],
-  template: `<app-board-table [lists]="lists" [labels]="labels" (opened)="opened.push($event)" />`,
+  template: `<app-board-table [lists]="lists()" [labels]="labels" (opened)="opened.push($event)" />`,
 })
 class Host {
-  lists: readonly KanbanList[] = BOARD_LISTS;
+  readonly lists = signal<readonly KanbanList[]>(BOARD_LISTS);
   readonly labels = [{ id: 'red', name: 'Urgente' }];
   readonly opened: string[] = [];
 }
@@ -142,7 +142,7 @@ describe('BoardTable', () => {
   });
 
   it('says so when no card is left to show', () => {
-    fixture.componentInstance.lists = [];
+    fixture.componentInstance.lists.set([]);
     fixture.detectChanges();
     expect(rows()).toHaveLength(0);
     expect(element().textContent).toContain('No hay tarjetas que mostrar.');
