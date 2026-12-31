@@ -1,0 +1,85 @@
+@use '../backgrounds' as b;
+@use '../../../../ui/styles/mixins' as m;
+
+.card-properties {
+  @include m.flex-column(4);
+  margin-top: var(--cl-space-4);
+
+  &__group {
+    @include m.flex-column(2);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--cl-font-body);
+    font-weight: var(--cl-weight-semibold);
+  }
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cl-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__chip {
+    display: flex;
+    align-items: center;
+  }
+
+  &__empty {
+    color: var(--cl-text-subtle);
+  }
+
+  &__label {
+    padding: var(--cl-space-1) var(--cl-space-3);
+    border: 1px solid var(--cl-border);
+    border-left: 0.5rem solid var(--cl-brand);
+    border-radius: var(--cl-radius-sm);
+    background: var(--cl-bg-surface);
+    color: var(--cl-text);
+    font: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      box-shadow: var(--cl-shadow-focus);
+    }
+
+    &:disabled {
+      cursor: default;
+    }
+
+    @each $name, $accent in b.$accents {
+      &--#{$name} {
+        border-left-color: $accent;
+      }
+    }
+
+    &--on {
+      background: var(--cl-bg-selected);
+    }
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cl-space-2);
+  }
+
+  &__grow {
+    flex: 1 1 10rem;
+  }
+
+  &__color {
+    width: 9rem;
+  }
+
+  &__done {
+    display: flex;
+    align-items: center;
+    gap: var(--cl-space-2);
+  }
+}
