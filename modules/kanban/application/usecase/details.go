@@ -288,7 +288,7 @@ func (s *Service) DeleteItem(ctx context.Context, userID, itemID uuid.UUID) erro
 	})
 }
 
-// CreateComment adds a comment of an editor to a card.
+// CreateComment adds a comment to a card. Commenters and everyone above them may.
 func (s *Service) CreateComment(ctx context.Context, userID, cardID uuid.UUID, body string) (domain.Comment, error) {
 	body, err := domain.CleanName("body", body, domain.MaxCommentLen)
 	if err != nil {
@@ -297,7 +297,7 @@ func (s *Service) CreateComment(ctx context.Context, userID, cardID uuid.UUID, b
 	now := s.clock.Now()
 	comment := domain.Comment{ID: uuid.New(), CardID: cardID, AuthorID: &userID, Body: body, CreatedAt: now, UpdatedAt: now}
 	var target domain.Card
-	_, err = s.withCard(ctx, userID, cardID, func(ctx context.Context, card *domain.Card) error {
+	_, err = s.withCardAt(ctx, userID, cardID, domain.RoleCommenter, func(ctx context.Context, card *domain.Card) error {
 		if err := s.repo.InsertComment(ctx, comment); err != nil {
 			return err
 		}
@@ -316,13 +316,14 @@ func (s *Service) CreateComment(ctx context.Context, userID, cardID uuid.UUID, b
 	return comment, nil
 }
 
-// onComment runs fn on a comment. Authors manage their own; with ownerToo, board owners may as well.
+// onComment runs fn on a comment. Authors manage their own, as commenters and above; with ownerToo, board owners
+// may manage any comment.
 func (s *Service) onComment(ctx context.Context, userID, commentID uuid.UUID, ownerToo bool, fn func(context.Context, domain.Comment) error) error {
 	comment, err := s.repo.Comment(ctx, commentID)
 	if err != nil {
 		return err
 	}
-	_, err = s.withCard(ctx, userID, comment.CardID, func(ctx context.Context, card *domain.Card) error {
+	_, err = s.withCardAt(ctx, userID, comment.CardID, domain.RoleCommenter, func(ctx context.Context, card *domain.Card) error {
 		if comment.AuthorID == nil || *comment.AuthorID != userID {
 			if !ownerToo {
 				return domain.ErrForbidden
