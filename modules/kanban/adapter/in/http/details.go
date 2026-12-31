@@ -39,8 +39,9 @@ type commentResponse struct {
 
 type cardDetailResponse struct {
 	cardResponse
-	Checklists []checklistResponse `json:"checklists"`
-	Comments   []commentResponse   `json:"comments"`
+	Checklists  []checklistResponse  `json:"checklists"`
+	Comments    []commentResponse    `json:"comments"`
+	Attachments []attachmentResponse `json:"attachments"`
 }
 
 func toLabel(l domain.Label) labelResponse {
@@ -70,6 +71,10 @@ func toDetail(d domain.CardDetail) cardDetailResponse {
 	}
 	for i, c := range d.Comments {
 		out.Comments[i] = toComment(c)
+	}
+	out.Attachments = make([]attachmentResponse, len(d.Attachments))
+	for i, a := range d.Attachments {
+		out.Attachments[i] = toAttachment(a)
 	}
 	return out
 }
