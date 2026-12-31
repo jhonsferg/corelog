@@ -24,7 +24,7 @@
               size="small"
               [text]="true"
               [ariaLabel]="'Borrar la etiqueta ' + labelText(label) + ' del tablero'"
-              (onClick)="deleteLabel(label.id)"
+              (onClick)="askDeleteLabel(label)"
             />
           }
         </li>
@@ -110,4 +110,18 @@
       </label>
     </div>
   </div>
+
+  <app-confirm-modal
+    [open]="pendingLabel() !== null"
+    title="Eliminar etiqueta"
+    [description]="
+      'Se quitará «' +
+      pendingLabelName() +
+      '» de todas las tarjetas del tablero y no se podrá recuperar.'
+    "
+    confirmText="Eliminar"
+    [danger]="true"
+    (confirmed)="confirmDeleteLabel()"
+    (cancelled)="pendingLabel.set(null)"
+  />
 </section>

@@ -13,27 +13,7 @@ import { KanbanApiService, NotificationService, type KanbanActivity } from '@cor
 import { Dialog } from '@corelog/ui/dialog';
 import { Subscription } from 'rxjs';
 
-/** Sentence for each activity action. The detail is the destination list, the file name or the card title. */
-const ACTIVITY_SENTENCES: Readonly<Record<string, (detail: string) => string>> = {
-  'list.created': (detail) => `creó la lista ${quote(detail)}`,
-  'card.created': (detail) => `creó la tarjeta ${quote(detail)}`,
-  'card.renamed': (detail) => `renombró la tarjeta ${quote(detail)}`,
-  'card.moved': (detail) => `movió una tarjeta a ${quote(detail)}`,
-  'card.archived': (detail) => `archivó la tarjeta ${quote(detail)}`,
-  'card.restored': (detail) => `recuperó la tarjeta ${quote(detail)}`,
-  'card.deleted': (detail) => `eliminó la tarjeta ${quote(detail)}`,
-  'card.due': (detail) => `cambió la fecha límite de ${quote(detail)}`,
-  'card.assigned': (detail) => `cambió los responsables de ${quote(detail)}`,
-  'comment.added': (detail) => `comentó en ${quote(detail)}`,
-  'attachment.added': (detail) => `adjuntó ${quote(detail)}`,
-  'attachment.removed': (detail) => `quitó el adjunto ${quote(detail)}`,
-};
-
-const UNKNOWN_ACTOR = 'Cuenta eliminada';
-
-function quote(detail: string): string {
-  return detail ? `«${detail}»` : '';
-}
+import { UNKNOWN_ACTOR, describeActivity } from './activity-sentences';
 
 /** Activity feed of a board, newest first. Loads each time it opens. */
 @Component({
@@ -72,13 +52,7 @@ export class ActivityDialog {
     return entry.actorName || UNKNOWN_ACTOR;
   }
 
-  /** The Spanish sentence for the entry. Unknown actions show the raw code, so nothing is hidden. */
-  protected describe(entry: KanbanActivity): string {
-    const sentence = ACTIVITY_SENTENCES[entry.action];
-    if (sentence === undefined)
-      return entry.detail ? `${entry.action} ${entry.detail}` : entry.action;
-    return sentence(entry.detail ?? '');
-  }
+  protected readonly describe = describeActivity;
 
   private load(boardId: string): void {
     this.request?.unsubscribe();

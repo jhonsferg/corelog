@@ -13,7 +13,7 @@
             size="small"
             [text]="true"
             [ariaLabel]="'Eliminar la lista ' + checklist.title"
-            (onClick)="removeChecklist(checklist.id)"
+            (onClick)="askDeleteChecklist(checklist)"
           />
         }
       </div>
@@ -62,4 +62,14 @@
       (keydown.enter)="addChecklist(title)"
     />
   }
+
+  <app-confirm-modal
+    [open]="pendingChecklist() !== null"
+    title="Eliminar lista de tareas"
+    [description]="pendingDescription()"
+    confirmText="Eliminar"
+    [danger]="true"
+    (confirmed)="confirmDeleteChecklist()"
+    (cancelled)="pendingChecklist.set(null)"
+  />
 </section>

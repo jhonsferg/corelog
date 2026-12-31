@@ -159,6 +159,24 @@ describe('KanbanApiService', () => {
     });
   });
 
+  it('filters the activity by card when a card is given', () => {
+    let count: unknown;
+    api.listActivity('b1', 'c1').subscribe((entries) => (count = entries.length));
+    http.expectOne('/api/kanban/boards/b1/activity?card_id=c1').flush({
+      data: [
+        {
+          id: 'e1',
+          card_id: 'c1',
+          actor_name: '',
+          action: 'card.created',
+          detail: 'x',
+          created_at: 'd1',
+        },
+      ],
+    });
+    expect(count).toBe(1);
+  });
+
   it('exports the board as a JSON file named after the board', () => {
     const created: Blob[] = [];
     const revoked: string[] = [];

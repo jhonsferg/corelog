@@ -1,0 +1,41 @@
+<section class="card-history">
+  <div class="card-history__header">
+    <h3 class="card-history__title">Historial</h3>
+    <button
+      type="button"
+      class="card-history__toggle"
+      [attr.aria-expanded]="expanded()"
+      (click)="toggle()"
+    >
+      {{ expanded() ? 'Ocultar historial' : 'Ver historial' }}
+    </button>
+  </div>
+
+  @if (expanded()) {
+    @if (failed()) {
+      <p class="card-history__status card-history__status--error" role="alert">
+        No se pudo cargar el historial.
+      </p>
+    } @else if (entries(); as list) {
+      @if (list.length === 0) {
+        <p class="card-history__status">Esta tarjeta todavía no tiene historial.</p>
+      } @else {
+        <ol class="card-history__list">
+          @for (entry of list; track entry.id) {
+            <li class="card-history__item">
+              <div class="card-history__head">
+                <span class="card-history__actor">{{ actor(entry) }}</span>
+                <time class="card-history__time" [attr.datetime]="entry.createdAt">
+                  {{ entry.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+                </time>
+              </div>
+              <p class="card-history__text">{{ describe(entry) }}</p>
+            </li>
+          }
+        </ol>
+      }
+    } @else {
+      <p class="card-history__status">Cargando historial…</p>
+    }
+  }
+</section>
