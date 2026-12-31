@@ -8,12 +8,14 @@ import {
   untracked,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { type KanbanCard, type KanbanList } from '@corelog/core';
+import { type KanbanCard, type KanbanList, injectMessages } from '@corelog/core';
 import { SelectField } from '@corelog/ui/select-field';
 import { SidePanel } from '@corelog/ui/side-panel';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Textarea } from 'primeng/textarea';
+
+import { CARD_PANEL_MESSAGES } from './card-panel.messages';
 
 export interface CardSave {
   readonly title: string;
@@ -40,6 +42,7 @@ export class CardPanel {
   readonly deleteRequested = output<void>();
   readonly closed = output<void>();
 
+  protected readonly t = injectMessages(CARD_PANEL_MESSAGES);
   protected readonly options = computed(() =>
     this.lists().map((list) => ({ value: list.id, label: list.name })),
   );
