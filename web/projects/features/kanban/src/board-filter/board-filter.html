@@ -1,0 +1,51 @@
+<section class="board-filter" aria-label="Filtrar tarjetas">
+  <div class="board-filter__row">
+    <input
+      pInputText
+      type="search"
+      class="board-filter__search"
+      aria-label="Buscar tarjetas"
+      placeholder="Buscar tarjetas"
+      maxlength="120"
+      [value]="filter().text"
+      (input)="onText($any($event.target).value)"
+    />
+    <app-select-field
+      class="board-filter__due"
+      ariaLabel="Filtrar por fecha límite"
+      [options]="dueOptions"
+      [ngModel]="filter().due"
+      (ngModelChange)="onDue($event)"
+    />
+    @if (filtering()) {
+      <p-button
+        label="Quitar filtros"
+        icon="pi pi-filter-slash"
+        severity="secondary"
+        size="small"
+        (onClick)="clear()"
+      />
+    }
+  </div>
+
+  @if (labels().length > 0) {
+    <ul class="board-filter__labels" aria-label="Filtrar por etiqueta">
+      @for (label of labels(); track label.id) {
+        <li>
+          <button
+            type="button"
+            class="board-filter__label board-filter__label--{{ label.color }}"
+            [class.board-filter__label--on]="filter().labelIds.includes(label.id)"
+            [attr.aria-pressed]="filter().labelIds.includes(label.id)"
+            (click)="toggleLabel(label.id)"
+          >
+            @if (filter().labelIds.includes(label.id)) {
+              <i class="pi pi-check" aria-hidden="true"></i>
+            }
+            {{ labelText(label) }}
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</section>
