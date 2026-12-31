@@ -8,7 +8,7 @@ import {
   untracked,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AgileSprint } from '@corelog/core';
+import { AgileSprint, injectMessages } from '@corelog/core';
 import { DateField } from '@corelog/ui/date-field';
 import { Dialog } from '@corelog/ui/dialog';
 import { FieldControl, FieldRow } from '@corelog/ui/field-row';
@@ -18,6 +18,8 @@ import { Message } from 'primeng/message';
 import { Textarea } from 'primeng/textarea';
 
 import { addDays, defaultSprintDates } from '../shared/planning-format';
+
+import { SPRINT_DIALOG_MESSAGES } from './sprint-dialog.messages';
 
 /** What the person chose in the sprint dialog. Empty dates are null. */
 export interface SprintDialogValue {
@@ -33,12 +35,6 @@ export type SprintDialogMode = 'create' | 'edit' | 'start';
 
 const MAX_NAME = 80;
 const MAX_GOAL = 500;
-
-const HEADINGS: Readonly<Record<SprintDialogMode, string>> = {
-  create: 'Crear sprint',
-  edit: 'Editar sprint',
-  start: 'Iniciar sprint',
-};
 
 /**
  * Dialog to create, edit or start a sprint: name, goal and dates. When it starts a sprint that has no
@@ -87,15 +83,15 @@ export class SprintDialog {
     force: new FormControl(false, { nonNullable: true }),
   });
 
-  protected readonly heading = computed(() => HEADINGS[this.mode()]);
-  protected readonly confirmLabel = computed(() => HEADINGS[this.mode()]);
+  protected readonly t = injectMessages(SPRINT_DIALOG_MESSAGES);
+
+  protected readonly heading = computed(() => this.t().headings[this.mode()]);
+  protected readonly confirmLabel = computed(() => this.t().headings[this.mode()]);
   protected readonly needsForce = computed(
     () => this.mode() === 'start' && this.issueCount() === 0,
   );
   protected readonly subtitle = computed(() =>
-    this.mode() === 'start'
-      ? 'Confirma el nombre, las fechas y el objetivo antes de empezar.'
-      : undefined,
+    this.mode() === 'start' ? this.t().startSubtitle : undefined,
   );
   protected submittedOnce = false;
 
@@ -132,7 +128,7 @@ export class SprintDialog {
   protected nameError(): string | undefined {
     const control = this.form.controls.name;
     if (!(control.touched || this.submittedOnce) || control.valid) return undefined;
-    return control.hasError('maxlength') ? `Máximo ${MAX_NAME} caracteres.` : 'Escribe un nombre.';
+    return control.hasError('maxlength') ? this.t().nameTooLong(MAX_NAME) : this.t().nameRequired;
   }
 
   protected datesInvalid(): boolean {
@@ -141,9 +137,7 @@ export class SprintDialog {
   }
 
   protected dateError(): string | undefined {
-    return this.submittedOnce && this.datesInvalid()
-      ? 'El fin no puede ser anterior al inicio.'
-      : undefined;
+    return this.submittedOnce && this.datesInvalid() ? this.t().dateOrder : undefined;
   }
 
   protected forceError(): boolean {
