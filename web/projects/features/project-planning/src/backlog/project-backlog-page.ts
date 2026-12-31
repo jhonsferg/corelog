@@ -20,6 +20,7 @@ import {
   SelectionMode,
   SprintPlanStore,
   asApiError,
+  injectMessages,
   projectAccessVariantOf,
   projectPath,
   sprintErrorMessage,
@@ -43,9 +44,8 @@ import { CompleteSprintDialog, CompleteSprintSummary } from '../sprints/complete
 import { SprintDialog, SprintDialogMode, SprintDialogValue } from '../sprints/sprint-dialog';
 import { BacklogIssuePanel } from './backlog-issue-panel';
 import { BacklogDestination, BacklogRankRequest, BacklogSectionView } from './backlog-section';
+import { PROJECT_BACKLOG_PAGE_MESSAGES } from './project-backlog-page.messages';
 
-const LOAD_ERROR_MESSAGE =
-  'No se pudo cargar el backlog. Verifica que tengas acceso al proyecto e intenta de nuevo.';
 const WIDE_QUERY = '(min-width: 1100px)';
 
 /**
@@ -91,8 +91,9 @@ export class ProjectBacklogPage {
 
   protected readonly isMobile = this.breakpoints.matches(PROJECT_MOBILE_QUERY);
   protected readonly isWide = this.breakpoints.matches(WIDE_QUERY);
+  protected readonly t = injectMessages(PROJECT_BACKLOG_PAGE_MESSAGES);
   protected readonly view = this.store.view.value;
-  protected readonly loadErrorMessage = LOAD_ERROR_MESSAGE;
+  protected readonly loadErrorMessage = computed(() => this.t().loadError);
   protected readonly skeletonRows = [0, 1, 2, 3, 4];
 
   protected readonly scope = trackProjectScope(this.current, this.destroyRef, (projectId) =>
@@ -117,7 +118,7 @@ export class ProjectBacklogPage {
   protected readonly destinations = computed<BacklogDestination[]>(() =>
     this.sections().map((section) => ({
       sprintId: section.sprint?.id ?? null,
-      name: section.sprint?.name ?? 'Backlog',
+      name: section.sprint?.name ?? this.t().backlog,
     })),
   );
   protected readonly inspected = this.store.inspected;
@@ -160,7 +161,7 @@ export class ProjectBacklogPage {
       .filter((match): match is RegExpExecArray => match !== null)
       .map((match) => Number(match[1]));
     const next = numbers.length > 0 ? Math.max(...numbers) + 1 : names.length + 1;
-    return `Sprint ${next}`;
+    return this.t().sprintName(next);
   });
 
   /* Selection, ranking, points, create */
@@ -179,8 +180,8 @@ export class ProjectBacklogPage {
 
   protected onCreateIssue(summary: string, section: BacklogSection): void {
     this.store.createIssue(summary, section.sprint?.id ?? null).subscribe({
-      next: () => this.notify.success('Incidencia creada'),
-      error: () => this.notify.error('No se pudo crear la incidencia. Intenta de nuevo.'),
+      next: () => this.notify.success(this.t().issueCreated),
+      error: () => this.notify.error(this.t().issueCreateError),
     });
   }
 
@@ -248,12 +249,13 @@ export class ProjectBacklogPage {
         this.sprintBusy.set(false);
         this.sprintDialogOpen.set(false);
         this.store.refresh();
+        const texts = this.t();
         this.notify.success(
           mode === 'create'
-            ? `Sprint «${saved.name}» creado`
+            ? texts.sprintCreated(saved.name)
             : mode === 'edit'
-              ? 'Sprint actualizado'
-              : `Sprint «${saved.name}» iniciado`,
+              ? texts.sprintUpdated
+              : texts.sprintStarted(saved.name),
         );
       },
       error: (error: unknown) => {
@@ -292,7 +294,7 @@ export class ProjectBacklogPage {
         this.completeBusy.set(false);
         this.completeOpen.set(false);
         this.store.refresh();
-        this.notify.success(`Sprint «${result.sprint.name}» completado`);
+        this.notify.success(this.t().sprintCompleted(result.sprint.name));
         void this.router.navigateByUrl(projectPath(project, `sprints/${sprint.id}/report`));
       },
       error: (error: unknown) => {
@@ -311,7 +313,7 @@ export class ProjectBacklogPage {
         this.deleteBusy.set(false);
         this.deleteTarget.set(null);
         this.store.refresh();
-        this.notify.success(`Sprint «${sprint.name}» eliminado`);
+        this.notify.success(this.t().sprintDeleted(sprint.name));
       },
       error: (error: unknown) => {
         this.deleteBusy.set(false);
