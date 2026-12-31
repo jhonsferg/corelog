@@ -9,7 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AgileSprint, CompleteSprintInput } from '@corelog/core';
+import { AgileSprint, CompleteSprintInput, injectMessages } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { FieldRow } from '@corelog/ui/field-row';
 import { SelectField, SelectFieldOption } from '@corelog/ui/select-field';
@@ -18,6 +18,9 @@ import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
 
 import { issuesLabel, pointsLabel } from '../shared/planning-format';
+import { PLANNING_FORMAT_MESSAGES } from '../shared/planning-format.messages';
+
+import { COMPLETE_SPRINT_DIALOG_MESSAGES } from './complete-sprint-dialog.messages';
 
 export type CompleteDestinationKind = 'backlog' | 'sprint' | 'new';
 
@@ -61,14 +64,20 @@ export class CompleteSprintDialog {
   protected readonly targetSprintId = signal<string | null>(null);
   protected readonly newName = signal('');
 
+  protected readonly t = injectMessages(COMPLETE_SPRINT_DIALOG_MESSAGES);
+  private readonly planning = injectMessages(PLANNING_FORMAT_MESSAGES);
+
   protected readonly subtitle = computed(() => this.sprint()?.name);
   protected readonly doneText = computed(() => {
     const s = this.summary();
-    return `${issuesLabel(s.doneIssues)} ${s.doneIssues === 1 ? 'terminada' : 'terminadas'} (${pointsLabel(s.donePoints)})`;
+    const planning = this.planning();
+    const done = s.doneIssues === 1 ? this.t().doneOne : this.t().donePlural;
+    return `${issuesLabel(s.doneIssues, planning)} ${done} (${pointsLabel(s.donePoints, planning)})`;
   });
   protected readonly openText = computed(() => {
     const s = this.summary();
-    return `${issuesLabel(s.openIssues)} sin terminar (${pointsLabel(s.openPoints)})`;
+    const planning = this.planning();
+    return `${issuesLabel(s.openIssues, planning)} ${this.t().notDone} (${pointsLabel(s.openPoints, planning)})`;
   });
   protected readonly hasOpen = computed(() => this.summary().openIssues > 0);
   protected readonly sprintOptions = computed<SelectFieldOption[]>(() =>
