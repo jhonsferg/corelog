@@ -101,15 +101,13 @@ export class IssueConversationSection {
       { id: 'history', label: texts.tabHistory },
     ];
   });
-  protected readonly roleChoices = computed<{ value: CommentInternalRole; label: string }[]>(
-    () => {
-      const texts = this.t();
-      return [
-        { value: 'contributor', label: texts.roleContributor },
-        { value: 'lead', label: texts.roleLead },
-      ];
-    },
-  );
+  protected readonly roleChoices = computed<{ value: CommentInternalRole; label: string }[]>(() => {
+    const texts = this.t();
+    return [
+      { value: 'contributor', label: texts.roleContributor },
+      { value: 'lead', label: texts.roleLead },
+    ];
+  });
   protected readonly reactionChoices = COMMENT_REACTIONS.map((r) => ({
     key: r.key,
     glyph: r.glyph,
