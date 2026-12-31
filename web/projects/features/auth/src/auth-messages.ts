@@ -60,7 +60,8 @@ export function authErrorMessage(
   )
     return texts.badCredentials;
   if (/already (registered|exists|in use|taken)|duplicate/i.test(message)) return texts.emailTaken;
-  if (/disabled|deactivated|inactive|suspended|blocked/i.test(message)) return texts.accountDisabled;
+  if (/disabled|deactivated|inactive|suspended|blocked/i.test(message))
+    return texts.accountDisabled;
   if (/password/i.test(message) && /(short|least|weak|characters|length)/i.test(message))
     return texts.weakPassword;
 
