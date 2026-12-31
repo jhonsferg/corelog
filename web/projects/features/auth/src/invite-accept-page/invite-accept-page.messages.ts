@@ -5,7 +5,8 @@ export const INVITE_ACCEPT_MESSAGES = defineMessages(
     loadFailed: 'No se pudo cargar la invitación.',
     invalidLink: 'Este enlace no es válido.',
     unusable: {
-      accepted: 'Esta invitación ya se ha utilizado. Si ya eres miembro, entra desde tu organización.',
+      accepted:
+        'Esta invitación ya se ha utilizado. Si ya eres miembro, entra desde tu organización.',
       revoked: 'Esta invitación fue revocada. Pide a un administrador que te envíe una nueva.',
       expired: 'La invitación ha caducado. Pide a un administrador un enlace nuevo.',
       other: 'Esta invitación no está disponible.',
@@ -46,7 +47,8 @@ export const INVITE_ACCEPT_MESSAGES = defineMessages(
     loadFailed: 'The invitation could not be loaded.',
     invalidLink: 'This link is not valid.',
     unusable: {
-      accepted: 'This invitation was already used. If you are already a member, sign in from your organization.',
+      accepted:
+        'This invitation was already used. If you are already a member, sign in from your organization.',
       revoked: 'This invitation was revoked. Ask an administrator to send you a new one.',
       expired: 'The invitation has expired. Ask an administrator for a new link.',
       other: 'This invitation is not available.',
