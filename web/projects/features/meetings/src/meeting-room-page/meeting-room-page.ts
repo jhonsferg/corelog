@@ -9,7 +9,12 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { type MeetingParticipant, type MeetingTrackSource, OrganizationStore } from '@corelog/core';
+import {
+  type MeetingLobbyRequest,
+  type MeetingParticipant,
+  type MeetingTrackSource,
+  OrganizationStore,
+} from '@corelog/core';
 import { ConfirmModal } from '@corelog/ui/confirm-modal';
 import { ErrorState } from '@corelog/ui/error-state';
 import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
@@ -109,6 +114,11 @@ export class MeetingRoomPage {
   );
   protected readonly moderator = computed(() => isModerator(this.myRole()));
   protected readonly host = computed(() => isHost(this.myRole()));
+  /** Count of the lobby on the moderation toggle, so a host sees waiting people with the panel shut. */
+  protected readonly waitingBadge = computed(() => {
+    const count = this.store.lobbyRequests().length;
+    return count > 0 ? String(count) : undefined;
+  });
   protected readonly exitTitle = computed(() =>
     this.phase() === 'ended' ? 'Reunión cerrada' : 'Saliste de la reunión',
   );
@@ -180,6 +190,14 @@ export class MeetingRoomPage {
 
   protected removeParticipant(participant: MeetingParticipant): void {
     void this.store.remove(participant);
+  }
+
+  protected admit(request: MeetingLobbyRequest): void {
+    void this.store.admit(request);
+  }
+
+  protected deny(request: MeetingLobbyRequest): void {
+    void this.store.deny(request);
   }
 
   protected confirmEnd(): void {
