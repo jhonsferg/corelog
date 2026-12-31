@@ -9,9 +9,11 @@ export const PROJECT_SETTINGS_SHELL_MESSAGES = defineMessages(
     title: 'Configuración',
     subtitle: 'Detalles, personas, roles y permisos de este proyecto.',
     readOnlyLabel: 'Solo lectura',
-    readOnlyText: 'Puedes ver la configuración, pero solo los líderes del proyecto pueden cambiarla.',
+    readOnlyText:
+      'Puedes ver la configuración, pero solo los líderes del proyecto pueden cambiarla.',
     archivedLabel: 'Proyecto archivado',
-    archivedText: 'Está en solo lectura. Restáuralo desde «Zona de peligro» para volver a editarlo.',
+    archivedText:
+      'Está en solo lectura. Restáuralo desde «Zona de peligro» para volver a editarlo.',
     menuLabel: 'Secciones de la configuración',
     sections: {
       details: 'Detalles',
