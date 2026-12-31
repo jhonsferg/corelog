@@ -17,6 +17,7 @@ import {
   StatusCatalogStore,
   TeamStore,
   asApiError,
+  injectMessages,
   projectPath,
   type AutomationRule,
   type AutomationRuleDraft,
@@ -37,6 +38,8 @@ import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { ToggleSwitch } from 'primeng/toggleswitch';
 import { firstValueFrom, map } from 'rxjs';
+
+import { RULE_EDITOR_PAGE_MESSAGES } from './rule-editor-page.messages';
 
 type LoadStatus = 'loading' | 'ready' | 'error' | 'forbidden';
 
@@ -80,6 +83,7 @@ export class RuleEditorPage {
   private readonly orgApi = inject(OrganizationApiService);
   private readonly statusCatalog = inject(StatusCatalogStore);
   private readonly teamStore = inject(TeamStore);
+  protected readonly t = injectMessages(RULE_EDITOR_PAGE_MESSAGES);
 
   private readonly ruleId = toSignal(this.route.paramMap.pipe(map((p) => p.get('ruleId'))), {
     initialValue: this.route.snapshot.paramMap.get('ruleId'),
@@ -204,7 +208,7 @@ export class RuleEditorPage {
       const saved = existing
         ? await firstValueFrom(this.api.update(existing.id, existing.version, this.rule()))
         : await firstValueFrom(this.api.create(project, this.rule()));
-      this.notifications.success(`La regla «${saved.name}» quedó guardada.`);
+      this.notifications.success(this.t().saved(saved.name));
       await this.router.navigateByUrl(this.backLink());
     } catch (error) {
       const failure = asApiError(error);
