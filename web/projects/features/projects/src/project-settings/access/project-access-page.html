@@ -8,35 +8,43 @@
   }
 
   <app-section
-    title="Personas"
-    description="Quienes pueden entrar al proyecto, directamente o por un equipo."
-    ariaLabel="Personas con acceso"
+    [title]="t().peopleTitle"
+    [description]="t().peopleDescription"
+    [ariaLabel]="t().peopleAriaLabel"
   >
     @if (canManage()) {
-      <form class="project-access__add" aria-label="Agregar una persona" (ngSubmit)="addPerson()">
+      <form
+        class="project-access__add"
+        [attr.aria-label]="t().addPersonFormLabel"
+        (ngSubmit)="addPerson()"
+      >
         <div class="project-access__add-field project-access__add-field--grow">
-          <span class="project-access__add-label" id="add-person-label">Agregar persona</span>
+          <span class="project-access__add-label" id="add-person-label">{{
+            t().addPersonLabel
+          }}</span>
           <app-user-picker
             [users]="pickableUsers()"
             [(value)]="newUserId"
-            placeholder="Buscar por nombre o correo"
-            ariaLabel="Persona de la organización"
+            [placeholder]="t().searchPlaceholder"
+            [ariaLabel]="t().organizationPersonLabel"
             data-testid="access-add-user"
           />
         </div>
         <div class="project-access__add-field">
-          <span class="project-access__add-label" id="add-person-role-label">Rol</span>
+          <span class="project-access__add-label" id="add-person-role-label">{{
+            t().roleLabel
+          }}</span>
           <app-select-field
             class="project-access__role"
-            ariaLabel="Rol de la persona nueva"
+            [ariaLabel]="t().newPersonRoleLabel"
             filter="off"
-            [options]="roleOptions"
+            [options]="roleOptions()"
             [formControl]="newUserRole"
           />
         </div>
         <p-button
           type="submit"
-          label="Agregar"
+          [label]="t().add"
           icon="pi pi-plus"
           [disabled]="!newUserId() || busy()"
           data-testid="access-add-user-submit"
@@ -46,15 +54,11 @@
 
     <app-data-table
       tableKey="project-access-people"
-      [columns]="peopleColumns"
+      [columns]="peopleColumns()"
       [data]="rows()"
       rowKey="userId"
       [loading]="loading()"
-      [error]="
-        context.projects.status() === 'error'
-          ? 'No se pudo cargar a las personas del proyecto.'
-          : null
-      "
+      [error]="context.projects.status() === 'error' ? t().errorLabel : null"
       (retry)="retry()"
       [emptyState]="emptyPeopleTpl"
       [mobileRender]="mobilePersonTpl"
@@ -84,22 +88,22 @@
 
   @if (context.canManageMembers()) {
     <app-section
-      title="Equipos"
-      description="Todas las personas de un equipo reciben el rol que le des."
-      ariaLabel="Equipos con acceso"
+      [title]="t().teamsTitle"
+      [description]="t().teamsDescription"
+      [ariaLabel]="t().teamsAriaLabel"
     >
       @if (canManage()) {
         <form
           class="project-access__add"
-          aria-label="Dar acceso a un equipo"
+          [attr.aria-label]="t().addTeamFormLabel"
           (ngSubmit)="addTeam()"
         >
           <div class="project-access__add-field project-access__add-field--grow">
-            <span class="project-access__add-label">Agregar equipo</span>
+            <span class="project-access__add-label">{{ t().addTeamLabel }}</span>
             <app-select-field
-              ariaLabel="Equipo de la organización"
-              placeholder="Elige un equipo"
-              emptyMessage="No quedan equipos por agregar"
+              [ariaLabel]="t().organizationTeamLabel"
+              [placeholder]="t().chooseTeam"
+              [emptyMessage]="t().noTeamsLeft"
               [options]="teamOptions()"
               [ngModel]="newTeamId()"
               [ngModelOptions]="{ standalone: true }"
@@ -108,18 +112,18 @@
             />
           </div>
           <div class="project-access__add-field">
-            <span class="project-access__add-label">Rol</span>
+            <span class="project-access__add-label">{{ t().roleLabel }}</span>
             <app-select-field
               class="project-access__role"
-              ariaLabel="Rol del equipo nuevo"
+              [ariaLabel]="t().newTeamRoleLabel"
               filter="off"
-              [options]="roleOptions"
+              [options]="roleOptions()"
               [formControl]="newTeamRole"
             />
           </div>
           <p-button
             type="submit"
-            label="Agregar"
+            [label]="t().add"
             icon="pi pi-plus"
             [disabled]="!newTeamId() || busy()"
             data-testid="access-add-team-submit"
@@ -129,7 +133,7 @@
 
       <app-data-table
         tableKey="project-access-teams"
-        [columns]="teamColumns"
+        [columns]="teamColumns()"
         [data]="teamRows()"
         rowKey="teamId"
         [loading]="context.permissions.teamRolesLoading() && teamRows().length === 0"
@@ -157,12 +161,12 @@
   <ng-template #sourceTpl let-row>
     <span class="project-access__badges">
       @if (row.directRole) {
-        <app-lozenge tone="neutral">Directo</app-lozenge>
+        <app-lozenge tone="neutral">{{ t().direct }}</app-lozenge>
       }
       @if (row.teamName) {
-        <app-lozenge tone="info" [attr.title]="'Por el equipo ' + row.teamName"
-          >Por equipo: {{ row.teamName }}</app-lozenge
-        >
+        <app-lozenge tone="info" [attr.title]="t().viaTeamTitle(row.teamName)">{{
+          t().viaTeamLabel(row.teamName)
+        }}</app-lozenge>
       }
     </span>
   </ng-template>
@@ -173,18 +177,14 @@
         class="project-access__role"
         filter="off"
         [size]="compact ? 'compact' : 'default'"
-        [ariaLabel]="'Rol de ' + row.name"
-        [options]="roleOptions"
+        [ariaLabel]="t().roleOf(row.name)"
+        [options]="roleOptions()"
         [formControl]="personRoleControl(row)"
       />
     } @else {
       <span
         class="project-access__static-role"
-        [appTooltip]="
-          row.directRole
-            ? ''
-            : 'Este rol viene del equipo ' + row.teamName + '. Cámbialo en la sección de equipos.'
-        "
+        [appTooltip]="row.directRole ? '' : t().roleFromTeam(row.teamName)"
       >
         <app-lozenge [tone]="row.effectiveRole === 'lead' ? 'info' : 'neutral'">{{
           roleLabel(row.effectiveRole)
@@ -192,9 +192,9 @@
       </span>
     }
     @if (row.directRole && row.teamName && row.directRole !== row.effectiveRole) {
-      <span class="project-access__effective"
-        >Efectivo: {{ roleLabel(row.effectiveRole) }} (por el equipo)</span
-      >
+      <span class="project-access__effective">{{
+        t().effectiveRole(roleLabel(row.effectiveRole))
+      }}</span>
     }
   </ng-template>
 
@@ -204,8 +204,8 @@
         icon="pi pi-user-minus"
         severity="secondary"
         [text]="true"
-        [ariaLabel]="'Quitar a ' + row.name"
-        [appTooltip]="'Quitar a ' + row.name"
+        [ariaLabel]="t().removePerson(row.name)"
+        [appTooltip]="t().removePerson(row.name)"
         [disabled]="busy()"
         (onClick)="removing.set({ kind: 'person', row })"
       />
@@ -218,8 +218,8 @@
         class="project-access__role"
         filter="off"
         [size]="compact ? 'compact' : 'default'"
-        [ariaLabel]="'Rol del equipo ' + row.name"
-        [options]="roleOptions"
+        [ariaLabel]="t().teamRoleOf(row.name)"
+        [options]="roleOptions()"
         [formControl]="teamRoleControl(row)"
       />
     } @else {
@@ -233,8 +233,8 @@
         icon="pi pi-trash"
         severity="secondary"
         [text]="true"
-        [ariaLabel]="'Quitar el acceso del equipo ' + row.name"
-        [appTooltip]="'Quitar el acceso del equipo ' + row.name"
+        [ariaLabel]="t().removeTeamAccess(row.name)"
+        [appTooltip]="t().removeTeamAccess(row.name)"
         [disabled]="busy()"
         (onClick)="removing.set({ kind: 'team', row })"
       />
@@ -274,24 +274,18 @@
   </ng-template>
 
   <ng-template #emptyPeopleTpl>
-    <app-empty-state
-      title="Aún no hay personas"
-      description="Agrega a quienes van a trabajar en este proyecto."
-    />
+    <app-empty-state [title]="t().emptyPeopleTitle" [description]="t().emptyPeopleDescription" />
   </ng-template>
 
   <ng-template #emptyTeamsTpl>
-    <app-empty-state
-      title="Ningún equipo tiene acceso"
-      description="Dale acceso a un equipo para incluir de una vez a todas sus personas."
-    />
+    <app-empty-state [title]="t().emptyTeamsTitle" [description]="t().emptyTeamsDescription" />
   </ng-template>
 
   <app-confirm-modal
     [open]="removing() !== null"
     [title]="removalTitle()"
     [description]="removalText()"
-    confirmText="Quitar"
+    [confirmText]="t().remove"
     [danger]="true"
     [loading]="busy()"
     (confirmed)="confirmRemoval()"
