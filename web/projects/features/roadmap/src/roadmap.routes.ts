@@ -1,4 +1,7 @@
 import { Routes } from '@angular/router';
+import { injectMessages } from '@corelog/core';
+
+import { ROADMAP_PAGE_MESSAGES } from './roadmap-page/roadmap-page.messages';
 
 /**
  * Roadmap of a project. It is a child of the project workspace, which resolves the project from the
@@ -7,7 +10,7 @@ import { Routes } from '@angular/router';
 export const ROADMAP_ROUTES: Routes = [
   {
     path: 'roadmap',
-    title: 'Hoja de ruta',
+    title: () => injectMessages(ROADMAP_PAGE_MESSAGES)().title,
     loadComponent: () => import('./roadmap-page/roadmap-page').then((m) => m.RoadmapPage),
   },
 ];
