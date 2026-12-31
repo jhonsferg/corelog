@@ -29,4 +29,5 @@ use (
 	./modules/note
 	./modules/favorite
 	./modules/apitoken
+	./modules/kanban
 )
