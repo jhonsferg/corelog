@@ -6,6 +6,7 @@ import (
 
 	httpadapter "github.com/jhonsferg/corelog/modules/kanban/adapter/in/http"
 	"github.com/jhonsferg/corelog/modules/kanban/adapter/out/postgres"
+	"github.com/jhonsferg/corelog/modules/kanban/application/port"
 	"github.com/jhonsferg/corelog/modules/kanban/application/usecase"
 	"github.com/jhonsferg/corelog/platform/clock"
 	"github.com/jhonsferg/corelog/platform/database"
@@ -18,8 +19,10 @@ type Module struct {
 }
 
 // NewModule builds the module on the shared database.
-// The files of the attachments are kept in filesDir.
-func NewModule(db *sqlx.DB, jwtSecret, filesDir string) *Module {
-	service := usecase.NewService(postgres.NewRepository(db), database.NewTxManager(db), clock.RealClock{}, filestorage.NewDiskStorage(filesDir))
+// The files of the attachments are kept in filesDir. The notifier receives the in-app notifications
+// (assignments and comments); a nil notifier disables them.
+func NewModule(db *sqlx.DB, jwtSecret, filesDir string, notifier port.Notifier) *Module {
+	service := usecase.NewService(postgres.NewRepository(db), database.NewTxManager(db), clock.RealClock{}, filestorage.NewDiskStorage(filesDir)).
+		WithNotifier(notifier)
 	return &Module{Handler: httpadapter.NewHandler(service, jwtSecret)}
 }
