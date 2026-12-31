@@ -1,9 +1,5 @@
 <div class="project-matrix">
-  <app-section
-    [title]="t().title"
-    [description]="t().description"
-    [ariaLabel]="t().ariaLabel"
-  >
+  <app-section [title]="t().title" [description]="t().description" [ariaLabel]="t().ariaLabel">
     @if (loading()) {
       <app-loading-skeleton variant="table" [rows]="8" />
     } @else if (failed()) {
@@ -76,7 +72,12 @@
         </p>
       }
 
-      <div class="project-matrix__scroll" tabindex="0" role="region" [attr.aria-label]="t().matrixRegion">
+      <div
+        class="project-matrix__scroll"
+        tabindex="0"
+        role="region"
+        [attr.aria-label]="t().matrixRegion"
+      >
         <table class="project-matrix__table" data-testid="permissions-matrix">
           <thead>
             <tr>
