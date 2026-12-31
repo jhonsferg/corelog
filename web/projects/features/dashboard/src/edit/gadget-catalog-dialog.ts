@@ -5,9 +5,12 @@ import {
   GadgetCategory,
   GadgetDefinition,
   GadgetType,
+  injectMessages,
 } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { Button } from 'primeng/button';
+
+import { GADGET_CATALOG_DIALOG_MESSAGES } from './gadget-catalog-dialog.messages';
 
 interface CatalogGroup {
   readonly category: GadgetCategory;
@@ -30,6 +33,8 @@ export class GadgetCatalogDialog {
 
   readonly picked = output<GadgetType>();
   readonly closeRequested = output<void>();
+
+  protected readonly t = injectMessages(GADGET_CATALOG_DIALOG_MESSAGES);
 
   protected readonly groups = computed<CatalogGroup[]>(() =>
     ORDER.map((category) => ({
