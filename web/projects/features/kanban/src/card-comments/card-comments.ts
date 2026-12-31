@@ -6,14 +6,18 @@ import {
   NotificationService,
   type KanbanComment,
 } from '@corelog/core';
+import { ConfirmModal } from '@corelog/ui/confirm-modal';
 import { Button } from 'primeng/button';
 import { Textarea } from 'primeng/textarea';
 import { Observable } from 'rxjs';
 
-/** Comments of a card. Authors edit and delete their own; board owners delete any. */
+/**
+ * Comments of a card. Authors edit and delete their own; board owners delete any.
+ * Deleting asks for confirmation first.
+ */
 @Component({
   selector: 'app-card-comments',
-  imports: [Button, DatePipe, Textarea],
+  imports: [Button, ConfirmModal, DatePipe, Textarea],
   templateUrl: './card-comments.html',
   styleUrl: './card-comments.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,6 +34,8 @@ export class CardComments {
   private readonly auth = inject(AuthStore);
 
   protected readonly editing = signal<string | null>(null);
+  /** Comment waiting for confirmation before it is deleted. */
+  protected readonly pendingRemove = signal<string | null>(null);
 
   protected mine(comment: KanbanComment): boolean {
     return comment.authorId !== null && comment.authorId === this.auth.user()?.id;
@@ -49,7 +55,14 @@ export class CardComments {
     this.apply(this.api.updateComment(id, body));
   }
 
-  protected remove(id: string): void {
+  protected askRemove(id: string): void {
+    this.pendingRemove.set(id);
+  }
+
+  protected confirmRemove(): void {
+    const id = this.pendingRemove();
+    if (!id) return;
+    this.pendingRemove.set(null);
     this.apply(this.api.deleteComment(id));
   }
 
