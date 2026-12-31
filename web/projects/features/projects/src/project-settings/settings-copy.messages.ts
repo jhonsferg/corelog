@@ -14,6 +14,7 @@ export const SETTINGS_COPY_MESSAGES = defineMessages(
       viewer: 'Consulta el proyecto y sigue las incidencias, sin editar.',
     },
     forbidden: 'No tienes permiso para hacer este cambio en el proyecto.',
+    unknownPerson: 'Persona de la organización',
     errors: {
       'project.last_lead':
         'El proyecto debe conservar al menos un líder. Nombra a otro líder antes de cambiar o quitar a esta persona.',
@@ -40,6 +41,7 @@ export const SETTINGS_COPY_MESSAGES = defineMessages(
       viewer: 'Views the project and follows its issues, without editing.',
     },
     forbidden: 'You do not have permission to make this change in the project.',
+    unknownPerson: 'Person of the organization',
     errors: {
       'project.last_lead':
         'The project must keep at least one lead. Name another lead before changing or removing this person.',
