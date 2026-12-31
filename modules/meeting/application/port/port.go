@@ -28,6 +28,12 @@ type ParticipantRow struct {
 	Name string
 }
 
+// LobbyRequestRow is a lobby request with the name shown to the host (the account name, or the guest name).
+type LobbyRequestRow struct {
+	domain.LobbyRequest
+	Name string
+}
+
 // Repository stores rooms, sessions, participants, invitations and lobby requests. Methods join the transaction
 // bound to the context, if any. Methods that look up a row return domain.ErrNotFound when it does not exist.
 type Repository interface {
@@ -88,8 +94,8 @@ type Repository interface {
 	// ConsumeLobbyRequest sets consumed_at when the request is admitted and not yet consumed. It reports false when
 	// the ticket was already used, which makes two joins with one ticket mutually exclusive.
 	ConsumeLobbyRequest(ctx context.Context, requestID uuid.UUID, at time.Time) (bool, error)
-	// PendingLobby lists the pending requests of a room, oldest first.
-	PendingLobby(ctx context.Context, roomID uuid.UUID) ([]domain.LobbyRequest, error)
+	// PendingLobby lists the pending requests of a room, oldest first, with the name shown to the host.
+	PendingLobby(ctx context.Context, roomID uuid.UUID) ([]LobbyRequestRow, error)
 }
 
 // Transactions runs a unit of work in one database transaction.
@@ -260,6 +266,7 @@ type Service interface {
 	CancelLobby(ctx context.Context, slug, ticket string) error
 	LobbyJoin(ctx context.Context, slug, ticket string) (JoinResult, error)
 	Decide(ctx context.Context, actor uuid.UUID, slug string, requestID uuid.UUID, admit bool) error
+	LobbyRequests(ctx context.Context, actor uuid.UUID, slug string) ([]LobbyRequestRow, error)
 	Participants(ctx context.Context, actor uuid.UUID, slug string) ([]ParticipantView, error)
 	ChangeRole(ctx context.Context, actor uuid.UUID, slug string, participantID uuid.UUID, role domain.Role) error
 	Mute(ctx context.Context, actor uuid.UUID, slug string, participantID uuid.UUID, req MuteRequest) error
