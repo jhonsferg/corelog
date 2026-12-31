@@ -51,6 +51,10 @@ func newMemRepo() *memRepo {
 
 func copyRoom(r *domain.Room) *domain.Room { c := *r; return &c }
 
+func (m *memRepo) LinksInOrganization(context.Context, uuid.UUID, *uuid.UUID, *uuid.UUID) (bool, error) {
+	return true, nil
+}
+
 func (m *memRepo) CreateRoom(_ context.Context, r *domain.Room) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
