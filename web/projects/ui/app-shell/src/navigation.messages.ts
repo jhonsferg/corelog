@@ -49,6 +49,13 @@ export const NAV_MESSAGES = defineMessages(
     },
     create: { project: 'Crear proyecto', team: 'Crear equipo' },
     persons: { one: 'persona', many: 'personas' },
+    project: {
+      archived: 'Archivado',
+      star: 'Marcar como favorito',
+      unstar: 'Quitar de favoritos',
+      starNamed: (name: string) => `Marcar como favorito ${name}`,
+      unstarNamed: (name: string) => `Quitar de favoritos ${name}`,
+    },
     shell: {
       navigation: 'Navegación',
       mobileNavigation: 'Navegación móvil',
@@ -114,6 +121,13 @@ export const NAV_MESSAGES = defineMessages(
     },
     create: { project: 'Create project', team: 'Create team' },
     persons: { one: 'person', many: 'people' },
+    project: {
+      archived: 'Archived',
+      star: 'Add to favorites',
+      unstar: 'Remove from favorites',
+      starNamed: (name: string) => `Add ${name} to favorites`,
+      unstarNamed: (name: string) => `Remove ${name} from favorites`,
+    },
     shell: {
       navigation: 'Navigation',
       mobileNavigation: 'Mobile navigation',
