@@ -15,9 +15,12 @@ import {
   BulkFailure,
   CatalogStore,
   IssueViewApiService,
+  Language,
+  LanguageService,
   NotificationService,
   ProjectStore,
   asApiError,
+  injectMessages,
 } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { FieldRow } from '@corelog/ui/field-row';
@@ -29,37 +32,25 @@ import { firstValueFrom } from 'rxjs';
 
 import { injectMemberNames } from '../hooks/member-names';
 import { injectTeammateSearch } from '../hooks/teammate-search';
+import { ISSUE_BULK_DIALOG_MESSAGES } from './issue-bulk-dialog.messages';
 
 /** Operations of the bulk dialog (status changes use the status dialog). */
 export type BulkKind = 'assign' | 'set_priority' | 'move' | 'delete';
 
-const HEADINGS: Readonly<Record<BulkKind, string>> = {
-  assign: 'Asignar incidencias',
-  set_priority: 'Cambiar la prioridad',
-  move: 'Mover a otro proyecto',
-  delete: 'Eliminar incidencias',
-};
-
-const SUBMIT_LABELS: Readonly<Record<BulkKind, string>> = {
-  assign: 'Asignar',
-  set_priority: 'Cambiar prioridad',
-  move: 'Mover',
-  delete: 'Eliminar',
-};
-
 /** Message of the failure codes the server reports for one issue of a bulk operation. */
-export function bulkFailureText(failure: BulkFailure): string {
+export function bulkFailureText(failure: BulkFailure, language: Language = 'es'): string {
+  const texts = ISSUE_BULK_DIALOG_MESSAGES[language];
   switch (failure.code) {
     case 'issue.forbidden':
-      return 'No tienes permiso para cambiar esta incidencia.';
+      return texts.forbidden;
     case 'issue.not_found':
-      return 'La incidencia ya no existe.';
+      return texts.notFound;
     case 'issue.label_not_in_project':
-      return 'Una etiqueta no existe en el proyecto de esta incidencia.';
+      return texts.labelNotInProject;
     case 'issue.move_mapping_required':
-      return 'El proyecto de destino no admite su tipo, prioridad o estado.';
+      return texts.moveMappingRequired;
     default:
-      return failure.message || 'No se pudo cambiar.';
+      return failure.message || texts.fallbackFailure;
   }
 }
 
@@ -82,6 +73,8 @@ export class IssueBulkDialog {
   private readonly notify = inject(NotificationService);
   protected readonly names = injectMemberNames();
   protected readonly teammates = injectTeammateSearch();
+  protected readonly t = injectMessages(ISSUE_BULK_DIALOG_MESSAGES);
+  private readonly language = inject(LanguageService).language;
 
   readonly kind = input<BulkKind | null>(null);
   /** Keys or ids of the selected issues. */
@@ -100,11 +93,11 @@ export class IssueBulkDialog {
 
   protected readonly heading = computed(() => {
     const kind = this.kind();
-    return kind ? HEADINGS[kind] : '';
+    return kind ? this.t().headings[kind] : '';
   });
   protected readonly submitLabel = computed(() => {
     const kind = this.kind();
-    return kind ? SUBMIT_LABELS[kind] : '';
+    return kind ? this.t().submitLabels[kind] : '';
   });
   protected readonly priorityOptions = computed(() =>
     this.catalog.priorities().map((item) => ({ value: item.id, label: item.name })),
@@ -122,11 +115,9 @@ export class IssueBulkDialog {
     }
     return Array.from(byId.values());
   });
-  protected readonly countText = computed(() => {
-    const total = this.issues().length;
-    return total === 1 ? '1 incidencia seleccionada' : `${total} incidencias seleccionadas`;
-  });
-  protected readonly bulkFailureText = bulkFailureText;
+  protected readonly countText = computed(() => this.t().countText(this.issues().length));
+  protected readonly bulkFailureText = (failure: BulkFailure): string =>
+    bulkFailureText(failure, this.language());
 
   constructor() {
     this.catalog.ensureLoaded();
@@ -164,7 +155,7 @@ export class IssueBulkDialog {
       const failed = result.failed.length;
       if (failed === 0) {
         this.notify.success(
-          succeeded === 1 ? 'Se cambió 1 incidencia' : `Se cambiaron ${succeeded} incidencias`,
+          succeeded === 1 ? this.t().changedOne : this.t().changedMany(succeeded),
         );
         this.done.emit({ kind, succeeded, failed });
         this.closed.emit();
@@ -173,9 +164,7 @@ export class IssueBulkDialog {
       this.failures.set(result.failed);
       if (succeeded > 0) this.done.emit({ kind, succeeded, failed });
       this.error.set(
-        succeeded > 0
-          ? `Se cambiaron ${succeeded} y no se pudieron cambiar ${failed}.`
-          : 'No se pudo cambiar ninguna incidencia.',
+        succeeded > 0 ? this.t().partialResult(succeeded, failed) : this.t().noneChanged,
       );
     } catch (error) {
       this.error.set(asApiError(error).message);
@@ -192,13 +181,13 @@ export class IssueBulkDialog {
         return { action: 'assign', params: { assignee_id: this.assignee() ?? null } };
       case 'set_priority':
         if (!this.priority()) {
-          this.error.set('Elige una prioridad.');
+          this.error.set(this.t().pickPriority);
           return null;
         }
         return { action: 'set_priority', params: { priority_id: this.priority() } };
       case 'move':
         if (!this.project()) {
-          this.error.set('Elige el proyecto de destino.');
+          this.error.set(this.t().pickProject);
           return null;
         }
         return { action: 'move', params: { project_id: this.project() } };
