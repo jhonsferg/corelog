@@ -1,5 +1,5 @@
 <app-side-panel
-  size="md"
+  size="lg"
   [open]="card() !== null"
   [heading]="editable() ? 'Editar tarjeta' : 'Tarjeta'"
   (closeRequested)="closed.emit()"
@@ -23,6 +23,7 @@
         />
       </div>
     </form>
+    <ng-content />
   }
 
   <div class="card-panel__footer" panelFooter>
