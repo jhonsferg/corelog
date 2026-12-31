@@ -67,8 +67,7 @@ export const SECURITY_SECTION_MESSAGES = defineMessages(
       'Your account will be deactivated and you will not be able to sign in again. ' +
       'Your issues are kept with your name as requester.',
     deleteAccount: 'Delete account',
-    deleteDialogText:
-      'All your sessions will be closed. To confirm, type your current password.',
+    deleteDialogText: 'All your sessions will be closed. To confirm, type your current password.',
     currentPassword: 'Current password',
     cancel: 'Cancel',
     passwordChanged: 'Password changed',
