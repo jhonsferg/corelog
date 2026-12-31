@@ -50,6 +50,7 @@ func (h *Handler) RegisterRoutes(r chi.Router) {
 		r.Delete("/cards/{id}", h.deleteCard)
 		r.Post("/cards/{id}/move", h.moveCard)
 		h.detailRoutes(r)
+		h.fileRoutes(r)
 	})
 }
 
@@ -117,6 +118,7 @@ func (h *Handler) createBoard(w http.ResponseWriter, r *http.Request) {
 		Description string `json:"description"`
 		Visibility  string `json:"visibility"`
 		Background  string `json:"background"`
+		Template    string `json:"template"`
 	}
 	if !decode(w, r, &in) {
 		return
