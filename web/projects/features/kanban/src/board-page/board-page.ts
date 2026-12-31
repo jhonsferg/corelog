@@ -34,10 +34,13 @@ import { Observable, map } from 'rxjs';
 
 import { ActivityDialog } from '../activity-dialog/activity-dialog';
 import { ArchivedDialog } from '../archived-dialog/archived-dialog';
+import { BoardFilter } from '../board-filter/board-filter';
+import { EMPTY_CARD_FILTER, isFiltering, matchesFilter } from '../board-filter/card-filter';
 import { BoardFormDialog } from '../board-form-dialog/board-form-dialog';
 import { CardAttachments } from '../card-attachments/card-attachments';
 import { CardChecklists } from '../card-checklists/card-checklists';
 import { CardComments } from '../card-comments/card-comments';
+import { CardHistory } from '../card-history/card-history';
 import { CardPanel, type CardSave } from '../card-panel/card-panel';
 import { CardProperties } from '../card-properties/card-properties';
 import { MembersDialog } from '../members-dialog/members-dialog';
@@ -58,11 +61,13 @@ interface PendingDelete {
   imports: [
     ActivityDialog,
     ArchivedDialog,
+    BoardFilter,
     BoardFormDialog,
     Button,
     CardAttachments,
     CardChecklists,
     CardComments,
+    CardHistory,
     CardPanel,
     CardProperties,
     CdkDrag,
@@ -116,6 +121,16 @@ export class BoardPage {
       .filter((list) => !list.archived)
       .map((list) => ({ ...list, cards: list.cards.filter((card) => !card.archived) })),
   );
+  protected readonly filter = signal(EMPTY_CARD_FILTER);
+  protected readonly filtering = computed(() => isFiltering(this.filter()));
+  /** The lists as shown: positions are only meaningful when nothing is filtered out. */
+  protected readonly shownLists = computed(() => {
+    const today = toIsoDate(new Date());
+    return this.lists().map((list) => ({
+      ...list,
+      cards: list.cards.filter((card) => matchesFilter(card, this.filter(), today)),
+    }));
+  });
   protected readonly listIds = computed(() => this.lists().map((list) => `cards-${list.id}`));
   protected readonly openCard = computed(
     () =>
@@ -139,6 +154,7 @@ export class BoardPage {
       this.boardId();
       untracked(() => {
         this.board.set(null);
+        this.filter.set(EMPTY_CARD_FILTER);
         this.load();
       });
     });
