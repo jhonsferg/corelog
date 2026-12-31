@@ -23,6 +23,7 @@ import {
   LAST_NAME_MAX,
   ProfileUpdate,
   identityFieldErrors,
+  injectMessages,
   normalizeName,
   personNameValidator,
   profileFieldErrors,
@@ -36,6 +37,7 @@ import { FieldControl, FieldRow } from '@corelog/ui/field-row';
 import { SelectField, SelectFieldOption } from '@corelog/ui/select-field';
 import { Button } from 'primeng/button';
 
+import { PROFILE_FORM_MESSAGES } from './profile-form.messages';
 import { PhoneVerifyDialog } from './phone-verify-dialog';
 import { InputText } from 'primeng/inputtext';
 
@@ -54,12 +56,6 @@ interface ProfileValues {
   readonly timezone: string;
 }
 
-const NAME_MESSAGES = {
-  required: 'Escribe tu nombre',
-  maxlength: 'Es demasiado largo',
-  pattern: 'Usa solo letras, espacios, guiones y apóstrofes',
-} as const;
-
 /** Given names and surnames as the form edits them; an older account only has the full name. */
 function namesOf(user: User): { firstName: string; lastName: string } {
   if (user.firstName || user.lastName) {
@@ -70,7 +66,8 @@ function namesOf(user: User): { firstName: string; lastName: string } {
 }
 
 function timezoneRequired(control: AbstractControl<string>): ValidationErrors | null {
-  return control.value ? null : { invalid: 'Elige una zona horaria' };
+  // The flag is turned into the text of the current language by errorOf.
+  return control.value ? null : { invalid: true };
 }
 
 function valuesOf(user: User): ProfileValues {
@@ -115,6 +112,7 @@ export class ProfileForm {
   /** Emits the account after the phone was verified. */
   readonly verified = output<User>();
 
+  protected readonly t = injectMessages(PROFILE_FORM_MESSAGES);
   protected readonly verifyOpen = signal(false);
   /** The saved phone is shown with its verification state only while the field still holds it. */
   protected readonly savedPhone = computed(() => this.user().phone ?? null);
@@ -164,17 +162,18 @@ export class ProfileForm {
     if (!errors) return undefined;
     if (typeof errors['server'] === 'string') return errors['server'];
     if (!this.submitted()) return undefined;
-    if (typeof errors['invalid'] === 'string') return errors['invalid'];
+    const texts = this.t();
+    if (name === 'timezone' && errors['invalid']) return texts.timezoneRequired;
     if (errors['maxlength']) {
       return name === 'firstName' || name === 'lastName'
-        ? NAME_MESSAGES.maxlength
-        : `Máximo ${MAX_TEXT_LENGTH} caracteres`;
+        ? texts.nameTooLong
+        : texts.maxText(MAX_TEXT_LENGTH);
     }
     if (name === 'firstName' || name === 'lastName') {
-      if (errors['required']) return NAME_MESSAGES.required;
-      if (errors['pattern']) return NAME_MESSAGES.pattern;
+      if (errors['required']) return texts.nameRequired;
+      if (errors['pattern']) return texts.namePattern;
     }
-    if (name === 'phone' && errors['phone']) return 'El teléfono no es válido para el país elegido';
+    if (name === 'phone' && errors['phone']) return texts.phoneInvalid;
     return undefined;
   }
 
