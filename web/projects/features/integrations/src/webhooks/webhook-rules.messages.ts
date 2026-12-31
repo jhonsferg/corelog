@@ -56,8 +56,7 @@ export const WEBHOOK_RULES_MESSAGES = defineMessages(
     urlFormat: 'Enter a full address, such as https://example.com/hook.',
     urlProtocol: 'The address must start with https:// or http://.',
     urlCredentials: 'The address cannot include a user name or password.',
-    urlPrivate:
-      'Private and local addresses are not allowed (localhost, 192.168.x.x, 10.x.x.x).',
+    urlPrivate: 'Private and local addresses are not allowed (localhost, 192.168.x.x, 10.x.x.x).',
     deliveries: {
       pending: 'Pending',
       success: 'Successful',
