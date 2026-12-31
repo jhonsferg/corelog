@@ -20,36 +20,27 @@ export interface EventGroup {
 /** The wildcard that subscribes to every event, present and future. */
 export const ALL_EVENTS = '*';
 
-export const EVENT_GROUPS: readonly EventGroup[] = [
+/** Groups and the events of each one; the labels come from the texts of the interface (`eventGroups`). */
+export const EVENT_GROUPS: readonly {
+  readonly key: string;
+  readonly events: readonly { readonly value: string }[];
+}[] = [
   {
     key: 'issue',
-    label: 'Incidencias',
     events: [
-      { value: 'issue.created', label: 'Se crea una incidencia' },
-      { value: 'issue.updated', label: 'Se modifica una incidencia' },
-      { value: 'issue.transitioned', label: 'Cambia de estado' },
-      { value: 'issue.deleted', label: 'Se elimina' },
-      { value: 'issue.restored', label: 'Se restaura' },
+      { value: 'issue.created' },
+      { value: 'issue.updated' },
+      { value: 'issue.transitioned' },
+      { value: 'issue.deleted' },
+      { value: 'issue.restored' },
     ],
   },
-  {
-    key: 'comment',
-    label: 'Comentarios',
-    events: [{ value: 'comment.created', label: 'Se añade un comentario' }],
-  },
+  { key: 'comment', events: [{ value: 'comment.created' }] },
   {
     key: 'sprint',
-    label: 'Sprints',
-    events: [
-      { value: 'sprint.started', label: 'Empieza un sprint' },
-      { value: 'sprint.completed', label: 'Termina un sprint' },
-    ],
+    events: [{ value: 'sprint.started' }, { value: 'sprint.completed' }],
   },
-  {
-    key: 'version',
-    label: 'Versiones',
-    events: [{ value: 'version.released', label: 'Se publica una versión' }],
-  },
+  { key: 'version', events: [{ value: 'version.released' }] },
 ];
 
 const ALL_VALUES: readonly string[] = EVENT_GROUPS.flatMap((g) => g.events.map((e) => e.value));
@@ -155,13 +146,6 @@ export function hostOf(url: string): string {
     return url;
   }
 }
-
-export const DELIVERY_LABELS: Readonly<Record<WebhookDeliveryStatus, string>> = {
-  pending: 'Pendiente',
-  success: 'Correcta',
-  failed: 'Fallida',
-  dead: 'Agotada',
-};
 
 export function deliveryLabels(
   texts: WebhookRulesTexts = WEBHOOK_RULES_MESSAGES.es,
