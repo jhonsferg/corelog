@@ -10006,6 +10006,75 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /kanban/boards/{id}/teams:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      tags: [kanban]
+      operationId: listKanbanTeams
+      summary: Teams with a role on the board
+      description: Teams of the board's organization that give a role on the board. Anyone who can see the board may read them.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/KanbanTeam'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /kanban/boards/{id}/teams/{team_id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      - {name: team_id, in: path, required: true, schema: {type: string, format: uuid}}
+    put:
+      tags: [kanban]
+      operationId: setKanbanTeam
+      summary: Give every member of a team a role on the board (owners)
+      description: The team must belong to the board's organization; any other team is reported as not found. A team is given viewer, commenter or editor, never owner.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KanbanTeamRoleBody'
+      responses:
+        '204':
+          description: Done
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [kanban]
+      operationId: removeKanbanTeam
+      summary: Remove the role of a team from the board (owners)
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Done
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /kanban/boards/{id}/lists:
     parameters:
       - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
@@ -12280,7 +12349,7 @@ components:
         description: {type: string, maxLength: 2000}
         visibility: {type: string, enum: [private, org]}
         background: {type: string, enum: [green, yellow, orange, red, purple, blue, sky, lime, pink, black]}
-        role: {type: string, enum: [owner, editor, viewer]}
+        role: {type: string, enum: [owner, editor, commenter, viewer]}
         archived: {type: boolean}
         version: {type: integer}
         created_at: {type: string, format: date-time}
@@ -12334,7 +12403,7 @@ components:
       properties:
         user_id: {type: string, format: uuid}
         name: {type: string}
-        role: {type: string, enum: [owner, editor, viewer]}
+        role: {type: string, enum: [owner, editor, commenter, viewer]}
     KanbanBoardCreate:
       type: object
       required: [name]
@@ -12358,7 +12427,19 @@ components:
       type: object
       required: [role]
       properties:
-        role: {type: string, enum: [owner, editor, viewer]}
+        role: {type: string, enum: [owner, editor, commenter, viewer]}
+    KanbanTeamRoleBody:
+      type: object
+      required: [role]
+      properties:
+        role: {type: string, enum: [editor, commenter, viewer], description: A team is never an owner}
+    KanbanTeam:
+      type: object
+      properties:
+        team_id: {type: string, format: uuid}
+        name: {type: string}
+        role: {type: string, enum: [editor, commenter, viewer]}
+        member_count: {type: integer, description: Members of the team who are active}
     KanbanListCreate:
       type: object
       required: [name]
