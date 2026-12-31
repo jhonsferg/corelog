@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { CatalogItem, CatalogKind } from '@corelog/core';
+import { CatalogItem, CatalogKind, injectMessages } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { FieldControl, FieldRow } from '@corelog/ui/field-row';
 import { Button } from 'primeng/button';
@@ -19,7 +19,9 @@ import { Message } from 'primeng/message';
 import { Textarea } from 'primeng/textarea';
 import { startWith } from 'rxjs';
 
-import { CATALOG_COPY } from './catalog-copy';
+import { catalogCopy } from './catalog-copy';
+import { CATALOG_COPY_MESSAGES } from './catalog-copy.messages';
+import { CATALOG_FORM_DIALOG_MESSAGES } from './catalog-form-dialog.messages';
 import { PalettePicker } from './palette-picker';
 
 /** What the dialog hands back when it is saved. Icon and color are empty for resolutions. */
@@ -72,7 +74,10 @@ export class CatalogFormDialog {
   readonly saved = output<CatalogFormValue>();
   readonly closeRequested = output<void>();
 
-  protected readonly copy = computed(() => CATALOG_COPY[this.kind()]);
+  protected readonly t = injectMessages(CATALOG_FORM_DIALOG_MESSAGES);
+  private readonly catalogTexts = injectMessages(CATALOG_COPY_MESSAGES);
+
+  protected readonly copy = computed(() => catalogCopy(this.kind(), this.catalogTexts()));
   protected readonly heading = computed(() =>
     this.item() ? this.copy().editTitle : this.copy().newTitle,
   );
@@ -97,10 +102,10 @@ export class CatalogFormDialog {
   );
   protected readonly submitted = signal(false);
 
-  protected readonly nameMessages = {
-    required: 'Escribe un nombre.',
-    maxlength: 'El nombre es demasiado largo.',
-  };
+  protected readonly nameMessages = computed(() => ({
+    required: this.t().nameRequired,
+    maxlength: this.t().nameTooLong,
+  }));
 
   constructor() {
     effect(() => {
@@ -111,7 +116,7 @@ export class CatalogFormDialog {
         this.submitted.set(false);
         this.form.controls.name.setValidators([
           Validators.required,
-          Validators.maxLength(CATALOG_COPY[kind].nameMax),
+          Validators.maxLength(this.copy().nameMax),
         ]);
         this.form.reset({
           name: item?.name ?? '',
