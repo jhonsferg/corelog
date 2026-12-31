@@ -94,7 +94,10 @@ export const PERMISSION_CATALOG_MESSAGES = defineMessages(
         label: 'Seguir incidencias',
         description: 'Recibir avisos de una incidencia.',
       },
-      vote_issue: { label: 'Votar incidencias', description: 'Marcar las incidencias que importan.' },
+      vote_issue: {
+        label: 'Votar incidencias',
+        description: 'Marcar las incidencias que importan.',
+      },
       log_work: {
         label: 'Registrar tiempo',
         description: 'Anotar el tiempo trabajado en una incidencia.',
@@ -151,7 +154,8 @@ export const PERMISSION_CATALOG_MESSAGES = defineMessages(
       },
       edit_project: {
         label: 'Edit the project',
-        description: 'Change the name, description, appearance and permissions, and archive the project.',
+        description:
+          'Change the name, description, appearance and permissions, and archive the project.',
       },
       manage_members: {
         label: 'Manage people',
