@@ -7,7 +7,12 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ScheduledJobStore, type ScheduledJob } from '@corelog/core';
+import {
+  LanguageService,
+  ScheduledJobStore,
+  injectMessages,
+  type ScheduledJob,
+} from '@corelog/core';
 import { DataTable, DataTableCell, type DataTableColumn } from '@corelog/ui/data-table';
 import { PageContainer } from '@corelog/ui/page-container';
 import { PageHeader, PageHeaderActions } from '@corelog/ui/page-header';
@@ -16,26 +21,17 @@ import { Button } from 'primeng/button';
 import { ToggleSwitch } from 'primeng/toggleswitch';
 
 import {
-  RUN_STATUS_LABELS,
   RUN_STATUS_TONES,
   durationLabel,
   exactTimeLabel,
   relativeTimeLabel,
   scheduleLabel,
 } from './platform-format';
+import { PLATFORM_FORMAT_MESSAGES } from './platform-format.messages';
+import { SCHEDULED_JOBS_PAGE_MESSAGES } from './scheduled-jobs-page.messages';
 
 /** Seconds between automatic refreshes. */
 export const JOBS_REFRESH_SECONDS = 10;
-
-const COLUMNS: DataTableColumn[] = [
-  { key: 'name', title: 'Trabajo', field: 'name', mobilePrimary: true },
-  { key: 'status', title: 'Última ejecución', mobilePrimary: true },
-  { key: 'schedule', title: 'Frecuencia' },
-  { key: 'started', title: 'Empezó' },
-  { key: 'duration', title: 'Duración', align: 'right' },
-  { key: 'success', title: 'Último éxito' },
-  { key: 'error', title: 'Error', ellipsis: true },
-];
 
 /** Scheduled background jobs of the platform and how their last run went. */
 @Component({
@@ -57,8 +53,20 @@ const COLUMNS: DataTableColumn[] = [
 })
 export class ScheduledJobsPage {
   protected readonly store = inject(ScheduledJobStore);
+  private readonly language = inject(LanguageService).language;
 
-  protected readonly columns = COLUMNS;
+  protected readonly t = injectMessages(SCHEDULED_JOBS_PAGE_MESSAGES);
+  private readonly format = injectMessages(PLATFORM_FORMAT_MESSAGES);
+
+  protected readonly columns = computed<DataTableColumn[]>(() => [
+    { key: 'name', title: this.t().colName, field: 'name', mobilePrimary: true },
+    { key: 'status', title: this.t().colStatus, mobilePrimary: true },
+    { key: 'schedule', title: this.t().colSchedule },
+    { key: 'started', title: this.t().colStarted },
+    { key: 'duration', title: this.t().colDuration, align: 'right' },
+    { key: 'success', title: this.t().colSuccess },
+    { key: 'error', title: this.t().colError, ellipsis: true },
+  ]);
   protected readonly refreshSeconds = JOBS_REFRESH_SECONDS;
   protected readonly autoRefresh = signal(true);
   protected readonly now = signal(new Date());
@@ -90,7 +98,7 @@ export class ScheduledJobsPage {
   }
 
   protected statusLabel(job: ScheduledJob): string {
-    return job.lastRun ? RUN_STATUS_LABELS[job.lastRun.status] : 'Sin ejecuciones';
+    return job.lastRun ? this.format().run[job.lastRun.status] : this.t().noRuns;
   }
 
   protected statusTone(job: ScheduledJob): Tone {
@@ -98,18 +106,18 @@ export class ScheduledJobsPage {
   }
 
   protected schedule(job: ScheduledJob): string {
-    return scheduleLabel(job.schedule);
+    return scheduleLabel(job.schedule, this.format());
   }
 
   protected duration(job: ScheduledJob): string {
-    return durationLabel(job.lastRun?.durationMs);
+    return durationLabel(job.lastRun?.durationMs, this.language());
   }
 
   protected ago(iso: string | null | undefined): string {
-    return relativeTimeLabel(iso, this.now());
+    return relativeTimeLabel(iso, this.language(), this.now());
   }
 
   protected exact(iso: string | null | undefined): string {
-    return exactTimeLabel(iso);
+    return exactTimeLabel(iso, this.language());
   }
 }
