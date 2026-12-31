@@ -11656,6 +11656,30 @@ paths:
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
         '503': {$ref: '#/components/responses/MediaUnavailable'}
+  /meetings/{slug}/lobby/requests:
+    get:
+      tags: [meetings]
+      summary: List the requests waiting in the lobby
+      description: Host or co-host. Oldest first. Only pending requests are listed; tickets are never shown.
+      operationId: listMeetingLobbyRequests
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/MeetingSlug'}
+        - {$ref: '#/components/parameters/MeetingOrganizationHeader'}
+      responses:
+        '200':
+          description: Waiting requests
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: '#/components/schemas/MeetingLobbyRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
   /meetings/{slug}/lobby/{requestID}/admit:
     post:
       tags: [meetings]
@@ -16527,6 +16551,13 @@ components:
         request_id: {type: string, format: uuid}
         lobby_ticket: {type: string, description: Shown once; keep it}
         status: {type: string, enum: [pending, admitted]}
+    MeetingLobbyRequest:
+      type: object
+      required: [id, display_name, created_at]
+      properties:
+        id: {type: string, format: uuid}
+        display_name: {type: string, description: "Account name, or the name the guest gave"}
+        created_at: {type: string, format: date-time}
     MeetingLobbyStatus:
       type: object
       required: [status]
