@@ -1,19 +1,11 @@
 <div class="project-issue-types">
   <app-section
-    title="Tipos de incidencia"
-    [description]="
-      configured()
-        ? 'Estos son los tipos que se pueden elegir al crear una incidencia en este proyecto.'
-        : 'Este proyecto usa todos los tipos de la organización. Desactiva los que no necesites.'
-    "
-    ariaLabel="Tipos de incidencia del proyecto"
+    [title]="t().title"
+    [description]="configured() ? t().choosable : t().allOrganization"
+    [ariaLabel]="t().ariaLabel"
   >
     @if (status() === 'error') {
-      <app-error-state
-        message="No se pudieron cargar los tipos de incidencia."
-        [canRetry]="true"
-        (retry)="retry()"
-      />
+      <app-error-state [message]="t().loadFailed" [canRetry]="true" (retry)="retry()" />
     } @else if (status() === 'loading' || types().length === 0) {
       <app-loading-skeleton variant="detail" [rows]="4" />
     } @else {
@@ -49,14 +41,14 @@
       @if (canEdit()) {
         <div class="project-issue-types__actions">
           <p-button
-            label="Descartar cambios"
+            [label]="t().discard"
             severity="secondary"
             [outlined]="true"
             [disabled]="!dirty() || saving()"
             (onClick)="reset()"
           />
           <p-button
-            label="Guardar"
+            [label]="t().save"
             data-testid="project-issue-types-save"
             [loading]="saving()"
             [disabled]="!dirty()"
