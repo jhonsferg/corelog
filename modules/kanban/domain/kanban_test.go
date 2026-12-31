@@ -1,0 +1,58 @@
+package domain
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestEffectiveRole(t *testing.T) {
+	cases := []struct {
+		name       string
+		visibility Visibility
+		orgRole    string
+		grant      Role
+		want       Role
+	}{
+		{"outsider keeps no access even with a grant", VisibilityOrg, "", RoleOwner, RoleNone},
+		{"organization admin manages an organization board", VisibilityOrg, OrgAdmin, RoleNone, RoleOwner},
+		{"member reads an organization board", VisibilityOrg, OrgMember, RoleNone, RoleViewer},
+		{"member grant wins over visibility", VisibilityOrg, OrgMember, RoleEditor, RoleEditor},
+		{"guest needs a grant", VisibilityOrg, OrgGuest, RoleNone, RoleNone},
+		{"organization owner does not see a private board", VisibilityPrivate, OrgOwner, RoleNone, RoleNone},
+		{"private board member", VisibilityPrivate, OrgMember, RoleViewer, RoleViewer},
+	}
+	for _, c := range cases {
+		if got := EffectiveRole(c.visibility, c.orgRole, c.grant); got != c.want {
+			t.Errorf("%s: got %d, want %d", c.name, got, c.want)
+		}
+	}
+}
+
+func TestBoardValidate(t *testing.T) {
+	valid := Board{Name: "  Ventas ", Visibility: VisibilityOrg, Background: DefaultBackground}
+	if err := valid.Validate(); err != nil || valid.Name != "Ventas" {
+		t.Fatalf("valid board: name %q, err %v", valid.Name, err)
+	}
+	for name, mutate := range map[string]func(*Board){
+		"blank name":       func(b *Board) { b.Name = "  " },
+		"long name":        func(b *Board) { b.Name = strings.Repeat("a", MaxNameLen+1) },
+		"long description": func(b *Board) { b.Description = strings.Repeat("a", MaxBoardDescriptionLen+1) },
+		"visibility":       func(b *Board) { b.Visibility = "public" },
+		"background":       func(b *Board) { b.Background = "gold" },
+	} {
+		b := valid
+		mutate(&b)
+		if b.Validate() == nil {
+			t.Errorf("%s was accepted", name)
+		}
+	}
+}
+
+func TestParseRole(t *testing.T) {
+	if role, ok := ParseRole("editor"); !ok || role != RoleEditor || role.String() != "editor" {
+		t.Fatalf("editor = %d %v", role, ok)
+	}
+	if _, ok := ParseRole("admin"); ok {
+		t.Fatal("admin was accepted")
+	}
+}
