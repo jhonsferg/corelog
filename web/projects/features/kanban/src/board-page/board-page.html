@@ -67,166 +67,189 @@
       </p>
     }
 
+    <div class="board-page__views" role="group" aria-label="Vista del tablero">
+      @for (option of viewOptions; track option.value) {
+        <button
+          type="button"
+          class="board-page__view"
+          [attr.aria-pressed]="view() === option.value"
+          (click)="setView(option.value)"
+        >
+          {{ option.label }}
+        </button>
+      }
+    </div>
+
     <app-board-filter
       [labels]="current.labels"
       [filter]="filter()"
       (changed)="filter.set($event)"
     />
 
-    <div
-      class="board-page__lists"
-      cdkDropList
-      cdkDropListOrientation="horizontal"
-      [cdkDropListDisabled]="!editable()"
-      (cdkDropListDropped)="dropList($event)"
-    >
-      @for (list of shownLists(); track list.id) {
-        <section class="board-page__list" cdkDrag [attr.aria-label]="list.name">
-          <header class="board-page__list-header" cdkDragHandle>
-            @if (renaming() === list.id) {
-              <input
-                #name
-                pInputText
-                class="board-page__input"
-                aria-label="Nombre de la lista"
-                maxlength="120"
-                [value]="list.name"
-                (keydown.enter)="rename(list, name.value)"
-                (keydown.escape)="renaming.set(null)"
-                (blur)="rename(list, name.value)"
-              />
-            } @else {
-              <h2 class="board-page__list-name">{{ list.name }}</h2>
-              @if (editable()) {
-                <p-button
-                  icon="pi pi-pencil"
-                  severity="secondary"
-                  [text]="true"
-                  size="small"
-                  [ariaLabel]="'Cambiar el nombre de ' + list.name"
-                  (onClick)="renaming.set(list.id)"
+    @if (view() === 'board') {
+      <div
+        class="board-page__lists"
+        cdkDropList
+        cdkDropListOrientation="horizontal"
+        [cdkDropListDisabled]="!editable()"
+        (cdkDropListDropped)="dropList($event)"
+      >
+        @for (list of shownLists(); track list.id) {
+          <section class="board-page__list" cdkDrag [attr.aria-label]="list.name">
+            <header class="board-page__list-header" cdkDragHandle>
+              @if (renaming() === list.id) {
+                <input
+                  #name
+                  pInputText
+                  class="board-page__input"
+                  aria-label="Nombre de la lista"
+                  maxlength="120"
+                  [value]="list.name"
+                  (keydown.enter)="rename(list, name.value)"
+                  (keydown.escape)="renaming.set(null)"
+                  (blur)="rename(list, name.value)"
                 />
-                <p-button
-                  icon="pi pi-inbox"
-                  severity="secondary"
-                  [text]="true"
-                  size="small"
-                  [ariaLabel]="'Archivar la lista ' + list.name"
-                  (onClick)="archiveList(list)"
-                />
-              }
-            }
-          </header>
-
-          <div
-            class="board-page__cards"
-            cdkDropList
-            [id]="'cards-' + list.id"
-            [cdkDropListData]="list.id"
-            [cdkDropListConnectedTo]="listIds()"
-            [cdkDropListDisabled]="!editable() || filtering()"
-            (cdkDropListDropped)="dropCard($event)"
-          >
-            @for (card of list.cards; track card.id) {
-              <button
-                type="button"
-                class="board-page__card"
-                cdkDrag
-                [cdkDragData]="card"
-                (click)="openCardId.set(card.id)"
-              >
-                @if (card.labelIds.length > 0) {
-                  <span class="board-page__labels">
-                    @for (label of labelsOf(card); track label.id) {
-                      <span class="board-page__label board-page__label--{{ label.color }}">
-                        {{ label.name }}
-                      </span>
-                    }
-                  </span>
+              } @else {
+                <h2 class="board-page__list-name">{{ list.name }}</h2>
+                @if (editable()) {
+                  <p-button
+                    icon="pi pi-pencil"
+                    severity="secondary"
+                    [text]="true"
+                    size="small"
+                    [ariaLabel]="'Cambiar el nombre de ' + list.name"
+                    (onClick)="renaming.set(list.id)"
+                  />
+                  <p-button
+                    icon="pi pi-inbox"
+                    severity="secondary"
+                    [text]="true"
+                    size="small"
+                    [ariaLabel]="'Archivar la lista ' + list.name"
+                    (onClick)="archiveList(list)"
+                  />
                 }
-                <span class="board-page__card-title">{{ card.title }}</span>
-                <span class="board-page__marks">
-                  @if (card.dueDate) {
-                    <span
-                      class="board-page__mark"
-                      [class.board-page__mark--overdue]="overdue(card)"
-                      [class.board-page__mark--done]="card.done"
-                    >
-                      <i class="pi pi-calendar" aria-hidden="true"></i>
-                      {{ card.dueDate | date: 'dd/MM/yyyy' }}
-                      @if (overdue(card)) {
-                        (vencida)
+              }
+            </header>
+
+            <div
+              class="board-page__cards"
+              cdkDropList
+              [id]="'cards-' + list.id"
+              [cdkDropListData]="list.id"
+              [cdkDropListConnectedTo]="listIds()"
+              [cdkDropListDisabled]="!editable() || filtering()"
+              (cdkDropListDropped)="dropCard($event)"
+            >
+              @for (card of list.cards; track card.id) {
+                <button
+                  type="button"
+                  class="board-page__card"
+                  cdkDrag
+                  [cdkDragData]="card"
+                  (click)="openCardId.set(card.id)"
+                >
+                  @if (card.labelIds.length > 0) {
+                    <span class="board-page__labels">
+                      @for (label of labelsOf(card); track label.id) {
+                        <span class="board-page__label board-page__label--{{ label.color }}">
+                          {{ label.name }}
+                        </span>
                       }
                     </span>
                   }
-                  @if (card.description) {
-                    <i class="pi pi-align-left board-page__mark" aria-label="Con descripción"></i>
-                  }
-                  @if (card.tasks > 0) {
-                    <span class="board-page__mark" aria-label="Tareas hechas">
-                      <i class="pi pi-check-square" aria-hidden="true"></i>
-                      {{ card.tasksDone }}/{{ card.tasks }}
-                    </span>
-                  }
-                  @if (card.files > 0) {
-                    <span class="board-page__mark" aria-label="Adjuntos">
-                      <i class="pi pi-paperclip" aria-hidden="true"></i> {{ card.files }}
-                    </span>
-                  }
-                  @if (card.commentCount > 0) {
-                    <span class="board-page__mark" aria-label="Comentarios">
-                      <i class="pi pi-comment" aria-hidden="true"></i> {{ card.commentCount }}
-                    </span>
-                  }
-                  @if (card.assigneeIds.length > 0) {
-                    <span class="board-page__mark" aria-label="Responsables">
-                      <i class="pi pi-user" aria-hidden="true"></i> {{ card.assigneeIds.length }}
-                    </span>
-                  }
-                </span>
-              </button>
+                  <span class="board-page__card-title">{{ card.title }}</span>
+                  <span class="board-page__marks">
+                    @if (card.dueDate) {
+                      <span
+                        class="board-page__mark"
+                        [class.board-page__mark--overdue]="overdue(card)"
+                        [class.board-page__mark--done]="card.done"
+                      >
+                        <i class="pi pi-calendar" aria-hidden="true"></i>
+                        {{ card.dueDate | date: 'dd/MM/yyyy' }}
+                        @if (overdue(card)) {
+                          (vencida)
+                        }
+                      </span>
+                    }
+                    @if (card.description) {
+                      <i class="pi pi-align-left board-page__mark" aria-label="Con descripción"></i>
+                    }
+                    @if (card.tasks > 0) {
+                      <span class="board-page__mark" aria-label="Tareas hechas">
+                        <i class="pi pi-check-square" aria-hidden="true"></i>
+                        {{ card.tasksDone }}/{{ card.tasks }}
+                      </span>
+                    }
+                    @if (card.files > 0) {
+                      <span class="board-page__mark" aria-label="Adjuntos">
+                        <i class="pi pi-paperclip" aria-hidden="true"></i> {{ card.files }}
+                      </span>
+                    }
+                    @if (card.commentCount > 0) {
+                      <span class="board-page__mark" aria-label="Comentarios">
+                        <i class="pi pi-comment" aria-hidden="true"></i> {{ card.commentCount }}
+                      </span>
+                    }
+                    @if (card.assigneeIds.length > 0) {
+                      <span class="board-page__mark" aria-label="Responsables">
+                        <i class="pi pi-user" aria-hidden="true"></i> {{ card.assigneeIds.length }}
+                      </span>
+                    }
+                  </span>
+                </button>
+              }
+            </div>
+
+            @if (editable()) {
+              @if (addingTo() === list.id) {
+                <input
+                  #title
+                  pInputText
+                  class="board-page__input"
+                  placeholder="Título y Enter"
+                  aria-label="Título de la tarjeta nueva"
+                  maxlength="200"
+                  (keydown.enter)="addCard(list, title)"
+                  (keydown.escape)="addingTo.set(null)"
+                />
+              } @else {
+                <p-button
+                  label="Añadir tarjeta"
+                  icon="pi pi-plus"
+                  severity="secondary"
+                  [text]="true"
+                  (onClick)="addingTo.set(list.id)"
+                />
+              }
             }
+          </section>
+        }
+
+        @if (editable()) {
+          <div class="board-page__new-list">
+            <input
+              #newList
+              pInputText
+              class="board-page__input"
+              placeholder="Nueva lista y Enter"
+              aria-label="Nombre de la lista nueva"
+              maxlength="120"
+              (keydown.enter)="addList(newList)"
+            />
           </div>
-
-          @if (editable()) {
-            @if (addingTo() === list.id) {
-              <input
-                #title
-                pInputText
-                class="board-page__input"
-                placeholder="Título y Enter"
-                aria-label="Título de la tarjeta nueva"
-                maxlength="200"
-                (keydown.enter)="addCard(list, title)"
-                (keydown.escape)="addingTo.set(null)"
-              />
-            } @else {
-              <p-button
-                label="Añadir tarjeta"
-                icon="pi pi-plus"
-                severity="secondary"
-                [text]="true"
-                (onClick)="addingTo.set(list.id)"
-              />
-            }
-          }
-        </section>
-      }
-
-      @if (editable()) {
-        <div class="board-page__new-list">
-          <input
-            #newList
-            pInputText
-            class="board-page__input"
-            placeholder="Nueva lista y Enter"
-            aria-label="Nombre de la lista nueva"
-            maxlength="120"
-            (keydown.enter)="addList(newList)"
-          />
-        </div>
-      }
-    </div>
+        }
+      </div>
+    } @else if (view() === 'table') {
+      <app-board-table
+        [lists]="shownLists()"
+        [labels]="current.labels"
+        (opened)="openCardId.set($event)"
+      />
+    } @else {
+      <app-board-calendar [cards]="shownCards()" (opened)="openCardId.set($event)" />
+    }
 
     <app-card-panel
       [card]="openCard()"
