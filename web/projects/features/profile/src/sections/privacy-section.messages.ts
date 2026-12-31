@@ -6,8 +6,8 @@ export const PRIVACY_SECTION_MESSAGES = defineMessages(
     documentsDescription:
       'Las versiones que aceptaste. Los documentos obligatorios no se pueden revocar mientras uses la cuenta.',
     loadingConsents: 'Cargando tus consentimientos...',
-    acceptedVersion: (version: string) => `Aceptaste la versión ${version} el`,
-    newerVersion: (version: string) => `Hay una versión más reciente (${version}).`,
+    acceptedVersion: (version: number) => `Aceptaste la versión ${version} el`,
+    newerVersion: (version: number) => `Hay una versión más reciente (${version}).`,
     pending: 'Pendiente de aceptar.',
     informative: 'Documento informativo, no requiere aceptación.',
     required: 'Obligatorio',
@@ -27,8 +27,8 @@ export const PRIVACY_SECTION_MESSAGES = defineMessages(
     documentsDescription:
       'The versions you accepted. Required documents cannot be revoked while you use the account.',
     loadingConsents: 'Loading your consents...',
-    acceptedVersion: (version: string) => `You accepted version ${version} on`,
-    newerVersion: (version: string) => `There is a newer version (${version}).`,
+    acceptedVersion: (version: number) => `You accepted version ${version} on`,
+    newerVersion: (version: number) => `There is a newer version (${version}).`,
     pending: 'Pending acceptance.',
     informative: 'Information document, no acceptance required.',
     required: 'Required',
