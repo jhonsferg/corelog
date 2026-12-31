@@ -18,8 +18,7 @@ export const CHAT_PAGE_MESSAGES = defineMessages(
     publicChannels: 'Public channels',
     newConversation: 'New conversation',
     pickOrgTitle: 'Choose an organization',
-    pickOrgDescription:
-      'Chat belongs to an organization. Select one to see its conversations.',
+    pickOrgDescription: 'Chat belongs to an organization. Select one to see its conversations.',
     offline: 'No real-time connection: new messages will arrive when you reconnect.',
   },
 );
