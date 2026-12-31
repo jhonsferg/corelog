@@ -7,6 +7,7 @@ import { ORGANIZATION_HEADER } from '../../interceptors/org-scope.interceptor';
 import type {
   CreateMeetingInput,
   MeetingJoinResult,
+  MeetingLobbyRequest,
   MeetingLobbyStatus,
   MeetingParticipant,
   MeetingPreflight,
@@ -109,6 +110,16 @@ function toJoinResult(dto: JoinResultDto): MeetingJoinResult {
     expiresAt: dto.expires_at ?? '',
     participantId: dto.participant_id ?? '',
   };
+}
+
+interface LobbyRequestDto {
+  readonly id: string;
+  readonly display_name: string;
+  readonly created_at: string;
+}
+
+function toLobbyRequest(dto: LobbyRequestDto): MeetingLobbyRequest {
+  return { id: dto.id, displayName: dto.display_name, createdAt: dto.created_at };
 }
 
 function toParticipant(dto: ParticipantDto): MeetingParticipant {
@@ -229,6 +240,18 @@ export class MeetingApiService {
     return this.http.delete<void>(`${this.baseUrl}/${slug}/participants/${participantId}`, {
       context: silentRequest(),
     });
+  }
+
+  /**
+   * Host or co-host: the requests waiting in the lobby, oldest first. Used by polling, so a failure
+   * raises no toast and no global bar.
+   */
+  listLobbyRequests(slug: string): Observable<MeetingLobbyRequest[]> {
+    return this.http
+      .get<{ data: LobbyRequestDto[] }>(`${this.baseUrl}/${slug}/lobby/requests`, {
+        context: backgroundRequest(),
+      })
+      .pipe(map((response) => (response.data ?? []).map(toLobbyRequest)));
   }
 
   /** Host or co-host: admits a pending lobby request. */
