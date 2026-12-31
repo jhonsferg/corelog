@@ -102,8 +102,7 @@ export class TeamPage {
     const createdBy = this.team()?.createdBy;
     if (!createdBy) return this.t().noCreator;
     return (
-      this.members().find((member) => member.userId === createdBy)?.name ??
-      this.t().creatorFallback
+      this.members().find((member) => member.userId === createdBy)?.name ?? this.t().creatorFallback
     );
   });
   protected readonly membersSummary = computed(() =>
@@ -112,8 +111,7 @@ export class TeamPage {
       : memberCountText(this.members().length, this.common()),
   );
 
-  protected readonly formatDate = (iso: string): string =>
-    formatTeamDate(iso, this.language());
+  protected readonly formatDate = (iso: string): string => formatTeamDate(iso, this.language());
 
   constructor() {
     warnBeforeUnload(this.dirty);
