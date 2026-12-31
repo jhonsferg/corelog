@@ -27,10 +27,7 @@
           height="320"
           decoding="async"
         />
-        <app-empty-state
-          [title]="t().forbiddenTitle"
-          [description]="t().forbiddenDescription"
-        />
+        <app-empty-state [title]="t().forbiddenTitle" [description]="t().forbiddenDescription" />
       </div>
     } @else if (status() === 'error') {
       <app-error-state [message]="t().loadError" [canRetry]="true" (retry)="load()" />
