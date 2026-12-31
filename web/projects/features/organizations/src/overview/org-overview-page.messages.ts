@@ -32,7 +32,10 @@ export const ORG_OVERVIEW_PAGE_MESSAGES = defineMessages(
       statuses: { label: 'Estados', hint: 'Estados disponibles en los flujos de trabajo.' },
       notifications: { label: 'Notificaciones', hint: 'Avisos por defecto de los proyectos.' },
       audit: { label: 'Auditoría', hint: 'Quién hizo qué y cuándo.' },
-      legal: { label: 'Documentos legales', hint: 'Políticas y términos que aceptan las personas.' },
+      legal: {
+        label: 'Documentos legales',
+        hint: 'Políticas y términos que aceptan las personas.',
+      },
       platformAudit: {
         label: 'Auditoría de la plataforma',
         hint: 'Registro de toda la plataforma.',
