@@ -323,6 +323,145 @@ The board (`/projects/<key>/board`) shows one column per group of statuses. Drag
 - **Quick filters:** buttons above the board, each one a CoreQL query (for example "Mis incidencias": `assignee = currentUser()`). Activate one or several to narrow the cards; the lead creates them in the configuration panel. New boards come with "Mis incidencias", "Sin asignar" and "High priority".
 - **Multiple boards:** a project can have more than one board with its own configuration (estimation in points or in time, card fields).
 
+## Kanban boards
+
+Kanban boards are light boards for teams that do not need projects, issues or workflows. They belong to the active organization and are separate from the project boards above. Open the **Kanban** page (`/workspace/kanban`) to see the boards you can access. Each board has lists side by side, and each list holds cards that you can move between lists.
+
+The access rules below are the ones the server enforces.
+
+### Creating a board
+
+On the Kanban page, press **Nuevo tablero**. Guests cannot create boards. The form has:
+
+- **Nombre**: required, up to 120 characters.
+- **Descripción**: up to 2000 characters.
+- **Plantilla**: only when creating. **Sin plantilla** or one of the five layouts below. A template only sets the lists the board starts with.
+- **Quién puede verlo**: **Toda la organización puede verlo** or **Solo los miembros del tablero** (see Visibility and roles).
+- **Color**: Azul, Celeste, Verde, Lima, Amarillo, Naranja, Rojo, Rosa, Morado or Negro. The same colors are used for labels.
+
+Press **Crear tablero**. The creator becomes the owner of the board. The built-in templates are:
+
+| Template | Starting lists |
+| --- | --- |
+| **Tareas del equipo** | Por hacer, En curso, Hecho |
+| **Sprint ligero** | Pendiente, Esta semana, En curso, Hecho |
+| **Seguimiento de clientes** | Prospectos, Contactados, Propuesta enviada, Cerrados |
+| **Plan de contenidos** | Ideas, Redactando, Revisión, Publicado |
+| **Incorporación de personal** | Antes de empezar, Primera semana, Primer mes, Completado |
+
+Boards marked **Privado** on the Kanban page are private. Press **Ver archivados** to list archived boards instead; the button then reads **Ver activos**.
+
+### Visibility and roles
+
+A board is either visible to the whole organization or private. Access is then given by its role on the board:
+
+| Role | Can |
+| --- | --- |
+| **Lector** | see the board, its cards and its members; change nothing |
+| **Editor** | add, rename, move, archive and delete cards, and their labels, people, due dates, checklists, comments and files; add, rename, move and archive lists |
+| **Propietario** | everything an editor can do, plus the **Ajustes** dialog (rename, archive or delete the board) and **Miembros** |
+
+How the role is set:
+
+- On a board visible to the organization, organization owners and administrators are **Propietario**, members see it as at least **Lector**, and a higher role on the board still applies. Guests see it only with the role given on the board.
+- On a private board, only people with a role on the board have access. Being an organization owner or administrator does not give access by itself.
+
+A viewer sees the notice **Puedes ver este tablero, pero no modificarlo.** Archived boards show **Este tablero está archivado.** and cannot be changed.
+
+**Miembros** lists the people with a role on the board. Only owners change it:
+
+1. Choose a person in **Añadir una persona**. Only people who can see the board are listed.
+2. Choose a role. It defaults to **Editor**.
+3. Press **Añadir**.
+
+To change a role, use the select next to the name; to remove a person, press the cross next to them. The board always keeps at least one owner. On an organization-wide board the dialog reminds you that editing needs the editor role.
+
+Only editors comment. See Comments below for who can edit or delete a comment.
+
+### Lists
+
+- **Add:** type the name in **Nueva lista y Enter** at the end of the board and press Enter. A board holds up to 100 lists.
+- **Rename:** press the pencil button on the list header. Enter or leaving the field saves the name; Escape cancels.
+- **Reorder:** drag the list by its header.
+- **Archive:** press the box button **Archivar la lista** on the header. The list leaves the board and can be restored from **Archivados**.
+
+Lists cannot be deleted from the interface; archiving is the way to remove them from view.
+
+### Cards
+
+- **Add:** press **Añadir tarjeta** at the bottom of a list, type the title in **Título y Enter** and press Enter. Titles have up to 200 characters, and a list holds up to 1000 cards.
+- **Open:** click a card. The panel is titled **Editar tarjeta**, or **Tarjeta** for viewers.
+- **Save:** the title (200 characters), the description (up to 10000 characters) and the list, chosen in the **Lista** field, are saved with **Guardar**. Labels, people, due date, completion, checklists, files and comments are saved as you change them.
+- **Archive:** **Archivar** in the panel. Archived cards are restored from **Archivados**.
+- **Delete:** **Eliminar** in the panel. A confirmation dialog says the card will be deleted and cannot be recovered.
+
+Cards show small marks: the due date (in red and with **(vencida)** when it has passed and the card is not completed), a description icon, the checklist progress, the number of files, comments and people assigned.
+
+### Drag and drop
+
+Editors drag a card to another list or to another position in the same list, and drag lists by their header. The move appears at once and the server then confirms it. Viewers cannot drag anything. Moves do not check for conflicts: the last change wins.
+
+### Labels
+
+Labels belong to the board. In the card panel, section **Etiquetas**:
+
+- Press a label to add it to the card, or to remove it. A check mark shows the labels on the card.
+- To create one, type a name in **Etiqueta nueva**, choose a color and press **Crear etiqueta**.
+- The cross next to a label deletes it from the board and from every card, immediately and without confirmation.
+
+### People
+
+Section **Responsables** of the card panel. Choose a person in **Añadir responsable**; the list only offers people who can see the board. Press the cross next to a name to remove it. **Nadie todavía.** means nobody is assigned.
+
+### Due date and completion
+
+Section **Fecha límite**. Pick a date in the field; it is saved when the picker closes or the field loses focus. Tick **Completada** when the card is done; a completed card is never shown as overdue.
+
+### Checklists
+
+Section **Listas de tareas** of the card panel:
+
+1. Type a title in **Nueva lista de tareas y Enter** (up to 120 characters) and press Enter.
+2. In that checklist, type an item in **Nueva tarea y Enter** (up to 500 characters) and press Enter.
+3. Tick an item when it is done. Each checklist shows its progress, for example `2/3`.
+
+Remove an item or a whole checklist with its cross or trash button. These buttons delete at once, without confirmation.
+
+### Comments
+
+Section **Comentarios** of the card panel. Write in **Escribe un comentario** (up to 2000 characters) and press **Comentar**.
+
+- Authors edit their own comment with **Editar**, then **Guardar comentario** or **Cancelar**.
+- Authors delete their own comment with **Borrar**. Board owners can delete any comment with **Borrar**.
+- A comment whose author account was deleted shows **Cuenta eliminada** as its author.
+
+### Attachments
+
+Section **Adjuntos** of the card panel. Press **Adjuntar archivo** to choose a file. A file can be up to 10 MB, and a card holds up to 50 files; the server refuses anything beyond these limits. Anyone who can see the board can download a file by clicking its name; it is always saved as a file. Editors remove a file with its trash button.
+
+### Archiving and deleting
+
+- **Cards and lists:** archiving hides them from the board. **Archivados** (in the board header) lists archived lists as **Lista: <name>** and archived cards with their list name. Press **Recuperar** to bring one back. Editors can restore them.
+- **Boards:** owners open **Ajustes** and press **Archivar**. An archived board is read-only; press **Recuperar** in the same dialog to reopen it.
+- **Deleting a board:** owners open **Ajustes** and press **Eliminar**. The confirmation says the board will be deleted and cannot be recovered. This removes the whole board.
+
+### Board header
+
+- **Tableros**: back to the Kanban page.
+- **Miembros**: people and roles on the board (owners change them).
+- **Archivados**: archived lists and cards.
+- **Actividad**: the history of the board.
+- **Exportar**: downloads the board.
+- **Ajustes**: rename, archive or delete the board; owners only.
+
+### History
+
+**Actividad** shows what happened on the board, newest first: lists and cards created, renamed, moved, archived, restored or deleted, due dates and people changed, comments, and files added or removed. Each entry shows who did it; deleted accounts show **Cuenta eliminada**. The board keeps the last 100 entries.
+
+### Export
+
+**Exportar** downloads a JSON file named after the board, for example `Roadmap.json`. It contains the lists, the cards (including archived ones), the labels and the checklists. It does not contain people, comments or files.
+
 ## Backlog and sprints
 
 Only projects with the Scrum template have sprints.
