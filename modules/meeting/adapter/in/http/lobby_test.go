@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 
@@ -187,6 +188,101 @@ func TestAdmittedVisitorJoinsStraightAwayWhenTheLobbyIsOpen(t *testing.T) {
 	code, raw = a.send(uuid.Nil, uuid.Nil, "POST", "/"+room.Slug+"/lobby/join", `{"lobby_ticket":"`+knock.LobbyTicket+`"}`, nil)
 	if code != http.StatusServiceUnavailable || a.errorCode(raw) != "meeting.media_unavailable" {
 		t.Fatalf("lobby join without media = %d %s", code, raw)
+	}
+}
+
+// lobbyRequestBody is one waiting request as the host list returns it.
+type lobbyRequestBody struct {
+	ID          uuid.UUID `json:"id"`
+	DisplayName string    `json:"display_name"`
+	CreatedAt   time.Time `json:"created_at"`
+}
+
+func TestLobbyRequestsListsTheWaitingOldestFirstForModerators(t *testing.T) {
+	a := newAPI(t, withMedia())
+	org := a.organization()
+	host := a.person(org, "owner")
+	room := a.newRoom(host, org, `"guest_policy":"link","lobby_policy":"everyone_waits"`)
+	first := a.waitingGuest(room.Slug)
+	second := a.waitingGuest(room.Slug)
+	path := "/" + room.Slug + "/lobby/requests"
+
+	var waiting []lobbyRequestBody
+	raw := a.expect(host, org, "GET", path, "", http.StatusOK, &waiting)
+	if len(waiting) != 2 || waiting[0].ID != first.RequestID || waiting[1].ID != second.RequestID {
+		t.Fatalf("waiting = %+v, want the two guests oldest first", waiting)
+	}
+	if waiting[0].DisplayName != "Visita" || waiting[0].CreatedAt.IsZero() {
+		t.Fatalf("first waiting entry = %+v", waiting[0])
+	}
+	// The tickets are the only credential of a waiting person: the host list never shows them.
+	if bytes.Contains(raw, []byte(first.LobbyTicket)) || bytes.Contains(raw, []byte("ticket")) {
+		t.Fatalf("host list leaks a ticket: %s", raw)
+	}
+
+	// A decided request leaves the list.
+	a.expect(host, org, "POST", "/"+room.Slug+"/lobby/"+first.RequestID.String()+"/deny", "", http.StatusNoContent, nil)
+	waiting = nil
+	a.expect(host, org, "GET", path, "", http.StatusOK, &waiting)
+	if len(waiting) != 1 || waiting[0].ID != second.RequestID {
+		t.Fatalf("waiting after deny = %+v", waiting)
+	}
+}
+
+func TestLobbyRequestsShowsTheAccountNameOfAMemberWhoWaits(t *testing.T) {
+	a := newAPI(t, withMedia())
+	org := a.organization()
+	host := a.person(org, "owner")
+	member := a.person(org, "member")
+	room := a.newRoom(host, org, `"guest_policy":"link","lobby_policy":"everyone_waits"`)
+
+	var joined joinBody
+	a.expect(member, org, "POST", "/"+room.Slug+"/join", "", http.StatusAccepted, &joined)
+
+	var waiting []lobbyRequestBody
+	a.expect(host, org, "GET", "/"+room.Slug+"/lobby/requests", "", http.StatusOK, &waiting)
+	if len(waiting) != 1 || waiting[0].ID != joined.RequestID || waiting[0].DisplayName != "Persona" {
+		t.Fatalf("waiting member = %+v", waiting)
+	}
+}
+
+func TestLobbyRequestsAreForHostAndCohostOnly(t *testing.T) {
+	a := newAPI(t, withMedia())
+	org := a.organization()
+	other := a.organization()
+	host := a.person(org, "owner")
+	member := a.person(org, "member")
+	cohost := a.person(org, "member")
+	outsider := a.person(other, "owner")
+	// The default org_skips policy lets organization members in directly, so the cohost can join the open session.
+	room := a.newRoom(host, org, `"guest_policy":"link"`)
+	a.waitingGuest(room.Slug)
+	path := "/" + room.Slug + "/lobby/requests"
+
+	// A plain member is forbidden; an outsider does not even see the room, the same answer as the decisions.
+	code, raw := a.send(member, org, "GET", path, "", nil)
+	if code != http.StatusForbidden || a.errorCode(raw) != "meeting.forbidden" {
+		t.Fatalf("member list = %d %s", code, raw)
+	}
+	code, raw = a.send(outsider, other, "GET", path, "", nil)
+	if code != http.StatusNotFound || a.errorCode(raw) != "meeting.not_found" {
+		t.Fatalf("outsider list = %d %s", code, raw)
+	}
+
+	// Anonymous callers are refused before the use case runs.
+	code, _ = a.send(uuid.Nil, uuid.Nil, "GET", path, "", nil)
+	if code != http.StatusUnauthorized {
+		t.Fatalf("anonymous list = %d", code)
+	}
+
+	// A cohost, promoted by the host, may see the list.
+	co := a.enter(cohost, org, room.Slug)
+	a.expect(host, org, "PUT", "/"+room.Slug+"/participants/"+co.ParticipantID.String()+"/role", `{"role":"cohost"}`,
+		http.StatusNoContent, nil)
+	var waiting []lobbyRequestBody
+	a.expect(cohost, org, "GET", path, "", http.StatusOK, &waiting)
+	if len(waiting) != 1 {
+		t.Fatalf("cohost sees %d waiting, want 1", len(waiting))
 	}
 }
 
