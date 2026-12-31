@@ -1,13 +1,13 @@
 <div class="chat-composer">
   <label class="chat-composer__field">
-    <span class="chat-composer__hidden">Escribe un mensaje</span>
+    <span class="chat-composer__hidden">{{ t().write }}</span>
     <textarea
       pTextarea
       #input
       class="chat-composer__input"
       rows="1"
       [attr.maxlength]="maxLength"
-      placeholder="Escribe un mensaje"
+      [placeholder]="t().write"
       [ngModel]="draft()"
       (ngModelChange)="draft.set($event)"
       (input)="onInput()"
@@ -17,7 +17,7 @@
   <p-button
     class="chat-composer__send"
     icon="pi pi-send"
-    ariaLabel="Enviar mensaje"
+    [ariaLabel]="t().send"
     [disabled]="!canSend()"
     [loading]="store.sending()"
     (onClick)="send()"
