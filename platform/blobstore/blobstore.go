@@ -3,7 +3,7 @@
 // only; adapters are chosen by configuration (BLOB_DRIVER):
 //
 //   - disk: files under a root directory, written atomically (default, no infrastructure);
-//   - s3: any S3-compatible service, path-style addressing (Garage in deploy/compose/objectstore.yml);
+//   - s3: any S3-compatible service, path-style addressing;
 //   - memory: in-process map for tests.
 //
 // Portability rules every adapter must follow:

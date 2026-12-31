@@ -100,21 +100,6 @@ func (s *ProjectService) DeleteComponent(ctx context.Context, actorID uuid.UUID,
 	})
 }
 
-// LinkComponentIssues links every issue of component fromID to component toID, the move step of
-// DeleteComponent without the deletion. It does not check a caller: the internal command API authenticates
-// with its token. Re-running it is a no-op.
-func (s *ProjectService) LinkComponentIssues(ctx context.Context, projectID, fromID, toID uuid.UUID) error {
-	if s.catalogRepo == nil {
-		return domain.ErrInvalidProject
-	}
-	return s.inTx(ctx, func(ctx context.Context) error {
-		if _, err := s.catalogRepo.FindComponent(ctx, projectID, fromID); err != nil {
-			return err
-		}
-		return s.moveComponentIssues(ctx, projectID, fromID, toID)
-	})
-}
-
 // moveComponentIssues validates the target of a component merge and links the issues of from to it.
 func (s *ProjectService) moveComponentIssues(ctx context.Context, projectID, from, to uuid.UUID) error {
 	if to == from {

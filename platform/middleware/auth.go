@@ -67,7 +67,7 @@ func Authenticate(secret string) func(http.Handler) http.Handler {
 	}
 }
 
-// unauthenticatedError answers a token that did not verify. An expired ES256 token carries the code
+// unauthenticatedError answers a token that did not verify. An expired token carries the code
 // auth.token_expired so that the client can refresh it; every other failure keeps the plain message.
 func unauthenticatedError(err error) error {
 	if errors.Is(err, authtoken.ErrTokenExpired) {
