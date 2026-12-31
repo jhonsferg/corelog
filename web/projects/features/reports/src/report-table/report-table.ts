@@ -1,7 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
-import type { ReportCell, ReportColumn, ReportTable as ReportTableData } from '@corelog/core';
+import {
+  injectMessages,
+  type ReportCell,
+  type ReportColumn,
+  type ReportTable as ReportTableData,
+} from '@corelog/core';
 
-import { formatCell, sortRows, type SortDirection } from '../report-format';
+import { formatCell, injectReportFormat, sortRows, type SortDirection } from '../report-format';
+import { REPORT_TABLE_MESSAGES } from './report-table.messages';
 
 /** Rows shown before "Mostrar más"; long reports (one row per issue) stay light. */
 export const PAGE_ROWS = 100;
@@ -26,13 +32,17 @@ export class ReportTable {
   readonly table = input.required<ReportTableData>();
   readonly title = input.required<string>();
 
+  protected readonly t = injectMessages(REPORT_TABLE_MESSAGES);
+  protected readonly format = injectReportFormat();
   protected readonly sort = signal<SortState | null>(null);
   protected readonly visible = signal(PAGE_ROWS);
 
   protected readonly ordered = computed(() => {
     const { rows, columns } = this.table();
     const sort = this.sort();
-    return sort ? sortRows(rows, sort.index, columns[sort.index], sort.direction) : rows;
+    return sort
+      ? sortRows(rows, sort.index, columns[sort.index], sort.direction, this.format())
+      : rows;
   });
   protected readonly shown = computed(() => this.ordered().slice(0, this.visible()));
   protected readonly hiddenCount = computed(() =>
@@ -41,7 +51,7 @@ export class ReportTable {
 
   /** Text of a cell of the table, by the type of its column. */
   protected cell(row: readonly ReportCell[], index: number): string {
-    return formatCell(row[index], this.table().columns[index].type);
+    return formatCell(row[index], this.table().columns[index].type, this.format());
   }
 
   protected isNumeric(column: ReportColumn): boolean {
