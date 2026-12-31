@@ -1,4 +1,4 @@
-// The host takes the grid cell; the square inside fills it, so a tile never collapses to its content.
+// The host takes the grid cell and the square inside fills it: a tile never collapses to its content.
 :host {
   display: flex;
   min-width: 0;
