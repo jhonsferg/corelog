@@ -146,3 +146,10 @@ func TestRuntimesCanDropEventRuntimes(t *testing.T) {
 		t.Errorf("worker with the scheduler only = %v, %v", sel.Names, err)
 	}
 }
+
+func TestSchedulerSelectionRunsOnlyTheScheduler(t *testing.T) {
+	sel := SchedulerSelection()
+	if len(sel.Names) != 1 || !sel.Has(RuntimeScheduler) || sel.ServesHTTP() {
+		t.Fatalf("selection = %v", sel.Names)
+	}
+}

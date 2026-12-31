@@ -140,3 +140,8 @@ func WorkerSelectionFromEnv() (Selection, error) {
 	}
 	return sel, nil
 }
+
+// SchedulerSelection is the selection of the scheduler binary: the periodic jobs and nothing else.
+func SchedulerSelection() Selection {
+	return Selection{Names: []string{RuntimeScheduler}}
+}
