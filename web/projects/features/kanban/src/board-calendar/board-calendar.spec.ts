@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { type KanbanCard } from '@corelog/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -31,10 +31,10 @@ const BOARD_CARDS: readonly KanbanCard[] = [
 
 @Component({
   imports: [BoardCalendar],
-  template: `<app-board-calendar [cards]="cards" (opened)="opened.push($event)" />`,
+  template: `<app-board-calendar [cards]="cards()" (opened)="opened.push($event)" />`,
 })
 class Host {
-  cards: readonly KanbanCard[] = BOARD_CARDS;
+  readonly cards = signal<readonly KanbanCard[]>(BOARD_CARDS);
   readonly opened: string[] = [];
 }
 
@@ -115,7 +115,7 @@ describe('BoardCalendar', () => {
   });
 
   it('says so when the board has no cards to show', () => {
-    fixture.componentInstance.cards = [];
+    fixture.componentInstance.cards.set([]);
     fixture.detectChanges();
     expect(element().textContent).toContain('No hay tarjetas que mostrar.');
   });
