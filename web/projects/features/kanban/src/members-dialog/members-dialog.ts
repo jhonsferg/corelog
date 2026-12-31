@@ -1,0 +1,123 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import {
+  KanbanApiService,
+  NotificationService,
+  OrganizationApiService,
+  type KanbanBoard,
+  type KanbanMember,
+  type KanbanRole,
+  type OrganizationMember,
+} from '@corelog/core';
+import { Dialog } from '@corelog/ui/dialog';
+import { SelectField } from '@corelog/ui/select-field';
+import { Button } from 'primeng/button';
+import { Observable } from 'rxjs';
+
+/** People with a role on the board. Only owners change them. */
+@Component({
+  selector: 'app-members-dialog',
+  imports: [Button, Dialog, FormsModule, SelectField],
+  templateUrl: './members-dialog.html',
+  styleUrl: './members-dialog.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class MembersDialog {
+  readonly open = input(false);
+  readonly board = input.required<KanbanBoard>();
+  /** The roles changed, so what the signed-in user may do can be different. */
+  readonly changed = output<void>();
+  readonly closed = output<void>();
+
+  private readonly api = inject(KanbanApiService);
+  private readonly organizations = inject(OrganizationApiService);
+  private readonly notify = inject(NotificationService);
+
+  protected readonly members = signal<KanbanMember[]>([]);
+  private readonly people = signal<OrganizationMember[]>([]);
+  protected readonly newUser = signal<string | null>(null);
+  protected readonly newRole = signal<KanbanRole>('editor');
+
+  protected readonly owner = computed(() => this.board().role === 'owner');
+  protected readonly candidates = computed(() => {
+    const present = new Set(this.members().map((member) => member.userId));
+    return this.people()
+      .filter((person) => !present.has(person.userId))
+      .map((person) => ({
+        value: person.userId,
+        label: person.displayName || person.name,
+      }));
+  });
+  protected readonly roles = [
+    { value: 'owner', label: 'Propietario' },
+    { value: 'editor', label: 'Editor' },
+    { value: 'viewer', label: 'Lector' },
+  ];
+
+  constructor() {
+    effect(() => {
+      if (!this.open()) return;
+      untracked(() => {
+        this.newUser.set(null);
+        this.load();
+        if (this.owner()) {
+          this.organizations.listMembers(this.board().organizationId).subscribe({
+            next: (people) => this.people.set(people),
+            error: (error: unknown) => this.notify.error(error),
+          });
+        }
+      });
+    });
+  }
+
+  protected add(): void {
+    const user = this.newUser();
+    if (user === null) return;
+    this.apply(this.api.setMember(this.board().id, user, this.newRole()));
+    this.newUser.set(null);
+  }
+
+  protected setRole(member: KanbanMember, role: string | null): void {
+    if (role === null || role === member.role) return;
+    this.apply(this.api.setMember(this.board().id, member.userId, role as KanbanRole));
+  }
+
+  protected remove(member: KanbanMember): void {
+    this.apply(this.api.removeMember(this.board().id, member.userId));
+  }
+
+  protected roleLabel(role: KanbanRole): string {
+    return this.roles.find((option) => option.value === role)?.label ?? role;
+  }
+
+  private apply(change: Observable<void>): void {
+    change.subscribe({
+      next: () => {
+        this.load();
+        this.changed.emit();
+      },
+      error: (error: unknown) => {
+        this.notify.error(error);
+        // Shows the roles the server kept.
+        this.load();
+      },
+    });
+  }
+
+  private load(): void {
+    this.api.listMembers(this.board().id).subscribe({
+      next: (members) => this.members.set(members),
+      error: (error: unknown) => this.notify.error(error),
+    });
+  }
+}
