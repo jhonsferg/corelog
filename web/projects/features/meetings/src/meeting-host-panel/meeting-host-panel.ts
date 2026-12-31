@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import {
   LanguageService,
   injectMessages,
@@ -16,11 +9,7 @@ import {
 } from '@corelog/core';
 import { Button } from 'primeng/button';
 
-import {
-  formatMeetingDate,
-  meetingRoleLabel,
-  meetingTrackLabel,
-} from '../meeting-format';
+import { formatMeetingDate, meetingRoleLabel, meetingTrackLabel } from '../meeting-format';
 import { MEETING_HOST_MESSAGES } from './meeting-host-panel.messages';
 
 /** Tracks a moderator can mute from the panel, in the order of the buttons. */
