@@ -108,11 +108,6 @@
       class="touch-target"
       (onClick)="cancelled.emit()"
     />
-    <p-button
-      [label]="t().create"
-      type="submit"
-      class="touch-target"
-      [loading]="isSubmitting()"
-    />
+    <p-button [label]="t().create" type="submit" class="touch-target" [loading]="isSubmitting()" />
   </div>
 </form>
