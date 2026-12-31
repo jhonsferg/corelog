@@ -8,7 +8,7 @@
       <h3 class="calendar-agenda__date">
         {{ dayTitle(day.date) }}
         @if (day.iso === today) {
-          <span class="calendar-agenda__today">hoy</span>
+          <span class="calendar-agenda__today">{{ t().today }}</span>
         }
       </h3>
       <ul class="calendar-agenda__items">
@@ -20,18 +20,18 @@
               [style.--chip-color]="color(item)"
               (click)="itemSelected.emit(item)"
             >
-              <i [class]="kindMeta[item.kind].icon" aria-hidden="true"></i>
+              <i [class]="labels().kinds[item.kind].icon" aria-hidden="true"></i>
               <span class="calendar-agenda__main">
                 <span class="calendar-agenda__title" [attr.title]="item.title">{{
                   item.title
                 }}</span>
                 <span class="calendar-agenda__meta">
-                  {{ time(item) }} · {{ kindMeta[item.kind].label }}
+                  {{ time(item) }} · {{ labels().kinds[item.kind].label }}
                   @if (item.projectKey) {
                     · {{ item.projectKey }}
                   }
                   @if (item.recurring) {
-                    · se repite
+                    · {{ t().recurring }}
                   }
                 </span>
               </span>
