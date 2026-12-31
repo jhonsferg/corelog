@@ -24,6 +24,41 @@
     }
   </div>
 
+  <h3 class="meeting-host__subtitle">En la sala de espera ({{ waiting().length }})</h3>
+  @if (waiting().length === 0) {
+    <p class="meeting-host__empty">Nadie espera para entrar.</p>
+  } @else {
+    <ul class="meeting-host__list">
+      @for (request of waiting(); track request.id) {
+        <li class="meeting-host__item">
+          <div class="meeting-host__who">
+            <span class="meeting-host__name">{{ request.displayName }}</span>
+            <span class="meeting-host__role">Desde {{ formatDate(request.createdAt) }}</span>
+          </div>
+          <div class="meeting-host__actions">
+            <p-button
+              label="Admitir"
+              icon="pi pi-check"
+              severity="success"
+              size="small"
+              [disabled]="busy()"
+              (onClick)="admit.emit(request)"
+            />
+            <p-button
+              label="Rechazar"
+              icon="pi pi-times"
+              severity="danger"
+              [text]="true"
+              size="small"
+              [disabled]="busy()"
+              (onClick)="deny.emit(request)"
+            />
+          </div>
+        </li>
+      }
+    </ul>
+  }
+
   <h3 class="meeting-host__subtitle">Participantes ({{ participants().length }})</h3>
   @if (others().length === 0) {
     <p class="meeting-host__empty">Todavía no hay nadie más en la reunión.</p>
