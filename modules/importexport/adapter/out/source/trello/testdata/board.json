@@ -32,7 +32,11 @@
       "dateLastActivity": "2027-01-02T09:30:00.000Z",
       "idMembers": ["650000000000000000000c01"],
       "idLabels": ["650000000000000000000d01", "650000000000000000000d03"],
-      "labels": []
+      "labels": [],
+      "attachments": [
+        {"id": "650000000000000000000ad1", "name": "spec.pdf", "url": "https://example.invalid/spec.pdf"},
+        {"id": "650000000000000000000ad2", "name": "mockup.png", "url": "https://example.invalid/mockup.png"}
+      ]
     },
     {
       "id": "650000000000000000000e02",
