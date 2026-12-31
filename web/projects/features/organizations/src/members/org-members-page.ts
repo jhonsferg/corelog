@@ -334,9 +334,7 @@ export class OrgMembersPage {
           this.busy.set(false);
           this.pendingRole.set(null);
           this.revertRole(pending.member);
-          this.roleError.set(
-            adminErrorMessage(error, this.t().roleFallback, this.adminTexts()),
-          );
+          this.roleError.set(adminErrorMessage(error, this.t().roleFallback, this.adminTexts()));
         },
       });
   }
