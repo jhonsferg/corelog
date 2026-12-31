@@ -13,6 +13,7 @@ import (
 
 	"github.com/jhonsferg/corelog/modules/importexport/application/port"
 	"github.com/jhonsferg/corelog/modules/importexport/domain"
+	"github.com/jhonsferg/corelog/modules/importexport/domain/external"
 	"github.com/jhonsferg/corelog/platform/apperror"
 	"github.com/jhonsferg/corelog/platform/clock"
 	"github.com/jhonsferg/corelog/platform/events"
@@ -301,6 +302,117 @@ func TestLimitsAndPermissions(t *testing.T) {
 	pv, _ := e.svc.Upload(ctx, e.actor, "user", e.project, "a.csv", []byte("Summary\nUno\n"))
 	if _, err := e.svc.GetJob(ctx, e.actor, "user", uuid.New(), pv.JobID); !errors.Is(err, domain.ErrJobNotFound) {
 		t.Fatalf("cross-project job: %v", err)
+	}
+}
+
+// fakeSources returns a canned workspace and records the sources it was asked for.
+type fakeSources struct {
+	ws    external.Workspace
+	err   error
+	calls []external.Source
+}
+
+func (f *fakeSources) Parse(s external.Source, r io.Reader) (external.Workspace, error) {
+	_, _ = io.ReadAll(r)
+	f.calls = append(f.calls, s)
+	return f.ws, f.err
+}
+
+func jiraWorkspace() external.Workspace {
+	return external.Workspace{Source: external.SourceJira, Warnings: []string{"fila 7 omitida"}, Projects: []external.Project{{
+		Key:      "APP",
+		Name:     "App",
+		Statuses: []external.Status{{Name: "Done", Category: external.CategoryDone}},
+		Issues: []external.Issue{
+			{Ref: "APP-1", Title: "Primera", Type: "Bug", Status: "Done", ParentRef: "APP-2"},
+			{Ref: "APP-2", Title: "", Type: "Task"},
+		},
+	}}}
+}
+
+func hasWarning(warnings []string, part string) bool {
+	for _, w := range warnings {
+		if strings.Contains(w, part) {
+			return true
+		}
+	}
+	return false
+}
+
+func TestUploadSourceConvertsAnExportAndImportsIt(t *testing.T) {
+	e := newEnv(nil)
+	sources := &fakeSources{ws: jiraWorkspace()}
+	e.svc.Sources = sources
+	ctx := context.Background()
+	pv, err := e.svc.UploadSource(ctx, e.actor, "user", e.project, "export.json", " Jira ", []byte("{}"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(sources.calls) != 1 || sources.calls[0] != external.SourceJira {
+		t.Fatalf("parser calls %v", sources.calls)
+	}
+	if pv.TotalRows != 2 || pv.SuggestedMapping[domain.FieldSummary] != "Summary" || pv.SuggestedMapping[domain.FieldType] != "Issue Type" {
+		t.Fatalf("preview %+v", pv)
+	}
+	for _, part := range []string{"fila 7 omitida", "Padre original", "Sin título"} {
+		if !hasWarning(pv.Warnings, part) {
+			t.Fatalf("warnings %v, want one about %q", pv.Warnings, part)
+		}
+	}
+	job, _ := e.svc.GetJob(ctx, e.actor, "user", e.project, pv.JobID)
+	if job.Source != "jira" || job.FileName != "export.json" || len(e.files) != 1 {
+		t.Fatalf("job %+v, files %d", job, len(e.files))
+	}
+	if _, err := e.svc.Start(ctx, e.actor, "user", e.project, pv.JobID, pv.SuggestedMapping, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.svc.RunQueued(ctx); err != nil {
+		t.Fatal(err)
+	}
+	done, _ := e.svc.GetJob(ctx, e.actor, "user", e.project, pv.JobID)
+	if done.Status != domain.StatusDone || done.CreatedRows != 2 || done.ErrorRows != 0 {
+		t.Fatalf("done %+v", done)
+	}
+	if len(e.importer.rows) != 2 || e.importer.rows[0].Type != "bug" || e.importer.rows[1].Summary != "Sin título" {
+		t.Fatalf("imported rows %+v", e.importer.rows)
+	}
+}
+
+func TestUploadSourceRefusesUnknownFormatsAndBrokenExports(t *testing.T) {
+	ctx := context.Background()
+	e := newEnv(nil)
+	e.svc.Sources = &fakeSources{ws: jiraWorkspace()}
+	if _, err := e.svc.UploadSource(ctx, e.actor, "user", e.project, "a.xlsx", "excel", []byte(sample)); !errors.Is(err, domain.ErrUnknownSource) || apperror.KindOf(err) != apperror.KindValidation {
+		t.Fatalf("unknown source: %v", err)
+	}
+
+	broken := newEnv(nil)
+	broken.svc.Sources = &fakeSources{err: domain.ErrBadCSV}
+	if _, err := broken.svc.UploadSource(ctx, broken.actor, "user", broken.project, "a.csv", "trello", []byte("x")); !errors.Is(err, domain.ErrBadCSV) {
+		t.Fatalf("parser error not returned: %v", err)
+	}
+	if len(e.repo.jobs) != 0 || len(broken.repo.jobs) != 0 {
+		t.Fatal("a refused upload created a job")
+	}
+
+	noParser := newEnv(nil)
+	if _, err := noParser.svc.UploadSource(ctx, noParser.actor, "user", noParser.project, "a.json", "jira", []byte("{}")); apperror.KindOf(err) != apperror.KindInternal {
+		t.Fatalf("without a parser: %v", err)
+	}
+}
+
+func TestCSVUploadHasNoWarnings(t *testing.T) {
+	e := newEnv(nil)
+	pv, err := e.svc.Upload(context.Background(), e.actor, "user", e.project, "a.csv", []byte(sample))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pv.Warnings == nil || len(pv.Warnings) != 0 {
+		t.Fatalf("warnings = %v, want an empty list", pv.Warnings)
+	}
+	job, _ := e.svc.GetJob(context.Background(), e.actor, "user", e.project, pv.JobID)
+	if job.Source != "csv" {
+		t.Fatalf("source = %q", job.Source)
 	}
 }
 
