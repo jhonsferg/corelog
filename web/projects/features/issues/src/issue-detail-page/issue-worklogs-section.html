@@ -1,8 +1,8 @@
-<app-section title="Tiempo" class="issue-worklogs" data-testid="issue-worklogs">
+<app-section [title]="t().section" class="issue-worklogs" data-testid="issue-worklogs">
   <div appSectionActions>
     @if (canLog()) {
       <p-button
-        label="Registrar tiempo"
+        [label]="t().logTime"
         icon="pi pi-clock"
         severity="secondary"
         [outlined]="true"
@@ -21,19 +21,19 @@
     @if (totals(); as totals) {
       <div class="issue-worklogs__summary">
         <app-progress-bar
-          label="Tiempo registrado"
+          [label]="t().progress"
           tone="brand"
           [value]="percent()"
           data-testid="time-progress"
         />
         <dl class="issue-worklogs__totals">
           <div class="issue-worklogs__total">
-            <dt>Estimado</dt>
+            <dt>{{ t().estimated }}</dt>
             <dd>
               <app-inline-edit
-                label="Estimación original"
+                [label]="t().originalEstimate"
                 type="text"
-                placeholder="Sin estimar"
+                [placeholder]="t().unestimated"
                 [value]="totals.originalEstimate"
                 [locked]="!canEditEstimates()"
                 [onSave]="saveOriginal"
@@ -41,16 +41,16 @@
             </dd>
           </div>
           <div class="issue-worklogs__total">
-            <dt>Registrado</dt>
+            <dt>{{ t().logged }}</dt>
             <dd data-testid="time-spent">{{ totals.timeSpent }}</dd>
           </div>
           <div class="issue-worklogs__total">
-            <dt>Restante</dt>
+            <dt>{{ t().remaining }}</dt>
             <dd>
               <app-inline-edit
-                label="Estimación restante"
+                [label]="t().remainingEstimate"
                 type="text"
-                placeholder="Sin estimar"
+                [placeholder]="t().unestimated"
                 [value]="totals.remainingEstimate"
                 [locked]="!canEditEstimates()"
                 [onSave]="saveRemaining"
@@ -62,7 +62,7 @@
     }
 
     @if (worklogs().length === 0) {
-      <p class="issue-worklogs__empty">Aún no hay tiempo registrado</p>
+      <p class="issue-worklogs__empty">{{ t().noWorklogs }}</p>
     } @else {
       <ul class="issue-worklogs__list">
         @for (worklog of worklogs(); track worklog.id) {
@@ -84,8 +84,8 @@
                   severity="secondary"
                   [text]="true"
                   class="touch-target"
-                  ariaLabel="Editar registro"
-                  appTooltip="Editar registro"
+                  [ariaLabel]="t().editEntry"
+                  [appTooltip]="t().editEntry"
                   (onClick)="openEdit(worklog)"
                 />
                 <p-button
@@ -93,8 +93,8 @@
                   severity="danger"
                   [text]="true"
                   class="touch-target"
-                  ariaLabel="Eliminar registro"
-                  appTooltip="Eliminar registro"
+                  [ariaLabel]="t().deleteEntry"
+                  [appTooltip]="t().deleteEntry"
                   (onClick)="deleting.set(worklog)"
                 />
               </div>
@@ -108,7 +108,7 @@
 
 <app-dialog
   size="md"
-  [heading]="editing() ? 'Editar registro de tiempo' : 'Registrar tiempo'"
+  [heading]="editing() ? t().editDialog : t().logTime"
   [open]="dialogOpen()"
   (closeRequested)="closeDialog()"
 >
@@ -118,7 +118,7 @@
         message
       }}</p-message>
     }
-    <app-field-row #timeRow label="Tiempo dedicado" [required]="true">
+    <app-field-row #timeRow [label]="t().timeSpent" [required]="true">
       <app-duration-input
         data-autofocus
         formControlName="timeSpent"
@@ -127,10 +127,10 @@
       />
     </app-field-row>
     <div class="issue-worklogs__when-row">
-      <app-field-row #dateRow label="Fecha">
+      <app-field-row #dateRow [label]="t().date">
         <app-date-field [inputId]="dateRow.controlId" [showClear]="false" formControlName="date" />
       </app-field-row>
-      <app-field-row #hourRow label="Hora">
+      <app-field-row #hourRow [label]="t().hour">
         <input
           class="issue-worklogs__time"
           type="time"
@@ -139,7 +139,7 @@
         />
       </app-field-row>
     </div>
-    <app-field-row #descRow label="Descripción" [optional]="true">
+    <app-field-row #descRow [label]="t().description" [optional]="true">
       <textarea
         class="issue-worklogs__text"
         rows="3"
@@ -149,18 +149,18 @@
       ></textarea>
     </app-field-row>
     @if (!editing()) {
-      <app-field-row #modeRow label="Estimación restante">
+      <app-field-row #modeRow [label]="t().remainingLabel">
         <app-select-field
           [inputId]="modeRow.controlId"
-          [options]="modeOptions"
-          ariaLabel="Estimación restante"
+          [options]="modeChoices()"
+          [ariaLabel]="t().remainingLabel"
           formControlName="mode"
         />
       </app-field-row>
       @if (showRemainingValue()) {
-        <app-field-row #valueRow label="Cantidad">
+        <app-field-row #valueRow [label]="t().amount">
           <app-duration-input
-            ariaLabel="Cantidad de la estimación restante"
+            [ariaLabel]="t().amountAria"
             [allowZero]="true"
             [inputId]="valueRow.controlId"
             formControlName="value"
@@ -171,7 +171,7 @@
   </form>
   <p-button
     dialogFooter
-    label="Cancelar"
+    [label]="t().cancel"
     severity="secondary"
     [text]="true"
     class="touch-target"
@@ -180,7 +180,7 @@
   />
   <p-button
     dialogFooter
-    [label]="editing() ? 'Guardar' : 'Registrar'"
+    [label]="editing() ? t().save : t().register"
     class="touch-target"
     data-testid="log-work-submit"
     [loading]="saving()"
@@ -189,9 +189,9 @@
 </app-dialog>
 
 <app-confirm-modal
-  title="Eliminar el registro de tiempo"
-  description="Se devolverá a la estimación restante el tiempo que este registro le quitó."
-  confirmText="Eliminar"
+  [title]="t().confirmDeleteTitle"
+  [description]="t().confirmDeleteDescription"
+  [confirmText]="t().delete"
   [danger]="true"
   [open]="deleting() !== null"
   [loading]="saving()"
