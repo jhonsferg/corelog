@@ -6,9 +6,7 @@
     </button>
   } @else {
     <form class="note-composer__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <label class="note-composer__sr" for="note-composer-title"
-        >{{ t().titleSrLabel }}</label
-      >
+      <label class="note-composer__sr" for="note-composer-title">{{ t().titleSrLabel }}</label>
       <input
         #titleField
         id="note-composer-title"
