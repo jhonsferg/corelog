@@ -1,26 +1,23 @@
 <app-page-container variant="wide" pageName="filters" [ready]="!loading()" [fill]="true">
-  <app-page-header
-    title="Filtros"
-    subtitle="Tus búsquedas guardadas y las que comparten contigo."
-  />
+  <app-page-header [title]="t().title" [subtitle]="t().subtitle" />
 
   <div class="filters-page__scopes">
     <p-selectbutton
       ariaLabelledBy=""
       optionLabel="label"
       optionValue="value"
-      [options]="scopes"
+      [options]="scopes()"
       [allowEmpty]="false"
       [ngModel]="scope()"
       (ngModelChange)="setScope($event)"
     />
   </div>
 
-  <app-section flush [fill]="true" ariaLabel="Lista de filtros">
+  <app-section flush [fill]="true" [ariaLabel]="t().listLabel">
     <app-data-table
       tableKey="filters"
       rowKey="id"
-      [columns]="columns"
+      [columns]="columns()"
       [data]="rows()"
       [loading]="loading()"
       [error]="error()"
@@ -37,7 +34,9 @@
       <ng-template appDataTableCell="access" let-row>{{ accessLabel(row) }}</ng-template>
       <ng-template appDataTableCell="subscription" let-row>
         @if (row.isSubscribed) {
-          <span class="filters-page__on"><i class="pi pi-bell" aria-hidden="true"></i> Activa</span>
+          <span class="filters-page__on"
+            ><i class="pi pi-bell" aria-hidden="true"></i> {{ t().subscriptionActive }}</span
+          >
         } @else {
           <span class="filters-page__off">-</span>
         }
@@ -56,13 +55,9 @@
     (closeRequested)="subscriptionTarget.set(null)"
   />
   <app-confirm-modal
-    title="Eliminar filtro"
-    [description]="
-      'Se eliminará «' +
-      (deleteTarget()?.name ?? '') +
-      '» junto con sus comparticiones y suscripciones.'
-    "
-    confirmText="Eliminar"
+    [title]="t().deleteTitle"
+    [description]="t().deleteDescription(deleteTarget()?.name ?? '')"
+    [confirmText]="t().delete"
     [danger]="true"
     [open]="deleteTarget() !== null"
     [loading]="deleting()"
@@ -74,9 +69,9 @@
 <ng-template #emptyTpl>
   <app-empty-state
     image="empty-search"
-    title="Aún no hay filtros"
-    description="Guarda una búsqueda desde el navegador de incidencias para verla aquí."
+    [title]="t().emptyTitle"
+    [description]="t().emptyDescription"
   >
-    <p-button action label="Ir a incidencias" icon="pi pi-search" (onClick)="goToIssues()" />
+    <p-button action [label]="t().goToIssues" icon="pi pi-search" (onClick)="goToIssues()" />
   </app-empty-state>
 </ng-template>
