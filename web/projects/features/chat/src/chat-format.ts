@@ -40,7 +40,10 @@ export function timeLabel(iso: string): string {
 }
 
 /** Name of a conversation in lists and headers. Direct messages are named after the other person. */
-export function conversationTitle(conversation: ChatConversation, partnerName: string | null): string {
+export function conversationTitle(
+  conversation: ChatConversation,
+  partnerName: string | null,
+): string {
   if (conversation.kind === 'dm') {
     return partnerName ?? CHAT_KIND_LABELS.dm;
   }
@@ -63,10 +66,7 @@ export function mergeMessages(
  * continuation flag on a message that follows one of the same author within the window.
  * System messages always show their own line.
  */
-export function buildTimeline(
-  messages: readonly ChatMessage[],
-  now: Date,
-): ChatTimelineEntry[] {
+export function buildTimeline(messages: readonly ChatMessage[], now: Date): ChatTimelineEntry[] {
   const entries: ChatTimelineEntry[] = [];
   let previous: ChatMessage | null = null;
   let previousDay = '';
