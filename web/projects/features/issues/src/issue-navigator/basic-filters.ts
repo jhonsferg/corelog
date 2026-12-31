@@ -74,11 +74,6 @@ export class BasicFiltersPanel {
   protected readonly labels = signal<FilterOptionItem[]>([]);
   protected readonly components = signal<FilterOptionItem[]>([]);
   protected readonly versions = signal<FilterOptionItem[]>([]);
-  protected readonly statusCategories: FilterOptionItem[] = [
-    { value: 'todo', label: 'Por hacer' },
-    { value: 'in_progress', label: 'En curso' },
-    { value: 'done', label: 'Hecho' },
-  ];
   protected readonly statusOptions = computed<FilterOptionItem[]>(() => [
     { value: 'todo', label: this.t().statusTodo },
     { value: 'in_progress', label: this.t().statusInProgress },
