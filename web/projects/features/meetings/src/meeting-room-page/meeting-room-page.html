@@ -131,9 +131,30 @@
           <p class="room-call__banner room-call__banner--error" role="alert">{{ message }}</p>
         }
 
+        @if (alone()) {
+          <div class="room-call__alone" role="status">
+            <p class="room-call__alone-text">
+              Todavía no hay nadie más en la sala. Comparte el enlace para invitar
+              a otras personas.
+            </p>
+            <p-button
+              label="Copiar enlace"
+              icon="pi pi-copy"
+              severity="secondary"
+              [outlined]="true"
+              (onClick)="copyLink()"
+            />
+          </div>
+        }
+
         <div class="room-call__body">
-          <div class="room-call__grid" [attr.data-count]="store.tiles().length">
-            @for (tile of store.tiles(); track tile.id) {
+          <div
+            class="room-call__grid"
+            [class.room-call__grid--crowded]="crowded()"
+            [class.room-call__grid--shared]="hasScreen()"
+            [attr.data-count]="tiles().length"
+          >
+            @for (tile of tiles(); track tile.id) {
               <app-meeting-tile [tile]="tile" />
             }
           </div>
@@ -160,37 +181,87 @@
         </div>
 
         <div class="room-call__controls" role="toolbar" aria-label="Controles de la llamada">
-          <p-button
-            [label]="call.micOn() ? 'Micrófono' : 'Micrófono apagado'"
-            [icon]="call.micOn() ? 'pi pi-microphone' : 'pi pi-ban'"
-            [severity]="call.micOn() ? 'secondary' : 'danger'"
-            (onClick)="toggleMic()"
-          />
-          <p-button
-            [label]="call.cameraOn() ? 'Cámara' : 'Cámara apagada'"
-            [icon]="'pi pi-video'"
-            [severity]="call.cameraOn() ? 'secondary' : 'danger'"
-            (onClick)="toggleCamera()"
-          />
+          <button
+            type="button"
+            class="room-call__control"
+            [class.room-call__control--off]="!call.micOn()"
+            [attr.aria-label]="micLabel()"
+            [appTooltip]="micLabel()"
+            (click)="toggleMic()"
+          >
+            <i
+              class="pi"
+              [class.pi-microphone]="call.micOn()"
+              [class.pi-ban]="!call.micOn()"
+              aria-hidden="true"
+            ></i>
+            <span class="room-call__control-text">{{ micLabel() }}</span>
+          </button>
+          <button
+            type="button"
+            class="room-call__control"
+            [class.room-call__control--off]="!call.cameraOn()"
+            [attr.aria-label]="cameraLabel()"
+            [appTooltip]="cameraLabel()"
+            (click)="toggleCamera()"
+          >
+            <i class="pi pi-video" aria-hidden="true"></i>
+            <span class="room-call__control-text">{{ cameraLabel() }}</span>
+          </button>
           @if (canShareScreen) {
-            <p-button
-              [label]="call.sharing() ? 'Dejar de compartir' : 'Compartir pantalla'"
-              icon="pi pi-desktop"
-              severity="secondary"
-              (onClick)="toggleScreen()"
-            />
+            <button
+              type="button"
+              class="room-call__control"
+              [class.room-call__control--active]="call.sharing()"
+              [attr.aria-label]="screenLabel()"
+              [appTooltip]="screenLabel()"
+              (click)="toggleScreen()"
+            >
+              <i class="pi pi-desktop" aria-hidden="true"></i>
+              <span class="room-call__control-text">{{ screenLabel() }}</span>
+            </button>
           }
+          <button
+            type="button"
+            class="room-call__control"
+            aria-label="Copiar enlace"
+            appTooltip="Copiar enlace"
+            (click)="copyLink()"
+          >
+            <i class="pi pi-copy" aria-hidden="true"></i>
+            <span class="room-call__control-text">Copiar enlace</span>
+          </button>
           @if (moderator()) {
-            <p-button
-              label="Moderación"
-              icon="pi pi-users"
-              severity="secondary"
-              [outlined]="panelOpen()"
-              [badge]="waitingBadge()"
-              (onClick)="togglePanel()"
-            />
+            <button
+              type="button"
+              class="room-call__control"
+              [class.room-call__control--active]="panelOpen()"
+              [attr.aria-pressed]="panelOpen()"
+              [attr.aria-label]="
+                waitingBadge()
+                  ? 'Moderación, ' + waitingBadge() + ' en la sala de espera'
+                  : 'Moderación'
+              "
+              appTooltip="Moderación"
+              (click)="togglePanel()"
+            >
+              <i class="pi pi-users" aria-hidden="true"></i>
+              <span class="room-call__control-text">Moderación</span>
+              @if (waitingBadge(); as count) {
+                <span class="room-call__badge" aria-hidden="true">{{ count }}</span>
+              }
+            </button>
           }
-          <p-button label="Salir" icon="pi pi-sign-out" severity="danger" (onClick)="leave()" />
+          <button
+            type="button"
+            class="room-call__control room-call__control--leave"
+            aria-label="Salir de la reunión"
+            appTooltip="Salir de la reunión"
+            (click)="leave()"
+          >
+            <i class="pi pi-sign-out" aria-hidden="true"></i>
+            <span class="room-call__control-text">Salir</span>
+          </button>
         </div>
       </div>
     }
