@@ -189,6 +189,14 @@ func (s *Service) CreateRoom(ctx context.Context, actor uuid.UUID, in port.Creat
 		return port.RoomView{}, domain.InvalidInput("El máximo de participantes debe estar entre 2 y 500")
 	}
 
+	ok, err := s.repo.LinksInOrganization(ctx, in.OrganizationID, in.ProjectID, in.CalendarEventID)
+	if err != nil {
+		return port.RoomView{}, err
+	}
+	if !ok {
+		return port.RoomView{}, domain.InvalidInput("El proyecto o el evento no existe en esta organización")
+	}
+
 	now := s.now()
 	room := domain.Room{
 		ID:              uuid.New(),
