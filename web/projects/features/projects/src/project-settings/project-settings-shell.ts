@@ -1,37 +1,44 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { CurrentProjectStore, projectPath } from '@corelog/core';
+import { CurrentProjectStore, injectMessages, projectPath } from '@corelog/core';
 import { ErrorPage } from '@corelog/ui/error-page';
 import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
 import { PageContainer } from '@corelog/ui/page-container';
 import { PageHeader } from '@corelog/ui/page-header';
 import { Message } from 'primeng/message';
 
+import { PROJECT_SETTINGS_SHELL_MESSAGES } from './project-settings-shell.messages';
 import { ProjectSettingsContext } from './project-settings-context';
 
+type SectionPath = keyof typeof PROJECT_SETTINGS_SHELL_MESSAGES.es.sections;
+
 interface SettingsSection {
-  readonly path: string;
+  readonly path: SectionPath;
   readonly label: string;
   readonly icon: string;
   readonly danger?: boolean;
 }
 
-/** Sections of the settings area, in navigation order. */
-export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
-  { path: 'details', label: 'Detalles', icon: 'pi pi-pencil' },
-  { path: 'access', label: 'Acceso', icon: 'pi pi-users' },
-  { path: 'roles', label: 'Roles', icon: 'pi pi-id-card' },
-  { path: 'permissions', label: 'Permisos', icon: 'pi pi-lock' },
-  { path: 'issue-types', label: 'Tipos de incidencia', icon: 'pi pi-tags' },
-  { path: 'versions', label: 'Versiones', icon: 'pi pi-box' },
-  { path: 'components', label: 'Componentes', icon: 'pi pi-th-large' },
-  { path: 'fields', label: 'Campos', icon: 'pi pi-list' },
-  { path: 'workflow', label: 'Flujo de trabajo', icon: 'pi pi-sitemap' },
-  { path: 'notifications', label: 'Notificaciones', icon: 'pi pi-bell' },
-  { path: 'automation', label: 'Automatización', icon: 'pi pi-bolt' },
-  { path: 'import', label: 'Importar', icon: 'pi pi-upload' },
-  { path: 'export', label: 'Exportar', icon: 'pi pi-download' },
-  { path: 'danger', label: 'Zona de peligro', icon: 'pi pi-exclamation-triangle', danger: true },
+/** Sections of the settings area, in navigation order; the labels come from the language in use. */
+const SETTINGS_SECTION_KEYS: readonly {
+  readonly path: SectionPath;
+  readonly icon: string;
+  readonly danger?: boolean;
+}[] = [
+  { path: 'details', icon: 'pi pi-pencil' },
+  { path: 'access', icon: 'pi pi-users' },
+  { path: 'roles', icon: 'pi pi-id-card' },
+  { path: 'permissions', icon: 'pi pi-lock' },
+  { path: 'issue-types', icon: 'pi pi-tags' },
+  { path: 'versions', icon: 'pi pi-box' },
+  { path: 'components', icon: 'pi pi-th-large' },
+  { path: 'fields', icon: 'pi pi-list' },
+  { path: 'workflow', icon: 'pi pi-sitemap' },
+  { path: 'notifications', icon: 'pi pi-bell' },
+  { path: 'automation', icon: 'pi pi-bolt' },
+  { path: 'import', icon: 'pi pi-upload' },
+  { path: 'export', icon: 'pi pi-download' },
+  { path: 'danger', icon: 'pi pi-exclamation-triangle', danger: true },
 ];
 
 /**
@@ -59,7 +66,11 @@ export class ProjectSettingsShell {
   private readonly current = inject(CurrentProjectStore);
   protected readonly context = inject(ProjectSettingsContext);
 
-  protected readonly sections = SETTINGS_SECTIONS;
+  protected readonly t = injectMessages(PROJECT_SETTINGS_SHELL_MESSAGES);
+
+  protected readonly sections = computed<SettingsSection[]>(() =>
+    SETTINGS_SECTION_KEYS.map((section) => ({ ...section, label: this.t().sections[section.path] })),
+  );
 
   protected readonly loaded = computed(
     () => this.current.project() !== null && this.current.permissionsLoaded(),
