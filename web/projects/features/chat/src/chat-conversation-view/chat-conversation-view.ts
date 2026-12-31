@@ -152,10 +152,7 @@ export class ChatConversationView {
    * Follows the newest message: a new message scrolls into view when the user is at the end or
    * wrote it; otherwise it only counts towards the "Mensajes nuevos" button.
    */
-  private onMessagesChanged(
-    conversationId: string | null,
-    messages: readonly ChatMessage[],
-  ): void {
+  private onMessagesChanged(conversationId: string | null, messages: readonly ChatMessage[]): void {
     if (conversationId !== this.shownConversationId) {
       // Another conversation opens at its newest message.
       this.shownConversationId = conversationId;
