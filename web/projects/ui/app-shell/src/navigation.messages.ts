@@ -72,6 +72,7 @@ export const NAV_MESSAGES = defineMessages(
       loadingProject: 'Cargando proyecto',
       expandSidebar: 'Expandir menú lateral',
       collapseSidebar: 'Contraer menú lateral',
+      collapseMenu: 'Contraer menú',
     },
   },
   {
@@ -144,6 +145,7 @@ export const NAV_MESSAGES = defineMessages(
       loadingProject: 'Loading project',
       expandSidebar: 'Expand side menu',
       collapseSidebar: 'Collapse side menu',
+      collapseMenu: 'Collapse menu',
     },
   },
 );
