@@ -4,8 +4,7 @@ export const PERSON_PAGE_MESSAGES = defineMessages(
   {
     loadFailed: 'No se pudo cargar la persona.',
     notFoundTitle: 'Persona no encontrada',
-    notFoundDescription:
-      'Esta persona no forma parte de la organización activa o ya no existe.',
+    notFoundDescription: 'Esta persona no forma parte de la organización activa o ya no existe.',
     crumbPeople: 'Personas',
     loadingAria: 'Cargando persona',
     teamsSide: 'Equipos de la persona',
@@ -22,8 +21,7 @@ export const PERSON_PAGE_MESSAGES = defineMessages(
   {
     loadFailed: 'The person could not be loaded.',
     notFoundTitle: 'Person not found',
-    notFoundDescription:
-      'This person is not part of the active organization or no longer exists.',
+    notFoundDescription: 'This person is not part of the active organization or no longer exists.',
     crumbPeople: 'People',
     loadingAria: 'Loading person',
     teamsSide: "The person's teams",
