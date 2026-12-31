@@ -1,6 +1,8 @@
 import { PermissionGrant, PermissionHolder } from '@corelog/core';
 
+import { PERMISSION_CATALOG_MESSAGES, PermissionCatalogCopy } from './permission-catalog.messages';
 import { permissionCopy } from './permission-catalog';
+import { SCHEME_GRID_MESSAGES, SchemeGridCopy } from './scheme-grid.messages';
 
 /** Columns of the matrix: the roles first, then the holders that only apply on an issue. */
 export interface HolderColumn {
@@ -11,40 +13,34 @@ export interface HolderColumn {
   readonly special: boolean;
 }
 
-export const HOLDER_COLUMNS: readonly HolderColumn[] = [
-  { key: 'lead', label: 'Líder', hint: 'Rol de líder del proyecto', special: false },
-  { key: 'contributor', label: 'Colaborador', hint: 'Rol de colaborador', special: false },
-  { key: 'viewer', label: 'Observador', hint: 'Rol de observador', special: false },
-  {
-    key: 'org_admin',
-    label: 'Admin. de la organización',
-    hint: 'Propietarios y administradores de la organización',
-    special: false,
-  },
-  {
-    key: 'reporter',
-    label: 'Quien creó la incidencia',
-    hint: 'Solo aplica sobre cada incidencia',
-    special: true,
-  },
-  {
-    key: 'assignee',
-    label: 'Responsable',
-    hint: 'Solo aplica sobre cada incidencia',
-    special: true,
-  },
-  {
-    key: 'watcher',
-    label: 'Quien la sigue',
-    hint: 'Solo aplica sobre cada incidencia',
-    special: true,
-  },
+/** The holders in column order, with the flag that tells the special ones apart. */
+const HOLDER_KEYS: readonly { readonly key: PermissionHolder; readonly special: boolean }[] = [
+  { key: 'lead', special: false },
+  { key: 'contributor', special: false },
+  { key: 'viewer', special: false },
+  { key: 'org_admin', special: false },
+  { key: 'reporter', special: true },
+  { key: 'assignee', special: true },
+  { key: 'watcher', special: true },
 ];
 
-const HOLDER_ORDER: readonly PermissionHolder[] = HOLDER_COLUMNS.map((column) => column.key);
+/** Columns of the matrix in the language in use. */
+export function holderColumns(copy: SchemeGridCopy = SCHEME_GRID_MESSAGES.es): HolderColumn[] {
+  return HOLDER_KEYS.map(({ key, special }) => ({
+    key,
+    label: copy.columns[key].label,
+    hint: copy.columns[key].hint,
+    special,
+  }));
+}
 
-export function holderLabel(holder: PermissionHolder): string {
-  return HOLDER_COLUMNS.find((column) => column.key === holder)?.label ?? holder;
+const HOLDER_ORDER: readonly PermissionHolder[] = HOLDER_KEYS.map((column) => column.key);
+
+export function holderLabel(
+  holder: PermissionHolder,
+  copy: SchemeGridCopy = SCHEME_GRID_MESSAGES.es,
+): string {
+  return HOLDER_ORDER.includes(holder) ? copy.columns[holder].label : holder;
 }
 
 /** Permission to holders, the working copy of a scheme. */
@@ -93,6 +89,7 @@ export function diffGrids(
   before: SchemeGrid,
   after: SchemeGrid,
   order: readonly string[],
+  catalog: PermissionCatalogCopy = PERMISSION_CATALOG_MESSAGES.es,
 ): GridChange[] {
   const changes: GridChange[] = [];
   for (const permission of order) {
@@ -101,7 +98,12 @@ export function diffGrids(
     const added = HOLDER_ORDER.filter((holder) => now.has(holder) && !was.has(holder));
     const removed = HOLDER_ORDER.filter((holder) => was.has(holder) && !now.has(holder));
     if (added.length > 0 || removed.length > 0) {
-      changes.push({ permission, label: permissionCopy(permission).label, added, removed });
+      changes.push({
+        permission,
+        label: permissionCopy(permission, catalog).label,
+        added,
+        removed,
+      });
     }
   }
   return changes;
@@ -152,33 +154,38 @@ export function defaultGrid(order: readonly string[]): SchemeGrid {
   );
 }
 
-/** Permissions the lead must always keep, with the reason shown when the box is locked. */
-export const LEAD_LOCKED: Readonly<Record<string, string>> = {
-  manage_members: 'El líder siempre puede gestionar a las personas del proyecto.',
-  edit_project: 'El líder siempre puede editar el proyecto.',
-};
+/** Reason the lead's box is locked for a permission the lead must keep, or null. */
+export function leadLockedReason(
+  permission: string,
+  copy: SchemeGridCopy = SCHEME_GRID_MESSAGES.es,
+): string | null {
+  return Object.hasOwn(copy.leadLocked, permission)
+    ? copy.leadLocked[permission as keyof SchemeGridCopy['leadLocked']]
+    : null;
+}
 
 const VIEW_ROLES: readonly PermissionHolder[] = ['lead', 'contributor', 'viewer'];
 
-/** Rule problems of a grid, in Spanish, before the server checks them. */
-export function schemeProblems(grid: SchemeGrid): string[] {
+/** Rule problems of a grid, before the server checks them. */
+export function schemeProblems(
+  grid: SchemeGrid,
+  copy: SchemeGridCopy = SCHEME_GRID_MESSAGES.es,
+): string[] {
   const problems: string[] = [];
   if (!hasHolder(grid, 'manage_members', 'lead')) {
-    problems.push('El líder debe conservar el permiso para gestionar personas.');
+    problems.push(copy.problems.manageMembers);
   }
   if (!hasHolder(grid, 'edit_project', 'lead')) {
-    problems.push('El líder debe conservar el permiso para editar el proyecto.');
+    problems.push(copy.problems.editProject);
   }
   if (
     !hasHolder(grid, 'delete_project', 'lead') &&
     !hasHolder(grid, 'delete_project', 'org_admin')
   ) {
-    problems.push(
-      'Alguien debe poder eliminar el proyecto: el líder o la administración de la organización.',
-    );
+    problems.push(copy.problems.deleteProject);
   }
   if (!VIEW_ROLES.some((holder) => hasHolder(grid, 'browse_project', holder))) {
-    problems.push('Algún rol debe poder ver el proyecto.');
+    problems.push(copy.problems.browseProject);
   }
   return problems;
 }
