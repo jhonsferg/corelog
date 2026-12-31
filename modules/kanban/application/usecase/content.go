@@ -224,11 +224,16 @@ func (s *Service) Card(ctx context.Context, userID, cardID uuid.UUID) (domain.Ca
 
 // withCard runs fn on a card, with its board locked and the user allowed to edit it.
 func (s *Service) withCard(ctx context.Context, userID, cardID uuid.UUID, fn func(context.Context, *domain.Card) error) (domain.Card, error) {
+	return s.withCardAt(ctx, userID, cardID, domain.RoleEditor, fn)
+}
+
+// withCardAt is withCard for a user who needs at least the given role.
+func (s *Service) withCardAt(ctx context.Context, userID, cardID uuid.UUID, need domain.Role, fn func(context.Context, *domain.Card) error) (domain.Card, error) {
 	card, err := s.repo.Card(ctx, cardID)
 	if err != nil {
 		return domain.Card{}, err
 	}
-	err = s.write(ctx, userID, card.BoardID, func(ctx context.Context) error {
+	err = s.writeAt(ctx, userID, card.BoardID, need, func(ctx context.Context) error {
 		if card, err = s.repo.Card(ctx, cardID); err != nil {
 			return err
 		}

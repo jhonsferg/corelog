@@ -41,15 +41,17 @@ const DefaultBackground = "blue"
 // Role is the access of a user to a board. A higher role includes the lower ones.
 type Role int
 
-// The roles, lowest first. RoleNone does not reveal the board.
+// The roles, lowest first: a viewer reads, a commenter also comments and edits its own comments, an editor
+// changes the content of the board, and an owner also manages it and its people. RoleNone does not reveal it.
 const (
 	RoleNone Role = iota
 	RoleViewer
+	RoleCommenter
 	RoleEditor
 	RoleOwner
 )
 
-var roleNames = map[Role]string{RoleViewer: "viewer", RoleEditor: "editor", RoleOwner: "owner"}
+var roleNames = map[Role]string{RoleViewer: "viewer", RoleCommenter: "commenter", RoleEditor: "editor", RoleOwner: "owner"}
 
 // String returns the stored name of the role.
 func (r Role) String() string { return roleNames[r] }
@@ -62,6 +64,19 @@ func ParseRole(s string) (Role, bool) {
 		}
 	}
 	return RoleNone, false
+}
+
+// GrantableToTeam reports whether a team may be given the role. Teams never own a board.
+func GrantableToTeam(role Role) bool {
+	return role == RoleViewer || role == RoleCommenter || role == RoleEditor
+}
+
+// TeamGrant is the role a team of the board has on it.
+type TeamGrant struct {
+	TeamID      uuid.UUID
+	Name        string
+	Role        Role
+	MemberCount int
 }
 
 // Organization roles, as stored in organization_members. An empty value means "not a member".
@@ -162,6 +177,10 @@ var (
 	ErrArchived       = apperror.WithCode(apperror.KindConflict, "kanban.archived", "Está archivado; recupéralo para modificarlo")
 	ErrLimit          = apperror.WithCode(apperror.KindConflict, "kanban.limit_reached", "Se alcanzó el número máximo de elementos")
 	ErrLastOwner      = apperror.WithCode(apperror.KindConflict, "kanban.last_owner", "El tablero debe conservar al menos un propietario")
+	ErrGuestOwner     = apperror.WithCode(apperror.KindValidation, "kanban.guest_owner", "Los invitados no pueden ser propietarios")
+	// ErrTeamNotFound is also the answer for a team of another organization, so that it does not reveal the team exists.
+	ErrTeamNotFound      = apperror.WithCode(apperror.KindNotFound, "kanban.team_not_found", "El equipo no existe")
+	ErrTeamGrantNotFound = apperror.WithCode(apperror.KindNotFound, "kanban.team_grant_not_found", "El equipo no tiene acceso al tablero")
 )
 
 // Invalid reports one field that breaks a rule.

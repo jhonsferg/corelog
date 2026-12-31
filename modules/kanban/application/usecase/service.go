@@ -51,7 +51,11 @@ func (s *Service) access(ctx context.Context, userID, boardID uuid.UUID, need do
 	if err != nil {
 		return domain.Board{}, domain.RoleNone, err
 	}
-	role := domain.EffectiveRole(board.Visibility, orgRole, grant)
+	teamGrant, err := s.repo.TeamGrant(ctx, boardID, userID)
+	if err != nil {
+		return domain.Board{}, domain.RoleNone, err
+	}
+	role := domain.EffectiveRole(board.Visibility, orgRole, max(grant, teamGrant))
 	switch {
 	case role == domain.RoleNone:
 		return domain.Board{}, role, domain.ErrBoardNotFound
@@ -61,10 +65,15 @@ func (s *Service) access(ctx context.Context, userID, boardID uuid.UUID, need do
 	return board, role, nil
 }
 
-// write runs fn in a transaction with the board locked. Archived boards cannot change their content.
+// write runs fn in a transaction with the board locked, for an editor. Archived boards cannot change their content.
 func (s *Service) write(ctx context.Context, userID, boardID uuid.UUID, fn func(ctx context.Context) error) error {
+	return s.writeAt(ctx, userID, boardID, domain.RoleEditor, fn)
+}
+
+// writeAt is write for a user who needs at least the given role, such as a commenter for comments.
+func (s *Service) writeAt(ctx context.Context, userID, boardID uuid.UUID, need domain.Role, fn func(ctx context.Context) error) error {
 	return s.tx.InTx(ctx, func(ctx context.Context) error {
-		board, _, err := s.access(ctx, userID, boardID, domain.RoleEditor, true)
+		board, _, err := s.access(ctx, userID, boardID, need, true)
 		if err != nil {
 			return err
 		}

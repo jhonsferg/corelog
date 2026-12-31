@@ -18,6 +18,8 @@ import {
   KanbanList,
   KanbanMember,
   KanbanRole,
+  KanbanTeam,
+  KanbanTeamRole,
   KanbanTemplate,
 } from '../../models';
 
@@ -86,6 +88,17 @@ interface MemberDto {
   user_id: string;
   name: string;
   role: KanbanRole;
+}
+
+interface TeamDto {
+  team_id: string;
+  name: string;
+  role: KanbanTeamRole;
+  member_count: number;
+}
+
+function toTeam(dto: TeamDto): KanbanTeam {
+  return { teamId: dto.team_id, name: dto.name, role: dto.role, memberCount: dto.member_count };
 }
 
 function toBoard({ organization_id, ...dto }: BoardDto): KanbanBoard {
@@ -234,6 +247,22 @@ export class KanbanApiService {
 
   removeMember(boardId: string, userId: string): Observable<void> {
     return this.http.delete<void>(this.member(boardId, userId));
+  }
+
+  /** Teams with a role on the board. */
+  listTeams(boardId: string): Observable<KanbanTeam[]> {
+    return this.http
+      .get<{ data: TeamDto[] }>(`${this.board(boardId)}/teams`)
+      .pipe(map((response) => response.data.map(toTeam)));
+  }
+
+  /** Gives every member of a team a role on the board (owners only). A team is never an owner. */
+  setTeam(boardId: string, teamId: string, role: KanbanTeamRole): Observable<void> {
+    return this.http.put<void>(this.team(boardId, teamId), { role });
+  }
+
+  removeTeam(boardId: string, teamId: string): Observable<void> {
+    return this.http.delete<void>(this.team(boardId, teamId));
   }
 
   createList(boardId: string, name: string): Observable<unknown> {
@@ -393,5 +422,9 @@ export class KanbanApiService {
 
   private member(boardId: string, userId: string): string {
     return `${this.board(boardId)}/members/${encodeURIComponent(userId)}`;
+  }
+
+  private team(boardId: string, teamId: string): string {
+    return `${this.board(boardId)}/teams/${encodeURIComponent(teamId)}`;
   }
 }

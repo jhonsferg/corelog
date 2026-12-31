@@ -16,7 +16,7 @@
         </div>
       } @else {
         <p class="card-comments__body">{{ comment.body }}</p>
-        @if (editable() && (mine(comment) || owner())) {
+        @if (commentable() && (mine(comment) || owner())) {
           <div class="card-comments__actions">
             @if (mine(comment)) {
               <p-button
@@ -38,7 +38,7 @@
       }
     </article>
   }
-  @if (editable()) {
+  @if (commentable()) {
     <textarea
       #box
       pTextarea

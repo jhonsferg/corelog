@@ -244,7 +244,7 @@ func (s *Service) Members(ctx context.Context, userID, boardID uuid.UUID) ([]dom
 func (s *Service) SetMember(ctx context.Context, userID, boardID, memberID uuid.UUID, roleName string) error {
 	role, ok := domain.ParseRole(roleName)
 	if !ok {
-		return domain.Invalid("role", "debe ser owner, editor o viewer")
+		return domain.Invalid("role", "debe ser owner, editor, commenter o viewer")
 	}
 	return s.tx.InTx(ctx, func(ctx context.Context) error {
 		board, _, err := s.access(ctx, userID, boardID, domain.RoleOwner, true)
@@ -257,6 +257,9 @@ func (s *Service) SetMember(ctx context.Context, userID, boardID, memberID uuid.
 		}
 		if orgRole == "" {
 			return domain.Invalid("user_id", "la persona no pertenece a la organización")
+		}
+		if role == domain.RoleOwner && orgRole == domain.OrgGuest {
+			return domain.ErrGuestOwner
 		}
 		if role != domain.RoleOwner {
 			if err := s.keepAnOwner(ctx, boardID, memberID); err != nil {

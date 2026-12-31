@@ -16,6 +16,8 @@ import {
   KanbanApiService,
   NotificationService,
   OrganizationStore,
+  canComment,
+  canEdit,
   type DocumentTemplateId,
   type KanbanBoardContent,
   type KanbanBoardInput,
@@ -124,9 +126,15 @@ export class BoardPage {
   protected readonly addingTo = signal<string | null>(null);
   protected readonly renaming = signal<string | null>(null);
 
+  /** Editors and owners change the content of an open board. */
   protected readonly editable = computed(() => {
     const board = this.board();
-    return board !== null && board.role !== 'viewer' && !board.archived;
+    return board !== null && canEdit(board.role) && !board.archived;
+  });
+  /** Commenters, editors and owners comment on the cards of an open board. */
+  protected readonly commentable = computed(() => {
+    const board = this.board();
+    return board !== null && canComment(board.role) && !board.archived;
   });
   protected readonly lists = computed(() =>
     (this.board()?.lists ?? [])

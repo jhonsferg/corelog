@@ -51,7 +51,7 @@ tidy:
 	go mod tidy
 
 docker-up:
-	docker compose up -d --build
+	sh scripts/install.sh
 
 docker-down:
 	docker compose down

@@ -60,6 +60,7 @@ type boardRow struct {
 	CreatedAt      time.Time  `db:"created_at"`
 	UpdatedAt      time.Time  `db:"updated_at"`
 	Role           string     `db:"role"`
+	TeamRole       string     `db:"team_role"`
 }
 
 func (b boardRow) board() domain.Board {
@@ -72,10 +73,15 @@ func (b boardRow) board() domain.Board {
 
 const boardColumns = `b.id, b.organization_id, b.name, b.description, b.visibility, b.background, b.archived_at, b.version, b.created_at, b.updated_at`
 
-// ListBoards returns the active or the archived boards of the organization with the grant of the user.
+// ListBoards returns the active or the archived boards of the organization with the strongest explicit role of the
+// user on each: a direct grant or a grant of one of their teams.
 func (r *Repository) ListBoards(ctx context.Context, organizationID, userID uuid.UUID, archived bool) ([]port.BoardWithGrant, error) {
 	var rows []boardRow
-	err := sqlx.SelectContext(ctx, r.q(ctx), &rows, `SELECT `+boardColumns+`, COALESCE(m.role, '') AS role
+	err := sqlx.SelectContext(ctx, r.q(ctx), &rows, `SELECT `+boardColumns+`, COALESCE(m.role, '') AS role,
+		COALESCE((SELECT bt.role FROM kanban_board_teams bt
+			JOIN teams t ON t.id = bt.team_id AND t.deleted_at IS NULL AND t.organization_id = b.organization_id
+			JOIN team_members tm ON tm.team_id = t.id AND tm.user_id = $2
+			WHERE bt.board_id = b.id ORDER BY `+strongestTeamRole+` LIMIT 1), '') AS team_role
 		FROM kanban_boards b LEFT JOIN kanban_board_members m ON m.board_id = b.id AND m.user_id = $2
 		WHERE b.organization_id = $1 AND (b.archived_at IS NOT NULL) = $3 ORDER BY lower(b.name), b.id`,
 		organizationID, userID, archived)
@@ -85,7 +91,8 @@ func (r *Repository) ListBoards(ctx context.Context, organizationID, userID uuid
 	boards := make([]port.BoardWithGrant, len(rows))
 	for i, row := range rows {
 		grant, _ := domain.ParseRole(row.Role)
-		boards[i] = port.BoardWithGrant{Board: row.board(), Grant: grant}
+		teamGrant, _ := domain.ParseRole(row.TeamRole)
+		boards[i] = port.BoardWithGrant{Board: row.board(), Grant: max(grant, teamGrant)}
 	}
 	return boards, nil
 }

@@ -6,6 +6,7 @@
       </p>
     }
 
+    <h3 class="members-dialog__title">Personas</h3>
     <ul class="members-dialog__list">
       @for (member of members(); track member.userId) {
         <li class="members-dialog__row">
@@ -52,6 +53,65 @@
           (ngModelChange)="newRole.set($event)"
         />
         <p-button label="Añadir" [disabled]="newUser() === null" (onClick)="add()" />
+      </div>
+    }
+
+    <h3 class="members-dialog__title">Equipos</h3>
+    <p class="members-dialog__hint">
+      Cada miembro del equipo tiene el rol del equipo en este tablero. Un equipo nunca es
+      propietario.
+    </p>
+    <ul class="members-dialog__list">
+      @for (team of boardTeams(); track team.teamId) {
+        <li class="members-dialog__row">
+          <span class="members-dialog__name">
+            {{ team.name }}
+            <span class="members-dialog__count">({{ team.memberCount }})</span>
+          </span>
+          @if (owner()) {
+            <app-select-field
+              class="members-dialog__role"
+              size="compact"
+              [ariaLabel]="'Rol del equipo ' + team.name"
+              [options]="teamRoles"
+              [ngModel]="team.role"
+              (ngModelChange)="setTeamRole(team, $event)"
+            />
+            <p-button
+              icon="pi pi-times"
+              severity="secondary"
+              [text]="true"
+              [ariaLabel]="'Quitar el equipo ' + team.name"
+              (onClick)="removeTeam(team)"
+            />
+          } @else {
+            <span class="members-dialog__role">{{ roleLabel(team.role) }}</span>
+          }
+        </li>
+      } @empty {
+        <li class="members-dialog__hint">Ningún equipo tiene un rol en este tablero.</li>
+      }
+    </ul>
+
+    @if (owner()) {
+      <div class="members-dialog__add">
+        <app-select-field
+          class="members-dialog__person"
+          ariaLabel="Equipo"
+          placeholder="Añadir un equipo"
+          emptyMessage="No queda ningún equipo por añadir"
+          [options]="teamCandidates()"
+          [ngModel]="newTeam()"
+          (ngModelChange)="newTeam.set($event)"
+        />
+        <app-select-field
+          class="members-dialog__role"
+          ariaLabel="Rol del equipo"
+          [options]="teamRoles"
+          [ngModel]="newTeamRole()"
+          (ngModelChange)="newTeamRole.set($event)"
+        />
+        <p-button label="Añadir" [disabled]="newTeam() === null" (onClick)="addTeam()" />
       </div>
     }
   </div>

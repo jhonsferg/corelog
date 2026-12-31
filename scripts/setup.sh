@@ -90,12 +90,20 @@ cmd_env() {
   create_env_file "$ROOT_DIR/.env.example" "$ROOT_DIR/.env" "Backend .env"
 }
 
+# set_dev_secrets fills the empty local values of .env: the database password of docker-compose.local.yaml and a JWT secret.
+set_dev_secrets() {
+  local file="$ROOT_DIR/.env"
+  sed "s|^DB_PASSWORD=$|DB_PASSWORD=corelog|; s|^JWT_SECRET=$|JWT_SECRET=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')|" "$file" > "$file.tmp"
+  mv "$file.tmp" "$file"
+}
+
 cmd_dev() {
   log dev "Preparing the PostgreSQL development environment"
   check_docker || fail "Docker and the Docker Compose plugin are required"
   check_go || fail "Go is required for local development, install it and re-run this command"
   cmd_env
-  (cd "$ROOT_DIR" && docker compose up -d db migrate)
+  set_dev_secrets
+  (cd "$ROOT_DIR" && docker compose -f docker-compose.local.yaml up -d db migrate)
   log dev "Downloading Go module dependencies"
   (cd "$ROOT_DIR" && go mod download)
   if check_node; then
@@ -108,27 +116,8 @@ cmd_dev() {
 }
 
 cmd_prod() {
-  log prod "Preparing the production-like environment, PostgreSQL via Docker"
-  check_docker || fail "Docker and the Docker Compose plugin are required for the production path, install them and re-run this command"
-  local created_env=0
-  if [ ! -f "$ROOT_DIR/.env" ]; then
-    created_env=1
-  fi
-  cmd_env
-  if [ "$created_env" -eq 1 ]; then
-  else
-    log prod "Existing .env left untouched"
-  fi
-  log prod "Starting the db and api containers"
-  (cd "$ROOT_DIR" && docker compose up -d --build)
-  if has_command migrate; then
-    log prod "Applying PostgreSQL migrations"
-    local db_url="postgres://corelog:corelog@localhost:5432/corelog?sslmode=disable"
-    (cd "$ROOT_DIR" && migrate -path migrations/postgres -database "$db_url" up) || log prod "Migration command failed, check DB_URL matches your .env and retry with 'make migrate-up'"
-  else
-    log prod "golang-migrate not found, run 'make migrate-up' after installing it from https://github.com/golang-migrate/migrate"
-  fi
-  log prod "Environment ready. The API is listening on http://localhost:8080"
+  log prod "Starting the production-like stack with the quick install"
+  sh "$ROOT_DIR/scripts/install.sh"
 }
 
 cmd_build() {

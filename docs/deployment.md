@@ -29,6 +29,41 @@ SMTP_PASSWORD=<password>
 SMTP_FROM=CoreLog <no-reply@example.com>
 ```
 
+## Single-machine install
+
+To run CoreLog on one host without the VPS pipeline (a team server, a lab or a trial), use `docker-compose.yaml`. It starts `db`, `migrate`, `api` and `ui`; the quick install in the README does the setup in one command (`scripts/install.sh` or `scripts/install.ps1`).
+
+**What the install creates.** `.env` (ignored by git; on Linux and macOS only your user can read it) with four generated secrets: `DB_PASSWORD`, `JWT_SECRET`, `TWO_FACTOR_ENCRYPTION_KEY` and `APP_ENCRYPTION_KEY`. Nothing else is secret. The API runs with `APP_ENV=production` (override with `CORELOG_APP_ENV`), so it refuses to start with an empty JWT secret or without `TWO_FACTOR_ENCRYPTION_KEY`; the rate limiter and account lockout stay on. Without `APP_ENCRYPTION_KEY` the API only logs a warning and derives the webhook key from `JWT_SECRET`, which is why the install sets it.
+
+**The `.env` file is the only copy of the two encryption keys.** Two-factor secrets are encrypted with `TWO_FACTOR_ENCRYPTION_KEY` and webhook secrets with `APP_ENCRYPTION_KEY`. Back up `.env` with the database, and do not change those two keys once users or webhooks exist: the stored secrets would become unreadable. `JWT_SECRET` can be changed at any time, but every session is then signed out.
+
+**First administrator.** The first account registered on an empty database becomes the platform administrator. Register it from the web application straight after the install, before the address is reachable by anyone else.
+
+**Storage.** Named volumes (the Compose project is `corelog`, so the names start with `corelog_`): `corelog_db_data` (PostgreSQL), `corelog_attachments`, `corelog_avatars`, `corelog_logos` and `corelog_imports`. They survive `docker compose down` and an image rebuild.
+
+Backups (run from the repository root, with the stack up):
+
+```sh
+docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB"' | gzip > corelog-db-$(date +%F).sql.gz
+docker run --rm -v corelog_corelog_attachments:/data:ro -v "$PWD":/backup alpine tar czf /backup/attachments-$(date +%F).tgz -C /data .
+```
+
+Repeat the second command for `corelog_avatars`, `corelog_logos` and `corelog_imports`. Restore the database into an empty stack with `gunzip -c corelog-db-<date>.sql.gz | docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'`, and test the restore in a separate place before relying on it.
+
+**Network and TLS.** `ui` is published on `127.0.0.1:${CORELOG_WEB_PORT:-5173}` only; `db` and `api` are not published at all. To reach the site from other machines:
+
+1. Put a reverse proxy with a valid certificate in front of it (host nginx or Caddy on port 443) that forwards to `127.0.0.1:5173`, and set `X-Forwarded-For` and `X-Forwarded-Proto`.
+2. Set `CORELOG_PUBLIC_URL=https://<your name>` in `.env`, then `docker compose up -d`. Session cookies are `Secure`, so logging in over plain HTTP from another machine does not work.
+3. Keep `CORELOG_BIND_ADDRESS=127.0.0.1` so that the only way in is the proxy. Setting it to `0.0.0.0` exposes the plain-HTTP web application on the network.
+
+The compose file sets `TRUSTED_PROXIES=172.16.0.0/12` so that the API takes the client address from the proxy headers of the `ui` container. Adjust it when the Docker networks use other ranges.
+
+**Video meetings (optional).** Meetings need a LiveKit server that the browsers can reach over TLS. Set `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` in `.env` (all three), then run `docker compose up -d`. Without them the meeting module runs and answers 503 where media is needed. `deploy/compose/livekit.yml` runs LiveKit on the VPS as one option; [`meetings.md`](meetings.md) explains the webhook and the configuration.
+
+**Mail.** Without `SMTP_HOST` the messages are only written to the API log (`docker compose logs api`). With it, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_FROM` in `.env`, then run `docker compose up -d`.
+
+**Upgrading.** `git pull`, then `sh scripts/install.sh` (or the PowerShell script). It rebuilds the images, runs the migrations again (already applied ones are skipped) and keeps every value in `.env`.
+
 ## Architecture
 
 ```

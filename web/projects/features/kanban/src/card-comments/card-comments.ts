@@ -12,7 +12,7 @@ import { Textarea } from 'primeng/textarea';
 import { Observable } from 'rxjs';
 
 /**
- * Comments of a card. Authors edit and delete their own; board owners delete any.
+ * Comments of a card. Commenters and above write comments and edit and delete their own; board owners delete any.
  * Deleting asks for confirmation first.
  */
 @Component({
@@ -25,7 +25,8 @@ import { Observable } from 'rxjs';
 export class CardComments {
   readonly cardId = input.required<string>();
   readonly comments = input<readonly KanbanComment[]>([]);
-  readonly editable = input(false);
+  /** Whether the signed-in user may write comments (commenters, editors and owners). */
+  readonly commentable = input(false);
   readonly owner = input(false);
   readonly changed = output<void>();
 

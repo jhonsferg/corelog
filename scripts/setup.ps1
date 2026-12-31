@@ -105,6 +105,16 @@ function Invoke-Env {
     New-EnvFile (Join-Path $RootDir ".env.example") (Join-Path $RootDir ".env") "Backend .env"
 }
 
+# Fills the empty local values of .env: the database password of docker-compose.local.yaml and a JWT secret.
+function Set-DevSecrets {
+    $envPath = Join-Path $RootDir ".env"
+    $secret = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32)).ToLower()
+    $content = Get-Content $envPath -Raw
+    $content = $content -replace '(?m)^DB_PASSWORD=(?=\r?$)', 'DB_PASSWORD=corelog'
+    $content = $content -replace '(?m)^JWT_SECRET=(?=\r?$)', "JWT_SECRET=$secret"
+    Set-Content $envPath $content -NoNewline
+}
+
 function Invoke-Dev {
     Write-Log "dev" "Preparing the PostgreSQL development environment"
     if (-not (Test-Docker)) {
@@ -114,8 +124,9 @@ function Invoke-Dev {
         Write-Failure "Go is required for local development, install it and re-run this command"
     }
     Invoke-Env
+    Set-DevSecrets
     Push-Location $RootDir
-    docker compose up -d db migrate
+    docker compose -f docker-compose.local.yaml up -d db migrate
     Assert-LastExitCode "docker compose up failed"
     Pop-Location
     Write-Log "dev" "Downloading Go module dependencies"
@@ -137,38 +148,9 @@ function Invoke-Dev {
 }
 
 function Invoke-Prod {
-    Write-Log "prod" "Preparing the production-like environment, PostgreSQL via Docker"
-    if (-not (Test-Docker)) {
-        Write-Failure "Docker and the Docker Compose plugin are required for the production path, install them and re-run this command"
-    }
-    $envPath = Join-Path $RootDir ".env"
-    $createdEnv = -not (Test-Path $envPath)
-    Invoke-Env
-    if ($createdEnv) {
-        Write-Log "prod" "Created .env from the PostgreSQL example"
-    }
-    else {
-        Write-Log "prod" "Existing .env left untouched"
-    }
-    Write-Log "prod" "Starting the db and api containers"
-    Push-Location $RootDir
-    docker compose up -d --build
-    Assert-LastExitCode "docker compose up failed"
-    Pop-Location
-    if (Test-CommandAvailable "migrate") {
-        Write-Log "prod" "Applying PostgreSQL migrations"
-        $dbUrl = "postgres://corelog:corelog@localhost:5432/corelog?sslmode=disable"
-        Push-Location $RootDir
-        migrate -path migrations/postgres -database $dbUrl up
-        if ($LASTEXITCODE -ne 0) {
-            Write-Log "prod" "Migration command failed, check DB_URL matches your .env and retry with 'make migrate-up'"
-        }
-        Pop-Location
-    }
-    else {
-        Write-Log "prod" "golang-migrate not found, run 'make migrate-up' after installing it from https://github.com/golang-migrate/migrate"
-    }
-    Write-Log "prod" "Environment ready. The API is listening on http://localhost:8080"
+    Write-Log "prod" "Starting the production-like stack with the quick install"
+    & (Join-Path $RootDir "scripts/install.ps1")
+    Assert-LastExitCode "quick install failed"
 }
 
 function Invoke-Build {

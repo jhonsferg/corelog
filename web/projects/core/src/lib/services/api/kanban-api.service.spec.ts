@@ -280,4 +280,26 @@ describe('KanbanApiService', () => {
     expect(request.request.body).toEqual({ role: 'viewer' });
     request.flush(null);
   });
+
+  it('maps the team grants of a board', () => {
+    let first: unknown;
+    api.listTeams('b1').subscribe((teams) => (first = teams[0]));
+    http.expectOne('/api/kanban/boards/b1/teams').flush({
+      data: [{ team_id: 't1', name: 'Ventas', role: 'commenter', member_count: 3 }],
+    });
+    expect(first).toEqual({ teamId: 't1', name: 'Ventas', role: 'commenter', memberCount: 3 });
+  });
+
+  it('sends the role of a team grant and removes it', () => {
+    api.setTeam('b1', 't1', 'editor').subscribe();
+    const put = http.expectOne('/api/kanban/boards/b1/teams/t1');
+    expect(put.request.method).toBe('PUT');
+    expect(put.request.body).toEqual({ role: 'editor' });
+    put.flush(null, { status: 204, statusText: 'No Content' });
+
+    api.removeTeam('b1', 't1').subscribe();
+    const remove = http.expectOne('/api/kanban/boards/b1/teams/t1');
+    expect(remove.request.method).toBe('DELETE');
+    remove.flush(null, { status: 204, statusText: 'No Content' });
+  });
 });

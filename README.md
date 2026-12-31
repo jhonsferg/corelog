@@ -147,9 +147,31 @@ Request flow, for example creating an issue: `adapter/in/http` -> input port -> 
 
 ## Quick start
 
-### With Docker Compose (recommended)
+### Quick install with Docker (recommended)
 
-Starts the database, migrations, API and UI with a self-contained local configuration:
+The only requirement is Docker with the Compose v2 plugin (Docker Desktop on Windows and macOS, Docker Engine on Linux). After cloning, one command starts PostgreSQL, the migrations, the API and the web application:
+
+```sh
+sh scripts/install.sh                 # Linux, macOS or Git Bash
+```
+
+```powershell
+pwsh -File scripts/install.ps1        # Windows, PowerShell 7
+```
+
+The script creates `.env` from `.env.example`, generates the secrets that are still empty (database password, JWT secret, `TWO_FACTOR_ENCRYPTION_KEY` and `APP_ENCRYPTION_KEY`), builds the images (several minutes the first time) and waits until the API reports ready. Then open **`http://localhost:5173`**.
+
+- **First administrator.** Register the first account in the web application. On an empty installation the first account becomes the platform administrator; later accounts are ordinary users. Do it before anyone else can reach the site.
+- **Secrets.** They are written only to `.env` (git ignores it; on Linux and macOS only your user can read it) and never appear in the compose file or in the images. Running the script again keeps every value that is already set. Compose refuses to start while a secret is empty, so no install runs with a public placeholder. Changing `JWT_SECRET` signs every user out; changing `DB_PASSWORD` after the first start does not change the database password, which lives in its volume.
+- **Data.** Database, attachments, avatars, logos and imports live in the named volumes `corelog_*`. `docker compose down` keeps them; `docker compose down -v` deletes them.
+- **Network.** The web application listens on `127.0.0.1:5173` only; PostgreSQL and the API are not published. To change the port, set `CORELOG_WEB_PORT` in `.env` and run `docker compose up -d` (a variable exported only in the shell is not kept by later commands). Set `CORELOG_PUBLIC_URL` too when the public address differs from `http://localhost:<port>` (it is used in mail links). To serve other machines, set `CORELOG_BIND_ADDRESS=0.0.0.0` and put TLS in front of it; see [`docs/deployment.md`](docs/deployment.md#single-machine-install). Browsers accept the Secure session cookie on `http://localhost` only.
+- **Mail.** Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_FROM` in `.env` and run `docker compose up -d`. Without `SMTP_HOST` the mails are only written to the API log.
+- **Video meetings (optional).** They stay disabled while `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` are empty. To enable them, set the three values (all of them, from a LiveKit server that browsers can reach) in `.env`, then run `docker compose up -d`. The setup is described in [`docs/meetings.md`](docs/meetings.md).
+- **Day-to-day commands** (from the repository root): `docker compose ps`, `docker compose logs -f api`, `docker compose down`. To update: `git pull` and then `sh scripts/install.sh` again.
+
+### Development stack (local configuration)
+
+Starts the same set with a configuration for development, with fixed development credentials:
 
 ```sh
 docker compose -f docker-compose.local.yaml up -d --build
@@ -167,7 +189,7 @@ docker compose -f docker-compose.local.yaml -f docker-compose.dev.yaml up -d --b
 make stack-up
 ```
 
-`docker-compose.yaml` starts the same set (`db`, `migrate`, `api`, `ui`) with the default configuration (`make docker-up`).
+Do not use this configuration for a real installation: it uses development secrets and disables the rate limiter. The quick install above is the one for real use.
 
 ### Native frontend with the API in Docker
 
