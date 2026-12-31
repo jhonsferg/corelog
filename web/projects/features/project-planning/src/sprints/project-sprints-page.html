@@ -4,10 +4,7 @@
   </app-page-container>
 } @else {
   <app-page-container variant="wide" pageName="sprints" [ready]="ready()" [fill]="isEmpty()">
-    <app-page-header
-      title="Sprints"
-      subtitle="Consulta los sprints del proyecto y sus informes. Se planifican desde el backlog."
-    />
+    <app-page-header [title]="t().title" [subtitle]="t().subtitle" />
     <app-archived-notice />
 
     @if (failed()) {
@@ -18,10 +15,12 @@
       <div class="project-sprints__empty">
         <app-empty-state
           image="empty-issues"
-          title="Aún no hay sprints"
-          description="Crea el primero desde el backlog y planifica su trabajo."
+          [title]="t().emptyTitle"
+          [description]="t().emptyDescription"
         >
-          <a action class="project-sprints__link" [routerLink]="backlogPath()">Ir al backlog</a>
+          <a action class="project-sprints__link" [routerLink]="backlogPath()">{{
+            t().goBacklog
+          }}</a>
         </app-empty-state>
       </div>
     } @else {
@@ -51,17 +50,21 @@
                   </div>
                   <div class="project-sprints__links">
                     @if (sprint.status === 'planned') {
-                      <a class="project-sprints__link" [routerLink]="backlogPath()">Planificar</a>
+                      <a class="project-sprints__link" [routerLink]="backlogPath()">{{
+                        t().plan
+                      }}</a>
                     } @else {
                       @if (sprint.status === 'active') {
-                        <a class="project-sprints__link" [routerLink]="boardPath()">Ver tablero</a>
+                        <a class="project-sprints__link" [routerLink]="boardPath()">{{
+                          t().viewBoard
+                        }}</a>
                       }
                       <a
                         class="project-sprints__link"
                         [routerLink]="reportPath(sprint)"
                         [attr.data-testid]="'sprint-report-link-' + sprint.id"
                       >
-                        Ver informe
+                        {{ t().viewReport }}
                       </a>
                     }
                   </div>
@@ -73,8 +76,8 @@
 
         @if (velocityLabels().length > 0) {
           <app-chart-card
-            title="Velocidad"
-            description="Puntos completados por los últimos sprints cerrados."
+            [title]="t().velocity"
+            [description]="t().velocityDescription"
             chartType="bar"
             [labels]="velocityLabels()"
             [series]="velocitySeries()"
