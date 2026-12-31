@@ -1,0 +1,10 @@
+Summary,Issue key,Issue Type,Status,Status Category,Priority,Assignee,Reporter,Created,Updated,Due Date,Labels,Labels,Component/s,Description,Parent,Project key,Project name,Project description,Comment,Comment,Attachment
+Set up the demo workspace,DEMO-1,Epic,Done,Done,High,Ana Example,Bruno Sample,02/Jan/26 9:15 AM,10/Jan/26 4:30 PM,15/Jan/26,setup,,Platform,"Invented epic.
+Second line of the description.",,DEMO,Demo Project,Invented project for tests,"05/Jan/26 11:00 AM;Ana Example;First note; with a semicolon",,"06/Jan/26 8:00 AM;Ana Example;notes.txt;https://files.example.test/notes.txt"
+Write the import guide,DEMO-2,Story,In Review,In Progress,Medium,Bruno Sample,Ana Example,12/Jan/26 10:00 AM,20/Jan/26 9:00 AM,,docs,,Docs,,,DEMO,Demo Project,Invented project for tests,13/Jan/26 2:30 PM;Bruno Sample;Draft ready,,
+Draft the CSV checklist,DEMO-3,Sub-task,Backlog,To Do,Low,,Ana Example,14/Jan/26 8:45 AM,14/Jan/26 8:45 AM,,,,,,DEMO-2,DEMO,Demo Project,Invented project for tests,,,
+Login button misaligned on small screens,DEMO-4,Bug,Reopened,,High,Bruno Sample,Bruno Sample,16/Jan/26 1:00 PM,18/Jan/26 1:00 PM,,bug,urgent,Web,Steps: resize the window.,,DEMO,Demo Project,Invented project for tests,,,
+Remove the old sample board,DEMO-5,Task,Cancelled,,Lowest,,Ana Example,2026-01-20 14:00:00,2026-01-21,2026-01-30,,,,"Dropped from scope.",,DEMO,Demo Project,Invented project for tests,,,
+Orphaned subtask,DEMO-6,Sub-task,To Do,To Do,Medium,,Ana Example,,,,,,,,DEMO-99,DEMO,Demo Project,Invented project for tests,,,
+,DEMO-7,Task,To Do,To Do,Low,,,,,,,,,,,DEMO,Demo Project,Invented project for tests,,,
+Review the operations checklist,OPS-1,Task,Done,Done,Medium,Bruno Sample,Bruno Sample,03/Jan/26 7:00 AM,03/Jan/26 7:30 AM,,,,,"Invented ops item.",,OPS,Operations,Invented operations project,,,
