@@ -17,6 +17,7 @@ import { Router, RouterLink } from '@angular/router';
 import {
   AuthStore,
   FavoritesStore,
+  LanguageService,
   NotificationService,
   ORGANIZATION_ID_PROVIDER,
   OrganizationApiService,
@@ -24,6 +25,7 @@ import {
   Project,
   ProjectArchiveFilter,
   ProjectStore,
+  injectMessages,
   projectAccessVariantOf,
   projectPath,
 } from '@corelog/core';
@@ -48,37 +50,22 @@ import { Toolbar, ToolbarLeft } from '@corelog/ui/toolbar';
 import { AppTooltip } from '@corelog/ui/tooltip';
 import { Button } from 'primeng/button';
 
-import { PROJECT_TEMPLATES, TEMPLATE_LABELS } from '../project-wizard/project-templates';
+import { PROJECT_TEMPLATES } from '../project-wizard/project-templates';
+import { PROJECT_TEMPLATE_MESSAGES } from '../project-wizard/project-templates.messages';
 import {
   ALL,
-  ARCHIVED_OPTIONS,
   INITIAL_LIST_STATE,
   ProjectListState,
   ProjectView,
-  SORT_OPTIONS,
-  VISIBILITY_LABELS,
   clearedFilters,
   createProjectRights,
   hasActiveFilters,
   toListFilters,
 } from './projects-page.utils';
+import { PROJECTS_PAGE_MESSAGES } from './projects-page.messages';
 
 const VIEW_STORAGE_KEY = 'corelog.projects.view';
 const SKELETON_CARDS = 6;
-const DATE_FORMAT = new Intl.DateTimeFormat('es', { dateStyle: 'medium' });
-
-const COLUMNS: DataTableColumn[] = [
-  { key: 'name', title: 'Proyecto', mobilePrimary: true },
-  { key: 'key', title: 'Clave', mobilePrimary: true },
-  { key: 'template', title: 'Plantilla', hideable: true },
-  { key: 'lead', title: 'Responsable', hideable: true },
-  { key: 'updated', title: 'Última actividad', hideable: true },
-];
-
-const TEMPLATE_OPTIONS: readonly SelectFieldOption[] = [
-  { value: ALL, label: 'Todas las plantillas' },
-  ...PROJECT_TEMPLATES.map((item) => ({ value: item.value, label: item.label })),
-];
 
 function readStoredView(): ProjectView {
   try {
@@ -129,13 +116,50 @@ export class ProjectsPage implements OnInit {
   private readonly router = inject(Router);
   private readonly notify = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly languages = inject(LanguageService);
 
-  protected readonly columns = COLUMNS;
-  protected readonly templateOptions = TEMPLATE_OPTIONS;
-  protected readonly sortOptions = SORT_OPTIONS;
-  protected readonly archivedOptions = ARCHIVED_OPTIONS;
-  protected readonly templates = PROJECT_TEMPLATES;
+  protected readonly t = injectMessages(PROJECTS_PAGE_MESSAGES);
+  protected readonly templateText = injectMessages(PROJECT_TEMPLATE_MESSAGES);
+
+  protected readonly columns = computed<DataTableColumn[]>(() => [
+    { key: 'name', title: this.t().columns.project, mobilePrimary: true },
+    { key: 'key', title: this.t().columns.key, mobilePrimary: true },
+    { key: 'template', title: this.t().columns.template, hideable: true },
+    { key: 'lead', title: this.t().columns.lead, hideable: true },
+    { key: 'updated', title: this.t().columns.updated, hideable: true },
+  ]);
+  protected readonly templateOptions = computed<SelectFieldOption[]>(() => [
+    { value: ALL, label: this.t().allTemplates },
+    ...PROJECT_TEMPLATES.map((item) => ({
+      value: item.value,
+      label: this.templateText()[item.value].label,
+    })),
+  ]);
+  protected readonly sortOptions = computed<SelectFieldOption[]>(() => {
+    const sort = this.t().sort;
+    return [
+      { value: 'name:asc', label: sort.nameAsc },
+      { value: 'name:desc', label: sort.nameDesc },
+      { value: 'updated_at:desc', label: sort.recentActivity },
+      { value: 'created_at:desc', label: sort.recentlyCreated },
+      { value: 'key:asc', label: sort.keyAsc },
+    ];
+  });
+  protected readonly archivedOptions = computed<SelectFieldOption[]>(() => {
+    const archived = this.t().archivedOptions;
+    return [
+      { value: 'exclude', label: archived.exclude },
+      { value: 'include', label: archived.include },
+      { value: 'only', label: archived.only },
+    ];
+  });
+  protected readonly templates = computed(() =>
+    PROJECT_TEMPLATES.map((item) => ({ ...item, ...this.templateText()[item.value] })),
+  );
   protected readonly skeletonCards = Array.from({ length: SKELETON_CARDS }, (_, index) => index);
+  private readonly dateFormat = computed(
+    () => new Intl.DateTimeFormat(this.languages.language(), { dateStyle: 'medium' }),
+  );
 
   protected readonly state = signal<ProjectListState>(INITIAL_LIST_STATE);
   protected readonly view = signal<ProjectView>(readStoredView());
@@ -165,7 +189,7 @@ export class ProjectsPage implements OnInit {
   );
   protected readonly neverCreated = computed(() => this.isEmpty() && !this.filtersActive());
   protected readonly errorMessage = computed(
-    () => this.error()?.message ?? 'No se pudieron cargar los proyectos.',
+    () => this.error()?.message ?? this.t().loadFailed,
   );
   protected readonly pagination = computed(() => ({
     page: this.state().page,
@@ -176,7 +200,7 @@ export class ProjectsPage implements OnInit {
     Math.max(1, Math.ceil(this.total() / this.state().pageSize)),
   );
   protected readonly leadOptions = computed<SelectFieldOption[]>(() => [
-    { value: ALL, label: 'Cualquier responsable' },
+    { value: ALL, label: this.t().anyLead },
     ...[...this.leads()].map(([value, label]) => ({ value, label })),
   ]);
 
@@ -201,15 +225,21 @@ export class ProjectsPage implements OnInit {
   }
 
   protected templateLabel(project: Project): string {
-    return TEMPLATE_LABELS[project.template ?? project.type];
+    return this.templateText()[project.template ?? project.type].label;
   }
 
   protected visibilityLabel(project: Project): string {
-    return VISIBILITY_LABELS[project.visibility];
+    return this.t().visibility[project.visibility];
+  }
+
+  protected starLabel(project: Project): string {
+    return this.isStarred(project)
+      ? this.t().unstarLabel(project.name)
+      : this.t().starLabel(project.name);
   }
 
   protected updated(project: Project): string {
-    return DATE_FORMAT.format(new Date(project.updatedAt));
+    return this.dateFormat().format(new Date(project.updatedAt));
   }
 
   protected path(project: Project): string {
@@ -288,12 +318,7 @@ export class ProjectsPage implements OnInit {
       next: () => {
         if (wasStarred && this.state().starred) this.store.fetchPage(toListFilters(this.state()));
       },
-      error: () =>
-        this.notify.error(
-          wasStarred
-            ? 'No se pudo quitar el proyecto de favoritos.'
-            : 'No se pudo marcar el proyecto como favorito.',
-        ),
+      error: () => this.notify.error(wasStarred ? this.t().unstarFailed : this.t().starFailed),
     });
   }
 
