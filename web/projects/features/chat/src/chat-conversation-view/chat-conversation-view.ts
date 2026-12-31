@@ -67,9 +67,7 @@ export class ChatConversationView {
     // New messages scroll into view only when the user is already at the end.
     effect(() => {
       this.store.messages();
-      untracked(() =>
-        afterNextRender(() => this.followEnd(), { injector: this.injector }),
-      );
+      untracked(() => afterNextRender(() => this.followEnd(), { injector: this.injector }));
     });
   }
 
