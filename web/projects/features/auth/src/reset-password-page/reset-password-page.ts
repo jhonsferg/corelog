@@ -4,6 +4,7 @@ import {
   DestroyRef,
   ElementRef,
   Injector,
+  computed,
   afterNextRender,
   inject,
   signal,
@@ -18,11 +19,12 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
+  LanguageService,
   PasswordResetApiService,
   asApiError,
+  injectMessages,
   isRateLimited,
   passwordMatchValidator,
-  rateLimitMessage,
   revalidateOnPasswordChange,
 } from '@corelog/core';
 import { PasswordInput } from '@corelog/ui/password-input';
@@ -30,16 +32,14 @@ import { PasswordStrength } from '@corelog/ui/password-strength';
 import { Button } from 'primeng/button';
 import { firstValueFrom } from 'rxjs';
 
+import { rateLimitCopy } from '../auth-messages';
 import { focusFirstInvalid } from '../auth-navigation';
 import { AuthAlert } from '../shared/auth-alert';
 import { AuthField } from '../shared/auth-field';
 import { AuthLayout } from '../shared/auth-layout';
+import { RESET_PASSWORD_MESSAGES } from './reset-password-page.messages';
 
 export type ResetState = 'form' | 'done' | 'invalid';
-
-const WEAK_PASSWORD =
-  'La contraseña es demasiado débil. Usa al menos 10 caracteres combinando mayúsculas, minúsculas, números o símbolos.';
-const MISMATCH = 'Las contraseñas no coinciden';
 
 /** Second step of a password reset: the person arrives from the emailed link and chooses a new password. */
 @Component({
@@ -70,14 +70,16 @@ export class ResetPasswordPage {
   protected readonly submitting = signal(false);
   protected readonly formError = signal<string | null>(null);
 
-  protected readonly passwordMessages = {
-    required: 'Escribe la contraseña nueva',
-    minlength: 'La contraseña debe tener al menos 10 caracteres',
-  };
-  protected readonly confirmationMessages = {
-    required: 'Confirma tu contraseña',
-    mismatch: MISMATCH,
-  };
+  protected readonly t = injectMessages(RESET_PASSWORD_MESSAGES);
+  private readonly languages = inject(LanguageService);
+  protected readonly passwordMessages = computed(() => ({
+    required: this.t().passwordRequired,
+    minlength: this.t().passwordMin,
+  }));
+  protected readonly confirmationMessages = computed(() => ({
+    required: this.t().confirmRequired,
+    mismatch: this.t().mismatch,
+  }));
 
   protected readonly form = new FormGroup({
     password: new FormControl('', {
@@ -138,15 +140,15 @@ export class ResetPasswordPage {
     if (api.code === 'auth.reset_token_invalid') {
       this.state.set('invalid');
     } else if (api.code === 'user.password_weak') {
-      this.fieldError('password', WEAK_PASSWORD);
+      this.fieldError('password', this.t().weak);
     } else if (api.code === 'user.password_mismatch') {
-      this.fieldError('passwordConfirmation', MISMATCH);
+      this.fieldError('passwordConfirmation', this.t().mismatch);
     } else if (isRateLimited(api)) {
-      this.formError.set(rateLimitMessage(api));
+      this.formError.set(rateLimitCopy(api, this.languages.language()));
     } else if (api.status === 0) {
       this.formError.set(api.message);
     } else {
-      this.formError.set('No se pudo cambiar la contraseña. Inténtalo de nuevo en unos minutos.');
+      this.formError.set(this.t().failed);
     }
   }
 
