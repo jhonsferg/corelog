@@ -97,7 +97,10 @@ func (s *Service) CreateList(ctx context.Context, userID, boardID uuid.UUID, nam
 		if list.Rank, err = place(ctx, siblings, last(siblings), s.repo.SetListRank); err != nil {
 			return err
 		}
-		return s.repo.InsertList(ctx, list)
+		if err := s.repo.InsertList(ctx, list); err != nil {
+			return err
+		}
+		return s.record(ctx, boardID, nil, userID, domain.ActionListCreated, list.Name)
 	})
 	return list, err
 }
@@ -199,7 +202,10 @@ func (s *Service) CreateCard(ctx context.Context, userID, listID uuid.UUID, titl
 		}
 		now := s.clock.Now()
 		card = domain.Card{ID: uuid.New(), BoardID: list.BoardID, ListID: listID, Rank: key, Title: title, Version: 1, CreatedAt: now, UpdatedAt: now}
-		return s.repo.InsertCard(ctx, card, userID)
+		if err := s.repo.InsertCard(ctx, card, userID); err != nil {
+			return err
+		}
+		return s.record(ctx, card.BoardID, &card.ID, userID, domain.ActionCardCreated, card.Title)
 	})
 	return card, err
 }
@@ -237,6 +243,7 @@ func (s *Service) UpdateCard(ctx context.Context, userID, cardID uuid.UUID, in C
 		if in.Version != card.Version {
 			return domain.ErrVersion
 		}
+		before := *card
 		if in.Title != nil {
 			title, err := domain.CleanName("title", *in.Title, domain.MaxCardTitleLen)
 			if err != nil {
@@ -259,7 +266,21 @@ func (s *Service) UpdateCard(ctx context.Context, userID, cardID uuid.UUID, in C
 		}
 		card.Version++
 		card.UpdatedAt = now
-		return s.repo.UpdateCard(ctx, *card)
+		if err := s.repo.UpdateCard(ctx, *card); err != nil {
+			return err
+		}
+		action := ""
+		switch {
+		case before.ArchivedAt == nil && card.ArchivedAt != nil:
+			action = domain.ActionCardArchived
+		case before.ArchivedAt != nil && card.ArchivedAt == nil:
+			action = domain.ActionCardRestored
+		case before.Title != card.Title:
+			action = domain.ActionCardRenamed
+		default:
+			return nil
+		}
+		return s.record(ctx, card.BoardID, &card.ID, userID, action, card.Title)
 	})
 }
 
@@ -284,16 +305,31 @@ func (s *Service) MoveCard(ctx context.Context, userID, cardID, listID uuid.UUID
 		if card.Rank, err = place(ctx, siblings, after, s.repo.SetCardRank); err != nil {
 			return err
 		}
+		moved := card.ListID != listID
 		card.ListID = listID
 		card.UpdatedAt = s.clock.Now()
-		return s.repo.UpdateCard(ctx, *card)
+		if err := s.repo.UpdateCard(ctx, *card); err != nil || !moved {
+			return err
+		}
+		return s.record(ctx, card.BoardID, &card.ID, userID, domain.ActionCardMoved, list.Name)
 	})
 }
 
 // DeleteCard removes a card for good.
 func (s *Service) DeleteCard(ctx context.Context, userID, cardID uuid.UUID) error {
+	var keys []string
 	_, err := s.withCard(ctx, userID, cardID, func(ctx context.Context, card *domain.Card) error {
-		return s.repo.DeleteCard(ctx, card.ID)
+		var err error
+		if keys, err = s.repo.StorageKeys(ctx, card.BoardID, &card.ID); err != nil {
+			return err
+		}
+		if err := s.repo.DeleteCard(ctx, card.ID); err != nil {
+			return err
+		}
+		return s.record(ctx, card.BoardID, &card.ID, userID, domain.ActionCardDeleted, card.Title)
 	})
+	if err == nil {
+		s.discard(ctx, keys...)
+	}
 	return err
 }

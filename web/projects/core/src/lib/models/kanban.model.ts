@@ -31,6 +31,33 @@ export interface KanbanCard {
   readonly tasks: number;
   readonly tasksDone: number;
   readonly commentCount: number;
+  /** Number of attachments on the card. */
+  readonly files: number;
+}
+
+export interface KanbanAttachment {
+  readonly id: string;
+  readonly fileName: string;
+  readonly contentType: string;
+  readonly size: number;
+  readonly createdAt: string;
+}
+
+export interface KanbanActivity {
+  readonly id: string;
+  /** Card the entry belongs to; null for board-level entries. */
+  readonly cardId: string | null;
+  readonly actorName: string;
+  readonly action: string;
+  readonly detail: string;
+  readonly createdAt: string;
+}
+
+export interface KanbanTemplate {
+  readonly key: string;
+  readonly name: string;
+  readonly description: string;
+  readonly lists: readonly string[];
 }
 
 export interface KanbanLabel {
@@ -62,6 +89,7 @@ export interface KanbanComment {
 export interface KanbanCardDetail extends KanbanCard {
   readonly checklists: readonly KanbanChecklist[];
   readonly comments: readonly KanbanComment[];
+  readonly attachments: readonly KanbanAttachment[];
 }
 
 export interface KanbanList {
@@ -87,4 +115,9 @@ export interface KanbanBoardInput {
   readonly description: string;
   readonly visibility: KanbanVisibility;
   readonly background: KanbanBackground;
+}
+
+/** Board creation; `template` is the key of a built-in layout (see KanbanTemplate). */
+export interface KanbanBoardCreateInput extends KanbanBoardInput {
+  readonly template?: string;
 }

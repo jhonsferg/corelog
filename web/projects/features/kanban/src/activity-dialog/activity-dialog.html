@@ -1,0 +1,34 @@
+<app-dialog
+  [open]="open()"
+  heading="Actividad del tablero"
+  size="lg"
+  (closeRequested)="closed.emit()"
+>
+  <div class="activity-dialog">
+    @if (failed()) {
+      <p class="activity-dialog__status activity-dialog__status--error" role="alert">
+        No se pudo cargar la actividad.
+      </p>
+    } @else if (entries(); as list) {
+      @if (list.length === 0) {
+        <p class="activity-dialog__status">Todavía no hay actividad en este tablero.</p>
+      } @else {
+        <ol class="activity-dialog__list">
+          @for (entry of list; track entry.id) {
+            <li class="activity-dialog__item">
+              <div class="activity-dialog__head">
+                <span class="activity-dialog__actor">{{ actor(entry) }}</span>
+                <time class="activity-dialog__time" [attr.datetime]="entry.createdAt">
+                  {{ entry.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+                </time>
+              </div>
+              <p class="activity-dialog__text">{{ describe(entry) }}</p>
+            </li>
+          }
+        </ol>
+      }
+    } @else {
+      <p class="activity-dialog__status">Cargando actividad…</p>
+    }
+  </div>
+</app-dialog>

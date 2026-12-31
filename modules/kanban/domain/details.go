@@ -63,9 +63,10 @@ type Comment struct {
 
 // CardDetail is a card with everything that hangs from it.
 type CardDetail struct {
-	Card       Card
-	Checklists []Checklist
-	Comments   []Comment
+	Card        Card
+	Checklists  []Checklist
+	Comments    []Comment
+	Attachments []Attachment
 }
 
 // Errors of the card details.

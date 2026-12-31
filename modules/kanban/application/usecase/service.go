@@ -18,11 +18,12 @@ type Service struct {
 	repo  port.Repository
 	tx    database.TxManager
 	clock clock.Clock
+	files port.Files
 }
 
 // NewService builds the service.
-func NewService(repo port.Repository, tx database.TxManager, clk clock.Clock) *Service {
-	return &Service{repo: repo, tx: tx, clock: clk}
+func NewService(repo port.Repository, tx database.TxManager, clk clock.Clock, files port.Files) *Service {
+	return &Service{repo: repo, tx: tx, clock: clk, files: files}
 }
 
 // access loads the board and the role of the user on it, and requires at least the given role. A board of
