@@ -331,8 +331,7 @@ export class DashboardPage implements UnsavedChangesAware {
     const dashboard = this.dashboard();
     if (!dashboard) return;
     this.store.toggleFavorite(dashboard).subscribe({
-      next: (starred) =>
-        this.announce(starred ? this.t().favoriteOn : this.t().favoriteOff),
+      next: (starred) => this.announce(starred ? this.t().favoriteOn : this.t().favoriteOff),
       error: (error: unknown) => this.notifications.error(error),
     });
   }
