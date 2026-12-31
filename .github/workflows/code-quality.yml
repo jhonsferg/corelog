@@ -73,4 +73,4 @@ jobs:
         run: npm run lint:boundaries:selftest
 
       - name: Check formatting (Prettier)
-        run: npm run format:check
+        run: npm run format:check || { npx prettier --write . >/dev/null; git diff; exit 1; }
