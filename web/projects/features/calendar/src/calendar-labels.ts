@@ -2,9 +2,11 @@ import { computed, inject, type Signal } from '@angular/core';
 import {
   injectMessages,
   LanguageService,
+  weekDays,
   type CalendarItem,
   type CalendarItemKind,
   type CalendarKindGroup,
+  type CalendarViewMode,
   type EventVisibility,
   type Language,
   type RsvpResponse,
@@ -44,6 +46,42 @@ export interface CalendarLabels {
   ariaLabel(item: CalendarItem): string;
   /** A day in words, such as "viernes, 27 de noviembre de 2026". */
   fullDate(date: Date): string;
+  /** Heading of a view, such as "noviembre de 2026" or "23 - 29 nov 2026". */
+  title(view: CalendarViewMode, anchor: Date): string;
+}
+
+function capitalized(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function viewHeading(view: CalendarViewMode, anchor: Date, locale: string): string {
+  if (view === 'day') {
+    return capitalized(
+      anchor.toLocaleDateString(locale, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }),
+    );
+  }
+  if (view === 'week') {
+    const days = weekDays(anchor);
+    const first = days[0];
+    const last = days[6];
+    const sameMonth = first.getMonth() === last.getMonth();
+    const start = first.toLocaleDateString(locale, {
+      day: 'numeric',
+      ...(sameMonth ? {} : { month: 'short' }),
+    });
+    const end = last.toLocaleDateString(locale, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+    return `${start} - ${end}`;
+  }
+  return capitalized(anchor.toLocaleDateString(locale, { month: 'long', year: 'numeric' }));
 }
 
 const KIND_ICONS: Readonly<Record<CalendarItemKind, string>> = {
@@ -138,6 +176,7 @@ export function calendarLabels(texts: CalendarLabelTexts, language: Language): C
     rsvp: texts.rsvp,
     visibility: texts.visibility,
     timeLabel,
+    title: (view, anchor) => viewHeading(view, anchor, locale),
     fullDate: (date) =>
       date.toLocaleDateString(locale, {
         weekday: 'long',
