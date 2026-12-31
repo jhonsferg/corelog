@@ -42,6 +42,8 @@ export interface CalendarLabels {
   timeLabel(item: CalendarItem): string;
   /** Name read by a screen reader for one item. */
   ariaLabel(item: CalendarItem): string;
+  /** A day in words, such as "viernes, 27 de noviembre de 2026". */
+  fullDate(date: Date): string;
 }
 
 const KIND_ICONS: Readonly<Record<CalendarItemKind, string>> = {
@@ -136,6 +138,13 @@ export function calendarLabels(texts: CalendarLabelTexts, language: Language): C
     rsvp: texts.rsvp,
     visibility: texts.visibility,
     timeLabel,
+    fullDate: (date) =>
+      date.toLocaleDateString(locale, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }),
     ariaLabel: (item) =>
       texts.itemAria(
         kinds[item.kind].label,
