@@ -6,7 +6,7 @@ import { ROADMAP_FORMAT_MESSAGES, type RoadmapFormatTexts } from './roadmap-form
 const DEFAULT_TEXTS = ROADMAP_FORMAT_MESSAGES.es;
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})/;
 
-/** Short date ("3 dic 2026") of an ISO day, in the given texts; a missing date gets its own label. */
+/** Short date ("3 dic 2026") of an ISO day; a missing date gets the texts' own label. */
 export function formatDay(
   iso: string | null,
   texts: RoadmapFormatTexts = DEFAULT_TEXTS,
