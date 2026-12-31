@@ -25,6 +25,7 @@ import {
   toCatalogOption,
   isApiError,
   issueKeyOf,
+  injectMessages,
   issuePath,
   warnBeforeUnload,
 } from '@corelog/core';
@@ -35,18 +36,17 @@ import { PickableUser } from '@corelog/ui/user-picker';
 import { injectMemberNames } from '../hooks/member-names';
 import { MentionSearch } from '../shared/mention-search';
 import { IssueForm } from '../issue-form/issue-form';
-
-const CREATE_FAILED = 'No se pudo crear la incidencia';
+import { NEW_ISSUE_PAGE_MESSAGES } from './new-issue-page.messages';
 
 /** Storage key of the project an issue was last created in (shared with the quick create dialog). */
 const LAST_PROJECT_KEY = 'corelog.create-issue.project';
 
-/** Message of a refused creation: the server message, the error text, or a generic fallback. */
-function creationErrorMessage(error: unknown): string {
+/** Message of a refused creation: the server message, the error text, or the fallback. */
+function creationErrorMessage(error: unknown, fallback: string): string {
   if (isApiError(error) || error instanceof HttpErrorResponse) {
-    return asApiError(error).message || CREATE_FAILED;
+    return asApiError(error).message || fallback;
   }
-  return error instanceof Error && error.message ? error.message : CREATE_FAILED;
+  return error instanceof Error && error.message ? error.message : fallback;
 }
 
 /**
@@ -70,6 +70,7 @@ export class NewIssuePage {
   private readonly mentions = inject(MentionSearch);
   private readonly memberNames = injectMemberNames();
 
+  protected readonly t = injectMessages(NEW_ISSUE_PAGE_MESSAGES);
   protected readonly form = createIssueDraftForm();
 
   /** True while the form holds edits that have not been saved (read by the unsaved-changes guard). */
@@ -144,7 +145,7 @@ export class NewIssuePage {
         next: (issue) => {
           this.isSubmitting.set(false);
           this.storage.setItem(LAST_PROJECT_KEY, values.projectId);
-          this.notify.success(`Incidencia ${issueKeyOf(issue)} creada`);
+          this.notify.success(this.t().created(issueKeyOf(issue)));
           // Reset first so the unsaved-changes guard sees a clean form when the navigation starts.
           this.form.reset({
             projectId: values.projectId,
@@ -158,7 +159,7 @@ export class NewIssuePage {
         },
         error: (error: unknown) => {
           this.isSubmitting.set(false);
-          this.notify.error(creationErrorMessage(error));
+          this.notify.error(creationErrorMessage(error, this.t().createFailed));
         },
       });
   }
@@ -171,7 +172,7 @@ export class NewIssuePage {
   private assign(issue: Issue, assigneeId: string): Observable<Issue> {
     return this.store.assign(issue.id, assigneeId).pipe(
       catchError(() => {
-        this.notify.info('La incidencia se creó, pero no se pudo asignar.');
+        this.notify.info(this.t().assignFailed);
         return of(issue);
       }),
     );
