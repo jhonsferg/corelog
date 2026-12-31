@@ -59,8 +59,7 @@ export const CALENDAR_VIEW_MESSAGES = defineMessages(
     deleteSeries: 'The whole series',
     deleteTitle: 'Delete event',
     deleteDescription:
-      'The event will be deleted for all invited people. ' +
-      'This action cannot be undone.',
+      'The event will be deleted for all invited people. ' + 'This action cannot be undone.',
     delete: 'Delete',
   },
 );
