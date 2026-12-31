@@ -66,7 +66,8 @@ export const PROJECT_VERSIONS_MESSAGES = defineMessages(
   },
   {
     title: 'Versions',
-    description: 'Group the issues that are delivered together and follow their progress until release.',
+    description:
+      'Group the issues that are delivered together and follow their progress until release.',
     ariaLabel: 'Versions of the project',
     newVersion: 'New version',
     loadFailed: 'The versions could not be loaded.',
@@ -102,8 +103,7 @@ export const PROJECT_VERSIONS_MESSAGES = defineMessages(
     releaseTitle: (name: string) => `Release ${name}`,
     releaseSubtitle: 'When released, the version becomes delivered.',
     releaseDateLabel: 'Release date',
-    unresolved: (count: number) =>
-      `${count} issues are still open. What do we do with them?`,
+    unresolved: (count: number) => `${count} issues are still open. What do we do with them?`,
     keepInVersion: 'Leave them in this version',
     moveToNew: 'Move them to a new version',
     moveToOther: 'Move them to another unreleased version',
@@ -112,8 +112,7 @@ export const PROJECT_VERSIONS_MESSAGES = defineMessages(
     allDone: 'All the issues of this version are done.',
     chooseTarget: 'Choose the version that will receive the issues.',
     published: 'Version released',
-    publishedMoved: (count: number) =>
-      `Version released. ${count} issues moved to the next one.`,
+    publishedMoved: (count: number) => `Version released. ${count} issues moved to the next one.`,
     notesTitle: (name: string) => `Notes of ${name}`,
     notesFallbackName: 'the version',
     noIssues: 'This version has no issues yet.',
