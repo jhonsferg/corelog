@@ -49,8 +49,8 @@ export function formatDueDate(dueDate: string | null): string {
 }
 
 /**
- * The board as a table: one row per card, lists in order. Only what the board already holds goes in,
- * so members are left out: the board carries their ids, not their names.
+ * The board as a table: one row per card, lists in order. Only what the board already holds goes
+ * in, so members are left out: the board carries their ids, not their names.
  */
 export function buildBoardExport(input: BoardExportInput): BoardExportResult {
   const labelNames = new Map(input.labels.map((label) => [label.id, label.name]));
