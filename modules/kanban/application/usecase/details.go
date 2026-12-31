@@ -26,7 +26,11 @@ func (s *Service) CardDetail(ctx context.Context, userID, cardID uuid.UUID) (dom
 	if err != nil {
 		return domain.CardDetail{}, err
 	}
-	return domain.CardDetail{Card: card, Checklists: checklists, Comments: comments}, nil
+	attachments, err := s.repo.Attachments(ctx, cardID)
+	if err != nil {
+		return domain.CardDetail{}, err
+	}
+	return domain.CardDetail{Card: card, Checklists: checklists, Comments: comments, Attachments: attachments}, nil
 }
 
 func checkLabel(name, color string) (string, error) {
@@ -125,7 +129,10 @@ func (s *Service) SetCardAssignees(ctx context.Context, userID, cardID uuid.UUID
 				return err
 			}
 		}
-		return s.repo.SetCardAssignees(ctx, cardID, ids)
+		if err := s.repo.SetCardAssignees(ctx, cardID, ids); err != nil {
+			return err
+		}
+		return s.record(ctx, card.BoardID, &card.ID, userID, domain.ActionCardAssigned, card.Title)
 	})
 	return err
 }
@@ -137,8 +144,11 @@ func (s *Service) SetCardDue(ctx context.Context, userID, cardID uuid.UUID, due 
 			return domain.Invalid("due_date", "debe tener el formato aaaa-mm-dd")
 		}
 	}
-	_, err := s.withCard(ctx, userID, cardID, func(ctx context.Context, _ *domain.Card) error {
-		return s.repo.SetCardDue(ctx, cardID, due, done)
+	_, err := s.withCard(ctx, userID, cardID, func(ctx context.Context, card *domain.Card) error {
+		if err := s.repo.SetCardDue(ctx, cardID, due, done); err != nil {
+			return err
+		}
+		return s.record(ctx, card.BoardID, &card.ID, userID, domain.ActionCardDue, card.Title)
 	})
 	return err
 }
@@ -258,8 +268,11 @@ func (s *Service) CreateComment(ctx context.Context, userID, cardID uuid.UUID, b
 	}
 	now := s.clock.Now()
 	comment := domain.Comment{ID: uuid.New(), CardID: cardID, AuthorID: &userID, Body: body, CreatedAt: now, UpdatedAt: now}
-	_, err = s.withCard(ctx, userID, cardID, func(ctx context.Context, _ *domain.Card) error {
+	_, err = s.withCard(ctx, userID, cardID, func(ctx context.Context, card *domain.Card) error {
 		if err := s.repo.InsertComment(ctx, comment); err != nil {
+			return err
+		}
+		if err := s.record(ctx, card.BoardID, &card.ID, userID, domain.ActionCommentAdded, card.Title); err != nil {
 			return err
 		}
 		comment, err = s.repo.Comment(ctx, comment.ID)
