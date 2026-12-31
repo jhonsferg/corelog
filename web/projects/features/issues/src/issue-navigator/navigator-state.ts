@@ -27,23 +27,6 @@ const COLUMN_KEYS: ReadonlyArray<keyof NavigatorFieldTitles> = [
   'updated',
 ];
 
-/** @deprecated Transitional: removed once the issues list page reads navigatorColumns. */
-export const NAVIGATOR_COLUMNS: readonly NavigatorColumn[] = [
-  { key: 'key', title: 'Clave' },
-  { key: 'summary', title: 'Resumen' },
-  { key: 'type', title: 'Tipo' },
-  { key: 'status', title: 'Estado' },
-  { key: 'priority', title: 'Prioridad' },
-  { key: 'assignee', title: 'Responsable' },
-  { key: 'reporter', title: 'Informante' },
-  { key: 'project', title: 'Proyecto' },
-  { key: 'labels', title: 'Etiquetas' },
-  { key: 'points', title: 'Puntos' },
-  { key: 'due', title: 'Vencimiento' },
-  { key: 'created', title: 'Creada' },
-  { key: 'updated', title: 'Actualizada' },
-];
-
 /** The results table columns in table order, titled in the current language. */
 export function navigatorColumns(titles: NavigatorFieldTitles): NavigatorColumn[] {
   return COLUMN_KEYS.map((key) => ({ key, title: titles[key] }));
@@ -68,18 +51,6 @@ const SORT_FIELD_KEYS: ReadonlyArray<keyof NavigatorFieldTitles> = [
   'assignee',
   'summary',
   'due',
-];
-
-/** @deprecated Transitional: removed once the issues list page reads sortFields. */
-export const SORT_FIELDS: ReadonlyArray<{ readonly value: string; readonly label: string }> = [
-  { value: 'updated', label: 'Actualizada' },
-  { value: 'created', label: 'Creada' },
-  { value: 'key', label: 'Clave' },
-  { value: 'priority', label: 'Prioridad' },
-  { value: 'status', label: 'Estado' },
-  { value: 'assignee', label: 'Responsable' },
-  { value: 'summary', label: 'Resumen' },
-  { value: 'due', label: 'Vencimiento' },
 ];
 
 /** Fields the results can be sorted by: the CoreQL field name and its label in the language. */
