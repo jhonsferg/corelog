@@ -57,8 +57,7 @@ export const ORG_INVITATIONS_PAGE_MESSAGES = defineMessages(
     noAccessTitle: 'You do not have permission to see this',
     noAccessDescription: 'Ask an administrator of the organization for access.',
     readOnlyTitle: 'Read only',
-    readOnlyBody:
-      'Only owners and administrators can invite people and manage invitations.',
+    readOnlyBody: 'Only owners and administrators can invite people and manage invitations.',
     inviteTitle: 'Invite people',
     inviteDescription: (max: number) =>
       `Type the emails and press Enter or comma to add them. Up to ${max} per submission.`,
