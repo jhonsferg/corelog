@@ -23,11 +23,7 @@ import { SelectField } from '@corelog/ui/select-field';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 
-import {
-  localDateTimeToIso,
-  meetingErrorMessage,
-  meetingKindLabel,
-} from '../meeting-format';
+import { localDateTimeToIso, meetingErrorMessage, meetingKindLabel } from '../meeting-format';
 import { MEETING_CREATE_MESSAGES } from './meeting-create-dialog.messages';
 
 /** Creates an instant, scheduled or persistent room in the active organization. */
