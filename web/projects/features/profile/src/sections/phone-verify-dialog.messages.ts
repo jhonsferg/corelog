@@ -18,8 +18,7 @@ export const PHONE_VERIFY_DIALOG_MESSAGES = defineMessages(
     retry: 'Reintentar',
     generic: 'No se pudo completar la operación. Inténtalo de nuevo.',
     errors: {
-      'user.phone_send_limit':
-        'Pediste demasiados códigos. Espera un rato antes de pedir otro.',
+      'user.phone_send_limit': 'Pediste demasiados códigos. Espera un rato antes de pedir otro.',
       'user.phone_code_attempts': 'Agotaste los intentos de este código. Pide uno nuevo.',
       'user.phone_code_invalid': 'El código no es correcto. Revísalo e inténtalo de nuevo.',
       'user.phone_code_expired': 'El código venció. Pide uno nuevo.',
@@ -45,8 +44,7 @@ export const PHONE_VERIFY_DIALOG_MESSAGES = defineMessages(
     retry: 'Try again',
     generic: 'The operation could not be completed. Try again.',
     errors: {
-      'user.phone_send_limit':
-        'You asked for too many codes. Wait a while before asking again.',
+      'user.phone_send_limit': 'You asked for too many codes. Wait a while before asking again.',
       'user.phone_code_attempts': 'You used up the attempts for this code. Ask for a new one.',
       'user.phone_code_invalid': 'The code is not correct. Check it and try again.',
       'user.phone_code_expired': 'The code expired. Ask for a new one.',
