@@ -242,8 +242,7 @@ export class DashboardsPage {
     this.shareDetail.set(null);
     this.api.get(dashboard.id).subscribe({
       next: (detail) => this.shareDetail.set(detail),
-      error: (error: unknown) =>
-        this.shareError.set(messageOf(error, this.t().sharesLoadFallback)),
+      error: (error: unknown) => this.shareError.set(messageOf(error, this.t().sharesLoadFallback)),
     });
   }
 
