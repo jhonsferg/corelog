@@ -130,6 +130,19 @@ func nullUUID(id *uuid.UUID) uuid.NullUUID {
 	return uuid.NullUUID{UUID: *id, Valid: true}
 }
 
+// LinksInOrganization implements port.Repository.
+func (r *Repository) LinksInOrganization(ctx context.Context, orgID uuid.UUID, projectID, eventID *uuid.UUID) (bool, error) {
+	var ok bool
+	err := sqlx.GetContext(ctx, r.q(ctx), &ok, `
+		SELECT ($2::uuid IS NULL OR EXISTS (SELECT 1 FROM projects WHERE id = $2 AND organization_id = $1))
+		   AND ($3::uuid IS NULL OR EXISTS (SELECT 1 FROM calendar_events WHERE id = $3 AND organization_id = $1))`,
+		orgID, nullUUID(projectID), nullUUID(eventID))
+	if err != nil {
+		return false, err
+	}
+	return ok, nil
+}
+
 // CreateRoom implements port.Repository.
 func (r *Repository) CreateRoom(ctx context.Context, room *domain.Room) error {
 	_, err := r.q(ctx).ExecContext(ctx, `
