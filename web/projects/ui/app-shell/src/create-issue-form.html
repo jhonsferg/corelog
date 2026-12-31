@@ -195,7 +195,12 @@
   }
 
   @if (view() === 'done') {
-    <p-button dialogFooter [label]="t().createAnother" severity="secondary" (onClick)="createAnother()" />
+    <p-button
+      dialogFooter
+      [label]="t().createAnother"
+      severity="secondary"
+      (onClick)="createAnother()"
+    />
   }
   @if (view() === 'done') {
     <p-button dialogFooter [label]="t().viewIssue" (onClick)="openCreated()" />
