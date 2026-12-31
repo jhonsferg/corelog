@@ -39,10 +39,6 @@ export function layoutOptionsOf(texts: DashboardFormDialogTexts): readonly Selec
   ];
 }
 
-export const LAYOUT_OPTIONS: readonly SelectFieldOption[] = layoutOptionsOf(
-  DASHBOARD_FORM_DIALOG_MESSAGES.es,
-);
-
 const MAX_NAME = 120;
 const MAX_DESCRIPTION = 500;
 
