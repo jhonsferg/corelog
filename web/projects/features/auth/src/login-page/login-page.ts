@@ -20,6 +20,7 @@ import {
   AuthStore,
   HOME_URL,
   LOCATION_ASSIGN,
+  LanguageService,
   applyServerErrors,
   asApiError,
   injectMessages,
@@ -65,6 +66,7 @@ export class LoginPage {
   private readonly assign = inject(LOCATION_ASSIGN);
 
   protected readonly t = injectMessages(LOGIN_MESSAGES);
+  private readonly languages = inject(LanguageService);
 
   private readonly route = inject(ActivatedRoute);
   protected readonly returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
@@ -137,7 +139,7 @@ export class LoginPage {
       this.afterSignIn();
     } catch (error) {
       if (!applyServerErrors(this.form, asApiError(error))) {
-        this.formError.set(authErrorMessage(error, 'login'));
+        this.formError.set(authErrorMessage(error, 'login', this.languages.language()));
       }
     } finally {
       this.submitting.set(false);
@@ -161,7 +163,7 @@ export class LoginPage {
       );
       this.afterSignIn();
     } catch (error) {
-      this.formError.set(authErrorMessage(error, 'login'));
+      this.formError.set(authErrorMessage(error, 'login', this.languages.language()));
       if (!this.challenge()) {
         // The challenge expired: back to the credentials with the reason shown.
         this.submitted.set(false);
