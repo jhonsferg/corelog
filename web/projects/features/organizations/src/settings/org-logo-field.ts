@@ -11,11 +11,18 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Button } from 'primeng/button';
-import { LOGO_MIME_TYPES, OrganizationAdminStore, validateLogoFile } from '@corelog/core';
-import { NotificationService } from '@corelog/core';
+import {
+  LOGO_MIME_TYPES,
+  NotificationService,
+  OrganizationAdminStore,
+  injectMessages,
+  validateLogoFile,
+} from '@corelog/core';
 import { firstValueFrom } from 'rxjs';
 
+import { ADMIN_ERROR_MESSAGES } from '../shared/admin-error.messages';
 import { adminErrorMessage } from '../shared/admin-error-message';
+import { ORG_LOGO_FIELD_MESSAGES } from './org-logo-field.messages';
 
 /** Organization logo: preview, upload with client validation (PNG, JPEG, WebP, at most 2 MB) and removal. */
 @Component({
@@ -34,6 +41,9 @@ export class OrgLogoField {
   readonly organizationId = input.required<string>();
   readonly organizationName = input.required<string>();
   readonly canEdit = input(false, { transform: booleanAttribute });
+
+  protected readonly t = injectMessages(ORG_LOGO_FIELD_MESSAGES);
+  private readonly adminTexts = injectMessages(ADMIN_ERROR_MESSAGES);
 
   protected readonly logoUrl = this.admin.logoUrl;
   protected readonly busy = signal(false);
@@ -60,11 +70,11 @@ export class OrgLogoField {
       .subscribe({
         next: () => {
           this.busy.set(false);
-          this.notify.success('Logo actualizado');
+          this.notify.success(this.t().updated);
         },
         error: (error: unknown) => {
           this.busy.set(false);
-          this.notify.error(adminErrorMessage(error, 'No se pudo subir el logo.'));
+          this.notify.error(adminErrorMessage(error, this.t().uploadFallback, this.adminTexts()));
         },
       });
   }
@@ -73,10 +83,10 @@ export class OrgLogoField {
     this.busy.set(true);
     firstValueFrom(this.admin.removeLogo(this.organizationId()))
       .then(() => {
-        this.notify.success('Logo eliminado');
+        this.notify.success(this.t().removed);
       })
       .catch((error: unknown) => {
-        this.notify.error(adminErrorMessage(error, 'No se pudo quitar el logo.'));
+        this.notify.error(adminErrorMessage(error, this.t().removeFallback, this.adminTexts()));
       })
       .finally(() => {
         this.busy.set(false);
