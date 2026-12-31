@@ -25,7 +25,8 @@ type boardResponse struct {
 
 type contentResponse struct {
 	boardResponse
-	Lists []listResponse `json:"lists"`
+	Lists  []listResponse  `json:"lists"`
+	Labels []labelResponse `json:"labels"`
 }
 
 type listResponse struct {
@@ -46,6 +47,14 @@ type cardResponse struct {
 	Version     int       `json:"version"`
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
+
+	DueDate      *string     `json:"due_date"`
+	Done         bool        `json:"done"`
+	LabelIDs     []uuid.UUID `json:"label_ids"`
+	AssigneeIDs  []uuid.UUID `json:"assignee_ids"`
+	Tasks        int         `json:"tasks"`
+	TasksDone    int         `json:"tasks_done"`
+	CommentCount int         `json:"comment_count"`
 }
 
 type memberResponse struct {
@@ -71,12 +80,25 @@ func toCard(c domain.Card) cardResponse {
 	return cardResponse{
 		ID: c.ID, BoardID: c.BoardID, ListID: c.ListID, Title: c.Title, Description: c.Description,
 		Archived: c.ArchivedAt != nil, Version: c.Version, CreatedAt: c.CreatedAt, UpdatedAt: c.UpdatedAt,
+		DueDate: c.DueDate, Done: c.Done, LabelIDs: ids(c.LabelIDs), AssigneeIDs: ids(c.AssigneeIDs),
+		Tasks: c.Tasks, TasksDone: c.TasksDone, CommentCount: c.CommentCount,
 	}
+}
+
+// ids never serialises as null.
+func ids(values []uuid.UUID) []uuid.UUID {
+	if values == nil {
+		return []uuid.UUID{}
+	}
+	return values
 }
 
 // toContent nests the cards in their lists; both arrive in order.
 func toContent(content usecase.BoardContent) contentResponse {
-	out := contentResponse{boardResponse: toBoard(content.BoardView), Lists: make([]listResponse, len(content.Lists))}
+	out := contentResponse{boardResponse: toBoard(content.BoardView), Lists: make([]listResponse, len(content.Lists)), Labels: make([]labelResponse, len(content.Labels))}
+	for i, l := range content.Labels {
+		out.Labels[i] = toLabel(l)
+	}
 	index := make(map[uuid.UUID]int, len(content.Lists))
 	for i, l := range content.Lists {
 		out.Lists[i] = toList(l)
