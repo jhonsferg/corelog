@@ -25,20 +25,6 @@ export interface BoardSprintChip {
   readonly overdue: boolean;
 }
 
-const SWIMLANE_OPTIONS: readonly SelectFieldOption[] = [
-  { value: 'none', label: 'Sin carriles' },
-  { value: 'assignee', label: 'Por responsable' },
-  { value: 'epic', label: 'Por épica' },
-  { value: 'story', label: 'Por historia' },
-  { value: 'query', label: 'Por consulta' },
-];
-
-const ESTIMATIONS: readonly { value: BoardEstimation; label: string }[] = [
-  { value: 'story_points', label: 'Puntos' },
-  { value: 'issue_count', label: 'Incidencias' },
-  { value: 'time', label: 'Horas' },
-];
-
 /** One choice of the estimation toggle. */
 interface EstimationOption {
   readonly value: BoardEstimation;
@@ -82,8 +68,6 @@ export class BoardToolbar {
   readonly deleteBoardRequested = output<void>();
 
   protected readonly t = injectMessages(BOARD_TOOLBAR_MESSAGES);
-  protected readonly swimlaneOptions = SWIMLANE_OPTIONS;
-  protected readonly estimations = ESTIMATIONS;
   protected readonly swimlaneChoices = computed<readonly SelectFieldOption[]>(() => {
     const labels = this.t().swimlanes;
     return [
