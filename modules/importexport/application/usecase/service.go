@@ -40,7 +40,9 @@ type Deps struct {
 	Searcher  port.Searcher
 	Reader    port.Reader
 	Publisher events.Publisher // optional
-	Clock     clock.Clock
+	// Sources parses the exports of other tools. Optional: without it only CSV uploads are accepted.
+	Sources port.SourceParser
+	Clock   clock.Clock
 }
 
 // Service implements port.Service and the background runner.
@@ -51,11 +53,41 @@ var _ port.Service = (*Service)(nil)
 // NewService returns the service.
 func NewService(d Deps) *Service { return &Service{Deps: d} }
 
-// Upload parses the file, stores it and returns the preview. The job waits in "validating" for its mapping.
+// Upload parses a CSV file, stores it and returns the preview. The job waits in "validating" for its mapping.
 func (s *Service) Upload(ctx context.Context, actorID uuid.UUID, role string, projectID uuid.UUID, fileName string, data []byte) (port.Preview, error) {
+	return s.UploadSource(ctx, actorID, role, projectID, fileName, domain.SourceCSV, data)
+}
+
+// UploadSource stores an export and returns its preview. A CSV is stored as it is. An export of another tool is parsed
+// and converted into the CSV table the import flow reads, and that table is stored, so the rest of the flow is the same.
+func (s *Service) UploadSource(ctx context.Context, actorID uuid.UUID, role string, projectID uuid.UUID, fileName, source string, data []byte) (port.Preview, error) {
 	if err := s.Auth.Authorize(ctx, ActionImport, actorID, role, projectID); err != nil {
 		return port.Preview{}, err
 	}
+	name := strings.ToLower(strings.TrimSpace(source))
+	if name == "" || name == domain.SourceCSV {
+		return s.store(ctx, actorID, projectID, fileName, domain.SourceCSV, data, nil)
+	}
+	ext, ok := domain.ExternalSource(name)
+	if !ok {
+		return port.Preview{}, domain.ErrUnknownSource
+	}
+	if s.Sources == nil {
+		return port.Preview{}, apperror.New(apperror.KindInternal, "la importacion desde otras herramientas no esta disponible")
+	}
+	ws, err := s.Sources.Parse(ext, bytes.NewReader(data))
+	if err != nil {
+		return port.Preview{}, err
+	}
+	csvData, warnings, err := domain.WorkspaceCSV(ws)
+	if err != nil {
+		return port.Preview{}, apperror.Wrap(apperror.KindInternal, "no se pudo convertir la exportacion", err)
+	}
+	return s.store(ctx, actorID, projectID, fileName, name, csvData, warnings)
+}
+
+// store validates the CSV, saves it as the file of a new job and returns the preview.
+func (s *Service) store(ctx context.Context, actorID uuid.UUID, projectID uuid.UUID, fileName, source string, data []byte, warnings []string) (port.Preview, error) {
 	table, err := domain.ParseCSV(data)
 	if err != nil {
 		return port.Preview{}, err
@@ -68,7 +100,7 @@ func (s *Service) Upload(ctx context.Context, actorID uuid.UUID, role string, pr
 		return port.Preview{}, apperror.Wrap(apperror.KindInternal, "no se pudo guardar el archivo", err)
 	}
 	suggested := domain.SuggestMapping(table.Header)
-	job := port.Job{ProjectID: projectID, UserID: actorID, Source: "csv", Status: domain.StatusValidating, TotalRows: len(table.Rows),
+	job := port.Job{ProjectID: projectID, UserID: actorID, Source: source, Status: domain.StatusValidating, TotalRows: len(table.Rows),
 		FileName: cleanName(fileName), Mapping: suggested, FileRef: key, CreatedAt: s.Clock.Now()}
 	if err := s.Repo.Create(ctx, &job); err != nil {
 		_ = s.Files.Delete(ctx, job.FileRef)
@@ -85,8 +117,11 @@ func (s *Service) Upload(ctx context.Context, actorID uuid.UUID, role string, pr
 			rows[i][j] = domain.Sanitize(c)
 		}
 	}
+	if warnings == nil {
+		warnings = []string{}
+	}
 	return port.Preview{JobID: job.ID, Columns: table.Header, SampleRows: rows, SuggestedMapping: suggested,
-		TotalRows: len(table.Rows), Delimiter: string(table.Delimiter)}, nil
+		TotalRows: len(table.Rows), Delimiter: string(table.Delimiter), Warnings: warnings}, nil
 }
 
 func cleanName(n string) string {
