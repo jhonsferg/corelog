@@ -4,13 +4,22 @@ import {
   asApiError,
   MeetingApiService,
   type MeetingJoinResult,
+  type MeetingLobbyRequest,
   type MeetingLobbyStatus,
   type MeetingParticipant,
   type MeetingPreflight,
   type MeetingRole,
   type MeetingTrackSource,
 } from '@corelog/core';
-import { firstValueFrom, Observable, Subscription } from 'rxjs';
+import {
+  catchError,
+  EMPTY,
+  firstValueFrom,
+  Observable,
+  Subscription,
+  switchMap,
+  timer,
+} from 'rxjs';
 
 import {
   CAMERA_ERROR_MESSAGE,
@@ -18,10 +27,13 @@ import {
   type MeetingCallOptions,
   type MeetingTile,
 } from './meeting-call';
-import { isMediaUnavailable, meetingErrorMessage } from './meeting-format';
+import { isMediaUnavailable, isModerator, meetingErrorMessage } from './meeting-format';
 
 /** Time between two looks at the lobby ticket while a member waits. */
 export const LOBBY_POLL_INTERVAL_MS = 3000;
+
+/** Time between two looks at the lobby requests, while a host or co-host is in the call. */
+export const LOBBY_REQUESTS_POLL_INTERVAL_MS = 3000;
 
 /** Where the member is in the screen. */
 export type MeetingPhase = 'preview' | 'joining' | 'waiting' | 'in-call' | 'left' | 'ended';
@@ -65,6 +77,7 @@ export class MeetingRoomStore implements OnDestroy {
   private lobbyTicket: string | null = null;
   private options: MeetingCallOptions = { microphone: true, camera: false };
   private previewToken = 0;
+  private lobbyWatch: Subscription | null = null;
 
   private readonly preflightState = signal<MeetingPreflight | null>(null);
   private readonly loadStatusState = signal<'loading' | 'ready' | 'failed'>('loading');
@@ -81,6 +94,7 @@ export class MeetingRoomStore implements OnDestroy {
   private readonly previewStreamState = signal<MediaStream | null>(null);
   private readonly previewCameraState = signal(false);
   private readonly previewErrorState = signal<string | null>(null);
+  private readonly lobbyRequestsState = signal<readonly MeetingLobbyRequest[]>([]);
 
   readonly preflight = this.preflightState.asReadonly();
   readonly loadStatus = this.loadStatusState.asReadonly();
@@ -98,6 +112,8 @@ export class MeetingRoomStore implements OnDestroy {
   readonly previewStream = this.previewStreamState.asReadonly();
   readonly previewCamera = this.previewCameraState.asReadonly();
   readonly previewError = this.previewErrorState.asReadonly();
+  /** Requests waiting in the lobby, oldest first. Filled only for a host or co-host in the call. */
+  readonly lobbyRequests = this.lobbyRequestsState.asReadonly();
   /** Role of the signed-in member in the open session; null until the participant list answers. */
   readonly myRole = computed<MeetingRole | null>(() => {
     const id = this.myParticipantIdState();
@@ -114,6 +130,7 @@ export class MeetingRoomStore implements OnDestroy {
           this.epoch++;
           this.exitMessageState.set(CALL_CLOSED_MESSAGE);
           this.phaseState.set('ended');
+          this.stopLobbyWatch();
         }
       });
     });
@@ -210,6 +227,7 @@ export class MeetingRoomStore implements OnDestroy {
     this.epoch++;
     this.requests.unsubscribe();
     this.requests = new Subscription();
+    this.stopLobbyWatch();
     this.lobbyTicket = null;
     this.phaseState.set('left');
     this.exitMessageState.set(LEFT_MESSAGE);
@@ -227,6 +245,7 @@ export class MeetingRoomStore implements OnDestroy {
       this.epoch++;
       this.phaseState.set('ended');
       this.exitMessageState.set(ENDED_BY_YOU_MESSAGE);
+      this.stopLobbyWatch();
       await this.call.disconnect();
       this.participantsState.set([]);
     } catch (error) {
@@ -263,10 +282,35 @@ export class MeetingRoomStore implements OnDestroy {
     this.track(
       this.api.listParticipants(this.slug).subscribe({
         next: (list) => {
-          if (epoch === this.epoch) this.participantsState.set(list);
+          if (epoch !== this.epoch) return;
+          this.participantsState.set(list);
+          this.syncLobbyWatch();
         },
         error: () => undefined,
       }),
+    );
+  }
+
+  /** Host or co-host: admits a request waiting in the lobby. */
+  async admit(request: MeetingLobbyRequest): Promise<void> {
+    await this.decide(request, () => this.api.admit(this.slug, request.id));
+  }
+
+  /** Host or co-host: denies a request waiting in the lobby. */
+  async deny(request: MeetingLobbyRequest): Promise<void> {
+    await this.decide(request, () => this.api.deny(this.slug, request.id));
+  }
+
+  /** Reads the requests waiting in the lobby once. A failure keeps the last list. */
+  refreshLobbyRequests(): void {
+    const epoch = this.epoch;
+    this.track(
+      this.api
+        .listLobbyRequests(this.slug)
+        .pipe(catchError(() => EMPTY))
+        .subscribe((list) => {
+          if (epoch === this.epoch) this.lobbyRequestsState.set(list);
+        }),
     );
   }
 
@@ -281,6 +325,7 @@ export class MeetingRoomStore implements OnDestroy {
     this.requests.unsubscribe();
     this.requests = new Subscription();
     this.stopPreview();
+    this.stopLobbyWatch();
     const ticket = this.lobbyTicket;
     this.lobbyTicket = null;
     if (ticket && this.slug && this.phase() === 'waiting') {
@@ -296,6 +341,40 @@ export class MeetingRoomStore implements OnDestroy {
     this.preflightState.set(null);
     this.loadFailureState.set(null);
     void this.call.disconnect();
+  }
+
+  /** Polls the lobby while the member is in the call and may moderate; stops otherwise. */
+  private syncLobbyWatch(): void {
+    if (this.phase() === 'in-call' && isModerator(this.myRole())) {
+      this.startLobbyWatch();
+    } else {
+      this.stopLobbyWatch();
+    }
+  }
+
+  private startLobbyWatch(): void {
+    if (this.lobbyWatch) return;
+    const slug = this.slug;
+    this.lobbyWatch = timer(0, LOBBY_REQUESTS_POLL_INTERVAL_MS)
+      .pipe(switchMap(() => this.api.listLobbyRequests(slug).pipe(catchError(() => EMPTY))))
+      .subscribe((list) => this.lobbyRequestsState.set(list));
+  }
+
+  private stopLobbyWatch(): void {
+    this.lobbyWatch?.unsubscribe();
+    this.lobbyWatch = null;
+    this.lobbyRequestsState.set([]);
+  }
+
+  /** Runs a moderation action on a lobby request, then reads the lobby again. */
+  private async decide(
+    request: MeetingLobbyRequest,
+    action: () => Observable<void>,
+  ): Promise<void> {
+    await this.moderate(action, () =>
+      this.lobbyRequestsState.update((list) => list.filter((item) => item.id !== request.id)),
+    );
+    this.refreshLobbyRequests();
   }
 
   private onJoinResult(result: MeetingJoinResult, epoch: number): void {
@@ -326,6 +405,7 @@ export class MeetingRoomStore implements OnDestroy {
     }
     if (epoch !== this.epoch) return;
     this.phaseState.set('in-call');
+    this.syncLobbyWatch();
     this.refreshParticipants();
   }
 
