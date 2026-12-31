@@ -1,5 +1,5 @@
 @if (hierarchyLevel() !== -1) {
-  <app-section title="Incidencias hijas" class="issue-relations" data-testid="issue-children">
+  <app-section [title]="t().childrenSection" class="issue-relations" data-testid="issue-children">
     @if (loading()) {
       <app-loading-skeleton variant="card" />
     } @else if (error(); as message) {
@@ -8,26 +8,26 @@
       @if (children(); as data) {
         @if (data.total > 0) {
           <app-progress-bar
-            label="Completado"
+            [label]="t().progress"
             tone="success"
             [value]="data.percent"
             data-testid="children-progress"
           />
-          <p class="issue-relations__count">{{ data.done }} de {{ data.total }} hechas</p>
+          <p class="issue-relations__count">{{ t().countOf(data.done, data.total) }}</p>
           <ul class="issue-relations__list">
             @for (child of data.children; track child.id) {
               <li class="issue-relations__item" data-testid="child-item">
                 <a class="issue-relations__key" [routerLink]="pathOf(child.key)">{{ child.key }}</a>
                 <span class="issue-relations__summary">{{ child.summary }}</span>
                 <span class="issue-relations__muted">{{
-                  child.assigneeName ?? 'Sin asignar'
+                  child.assigneeName ?? t().unassigned
                 }}</span>
                 <app-status-tag [status]="statusOf(child.status)" />
               </li>
             }
           </ul>
         } @else {
-          <p class="issue-relations__empty">Esta incidencia no tiene hijas</p>
+          <p class="issue-relations__empty">{{ t().noChildren }}</p>
         }
       }
       @if (canAddChild()) {
@@ -37,15 +37,15 @@
             type="text"
             name="subtask"
             maxlength="255"
-            placeholder="Resumen de la nueva subtarea"
-            aria-label="Resumen de la nueva subtarea"
+            [placeholder]="t().subtaskPlaceholder"
+            [attr.aria-label]="t().subtaskPlaceholder"
             [ngModel]="newSubtask()"
             (ngModelChange)="newSubtask.set($event)"
             [disabled]="adding()"
           />
           <p-button
             type="submit"
-            label="Agregar subtarea"
+            [label]="t().addSubtask"
             icon="pi pi-plus"
             severity="secondary"
             [outlined]="true"
@@ -59,11 +59,11 @@
   </app-section>
 }
 
-<app-section title="Vínculos" class="issue-relations" data-testid="issue-links">
+<app-section [title]="t().linksSection" class="issue-relations" data-testid="issue-links">
   <div appSectionActions>
     @if (canLink()) {
       <p-button
-        label="Vincular incidencia"
+        [label]="t().linkIssue"
         icon="pi pi-link"
         severity="secondary"
         [outlined]="true"
@@ -76,7 +76,7 @@
   @if (loading()) {
     <app-loading-skeleton variant="card" />
   } @else if (groups().length === 0) {
-    <p class="issue-relations__empty">Aún no hay vínculos</p>
+    <p class="issue-relations__empty">{{ t().noLinks }}</p>
   } @else {
     @for (group of groups(); track group.label) {
       <h3 class="issue-relations__group">{{ group.label }}</h3>
@@ -94,8 +94,8 @@
                 severity="secondary"
                 [text]="true"
                 class="touch-target"
-                ariaLabel="Quitar vínculo con {{ link.issue.key }}"
-                appTooltip="Quitar vínculo"
+                [ariaLabel]="t().removeLinkLabel(link.issue.key)"
+                [appTooltip]="t().removeLinkTooltip"
                 (onClick)="removeLink(link)"
               />
             }
@@ -108,7 +108,7 @@
 
 <app-dialog
   size="md"
-  heading="Vincular incidencia"
+  [heading]="t().linkIssue"
   [open]="linkOpen()"
   (closeRequested)="closeLink()"
 >
@@ -116,23 +116,23 @@
     @if (linkError(); as message) {
       <p-message severity="error" [closable]="false" role="alert">{{ message }}</p-message>
     }
-    <app-field-row #kindRow label="Tipo de vínculo" [required]="true">
+    <app-field-row #kindRow [label]="t().linkKind" [required]="true">
       <app-select-field
         [inputId]="kindRow.controlId"
         [options]="kindOptions"
-        ariaLabel="Tipo de vínculo"
+        [ariaLabel]="t().linkKind"
         [ngModel]="linkKind()"
         [ngModelOptions]="{ standalone: true }"
         (ngModelChange)="linkKind.set($event)"
       />
     </app-field-row>
-    <app-field-row label="Incidencia" [required]="true">
+    <app-field-row [label]="t().issue" [required]="true">
       <app-issue-picker [excludeId]="issueId()" [(value)]="linkTarget" />
     </app-field-row>
   </form>
   <p-button
     dialogFooter
-    label="Cancelar"
+    [label]="t().cancel"
     severity="secondary"
     [text]="true"
     class="touch-target"
@@ -141,7 +141,7 @@
   />
   <p-button
     dialogFooter
-    label="Vincular"
+    [label]="t().link"
     class="touch-target"
     data-testid="link-submit"
     [loading]="linkSaving()"
