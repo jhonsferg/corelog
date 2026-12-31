@@ -15,8 +15,7 @@ export const CHOOSE_STEP_MESSAGES = defineMessages(
   },
   {
     createTitle: 'Create organization',
-    createText:
-      'Create a new space for your projects, teams and issues. You will be its owner.',
+    createText: 'Create a new space for your projects, teams and issues. You will be its owner.',
     createButton: 'Create organization',
     joinTitle: 'Join with an invitation',
     joinText: 'Paste the link you were sent to join an existing organization.',
