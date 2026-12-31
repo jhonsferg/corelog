@@ -84,13 +84,6 @@ export function columnLabel(key: string, texts: GadgetFormatTexts = DEFAULT_TEXT
   return (texts.columns as Readonly<Record<string, string>>)[key] ?? key;
 }
 
-/** Spanish names of the favorite types, until every gadget reads them from its texts. */
-export const FAVORITE_TYPE_LABELS: Readonly<Record<string, string>> =
-  GADGET_FORMAT_MESSAGES.es.favoriteTypes;
-
-/** Spanish names of the list columns, until every gadget reads them from its texts. */
-export const COLUMN_LABELS: Readonly<Record<string, string>> = GADGET_FORMAT_MESSAGES.es.columns;
-
 /** Label of a statistics group that has no value ("Sin valor" and similar). */
 export function groupLabel(label: string, texts: GadgetFormatTexts = DEFAULT_TEXTS): string {
   return label.trim() === '' ? texts.noValue : label;
