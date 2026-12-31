@@ -66,9 +66,7 @@ import { FiltersSidebar } from '../issue-navigator/filters-sidebar';
 import {
   BASIC_PARAM_NAMES,
   DEFAULT_ORDER,
-  NAVIGATOR_COLUMNS,
   NavigatorMode,
-  SORT_FIELDS,
   csvCell,
   filtersToParams,
   navigatorColumns,
@@ -87,10 +85,6 @@ const DEFAULT_PAGE_SIZE = 50;
 /** Delay between the last keystroke of the advanced query and its validation, in milliseconds. */
 export const VALIDATE_DEBOUNCE_MS = 400;
 
-const MODES: Array<{ value: NavigatorMode; label: string }> = [
-  { value: 'basic', label: 'Básico' },
-  { value: 'advanced', label: 'Avanzado' },
-];
 
 /** Basic parameters cleared when the query moves to the advanced text, and the other way around. */
 const CLEAR_BASIC: Readonly<Record<string, null>> = Object.fromEntries(
@@ -149,9 +143,6 @@ export class IssuesListPage {
   protected readonly t = injectMessages(ISSUES_LIST_PAGE_MESSAGES);
   private readonly fieldTitles = injectMessages(NAVIGATOR_FIELD_MESSAGES);
 
-  protected readonly modes = MODES;
-  protected readonly sortFields = [...SORT_FIELDS];
-  protected readonly columnOptions = [...NAVIGATOR_COLUMNS];
   protected readonly modeOptions = computed<Array<{ value: NavigatorMode; label: string }>>(() => [
     { value: 'basic', label: this.t().modeBasic },
     { value: 'advanced', label: this.t().modeAdvanced },
