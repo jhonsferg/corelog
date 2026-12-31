@@ -8,6 +8,10 @@ import {
   KanbanBoardContent,
   KanbanBoardInput,
   KanbanCard,
+  KanbanCardDetail,
+  KanbanChecklist,
+  KanbanComment,
+  KanbanLabel,
   KanbanList,
   KanbanMember,
   KanbanRole,
@@ -17,8 +21,33 @@ interface BoardDto extends Omit<KanbanBoard, 'organizationId'> {
   organization_id: string;
 }
 
-interface CardDto extends Omit<KanbanCard, 'listId'> {
+interface CardDto {
+  id: string;
   list_id: string;
+  title: string;
+  description: string;
+  archived: boolean;
+  version: number;
+  due_date?: string | null;
+  done?: boolean;
+  label_ids?: string[];
+  assignee_ids?: string[];
+  tasks?: number;
+  tasks_done?: number;
+  comment_count?: number;
+}
+
+interface CommentDto {
+  id: string;
+  author_id: string | null;
+  author_name: string;
+  body: string;
+  created_at: string;
+}
+
+interface CardDetailDto extends CardDto {
+  checklists: KanbanChecklist[] | null;
+  comments: CommentDto[] | null;
 }
 
 interface ListDto extends Omit<KanbanList, 'cards'> {
@@ -27,6 +56,7 @@ interface ListDto extends Omit<KanbanList, 'cards'> {
 
 interface ContentDto extends BoardDto {
   lists: ListDto[] | null;
+  labels?: KanbanLabel[] | null;
 }
 
 interface MemberDto {
@@ -39,8 +69,32 @@ function toBoard({ organization_id, ...dto }: BoardDto): KanbanBoard {
   return { ...dto, organizationId: organization_id };
 }
 
-function toCard({ list_id, ...dto }: CardDto): KanbanCard {
-  return { ...dto, listId: list_id };
+function toCard(dto: CardDto): KanbanCard {
+  return {
+    id: dto.id,
+    listId: dto.list_id,
+    title: dto.title,
+    description: dto.description,
+    archived: dto.archived,
+    version: dto.version,
+    dueDate: dto.due_date ?? null,
+    done: dto.done ?? false,
+    labelIds: dto.label_ids ?? [],
+    assigneeIds: dto.assignee_ids ?? [],
+    tasks: dto.tasks ?? 0,
+    tasksDone: dto.tasks_done ?? 0,
+    commentCount: dto.comment_count ?? 0,
+  };
+}
+
+function toComment(dto: CommentDto): KanbanComment {
+  return {
+    id: dto.id,
+    authorId: dto.author_id,
+    authorName: dto.author_name,
+    body: dto.body,
+    createdAt: dto.created_at,
+  };
 }
 
 function toList(dto: ListDto): KanbanList {
@@ -68,9 +122,10 @@ export class KanbanApiService {
   getBoard(id: string, includeArchived = false): Observable<KanbanBoardContent> {
     const query = includeArchived ? '?include_archived=true' : '';
     return this.http.get<{ data: ContentDto }>(`${this.board(id)}${query}`).pipe(
-      map(({ data: { lists, ...board } }) => ({
+      map(({ data: { lists, labels, ...board } }) => ({
         ...toBoard(board),
         lists: (lists ?? []).map(toList),
+        labels: labels ?? [],
       })),
     );
   }
@@ -145,6 +200,75 @@ export class KanbanApiService {
 
   deleteCard(id: string): Observable<void> {
     return this.http.delete<void>(this.card(id));
+  }
+
+  getCard(id: string): Observable<KanbanCardDetail> {
+    return this.http.get<{ data: CardDetailDto }>(this.card(id)).pipe(
+      map(({ data }) => ({
+        ...toCard(data),
+        checklists: data.checklists ?? [],
+        comments: (data.comments ?? []).map(toComment),
+      })),
+    );
+  }
+
+  createLabel(boardId: string, name: string, color: string): Observable<unknown> {
+    return this.http.post(`${this.board(boardId)}/labels`, { name, color });
+  }
+
+  deleteLabel(id: string): Observable<unknown> {
+    return this.http.delete(this.item('labels', id));
+  }
+
+  setCardLabels(cardId: string, labelIds: readonly string[]): Observable<unknown> {
+    return this.http.put(`${this.card(cardId)}/labels`, { label_ids: labelIds });
+  }
+
+  setCardAssignees(cardId: string, userIds: readonly string[]): Observable<unknown> {
+    return this.http.put(`${this.card(cardId)}/assignees`, { user_ids: userIds });
+  }
+
+  setCardDue(cardId: string, dueDate: string | null, done: boolean): Observable<unknown> {
+    return this.http.put(`${this.card(cardId)}/due`, { due_date: dueDate, done });
+  }
+
+  createChecklist(cardId: string, title: string): Observable<unknown> {
+    return this.http.post(`${this.card(cardId)}/checklists`, { title });
+  }
+
+  deleteChecklist(id: string): Observable<unknown> {
+    return this.http.delete(this.item('checklists', id));
+  }
+
+  createChecklistItem(checklistId: string, text: string): Observable<unknown> {
+    return this.http.post(`${this.item('checklists', checklistId)}/items`, { text });
+  }
+
+  updateChecklistItem(
+    id: string,
+    patch: { readonly text?: string; readonly done?: boolean },
+  ): Observable<unknown> {
+    return this.http.patch(this.item('checklist-items', id), patch);
+  }
+
+  deleteChecklistItem(id: string): Observable<unknown> {
+    return this.http.delete(this.item('checklist-items', id));
+  }
+
+  createComment(cardId: string, body: string): Observable<unknown> {
+    return this.http.post(`${this.card(cardId)}/comments`, { body });
+  }
+
+  updateComment(id: string, body: string): Observable<unknown> {
+    return this.http.patch(this.item('comments', id), { body });
+  }
+
+  deleteComment(id: string): Observable<unknown> {
+    return this.http.delete(this.item('comments', id));
+  }
+
+  private item(collection: string, id: string): string {
+    return `${this.baseUrl}/${collection}/${encodeURIComponent(id)}`;
   }
 
   private board(id: string): string {
