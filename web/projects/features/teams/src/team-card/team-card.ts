@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Team } from '@corelog/core';
+import { Team, injectMessages } from '@corelog/core';
 
-import { TeamTile } from '../team-tile/team-tile';
+import { TEAM_COMMON_MESSAGES } from '../shared/team-common.messages';
 import { memberCountText } from '../shared/team-messages';
+import { TeamTile } from '../team-tile/team-tile';
+import { TEAM_CARD_MESSAGES } from './team-card.messages';
 
 /**
  * Card of a team in the list. The whole card is the link to the team page. It shows the member count only:
@@ -19,5 +21,10 @@ import { memberCountText } from '../shared/team-messages';
 export class TeamCard {
   readonly team = input.required<Team>();
 
-  protected readonly memberCount = computed(() => memberCountText(this.team().memberCount));
+  protected readonly t = injectMessages(TEAM_CARD_MESSAGES);
+  private readonly common = injectMessages(TEAM_COMMON_MESSAGES);
+
+  protected readonly memberCount = computed(() =>
+    memberCountText(this.team().memberCount, this.common()),
+  );
 }
