@@ -13,12 +13,14 @@ import {
 import { RouterLink } from '@angular/router';
 import {
   BreakpointService,
-  issueStatusView,
-  IssueStatusCategory,
   Issue,
+  IssueStatusCategory,
+  LanguageService,
+  injectMessages,
   issueKeyOf,
-  shortIssueKeyOf,
   issuePath,
+  issueStatusView,
+  shortIssueKeyOf,
 } from '@corelog/core';
 import {
   DataTable,
@@ -35,26 +37,30 @@ import { PriorityTag } from '@corelog/ui/priority-tag';
 import { AppTooltip } from '@corelog/ui/tooltip';
 import { UserChip } from '@corelog/ui/user-chip';
 
+import { ISSUE_LIST_MESSAGES, IssueListColumnTitles } from './issue-list.messages';
 import { relativeTime } from './relative-time';
 
 /** Below this width the updated-date column is left out so the remaining columns fit. */
 const NARROW_TABLE_QUERY = '(max-width: 1023.98px)';
 
-const ALL_COLUMNS: DataTableColumn[] = [
-  { key: 'key', title: 'Clave', hideable: true },
-  { key: 'summary', title: 'Resumen', field: 'summary', ellipsis: true },
-  { key: 'type', title: 'Tipo', hideable: true },
-  { key: 'status', title: 'Estado', hideable: true },
-  { key: 'priority', title: 'Prioridad', hideable: true },
-  { key: 'assignee', title: 'Responsable', hideable: true },
-  { key: 'reporter', title: 'Informante', hideable: true },
-  { key: 'project', title: 'Proyecto', hideable: true },
-  { key: 'labels', title: 'Etiquetas', hideable: true },
-  { key: 'points', title: 'Puntos', hideable: true, align: 'right' },
-  { key: 'due', title: 'Vencimiento', hideable: true },
-  { key: 'created', title: 'Creada', hideable: true },
-  { key: 'updated', title: 'Actualizado', hideable: true },
-];
+/** Every column, with its title in the current language. */
+function allColumns(titles: IssueListColumnTitles): DataTableColumn[] {
+  return [
+    { key: 'key', title: titles.key, hideable: true },
+    { key: 'summary', title: titles.summary, field: 'summary', ellipsis: true },
+    { key: 'type', title: titles.type, hideable: true },
+    { key: 'status', title: titles.status, hideable: true },
+    { key: 'priority', title: titles.priority, hideable: true },
+    { key: 'assignee', title: titles.assignee, hideable: true },
+    { key: 'reporter', title: titles.reporter, hideable: true },
+    { key: 'project', title: titles.project, hideable: true },
+    { key: 'labels', title: titles.labels, hideable: true },
+    { key: 'points', title: titles.points, hideable: true, align: 'right' },
+    { key: 'due', title: titles.due, hideable: true },
+    { key: 'created', title: titles.created, hideable: true },
+    { key: 'updated', title: titles.updated, hideable: true },
+  ];
+}
 
 /** The columns shown when the caller does not choose them. */
 const DEFAULT_COLUMN_KEYS: readonly string[] = [
@@ -89,6 +95,8 @@ export class IssueList {
   private readonly datePipe = new DatePipe(inject(LOCALE_ID));
   private readonly breakpoints = inject(BreakpointService);
   private readonly narrow = this.breakpoints.matches(NARROW_TABLE_QUERY);
+  private readonly language = inject(LanguageService).language;
+  protected readonly t = injectMessages(ISSUE_LIST_MESSAGES);
 
   readonly issues = input.required<Issue[]>();
   readonly loading = input(false);
@@ -112,7 +120,7 @@ export class IssueList {
   protected readonly columns = computed<DataTableColumn[]>(() => {
     const chosen = this.columnKeys();
     const wanted = new Set(chosen ?? DEFAULT_COLUMN_KEYS);
-    return ALL_COLUMNS.filter(
+    return allColumns(this.t().columns).filter(
       (column) =>
         wanted.has(column.key) && !(chosen === null && this.narrow() && column.key === 'updated'),
     ).map((column) => (chosen === null ? column : { ...column, hideable: false }));
@@ -128,7 +136,7 @@ export class IssueList {
 
   protected updatedText(issue: Issue): string {
     return (
-      relativeTime(issue.updatedAt) ??
+      relativeTime(issue.updatedAt, new Date(), this.language()) ??
       this.datePipe.transform(issue.updatedAt, 'dd/MM/yyyy') ??
       issue.updatedAt
     );
