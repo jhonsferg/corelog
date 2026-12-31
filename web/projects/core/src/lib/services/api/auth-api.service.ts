@@ -157,7 +157,8 @@ export class AuthApiService {
       .post<{ data: AuthResponseDto | ChallengeDto }>(
         `${this.baseUrl}/auth/login`,
         { email: payload.email, password: payload.password },
-        { context: publicRequest() },
+        // The answer sets the refresh cookie, which a cross-origin request only keeps with credentials.
+        { context: publicRequest(), withCredentials: true },
       )
       .pipe(
         map(({ data }): AuthSession | TwoFactorChallenge =>
