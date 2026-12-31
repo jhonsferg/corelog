@@ -11,6 +11,8 @@ servers:
   - url: http://localhost:8080/api/v1
     description: Local development server
 tags:
+  - name: kanban
+    description: Lightweight boards of an organization, separate from the project boards
   - name: dashboards
     description: Dashboards with gadgets, sharing and data per gadget
   - name: roadmap
@@ -9804,6 +9806,447 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
+  /kanban/boards:
+    parameters:
+      - {name: X-Organization-ID, in: header, required: true, description: Active organization, schema: {type: string, format: uuid}}
+    get:
+      tags: [kanban]
+      operationId: listKanbanBoards
+      summary: Boards of the active organization that the caller can see
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/KanbanBoard'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    post:
+      tags: [kanban]
+      operationId: createKanbanBoard
+      summary: Create a board in the active organization; the creator owns it
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KanbanBoardCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/KanbanBoard'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /kanban/boards/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      tags: [kanban]
+      operationId: getKanbanBoard
+      summary: A board with its lists and cards, in order
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/KanbanBoardContent'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [kanban]
+      operationId: updateKanbanBoard
+      summary: Change, archive or restore a board (owners)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KanbanBoardUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/KanbanBoard'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [kanban]
+      operationId: deleteKanbanBoard
+      summary: Delete a board with everything in it (owners)
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Done
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /kanban/boards/{id}/members:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      tags: [kanban]
+      operationId: listKanbanMembers
+      summary: People with an explicit role on the board
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/KanbanMember'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /kanban/boards/{id}/members/{user_id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      - {name: user_id, in: path, required: true, schema: {type: string, format: uuid}}
+    put:
+      tags: [kanban]
+      operationId: setKanbanMember
+      summary: Give an organization member a role on the board (owners)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KanbanRoleBody'
+      responses:
+        '204':
+          description: Done
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [kanban]
+      operationId: removeKanbanMember
+      summary: Remove the role of a person (owners)
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Done
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /kanban/boards/{id}/lists:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      tags: [kanban]
+      operationId: createKanbanList
+      summary: Add a list at the end of the board (editors)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KanbanListCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/KanbanList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /kanban/lists/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    patch:
+      tags: [kanban]
+      operationId: updateKanbanList
+      summary: Rename, archive or restore a list (editors)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KanbanListUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/KanbanList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /kanban/lists/{id}/move:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      tags: [kanban]
+      operationId: moveKanbanList
+      summary: Put a list after another one, or first (editors)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KanbanListMove'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/KanbanList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /kanban/lists/{id}/cards:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      tags: [kanban]
+      operationId: createKanbanCard
+      summary: Add a card at the end of a list (editors)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KanbanCardCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/KanbanCard'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /kanban/cards/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      tags: [kanban]
+      operationId: getKanbanCard
+      summary: One card
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/KanbanCard'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [kanban]
+      operationId: updateKanbanCard
+      summary: Change, archive or restore a card (editors)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KanbanCardUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/KanbanCard'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [kanban]
+      operationId: deleteKanbanCard
+      summary: Delete a card (editors)
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Done
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /kanban/cards/{id}/move:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      tags: [kanban]
+      operationId: moveKanbanCard
+      summary: Put a card in a list of its board, after another card or first (editors)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KanbanCardMove'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/KanbanCard'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
 components:
   securitySchemes:
     bearerAuth:
@@ -10017,6 +10460,114 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
   schemas:
+    KanbanBoard:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        organization_id: {type: string, format: uuid}
+        name: {type: string, maxLength: 120}
+        description: {type: string, maxLength: 2000}
+        visibility: {type: string, enum: [private, org]}
+        background: {type: string, enum: [green, yellow, orange, red, purple, blue, sky, lime, pink, black]}
+        role: {type: string, enum: [owner, editor, viewer]}
+        archived: {type: boolean}
+        version: {type: integer}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+    KanbanBoardContent:
+      allOf:
+        - $ref: '#/components/schemas/KanbanBoard'
+        - type: object
+          properties:
+            lists:
+              type: array
+              items:
+                $ref: '#/components/schemas/KanbanList'
+    KanbanList:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        board_id: {type: string, format: uuid}
+        name: {type: string}
+        archived: {type: boolean}
+        cards:
+          type: array
+          items:
+            $ref: '#/components/schemas/KanbanCard'
+    KanbanCard:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        board_id: {type: string, format: uuid}
+        list_id: {type: string, format: uuid}
+        title: {type: string}
+        description: {type: string}
+        archived: {type: boolean}
+        version: {type: integer}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+    KanbanMember:
+      type: object
+      properties:
+        user_id: {type: string, format: uuid}
+        name: {type: string}
+        role: {type: string, enum: [owner, editor, viewer]}
+    KanbanBoardCreate:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string, maxLength: 120}
+        description: {type: string, maxLength: 2000}
+        visibility: {type: string, enum: [private, org]}
+        background: {type: string, enum: [green, yellow, orange, red, purple, blue, sky, lime, pink, black]}
+    KanbanBoardUpdate:
+      type: object
+      required: [version]
+      properties:
+        name: {type: string, maxLength: 120}
+        description: {type: string, maxLength: 2000}
+        visibility: {type: string, enum: [private, org]}
+        background: {type: string, enum: [green, yellow, orange, red, purple, blue, sky, lime, pink, black]}
+        archived: {type: boolean}
+        version: {type: integer}
+    KanbanRoleBody:
+      type: object
+      required: [role]
+      properties:
+        role: {type: string, enum: [owner, editor, viewer]}
+    KanbanListCreate:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string, maxLength: 120}
+    KanbanListUpdate:
+      type: object
+      properties:
+        name: {type: string, maxLength: 120}
+        archived: {type: boolean}
+    KanbanListMove:
+      type: object
+      properties:
+        after_id: {type: string, format: uuid, nullable: true, description: Item to follow; null puts it first}
+    KanbanCardCreate:
+      type: object
+      required: [title]
+      properties:
+        title: {type: string, maxLength: 200}
+    KanbanCardUpdate:
+      type: object
+      required: [version]
+      properties:
+        title: {type: string, maxLength: 200}
+        description: {type: string, maxLength: 10000}
+        archived: {type: boolean}
+        version: {type: integer}
+    KanbanCardMove:
+      type: object
+      required: [list_id]
+      properties:
+        list_id: {type: string, format: uuid}
+        after_id: {type: string, format: uuid, nullable: true, description: Item to follow; null puts it first}
     ApiToken:
       type: object
       properties:
