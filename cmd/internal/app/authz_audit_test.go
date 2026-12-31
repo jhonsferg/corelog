@@ -156,6 +156,10 @@ func resolve(pattern string, world map[string]string, extraQuery string) resolve
 		if prev == "{}" {
 			kind = "favid"
 		}
+		// Kanban boards and cards are not the project boards and issues of the fixture: probe them with unknown ids.
+		if strings.HasPrefix(pattern, "/kanban/") && kind != "member" {
+			kind = "kanban"
+		}
 		switch {
 		case kind == "favtype":
 			segs[i] = "project"
