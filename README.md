@@ -114,16 +114,16 @@ corelog/
 ├── go.work                   Go workspace listing the modules of the repository
 ├── platform/                 Go module of shared infrastructure: configuration, database, events (outbox), jobs,
 │                             email, SSE stream, rate limits, JWT, middleware
-├── modules/<module>/         one Go module per feature, with the same layout as internal/<module>/
-├── internal/
-│   └── <module>/             one hexagon per area: user, organization, team, project, issue, workflow, board (sprint,
-│                             release), search, note, report, dashboard, roadmap, calendar, notification, automation,
-│                             webhook, apitoken, importexport, audit, legal, authorization, worklog, favorite
+├── modules/                  one Go module per feature: user, organization, team, project, issue, workflow, board,
+│                             sprint, release, search, note, report, dashboard, roadmap, calendar, notification,
+│                             automation, webhook, apitoken, importexport, audit, legal, authorization, worklog, favorite
+│   └── <module>/             one hexagon
 │       ├── domain/               entities and rules, no external dependencies
 │       ├── application/          port (interfaces) and usecase (orchestration and authorization)
 │       ├── adapter/in/http/      handlers, DTOs and routes
 │       ├── adapter/out/postgres/ sqlx repositories with explicit SQL
 │       └── module.go             wires the hexagon
+├── internal/migrationtest/   tests that apply and roll back the SQL migrations
 ├── migrations/postgres/      versioned SQL migrations (golang-migrate)
 ├── web/                      Angular workspace: portal, workspace and admin apps; core, ui and features libs
 ├── docker/                   API Dockerfile
@@ -132,7 +132,7 @@ corelog/
 └── openapi.yaml              API contract (OpenAPI 3)
 ```
 
-The repository is a Go workspace: the application (root `go.mod`), `platform/` and one module per feature under `modules/`. `platform/` imports nothing from them, and features are moving to `modules/` a few at a time. `./...` stops at module boundaries, so use the `work` pattern (`go build work`) to cover every module. After changing dependencies, run `go mod tidy` in each module.
+The repository is a Go workspace: the application (root `go.mod`), `platform/` and one module per feature under `modules/`. `platform/` imports nothing from them, and features live in their own modules. `./...` stops at module boundaries, so use the `work` pattern (`go build work`) to cover every module. After changing dependencies, run `go mod tidy` in each module.
 
 Functional modules do not import each other's adapters: each one declares the ports it needs, and `cmd/internal/app` (the composition root shared by `cmd/api` and `cmd/worker`) connects the adapters. Domain events are published to an *outbox* table within the same transaction; background jobs (email, digest, subscriptions, purging) and the SSE stream consume them. Frontend details are in [`web/README.md`](web/README.md).
 

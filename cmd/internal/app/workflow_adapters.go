@@ -5,8 +5,8 @@ import (
 
 	"github.com/google/uuid"
 
-	boardport "github.com/jhonsferg/corelog/internal/board/application/port"
-	issueport "github.com/jhonsferg/corelog/internal/issue/application/port"
+	boardport "github.com/jhonsferg/corelog/modules/board/application/port"
+	issueport "github.com/jhonsferg/corelog/modules/issue/application/port"
 	workflowusecase "github.com/jhonsferg/corelog/modules/workflow/application/usecase"
 	workflowdomain "github.com/jhonsferg/corelog/modules/workflow/domain"
 )

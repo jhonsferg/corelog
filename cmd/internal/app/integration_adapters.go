@@ -15,11 +15,11 @@ import (
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 
-	issueport "github.com/jhonsferg/corelog/internal/issue/application/port"
-	issuedomain "github.com/jhonsferg/corelog/internal/issue/domain"
 	automationport "github.com/jhonsferg/corelog/modules/automation/application/port"
 	automationdomain "github.com/jhonsferg/corelog/modules/automation/domain"
 	importport "github.com/jhonsferg/corelog/modules/importexport/application/port"
+	issueport "github.com/jhonsferg/corelog/modules/issue/application/port"
+	issuedomain "github.com/jhonsferg/corelog/modules/issue/domain"
 	notificationport "github.com/jhonsferg/corelog/modules/notification/application/port"
 	searchport "github.com/jhonsferg/corelog/modules/search/application/port"
 	"github.com/jhonsferg/corelog/platform/apperror"

@@ -5,9 +5,9 @@ import (
 
 	"github.com/google/uuid"
 
-	authusecase "github.com/jhonsferg/corelog/internal/authorization/application/usecase"
-	authdomain "github.com/jhonsferg/corelog/internal/authorization/domain"
-	issueport "github.com/jhonsferg/corelog/internal/issue/application/port"
+	authusecase "github.com/jhonsferg/corelog/modules/authorization/application/usecase"
+	authdomain "github.com/jhonsferg/corelog/modules/authorization/domain"
+	issueport "github.com/jhonsferg/corelog/modules/issue/application/port"
 )
 
 // issuePermissionChecker adapts the authorizer to the per-permission checks of the issue module.

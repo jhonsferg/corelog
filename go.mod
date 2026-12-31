@@ -8,15 +8,19 @@ require (
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/jhonsferg/corelog/modules/apitoken v0.0.0
 	github.com/jhonsferg/corelog/modules/audit v0.0.0
+	github.com/jhonsferg/corelog/modules/authorization v0.0.0
 	github.com/jhonsferg/corelog/modules/automation v0.0.0
+	github.com/jhonsferg/corelog/modules/board v0.0.0
 	github.com/jhonsferg/corelog/modules/calendar v0.0.0
 	github.com/jhonsferg/corelog/modules/dashboard v0.0.0
 	github.com/jhonsferg/corelog/modules/favorite v0.0.0
 	github.com/jhonsferg/corelog/modules/importexport v0.0.0
+	github.com/jhonsferg/corelog/modules/issue v0.0.0
 	github.com/jhonsferg/corelog/modules/legal v0.0.0
 	github.com/jhonsferg/corelog/modules/note v0.0.0
 	github.com/jhonsferg/corelog/modules/notification v0.0.0
 	github.com/jhonsferg/corelog/modules/organization v0.0.0
+	github.com/jhonsferg/corelog/modules/project v0.0.0
 	github.com/jhonsferg/corelog/modules/release v0.0.0
 	github.com/jhonsferg/corelog/modules/report v0.0.0
 	github.com/jhonsferg/corelog/modules/roadmap v0.0.0
@@ -119,3 +123,11 @@ replace github.com/jhonsferg/corelog/modules/team => ./modules/team
 replace github.com/jhonsferg/corelog/modules/user => ./modules/user
 
 replace github.com/jhonsferg/corelog/modules/workflow => ./modules/workflow
+
+replace github.com/jhonsferg/corelog/modules/authorization => ./modules/authorization
+
+replace github.com/jhonsferg/corelog/modules/board => ./modules/board
+
+replace github.com/jhonsferg/corelog/modules/issue => ./modules/issue
+
+replace github.com/jhonsferg/corelog/modules/project => ./modules/project

@@ -5,7 +5,7 @@ import (
 
 	"github.com/google/uuid"
 
-	projectport "github.com/jhonsferg/corelog/internal/project/application/port"
+	projectport "github.com/jhonsferg/corelog/modules/project/application/port"
 )
 
 // projectKeyResolver resolves a project key for the workflow handler through the project module, so key lookups
