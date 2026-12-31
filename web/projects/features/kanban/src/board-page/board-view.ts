@@ -2,11 +2,12 @@
 export type BoardView = 'board' | 'table' | 'calendar';
 
 /** The views in the order the switcher shows them, with their labels. */
-export const BOARD_VIEW_OPTIONS: readonly { readonly value: BoardView; readonly label: string }[] = [
-  { value: 'board', label: 'Tablero' },
-  { value: 'table', label: 'Tabla' },
-  { value: 'calendar', label: 'Calendario' },
-];
+export const BOARD_VIEW_OPTIONS: readonly { readonly value: BoardView; readonly label: string }[] =
+  [
+    { value: 'board', label: 'Tablero' },
+    { value: 'table', label: 'Tabla' },
+    { value: 'calendar', label: 'Calendario' },
+  ];
 
 /** The view named by the `view` query parameter; anything else is the board. */
 export function parseBoardView(value: string | null): BoardView {
