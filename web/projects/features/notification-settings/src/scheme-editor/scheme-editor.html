@@ -12,12 +12,12 @@
     @if (!canEdit()) {
       <p-message severity="info" [closable]="false" data-testid="scheme-readonly">
         <span class="scheme-editor__notice">
-          <strong>Solo lectura</strong>
+          <strong>{{ t().readOnlyTitle }}</strong>
           <span>
             @if (organizationScope()) {
-              Solo los administradores de la organización pueden cambiar estos valores.
+              {{ t().readOnlyOrg }}
             } @else {
-              Solo los líderes del proyecto pueden cambiar las notificaciones.
+              {{ t().readOnlyProject }}
             }
           </span>
         </span>
@@ -26,13 +26,9 @@
 
     <p class="scheme-editor__intro">
       @if (organizationScope()) {
-        Estos son los avisos por defecto de todos los proyectos de la organización. Cada proyecto
-        puede personalizar los suyos. Las preferencias de cada persona siempre tienen la última
-        palabra.
+        {{ t().introOrg }}
       } @else {
-        Elige quién recibe un aviso y por qué canal cuando ocurre algo en este proyecto. Las filas
-        «Heredado» siguen el esquema de la organización; al cambiar una, pasa a ser propia del
-        proyecto. Las preferencias de cada persona siempre tienen la última palabra.
+        {{ t().introProject }}
       }
     </p>
 
@@ -48,23 +44,23 @@
       @if (dirty()) {
         <p class="scheme-editor__dirty" role="status" data-testid="scheme-dirty">
           <i class="pi pi-info-circle" aria-hidden="true"></i>
-          Tienes cambios sin guardar.
+          {{ t().dirty }}
         </p>
       } @else {
         <p class="scheme-editor__saved" role="status">
           @if (ownedRows() > 0) {
-            {{ ownedRows() }} de 13 avisos personalizados.
+            {{ t().customCount(ownedRows()) }}
           } @else if (organizationScope()) {
-            Se usa el esquema base de CoreLog.
+            {{ t().baseScheme }}
           } @else {
-            Este proyecto sigue el esquema de la organización.
+            {{ t().inheritsOrg }}
           }
         </p>
       }
       @if (canEdit()) {
         <div class="scheme-editor__actions">
           <p-button
-            label="Restablecer"
+            [label]="t().reset"
             icon="pi pi-replay"
             severity="secondary"
             [outlined]="true"
@@ -73,7 +69,7 @@
             (onClick)="confirmReset.set(true)"
           />
           <p-button
-            label="Descartar"
+            [label]="t().discard"
             severity="secondary"
             [text]="true"
             [disabled]="!dirty() || store.saving()"
@@ -81,7 +77,7 @@
             (onClick)="discard()"
           />
           <p-button
-            label="Guardar cambios"
+            [label]="t().save"
             icon="pi pi-check"
             [disabled]="!dirty()"
             [loading]="store.saving()"
@@ -92,9 +88,9 @@
       }
     </div>
     <div class="scheme-editor__legend" aria-hidden="true">
-      <span class="scheme-editor__legend-event">Cuando...</span>
-      <span class="scheme-editor__legend-channels">Avisar por</span>
-      <span class="scheme-editor__legend-recipients">A quién</span>
+      <span class="scheme-editor__legend-event">{{ t().legendEvent }}</span>
+      <span class="scheme-editor__legend-channels">{{ t().legendChannels }}</span>
+      <span class="scheme-editor__legend-recipients">{{ t().legendRecipients }}</span>
     </div>
 
     @for (group of groups; track group.id) {
@@ -120,21 +116,21 @@
                   <span class="scheme-editor__origin">
                     @if (row.overridden) {
                       <app-tone-tag
-                        label="Personalizado"
+                        [label]="t().customized"
                         tone="blue"
                         data-testid="scheme-badge-own"
                       />
                     } @else {
                       <app-tone-tag
-                        label="Heredado"
+                        [label]="t().inherited"
                         tone="neutral"
                         data-testid="scheme-badge-inherited"
                       />
                       @if (canEdit()) {
                         <p-button
-                          label="Personalizar"
+                          [label]="t().customize"
                           [text]="true"
-                          [attr.aria-label]="'Personalizar: ' + info.label"
+                          [attr.aria-label]="t().customizeNamed(info.label)"
                           [attr.data-testid]="'scheme-customize-' + info.event"
                           (onClick)="customizeRow(info.event)"
                         />
@@ -143,7 +139,7 @@
                   </span>
                 </div>
 
-                <div class="scheme-editor__channels" role="group" aria-label="Canales">
+                <div class="scheme-editor__channels" role="group" [attr.aria-label]="t().channelsAria">
                   @for (channel of channels; track channel) {
                     <label class="scheme-editor__channel">
                       <p-toggleswitch
@@ -161,7 +157,7 @@
                 <div class="scheme-editor__recipients">
                   <ul
                     class="scheme-editor__chips"
-                    [attr.aria-label]="'Destinatarios: ' + info.label"
+                    [attr.aria-label]="t().recipientsNamed(info.label)"
                   >
                     @for (recipient of row.recipients; track keyOf(recipient)) {
                       <li class="scheme-editor__chip">
@@ -170,7 +166,7 @@
                           <button
                             type="button"
                             class="scheme-editor__chip-remove"
-                            [attr.aria-label]="'Quitar a ' + labelOf(recipient)"
+                            [attr.aria-label]="t().removeNamed(labelOf(recipient))"
                             (click)="remove(info.event, recipient)"
                           >
                             <i class="pi pi-times" aria-hidden="true"></i>
@@ -178,7 +174,7 @@
                         }
                       </li>
                     } @empty {
-                      <li class="scheme-editor__none">Nadie recibe este aviso</li>
+                      <li class="scheme-editor__none">{{ t().nobody }}</li>
                     }
                   </ul>
 
@@ -187,7 +183,7 @@
                       <app-select-field
                         [options]="addOptions"
                         [placeholder]="addPlaceholder"
-                        [ariaLabel]="'Añadir destinatario: ' + info.label"
+                        [ariaLabel]="t().addRecipientNamed(info.label)"
                         [ngModel]="null"
                         (ngModelChange)="choose(info.event, $event)"
                       />
@@ -196,21 +192,21 @@
                         <div class="scheme-editor__picker">
                           @if (pending.mode === 'user') {
                             <app-user-picker
-                              placeholder="Buscar persona"
+                              [placeholder]="t().searchPerson"
                               [users]="people().slice()"
                               (valueChange)="addPerson(info.event, $event)"
                             />
                           } @else {
                             <app-select-field
-                              placeholder="Elegir equipo"
-                              ariaLabel="Equipo"
+                              [placeholder]="t().chooseTeam"
+                              [ariaLabel]="t().teamAria"
                               [options]="teamOptions()"
                               [ngModel]="null"
                               (ngModelChange)="addTeam(info.event, $event)"
                             />
                           }
                           <p-button
-                            label="Cancelar"
+                            [label]="t().cancel"
                             size="small"
                             [text]="true"
                             (onClick)="cancelAdding()"
@@ -235,13 +231,11 @@
 
 <app-confirm-modal
   [open]="confirmReset()"
-  title="Restablecer las notificaciones"
+  [title]="t().resetTitle"
   [description]="
-    organizationScope()
-      ? 'Se eliminan los cambios de la organización y vuelve el esquema base de CoreLog. Los proyectos que no tengan reglas propias lo usarán.'
-      : 'Se eliminan las reglas propias del proyecto y vuelve a seguir el esquema de la organización.'
+    organizationScope() ? t().resetOrgDescription : t().resetProjectDescription
   "
-  confirmText="Restablecer"
+  [confirmText]="t().resetConfirm"
   [danger]="true"
   [loading]="store.saving()"
   (confirmed)="reset()"
