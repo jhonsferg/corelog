@@ -5,10 +5,10 @@ import { vi } from 'vitest';
 import { ChatStore } from '../chat-store';
 import { ChatComposer } from './chat-composer';
 
-function setup(stored: boolean): {
+async function setup(stored: boolean): Promise<{
   fixture: ComponentFixture<ChatComposer>;
   send: ReturnType<typeof vi.fn>;
-} {
+}> {
   const send = vi.fn(() => Promise.resolve(stored));
   const store = {
     selectedId: signal<string | null>('c1'),
@@ -20,7 +20,8 @@ function setup(stored: boolean): {
     providers: [{ provide: ChatStore, useValue: store }],
   });
   const fixture = TestBed.createComponent(ChatComposer);
-  fixture.detectChanges();
+  // ngModel writes its first value later: typing before that would be overwritten.
+  await settle(fixture);
   return { fixture, send };
 }
 
@@ -57,7 +58,7 @@ describe('ChatComposer', () => {
   });
 
   it('sends on Enter, clears the box and keeps the focus in it', async () => {
-    const { fixture, send } = setup(true);
+    const { fixture, send } = await setup(true);
     const textarea = type(fixture, 'hola equipo');
     press(textarea, { key: 'Enter' });
     await settle(fixture);
@@ -67,7 +68,7 @@ describe('ChatComposer', () => {
   });
 
   it('starts a new line on Shift+Enter instead of sending', async () => {
-    const { fixture, send } = setup(true);
+    const { fixture, send } = await setup(true);
     const textarea = type(fixture, 'primera línea');
     press(textarea, { key: 'Enter', shiftKey: true });
     await settle(fixture);
@@ -76,7 +77,7 @@ describe('ChatComposer', () => {
   });
 
   it('does not send an empty or blank box', async () => {
-    const { fixture, send } = setup(true);
+    const { fixture, send } = await setup(true);
     const textarea = type(fixture, '   ');
     press(textarea, { key: 'Enter' });
     await settle(fixture);
@@ -84,7 +85,7 @@ describe('ChatComposer', () => {
   });
 
   it('keeps the text when the message was not stored', async () => {
-    const { fixture, send } = setup(false);
+    const { fixture, send } = await setup(false);
     const textarea = type(fixture, 'no se guardó');
     press(textarea, { key: 'Enter' });
     await settle(fixture);
@@ -92,8 +93,8 @@ describe('ChatComposer', () => {
     expect(box(fixture).value).toBe('no se guardó');
   });
 
-  it('bounds the box to the message length limit', () => {
-    const { fixture } = setup(true);
+  it('bounds the box to the message length limit', async () => {
+    const { fixture } = await setup(true);
     expect(box(fixture).getAttribute('maxlength')).toBe('4000');
   });
 });
