@@ -1,16 +1,11 @@
-<app-dialog
-  [open]="open()"
-  heading="Canales públicos"
-  subtitle="Cualquier persona de la organización puede unirse."
-  (closeRequested)="closed.emit()"
->
+<app-dialog [open]="open()" [heading]="t().heading" [subtitle]="t().subtitle" (closeRequested)="closed.emit()">
   <div class="chat-public">
     <label class="chat-public__search">
-      <span class="chat-public__label">Buscar</span>
+      <span class="chat-public__label">{{ t().search }}</span>
       <input
         pInputText
         type="search"
-        placeholder="Nombre del canal"
+        [placeholder]="t().searchPlaceholder"
         autocomplete="off"
         [ngModel]="query()"
         (ngModelChange)="onQuery($event)"
@@ -18,17 +13,10 @@
     </label>
 
     @if (failed()) {
-      <app-error-state
-        message="No se pudieron cargar los canales."
-        [canRetry]="true"
-        (retry)="reload()"
-      />
+      <app-error-state [message]="t().failed" [canRetry]="true" (retry)="reload()" />
     } @else if (channels(); as list) {
       @if (list.length === 0) {
-        <app-empty-state
-          title="No hay canales públicos"
-          description="Cuando se cree un canal público aparecerá aquí."
-        />
+        <app-empty-state [title]="t().emptyTitle" [description]="t().emptyDescription" />
       } @else {
         <ul class="chat-public__list">
           @for (channel of list; track channel.id) {
@@ -40,7 +28,7 @@
                 }
               </div>
               <p-button
-                [label]="isMember(channel.id) ? 'Abrir' : 'Unirse'"
+                [label]="isMember(channel.id) ? t().open : t().join"
                 [severity]="isMember(channel.id) ? 'secondary' : undefined"
                 [loading]="busyId() === channel.id"
                 [disabled]="busyId() !== null"
