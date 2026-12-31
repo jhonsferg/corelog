@@ -16,13 +16,15 @@ import (
 // Module wires the Kanban hexagon.
 type Module struct {
 	Handler *httpadapter.Handler
+	// Service runs the use cases outside HTTP, such as the due date reminders.
+	Service *usecase.Service
 }
 
 // NewModule builds the module on the shared database.
 // The files of the attachments are kept in filesDir. The notifier receives the in-app notifications
-// (assignments and comments); a nil notifier disables them.
+// (assignments, comments and due dates); a nil notifier disables them.
 func NewModule(db *sqlx.DB, jwtSecret, filesDir string, notifier port.Notifier) *Module {
 	service := usecase.NewService(postgres.NewRepository(db), database.NewTxManager(db), clock.RealClock{}, filestorage.NewDiskStorage(filesDir)).
 		WithNotifier(notifier)
-	return &Module{Handler: httpadapter.NewHandler(service, jwtSecret)}
+	return &Module{Handler: httpadapter.NewHandler(service, jwtSecret), Service: service}
 }
