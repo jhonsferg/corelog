@@ -1,0 +1,65 @@
+@use '../backgrounds' as b;
+@use '../../../../ui/styles/mixins' as m;
+
+.boards-page {
+  &__actions {
+    display: flex;
+    gap: var(--cl-space-2);
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: var(--cl-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__tile {
+    @include m.flex-column(2);
+    height: 100%;
+    min-height: 7rem;
+    padding: var(--cl-space-4);
+    border: 1px solid var(--cl-border);
+    border-top: 4px solid var(--cl-brand);
+    border-radius: var(--cl-radius-md);
+    background: var(--cl-bg-surface);
+    color: var(--cl-text);
+    text-decoration: none;
+
+    &:hover {
+      background: var(--cl-bg-hover);
+    }
+
+    &:focus-visible {
+      box-shadow: var(--cl-shadow-focus);
+    }
+
+    @each $name, $accent in b.$accents {
+      &--#{$name} {
+        border-top-color: $accent;
+      }
+    }
+  }
+
+  &__name {
+    font-size: var(--cl-font-h3);
+    font-weight: var(--cl-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  &__description {
+    color: var(--cl-text-subtle);
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  &__badge {
+    margin-top: auto;
+    color: var(--cl-text-subtle);
+    font-size: var(--cl-font-small);
+  }
+}
