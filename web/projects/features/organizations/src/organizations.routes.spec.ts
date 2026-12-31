@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ONBOARDING_ROUTES, ORG_ADMIN_ROUTES } from './organizations.routes';
 import { OnboardingPage } from './onboarding/onboarding-page';
+import { ROUTE_TITLE_MESSAGES } from './route-titles.messages';
 import { OrgCatalogsPage } from './catalogs/org-catalogs-page';
 import { OrgCustomFieldsPage } from './custom-fields/org-custom-fields-page';
 import { OrgStatusesPage } from './statuses/org-statuses-page';
@@ -16,7 +17,7 @@ async function loaded(route: Route): Promise<unknown> {
 }
 
 describe('ORG_ADMIN_ROUTES', () => {
-  it('mounts settings, members, catalogs and invitations with Spanish titles', () => {
+  it('mounts settings, members, catalogs and invitations with localized titles', () => {
     expect(ORG_ADMIN_ROUTES.map((route) => route.path)).toEqual([
       'settings',
       'members',
@@ -26,15 +27,17 @@ describe('ORG_ADMIN_ROUTES', () => {
       'invitations',
       'legal',
     ]);
-    expect(ORG_ADMIN_ROUTES.map((route) => route.title)).toEqual([
-      'Configuración de la organización',
-      'Miembros',
-      'Tipos, prioridades y resoluciones',
-      'Campos personalizados',
-      'Estados de incidencias',
-      'Invitaciones',
-      'Documentos legales',
-    ]);
+    // Titles are resolved in the current language when the route is entered; the Spanish texts are checked here.
+    expect(ORG_ADMIN_ROUTES.map((route) => typeof route.title)).toEqual(Array(7).fill('function'));
+    expect(ROUTE_TITLE_MESSAGES.es).toMatchObject({
+      settings: 'Configuración de la organización',
+      members: 'Miembros',
+      catalogs: 'Tipos, prioridades y resoluciones',
+      customFields: 'Campos personalizados',
+      statuses: 'Estados de incidencias',
+      invitations: 'Invitaciones',
+      legal: 'Documentos legales',
+    });
   });
 
   it('lazy-loads each page component', async () => {
@@ -60,7 +63,8 @@ describe('ONBOARDING_ROUTES', () => {
   it('serves the wizard at the empty path, lazy-loaded', async () => {
     expect(ONBOARDING_ROUTES[0].path).toBe('');
     expect(ONBOARDING_ROUTES[0].pathMatch).toBe('full');
-    expect(ONBOARDING_ROUTES[0].title).toBe('Asistente de alta');
+    expect(typeof ONBOARDING_ROUTES[0].title).toBe('function');
+    expect(ROUTE_TITLE_MESSAGES.es.onboarding).toBe('Asistente de alta');
     expect(await loaded(ONBOARDING_ROUTES[0])).toBe(OnboardingPage);
   });
 });
