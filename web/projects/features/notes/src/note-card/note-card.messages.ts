@@ -1,0 +1,36 @@
+import { defineMessages } from '@corelog/core';
+
+export const NOTE_CARD_MESSAGES = defineMessages(
+  {
+    untitled: 'Nota sin título',
+    open: (headline: string) => `Abrir la nota ${headline}`,
+    placeholder: 'Nota sin contenido',
+    linksLabel: 'Etiquetas y vínculos',
+    issue: 'Incidencia',
+    unpinLabel: 'Quitar la fijación de la nota',
+    pinLabel: 'Fijar la nota',
+    unpin: 'Quitar fijación',
+    pin: 'Fijar',
+    colorLabel: 'Cambiar el color de la nota',
+    color: 'Cambiar color',
+    deleteLabel: 'Eliminar la nota',
+    delete: 'Eliminar',
+    paletteLabel: 'Color de la nota',
+  },
+  {
+    untitled: 'Untitled note',
+    open: (headline: string) => `Open the note ${headline}`,
+    placeholder: 'Note without content',
+    linksLabel: 'Tags and links',
+    issue: 'Issue',
+    unpinLabel: 'Unpin the note',
+    pinLabel: 'Pin the note',
+    unpin: 'Unpin',
+    pin: 'Pin',
+    colorLabel: 'Change the color of the note',
+    color: 'Change color',
+    deleteLabel: 'Delete the note',
+    delete: 'Delete',
+    paletteLabel: 'Note color',
+  },
+);
