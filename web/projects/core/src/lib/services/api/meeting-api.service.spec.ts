@@ -167,6 +167,22 @@ describe('MeetingApiService', () => {
     expect(status).toBe('admitted');
   });
 
+  it('lists the lobby requests for the host without tickets, in background mode', () => {
+    let list: unknown;
+    api.listLobbyRequests('abcdefgh2345').subscribe((value) => (list = value));
+    const request = http.expectOne({
+      method: 'GET',
+      url: '/api/meetings/abcdefgh2345/lobby/requests',
+    });
+    expect(request.request.headers.has('X-Lobby-Ticket')).toBe(false);
+    expect(request.request.context.get(SKIP_LOADING)).toBe(true);
+    expect(request.request.context.get(SKIP_ERROR_NOTIFICATION)).toBe(true);
+    request.flush({
+      data: [{ id: 'q1', display_name: 'Visita', created_at: '2026-01-05T15:02:00Z' }],
+    });
+    expect(list).toEqual([{ id: 'q1', displayName: 'Visita', createdAt: '2026-01-05T15:02:00Z' }]);
+  });
+
   it('exchanges an admitted ticket for the token in the body', () => {
     api.lobbyJoin('abcdefgh2345', 'ticket-1').subscribe();
     const request = http.expectOne({
