@@ -18,6 +18,7 @@ import {
   OrganizationStore,
   ProjectIssueTypes,
   asApiError,
+  injectMessages,
 } from '@corelog/core';
 import { ErrorState } from '@corelog/ui/error-state';
 import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
@@ -28,17 +29,20 @@ import { Message } from 'primeng/message';
 import { firstValueFrom } from 'rxjs';
 
 import { ProjectSettingsContext } from '../project-settings-context';
+import { PROJECT_FIELDS_MESSAGES } from './project-fields-page.messages';
 
-/** System fields a layout may list, with their Spanish names. The summary is always required. */
-export const SYSTEM_FIELDS: readonly { key: string; label: string }[] = [
-  { key: 'summary', label: 'Resumen' },
-  { key: 'description', label: 'Descripción' },
-  { key: 'priority', label: 'Prioridad' },
-  { key: 'assignee', label: 'Responsable' },
-  { key: 'parent', label: 'Incidencia padre' },
-  { key: 'due_date', label: 'Fecha límite' },
-  { key: 'story_points', label: 'Puntos de historia' },
-  { key: 'labels', label: 'Etiquetas' },
+type SystemFieldKey = keyof typeof PROJECT_FIELDS_MESSAGES.es.systemFields;
+
+/** System fields a layout may list, in the order they are offered. The summary is always required. */
+const SYSTEM_FIELD_KEYS: readonly SystemFieldKey[] = [
+  'summary',
+  'description',
+  'priority',
+  'assignee',
+  'parent',
+  'due_date',
+  'story_points',
+  'labels',
 ];
 
 interface LayoutRow {
@@ -76,6 +80,8 @@ export class ProjectFieldsPage {
   private readonly orgs = inject(OrganizationStore);
   private readonly notify = inject(NotificationService);
 
+  protected readonly t = injectMessages(PROJECT_FIELDS_MESSAGES);
+
   protected readonly canEdit = this.context.canEditNow;
   protected readonly typeId = signal('');
   protected readonly rows = signal<readonly LayoutRow[]>([]);
@@ -96,16 +102,17 @@ export class ProjectFieldsPage {
   /** Fields not in the layout yet. */
   protected readonly addable = computed(() => {
     const used = new Set(this.rows().map((row) => `${row.kind}:${row.key}`));
+    const copy = this.t();
     return [
-      ...SYSTEM_FIELDS.filter((field) => !used.has(`system:${field.key}`)).map((field) => ({
-        value: `system:${field.key}`,
-        label: field.label,
+      ...SYSTEM_FIELD_KEYS.filter((key) => !used.has(`system:${key}`)).map((key) => ({
+        value: `system:${key}`,
+        label: copy.systemFields[key],
       })),
       ...this.customFields()
         .filter((field) => !used.has(`custom:${field.id}`))
         .map((field) => ({
           value: `custom:${field.id}`,
-          label: `${field.name} (campo personalizado)`,
+          label: copy.customFieldOption(field.name),
         })),
     ];
   });
@@ -159,7 +166,7 @@ export class ProjectFieldsPage {
     const [kind, key] = value.split(':');
     const name =
       kind === 'system'
-        ? (SYSTEM_FIELDS.find((field) => field.key === key)?.label ?? key)
+        ? this.systemLabel(key)
         : (this.customFields().find((field) => field.id === key)?.name ?? key);
     this.rows.update((list) => [
       ...list,
@@ -187,12 +194,20 @@ export class ProjectFieldsPage {
       );
       await firstValueFrom(this.api.saveLayout(projectId, typeId, items));
       this.dirty.set(false);
-      this.notify.success('Campos guardados');
+      this.notify.success(this.t().saved);
     } catch (error) {
       this.error.set(asApiError(error).message);
     } finally {
       this.saving.set(false);
     }
+  }
+
+  /** Name of a system field in the language in use; an unknown key shows as it is. */
+  private systemLabel(key: string | undefined, fallback?: string): string {
+    const labels = this.t().systemFields;
+    return key !== undefined && Object.hasOwn(labels, key)
+      ? labels[key as SystemFieldKey]
+      : (fallback ?? key ?? '');
   }
 
   private async init(projectId: string): Promise<void> {
@@ -227,10 +242,7 @@ export class ProjectFieldsPage {
         layout.items.map((item) => ({
           kind: item.kind,
           key: (item.kind === 'system' ? item.key : item.fieldId) ?? '',
-          name:
-            item.kind === 'system'
-              ? (SYSTEM_FIELDS.find((field) => field.key === item.key)?.label ?? item.name)
-              : item.name,
+          name: item.kind === 'system' ? this.systemLabel(item.key, item.name) : item.name,
           required: item.required,
         })),
       );
