@@ -1,4 +1,4 @@
-<a class="auth-layout__skip" href="#auth-main">Saltar al formulario</a>
+<a class="auth-layout__skip" href="#auth-main">{{ t().skipToForm }}</a>
 
 <ng-template #brandTpl>
   <div class="auth-layout__brand">
@@ -75,8 +75,8 @@
           }
         </footer>
       </div>
-      <nav class="auth-layout__legal" aria-label="Documentos legales">
-        @for (link of legalLinks; track link.slug) {
+      <nav class="auth-layout__legal" [attr.aria-label]="t().legalNavigation">
+        @for (link of legalLinks(); track link.slug) {
           <button type="button" class="auth-layout__legal-link" (click)="reading.set(link.slug)">
             {{ link.label }}
           </button>
