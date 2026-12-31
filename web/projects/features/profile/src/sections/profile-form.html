@@ -72,11 +72,7 @@
     <input pInputText appFieldControl type="text" formControlName="jobTitle" maxlength="120" />
   </app-field-row>
 
-  <app-field-row
-    [label]="t().departmentLabel"
-    [optional]="true"
-    [error]="errorOf('department')"
-  >
+  <app-field-row [label]="t().departmentLabel" [optional]="true" [error]="errorOf('department')">
     <input pInputText appFieldControl type="text" formControlName="department" maxlength="120" />
   </app-field-row>
 
