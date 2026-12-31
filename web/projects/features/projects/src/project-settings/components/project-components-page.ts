@@ -20,6 +20,7 @@ import {
   ReleaseComponent,
   ReleaseComponentsApiService,
   asApiError,
+  injectMessages,
   type ComponentAssigneePolicy,
 } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
@@ -33,13 +34,16 @@ import { Textarea } from 'primeng/textarea';
 import { firstValueFrom } from 'rxjs';
 
 import { ProjectSettingsContext } from '../project-settings-context';
+import { PROJECT_COMPONENTS_MESSAGES } from './project-components-page.messages';
 
 type LoadStatus = 'loading' | 'ready' | 'error';
 
-const POLICIES: Array<{ value: ComponentAssigneePolicy; label: string }> = [
-  { value: 'none', label: 'Sin asignar' },
-  { value: 'component_lead', label: 'Responsable del componente' },
-  { value: 'project_lead', label: 'Líder del proyecto' },
+type PolicyKey = keyof typeof PROJECT_COMPONENTS_MESSAGES.es.policies;
+
+const POLICY_KEYS: ReadonlyArray<{ value: ComponentAssigneePolicy; key: PolicyKey }> = [
+  { value: 'none', key: 'none' },
+  { value: 'component_lead', key: 'componentLead' },
+  { value: 'project_lead', key: 'projectLead' },
 ];
 
 /** Components of the project with their lead and who new issues are assigned to by default. */
@@ -68,12 +72,16 @@ export class ProjectComponentsPage {
   private readonly api = inject(ReleaseComponentsApiService);
   private readonly notify = inject(NotificationService);
 
+  protected readonly t = injectMessages(PROJECT_COMPONENTS_MESSAGES);
+
   protected readonly status = signal<LoadStatus>('loading');
   protected readonly components = signal<readonly ReleaseComponent[]>([]);
   protected readonly canManage = computed(
     () => this.current.can('manage_components') && !this.context.archived(),
   );
-  protected readonly policies = POLICIES;
+  protected readonly policies = computed(() =>
+    POLICY_KEYS.map((item) => ({ value: item.value, label: this.t().policies[item.key] })),
+  );
   protected readonly leads = computed(() =>
     [...this.context.members()].map((member) => ({
       value: member.userId,
@@ -111,7 +119,7 @@ export class ProjectComponentsPage {
   }
 
   protected policyLabel(policy: ComponentAssigneePolicy): string {
-    return POLICIES.find((item) => item.value === policy)?.label ?? policy;
+    return this.policies().find((item) => item.value === policy)?.label ?? policy;
   }
 
   protected retry(): void {
@@ -132,9 +140,7 @@ export class ProjectComponentsPage {
     const projectId = this.context.projectId();
     if (!projectId || this.form.invalid || this.busy()) return;
     if (this.policy() === 'component_lead' && !this.leadId()) {
-      this.error.set(
-        'Elige un responsable para asignar por defecto al responsable del componente.',
-      );
+      this.error.set(this.t().needLead);
       return;
     }
     const value = this.form.getRawValue();
@@ -152,7 +158,7 @@ export class ProjectComponentsPage {
           : this.api.create(projectId, payload),
       );
       this.formOpen.set(false);
-      this.notify.success(editing ? 'Componente actualizado' : 'Componente creado');
+      this.notify.success(editing ? this.t().updated : this.t().created);
     });
   }
 
@@ -169,7 +175,7 @@ export class ProjectComponentsPage {
     await this.run(async () => {
       await firstValueFrom(this.api.delete(projectId, component.id, this.moveTo() ?? undefined));
       this.deleting.set(null);
-      this.notify.success('Componente eliminado');
+      this.notify.success(this.t().deleted);
     });
   }
 
