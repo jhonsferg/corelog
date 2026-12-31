@@ -135,7 +135,7 @@
       <div class="dashboard-page__toolbar" role="group" [attr.aria-label]="t().layoutAria">
         <span class="dashboard-page__toolbar-label">{{ t().columns }}</span>
         <div class="dashboard-page__layouts">
-          @for (option of layoutOptions; track option.value) {
+          @for (option of layoutOptions(); track option.value) {
             <button
               type="button"
               class="dashboard-page__layout"

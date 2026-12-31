@@ -45,8 +45,9 @@ import { GadgetConfigDialog, GadgetConfigValue } from '../edit/gadget-config-dia
 import {
   DashboardFormDialog,
   DashboardFormValue,
-  LAYOUT_OPTIONS,
+  layoutOptionsOf,
 } from '../form-dialog/dashboard-form-dialog';
+import { DASHBOARD_FORM_DIALOG_MESSAGES } from '../form-dialog/dashboard-form-dialog.messages';
 import { GadgetHost } from '../gadgets/gadget-host';
 import { DashboardShareDialog } from '../share-dialog/share-dialog';
 
@@ -117,7 +118,8 @@ export class DashboardPage implements UnsavedChangesAware {
   protected readonly saveError = signal<string | null>(null);
 
   protected readonly t = injectMessages(DASHBOARD_PAGE_MESSAGES);
-  protected readonly layoutOptions = LAYOUT_OPTIONS;
+  private readonly formTexts = injectMessages(DASHBOARD_FORM_DIALOG_MESSAGES);
+  protected readonly layoutOptions = computed(() => layoutOptionsOf(this.formTexts()));
   protected readonly today = computed(() =>
     new Intl.DateTimeFormat(this.t().locale, {
       weekday: 'long',
