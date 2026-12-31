@@ -76,9 +76,9 @@
   </div>
 
   <div class="transition-panel__field">
-    <label class="transition-panel__label" for="workflow-required-field"
-      >{{ t().requiredFields }}</label
-    >
+    <label class="transition-panel__label" for="workflow-required-field">{{
+      t().requiredFields
+    }}</label>
     @if (transition().requiredFields.length > 0) {
       <ul class="transition-panel__chips" [attr.aria-label]="t().requiredFieldsAria">
         @for (field of transition().requiredFields; track field) {
