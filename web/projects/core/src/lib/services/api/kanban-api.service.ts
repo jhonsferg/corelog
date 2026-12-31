@@ -166,9 +166,11 @@ export class KanbanApiService {
       .pipe(map((response) => response.data));
   }
 
-  listActivity(boardId: string): Observable<KanbanActivity[]> {
+  /** Board activity, or only the entries of one card when cardId is given. */
+  listActivity(boardId: string, cardId?: string): Observable<KanbanActivity[]> {
+    const query = cardId ? `?card_id=${encodeURIComponent(cardId)}` : '';
     return this.http
-      .get<{ data: ActivityDto[] }>(`${this.board(boardId)}/activity`)
+      .get<{ data: ActivityDto[] }>(`${this.board(boardId)}/activity${query}`)
       .pipe(map((response) => response.data.map(toActivity)));
   }
 
