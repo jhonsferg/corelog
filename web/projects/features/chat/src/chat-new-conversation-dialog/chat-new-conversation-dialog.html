@@ -1,10 +1,10 @@
-<app-dialog [open]="open()" heading="Nueva conversación" (closeRequested)="closed.emit()">
+<app-dialog [open]="open()" [heading]="t().heading" (closeRequested)="closed.emit()">
   <div class="chat-new">
     <div class="chat-new__field">
-      <span class="chat-new__label" id="chat-new-kind">Tipo</span>
+      <span class="chat-new__label" id="chat-new-kind">{{ t().type }}</span>
       <app-select-field
         ariaLabelledBy="chat-new-kind"
-        [options]="kinds"
+        [options]="kinds()"
         [ngModel]="kind()"
         (ngModelChange)="kind.set($event)"
       />
@@ -12,11 +12,11 @@
 
     @if (kind() === 'dm') {
       <div class="chat-new__field">
-        <span class="chat-new__label" id="chat-new-person">Persona</span>
+        <span class="chat-new__label" id="chat-new-person">{{ t().person }}</span>
         <app-select-field
           ariaLabelledBy="chat-new-person"
-          placeholder="Elegir una persona"
-          emptyMessage="No hay personas disponibles"
+          [placeholder]="t().choosePerson"
+          [emptyMessage]="t().noPeople"
           [options]="candidates()"
           [ngModel]="person()"
           (ngModelChange)="person.set($event)"
@@ -26,18 +26,18 @@
 
     @if (kind() === 'group') {
       <div class="chat-new__field">
-        <span class="chat-new__label" id="chat-new-members">Miembros</span>
+        <span class="chat-new__label" id="chat-new-members">{{ t().members }}</span>
         <div class="chat-new__row">
           <app-select-field
             class="chat-new__grow"
             ariaLabelledBy="chat-new-members"
-            placeholder="Añadir una persona"
-            emptyMessage="No queda nadie por añadir"
+            [placeholder]="t().addPerson"
+            [emptyMessage]="t().noOneLeft"
             [options]="candidates()"
             [ngModel]="person()"
             (ngModelChange)="person.set($event)"
           />
-          <p-button label="Añadir" [disabled]="person() === null" (onClick)="addPerson()" />
+          <p-button [label]="t().add" [disabled]="person() === null" (onClick)="addPerson()" />
         </div>
         @if (pickedPeople().length > 0) {
           <ul class="chat-new__chips">
@@ -48,7 +48,7 @@
                   icon="pi pi-times"
                   severity="secondary"
                   [text]="true"
-                  [ariaLabel]="'Quitar a ' + item.label"
+                  [ariaLabel]="t().removePerson(item.label)"
                   (onClick)="removePerson(item.id)"
                 />
               </li>
@@ -60,7 +60,7 @@
 
     @if (kind() !== 'dm') {
       <label class="chat-new__field">
-        <span class="chat-new__label">Nombre</span>
+        <span class="chat-new__label">{{ t().name }}</span>
         <input
           pInputText
           type="text"
@@ -76,7 +76,7 @@
 
     @if (kind() === 'channel') {
       <label class="chat-new__field">
-        <span class="chat-new__label">Tema</span>
+        <span class="chat-new__label">{{ t().topic }}</span>
         <textarea
           pTextarea
           rows="3"
@@ -87,10 +87,10 @@
         ></textarea>
       </label>
       <div class="chat-new__field">
-        <span class="chat-new__label" id="chat-new-visibility">Quién puede verlo</span>
+        <span class="chat-new__label" id="chat-new-visibility">{{ t().visibility }}</span>
         <app-select-field
           ariaLabelledBy="chat-new-visibility"
-          [options]="visibilities"
+          [options]="visibilities()"
           [ngModel]="visibility()"
           (ngModelChange)="visibility.set($event)"
         />
@@ -99,7 +99,7 @@
   </div>
 
   <div class="chat-new__footer" dialogFooter>
-    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="closed.emit()" />
+    <p-button [label]="t().cancel" severity="secondary" [text]="true" (onClick)="closed.emit()" />
     <p-button
       [label]="submitLabel()"
       [loading]="saving()"
