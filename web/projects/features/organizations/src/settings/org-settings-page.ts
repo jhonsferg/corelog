@@ -212,9 +212,7 @@ export class OrgSettingsPage implements UnsavedChangesAware {
           this.saving.set(false);
           const fieldErrors = settingsFieldErrors(error);
           if (Object.keys(fieldErrors).length === 0) {
-            this.notify.error(
-              adminErrorMessage(error, this.t().saveFallback, this.adminTexts()),
-            );
+            this.notify.error(adminErrorMessage(error, this.t().saveFallback, this.adminTexts()));
           }
           applySettingsServerErrors(this.form, fieldErrors);
         },
