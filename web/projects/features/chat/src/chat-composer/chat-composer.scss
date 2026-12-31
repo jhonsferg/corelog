@@ -1,0 +1,32 @@
+@use '../../../../ui/styles/mixins' as m;
+
+.chat-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--cl-space-2);
+  padding: var(--cl-space-2) var(--cl-space-3);
+  border-top: 1px solid var(--cl-border);
+  background: var(--cl-bg-surface);
+
+  &__field {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  &__hidden {
+    @include m.visually-hidden;
+  }
+
+  // Grows with the text up to a limit, then scrolls.
+  &__input {
+    display: block;
+    width: 100%;
+    min-height: var(--cl-control-h-md);
+    max-height: 8rem;
+    resize: none;
+  }
+
+  &__send {
+    flex-shrink: 0;
+  }
+}
