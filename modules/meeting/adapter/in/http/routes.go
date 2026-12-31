@@ -33,6 +33,7 @@ func (h *Handler) RegisterRoutes(r chi.Router) {
 		// Authenticated: members of the organization; moderation is checked per room role in the use cases.
 		r.Group(func(r chi.Router) {
 			r.Use(appmw.Authenticate(h.jwtSecret))
+			r.Get("/", h.ListRooms)
 			r.Post("/", h.CreateRoom)
 			r.With(limited(lim.Join, accountKey)).Post("/{slug}/join", h.Join)
 			r.Get("/{slug}/participants", h.Participants)
