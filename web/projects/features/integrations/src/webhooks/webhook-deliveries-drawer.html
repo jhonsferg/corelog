@@ -38,9 +38,7 @@
     } @else if (visible().length === 0) {
       <app-empty-state
         [title]="deliveries().length === 0 ? t().emptyTitle : t().noMatchTitle"
-        [description]="
-          deliveries().length === 0 ? t().emptyDescription : t().noMatchDescription
-        "
+        [description]="deliveries().length === 0 ? t().emptyDescription : t().noMatchDescription"
       />
     } @else {
       <ul class="deliveries__list" data-testid="delivery-list">
