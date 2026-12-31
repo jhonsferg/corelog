@@ -13,11 +13,13 @@ import {
   FavoritesStore,
   NotificationService,
   UiPreferencesService,
+  injectMessages,
 } from '@corelog/core';
 import { ProjectAvatar } from '@corelog/ui/project-avatar';
 import { AppTooltip } from '@corelog/ui/tooltip';
 
 import { isSidebarItemActive, type NavItem } from './navigation';
+import { NAV_MESSAGES, navLabel } from './navigation.messages';
 import { ShellIcon } from './shell-icon';
 import { NARROW_SIDEBAR_QUERY } from './shell-queries';
 
@@ -50,6 +52,7 @@ export class ContextSidebar {
   private readonly breakpoints = inject(BreakpointService);
   private readonly favorites = inject(FavoritesStore);
   private readonly notifications = inject(NotificationService);
+  protected readonly t = injectMessages(NAV_MESSAGES);
 
   /** Context name: the accessible name of the aside and its header. */
   readonly title = input.required<string>();
@@ -88,6 +91,10 @@ export class ContextSidebar {
       ? this.favorites.unstar(project.id)
       : this.favorites.star({ id: project.id, name: project.name, key: project.key });
     request.subscribe({ error: (error: unknown) => this.notifications.error(error) });
+  }
+
+  protected itemLabel(item: NavItem): string {
+    return navLabel(this.t().labels, item.key, item.label);
   }
 
   protected isActive(item: NavItem): boolean {
