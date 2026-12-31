@@ -15,6 +15,9 @@ import (
 // ErrSlugTaken is returned by CreateRoom when the slug already exists. The use case draws another slug.
 var ErrSlugTaken = errors.New("meeting: slug taken")
 
+// RoomListLimit is the largest number of rooms one listing answers.
+const RoomListLimit = 100
+
 // ErrBusy is returned when a concurrent change of the same room made the operation unsafe to repeat. The client
 // retries. The domain error catalogue turns it into a conflict.
 var ErrBusy = errors.New("meeting: room is changing, retry")
@@ -36,6 +39,9 @@ type Repository interface {
 	RoomBySlug(ctx context.Context, slug string) (*domain.Room, error)
 	// RoomByID returns the room with the id.
 	RoomByID(ctx context.Context, id uuid.UUID) (*domain.Room, error)
+	// ListRooms returns the rooms of an organization that have not ended and are not expired at now, newest first,
+	// at most limit of them.
+	ListRooms(ctx context.Context, orgID uuid.UUID, now time.Time, limit int) ([]domain.Room, error)
 	// SaveRoom writes the mutable fields of the room: lock, passcode counters, end instant.
 	SaveRoom(ctx context.Context, r *domain.Room) error
 	// IsMember reports whether user belongs to the organization and the organization is not deleted.
@@ -246,6 +252,7 @@ type MuteRequest struct {
 // methods take no actor.
 type Service interface {
 	CreateRoom(ctx context.Context, actor uuid.UUID, in CreateRoomInput) (RoomView, error)
+	ListRooms(ctx context.Context, actor, orgID uuid.UUID) ([]RoomView, error)
 	Preflight(ctx context.Context, slug string) (Preflight, error)
 	Join(ctx context.Context, actor uuid.UUID, slug string) (JoinResult, error)
 	Knock(ctx context.Context, slug string, in KnockInput) (KnockResult, error)
