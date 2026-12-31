@@ -1,0 +1,14 @@
+DejaVu Sans (DejaVuSans.ttf) license notice
+
+DejaVu fonts are distributed under the Bitstream Vera Fonts license, with
+additional public domain contributions for the characters added by the DejaVu
+project. The license permits use, copying, modification and redistribution,
+including embedding in documents, provided the copyright notice and the license
+terms are kept with the font files and the font is not sold on its own under
+the name "Bitstream Vera" or "DejaVu" when modified.
+
+Upstream project and full license text:
+  https://dejavu-fonts.github.io/License.html
+
+The full license text must be copied here from the upstream DejaVu release
+before the module is published outside this repository.
