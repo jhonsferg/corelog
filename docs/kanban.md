@@ -103,6 +103,15 @@ Editing a board or a card sends its `version`; a stale one gets 409 `kanban.vers
 - A new board can start from one of five built-in layouts.
 - Export produces a JSON document with lists, cards, labels and checklists. People, comments and files are not included.
 
+## Views
+
+A board has three views, chosen with the switcher above the filter: **Tablero** (the lists, with drag and drop), **Tabla** and **Calendario**. The choice is kept in the `view` query parameter (`?view=table` or `?view=calendar`); the board has none, so its URL is unchanged.
+
+- **Tabla** has one row per card: title, list, people in charge (a count, since the board carries only their ids), labels, due date and checklist progress. Columns sort; a click on a row, or on its title, opens the card.
+- **Calendario** shows a month of cards by due date, with previous and next month and "Hoy". Cards without a due date are counted below the grid.
+
+Both views apply the board filter and leave out archived lists and cards, as the board does. They only read: dates and other changes are made in the card panel. Calendar days are plain yyyy-MM-dd dates, so no time zone moves a card to another day.
+
 ## Notifications
 
 - People newly put in charge of a card are notified, and so are a card's assignees when someone else comments on it. Who can see the board is decided as in [Access](#access), so a team member who sees the board through a team is notified like anyone else, and an assignee who loses the access, directly or through their team, is skipped.
