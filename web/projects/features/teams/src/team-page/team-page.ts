@@ -12,10 +12,12 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom, map } from 'rxjs';
 import {
   AuthStore,
+  LanguageService,
   NotificationService,
   OrganizationStore,
   TeamStore,
   canManageTeam,
+  injectMessages,
   warnBeforeUnload,
 } from '@corelog/core';
 import { Button } from 'primeng/button';
@@ -24,14 +26,13 @@ import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
 import { PageContainer } from '@corelog/ui/page-container';
 import { ErrorState } from '@corelog/ui/error-state';
 
+import { TEAM_COMMON_MESSAGES } from '../shared/team-common.messages';
 import { formatTeamDate, memberCountText, messageOf } from '../shared/team-messages';
 import { TeamFormInitial, TeamFormValues } from '../team-form-modal/team-form';
 import { TeamFormModal } from '../team-form-modal/team-form-modal';
 import { TeamMembersSection } from '../team-members-section/team-members-section';
 import { TeamTile } from '../team-tile/team-tile';
-
-const DELETE_DESCRIPTION =
-  'Los miembros dejarán de pertenecer a este equipo. Esta acción no se puede deshacer.';
+import { TEAM_PAGE_MESSAGES } from './team-page.messages';
 
 /** Team detail: header card with its data and actions for owners, admins and maintainers, then the members. */
 @Component({
@@ -57,6 +58,10 @@ export class TeamPage {
   private readonly notify = inject(NotificationService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly language = inject(LanguageService).language;
+
+  protected readonly t = injectMessages(TEAM_PAGE_MESSAGES);
+  private readonly common = injectMessages(TEAM_COMMON_MESSAGES);
 
   private readonly teamId = toSignal(
     this.route.paramMap.pipe(map((params) => params.get('id') ?? '')),
@@ -90,25 +95,25 @@ export class TeamPage {
   );
   protected readonly notFoundMessage = computed(() =>
     this.error()?.code === 'team.not_found'
-      ? 'Este equipo no existe o no tienes acceso.'
-      : (this.error()?.message ?? 'No se pudo cargar el equipo.'),
+      ? this.t().notFound
+      : (this.error()?.message ?? this.t().loadFallback),
   );
   protected readonly creatorName = computed(() => {
     const createdBy = this.team()?.createdBy;
-    if (!createdBy) return 'No disponible';
+    if (!createdBy) return this.t().noCreator;
     return (
       this.members().find((member) => member.userId === createdBy)?.name ??
-      'Persona de la organización'
+      this.t().creatorFallback
     );
   });
   protected readonly membersSummary = computed(() =>
     this.membersStatus() === 'error'
-      ? 'Miembros no disponibles'
-      : memberCountText(this.members().length),
+      ? this.t().membersUnavailable
+      : memberCountText(this.members().length, this.common()),
   );
 
-  protected readonly deleteDescription = DELETE_DESCRIPTION;
-  protected readonly formatDate = formatTeamDate;
+  protected readonly formatDate = (iso: string): string =>
+    formatTeamDate(iso, this.language());
 
   constructor() {
     warnBeforeUnload(this.dirty);
@@ -144,7 +149,7 @@ export class TeamPage {
     const current = this.team();
     if (!current) return;
     await firstValueFrom(this.store.updateTeam(current.id, values));
-    this.notify.success('Equipo actualizado');
+    this.notify.success(this.t().updated);
     this.editOpen.set(false);
   };
 
@@ -154,10 +159,10 @@ export class TeamPage {
     this.deleting.set(true);
     try {
       await firstValueFrom(this.store.removeTeam(current.id));
-      this.notify.success('Equipo eliminado');
+      this.notify.success(this.t().deleted);
       await this.router.navigate(['..'], { relativeTo: this.route, replaceUrl: true });
     } catch (error) {
-      this.notify.error(messageOf(error, 'No se pudo eliminar el equipo'));
+      this.notify.error(messageOf(error, this.t().deleteFallback));
     } finally {
       this.deleting.set(false);
       this.deleteOpen.set(false);
