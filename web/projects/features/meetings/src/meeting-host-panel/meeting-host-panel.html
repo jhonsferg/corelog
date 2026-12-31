@@ -1,0 +1,99 @@
+<section class="meeting-host" aria-labelledby="meeting-host-title">
+  <h2 class="meeting-host__title" id="meeting-host-title">Moderación</h2>
+
+  @if (actionError(); as message) {
+    <p class="meeting-host__error" role="alert">{{ message }}</p>
+  }
+
+  <div class="meeting-host__room">
+    <p-button
+      [label]="locked() ? 'Desbloquear reunión' : 'Bloquear reunión'"
+      [icon]="locked() ? 'pi pi-lock-open' : 'pi pi-lock'"
+      severity="secondary"
+      [disabled]="busy()"
+      (onClick)="lockChange.emit(!locked())"
+    />
+    @if (isHost()) {
+      <p-button
+        label="Terminar para todos"
+        icon="pi pi-stop-circle"
+        severity="danger"
+        [disabled]="busy()"
+        (onClick)="endRequested.emit()"
+      />
+    }
+  </div>
+
+  <h3 class="meeting-host__subtitle">En la sala de espera ({{ waiting().length }})</h3>
+  @if (waiting().length === 0) {
+    <p class="meeting-host__empty">Nadie espera para entrar.</p>
+  } @else {
+    <ul class="meeting-host__list">
+      @for (request of waiting(); track request.id) {
+        <li class="meeting-host__item">
+          <div class="meeting-host__who">
+            <span class="meeting-host__name">{{ request.displayName }}</span>
+            <span class="meeting-host__role">Desde {{ formatDate(request.createdAt) }}</span>
+          </div>
+          <div class="meeting-host__actions">
+            <p-button
+              label="Admitir"
+              icon="pi pi-check"
+              severity="success"
+              size="small"
+              [disabled]="busy()"
+              (onClick)="admit.emit(request)"
+            />
+            <p-button
+              label="Rechazar"
+              icon="pi pi-times"
+              severity="danger"
+              [text]="true"
+              size="small"
+              [disabled]="busy()"
+              (onClick)="deny.emit(request)"
+            />
+          </div>
+        </li>
+      }
+    </ul>
+  }
+
+  <h3 class="meeting-host__subtitle">Participantes ({{ participants().length }})</h3>
+  @if (others().length === 0) {
+    <p class="meeting-host__empty">Todavía no hay nadie más en la reunión.</p>
+  } @else {
+    <ul class="meeting-host__list">
+      @for (participant of others(); track participant.id) {
+        <li class="meeting-host__item">
+          <div class="meeting-host__who">
+            <span class="meeting-host__name">{{ participant.name }}</span>
+            <span class="meeting-host__role">{{ roleLabels[participant.role] }}</span>
+          </div>
+          <div class="meeting-host__actions">
+            @for (source of mutable; track source) {
+              <p-button
+                [label]="trackLabels[source]"
+                [icon]="source === 'camera' ? 'pi pi-video' : 'pi pi-microphone'"
+                severity="secondary"
+                [text]="true"
+                size="small"
+                [disabled]="busy()"
+                (onClick)="mute.emit({ participant, source })"
+              />
+            }
+            <p-button
+              label="Quitar"
+              icon="pi pi-user-minus"
+              severity="danger"
+              [text]="true"
+              size="small"
+              [disabled]="busy()"
+              (onClick)="remove.emit(participant)"
+            />
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>

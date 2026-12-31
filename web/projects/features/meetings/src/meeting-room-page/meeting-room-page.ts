@@ -1,0 +1,207 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import {
+  type MeetingLobbyRequest,
+  type MeetingParticipant,
+  type MeetingTrackSource,
+  OrganizationStore,
+} from '@corelog/core';
+import { ConfirmModal } from '@corelog/ui/confirm-modal';
+import { ErrorState } from '@corelog/ui/error-state';
+import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
+import { PageContainer } from '@corelog/ui/page-container';
+import { Button } from 'primeng/button';
+import { map } from 'rxjs';
+
+import { MeetingHostPanel } from '../meeting-host-panel/meeting-host-panel';
+import { MeetingTileView } from '../meeting-tile/meeting-tile';
+import {
+  MEETING_KIND_LABELS,
+  MEETING_STATUS_LABELS,
+  isHost,
+  isModerator,
+  meetingErrorMessage,
+} from '../meeting-format';
+import { MeetingRoomStore } from '../meeting-room-store';
+
+/** What the screen shows: the stages of one visit to a room. */
+type RoomView = 'loading' | 'failed' | 'preview' | 'waiting' | 'call' | 'exit';
+
+/**
+ * The room screen for signed-in members: the preflight with the device choice, the lobby wait,
+ * the call grid with its controls, and the moderation panel for hosts and co-hosts. The store is
+ * provided here, so leaving the screen leaves the call and releases the camera and the microphone.
+ */
+@Component({
+  selector: 'app-meeting-room-page',
+  imports: [
+    Button,
+    ConfirmModal,
+    ErrorState,
+    LoadingSkeleton,
+    MeetingHostPanel,
+    MeetingTileView,
+    PageContainer,
+    RouterLink,
+  ],
+  templateUrl: './meeting-room-page.html',
+  styleUrl: './meeting-room-page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [MeetingRoomStore],
+})
+export class MeetingRoomPage {
+  protected readonly store = inject(MeetingRoomStore);
+  private readonly route = inject(ActivatedRoute);
+  private readonly organizations = inject(OrganizationStore);
+
+  protected readonly call = this.store.call;
+  protected readonly kindLabels = MEETING_KIND_LABELS;
+  protected readonly statusLabels = MEETING_STATUS_LABELS;
+  /** Browsers without screen capture (most phones) hide the share button. */
+  protected readonly canShareScreen =
+    typeof navigator !== 'undefined' &&
+    typeof navigator.mediaDevices?.getDisplayMedia === 'function';
+
+  private readonly slug = toSignal(
+    this.route.paramMap.pipe(map((params) => params.get('slug') ?? '')),
+    { initialValue: '' },
+  );
+
+  /** Room and organization the screen last loaded, so a repeated signal does not read them again. */
+  private loadedKey: string | null = null;
+  protected readonly micChoice = signal(true);
+  protected readonly panelOpen = signal(false);
+  protected readonly confirmingEnd = signal(false);
+
+  protected readonly preflight = this.store.preflight;
+  protected readonly loadStatus = this.store.loadStatus;
+  protected readonly phase = this.store.phase;
+  protected readonly myRole = this.store.myRole;
+  protected readonly view = computed<RoomView>(() => {
+    if (this.loadStatus() === 'loading') return 'loading';
+    if (this.loadStatus() === 'failed') return 'failed';
+    switch (this.phase()) {
+      case 'preview':
+      case 'joining':
+        return 'preview';
+      case 'waiting':
+        return 'waiting';
+      case 'in-call':
+        return 'call';
+      default:
+        return 'exit';
+    }
+  });
+  protected readonly failureMessage = computed<string | undefined>(() => {
+    const failure = this.store.loadFailure();
+    return failure ? meetingErrorMessage(failure) : undefined;
+  });
+  protected readonly closed = computed(() => {
+    const status = this.preflight()?.status;
+    return status === 'ended' || status === 'expired';
+  });
+  protected readonly canJoin = computed(
+    () => this.preflight() !== null && !this.closed() && this.phase() === 'preview',
+  );
+  protected readonly moderator = computed(() => isModerator(this.myRole()));
+  protected readonly host = computed(() => isHost(this.myRole()));
+  /** Count of the lobby on the moderation toggle, so a host sees waiting people with the panel shut. */
+  protected readonly waitingBadge = computed(() => {
+    const count = this.store.lobbyRequests().length;
+    return count > 0 ? String(count) : undefined;
+  });
+  protected readonly exitTitle = computed(() =>
+    this.phase() === 'ended' ? 'Reunión cerrada' : 'Saliste de la reunión',
+  );
+
+  constructor() {
+    // A new room, or another organization, starts the screen again: the call of the previous one
+    // is left and the preflight is read again.
+    effect(() => {
+      const slug = this.slug();
+      const key = `${slug}|${this.organizations.currentOrgId() ?? ''}`;
+      untracked(() => {
+        if (!slug || key === this.loadedKey) return;
+        this.loadedKey = key;
+        this.panelOpen.set(false);
+        this.confirmingEnd.set(false);
+        this.store.load(slug);
+      });
+    });
+  }
+
+  protected reload(): void {
+    const slug = this.slug();
+    if (slug) this.store.load(slug);
+  }
+
+  protected toggleMicChoice(): void {
+    this.micChoice.set(!this.micChoice());
+  }
+
+  protected toggleCameraChoice(): void {
+    void this.store.setPreviewCamera(!this.store.previewCamera());
+  }
+
+  protected join(): void {
+    this.store.join({ microphone: this.micChoice(), camera: this.store.previewCamera() });
+  }
+
+  protected cancelWaiting(): void {
+    this.store.cancelWaiting();
+  }
+
+  protected async leave(): Promise<void> {
+    await this.store.leave();
+  }
+
+  protected toggleMic(): void {
+    void this.call.setMicrophone(!this.call.micOn());
+  }
+
+  protected toggleCamera(): void {
+    void this.call.setCamera(!this.call.cameraOn());
+  }
+
+  protected toggleScreen(): void {
+    void this.call.toggleScreenShare();
+  }
+
+  protected togglePanel(): void {
+    this.panelOpen.set(!this.panelOpen());
+  }
+
+  protected setLocked(locked: boolean): void {
+    void this.store.setLocked(locked);
+  }
+
+  protected mute(event: { participant: MeetingParticipant; source: MeetingTrackSource }): void {
+    void this.store.mute(event.participant, event.source);
+  }
+
+  protected removeParticipant(participant: MeetingParticipant): void {
+    void this.store.remove(participant);
+  }
+
+  protected admit(request: MeetingLobbyRequest): void {
+    void this.store.admit(request);
+  }
+
+  protected deny(request: MeetingLobbyRequest): void {
+    void this.store.deny(request);
+  }
+
+  protected confirmEnd(): void {
+    this.confirmingEnd.set(false);
+    void this.store.endMeeting();
+  }
+}

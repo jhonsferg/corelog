@@ -12,6 +12,7 @@ import (
 	apperror "github.com/jhonsferg/corelog/platform/apperror"
 	"github.com/jhonsferg/corelog/platform/httpresponse"
 	appmw "github.com/jhonsferg/corelog/platform/middleware"
+	"github.com/jhonsferg/corelog/platform/orgscope"
 	"github.com/jhonsferg/corelog/platform/ratelimit"
 	"github.com/jhonsferg/corelog/platform/validation"
 
@@ -157,6 +158,30 @@ func toCreateInput(b createRoomRequest) (port.CreateRoomInput, error) {
 	return in, nil
 }
 
+// ListRooms handles GET /meetings. The organization is named in the X-Organization-ID header; a missing or malformed
+// header is a validation error, and a caller outside the organization gets 403 from the use case.
+func (h *Handler) ListRooms(w http.ResponseWriter, r *http.Request) {
+	actorID, ok := actor(w, r)
+	if !ok {
+		return
+	}
+	orgID, err := uuid.Parse(r.Header.Get(orgscope.Header))
+	if err != nil {
+		fail(w, domain.InvalidInput("La organización indicada no es válida"))
+		return
+	}
+	views, err := h.svc.ListRooms(r.Context(), actorID, orgID)
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	rooms := make([]roomResponse, 0, len(views))
+	for _, v := range views {
+		rooms = append(rooms, toRoomResponse(v))
+	}
+	httpresponse.JSON(w, http.StatusOK, rooms)
+}
+
 // Preflight handles GET /meetings/{slug}. It is public and returns the limited view.
 func (h *Handler) Preflight(w http.ResponseWriter, r *http.Request) {
 	pre, err := h.svc.Preflight(r.Context(), slugOf(r))
@@ -240,6 +265,20 @@ func (h *Handler) LobbyJoin(w http.ResponseWriter, r *http.Request) {
 	}
 	status, out := toJoinResponse(res)
 	httpresponse.JSON(w, status, out)
+}
+
+// LobbyRequests handles GET /meetings/{slug}/lobby/requests: the host and co-host list who is waiting.
+func (h *Handler) LobbyRequests(w http.ResponseWriter, r *http.Request) {
+	actorID, ok := actor(w, r)
+	if !ok {
+		return
+	}
+	rows, err := h.svc.LobbyRequests(r.Context(), actorID, slugOf(r))
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	httpresponse.JSON(w, http.StatusOK, toLobbyRequestResponses(rows))
 }
 
 // Decide handles the admit and deny endpoints of the lobby.

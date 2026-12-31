@@ -15,6 +15,9 @@ import (
 // ErrSlugTaken is returned by CreateRoom when the slug already exists. The use case draws another slug.
 var ErrSlugTaken = errors.New("meeting: slug taken")
 
+// RoomListLimit is the largest number of rooms one listing answers.
+const RoomListLimit = 100
+
 // ErrBusy is returned when a concurrent change of the same room made the operation unsafe to repeat. The client
 // retries. The domain error catalogue turns it into a conflict.
 var ErrBusy = errors.New("meeting: room is changing, retry")
@@ -22,6 +25,12 @@ var ErrBusy = errors.New("meeting: room is changing, retry")
 // ParticipantRow is a participant with the name shown to the others (the account name, or the guest name).
 type ParticipantRow struct {
 	domain.Participant
+	Name string
+}
+
+// LobbyRequestRow is a lobby request with the name shown to the host (the account name, or the guest name).
+type LobbyRequestRow struct {
+	domain.LobbyRequest
 	Name string
 }
 
@@ -36,6 +45,9 @@ type Repository interface {
 	RoomBySlug(ctx context.Context, slug string) (*domain.Room, error)
 	// RoomByID returns the room with the id.
 	RoomByID(ctx context.Context, id uuid.UUID) (*domain.Room, error)
+	// ListRooms returns the rooms of an organization that have not ended and are not expired at now, newest first,
+	// at most limit of them.
+	ListRooms(ctx context.Context, orgID uuid.UUID, now time.Time, limit int) ([]domain.Room, error)
 	// SaveRoom writes the mutable fields of the room: lock, passcode counters, end instant.
 	SaveRoom(ctx context.Context, r *domain.Room) error
 	// IsMember reports whether user belongs to the organization and the organization is not deleted.
@@ -82,8 +94,8 @@ type Repository interface {
 	// ConsumeLobbyRequest sets consumed_at when the request is admitted and not yet consumed. It reports false when
 	// the ticket was already used, which makes two joins with one ticket mutually exclusive.
 	ConsumeLobbyRequest(ctx context.Context, requestID uuid.UUID, at time.Time) (bool, error)
-	// PendingLobby lists the pending requests of a room, oldest first.
-	PendingLobby(ctx context.Context, roomID uuid.UUID) ([]domain.LobbyRequest, error)
+	// PendingLobby lists the pending requests of a room, oldest first, with the name shown to the host.
+	PendingLobby(ctx context.Context, roomID uuid.UUID) ([]LobbyRequestRow, error)
 }
 
 // Transactions runs a unit of work in one database transaction.
@@ -246,6 +258,7 @@ type MuteRequest struct {
 // methods take no actor.
 type Service interface {
 	CreateRoom(ctx context.Context, actor uuid.UUID, in CreateRoomInput) (RoomView, error)
+	ListRooms(ctx context.Context, actor, orgID uuid.UUID) ([]RoomView, error)
 	Preflight(ctx context.Context, slug string) (Preflight, error)
 	Join(ctx context.Context, actor uuid.UUID, slug string) (JoinResult, error)
 	Knock(ctx context.Context, slug string, in KnockInput) (KnockResult, error)
@@ -253,6 +266,7 @@ type Service interface {
 	CancelLobby(ctx context.Context, slug, ticket string) error
 	LobbyJoin(ctx context.Context, slug, ticket string) (JoinResult, error)
 	Decide(ctx context.Context, actor uuid.UUID, slug string, requestID uuid.UUID, admit bool) error
+	LobbyRequests(ctx context.Context, actor uuid.UUID, slug string) ([]LobbyRequestRow, error)
 	Participants(ctx context.Context, actor uuid.UUID, slug string) ([]ParticipantView, error)
 	ChangeRole(ctx context.Context, actor uuid.UUID, slug string, participantID uuid.UUID, role domain.Role) error
 	Mute(ctx context.Context, actor uuid.UUID, slug string, participantID uuid.UUID, req MuteRequest) error

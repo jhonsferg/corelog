@@ -1,0 +1,79 @@
+<app-page-container variant="wide" pageName="meetings" [ready]="ready()">
+  <app-page-header
+    title="Reuniones"
+    subtitle="Salas de video de tu organización, con enlace para compartir y sala de espera."
+  >
+    <div appPageHeaderActions class="meetings-page__actions">
+      <p-button
+        label="Nueva reunión"
+        icon="pi pi-plus"
+        [disabled]="!hasOrganization()"
+        (onClick)="creating.set(true)"
+      />
+    </div>
+  </app-page-header>
+
+  @if (!hasOrganization()) {
+    <app-empty-state
+      title="Elige una organización"
+      description="Las reuniones pertenecen a una organización. Selecciona una para ver sus salas."
+    />
+  } @else if (failure()) {
+    <app-error-state
+      title="No se pudieron cargar las reuniones"
+      [message]="failureMessage()"
+      [status]="failure()?.status"
+      [canRetry]="true"
+      (retry)="load()"
+    />
+  } @else if (rooms(); as list) {
+    @if (list.length === 0) {
+      <app-empty-state
+        title="Aún no hay reuniones"
+        description="Crea una sala instantánea, programada o permanente y comparte su enlace."
+      />
+    } @else {
+      <ul class="meetings-page__list">
+        @for (room of list; track room.id) {
+          <li class="meetings-page__item">
+            <div class="meetings-page__info">
+              <h2 class="meetings-page__title">{{ room.title }}</h2>
+              <p class="meetings-page__meta">
+                <span class="meetings-page__tag">{{ kindLabels[room.kind] }}</span>
+                <span class="meetings-page__tag meetings-page__tag--{{ room.status }}">
+                  {{ statusLabels[room.status] }}
+                </span>
+                @if (room.hasPasscode) {
+                  <span class="meetings-page__tag">
+                    <i class="pi pi-lock" aria-hidden="true"></i> Con código
+                  </span>
+                }
+                <span>{{ timeLabel(room.kind, room.startsAt) }}</span>
+              </p>
+            </div>
+            <div class="meetings-page__buttons">
+              <p-button
+                label="Copiar enlace"
+                icon="pi pi-copy"
+                severity="secondary"
+                [text]="true"
+                (onClick)="copyLink(room)"
+              />
+              <a class="meetings-page__enter" [routerLink]="[room.slug]">
+                <i class="pi pi-video" aria-hidden="true"></i> Entrar
+              </a>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    <app-loading-skeleton variant="card" />
+  }
+</app-page-container>
+
+<app-meeting-create-dialog
+  [open]="creating()"
+  (created)="onCreated($event)"
+  (closed)="creating.set(false)"
+/>

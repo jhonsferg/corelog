@@ -81,12 +81,14 @@ POST /api/v1/meetings/{}/knock pub
 GET /api/v1/meetings/{}/lobby pub
 DELETE /api/v1/meetings/{}/lobby pub
 POST /api/v1/meetings/{}/lobby/join pub
+GET /api/v1/meetings scoped
 POST /api/v1/meetings scoped
 POST /api/v1/meetings/{}/join scoped
 GET /api/v1/meetings/{}/participants scoped
 PUT /api/v1/meetings/{}/participants/{}/role scoped
 POST /api/v1/meetings/{}/participants/{}/mute scoped
 DELETE /api/v1/meetings/{}/participants/{} scoped
+GET /api/v1/meetings/{}/lobby/requests scoped
 POST /api/v1/meetings/{}/lobby/{}/admit scoped
 POST /api/v1/meetings/{}/lobby/{}/deny scoped
 POST /api/v1/meetings/{}/lock scoped

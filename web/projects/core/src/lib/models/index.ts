@@ -16,6 +16,7 @@ export * from './notification.model';
 export * from './search.model';
 export * from './kanban.model';
 export * from './chat.model';
+export * from './meeting.model';
 export * from './note.model';
 export * from './workflow.model';
 export * from './issue-view.model';

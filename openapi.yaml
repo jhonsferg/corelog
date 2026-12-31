@@ -11476,6 +11476,33 @@ paths:
         '429': {$ref: '#/components/responses/RateLimited'}
         '503': {$ref: '#/components/responses/MediaUnavailable'}
   /meetings:
+    get:
+      tags: [meetings]
+      summary: List the meeting rooms of the active organization
+      description: >-
+        Lists the rooms of the organization named in X-Organization-ID, newest first, at most 100. Ended and expired
+        rooms are left out; locked rooms are listed with status locked. Each item has the same shape as the room that
+        POST /meetings answers. Only members of the organization may list; a non-member gets 403. A missing or
+        malformed header gets 422.
+      operationId: listMeetings
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/MeetingOrganizationHeader'}
+      responses:
+        '200':
+          description: Rooms of the organization, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    maxItems: 100
+                    items: {$ref: '#/components/schemas/MeetingRoom'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
     post:
       tags: [meetings]
       summary: Create a meeting room
@@ -11629,6 +11656,30 @@ paths:
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
         '503': {$ref: '#/components/responses/MediaUnavailable'}
+  /meetings/{slug}/lobby/requests:
+    get:
+      tags: [meetings]
+      summary: List the requests waiting in the lobby
+      description: Host or co-host. Oldest first. Only pending requests are listed; tickets are never shown.
+      operationId: listMeetingLobbyRequests
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/MeetingSlug'}
+        - {$ref: '#/components/parameters/MeetingOrganizationHeader'}
+      responses:
+        '200':
+          description: Waiting requests
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: '#/components/schemas/MeetingLobbyRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
   /meetings/{slug}/lobby/{requestID}/admit:
     post:
       tags: [meetings]
@@ -16500,6 +16551,13 @@ components:
         request_id: {type: string, format: uuid}
         lobby_ticket: {type: string, description: Shown once; keep it}
         status: {type: string, enum: [pending, admitted]}
+    MeetingLobbyRequest:
+      type: object
+      required: [id, display_name, created_at]
+      properties:
+        id: {type: string, format: uuid}
+        display_name: {type: string, description: "Account name, or the name the guest gave"}
+        created_at: {type: string, format: date-time}
     MeetingLobbyStatus:
       type: object
       required: [status]

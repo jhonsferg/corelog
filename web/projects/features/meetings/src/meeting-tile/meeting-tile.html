@@ -1,0 +1,36 @@
+<article
+  class="meeting-tile"
+  [class.meeting-tile--screen]="tile().kind === 'screen'"
+  [class.meeting-tile--speaking]="tile().speaking"
+  [attr.data-kind]="tile().kind"
+>
+  <div class="meeting-tile__media">
+    @if (tile().video) {
+      <video
+        #video
+        class="meeting-tile__video"
+        [class.meeting-tile__video--contain]="tile().kind === 'screen'"
+        autoplay
+        playsinline
+        muted
+        [attr.aria-label]="label()"
+      ></video>
+    } @else {
+      <div class="meeting-tile__placeholder" aria-hidden="true">
+        <span class="meeting-tile__initial">{{ initial() }}</span>
+      </div>
+    }
+    @if (tile().audio) {
+      <audio #audio autoplay></audio>
+    }
+  </div>
+  <footer class="meeting-tile__label">
+    <span class="meeting-tile__name">{{ label() }}</span>
+    @if (tile().kind === 'camera' && !tile().micOn) {
+      <span class="meeting-tile__muted">
+        <i class="pi pi-volume-off" aria-hidden="true"></i>
+        <span class="meeting-tile__muted-text">Sin micrófono</span>
+      </span>
+    }
+  </footer>
+</article>

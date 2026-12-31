@@ -253,6 +253,35 @@ func (s *Service) CreateRoom(ctx context.Context, actor uuid.UUID, in port.Creat
 	return s.roomView(room, now), nil
 }
 
+// ListRooms returns the rooms of an organization the actor belongs to: the rooms that have not ended and are not
+// expired, newest first, at most port.RoomListLimit. A room of another organization is never listed, and an actor
+// outside the organization gets ErrForbidden, the same answer as CreateRoom.
+func (s *Service) ListRooms(ctx context.Context, actor, orgID uuid.UUID) ([]port.RoomView, error) {
+	if active, ok := orgscope.From(ctx); ok && active != orgID {
+		return nil, domain.ErrForbidden
+	}
+	member, err := s.repo.IsMember(ctx, orgID, actor)
+	if err != nil {
+		return nil, internal("membership", err)
+	}
+	if !member {
+		return nil, domain.ErrForbidden
+	}
+	now := s.now()
+	rooms, err := s.repo.ListRooms(ctx, orgID, now, port.RoomListLimit)
+	if err != nil {
+		return nil, internal("list rooms", err)
+	}
+	views := make([]port.RoomView, 0, len(rooms))
+	for _, room := range rooms {
+		if room.OrganizationID != orgID || room.Ended() || room.Expired(now) {
+			continue
+		}
+		views = append(views, s.roomView(room, now))
+	}
+	return views, nil
+}
+
 // insertWithFreshSlug draws slugs until one is free. Collisions are astronomically rare; five draws is a safety bound.
 func (s *Service) insertWithFreshSlug(ctx context.Context, room *domain.Room) error {
 	for attempt := 0; attempt < 5; attempt++ {
@@ -607,6 +636,30 @@ func (s *Service) Decide(ctx context.Context, actor uuid.UUID, slug string, requ
 		return err
 	}
 	return internal("save lobby", s.repo.SaveLobbyRequest(ctx, req))
+}
+
+// LobbyRequests lists the requests waiting in the lobby of a room, oldest first. Only host and cohost see them. A
+// request past its deadline is left out, even when it is still stored as pending.
+func (s *Service) LobbyRequests(ctx context.Context, actor uuid.UUID, slug string) ([]port.LobbyRequestRow, error) {
+	room, role, err := s.memberRoom(ctx, actor, slug)
+	if err != nil {
+		return nil, err
+	}
+	if !role.CanModerate() {
+		return nil, domain.ErrForbidden
+	}
+	rows, err := s.repo.PendingLobby(ctx, room.ID)
+	if err != nil {
+		return nil, internal("pending lobby", err)
+	}
+	now := s.now()
+	out := make([]port.LobbyRequestRow, 0, len(rows))
+	for _, row := range rows {
+		if row.EffectiveStatus(now) == domain.LobbyPending {
+			out = append(out, row)
+		}
+	}
+	return out, nil
 }
 
 // Participants lists the people in the open session of a room. Any member of the organization may see the list.

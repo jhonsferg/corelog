@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { authGuard, guestGuard } from '@corelog/core';
+import { authGuard, externalPath, guestGuard } from '@corelog/core';
 import { AUTH_ROUTES } from '@corelog/features/auth';
 import { ONBOARDING_ROUTES } from '@corelog/features/organizations';
 import { landingGuard } from './routing/landing.guard';
@@ -24,6 +24,8 @@ export const routes: Routes = [
     canActivateChild: [authGuard],
     children: ONBOARDING_ROUTES,
   },
+  // Meeting invitations are /m/<room>; the room screen lives in the workspace.
+  externalPath('m/**', (url) => url.replace(/^\/m\//, '/workspace/meetings/')),
   {
     path: '**',
     title: 'Página no encontrada',

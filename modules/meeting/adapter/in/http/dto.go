@@ -151,6 +151,21 @@ type muteRequest struct {
 	Source string `json:"source"`
 }
 
+// lobbyRequestResponse is a request waiting in the lobby, as the host sees it. It never carries the ticket.
+type lobbyRequestResponse struct {
+	ID          uuid.UUID `json:"id"`
+	DisplayName string    `json:"display_name"`
+	CreatedAt   time.Time `json:"created_at"`
+}
+
+func toLobbyRequestResponses(in []port.LobbyRequestRow) []lobbyRequestResponse {
+	out := make([]lobbyRequestResponse, 0, len(in))
+	for _, r := range in {
+		out = append(out, lobbyRequestResponse{ID: r.ID, DisplayName: r.Name, CreatedAt: r.RequestedAt})
+	}
+	return out
+}
+
 // lobbyStatusResponse is the state of a lobby request seen by its holder.
 type lobbyStatusResponse struct {
 	Status string `json:"status"`

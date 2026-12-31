@@ -32,6 +32,7 @@ describe('portal routes', () => {
       'verify-email',
       'invite/:token',
       'onboarding',
+      'm/**',
       '**',
     ]);
   });

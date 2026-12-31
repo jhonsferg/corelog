@@ -1,0 +1,198 @@
+@use '../../../../ui/styles/mixins' as m;
+
+.room-link {
+  color: var(--cl-brand);
+  font-size: var(--cl-font-small);
+  font-weight: var(--cl-weight-semibold);
+  text-decoration: underline;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--cl-shadow-focus);
+    border-radius: var(--cl-radius-sm);
+  }
+}
+
+// Preflight: the camera preview beside the room data; stacked on phones.
+.room-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cl-space-4);
+  max-width: 56rem;
+  margin: 0 auto;
+
+  @include m.respond-up(768px) {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  &__stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: var(--cl-radius-lg);
+    background: var(--cl-bg-sunken);
+
+    @include m.respond-up(768px) {
+      flex: 1 1 60%;
+    }
+  }
+
+  &__video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+  }
+
+  &__off {
+    margin: 0;
+    color: var(--cl-text-subtle);
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cl-space-3);
+    min-width: 0;
+
+    @include m.respond-up(768px) {
+      flex: 1 1 40%;
+    }
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--cl-font-h3);
+    font-weight: var(--cl-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  &__meta,
+  &__notice {
+    margin: 0;
+    font-size: var(--cl-font-small);
+    color: var(--cl-text-subtle);
+  }
+
+  &__devices,
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cl-space-2);
+  }
+
+  &__error {
+    margin: 0;
+    color: var(--cl-danger-text);
+    font-size: var(--cl-font-small);
+  }
+}
+
+.room-waiting,
+.room-exit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--cl-space-3);
+  max-width: 32rem;
+  margin: var(--cl-space-6) auto 0;
+  text-align: center;
+
+  &__icon {
+    font-size: 2.5rem;
+    color: var(--cl-brand);
+  }
+
+  &__title,
+  &__text {
+    margin: 0;
+  }
+
+  &__title {
+    font-size: var(--cl-font-h3);
+    font-weight: var(--cl-weight-semibold);
+  }
+
+  &__text {
+    color: var(--cl-text-subtle);
+  }
+}
+
+// The call fills the viewport below the top bar: grid and panel share the height, the controls
+// stay at the foot of the screen.
+.room-call {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: var(--cl-space-3);
+  min-height: 0;
+
+  &__banner {
+    margin: 0;
+    padding: var(--cl-space-2) var(--cl-space-3);
+    border-radius: var(--cl-radius-md);
+    background: var(--cl-bg-sunken);
+    font-size: var(--cl-font-small);
+
+    &--error {
+      color: var(--cl-danger-text);
+    }
+  }
+
+  &__body {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: var(--cl-space-3);
+  }
+
+  &__grid {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    align-content: start;
+    gap: var(--cl-space-2);
+    min-width: 0;
+    overflow-y: auto;
+
+    @include m.respond-up(768px) {
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    }
+  }
+
+  // Phones: the panel is a sheet over the grid, closed by its own toggle.
+  &__panel {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 20;
+    max-height: 70dvh;
+    overflow-y: auto;
+    border-radius: var(--cl-radius-lg) var(--cl-radius-lg) 0 0;
+    background: var(--cl-bg-surface);
+    box-shadow: var(--cl-shadow-1);
+
+    @include m.respond-up(768px) {
+      position: static;
+      flex: 0 0 18rem;
+      max-height: none;
+      border: 1px solid var(--cl-border);
+      border-radius: var(--cl-radius-lg);
+    }
+  }
+
+  // The controls wrap on narrow screens and keep 44 px targets for touch.
+  &__controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--cl-space-2);
+    padding: var(--cl-space-2) 0;
+    border-top: 1px solid var(--cl-border);
+  }
+}

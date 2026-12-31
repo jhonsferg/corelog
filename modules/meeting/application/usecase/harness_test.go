@@ -3,6 +3,7 @@ package usecase_test
 import (
 	"bytes"
 	"context"
+	"sort"
 	"strings"
 	"sync"
 	"testing"
@@ -85,6 +86,28 @@ func (m *memRepo) RoomByID(_ context.Context, id uuid.UUID) (*domain.Room, error
 		return nil, domain.ErrNotFound
 	}
 	return copyRoom(r), nil
+}
+
+func (m *memRepo) ListRooms(_ context.Context, org uuid.UUID, now time.Time, limit int) ([]domain.Room, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var out []domain.Room
+	for _, r := range m.rooms {
+		if r.OrganizationID != org || r.Ended() || r.Expired(now) {
+			continue
+		}
+		out = append(out, *copyRoom(r))
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if !out[i].CreatedAt.Equal(out[j].CreatedAt) {
+			return out[i].CreatedAt.After(out[j].CreatedAt)
+		}
+		return out[i].ID.String() > out[j].ID.String()
+	})
+	if len(out) > limit {
+		out = out[:limit]
+	}
+	return out, nil
 }
 
 func (m *memRepo) SaveRoom(_ context.Context, r *domain.Room) error {
@@ -304,13 +327,13 @@ func (m *memRepo) ConsumeLobbyRequest(_ context.Context, id uuid.UUID, at time.T
 	return true, nil
 }
 
-func (m *memRepo) PendingLobby(_ context.Context, room uuid.UUID) ([]domain.LobbyRequest, error) {
+func (m *memRepo) PendingLobby(_ context.Context, room uuid.UUID) ([]port.LobbyRequestRow, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	var out []domain.LobbyRequest
+	var out []port.LobbyRequestRow
 	for _, r := range m.lobby {
 		if r.RoomID == room && r.Status == domain.LobbyPending {
-			out = append(out, *r)
+			out = append(out, port.LobbyRequestRow{LobbyRequest: *r, Name: r.GuestName})
 		}
 	}
 	return out, nil

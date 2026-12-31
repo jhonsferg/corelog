@@ -1,0 +1,220 @@
+<app-page-container
+  variant="wide"
+  pageName="meeting-room"
+  [ready]="loadStatus() !== 'loading'"
+  [fill]="view() === 'call'"
+>
+  @switch (view()) {
+    @case ('loading') {
+      <app-loading-skeleton variant="card" />
+    }
+
+    @case ('failed') {
+      <app-error-state
+        title="No se pudo abrir la reunión"
+        [message]="failureMessage()"
+        [status]="store.loadFailure()?.status"
+        [canRetry]="true"
+        (retry)="reload()"
+      />
+      <p class="room-link"><a routerLink="..">Volver a reuniones</a></p>
+    }
+
+    @case ('preview') {
+      <section class="room-preview" aria-labelledby="room-preview-title">
+        <div class="room-preview__stage">
+          @if (store.previewStream(); as stream) {
+            <video
+              class="room-preview__video"
+              [srcObject]="stream"
+              autoplay
+              playsinline
+              muted
+            ></video>
+          } @else {
+            <p class="room-preview__off">La cámara está apagada</p>
+          }
+        </div>
+
+        <div class="room-preview__info">
+          <h1 class="room-preview__title" id="room-preview-title">
+            {{ preflight()?.title ?? 'Reunión' }}
+          </h1>
+          @if (preflight(); as info) {
+            <p class="room-preview__meta">
+              {{ kindLabels[info.kind] }} · {{ statusLabels[info.status] }}
+            </p>
+          }
+
+          @if (preflight()?.status === 'locked') {
+            <p class="room-preview__notice" role="status">
+              La reunión está bloqueada. Mientras lo esté, solo entran los anfitriones.
+            </p>
+          } @else if (closed()) {
+            <p class="room-preview__notice" role="status">
+              {{
+                preflight()?.status === 'ended'
+                  ? 'Esta reunión ya ha terminado.'
+                  : 'El enlace de esta reunión ha caducado.'
+              }}
+            </p>
+          }
+
+          <div class="room-preview__devices">
+            <p-button
+              [label]="micChoice() ? 'Micrófono: activado' : 'Micrófono: apagado'"
+              [icon]="micChoice() ? 'pi pi-microphone' : 'pi pi-ban'"
+              [severity]="micChoice() ? 'secondary' : 'danger'"
+              [outlined]="true"
+              (onClick)="toggleMicChoice()"
+            />
+            <p-button
+              [label]="store.previewCamera() ? 'Cámara: activada' : 'Cámara: apagada'"
+              [icon]="'pi pi-video'"
+              [severity]="store.previewCamera() ? 'secondary' : 'danger'"
+              [outlined]="true"
+              (onClick)="toggleCameraChoice()"
+            />
+          </div>
+
+          @if (store.previewError(); as message) {
+            <p class="room-preview__error" role="alert">{{ message }}</p>
+          }
+          @if (store.joinError(); as message) {
+            <p class="room-preview__error" role="alert">{{ message }}</p>
+          }
+
+          <div class="room-preview__actions">
+            <p-button
+              [label]="phase() === 'joining' ? 'Entrando…' : 'Unirse a la reunión'"
+              icon="pi pi-sign-in"
+              [loading]="phase() === 'joining'"
+              [disabled]="!canJoin()"
+              (onClick)="join()"
+            />
+            <a class="room-link" routerLink="..">Volver a reuniones</a>
+          </div>
+        </div>
+      </section>
+    }
+
+    @case ('waiting') {
+      <section
+        class="room-waiting"
+        role="status"
+        aria-live="polite"
+        aria-labelledby="room-waiting-title"
+      >
+        <i class="pi pi-hourglass room-waiting__icon" aria-hidden="true"></i>
+        <h1 class="room-waiting__title" id="room-waiting-title">
+          Esperando a que un anfitrión te admita
+        </h1>
+        <p class="room-waiting__text">
+          Entrarás sola o solo en cuanto te admitan. Mantén esta pestaña abierta.
+        </p>
+        <p-button
+          label="Salir de la sala de espera"
+          icon="pi pi-times"
+          severity="secondary"
+          [text]="true"
+          (onClick)="cancelWaiting()"
+        />
+      </section>
+    }
+
+    @case ('call') {
+      <div class="room-call">
+        @if (call.state() === 'reconnecting') {
+          <p class="room-call__banner" role="status">Reconectando con la reunión…</p>
+        }
+        @if (call.error(); as message) {
+          <p class="room-call__banner room-call__banner--error" role="alert">{{ message }}</p>
+        }
+
+        <div class="room-call__body">
+          <div class="room-call__grid" [attr.data-count]="store.tiles().length">
+            @for (tile of store.tiles(); track tile.id) {
+              <app-meeting-tile [tile]="tile" />
+            }
+          </div>
+
+          @if (moderator() && panelOpen()) {
+            <aside class="room-call__panel" aria-label="Moderación de la reunión">
+              <app-meeting-host-panel
+                [participants]="store.participants()"
+                [locked]="store.locked()"
+                [isHost]="host()"
+                [busy]="store.busy()"
+                [selfId]="store.myParticipantId()"
+                [actionError]="store.actionError()"
+                [waiting]="store.lobbyRequests()"
+                (mute)="mute($event)"
+                (remove)="removeParticipant($event)"
+                (lockChange)="setLocked($event)"
+                (endRequested)="confirmingEnd.set(true)"
+                (admit)="admit($event)"
+                (deny)="deny($event)"
+              />
+            </aside>
+          }
+        </div>
+
+        <div class="room-call__controls" role="toolbar" aria-label="Controles de la llamada">
+          <p-button
+            [label]="call.micOn() ? 'Micrófono' : 'Micrófono apagado'"
+            [icon]="call.micOn() ? 'pi pi-microphone' : 'pi pi-ban'"
+            [severity]="call.micOn() ? 'secondary' : 'danger'"
+            (onClick)="toggleMic()"
+          />
+          <p-button
+            [label]="call.cameraOn() ? 'Cámara' : 'Cámara apagada'"
+            [icon]="'pi pi-video'"
+            [severity]="call.cameraOn() ? 'secondary' : 'danger'"
+            (onClick)="toggleCamera()"
+          />
+          @if (canShareScreen) {
+            <p-button
+              [label]="call.sharing() ? 'Dejar de compartir' : 'Compartir pantalla'"
+              icon="pi pi-desktop"
+              severity="secondary"
+              (onClick)="toggleScreen()"
+            />
+          }
+          @if (moderator()) {
+            <p-button
+              label="Moderación"
+              icon="pi pi-users"
+              severity="secondary"
+              [outlined]="panelOpen()"
+              [badge]="waitingBadge()"
+              (onClick)="togglePanel()"
+            />
+          }
+          <p-button label="Salir" icon="pi pi-sign-out" severity="danger" (onClick)="leave()" />
+        </div>
+      </div>
+    }
+
+    @default {
+      <section class="room-exit" role="status" aria-labelledby="room-exit-title">
+        <h1 class="room-exit__title" id="room-exit-title">{{ exitTitle() }}</h1>
+        @if (store.exitMessage(); as message) {
+          <p class="room-exit__text">{{ message }}</p>
+        }
+        <a class="room-link" routerLink="..">Volver a reuniones</a>
+      </section>
+    }
+  }
+</app-page-container>
+
+<app-confirm-modal
+  [open]="confirmingEnd()"
+  title="¿Terminar la reunión para todos?"
+  description="Todos los participantes saldrán de la sala ahora mismo."
+  confirmText="Terminar reunión"
+  cancelText="Seguir en la reunión"
+  [danger]="true"
+  [loading]="store.busy()"
+  (confirmed)="confirmEnd()"
+  (cancelled)="confirmingEnd.set(false)"
+/>
