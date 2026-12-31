@@ -1,0 +1,56 @@
+import { defineMessages } from '@corelog/core';
+
+export const ONBOARDING_PAGE_MESSAGES = defineMessages(
+  {
+    stepChoose: 'Elegir',
+    stepOrganization: 'Organización',
+    stepTeam: 'Equipo',
+    stepFinish: 'Finalizar',
+    optional: '(Opcional)',
+    completed: ' (completado)',
+    stepsNav: 'Pasos del asistente',
+    stepLabel: (current: number, total: number, title: string) =>
+      `Paso ${current} de ${total}: ${title}`,
+    heading: 'Configura tu organización',
+    logoAlt: 'CoreLog',
+    cancel: 'Cancelar',
+    signOut: 'Cerrar sesión',
+    orgPanelTitle: 'Datos de la organización',
+    orgPanelLead:
+      'Una organización agrupa tus proyectos, equipos e incidencias. Serás su propietario.',
+    inviteTitle: 'Invita a tu equipo',
+    inviteBadge: 'Opcional',
+    noActiveOrg: 'No hay una organización activa. Vuelve al paso anterior.',
+    doneTitle: 'Todo listo',
+    doneWithOrg: (name: string) => `${name} está preparada.`,
+    doneWithoutOrg: 'Tu cuenta está preparada.',
+    doneLead: 'Empieza creando tu primer proyecto.',
+    goToProjects: 'Ir a proyectos',
+  },
+  {
+    stepChoose: 'Choose',
+    stepOrganization: 'Organization',
+    stepTeam: 'Team',
+    stepFinish: 'Finish',
+    optional: '(Optional)',
+    completed: ' (completed)',
+    stepsNav: 'Wizard steps',
+    stepLabel: (current: number, total: number, title: string) =>
+      `Step ${current} of ${total}: ${title}`,
+    heading: 'Set up your organization',
+    logoAlt: 'CoreLog',
+    cancel: 'Cancel',
+    signOut: 'Sign out',
+    orgPanelTitle: 'Organization details',
+    orgPanelLead:
+      'An organization groups your projects, teams and issues. You will be its owner.',
+    inviteTitle: 'Invite your team',
+    inviteBadge: 'Optional',
+    noActiveOrg: 'There is no active organization. Go back to the previous step.',
+    doneTitle: 'All set',
+    doneWithOrg: (name: string) => `${name} is ready.`,
+    doneWithoutOrg: 'Your account is ready.',
+    doneLead: 'Start by creating your first project.',
+    goToProjects: 'Go to projects',
+  },
+);
