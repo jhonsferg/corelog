@@ -122,9 +122,7 @@ export class OrgDangerZone {
         error: (error: unknown) => {
           this.busy.set(false);
           this.transferOpen.set(false);
-          this.notify.error(
-            adminErrorMessage(error, this.t().transferFallback, this.adminTexts()),
-          );
+          this.notify.error(adminErrorMessage(error, this.t().transferFallback, this.adminTexts()));
         },
       });
   }
