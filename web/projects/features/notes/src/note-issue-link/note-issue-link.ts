@@ -12,10 +12,12 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Issue, IssueApiService, issuePath, shortIssueKeyOf } from '@corelog/core';
+import { Issue, IssueApiService, injectMessages, issuePath, shortIssueKeyOf } from '@corelog/core';
 import { AppTooltip } from '@corelog/ui/tooltip';
 import { AutoComplete } from 'primeng/autocomplete';
 import { Subscription } from 'rxjs';
+
+import { NOTE_ISSUE_LINK_MESSAGES } from './note-issue-link.messages';
 
 const SEARCH_PAGE_SIZE = 10;
 
@@ -50,6 +52,7 @@ export class NoteIssueLink {
   readonly issueId = model<string | null>(null);
   readonly disabled = input(false);
 
+  protected readonly t = injectMessages(NOTE_ISSUE_LINK_MESSAGES);
   protected readonly options = signal<IssueOption[]>([]);
   protected readonly loading = signal(false);
   protected readonly selected = signal<IssueOption | null>(null);
