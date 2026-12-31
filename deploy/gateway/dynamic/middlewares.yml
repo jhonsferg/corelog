@@ -15,7 +15,7 @@ http:
           X-Content-Type-Options: "nosniff"
           X-Frame-Options: "DENY"
           Referrer-Policy: "strict-origin-when-cross-origin"
-          Permissions-Policy: "camera=(), microphone=(), geolocation=()"
+          Permissions-Policy: "camera=(self), microphone=(self), geolocation=()"
           Cross-Origin-Opener-Policy: "same-origin"
 
     # General API budget per client address: same figure as the nginx zone api_limit (600 r/min, burst 60).
