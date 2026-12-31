@@ -207,6 +207,14 @@ export class ChatStore implements OnDestroy {
     void this.loadLatest(conversationId);
   }
 
+  /** Reads the open conversation again after its messages failed to load. */
+  retryMessages(): void {
+    const conversationId = this.selectedIdState();
+    if (conversationId === null) return;
+    this.messagesStatusState.set('loading');
+    void this.loadLatest(conversationId);
+  }
+
   /** Loads the page of messages older than the oldest one shown. */
   async loadOlder(): Promise<void> {
     const conversationId = this.selectedIdState();
