@@ -64,7 +64,7 @@ func TestParseRole(t *testing.T) {
 }
 
 func TestRoleOrder(t *testing.T) {
-	if !(RoleViewer < RoleCommenter && RoleCommenter < RoleEditor && RoleEditor < RoleOwner) {
+	if RoleViewer >= RoleCommenter || RoleCommenter >= RoleEditor || RoleEditor >= RoleOwner {
 		t.Fatal("roles are not ordered viewer < commenter < editor < owner")
 	}
 }
