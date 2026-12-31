@@ -19,7 +19,7 @@ export const GLOBAL_SEARCH_MESSAGES = defineMessages(
       filter: 'Filtros',
       note: 'Notas',
     },
-    groups: { general: 'General', navigation: 'Navegación', actions: 'Acciones' },
+    groups: { general: 'General' },
     commands: {
       openPalette: 'Abrir la paleta de comandos',
       goSummary: 'Ir a Mi resumen',
@@ -50,7 +50,7 @@ export const GLOBAL_SEARCH_MESSAGES = defineMessages(
       filter: 'Filters',
       note: 'Notes',
     },
-    groups: { general: 'General', navigation: 'Navigation', actions: 'Actions' },
+    groups: { general: 'General' },
     commands: {
       openPalette: 'Open the command palette',
       goSummary: 'Go to My summary',
