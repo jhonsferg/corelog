@@ -11,8 +11,7 @@ export const MEETINGS_PAGE_MESSAGES = defineMessages(
       'Las reuniones pertenecen a una organización. Selecciona una para ver sus salas.',
     failTitle: 'No se pudieron cargar las reuniones',
     emptyTitle: 'Aún no hay reuniones',
-    emptyDescription:
-      'Crea una sala instantánea, programada o permanente y comparte su enlace.',
+    emptyDescription: 'Crea una sala instantánea, programada o permanente y comparte su enlace.',
     withPasscode: 'Con código',
     copyLink: 'Copiar enlace',
     enter: 'Entrar',
