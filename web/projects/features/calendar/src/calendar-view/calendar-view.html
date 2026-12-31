@@ -1,11 +1,11 @@
-<section class="calendar-view" aria-label="Calendario" data-testid="calendar-view">
+<section class="calendar-view" [attr.aria-label]="t().section" data-testid="calendar-view">
   <div class="calendar-view__toolbar">
     <div class="calendar-view__nav">
       <button
         type="button"
         class="calendar-view__arrow"
-        aria-label="Anterior"
-        appTooltip="Anterior"
+        [attr.aria-label]="t().previous"
+        [appTooltip]="t().previous"
         data-testid="calendar-prev"
         (click)="store.shift(-1)"
       >
@@ -14,8 +14,8 @@
       <button
         type="button"
         class="calendar-view__arrow"
-        aria-label="Siguiente"
-        appTooltip="Siguiente"
+        [attr.aria-label]="t().next"
+        [appTooltip]="t().next"
         data-testid="calendar-next"
         (click)="store.shift(1)"
       >
@@ -25,7 +25,7 @@
         {{ title() }}
       </h2>
       <p-button
-        label="Hoy"
+        [label]="t().today"
         severity="secondary"
         [outlined]="true"
         data-testid="calendar-today"
@@ -34,7 +34,7 @@
     </div>
 
     <div class="calendar-view__actions">
-      <div role="group" aria-label="Vista del calendario" data-testid="calendar-views">
+      <div role="group" [attr.aria-label]="t().viewsLabel" data-testid="calendar-views">
         <p-selectbutton
           optionLabel="label"
           optionValue="value"
@@ -45,7 +45,7 @@
         />
       </div>
       <p-button
-        label="Suscribirse (ICS)"
+        [label]="t().feed"
         icon="pi pi-link"
         severity="secondary"
         [outlined]="true"
@@ -53,7 +53,7 @@
         (onClick)="openFeed()"
       />
       <p-button
-        label="Nuevo evento"
+        [label]="t().newEvent"
         icon="pi pi-plus"
         data-testid="calendar-new"
         (onClick)="newEvent()"
@@ -62,7 +62,7 @@
   </div>
 
   <div class="calendar-view__filters">
-    <ul class="calendar-view__legend" aria-label="Qué mostrar">
+    <ul class="calendar-view__legend" [attr.aria-label]="t().legend">
       @for (group of groups; track group) {
         <li>
           <button
@@ -71,11 +71,11 @@
             [class.calendar-view__group--off]="!isGroupOn(group)"
             [attr.aria-pressed]="isGroupOn(group)"
             [attr.data-testid]="'calendar-group-' + group"
-            [style.--chip-color]="groupMeta[group].color"
+            [style.--chip-color]="labels().groups[group].color"
             (click)="store.toggleGroup(group)"
           >
             <span class="calendar-view__dot" aria-hidden="true"></span>
-            {{ groupMeta[group].label }}
+            {{ labels().groups[group].label }}
           </button>
         </li>
       }
@@ -84,11 +84,11 @@
       <p-multiselect
         class="calendar-view__projects"
         display="chip"
-        placeholder="Todos los proyectos"
+        [placeholder]="t().allProjects"
         optionLabel="label"
         optionValue="value"
         appendTo="body"
-        ariaLabel="Filtrar por proyecto"
+        [ariaLabel]="t().filterProjects"
         [options]="projectOptions()"
         [filter]="projectOptions().length > 6"
         [maxSelectedLabels]="2"
@@ -101,14 +101,13 @@
 
   @if (store.truncated()) {
     <p class="calendar-view__notice" role="status">
-      Hay demasiados elementos en este periodo y solo se muestran los primeros. Acota el periodo o
-      filtra por proyecto.
+      {{ t().truncated }}
     </p>
   }
 
   <div class="calendar-view__content" [attr.aria-busy]="store.window.loading()">
     @if (failed()) {
-      <app-error-state [message]="loadFailed" [canRetry]="true" (retry)="store.load()" />
+      <app-error-state [message]="t().loadFailed" [canRetry]="true" (retry)="store.load()" />
     } @else if (firstLoad()) {
       <app-loading-skeleton variant="detail" [rows]="5" />
     } @else {
@@ -133,8 +132,8 @@
             <p class="calendar-view__empty" role="status">
               <i class="pi pi-calendar" aria-hidden="true"></i>
               <span>
-                <strong>No hay nada en este periodo.</strong>
-                Crea un evento o cambia de mes.
+                <strong>{{ t().emptyTitle }}</strong>
+                {{ t().emptyHint }}
               </span>
             </p>
           }
@@ -186,22 +185,27 @@
 @if (isRecurring()) {
   <app-dialog
     size="sm"
-    heading="Eliminar evento repetido"
-    subtitle="Elige qué quieres eliminar."
+    [heading]="t().deleteRecurringTitle"
+    [subtitle]="t().deleteRecurringSubtitle"
     [open]="deleteOpen()"
     [stacked]="true"
     (closeRequested)="cancelDelete()"
   >
     <p class="calendar-view__delete-copy" data-testid="delete-choice">
-      Este evento se repite. Puedes cancelar solo esta ocurrencia o eliminar toda la serie.
+      {{ t().deleteRecurringCopy }}
     </p>
     @if (deleteError(); as message) {
       <p class="calendar-view__error" role="alert">{{ message }}</p>
     }
-    <p-button dialogFooter label="Cancelar" severity="secondary" (onClick)="cancelDelete()" />
     <p-button
       dialogFooter
-      label="Solo esta ocurrencia"
+      [label]="t().cancel"
+      severity="secondary"
+      (onClick)="cancelDelete()"
+    />
+    <p-button
+      dialogFooter
+      [label]="t().deleteOccurrence"
       severity="danger"
       [outlined]="true"
       data-testid="delete-occurrence"
@@ -210,7 +214,7 @@
     />
     <p-button
       dialogFooter
-      label="Toda la serie"
+      [label]="t().deleteSeries"
       severity="danger"
       data-testid="delete-series"
       [loading]="deleteBusy()"
@@ -219,9 +223,9 @@
   </app-dialog>
 } @else {
   <app-confirm-modal
-    title="Eliminar evento"
-    description="El evento se eliminará para todas las personas invitadas. Esta acción no se puede deshacer."
-    confirmText="Eliminar"
+    [title]="t().deleteTitle"
+    [description]="t().deleteDescription"
+    [confirmText]="t().delete"
     [danger]="true"
     [open]="deleteOpen()"
     [loading]="deleteBusy()"
