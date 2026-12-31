@@ -51,6 +51,12 @@
       <p class="board-page__notice" role="status">Puedes ver este tablero, pero no modificarlo.</p>
     }
 
+    <app-board-filter
+      [labels]="current.labels"
+      [filter]="filter()"
+      (changed)="filter.set($event)"
+    />
+
     <div
       class="board-page__lists"
       cdkDropList
@@ -58,7 +64,7 @@
       [cdkDropListDisabled]="!editable()"
       (cdkDropListDropped)="dropList($event)"
     >
-      @for (list of lists(); track list.id) {
+      @for (list of shownLists(); track list.id) {
         <section class="board-page__list" cdkDrag [attr.aria-label]="list.name">
           <header class="board-page__list-header" cdkDragHandle>
             @if (renaming() === list.id) {
@@ -102,7 +108,7 @@
             [id]="'cards-' + list.id"
             [cdkDropListData]="list.id"
             [cdkDropListConnectedTo]="listIds()"
-            [cdkDropListDisabled]="!editable()"
+            [cdkDropListDisabled]="!editable() || filtering()"
             (cdkDropListDropped)="dropCard($event)"
           >
             @for (card of list.cards; track card.id) {
@@ -242,6 +248,11 @@
             [editable]="editable()"
             [owner]="current.role === 'owner'"
             (changed)="cardChanged()"
+          />
+          <app-card-history
+            [boardId]="current.id"
+            [cardId]="content.id"
+            [version]="content.version"
           />
         }
       }
