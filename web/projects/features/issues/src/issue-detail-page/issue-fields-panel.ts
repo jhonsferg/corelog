@@ -148,7 +148,9 @@ export class IssueFieldsPanel {
       this.notify.success(message);
     } catch (error) {
       const apiError = asApiError(error);
-      this.notify.error(apiError.code === ISSUE_STALE_CODE ? this.t().staleMessage : apiError.message);
+      this.notify.error(
+        apiError.code === ISSUE_STALE_CODE ? this.t().staleMessage : apiError.message,
+      );
     }
   }
 
@@ -209,11 +211,7 @@ export class IssueFieldsPanel {
     if (kind === 'fix') {
       void this.save({ fixVersions: ids }, { fixVersions: refs }, this.t().versionsUpdated);
     } else {
-      void this.save(
-        { affectsVersions: ids },
-        { affectsVersions: refs },
-        this.t().versionsUpdated,
-      );
+      void this.save({ affectsVersions: ids }, { affectsVersions: refs }, this.t().versionsUpdated);
     }
   }
 
