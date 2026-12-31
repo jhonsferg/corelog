@@ -34,8 +34,7 @@ export const ORG_DANGER_ZONE_MESSAGES = defineMessages(
     leaveFallback: 'No se pudo salir de la organización.',
     leftOrganization: (name: string) => `Has salido de ${name}`,
     transferFallback: 'No se pudo transferir la propiedad.',
-    transferred: (name: string) =>
-      `Propiedad transferida a ${name}. Ahora eres administrador.`,
+    transferred: (name: string) => `Propiedad transferida a ${name}. Ahora eres administrador.`,
     deleteFallback: 'No se pudo eliminar la organización.',
     deleted: 'Organización eliminada',
   },
@@ -53,8 +52,7 @@ export const ORG_DANGER_ZONE_MESSAGES = defineMessages(
     noOtherMembers: 'There are no other members',
     transferButton: 'Transfer ownership',
     deleteTitle: 'Delete the organization',
-    deleteHint:
-      'Projects, teams and issues stop being available. The identifier stays reserved.',
+    deleteHint: 'Projects, teams and issues stop being available. The identifier stays reserved.',
     deleteButton: 'Delete organization',
     ownerOnly: 'Only the owner can transfer ownership or delete the organization.',
     leaveConfirmTitle: 'Leave the organization?',
@@ -67,8 +65,7 @@ export const ORG_DANGER_ZONE_MESSAGES = defineMessages(
     deleteConfirmTitle: 'Delete the organization',
     deleteConfirmDescription:
       'This action cannot be undone. Type the organization identifier to confirm.',
-    leaveLastOwner:
-      'You cannot leave: you are the last owner. Transfer ownership before leaving.',
+    leaveLastOwner: 'You cannot leave: you are the last owner. Transfer ownership before leaving.',
     leaveFallback: 'You could not leave the organization.',
     leftOrganization: (name: string) => `You have left ${name}`,
     transferFallback: 'Ownership could not be transferred.',
