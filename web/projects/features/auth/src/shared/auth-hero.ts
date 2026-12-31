@@ -34,7 +34,10 @@ export const AUTH_HERO = defineMessages<Record<AuthHeroVariant, AuthHeroCopy>>(
           position: '70% 50%',
         },
         { src: `${IMAGES}/auth-login-hero-2.webp`, caption: 'Prioriza lo importante' },
-        { src: `${IMAGES}/auth-login-hero-3.webp`, caption: 'Sigue el avance sin reuniones de más' },
+        {
+          src: `${IMAGES}/auth-login-hero-3.webp`,
+          caption: 'Sigue el avance sin reuniones de más',
+        },
         { src: `${IMAGES}/auth-login-hero-4.webp`, caption: 'Entrega a tiempo, todos juntos' },
       ],
     },
@@ -98,8 +101,7 @@ export const AUTH_HERO = defineMessages<Record<AuthHeroVariant, AuthHeroCopy>>(
       before: 'in ',
       accent: 'minutes',
       after: '.',
-      subtitle:
-        'Create your account and bring projects, boards and sprints together in one place.',
+      subtitle: 'Create your account and bring projects, boards and sprints together in one place.',
       label: 'Team gathered around a project',
       slides: [
         {
