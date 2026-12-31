@@ -15,6 +15,7 @@ import {
   OrganizationStore,
   canManageOrg,
   catalogErrorMessage,
+  injectMessages,
 } from '@corelog/core';
 import { ErrorState } from '@corelog/ui/error-state';
 import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
@@ -24,10 +25,12 @@ import { Section } from '@corelog/ui/section';
 import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
 
-import { CATALOG_COPY, CATALOG_TABS } from './catalog-copy';
+import { CATALOG_ORDER, catalogCopy } from './catalog-copy';
+import { CATALOG_COPY_MESSAGES } from './catalog-copy.messages';
 import { CatalogDeleteDialog } from './catalog-delete-dialog';
 import { CatalogFormDialog, CatalogFormValue } from './catalog-form-dialog';
 import { CatalogTable } from './catalog-table';
+import { ORG_CATALOGS_PAGE_MESSAGES } from './org-catalogs-page.messages';
 
 /**
  * Issue types, priorities and resolutions of the organization, in one tab each. Owners and admins create,
@@ -58,14 +61,19 @@ export class OrgCatalogsPage {
   private readonly orgs = inject(OrganizationStore);
   private readonly notify = inject(NotificationService);
 
-  protected readonly tabs = CATALOG_TABS;
+  protected readonly t = injectMessages(ORG_CATALOGS_PAGE_MESSAGES);
+  private readonly catalogTexts = injectMessages(CATALOG_COPY_MESSAGES);
+
+  protected readonly tabs = computed(() =>
+    CATALOG_ORDER.map((kind) => catalogCopy(kind, this.catalogTexts())),
+  );
   protected readonly active = signal<CatalogKind>('issue-types');
-  protected readonly copy = computed(() => CATALOG_COPY[this.active()]);
+  protected readonly copy = computed(() => catalogCopy(this.active(), this.catalogTexts()));
   protected readonly items = computed(() => this.store.items(this.active()));
   protected readonly canManage = computed(() => canManageOrg(this.orgs.currentRole()));
   protected readonly subtitle = computed(() => {
     const org = this.orgs.currentOrg();
-    return org ? `Catálogos de ${org.name}` : undefined;
+    return org ? this.t().subtitleOf(org.name) : undefined;
   });
 
   protected readonly loading = computed(() => this.store.loading() && !this.store.loaded());
@@ -97,7 +105,8 @@ export class OrgCatalogsPage {
   }
 
   protected onTabKeydown(event: KeyboardEvent, index: number): void {
-    const count = this.tabs.length;
+    const tabs = this.tabs();
+    const count = tabs.length;
     let next: number;
     if (event.key === 'ArrowRight') next = (index + 1) % count;
     else if (event.key === 'ArrowLeft') next = (index - 1 + count) % count;
@@ -105,8 +114,8 @@ export class OrgCatalogsPage {
     else if (event.key === 'End') next = count - 1;
     else return;
     event.preventDefault();
-    this.select(this.tabs[next].kind);
-    document.getElementById(`catalog-tab-${this.tabs[next].kind}`)?.focus();
+    this.select(tabs[next].kind);
+    document.getElementById(`catalog-tab-${tabs[next].kind}`)?.focus();
   }
 
   protected retry(): void {
@@ -153,13 +162,11 @@ export class OrgCatalogsPage {
       next: (saved) => {
         this.busy.set(false);
         this.formOpen.set(false);
-        this.notify.success(
-          item ? `Se guardaron los cambios de ${saved.name}` : `Se creó ${saved.name}`,
-        );
+        this.notify.success(item ? this.t().saved(saved.name) : this.t().created(saved.name));
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.formError.set(catalogErrorMessage(error, 'No se pudo guardar. Inténtalo de nuevo.'));
+        this.formError.set(catalogErrorMessage(error, this.t().saveFallback));
       },
     });
   }
@@ -170,11 +177,11 @@ export class OrgCatalogsPage {
     this.store.reorder(this.active(), ids).subscribe({
       next: () => {
         this.busy.set(false);
-        this.announcement.set('Orden actualizado');
+        this.announcement.set(this.t().orderUpdated);
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.listError.set(catalogErrorMessage(error, 'No se pudo cambiar el orden.'));
+        this.listError.set(catalogErrorMessage(error, this.t().reorderFallback));
       },
     });
   }
@@ -185,12 +192,12 @@ export class OrgCatalogsPage {
     this.store.update(this.active(), item.id, { isDefault: true }).subscribe({
       next: () => {
         this.busy.set(false);
-        this.announcement.set(`${item.name} es ahora el predeterminado`);
-        this.notify.success(`${item.name} es ahora el predeterminado`);
+        this.announcement.set(this.t().defaultChanged(item.name));
+        this.notify.success(this.t().defaultChanged(item.name));
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.listError.set(catalogErrorMessage(error, 'No se pudo cambiar el predeterminado.'));
+        this.listError.set(catalogErrorMessage(error, this.t().defaultFallback));
       },
     });
   }
@@ -214,15 +221,13 @@ export class OrgCatalogsPage {
       next: () => {
         this.busy.set(false);
         this.deleteOpen.set(false);
-        this.notify.success(`Se eliminó ${item.name}`);
+        this.notify.success(this.t().deleted(item.name));
         // The issues moved to another item changed its usage count.
         if (reassignTo) this.store.refresh(this.active());
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.deleteError.set(
-          catalogErrorMessage(error, 'No se pudo eliminar. Inténtalo de nuevo.'),
-        );
+        this.deleteError.set(catalogErrorMessage(error, this.t().deleteFallback));
       },
     });
   }
