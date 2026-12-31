@@ -40,6 +40,7 @@ func (h *Handler) RegisterRoutes(r chi.Router) {
 			r.Put("/{slug}/participants/{participantID}/role", h.ChangeRole)
 			r.Post("/{slug}/participants/{participantID}/mute", h.Mute)
 			r.Delete("/{slug}/participants/{participantID}", h.Remove)
+			r.Get("/{slug}/lobby/requests", h.LobbyRequests)
 			r.Post("/{slug}/lobby/{requestID}/admit", h.Decide(true))
 			r.Post("/{slug}/lobby/{requestID}/deny", h.Decide(false))
 			r.Post("/{slug}/lock", h.SetLocked(true))
