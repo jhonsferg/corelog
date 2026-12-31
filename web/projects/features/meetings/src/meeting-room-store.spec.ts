@@ -7,7 +7,7 @@ import {
 } from '@corelog/core';
 import { of, throwError } from 'rxjs';
 
-import { MEDIA_UNAVAILABLE_MESSAGE } from './meeting-format';
+import { mediaUnavailableMessage } from './meeting-format';
 import {
   LOBBY_POLL_INTERVAL_MS,
   LOBBY_REQUESTS_POLL_INTERVAL_MS,
@@ -157,7 +157,7 @@ describe('MeetingRoomStore', () => {
 
     expect(store.phase()).toBe('preview');
     expect(store.mediaUnavailable()).toBe(true);
-    expect(store.joinError()).toBe(MEDIA_UNAVAILABLE_MESSAGE);
+    expect(store.joinError()).toBe(mediaUnavailableMessage());
   });
 
   it('polls the lobby every few seconds while a host is in the call, and stops on leave', async () => {
@@ -236,7 +236,7 @@ describe('MeetingRoomStore', () => {
     await store.admit(REQUEST);
 
     expect(store.busy()).toBe(false);
-    expect(store.actionError()).toBe(MEDIA_UNAVAILABLE_MESSAGE);
+    expect(store.actionError()).toBe(mediaUnavailableMessage());
     expect(store.phase()).toBe('in-call');
     expect(store.lobbyRequests()).toEqual([REQUEST]);
   });
@@ -252,6 +252,6 @@ describe('MeetingRoomStore', () => {
     );
 
     expect(store.busy()).toBe(false);
-    expect(store.actionError()).toBe(MEDIA_UNAVAILABLE_MESSAGE);
+    expect(store.actionError()).toBe(mediaUnavailableMessage());
   });
 });
