@@ -1,12 +1,10 @@
-<app-dialog [open]="open()" heading="Miembros del tablero" (closeRequested)="closed.emit()">
+<app-dialog [open]="open()" [heading]="t().heading" (closeRequested)="closed.emit()">
   <div class="members-dialog">
     @if (board().visibility === 'org') {
-      <p class="members-dialog__hint">
-        Toda la organización puede ver este tablero. Para editarlo hace falta el rol de editor.
-      </p>
+      <p class="members-dialog__hint">{{ t().orgHint }}</p>
     }
 
-    <h3 class="members-dialog__title">Personas</h3>
+    <h3 class="members-dialog__title">{{ t().people }}</h3>
     <ul class="members-dialog__list">
       @for (member of members(); track member.userId) {
         <li class="members-dialog__row">
@@ -15,8 +13,8 @@
             <app-select-field
               class="members-dialog__role"
               size="compact"
-              [ariaLabel]="'Rol de ' + member.name"
-              [options]="roles"
+              [ariaLabel]="t().roleOf(member.name)"
+              [options]="roles()"
               [ngModel]="member.role"
               (ngModelChange)="setRole(member, $event)"
             />
@@ -24,7 +22,7 @@
               icon="pi pi-times"
               severity="secondary"
               [text]="true"
-              [ariaLabel]="'Quitar a ' + member.name"
+              [ariaLabel]="t().remove(member.name)"
               (onClick)="remove(member)"
             />
           } @else {
@@ -38,29 +36,26 @@
       <div class="members-dialog__add">
         <app-select-field
           class="members-dialog__person"
-          ariaLabel="Persona"
-          placeholder="Añadir una persona"
-          emptyMessage="No queda nadie por añadir"
+          [ariaLabel]="t().person"
+          [placeholder]="t().addPerson"
+          [emptyMessage]="t().nobodyLeft"
           [options]="candidates()"
           [ngModel]="newUser()"
           (ngModelChange)="newUser.set($event)"
         />
         <app-select-field
           class="members-dialog__role"
-          ariaLabel="Rol"
-          [options]="roles"
+          [ariaLabel]="t().role"
+          [options]="roles()"
           [ngModel]="newRole()"
           (ngModelChange)="newRole.set($event)"
         />
-        <p-button label="Añadir" [disabled]="newUser() === null" (onClick)="add()" />
+        <p-button [label]="t().add" [disabled]="newUser() === null" (onClick)="add()" />
       </div>
     }
 
-    <h3 class="members-dialog__title">Equipos</h3>
-    <p class="members-dialog__hint">
-      Cada miembro del equipo tiene el rol del equipo en este tablero. Un equipo nunca es
-      propietario.
-    </p>
+    <h3 class="members-dialog__title">{{ t().teams }}</h3>
+    <p class="members-dialog__hint">{{ t().teamHint }}</p>
     <ul class="members-dialog__list">
       @for (team of boardTeams(); track team.teamId) {
         <li class="members-dialog__row">
@@ -72,8 +67,8 @@
             <app-select-field
               class="members-dialog__role"
               size="compact"
-              [ariaLabel]="'Rol del equipo ' + team.name"
-              [options]="teamRoles"
+              [ariaLabel]="t().teamRoleOf(team.name)"
+              [options]="teamRoles()"
               [ngModel]="team.role"
               (ngModelChange)="setTeamRole(team, $event)"
             />
@@ -81,7 +76,7 @@
               icon="pi pi-times"
               severity="secondary"
               [text]="true"
-              [ariaLabel]="'Quitar el equipo ' + team.name"
+              [ariaLabel]="t().removeTeam(team.name)"
               (onClick)="removeTeam(team)"
             />
           } @else {
@@ -89,7 +84,7 @@
           }
         </li>
       } @empty {
-        <li class="members-dialog__hint">Ningún equipo tiene un rol en este tablero.</li>
+        <li class="members-dialog__hint">{{ t().noTeams }}</li>
       }
     </ul>
 
@@ -97,21 +92,21 @@
       <div class="members-dialog__add">
         <app-select-field
           class="members-dialog__person"
-          ariaLabel="Equipo"
-          placeholder="Añadir un equipo"
-          emptyMessage="No queda ningún equipo por añadir"
+          [ariaLabel]="t().team"
+          [placeholder]="t().addTeam"
+          [emptyMessage]="t().noTeamLeft"
           [options]="teamCandidates()"
           [ngModel]="newTeam()"
           (ngModelChange)="newTeam.set($event)"
         />
         <app-select-field
           class="members-dialog__role"
-          ariaLabel="Rol del equipo"
-          [options]="teamRoles"
+          [ariaLabel]="t().teamRole"
+          [options]="teamRoles()"
           [ngModel]="newTeamRole()"
           (ngModelChange)="newTeamRole.set($event)"
         />
-        <p-button label="Añadir" [disabled]="newTeam() === null" (onClick)="addTeam()" />
+        <p-button [label]="t().add" [disabled]="newTeam() === null" (onClick)="addTeam()" />
       </div>
     }
   </div>
