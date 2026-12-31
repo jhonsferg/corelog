@@ -139,7 +139,11 @@
                   </span>
                 </div>
 
-                <div class="scheme-editor__channels" role="group" [attr.aria-label]="t().channelsAria">
+                <div
+                  class="scheme-editor__channels"
+                  role="group"
+                  [attr.aria-label]="t().channelsAria"
+                >
                   @for (channel of channels; track channel) {
                     <label class="scheme-editor__channel">
                       <p-toggleswitch
@@ -232,9 +236,7 @@
 <app-confirm-modal
   [open]="confirmReset()"
   [title]="t().resetTitle"
-  [description]="
-    organizationScope() ? t().resetOrgDescription : t().resetProjectDescription
-  "
+  [description]="organizationScope() ? t().resetOrgDescription : t().resetProjectDescription"
   [confirmText]="t().resetConfirm"
   [danger]="true"
   [loading]="store.saving()"
