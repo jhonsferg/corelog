@@ -253,11 +253,7 @@
           />
         }
       } @else {
-        <div
-          class="project-board__skeleton"
-          aria-busy="true"
-          [attr.aria-label]="t().loading"
-        >
+        <div class="project-board__skeleton" aria-busy="true" [attr.aria-label]="t().loading">
           @for (index of skeletonColumns; track index) {
             <div class="project-board__skeleton-column">
               <p-skeleton height="2.5rem" />
