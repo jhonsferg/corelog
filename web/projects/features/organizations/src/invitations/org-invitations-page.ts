@@ -142,7 +142,7 @@ export class OrgInvitationsPage {
   protected readonly form = new FormGroup({
     emails: new FormControl('', {
       nonNullable: true,
-      validators: [inviteEmailsValidator(this.formTexts)],
+      validators: [inviteEmailsValidator(() => this.formTexts())],
     }),
     role: new FormControl<InvitableRole>('member', { nonNullable: true }),
   });
