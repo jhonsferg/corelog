@@ -56,9 +56,9 @@
                 >{{ labels[status.category] }}</span
               >
               @if (status.ref === initialRef()) {
-                <span class="status-list__initial" data-testid="workflow-initial-badge"
-                  >{{ t().initialBadge }}</span
-                >
+                <span class="status-list__initial" data-testid="workflow-initial-badge">{{
+                  t().initialBadge
+                }}</span>
               }
               <span class="status-list__count">{{ countText(status) }}</span>
             </span>
