@@ -18,6 +18,7 @@ export * from './saved-filter-api.service';
 export * from './search-api.service';
 export * from './sprint-api.service';
 export * from './team-api.service';
+export * from './kanban-api.service';
 export * from './note-api.service';
 export * from './issue-api.service';
 export * from './user-directory-api.service';
