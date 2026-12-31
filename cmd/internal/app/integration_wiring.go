@@ -15,7 +15,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 
-	issueport "github.com/jhonsferg/corelog/internal/issue/application/port"
 	"github.com/jhonsferg/corelog/modules/apitoken"
 	apitokenpostgres "github.com/jhonsferg/corelog/modules/apitoken/adapter/out/postgres"
 	"github.com/jhonsferg/corelog/modules/automation"
@@ -24,6 +23,7 @@ import (
 	"github.com/jhonsferg/corelog/modules/importexport"
 	importpostgres "github.com/jhonsferg/corelog/modules/importexport/adapter/out/postgres"
 	importusecase "github.com/jhonsferg/corelog/modules/importexport/application/usecase"
+	issueport "github.com/jhonsferg/corelog/modules/issue/application/port"
 	notificationport "github.com/jhonsferg/corelog/modules/notification/application/port"
 	orgport "github.com/jhonsferg/corelog/modules/organization/application/port"
 	searchport "github.com/jhonsferg/corelog/modules/search/application/port"

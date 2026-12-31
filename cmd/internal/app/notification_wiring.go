@@ -12,8 +12,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 
-	authpostgres "github.com/jhonsferg/corelog/internal/authorization/adapter/out/postgres"
-	authusecase "github.com/jhonsferg/corelog/internal/authorization/application/usecase"
+	authpostgres "github.com/jhonsferg/corelog/modules/authorization/adapter/out/postgres"
+	authusecase "github.com/jhonsferg/corelog/modules/authorization/application/usecase"
 	"github.com/jhonsferg/corelog/modules/notification"
 	notificationemail "github.com/jhonsferg/corelog/modules/notification/adapter/out/email"
 	notificationpostgres "github.com/jhonsferg/corelog/modules/notification/adapter/out/postgres"

@@ -8,8 +8,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 
-	authpostgres "github.com/jhonsferg/corelog/internal/authorization/adapter/out/postgres"
-	authusecase "github.com/jhonsferg/corelog/internal/authorization/application/usecase"
+	authpostgres "github.com/jhonsferg/corelog/modules/authorization/adapter/out/postgres"
+	authusecase "github.com/jhonsferg/corelog/modules/authorization/application/usecase"
 	notificationpostgres "github.com/jhonsferg/corelog/modules/notification/adapter/out/postgres"
 	notificationport "github.com/jhonsferg/corelog/modules/notification/application/port"
 	notificationusecase "github.com/jhonsferg/corelog/modules/notification/application/usecase"

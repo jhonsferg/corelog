@@ -7,9 +7,9 @@ import (
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 
-	issuepostgres "github.com/jhonsferg/corelog/internal/issue/adapter/out/postgres"
-	projectpostgres "github.com/jhonsferg/corelog/internal/project/adapter/out/postgres"
+	issuepostgres "github.com/jhonsferg/corelog/modules/issue/adapter/out/postgres"
 	orgdomain "github.com/jhonsferg/corelog/modules/organization/domain"
+	projectpostgres "github.com/jhonsferg/corelog/modules/project/adapter/out/postgres"
 	workflowpostgres "github.com/jhonsferg/corelog/modules/workflow/adapter/out/postgres"
 	"github.com/jhonsferg/corelog/platform/apperror"
 	"github.com/jhonsferg/corelog/platform/database"

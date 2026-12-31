@@ -5,11 +5,11 @@ import (
 
 	"github.com/google/uuid"
 
-	authport "github.com/jhonsferg/corelog/internal/authorization/application/port"
-	authusecase "github.com/jhonsferg/corelog/internal/authorization/application/usecase"
-	boardport "github.com/jhonsferg/corelog/internal/board/application/port"
-	issueport "github.com/jhonsferg/corelog/internal/issue/application/port"
-	projectport "github.com/jhonsferg/corelog/internal/project/application/port"
+	authport "github.com/jhonsferg/corelog/modules/authorization/application/port"
+	authusecase "github.com/jhonsferg/corelog/modules/authorization/application/usecase"
+	boardport "github.com/jhonsferg/corelog/modules/board/application/port"
+	issueport "github.com/jhonsferg/corelog/modules/issue/application/port"
+	projectport "github.com/jhonsferg/corelog/modules/project/application/port"
 )
 
 // projectAuthorizerAdapter adapts the authorization use case to the ProjectAuthorizer port declared
