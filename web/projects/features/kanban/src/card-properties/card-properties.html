@@ -1,0 +1,113 @@
+<section class="card-properties" aria-label="Propiedades de la tarjeta">
+  <div class="card-properties__group">
+    <h3 class="card-properties__title">Etiquetas</h3>
+    <ul class="card-properties__list">
+      @for (label of board().labels; track label.id) {
+        <li class="card-properties__chip">
+          <button
+            type="button"
+            class="card-properties__label card-properties__label--{{ label.color }}"
+            [class.card-properties__label--on]="card().labelIds.includes(label.id)"
+            [attr.aria-pressed]="card().labelIds.includes(label.id)"
+            [disabled]="!editable()"
+            (click)="toggleLabel(label.id)"
+          >
+            @if (card().labelIds.includes(label.id)) {
+              <i class="pi pi-check" aria-hidden="true"></i>
+            }
+            {{ labelText(label) }}
+          </button>
+          @if (editable()) {
+            <p-button
+              icon="pi pi-times"
+              severity="secondary"
+              size="small"
+              [text]="true"
+              [ariaLabel]="'Borrar la etiqueta ' + labelText(label) + ' del tablero'"
+              (onClick)="deleteLabel(label.id)"
+            />
+          }
+        </li>
+      }
+    </ul>
+    @if (editable()) {
+      <div class="card-properties__row">
+        <input
+          pInputText
+          class="card-properties__grow"
+          aria-label="Nombre de la etiqueta nueva"
+          placeholder="Etiqueta nueva"
+          maxlength="40"
+          [ngModel]="labelName()"
+          (ngModelChange)="labelName.set($event)"
+          (keydown.enter)="createLabel()"
+        />
+        <app-select-field
+          class="card-properties__color"
+          ariaLabel="Color de la etiqueta"
+          [options]="colors"
+          [ngModel]="labelColor()"
+          (ngModelChange)="labelColor.set($event)"
+        />
+        <p-button label="Crear etiqueta" severity="secondary" (onClick)="createLabel()" />
+      </div>
+    }
+  </div>
+
+  <div class="card-properties__group">
+    <h3 class="card-properties__title">Responsables</h3>
+    <ul class="card-properties__list">
+      @for (person of assignees(); track person.id) {
+        <li class="card-properties__chip">
+          <span>{{ person.name }}</span>
+          @if (editable()) {
+            <p-button
+              icon="pi pi-times"
+              severity="secondary"
+              size="small"
+              [text]="true"
+              [ariaLabel]="'Quitar a ' + person.name"
+              (onClick)="unassign(person.id)"
+            />
+          }
+        </li>
+      } @empty {
+        <li class="card-properties__empty">Nadie todavía.</li>
+      }
+    </ul>
+    @if (editable()) {
+      <app-select-field
+        ariaLabel="Añadir responsable"
+        placeholder="Añadir responsable"
+        emptyMessage="No queda nadie por añadir"
+        [options]="candidates()"
+        [ngModel]="picked()"
+        (ngModelChange)="assign($event)"
+      />
+    }
+  </div>
+
+  <div class="card-properties__group">
+    <h3 class="card-properties__title">Fecha límite</h3>
+    <div class="card-properties__row">
+      <app-date-field
+        class="card-properties__grow"
+        ariaLabel="Fecha límite"
+        [disabled]="!editable()"
+        [ngModel]="due()"
+        (ngModelChange)="due.set($event)"
+        (closed)="saveDue()"
+        (focusout)="saveDue()"
+      />
+      <label class="card-properties__done">
+        <input
+          type="checkbox"
+          [checked]="card().done"
+          [disabled]="!editable()"
+          (change)="setDone($any($event.target).checked)"
+        />
+        Completada
+      </label>
+    </div>
+  </div>
+</section>
