@@ -11,7 +11,7 @@ const desktop = { ...devices['Desktop Chrome'], viewport: { width: 1440, height:
 // Specs that test the audit itself: no stack and no login needed.
 const SELFTEST = /layout-audit\.selftest\.spec\.ts$/;
 const SETUP = /global-setup\.ts$/;
-// Standalone suites have their own configs and are never part of this run: docs screenshots (playwright.docs.config.ts) and the mocked-API specs (playwright.mocked.config.ts).
+// The docs screenshots have their own config (playwright.docs.config.ts) and are never part of this run.
 const STANDALONE = /e2e[\\/](docs|mocked)[\\/]/;
 
 export default defineConfig({
