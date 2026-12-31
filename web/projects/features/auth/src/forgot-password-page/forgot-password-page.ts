@@ -12,19 +12,21 @@ import {
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
+  LanguageService,
   PasswordResetApiService,
   asApiError,
+  injectMessages,
   isRateLimited,
-  rateLimitMessage,
 } from '@corelog/core';
 import { Button } from 'primeng/button';
 
+import { rateLimitCopy } from '../auth-messages';
 import { focusFirstInvalid } from '../auth-navigation';
 import { AuthAlert } from '../shared/auth-alert';
 import { AuthControl, AuthField } from '../shared/auth-field';
 import { AuthLayout } from '../shared/auth-layout';
+import { FORGOT_PASSWORD_MESSAGES } from './forgot-password-page.messages';
 
-const EMAIL_MESSAGE = 'Introduce un correo electrónico válido';
 /** Seconds before the same screen allows another request. */
 export const RESEND_SECONDS = 60;
 
@@ -44,7 +46,12 @@ export class ForgotPasswordPage {
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  protected readonly emailMessages = { required: EMAIL_MESSAGE, email: EMAIL_MESSAGE };
+  protected readonly t = injectMessages(FORGOT_PASSWORD_MESSAGES);
+  private readonly languages = inject(LanguageService);
+  protected readonly emailMessages = computed(() => ({
+    required: this.t().emailInvalid,
+    email: this.t().emailInvalid,
+  }));
   protected readonly form = new FormGroup({
     email: new FormControl('', {
       nonNullable: true,
@@ -88,7 +95,7 @@ export class ForgotPasswordPage {
     } catch (error) {
       const api = asApiError(error);
       if (isRateLimited(api)) {
-        this.formError.set(rateLimitMessage(api));
+        this.formError.set(rateLimitCopy(api, this.languages.language()));
         this.startCountdown(api.retryAfterSeconds ?? RESEND_SECONDS);
       } else if (api.status === 0) {
         this.formError.set(api.message);
