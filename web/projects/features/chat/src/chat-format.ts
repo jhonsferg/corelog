@@ -1,13 +1,9 @@
-import type { ChatConversation, ChatConversationKind, ChatMessage } from '@corelog/core';
+import type { ChatConversation, ChatConversationKind, ChatMessage, Language } from '@corelog/core';
+
+import { CHAT_FORMAT_MESSAGES } from './chat-format.messages';
 
 /** Messages by the same author this close together share one header. */
 export const CONTINUATION_WINDOW_MS = 5 * 60 * 1000;
-
-export const CHAT_KIND_LABELS: Readonly<Record<ChatConversationKind, string>> = {
-  dm: 'Mensaje directo',
-  group: 'Grupo',
-  channel: 'Canal',
-};
 
 export type ChatTimelineEntry =
   | { readonly kind: 'day'; readonly key: string; readonly label: string }
@@ -19,6 +15,11 @@ export type ChatTimelineEntry =
       readonly continuation: boolean;
     };
 
+/** The name of a conversation kind in the given language. */
+export function chatKindLabel(kind: ChatConversationKind, language: Language = 'es'): string {
+  return CHAT_FORMAT_MESSAGES[language].kinds[kind];
+}
+
 /** Local calendar day as yyyy-MM-dd, the key of day separators. */
 export function dayKey(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -26,26 +27,28 @@ export function dayKey(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-/** Label of a day separator: "Hoy", "Ayer" or the long date. */
-export function dayLabel(date: Date, now: Date): string {
+/** Label of a day separator: "Hoy", "Ayer" or the long date, in the given language. */
+export function dayLabel(date: Date, now: Date, language: Language = 'es'): string {
+  const texts = CHAT_FORMAT_MESSAGES[language];
   const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-  if (dayKey(date) === dayKey(now)) return 'Hoy';
-  if (dayKey(date) === dayKey(yesterday)) return 'Ayer';
-  return date.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
+  if (dayKey(date) === dayKey(now)) return texts.today;
+  if (dayKey(date) === dayKey(yesterday)) return texts.yesterday;
+  return date.toLocaleDateString(language, { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
 /** Hour and minute of a timestamp, in the local time zone. */
-export function timeLabel(iso: string): string {
-  return new Date(iso).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+export function timeLabel(iso: string, language: Language = 'es'): string {
+  return new Date(iso).toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' });
 }
 
 /** Name of a conversation in lists and headers. Direct messages are named after the other person. */
 export function conversationTitle(
   conversation: ChatConversation,
   partnerName: string | null,
+  language: Language = 'es',
 ): string {
   if (conversation.kind === 'dm') {
-    return partnerName ?? CHAT_KIND_LABELS.dm;
+    return partnerName ?? chatKindLabel('dm', language);
   }
   return conversation.name;
 }
@@ -66,7 +69,11 @@ export function mergeMessages(
  * continuation flag on a message that follows one of the same author within the window.
  * System messages always show their own line.
  */
-export function buildTimeline(messages: readonly ChatMessage[], now: Date): ChatTimelineEntry[] {
+export function buildTimeline(
+  messages: readonly ChatMessage[],
+  now: Date,
+  language: Language = 'es',
+): ChatTimelineEntry[] {
   const entries: ChatTimelineEntry[] = [];
   let previous: ChatMessage | null = null;
   let previousDay = '';
@@ -74,7 +81,11 @@ export function buildTimeline(messages: readonly ChatMessage[], now: Date): Chat
     const created = new Date(message.createdAt);
     const day = dayKey(created);
     if (day !== previousDay) {
-      entries.push({ kind: 'day', key: `day-${day}`, label: dayLabel(created, now) });
+      entries.push({
+        kind: 'day',
+        key: `day-${day}`,
+        label: dayLabel(created, now, language),
+      });
       previousDay = day;
       previous = null;
     }
