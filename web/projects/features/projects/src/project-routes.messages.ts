@@ -1,4 +1,5 @@
-import { inject, type ResolveFn } from '@angular/core';
+import { inject } from '@angular/core';
+import { type ResolveFn } from '@angular/router';
 import { LanguageService, defineMessages } from '@corelog/core';
 
 /** Page titles of the project routes, shown in the browser tab. */
