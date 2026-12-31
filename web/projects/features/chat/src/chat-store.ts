@@ -283,9 +283,7 @@ export class ChatStore implements OnDestroy {
     if (conversationId === null || text === '') return false;
     const generation = this.generation;
     try {
-      const message = await firstValueFrom(
-        this.api.editMessage(conversationId, messageId, text),
-      );
+      const message = await firstValueFrom(this.api.editMessage(conversationId, messageId, text));
       if (generation !== this.generation) return false;
       if (this.selectedIdState() === conversationId) {
         this.messagesState.update((current) => mergeMessages(current, [message]));
@@ -342,7 +340,12 @@ export class ChatStore implements OnDestroy {
 
   async createChannel(name: string, topic: string, visibility: ChatVisibility): Promise<boolean> {
     return this.create((organizationId) =>
-      this.api.createChannel({ organizationId, name: name.trim(), topic: topic.trim(), visibility }),
+      this.api.createChannel({
+        organizationId,
+        name: name.trim(),
+        topic: topic.trim(),
+        visibility,
+      }),
     );
   }
 
