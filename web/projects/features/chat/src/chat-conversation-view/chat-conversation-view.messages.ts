@@ -1,0 +1,46 @@
+import { defineMessages } from '@corelog/core';
+
+/** Texts of the open conversation: messages, edit and delete, and the jump to new messages. */
+export const CHAT_VIEW_MESSAGES = defineMessages(
+  {
+    pickTitle: 'Elige una conversación',
+    pickDescription: 'Las conversaciones de la organización aparecen a la izquierda.',
+    back: 'Volver a las conversaciones',
+    loadOlder: 'Cargar mensajes anteriores',
+    failed: 'No se pudieron cargar los mensajes.',
+    emptyTitle: 'Sin mensajes todavía',
+    emptyDescription: 'Escribe el primero para empezar la conversación.',
+    editMessage: 'Editar mensaje',
+    deleteMessage: 'Eliminar mensaje',
+    cancel: 'Cancelar',
+    save: 'Guardar',
+    deleted: 'Mensaje eliminado',
+    edited: '(editado)',
+    newMessages: 'Mensajes nuevos',
+    archived: 'Esta conversación está archivada: ya no admite mensajes.',
+    deleteTitle: '¿Eliminar el mensaje?',
+    deleteDescription:
+      'El mensaje se sustituye por una nota de mensaje eliminado. No se puede deshacer.',
+    confirmDelete: 'Eliminar',
+  },
+  {
+    pickTitle: 'Choose a conversation',
+    pickDescription: 'The conversations of the organization are listed on the left.',
+    back: 'Back to the conversations',
+    loadOlder: 'Load earlier messages',
+    failed: 'The messages could not be loaded.',
+    emptyTitle: 'No messages yet',
+    emptyDescription: 'Write the first one to start the conversation.',
+    editMessage: 'Edit message',
+    deleteMessage: 'Delete message',
+    cancel: 'Cancel',
+    save: 'Save',
+    deleted: 'Message deleted',
+    edited: '(edited)',
+    newMessages: 'New messages',
+    archived: 'This conversation is archived: it no longer accepts messages.',
+    deleteTitle: 'Delete the message?',
+    deleteDescription: 'The message is replaced by a deleted-message note. It cannot be undone.',
+    confirmDelete: 'Delete',
+  },
+);
