@@ -11,13 +11,13 @@
 
     @case ('failed') {
       <app-error-state
-        title="No se pudo abrir la reunión"
+        [title]="t().failTitle"
         [message]="failureMessage()"
         [status]="store.loadFailure()?.status"
         [canRetry]="true"
         (retry)="reload()"
       />
-      <p class="room-link"><a routerLink="..">Volver a reuniones</a></p>
+      <p class="room-link"><a routerLink="..">{{ t().backToMeetings }}</a></p>
     }
 
     @case ('preview') {
@@ -32,44 +32,38 @@
               muted
             ></video>
           } @else {
-            <p class="room-preview__off">La cámara está apagada</p>
+            <p class="room-preview__off">{{ t().cameraOff }}</p>
           }
         </div>
 
         <div class="room-preview__info">
           <h1 class="room-preview__title" id="room-preview-title">
-            {{ preflight()?.title ?? 'Reunión' }}
+            {{ preflight()?.title ?? t().untitled }}
           </h1>
           @if (preflight(); as info) {
             <p class="room-preview__meta">
-              {{ kindLabels[info.kind] }} · {{ statusLabels[info.status] }}
+              {{ kindLabel(info.kind) }} · {{ statusLabel(info.status) }}
             </p>
           }
 
           @if (preflight()?.status === 'locked') {
-            <p class="room-preview__notice" role="status">
-              La reunión está bloqueada. Mientras lo esté, solo entran los anfitriones.
-            </p>
+            <p class="room-preview__notice" role="status">{{ t().locked }}</p>
           } @else if (closed()) {
             <p class="room-preview__notice" role="status">
-              {{
-                preflight()?.status === 'ended'
-                  ? 'Esta reunión ya ha terminado.'
-                  : 'El enlace de esta reunión ha caducado.'
-              }}
+              {{ preflight()?.status === 'ended' ? t().ended : t().expired }}
             </p>
           }
 
           <div class="room-preview__devices">
             <p-button
-              [label]="micChoice() ? 'Micrófono: activado' : 'Micrófono: apagado'"
+              [label]="micChoice() ? t().micOn : t().micOff"
               [icon]="micChoice() ? 'pi pi-microphone' : 'pi pi-ban'"
               [severity]="micChoice() ? 'secondary' : 'danger'"
               [outlined]="true"
               (onClick)="toggleMicChoice()"
             />
             <p-button
-              [label]="store.previewCamera() ? 'Cámara: activada' : 'Cámara: apagada'"
+              [label]="store.previewCamera() ? t().cameraOn : t().cameraDisabled"
               [icon]="'pi pi-video'"
               [severity]="store.previewCamera() ? 'secondary' : 'danger'"
               [outlined]="true"
@@ -86,13 +80,13 @@
 
           <div class="room-preview__actions">
             <p-button
-              [label]="phase() === 'joining' ? 'Entrando…' : 'Unirse a la reunión'"
+              [label]="phase() === 'joining' ? t().joining : t().join"
               icon="pi pi-sign-in"
               [loading]="phase() === 'joining'"
               [disabled]="!canJoin()"
               (onClick)="join()"
             />
-            <a class="room-link" routerLink="..">Volver a reuniones</a>
+            <a class="room-link" routerLink="..">{{ t().backToMeetings }}</a>
           </div>
         </div>
       </section>
@@ -106,14 +100,10 @@
         aria-labelledby="room-waiting-title"
       >
         <i class="pi pi-hourglass room-waiting__icon" aria-hidden="true"></i>
-        <h1 class="room-waiting__title" id="room-waiting-title">
-          Esperando a que un anfitrión te admita
-        </h1>
-        <p class="room-waiting__text">
-          Entrarás sola o solo en cuanto te admitan. Mantén esta pestaña abierta.
-        </p>
+        <h1 class="room-waiting__title" id="room-waiting-title">{{ t().waitingTitle }}</h1>
+        <p class="room-waiting__text">{{ t().waitingText }}</p>
         <p-button
-          label="Salir de la sala de espera"
+          [label]="t().leaveWaiting"
           icon="pi pi-times"
           severity="secondary"
           [text]="true"
@@ -125,7 +115,7 @@
     @case ('call') {
       <div class="room-call">
         @if (call.state() === 'reconnecting') {
-          <p class="room-call__banner" role="status">Reconectando con la reunión…</p>
+          <p class="room-call__banner" role="status">{{ t().reconnecting }}</p>
         }
         @if (call.error(); as message) {
           <p class="room-call__banner room-call__banner--error" role="alert">{{ message }}</p>
@@ -133,11 +123,9 @@
 
         @if (alone()) {
           <div class="room-call__alone" role="status">
-            <p class="room-call__alone-text">
-              Todavía no hay nadie más en la sala. Comparte el enlace para invitar a otras personas.
-            </p>
+            <p class="room-call__alone-text">{{ t().alone }}</p>
             <p-button
-              label="Copiar enlace"
+              [label]="t().copyLink"
               icon="pi pi-copy"
               severity="secondary"
               [outlined]="true"
@@ -159,7 +147,7 @@
           </div>
 
           @if (moderator() && panelOpen()) {
-            <aside class="room-call__panel" aria-label="Moderación de la reunión">
+            <aside class="room-call__panel" [attr.aria-label]="t().moderationAria">
               <app-meeting-host-panel
                 [participants]="store.participants()"
                 [locked]="store.locked()"
@@ -179,7 +167,7 @@
           }
         </div>
 
-        <div class="room-call__controls" role="toolbar" aria-label="Controles de la llamada">
+        <div class="room-call__controls" role="toolbar" [attr.aria-label]="t().controlsAria">
           <button
             type="button"
             class="room-call__control"
@@ -223,12 +211,12 @@
           <button
             type="button"
             class="room-call__control"
-            aria-label="Copiar enlace"
-            appTooltip="Copiar enlace"
+            [attr.aria-label]="t().copyLink"
+            [appTooltip]="t().copyLink"
             (click)="copyLink()"
           >
             <i class="pi pi-copy" aria-hidden="true"></i>
-            <span class="room-call__control-text">Copiar enlace</span>
+            <span class="room-call__control-text">{{ t().copyLink }}</span>
           </button>
           @if (moderator()) {
             <button
@@ -237,15 +225,13 @@
               [class.room-call__control--active]="panelOpen()"
               [attr.aria-pressed]="panelOpen()"
               [attr.aria-label]="
-                waitingBadge()
-                  ? 'Moderación, ' + waitingBadge() + ' en la sala de espera'
-                  : 'Moderación'
+                waitingBadge() ? t().moderationBadge(waitingBadge() ?? '') : t().moderation
               "
-              appTooltip="Moderación"
+              [appTooltip]="t().moderation"
               (click)="togglePanel()"
             >
               <i class="pi pi-users" aria-hidden="true"></i>
-              <span class="room-call__control-text">Moderación</span>
+              <span class="room-call__control-text">{{ t().moderation }}</span>
               @if (waitingBadge(); as count) {
                 <span class="room-call__badge" aria-hidden="true">{{ count }}</span>
               }
@@ -254,12 +240,12 @@
           <button
             type="button"
             class="room-call__control room-call__control--leave"
-            aria-label="Salir de la reunión"
-            appTooltip="Salir de la reunión"
+            [attr.aria-label]="t().leaveAria"
+            [appTooltip]="t().leaveAria"
             (click)="leave()"
           >
             <i class="pi pi-sign-out" aria-hidden="true"></i>
-            <span class="room-call__control-text">Salir</span>
+            <span class="room-call__control-text">{{ t().leave }}</span>
           </button>
         </div>
       </div>
@@ -271,7 +257,7 @@
         @if (store.exitMessage(); as message) {
           <p class="room-exit__text">{{ message }}</p>
         }
-        <a class="room-link" routerLink="..">Volver a reuniones</a>
+        <a class="room-link" routerLink="..">{{ t().backToMeetings }}</a>
       </section>
     }
   }
@@ -279,10 +265,10 @@
 
 <app-confirm-modal
   [open]="confirmingEnd()"
-  title="¿Terminar la reunión para todos?"
-  description="Todos los participantes saldrán de la sala ahora mismo."
-  confirmText="Terminar reunión"
-  cancelText="Seguir en la reunión"
+  [title]="t().endTitle"
+  [description]="t().endText"
+  [confirmText]="t().endConfirm"
+  [cancelText]="t().endCancel"
   [danger]="true"
   [loading]="store.busy()"
   (confirmed)="confirmEnd()"
