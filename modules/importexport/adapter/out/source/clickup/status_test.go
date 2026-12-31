@@ -31,8 +31,8 @@ func TestCategorize(t *testing.T) {
 }
 
 func TestCategoryRankOrdersWorkflow(t *testing.T) {
-	if !(categoryRank(external.CategoryTodo) < categoryRank(external.CategoryInProgress) &&
-		categoryRank(external.CategoryInProgress) < categoryRank(external.CategoryDone)) {
+	if categoryRank(external.CategoryTodo) >= categoryRank(external.CategoryInProgress) ||
+		categoryRank(external.CategoryInProgress) >= categoryRank(external.CategoryDone) {
 		t.Fatal("categories must rank todo < in_progress < done")
 	}
 	if categoryRank("unknown") != categoryRank(external.CategoryTodo) {
