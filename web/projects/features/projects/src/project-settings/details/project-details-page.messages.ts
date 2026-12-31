@@ -57,7 +57,8 @@ export const PROJECT_DETAILS_PAGE_MESSAGES = defineMessages(
     leadLabel: 'Project lead',
     leadHelper: 'Choose among the people who already belong to the project.',
     assigneeLabel: 'New issues without an assignee',
-    assigneeHelper: 'What happens when someone creates an issue and does not choose who it is assigned to.',
+    assigneeHelper:
+      'What happens when someone creates an issue and does not choose who it is assigned to.',
     assigneeAriaLabel: 'Default assignee',
     unassigned: 'Unassigned',
     assignToLead: 'Assign to the project lead',
