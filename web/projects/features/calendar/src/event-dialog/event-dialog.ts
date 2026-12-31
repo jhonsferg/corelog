@@ -22,6 +22,7 @@ import {
   allDayIso,
   browserTimeZone,
   buildRecurrence,
+  injectMessages,
   isoDate,
   isoToZoned,
   parseIsoDate,
@@ -43,7 +44,8 @@ import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Textarea } from 'primeng/textarea';
 
-import { COLOR_OPTIONS, VISIBILITY_LABEL } from '../calendar-meta';
+import { injectCalendarLabels } from '../calendar-labels';
+import { EVENT_DIALOG_MESSAGES } from './event-dialog.messages';
 
 export type EventScope = 'series' | 'occurrence';
 
@@ -125,10 +127,16 @@ export class EventDialog {
   protected readonly titleMax = TITLE_MAX;
   protected readonly locationMax = LOCATION_MAX;
   protected readonly descriptionMax = DESCRIPTION_MAX;
-  protected readonly colors = COLOR_OPTIONS;
-  protected readonly visibilityOptions: readonly SelectFieldOption[] = (
-    Object.keys(VISIBILITY_LABEL) as EventVisibility[]
-  ).map((value) => ({ value, label: VISIBILITY_LABEL[value] }));
+  protected readonly t = injectMessages(EVENT_DIALOG_MESSAGES);
+  protected readonly labels = injectCalendarLabels();
+  protected readonly colors = computed(() => this.labels().colorOptions);
+  protected readonly visibilityOptions = computed<SelectFieldOption[]>(() => {
+    const visibility = this.labels().visibility;
+    return (Object.keys(visibility) as EventVisibility[]).map((value) => ({
+      value,
+      label: visibility[value],
+    }));
+  });
 
   protected readonly form = new FormGroup(
     {
@@ -173,7 +181,9 @@ export class EventDialog {
   protected readonly occurrenceOnly = computed(
     () => this.isRecurring() && this.scope() === 'occurrence',
   );
-  protected readonly heading = computed(() => (this.isEdit() ? 'Editar evento' : 'Nuevo evento'));
+  protected readonly heading = computed(() =>
+    this.isEdit() ? this.t().editHeading : this.t().newHeading,
+  );
   protected readonly isAllDay = computed(() => this.allDayValue());
   protected readonly startDay = computed(() => this.startDateValue());
   protected readonly needsProject = computed(() => this.visibilityValue() === 'project');
@@ -194,10 +204,13 @@ export class EventDialog {
     this.startDateValue();
     return this.form.invalid || (this.needsProject() && !this.form.controls.projectId.value);
   });
-  protected readonly messages = {
-    title: { required: 'Escribe un título.', maxlength: `Máximo ${TITLE_MAX} caracteres.` },
-    date: { required: 'Elige una fecha.' },
-  };
+  protected readonly messages = computed(() => ({
+    title: {
+      required: this.t().titleRequired,
+      maxlength: this.t().titleMax(TITLE_MAX),
+    },
+    date: { required: this.t().dateRequired },
+  }));
 
   constructor() {
     effect(() => {
