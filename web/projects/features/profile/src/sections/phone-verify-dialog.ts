@@ -10,26 +10,18 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { PhoneApiService, asApiError, type User } from '@corelog/core';
+import { PhoneApiService, asApiError, injectMessages, type User } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { Button } from 'primeng/button';
 import { firstValueFrom } from 'rxjs';
+
+import { PHONE_VERIFY_DIALOG_MESSAGES } from './phone-verify-dialog.messages';
 
 /** Seconds before another code can be asked for. */
 const RESEND_SECONDS = 30;
 const CODE_LENGTH = 6;
 
 type Step = 'sending' | 'code' | 'done' | 'failed';
-
-const ERROR_COPY: Readonly<Record<string, string>> = {
-  'user.phone_send_limit': 'Pediste demasiados códigos. Espera un rato antes de pedir otro.',
-  'user.phone_code_attempts': 'Agotaste los intentos de este código. Pide uno nuevo.',
-  'user.phone_code_invalid': 'El código no es correcto. Revísalo e inténtalo de nuevo.',
-  'user.phone_code_expired': 'El código venció. Pide uno nuevo.',
-  'user.phone_taken': 'Este teléfono ya está verificado en otra cuenta.',
-  'user.phone_already_verified': 'Tu teléfono ya está verificado.',
-  'user.phone_not_set': 'Guarda primero un teléfono en tu perfil.',
-};
 
 /**
  * Dialog that verifies the phone of the account: it asks for a code when it opens, shows the masked
@@ -52,6 +44,7 @@ export class PhoneVerifyDialog {
   /** Emits the account once its phone is verified. */
   readonly verified = output<User>();
 
+  protected readonly t = injectMessages(PHONE_VERIFY_DIALOG_MESSAGES);
   protected readonly step = signal<Step>('sending');
   protected readonly destination = signal('');
   protected readonly code = signal('');
@@ -64,7 +57,7 @@ export class PhoneVerifyDialog {
   );
   protected readonly canResend = computed(() => this.wait() === 0 && !this.working());
   protected readonly heading = computed(() =>
-    this.step() === 'done' ? 'Teléfono verificado' : 'Verificar teléfono',
+    this.step() === 'done' ? this.t().doneHeading : this.t().heading,
   );
 
   constructor() {
@@ -117,7 +110,8 @@ export class PhoneVerifyDialog {
 
   private copyOf(error: unknown): string {
     const api = asApiError(error);
-    return ERROR_COPY[api.code] ?? 'No se pudo completar la operación. Inténtalo de nuevo.';
+    const copies: Readonly<Record<string, string>> = this.t().errors;
+    return copies[api.code] ?? this.t().generic;
   }
 
   private startWait(): void {
