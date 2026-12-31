@@ -2,12 +2,15 @@
 
 All notable changes to CoreLog are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [semantic versioning](https://semver.org/).
 
-## [Unreleased] - 1.0
+## [Unreleased]
 
-Version 1.0 turns CoreLog, a single-space issue tracker, into a complete work management platform: organizations, projects, workflows, boards, search, reports, automation and integrations, with a new Angular interface, and adds Kanban boards, chat and video meetings. To upgrade an earlier installation, follow the guide in `docs/deployment.md` and take a backup first.
+## [2.0.0] - 2026-12-31
+
+Version 2.0 turns CoreLog, a single-space issue tracker, into a complete work management platform: organizations, projects, workflows, boards, search, reports, automation and integrations, with a new Angular interface, and adds Kanban boards, chat and video meetings. **Breaking change:** the root `docker-compose.yaml` now needs a `.env` with generated secrets (`scripts/install.sh`) and publishes only the web. To upgrade an earlier installation, follow the guide in `docs/deployment.md` and take a backup first.
 
 ### Added
 
+- **Board views:** table and calendar views of a Kanban board.
 - **Organizations and teams:** organizations as the top level, with members, invitations by link, roles (owner, administrator, member, guest), teams with a role in projects, catalogs of types, priorities and resolutions, custom fields and organization statuses. Existing installations move into a default organization.
 - **Projects:** templates (Scrum, Kanban, task and bug tracking), unique key per organization, open or private visibility, per-project roles and permission schemes, archive and restore, favorites and recents, versions and components.
 - **Issues:** epic, story and subtask hierarchy, links, labels, comments with mentions and edits, time logging and estimates, clone, move and convert, bulk actions, attachments, watchers and CSV export.
