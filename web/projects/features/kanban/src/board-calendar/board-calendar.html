@@ -1,0 +1,65 @@
+<section class="board-calendar" aria-labelledby="board-calendar-title">
+  <header class="board-calendar__bar">
+    <div class="board-calendar__nav">
+      <p-button
+        icon="pi pi-chevron-left"
+        severity="secondary"
+        [text]="true"
+        [ariaLabel]="'Mes anterior'"
+        (onClick)="shift(-1)"
+      />
+      <p-button
+        icon="pi pi-chevron-right"
+        severity="secondary"
+        [text]="true"
+        [ariaLabel]="'Mes siguiente'"
+        (onClick)="shift(1)"
+      />
+      <p-button label="Hoy" severity="secondary" (onClick)="goToday()" />
+    </div>
+    <h2 id="board-calendar-title" class="board-calendar__title" aria-live="polite">
+      {{ title() }}
+    </h2>
+  </header>
+
+  <div class="board-calendar__weekdays" aria-hidden="true">
+    @for (name of weekdays; track name) {
+      <span class="board-calendar__weekday">{{ name }}</span>
+    }
+  </div>
+
+  <div class="board-calendar__days">
+    @for (day of days(); track day.date) {
+      <div
+        class="board-calendar__day"
+        [class.board-calendar__day--outside]="!day.inMonth"
+        [class.board-calendar__day--today]="day.today"
+      >
+        <time class="board-calendar__number" [attr.datetime]="day.date">{{ day.day }}</time>
+        @for (card of day.cards; track card.id) {
+          <button
+            type="button"
+            class="board-calendar__card"
+            [class.board-calendar__card--done]="card.done"
+            [class.board-calendar__card--overdue]="overdue(card)"
+            [attr.title]="card.title"
+            (click)="opened.emit(card.id)"
+          >
+            {{ card.title }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  @if (cards().length === 0) {
+    <p class="board-calendar__undated">No hay tarjetas que mostrar.</p>
+  } @else if (undated() === 0) {
+    <p class="board-calendar__undated">Todas las tarjetas tienen fecha límite.</p>
+  } @else if (undated() === 1) {
+    <p class="board-calendar__undated">1 tarjeta sin fecha límite.</p>
+  } @else {
+    <p class="board-calendar__undated">{{ undated() }} tarjetas sin fecha límite.</p>
+  }
+  <p class="board-calendar__hint">Para cambiar la fecha, abre la tarjeta.</p>
+</section>
