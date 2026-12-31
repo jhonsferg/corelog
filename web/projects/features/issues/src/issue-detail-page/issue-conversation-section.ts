@@ -51,17 +51,6 @@ import { ISSUE_CONVERSATION_MESSAGES } from './issue-conversation-section.messag
 
 type Tab = 'all' | 'comments' | 'history';
 
-const TABS: readonly { id: Tab; label: string }[] = [
-  { id: 'all', label: 'Todo' },
-  { id: 'comments', label: 'Comentarios' },
-  { id: 'history', label: 'Historial' },
-];
-
-const ROLE_OPTIONS: readonly { value: CommentInternalRole; label: string }[] = [
-  { value: 'contributor', label: 'Colaboradores y líderes' },
-  { value: 'lead', label: 'Solo líderes' },
-];
-
 const PAGE_SIZE = 25;
 
 /**
@@ -104,7 +93,6 @@ export class IssueConversationSection {
   private readonly language = inject(LanguageService).language;
   protected readonly t = injectMessages(ISSUE_CONVERSATION_MESSAGES);
 
-  protected readonly tabs = TABS;
   protected readonly tabChoices = computed<{ id: Tab; label: string }[]>(() => {
     const texts = this.t();
     return [
@@ -113,7 +101,6 @@ export class IssueConversationSection {
       { id: 'history', label: texts.tabHistory },
     ];
   });
-  protected readonly roleOptions = ROLE_OPTIONS;
   protected readonly roleChoices = computed<{ value: CommentInternalRole; label: string }[]>(
     () => {
       const texts = this.t();
@@ -209,7 +196,7 @@ export class IssueConversationSection {
   }
 
   protected onTabKeydown(event: KeyboardEvent): void {
-    const order = TABS.map((item) => item.id);
+    const order = this.tabChoices().map((item) => item.id);
     const index = order.indexOf(this.tab());
     let next = index;
     if (event.key === 'ArrowRight') next = (index + 1) % order.length;
