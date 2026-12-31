@@ -8,7 +8,9 @@
   >
     <table class="report-table__table">
       <caption class="report-table__caption" [id]="captionId">
-        {{ t().caption(title()) }}
+        {{
+          t().caption(title())
+        }}
       </caption>
       <thead>
         <tr>
