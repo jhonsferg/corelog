@@ -73,6 +73,8 @@ export const NAV_MESSAGES = defineMessages(
       expandSidebar: 'Expandir menú lateral',
       collapseSidebar: 'Contraer menú lateral',
       collapseMenu: 'Contraer menú',
+      menu: 'Menú',
+      notesShortcut: 'Mis apuntes (n)',
     },
   },
   {
@@ -146,6 +148,8 @@ export const NAV_MESSAGES = defineMessages(
       expandSidebar: 'Expand side menu',
       collapseSidebar: 'Collapse side menu',
       collapseMenu: 'Collapse menu',
+      menu: 'Menu',
+      notesShortcut: 'My notes (n)',
     },
   },
 );
