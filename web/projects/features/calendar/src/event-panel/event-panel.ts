@@ -74,9 +74,8 @@ export class EventPanel {
         year: 'numeric',
       });
       const allDay = this.t().allDay;
-      return last > start
-        ? `${text} - ${last.toLocaleDateString(locale, { day: 'numeric', month: 'long' })} (${allDay})`
-        : `${text} (${allDay})`;
+      const lastText = last.toLocaleDateString(locale, { day: 'numeric', month: 'long' });
+      return last > start ? `${text} - ${lastText} (${allDay})` : `${text} (${allDay})`;
     }
     const time = (iso: string): string =>
       new Date(iso).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
