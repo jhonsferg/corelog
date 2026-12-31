@@ -1,54 +1,59 @@
 <app-page-container variant="wide" pageName="kanban-board" [ready]="board() !== null || failed()">
   @if (failed()) {
     <app-error-state
-      message="No se pudo abrir el tablero. Puede que no exista o que no tengas acceso."
+      [message]="t().failed"
       [canRetry]="true"
       (retry)="load()"
     />
-    <p><a routerLink="/kanban">Volver a los tableros</a></p>
+    <p><a routerLink="/kanban">{{ t().backToBoards }}</a></p>
   } @else if (board(); as current) {
     <app-page-header [title]="current.name" [subtitle]="current.description">
       <div appPageHeaderActions class="board-page__actions">
-        <p-button label="Tableros" icon="pi pi-arrow-left" [text]="true" routerLink="/kanban" />
         <p-button
-          label="Miembros"
+          [label]="t().boards"
+          icon="pi pi-arrow-left"
+          [text]="true"
+          routerLink="/kanban"
+        />
+        <p-button
+          [label]="t().members"
           icon="pi pi-users"
           severity="secondary"
           (onClick)="membersOpen.set(true)"
         />
         <p-button
-          label="Archivados"
+          [label]="t().archived"
           icon="pi pi-inbox"
           severity="secondary"
           (onClick)="archivedOpen.set(true)"
         />
         <p-button
-          label="Actividad"
+          [label]="t().activity"
           icon="pi pi-history"
           severity="secondary"
           (onClick)="activityOpen.set(true)"
         />
         <p-button
-          label="Exportar"
+          [label]="t().exportBoard"
           icon="pi pi-download"
           severity="secondary"
           (onClick)="exportBoard()"
         />
         <p-button
-          label="Exportar a PDF"
+          [label]="t().exportPdf"
           icon="pi pi-file-pdf"
           severity="secondary"
           (onClick)="exportPdf()"
         />
         <p-button
-          label="Exportar a Excel"
+          [label]="t().exportExcel"
           icon="pi pi-file-excel"
           severity="secondary"
           (onClick)="exportExcel()"
         />
         @if (current.role === 'owner') {
           <p-button
-            label="Ajustes"
+            [label]="t().settings"
             icon="pi pi-cog"
             severity="secondary"
             (onClick)="settingsOpen.set(true)"
@@ -58,17 +63,17 @@
     </app-page-header>
 
     @if (current.archived) {
-      <p class="board-page__notice" role="status">Este tablero está archivado.</p>
+      <p class="board-page__notice" role="status">{{ t().archivedNotice }}</p>
     } @else if (current.role === 'viewer') {
-      <p class="board-page__notice" role="status">Puedes ver este tablero, pero no modificarlo.</p>
+      <p class="board-page__notice" role="status">{{ t().viewerNotice }}</p>
     } @else if (current.role === 'commenter') {
       <p class="board-page__notice" role="status">
-        Puedes ver este tablero y comentar en sus tarjetas, pero no modificarlo.
+        {{ t().commenterNotice }}
       </p>
     }
 
-    <div class="board-page__views" role="group" aria-label="Vista del tablero">
-      @for (option of viewOptions; track option.value) {
+    <div class="board-page__views" role="group" [attr.aria-label]="t().viewsGroup">
+      @for (option of viewOptions(); track option.value) {
         <button
           type="button"
           class="board-page__view"
@@ -102,7 +107,7 @@
                   #name
                   pInputText
                   class="board-page__input"
-                  aria-label="Nombre de la lista"
+                  [attr.aria-label]="t().listName"
                   maxlength="120"
                   [value]="list.name"
                   (keydown.enter)="rename(list, name.value)"
@@ -117,7 +122,7 @@
                     severity="secondary"
                     [text]="true"
                     size="small"
-                    [ariaLabel]="'Cambiar el nombre de ' + list.name"
+                    [ariaLabel]="t().renameList(list.name)"
                     (onClick)="renaming.set(list.id)"
                   />
                   <p-button
@@ -125,7 +130,7 @@
                     severity="secondary"
                     [text]="true"
                     size="small"
-                    [ariaLabel]="'Archivar la lista ' + list.name"
+                    [ariaLabel]="t().archiveList(list.name)"
                     (onClick)="archiveList(list)"
                   />
                 }
@@ -169,31 +174,34 @@
                         <i class="pi pi-calendar" aria-hidden="true"></i>
                         {{ card.dueDate | date: 'dd/MM/yyyy' }}
                         @if (overdue(card)) {
-                          (vencida)
+                          {{ t().overdue }}
                         }
                       </span>
                     }
                     @if (card.description) {
-                      <i class="pi pi-align-left board-page__mark" aria-label="Con descripción"></i>
+                      <i
+                        class="pi pi-align-left board-page__mark"
+                        [attr.aria-label]="t().withDescription"
+                      ></i>
                     }
                     @if (card.tasks > 0) {
-                      <span class="board-page__mark" aria-label="Tareas hechas">
+                      <span class="board-page__mark" [attr.aria-label]="t().tasksDone">
                         <i class="pi pi-check-square" aria-hidden="true"></i>
                         {{ card.tasksDone }}/{{ card.tasks }}
                       </span>
                     }
                     @if (card.files > 0) {
-                      <span class="board-page__mark" aria-label="Adjuntos">
+                      <span class="board-page__mark" [attr.aria-label]="t().attachments">
                         <i class="pi pi-paperclip" aria-hidden="true"></i> {{ card.files }}
                       </span>
                     }
                     @if (card.commentCount > 0) {
-                      <span class="board-page__mark" aria-label="Comentarios">
+                      <span class="board-page__mark" [attr.aria-label]="t().comments">
                         <i class="pi pi-comment" aria-hidden="true"></i> {{ card.commentCount }}
                       </span>
                     }
                     @if (card.assigneeIds.length > 0) {
-                      <span class="board-page__mark" aria-label="Responsables">
+                      <span class="board-page__mark" [attr.aria-label]="t().assignees">
                         <i class="pi pi-user" aria-hidden="true"></i> {{ card.assigneeIds.length }}
                       </span>
                     }
@@ -208,15 +216,15 @@
                   #title
                   pInputText
                   class="board-page__input"
-                  placeholder="Título y Enter"
-                  aria-label="Título de la tarjeta nueva"
+                  [placeholder]="t().newCardPlaceholder"
+                  [attr.aria-label]="t().newCardTitle"
                   maxlength="200"
                   (keydown.enter)="addCard(list, title)"
                   (keydown.escape)="addingTo.set(null)"
                 />
               } @else {
                 <p-button
-                  label="Añadir tarjeta"
+                  [label]="t().addCard"
                   icon="pi pi-plus"
                   severity="secondary"
                   [text]="true"
@@ -233,8 +241,8 @@
               #newList
               pInputText
               class="board-page__input"
-              placeholder="Nueva lista y Enter"
-              aria-label="Nombre de la lista nueva"
+              [placeholder]="t().newListPlaceholder"
+              [attr.aria-label]="t().newListName"
               maxlength="120"
               (keydown.enter)="addList(newList)"
             />
@@ -325,11 +333,9 @@
     />
     <app-confirm-modal
       [open]="pendingDelete() !== null"
-      [title]="pendingDelete()?.kind === 'board' ? 'Eliminar tablero' : 'Eliminar tarjeta'"
-      [description]="
-        'Se eliminará «' + (pendingDelete()?.name ?? '') + '» y no se podrá recuperar.'
-      "
-      confirmText="Eliminar"
+      [title]="pendingDelete()?.kind === 'board' ? t().deleteBoard : t().deleteCard"
+      [description]="t().deletePrompt(pendingDelete()?.name ?? '')"
+      [confirmText]="t().confirmDelete"
       [danger]="true"
       (confirmed)="confirmDelete()"
       (cancelled)="pendingDelete.set(null)"
