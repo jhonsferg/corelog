@@ -89,7 +89,10 @@ func TestParseFixture(t *testing.T) {
 	if first.Comments[0].AuthorRef != "650000000000000000000c01" {
 		t.Errorf("first comment author = %q", first.Comments[0].AuthorRef)
 	}
-	wantAtt := []external.Attachment{{Name: "spec.pdf", URL: "https://example.invalid/spec.pdf"}}
+	wantAtt := []external.Attachment{
+		{Name: "spec.pdf", URL: "https://example.invalid/spec.pdf"},
+		{Name: "mockup.png", URL: "https://example.invalid/mockup.png"},
+	}
 	if !reflect.DeepEqual(first.Attachments, wantAtt) {
 		t.Errorf("attachments = %+v", first.Attachments)
 	}
