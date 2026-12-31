@@ -1,6 +1,14 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { ThemeMode, ThemeService, UiDensity, UiPreferencesService } from '@corelog/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  injectMessages,
+  ThemeMode,
+  ThemeService,
+  UiDensity,
+  UiPreferencesService,
+} from '@corelog/core';
 import { Section } from '@corelog/ui/section';
+
+import { APPEARANCE_SECTION_MESSAGES } from './appearance-section.messages';
 
 interface ThemeOption {
   readonly value: ThemeMode;
@@ -14,16 +22,8 @@ interface DensityOption {
   readonly hint: string;
 }
 
-const THEME_OPTIONS: readonly ThemeOption[] = [
-  { value: 'light', label: 'Claro', hint: 'Fondo claro, el más habitual' },
-  { value: 'dark', label: 'Oscuro', hint: 'Fondo oscuro, más cómodo con poca luz' },
-  { value: 'system', label: 'Sistema', hint: 'Sigue el tema de tu dispositivo' },
-];
-
-const DENSITY_OPTIONS: readonly DensityOption[] = [
-  { value: 'comfortable', label: 'Cómoda', hint: 'Filas con más aire entre sí' },
-  { value: 'compact', label: 'Compacta', hint: 'Más filas visibles en las tablas' },
-];
+const THEME_VALUES: readonly ThemeMode[] = ['light', 'dark', 'system'];
+const DENSITY_VALUES: readonly UiDensity[] = ['comfortable', 'compact'];
 
 /** Theme (light, dark or follow the system) and table density. Both are saved in this browser. */
 @Component({
@@ -36,6 +36,11 @@ const DENSITY_OPTIONS: readonly DensityOption[] = [
 export class ProfileAppearanceSection {
   protected readonly theme = inject(ThemeService);
   protected readonly preferences = inject(UiPreferencesService);
-  protected readonly themeOptions = THEME_OPTIONS;
-  protected readonly densityOptions = DENSITY_OPTIONS;
+  protected readonly t = injectMessages(APPEARANCE_SECTION_MESSAGES);
+  protected readonly themeOptions = computed<readonly ThemeOption[]>(() =>
+    THEME_VALUES.map((value) => ({ value, ...this.t().themes[value] })),
+  );
+  protected readonly densityOptions = computed<readonly DensityOption[]>(() =>
+    DENSITY_VALUES.map((value) => ({ value, ...this.t().densities[value] })),
+  );
 }
