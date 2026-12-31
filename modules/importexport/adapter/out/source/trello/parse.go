@@ -202,10 +202,10 @@ func (c *converter) statuses(open []list) []external.Status {
 // categoryAt marks the first list as to do, the last as done and the others as in progress. Trello has no
 // categories, so this is an assumption of the parser.
 func categoryAt(i, n int) external.StatusCategory {
-	switch {
-	case i == 0:
+	switch i {
+	case 0:
 		return external.CategoryTodo
-	case i == n-1:
+	case n - 1:
 		return external.CategoryDone
 	default:
 		return external.CategoryInProgress
