@@ -20,6 +20,7 @@ import {
   BreakpointService,
   CurrentProjectStore,
   HotkeysService,
+  injectMessages,
   permissionsFor,
   projectPath,
 } from '@corelog/core';
@@ -41,6 +42,7 @@ import {
   type ShellNavConfig,
   type ShellOrg,
 } from './navigation';
+import { NAV_MESSAGES, navLabel } from './navigation.messages';
 import type { ShellIconName } from './shell-icon';
 import { NavDrawer } from './nav-drawer';
 import { AppShellCreate, AppShellOrgSwitcher } from './shell-slots';
@@ -86,6 +88,7 @@ export class AppShell {
   private readonly currentProject = inject(CurrentProjectStore);
   private readonly breakpoints = inject(BreakpointService);
   private readonly createLauncher = inject(CreateIssueLauncher);
+  protected readonly t = injectMessages(NAV_MESSAGES);
 
   /** Menus, sidebar items and sidebar titles. */
   readonly navConfig = input<ShellNavConfig>(DEFAULT_SHELL_NAV_CONFIG);
@@ -144,9 +147,16 @@ export class AppShell {
     const matches = project.id === id || project.key.toLowerCase() === id.toLowerCase();
     return matches ? project : null;
   });
-  protected readonly sidebarTitle = computed(
-    () => this.routeProject()?.name ?? sidebarTitleOf(this.context(), this.navConfig()),
-  );
+  protected readonly sidebarTitle = computed(() => {
+    const project = this.routeProject();
+    if (project) return project.name;
+    const context = this.context();
+    return navLabel(
+      this.t().sidebarTitles,
+      context.kind,
+      sidebarTitleOf(context, this.navConfig()),
+    );
+  });
   protected readonly sidebarProject = computed<SidebarProject | null>(() => {
     const project = this.routeProject();
     if (!project) return null;
@@ -243,7 +253,7 @@ export class AppShell {
         if (this.routeCount === 1) return;
         this.mainRef().nativeElement.focus();
         const pageTitle = this.title.getTitle();
-        this.announcement.set(pageTitle ? `Página: ${pageTitle}` : '');
+        this.announcement.set(pageTitle ? this.t().shell.page(pageTitle) : '');
       });
   }
 
