@@ -4,12 +4,15 @@ import {
   AuthStore,
   KanbanApiService,
   NotificationService,
+  injectMessages,
   type KanbanComment,
 } from '@corelog/core';
 import { ConfirmModal } from '@corelog/ui/confirm-modal';
 import { Button } from 'primeng/button';
 import { Textarea } from 'primeng/textarea';
 import { Observable } from 'rxjs';
+
+import { CARD_COMMENTS_MESSAGES } from './card-comments.messages';
 
 /**
  * Comments of a card. Commenters and above write comments and edit and delete their own; board owners delete any.
@@ -34,6 +37,7 @@ export class CardComments {
   private readonly notify = inject(NotificationService);
   private readonly auth = inject(AuthStore);
 
+  protected readonly t = injectMessages(CARD_COMMENTS_MESSAGES);
   protected readonly editing = signal<string | null>(null);
   /** Comment waiting for confirmation before it is deleted. */
   protected readonly pendingRemove = signal<string | null>(null);
