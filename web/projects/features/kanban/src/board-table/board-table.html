@@ -2,11 +2,11 @@
   <div class="board-table__scroll">
     <table class="board-table__table">
       <caption class="board-table__caption">
-        Tarjetas del tablero
+        {{ t().caption }}
       </caption>
       <thead>
         <tr>
-          @for (column of columns; track column.key) {
+          @for (column of columns(); track column.key) {
             <th scope="col" class="board-table__head" [attr.aria-sort]="ariaSort(column.key)">
               <button type="button" class="board-table__sort" (click)="toggleSort(column.key)">
                 {{ column.label }}
@@ -42,21 +42,21 @@
               @if (row.dueDate) {
                 {{ dueText(row) }}
               } @else {
-                Sin fecha
+                {{ t().noDue }}
               }
             </td>
             <td class="board-table__cell">
               @if (row.tasks > 0) {
                 {{ row.tasksDone }}/{{ row.tasks }}
               } @else {
-                Sin tareas
+                {{ t().noTasks }}
               }
             </td>
           </tr>
         } @empty {
           <tr>
-            <td class="board-table__empty" [attr.colspan]="columns.length">
-              No hay tarjetas que mostrar.
+            <td class="board-table__empty" [attr.colspan]="columns().length">
+              {{ t().empty }}
             </td>
           </tr>
         }
