@@ -1,0 +1,30 @@
+@use '../../../../ui/styles/mixins' as m;
+
+.board-form {
+  @include m.flex-column(4);
+
+  &__field {
+    @include m.flex-column(1);
+  }
+
+  &__label {
+    font-weight: var(--cl-weight-semibold);
+  }
+
+  &__error {
+    margin: 0;
+    color: var(--cl-danger-text);
+    font-size: var(--cl-font-small);
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cl-space-2);
+    width: 100%;
+  }
+
+  &__spacer {
+    flex: 1 1 auto;
+  }
+}
