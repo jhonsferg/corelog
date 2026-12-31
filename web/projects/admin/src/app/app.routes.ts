@@ -27,6 +27,7 @@ export const routes: Routes = [
   externalPath('profile', '/workspace/profile'),
   externalPath('profile/**', (url) => `/workspace${url}`),
   externalPath('workspace/**', sameUrl),
+  externalPath('kanban/**', (url) => `/workspace${url}`),
   externalPath('onboarding', sameUrl),
   {
     path: '',

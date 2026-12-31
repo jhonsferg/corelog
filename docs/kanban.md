@@ -70,3 +70,8 @@ Editing a board or a card sends its `version`; a stale one gets 409 `kanban.vers
 - The board keeps a history of what happened to its lists and cards; the last 100 entries are shown.
 - A new board can start from one of five built-in layouts.
 - Export produces a JSON document with lists, cards, labels and checklists. People, comments and files are not included.
+
+## Notifications
+
+- People newly put in charge of a card are notified, and so are a card's assignees when someone else comments on it.
+- The notification links to `/kanban/<board>?card=<card>`, which opens the card.

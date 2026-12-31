@@ -15,15 +15,22 @@ import (
 
 // Service is the application service of the module.
 type Service struct {
-	repo  port.Repository
-	tx    database.TxManager
-	clock clock.Clock
-	files port.Files
+	repo     port.Repository
+	tx       database.TxManager
+	clock    clock.Clock
+	files    port.Files
+	notifier port.Notifier
 }
 
 // NewService builds the service.
 func NewService(repo port.Repository, tx database.TxManager, clk clock.Clock, files port.Files) *Service {
 	return &Service{repo: repo, tx: tx, clock: clk, files: files}
+}
+
+// WithNotifier sets where the in-app notifications go. Without one, nothing is notified.
+func (s *Service) WithNotifier(notifier port.Notifier) *Service {
+	s.notifier = notifier
+	return s
 }
 
 // access loads the board and the role of the user on it, and requires at least the given role. A board of
