@@ -14,6 +14,7 @@ import {
   NOTE_BODY_MAX,
   NotesStore,
   NotificationService,
+  injectMessages,
   noteHeadline,
   notePreview,
   type Note,
@@ -21,6 +22,8 @@ import {
 import { Section } from '@corelog/ui/section';
 import { Button } from 'primeng/button';
 import { Textarea } from 'primeng/textarea';
+
+import { ISSUE_NOTES_MESSAGES } from './issue-notes-section.messages';
 
 /**
  * "Mis apuntes" of an issue: the private notes of the signed-in user linked to it, and a field that
@@ -40,6 +43,7 @@ export class IssueNotesSection {
   /** Id of the issue the notes are linked to. */
   readonly issueId = input.required<string>();
 
+  protected readonly t = injectMessages(ISSUE_NOTES_MESSAGES);
   protected readonly notes = this.store.issueNotes;
   protected readonly draft = signal('');
   protected readonly saving = signal(false);
@@ -61,7 +65,7 @@ export class IssueNotesSection {
       next: () => {
         this.draft.set('');
         this.saving.set(false);
-        this.notify.success('Apunte añadido a Mis apuntes');
+        this.notify.success(this.t().added);
       },
       error: (error: unknown) => {
         this.saving.set(false);
