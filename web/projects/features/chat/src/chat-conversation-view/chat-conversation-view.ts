@@ -12,7 +12,12 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import type { ChatMessage } from '@corelog/core';
+import {
+  LanguageService,
+  injectMessages,
+  type ChatConversationKind,
+  type ChatMessage,
+} from '@corelog/core';
 import { ConfirmModal } from '@corelog/ui/confirm-modal';
 import { EmptyState } from '@corelog/ui/empty-state';
 import { ErrorState } from '@corelog/ui/error-state';
@@ -21,8 +26,9 @@ import { Button } from 'primeng/button';
 import { Textarea } from 'primeng/textarea';
 
 import { ChatComposer, MESSAGE_MAX_LENGTH } from '../chat-composer/chat-composer';
-import { CHAT_KIND_LABELS, arrivedAfter, buildTimeline, timeLabel } from '../chat-format';
+import { arrivedAfter, buildTimeline, chatKindLabel, timeLabel } from '../chat-format';
 import { ChatStore } from '../chat-store';
+import { CHAT_VIEW_MESSAGES } from './chat-conversation-view.messages';
 
 /** A scroll within this distance of the end keeps the view pinned to the newest message. */
 const PIN_THRESHOLD_PX = 80;
@@ -47,11 +53,13 @@ const PIN_THRESHOLD_PX = 80;
 export class ChatConversationView {
   protected readonly store = inject(ChatStore);
   private readonly injector = inject(Injector);
-  protected readonly kindLabels = CHAT_KIND_LABELS;
-  protected readonly timeLabel = timeLabel;
+  private readonly language = inject(LanguageService).language;
+  protected readonly t = injectMessages(CHAT_VIEW_MESSAGES);
   protected readonly maxLength = MESSAGE_MAX_LENGTH;
 
-  protected readonly timeline = computed(() => buildTimeline(this.store.messages(), new Date()));
+  protected readonly timeline = computed(() =>
+    buildTimeline(this.store.messages(), new Date(), this.language()),
+  );
   protected readonly editingId = signal<string | null>(null);
   protected readonly editDraft = signal('');
   protected readonly editSaving = signal(false);
@@ -75,6 +83,14 @@ export class ChatConversationView {
       const messages = this.store.messages();
       untracked(() => this.onMessagesChanged(conversationId, messages));
     });
+  }
+
+  protected kindLabel(kind: ChatConversationKind): string {
+    return chatKindLabel(kind, this.language());
+  }
+
+  protected timeLabel(iso: string): string {
+    return timeLabel(iso, this.language());
   }
 
   protected isOwn(message: ChatMessage): boolean {
