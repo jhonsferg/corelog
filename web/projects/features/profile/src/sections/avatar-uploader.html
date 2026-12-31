@@ -8,7 +8,7 @@
         [size]="64"
         data-testid="avatar-preview"
       />
-      <span class="avatar-uploader__caption">Vista previa</span>
+      <span class="avatar-uploader__caption">{{ t().preview }}</span>
     } @else {
       <app-user-avatar
         [id]="user().id"
@@ -29,15 +29,15 @@
       class="avatar-uploader__file"
       tabindex="-1"
       accept="image/png,image/jpeg,image/webp"
-      aria-label="Elegir foto de perfil"
+      [attr.aria-label]="t().chooseFile"
       (change)="onPick($event)"
     />
 
     <div class="avatar-uploader__buttons">
       @if (preview()) {
-        <p-button label="Guardar foto" [loading]="busy() === 'upload'" (onClick)="upload()" />
+        <p-button [label]="t().save" [loading]="busy() === 'upload'" (onClick)="upload()" />
         <p-button
-          label="Cancelar"
+          [label]="t().cancel"
           severity="secondary"
           [outlined]="true"
           [disabled]="busy() !== null"
@@ -45,7 +45,7 @@
         />
       } @else {
         <p-button
-          label="Subir foto"
+          [label]="t().upload"
           icon="pi pi-upload"
           severity="secondary"
           [outlined]="true"
@@ -54,7 +54,7 @@
         />
         @if (user().avatarKey) {
           <p-button
-            label="Quitar foto"
+            [label]="t().remove"
             severity="danger"
             [text]="true"
             [loading]="busy() === 'remove'"
@@ -64,7 +64,7 @@
       }
     </div>
 
-    <p class="avatar-uploader__hint">PNG, JPEG o WebP de hasta {{ sizeLimitMb }} MB.</p>
+    <p class="avatar-uploader__hint">{{ t().hint(sizeLimitMb) }}</p>
 
     @if (error(); as message) {
       <div class="avatar-uploader__alert" role="alert">{{ message }}</div>
