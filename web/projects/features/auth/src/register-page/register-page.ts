@@ -24,8 +24,10 @@ import {
   HOME_URL,
   LAST_NAME_MAX,
   LOCATION_ASSIGN,
+  LanguageService,
   asApiError,
   identityFieldErrors,
+  injectMessages,
   missingConsentSlugs,
   normalizeName,
   passwordMatchValidator,
@@ -49,24 +51,11 @@ import { AuthAlert } from '../shared/auth-alert';
 import { AuthControl, AuthField } from '../shared/auth-field';
 import { AuthLayout } from '../shared/auth-layout';
 import { AuthStepper, type AuthStep } from '../shared/auth-stepper';
+import { REGISTER_MESSAGES } from './register-page.messages';
 
-const NAME_PATTERN_MESSAGE = 'Usa solo letras, espacios, guiones y apóstrofes';
-const PASSWORD_HELPER = 'Mínimo 8 caracteres.';
-const EMAIL_MESSAGE = 'Introduce un correo electrónico válido';
-const PASSWORD_MESSAGE = 'La contraseña debe tener al menos 8 caracteres';
-const CONSENTS_FAILED = 'Acepta los documentos obligatorios para crear la cuenta.';
-
-const STEPS: readonly AuthStep[] = [
-  { label: 'Tus datos' },
-  { label: 'Tu cuenta' },
-  { label: 'Privacidad' },
-];
-const SUBTITLES: readonly string[] = [
-  'Cuéntanos quién eres.',
-  'Define cómo vas a acceder.',
-  'Revisa y acepta para terminar.',
-];
-const LAST_STEP = STEPS.length - 1;
+/** Number of steps of the form: data, account and privacy. */
+const STEP_COUNT = 3;
+const LAST_STEP = STEP_COUNT - 1;
 
 /** Step that holds each field of the form, to send server errors to the step where the person can fix them. */
 const STEP_OF_FIELD: Readonly<Record<IdentityField, number>> = {
@@ -113,27 +102,35 @@ export class RegisterPage {
     ? { returnUrl: this.returnUrl }
     : {};
 
-  protected readonly firstNameMessages = {
-    required: 'Escribe tus nombres',
-    maxlength: `Máximo ${FIRST_NAME_MAX} caracteres`,
-    pattern: NAME_PATTERN_MESSAGE,
-  };
-  protected readonly lastNameMessages = {
-    required: 'Escribe tus apellidos',
-    maxlength: `Máximo ${LAST_NAME_MAX} caracteres`,
-    pattern: NAME_PATTERN_MESSAGE,
-  };
-  protected readonly phoneMessages = {
-    required: 'Introduce tu teléfono',
-    phone: 'El teléfono no es válido para el país elegido',
-  };
-  protected readonly emailMessages = { required: EMAIL_MESSAGE, email: EMAIL_MESSAGE };
-  protected readonly passwordMessages = { required: PASSWORD_MESSAGE, minlength: PASSWORD_MESSAGE };
-  protected readonly confirmationMessages = {
-    required: 'Confirma tu contraseña',
-    mismatch: 'Las contraseñas no coinciden',
-  };
-  protected readonly passwordHelper = PASSWORD_HELPER;
+  protected readonly t = injectMessages(REGISTER_MESSAGES);
+  private readonly languages = inject(LanguageService);
+  protected readonly firstNameMessages = computed(() => ({
+    required: this.t().firstNameRequired,
+    maxlength: this.t().maxLength(FIRST_NAME_MAX),
+    pattern: this.t().nameHint,
+  }));
+  protected readonly lastNameMessages = computed(() => ({
+    required: this.t().lastNameRequired,
+    maxlength: this.t().maxLength(LAST_NAME_MAX),
+    pattern: this.t().nameHint,
+  }));
+  protected readonly phoneMessages = computed(() => ({
+    required: this.t().phoneRequired,
+    phone: this.t().phoneInvalid,
+  }));
+  protected readonly emailMessages = computed(() => ({
+    required: this.t().emailInvalid,
+    email: this.t().emailInvalid,
+  }));
+  protected readonly passwordMessages = computed(() => ({
+    required: this.t().passwordMin,
+    minlength: this.t().passwordMin,
+  }));
+  protected readonly confirmationMessages = computed(() => ({
+    required: this.t().confirmRequired,
+    mismatch: this.t().mismatch,
+  }));
+  protected readonly passwordHelper = computed(() => this.t().passwordHelper);
 
   protected readonly form = new FormGroup({
     firstName: new FormControl('', {
@@ -166,11 +163,13 @@ export class RegisterPage {
     { initialValue: '' },
   );
 
-  protected readonly steps = STEPS;
+  protected readonly steps = computed<readonly AuthStep[]>(() =>
+    this.t().steps.map((label) => ({ label })),
+  );
   protected readonly lastStep = LAST_STEP;
   /** Zero-based index of the step being filled. */
   protected readonly step = signal(0);
-  protected readonly subtitle = computed(() => SUBTITLES[this.step()]);
+  protected readonly subtitle = computed(() => this.t().subtitles[this.step()]);
   /** Text read out by the live region each time the step changes. */
   protected readonly announcement = signal('');
   /** Slide direction of the step transition. */
@@ -222,7 +221,10 @@ export class RegisterPage {
     if (index === this.step() || index < 0 || index > LAST_STEP) return;
     this.direction.set(index > this.step() ? 'forward' : 'back');
     this.step.set(index);
-    this.announcement.set(`Paso ${index + 1} de ${STEPS.length}: ${STEPS[index].label}`);
+    const texts = this.t();
+    this.announcement.set(
+      texts.announcement(index + 1, texts.steps.length, texts.steps[index] ?? ''),
+    );
     this.focusIn(index, false);
   }
 
@@ -299,7 +301,7 @@ export class RegisterPage {
     const missing = missingConsentSlugs(error);
     if (missing.length > 0) {
       this.missingConsents.set(missing);
-      this.formError.set(CONSENTS_FAILED);
+      this.formError.set(this.t().consentsFailed);
       this.goTo(LAST_STEP);
       return;
     }
@@ -311,7 +313,9 @@ export class RegisterPage {
       control?.markAsTouched();
     }
     if (names.length === 0) {
-      this.formError.set(authErrorMessage(asApiError(error), 'register'));
+      this.formError.set(
+        authErrorMessage(asApiError(error), 'register', this.languages.language()),
+      );
       return;
     }
     // The first offending field decides the step the person lands on.
