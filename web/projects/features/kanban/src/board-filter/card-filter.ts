@@ -14,7 +14,10 @@ export const EMPTY_CARD_FILTER: CardFilter = { text: '', labelIds: [], due: 'all
 
 /** Lower case without accents, so "Descripción" finds "descripcion". */
 function normalize(value: string): string {
-  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 }
 
 /**
