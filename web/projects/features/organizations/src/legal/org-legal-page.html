@@ -21,7 +21,11 @@
   </app-section>
 
   <app-section [title]="t().sectionConsents" [description]="t().sectionConsentsDesc">
-    <form class="org-legal-page__filter" [attr.aria-label]="t().filterAria" (ngSubmit)="loadConsents()">
+    <form
+      class="org-legal-page__filter"
+      [attr.aria-label]="t().filterAria"
+      (ngSubmit)="loadConsents()"
+    >
       <app-field-row
         class="org-legal-page__filter-field"
         [label]="t().userIdLabel"
@@ -38,7 +42,12 @@
         />
       </app-field-row>
       <div class="org-legal-page__filter-actions">
-        <p-button type="submit" [label]="t().filter" severity="secondary" [loading]="consentsLoading()" />
+        <p-button
+          type="submit"
+          [label]="t().filter"
+          severity="secondary"
+          [loading]="consentsLoading()"
+        />
         <p-button
           type="button"
           [label]="t().clearFilter"
