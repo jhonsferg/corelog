@@ -6,7 +6,7 @@ import { Lozenge } from '@corelog/ui/lozenge';
 import { Section } from '@corelog/ui/section';
 
 import { ProjectSettingsContext } from '../project-settings-context';
-import { ROLE_LABELS, ROLE_ORDER, ROLE_SUMMARIES } from '../settings-copy';
+import { ROLE_ORDER } from '../settings-copy';
 import { SETTINGS_COPY_MESSAGES } from '../settings-copy.messages';
 import { PROJECT_ROLES_PAGE_MESSAGES } from './project-roles-page.messages';
 import { summarizeRole } from './roles-summary';
@@ -22,8 +22,6 @@ import { summarizeRole } from './roles-summary';
 export class ProjectRolesPage {
   private readonly context = inject(ProjectSettingsContext);
 
-  protected readonly labels = ROLE_LABELS;
-  protected readonly summaries = ROLE_SUMMARIES;
   protected readonly t = injectMessages(PROJECT_ROLES_PAGE_MESSAGES);
   protected readonly copy = injectMessages(SETTINGS_COPY_MESSAGES);
   protected readonly scheme = this.context.permissions.scheme;
