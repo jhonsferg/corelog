@@ -1,27 +1,24 @@
 <section class="chat-list" aria-labelledby="chat-list-title">
-  <h2 class="chat-list__title" id="chat-list-title">Conversaciones</h2>
+  <h2 class="chat-list__title" id="chat-list-title">{{ t().title }}</h2>
 
   @if (store.listFailed()) {
     <app-error-state
-      message="No se pudieron cargar las conversaciones."
+      [message]="t().failed"
       [canRetry]="true"
       (retry)="store.loadConversations()"
     />
   } @else if (store.conversations(); as list) {
     @if (list.length === 0) {
-      <app-empty-state
-        title="Aún no tienes conversaciones"
-        description="Empieza un mensaje directo, crea un grupo o un canal, o únete a un canal público."
-      >
+      <app-empty-state [title]="t().emptyTitle" [description]="t().emptyDescription">
         <i class="pi pi-comments" icon aria-hidden="true"></i>
         <div class="chat-list__actions" action>
           <p-button
-            label="Nueva conversación"
+            [label]="t().newConversation"
             icon="pi pi-plus"
             (onClick)="newConversation.emit()"
           />
           <p-button
-            label="Canales públicos"
+            [label]="t().publicChannels"
             icon="pi pi-hashtag"
             severity="secondary"
             [text]="true"
@@ -44,9 +41,9 @@
               <span class="chat-list__main">
                 <span class="chat-list__name">{{ store.titleOf(conversation) }}</span>
                 <span class="chat-list__meta">
-                  {{ kindLabels[conversation.kind] }}
+                  {{ kindLabel(conversation.kind) }}
                   @if (conversation.kind === 'channel' && conversation.visibility === 'public') {
-                    · Público
+                    · {{ t().publicBadge }}
                   }
                 </span>
               </span>
@@ -54,14 +51,14 @@
                 @if (conversation.mentionCount > 0) {
                   <span
                     class="chat-list__mention"
-                    [attr.aria-label]="conversation.mentionCount + ' menciones sin leer'"
+                    [attr.aria-label]="t().mentions(conversation.mentionCount)"
                     >&#64;</span
                   >
                 }
                 @if (conversation.unreadCount > 0) {
                   <span
                     class="chat-list__unread"
-                    [attr.aria-label]="conversation.unreadCount + ' mensajes sin leer'"
+                    [attr.aria-label]="t().unread(conversation.unreadCount)"
                     >{{ unreadLabel(conversation.unreadCount) }}</span
                   >
                 }
@@ -74,7 +71,7 @@
       @if (store.hasMoreConversations()) {
         <p-button
           class="chat-list__more"
-          label="Cargar más"
+          [label]="t().loadMore"
           severity="secondary"
           [text]="true"
           [loading]="store.loadingMore()"
