@@ -1,0 +1,54 @@
+<section class="card-comments" aria-label="Comentarios">
+  <h3 class="card-comments__heading">Comentarios</h3>
+  @for (comment of comments(); track comment.id) {
+    <article class="card-comments__comment">
+      <header class="card-comments__meta">
+        <span class="card-comments__author">{{ comment.authorName || 'Cuenta eliminada' }}</span>
+        <time>{{ comment.createdAt | date: 'dd/MM/yyyy HH:mm' }}</time>
+      </header>
+      @if (editing() === comment.id) {
+        <textarea #edit pTextarea rows="3" maxlength="2000" aria-label="Editar comentario">{{
+          comment.body
+        }}</textarea>
+        <div class="card-comments__actions">
+          <p-button label="Guardar comentario" size="small" (onClick)="save(comment.id, edit)" />
+          <p-button label="Cancelar" size="small" [text]="true" (onClick)="editing.set(null)" />
+        </div>
+      } @else {
+        <p class="card-comments__body">{{ comment.body }}</p>
+        @if (editable() && (mine(comment) || owner())) {
+          <div class="card-comments__actions">
+            @if (mine(comment)) {
+              <p-button
+                label="Editar"
+                size="small"
+                [text]="true"
+                (onClick)="editing.set(comment.id)"
+              />
+            }
+            <p-button
+              label="Borrar"
+              size="small"
+              severity="danger"
+              [text]="true"
+              (onClick)="remove(comment.id)"
+            />
+          </div>
+        }
+      }
+    </article>
+  }
+  @if (editable()) {
+    <textarea
+      #box
+      pTextarea
+      rows="2"
+      maxlength="2000"
+      placeholder="Escribe un comentario"
+      aria-label="Comentario nuevo"
+    ></textarea>
+    <div class="card-comments__actions">
+      <p-button label="Comentar" severity="secondary" (onClick)="add(box)" />
+    </div>
+  }
+</section>
