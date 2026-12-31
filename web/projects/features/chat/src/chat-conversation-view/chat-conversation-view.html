@@ -1,0 +1,168 @@
+@if (store.selectedId() === null) {
+  <app-empty-state
+    title="Elige una conversación"
+    description="Las conversaciones de la organización aparecen a la izquierda."
+  />
+} @else if (store.selected(); as conversation) {
+  <section class="chat-view" aria-labelledby="chat-view-title">
+    <header class="chat-view__header">
+      <button
+        type="button"
+        class="chat-view__back"
+        aria-label="Volver a las conversaciones"
+        (click)="store.select(null)"
+      >
+        <i class="pi pi-arrow-left" aria-hidden="true"></i>
+      </button>
+      <div class="chat-view__heading">
+        <h2 class="chat-view__title" id="chat-view-title">{{ store.titleOf(conversation) }}</h2>
+        <p class="chat-view__meta">
+          {{ kindLabels[conversation.kind] }}
+          @if (conversation.topic) {
+            · {{ conversation.topic }}
+          }
+        </p>
+      </div>
+    </header>
+
+    <div class="chat-view__body" #body (scroll)="onScroll($event)">
+      @if (store.hasOlder()) {
+        <p-button
+          class="chat-view__older"
+          label="Cargar mensajes anteriores"
+          severity="secondary"
+          [text]="true"
+          [loading]="store.loadingOlder()"
+          (onClick)="store.loadOlder()"
+        />
+      }
+
+      @switch (store.messagesStatus()) {
+        @case ('loading') {
+          <app-loading-skeleton variant="card" />
+        }
+        @case ('failed') {
+          <app-error-state
+            message="No se pudieron cargar los mensajes."
+            [canRetry]="true"
+            (retry)="store.retryMessages()"
+          />
+        }
+        @case ('ready') {
+          @if (timeline().length === 0) {
+            <app-empty-state
+              title="Sin mensajes todavía"
+              description="Escribe el primero para empezar la conversación."
+            />
+          } @else {
+            <ol class="chat-view__messages">
+              @for (entry of timeline(); track entry.key) {
+                @if (entry.kind === 'day') {
+                  <li class="chat-view__day" role="separator">{{ entry.label }}</li>
+                } @else {
+                  <li
+                    class="chat-view__message"
+                    [class.chat-view__message--own]="isOwn(entry.message)"
+                    [class.chat-view__message--system]="entry.message.kind === 'system'"
+                    [class.chat-view__message--continued]="entry.continuation"
+                  >
+                    @if (!entry.continuation && entry.message.kind === 'user') {
+                      <div class="chat-view__head">
+                        <span class="chat-view__author">{{ entry.message.author.name }}</span>
+                        <time class="chat-view__time" [attr.datetime]="entry.message.createdAt">
+                          {{ timeLabel(entry.message.createdAt) }}
+                        </time>
+                      </div>
+                    }
+
+                    @if (editingId() === entry.message.id) {
+                      <div class="chat-view__edit">
+                        <textarea
+                          pTextarea
+                          rows="2"
+                          [attr.maxlength]="maxLength"
+                          aria-label="Editar mensaje"
+                          [ngModel]="editDraft()"
+                          (ngModelChange)="editDraft.set($event)"
+                        ></textarea>
+                        <div class="chat-view__actions">
+                          <p-button
+                            label="Cancelar"
+                            severity="secondary"
+                            [text]="true"
+                            (onClick)="cancelEdit()"
+                          />
+                          <p-button
+                            label="Guardar"
+                            [loading]="editSaving()"
+                            [disabled]="editDraft().trim() === ''"
+                            (onClick)="saveEdit(entry.message)"
+                          />
+                        </div>
+                      </div>
+                    } @else {
+                      @if (entry.message.deleted) {
+                        <p class="chat-view__text chat-view__text--deleted">
+                          Mensaje eliminado
+                        </p>
+                      } @else {
+                        <p class="chat-view__text">
+                          {{ entry.message.body }}
+                          @if (entry.message.editedAt) {
+                            <span class="chat-view__edited">(editado)</span>
+                          }
+                        </p>
+                      }
+
+                      @if (canEdit(entry.message) || canDelete(entry.message)) {
+                        <div class="chat-view__actions">
+                          @if (canEdit(entry.message)) {
+                            <p-button
+                              icon="pi pi-pencil"
+                              severity="secondary"
+                              [text]="true"
+                              ariaLabel="Editar mensaje"
+                              (onClick)="startEdit(entry.message)"
+                            />
+                          }
+                          @if (canDelete(entry.message)) {
+                            <p-button
+                              icon="pi pi-trash"
+                              severity="secondary"
+                              [text]="true"
+                              ariaLabel="Eliminar mensaje"
+                              (onClick)="askDelete(entry.message)"
+                            />
+                          }
+                        </div>
+                      }
+                    }
+                  </li>
+                }
+              }
+            </ol>
+          }
+        }
+      }
+    </div>
+
+    @if (conversation.archivedAt) {
+      <p class="chat-view__archived" role="status">
+        Esta conversación está archivada: ya no admite mensajes.
+      </p>
+    } @else {
+      <app-chat-composer />
+    }
+  </section>
+}
+
+<app-confirm-modal
+  [open]="deleting() !== null"
+  title="¿Eliminar el mensaje?"
+  description="El mensaje se sustituye por una nota de mensaje eliminado. No se puede deshacer."
+  confirmText="Eliminar"
+  [danger]="true"
+  [loading]="deleteBusy()"
+  (confirmed)="confirmDelete()"
+  (cancelled)="deleting.set(null)"
+/>
