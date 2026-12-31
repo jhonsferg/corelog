@@ -25,6 +25,7 @@ import (
 	issuepostgres "github.com/jhonsferg/corelog/modules/issue/adapter/out/postgres"
 	issueport "github.com/jhonsferg/corelog/modules/issue/application/port"
 	issueusecase "github.com/jhonsferg/corelog/modules/issue/application/usecase"
+	"github.com/jhonsferg/corelog/modules/kanban"
 	"github.com/jhonsferg/corelog/modules/legal"
 	legalpostgres "github.com/jhonsferg/corelog/modules/legal/adapter/out/postgres"
 	"github.com/jhonsferg/corelog/modules/note"
@@ -172,6 +173,7 @@ func buildApp(cfg *config.Config, db *sqlx.DB, log *slog.Logger, withRouter bool
 	favoriteModule := favorite.NewModule(favoritepostgres.NewRepository(db), favoritepostgres.NewProjectVisibility(db), cfg.Auth.JWTSecret)
 	projectModule.WithRecents(favoriteModule.RecentRecorder)
 	noteModule := note.NewModule(notepostgres.NewRepository(db), notepostgres.NewLinkAccess(db), cfg.Auth.JWTSecret)
+	kanbanModule := kanban.NewModule(db, cfg.Auth.JWTSecret)
 	wireSearch(searchModule, db, noteModule.Search)
 	calendarModule := calendar.NewModule(calendarpostgres.NewCalendarRepository(db), projectAuthorizer, cfg.Auth.JWTSecret)
 	calendarModule.WithEvents(calendarpostgres.NewCalendarRepository(db), projectAuthorizer, clock.RealClock{}, os.Getenv("PUBLIC_URL"))
@@ -254,7 +256,7 @@ func buildApp(cfg *config.Config, db *sqlx.DB, log *slog.Logger, withRouter bool
 		logo.RegisterRoutes(r)
 		catalogModule.Handler.RegisterCatalogRoutes(r)
 		customFieldModule.Handler.RegisterCustomFieldRoutes(r)
-		httpserver.Mount(r, userModule.Handler, teamModule.Handler, projectModule.Handler, boardModule.Handler, issueModule.Handler, sprintModule.Handler, notificationModule.Handler, calendarModule.Handler, searchModule.Handler, dashboardModule.Handler, favoriteModule.Handler, noteModule.Handler, orgModule.Handler, workflowAdmin.Handler, releaseModule.Handler, worklogModule.Handler, legalModule.Handler)
+		httpserver.Mount(r, userModule.Handler, teamModule.Handler, projectModule.Handler, boardModule.Handler, issueModule.Handler, sprintModule.Handler, notificationModule.Handler, calendarModule.Handler, searchModule.Handler, dashboardModule.Handler, favoriteModule.Handler, noteModule.Handler, kanbanModule.Handler, orgModule.Handler, workflowAdmin.Handler, releaseModule.Handler, worklogModule.Handler, legalModule.Handler)
 		reportModule.Handler.RegisterRoutes(r)
 		roadmapModule.Handler.RegisterRoutes(r)
 		auditModule.Handler.RegisterRoutes(r)
