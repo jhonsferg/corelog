@@ -1,6 +1,7 @@
 import { projectPath, type RecentItem } from '@corelog/core';
 
-import { VIEW_ALL_LABEL, type NavMenu } from './navigation';
+import { type NavMenu } from './navigation';
+import { NAV_MESSAGES, navLabel, type NavTexts } from './navigation.messages';
 import type { ShellIconName } from './shell-icon';
 
 /** One row of a top menu. */
@@ -68,13 +69,6 @@ export interface MenuContext {
 /** Most rows a section lists. */
 export const MENU_SECTION_LIMIT = 5;
 
-const VIEW_ALL_TARGETS: Readonly<Record<string, string>> = {
-  projects: 'los proyectos',
-  filters: 'las incidencias',
-  dashboards: 'los paneles',
-  teams: 'los equipos',
-};
-
 function hrefOf(menu: NavMenu, path: string): string {
   return `${menu.linkBase ?? ''}${path}`;
 }
@@ -102,59 +96,59 @@ function projectEntry(menu: NavMenu, project: ProjectMenuItem, group: string): M
 }
 
 /** Starred projects and recent ones, without repeating a project in both groups. */
-function projectSections(menu: NavMenu, context: MenuContext): MenuSection[] {
+function projectSections(menu: NavMenu, context: MenuContext, texts: NavTexts): MenuSection[] {
   const starredIds = new Set(context.favoriteProjects.map((project) => project.id));
   const recent = context.recentProjects.filter((project) => !starredIds.has(project.id));
   const sections: MenuSection[] = [
     {
       key: 'favorites',
-      title: 'Destacados',
+      title: texts.sections.favorites,
       entries: context.favoriteProjects
         .slice(0, MENU_SECTION_LIMIT)
         .map((project) => projectEntry(menu, project, 'favorite')),
-      emptyText: 'Marca un proyecto con la estrella para tenerlo aquí.',
+      emptyText: texts.empty.starred,
     },
   ];
   // Recent projects that are all starred already are listed above: no empty group then.
   if (recent.length > 0 || context.recentProjects.length === 0) {
     sections.push({
       key: 'recent',
-      title: 'Recientes',
+      title: texts.sections.recent,
       entries: recent
         .slice(0, MENU_SECTION_LIMIT)
         .map((project) => projectEntry(menu, project, 'recent')),
-      emptyText: 'Aún no has visitado proyectos',
+      emptyText: texts.empty.recentProjects,
     });
   }
   return sections;
 }
 
-function sectionsOf(menu: NavMenu, context: MenuContext): MenuSection[] {
+function sectionsOf(menu: NavMenu, context: MenuContext, texts: NavTexts): MenuSection[] {
   switch (menu.key) {
     case 'projects':
-      return projectSections(menu, context);
+      return projectSections(menu, context, texts);
     case 'filters':
       return [
         {
           key: 'recent',
-          title: 'Recientes',
+          title: texts.sections.recent,
           entries: recentEntries(
             menu,
             context.recent.filter((item) => item.kind === 'issue'),
             'issue',
           ),
-          emptyText: 'Aún no has visitado incidencias.',
+          emptyText: texts.empty.recentIssues,
         },
       ];
     case 'dashboards':
       return [
         {
           key: 'dashboards',
-          title: 'Tus paneles',
+          title: texts.sections.dashboards,
           entries: [
             {
               key: 'summary',
-              label: 'Mi resumen',
+              label: texts.sections.summary,
               path: menu.path,
               icon: 'dashboard',
               external: menu.external,
@@ -167,7 +161,7 @@ function sectionsOf(menu: NavMenu, context: MenuContext): MenuSection[] {
       return [
         {
           key: 'teams',
-          title: 'Tus equipos',
+          title: texts.sections.teams,
           entries: context.teams.slice(0, MENU_SECTION_LIMIT).map<MenuEntry>((team) => ({
             key: `team-${team.id}`,
             label: team.name,
@@ -176,7 +170,7 @@ function sectionsOf(menu: NavMenu, context: MenuContext): MenuSection[] {
             hint: team.hint,
             external: menu.external,
           })),
-          emptyText: 'Aún no perteneces a equipos.',
+          emptyText: texts.empty.teams,
         },
       ];
     default:
@@ -184,11 +178,11 @@ function sectionsOf(menu: NavMenu, context: MenuContext): MenuSection[] {
   }
 }
 
-function createOf(menu: NavMenu, context: MenuContext): MenuEntry | null {
+function createOf(menu: NavMenu, context: MenuContext, texts: NavTexts): MenuEntry | null {
   if (menu.key === 'projects' && context.canCreateProject) {
     return {
       key: 'create-project',
-      label: 'Crear proyecto',
+      label: texts.create.project,
       path: hrefOf(menu, '/projects/new'),
       icon: 'plus',
       external: menu.external,
@@ -197,7 +191,7 @@ function createOf(menu: NavMenu, context: MenuContext): MenuEntry | null {
   if (menu.key === 'teams' && context.canCreateTeam) {
     return {
       key: 'create-team',
-      label: 'Crear equipo',
+      label: texts.create.team,
       path: menu.path,
       icon: 'plus',
       external: menu.external,
@@ -208,25 +202,34 @@ function createOf(menu: NavMenu, context: MenuContext): MenuEntry | null {
 }
 
 /** Rows of a top menu: sections with real items, the "view all" links and the create action. */
-export function buildMenuModel(menu: NavMenu, context: MenuContext): MenuModel {
-  const target = VIEW_ALL_TARGETS[menu.key];
+export function buildMenuModel(
+  menu: NavMenu,
+  context: MenuContext,
+  texts: NavTexts = NAV_MESSAGES.es,
+): MenuModel {
+  const target = navLabel(texts.viewAllTargets, menu.key, '');
   const footer: MenuEntry[] = [
     {
       key: 'view-all',
-      label: target ? `${VIEW_ALL_LABEL} ${target}` : VIEW_ALL_LABEL,
+      label: target ? `${texts.viewAll} ${target}` : texts.viewAll,
       path: menu.path,
       external: menu.external,
     },
     ...(menu.extras ?? []).map<MenuEntry>((link) => ({
       key: link.key,
-      label: link.label,
+      label: navLabel(texts.labels, link.key, link.label),
       path: link.path,
       external: link.external,
       icon: link.key === 'people' ? 'members' : link.key === 'notes' ? 'note' : undefined,
     })),
   ];
   const status = menu.key === 'projects' ? context.projectsStatus : 'ready';
-  return { status, sections: sectionsOf(menu, context), footer, create: createOf(menu, context) };
+  return {
+    status,
+    sections: sectionsOf(menu, context, texts),
+    footer,
+    create: createOf(menu, context, texts),
+  };
 }
 
 /** Icon of each top menu in the drawer. */
