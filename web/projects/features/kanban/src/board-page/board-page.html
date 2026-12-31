@@ -1,20 +1,13 @@
 <app-page-container variant="wide" pageName="kanban-board" [ready]="board() !== null || failed()">
   @if (failed()) {
-    <app-error-state
-      [message]="t().failed"
-      [canRetry]="true"
-      (retry)="load()"
-    />
-    <p><a routerLink="/kanban">{{ t().backToBoards }}</a></p>
+    <app-error-state [message]="t().failed" [canRetry]="true" (retry)="load()" />
+    <p>
+      <a routerLink="/kanban">{{ t().backToBoards }}</a>
+    </p>
   } @else if (board(); as current) {
     <app-page-header [title]="current.name" [subtitle]="current.description">
       <div appPageHeaderActions class="board-page__actions">
-        <p-button
-          [label]="t().boards"
-          icon="pi pi-arrow-left"
-          [text]="true"
-          routerLink="/kanban"
-        />
+        <p-button [label]="t().boards" icon="pi pi-arrow-left" [text]="true" routerLink="/kanban" />
         <p-button
           [label]="t().members"
           icon="pi pi-users"
