@@ -1,30 +1,28 @@
 <div class="org-logo-field">
   <div class="org-logo-field__preview" [attr.aria-hidden]="logoUrl() ? null : 'true'">
     @if (logoUrl(); as url) {
-      <img class="org-logo-field__image" [src]="url" [alt]="'Logo de ' + organizationName()" />
+      <img class="org-logo-field__image" [src]="url" [alt]="t().logoOf(organizationName())" />
     } @else {
-      <span class="org-logo-field__empty">Sin logo</span>
+      <span class="org-logo-field__empty">{{ t().noLogo }}</span>
     }
   </div>
   <div class="org-logo-field__actions">
-    <span class="org-logo-field__hint">PNG, JPEG o WebP de hasta 2 MB.</span>
+    <span class="org-logo-field__hint">{{ t().hint }}</span>
     <div class="org-logo-field__buttons">
       <p-button
-        label="Subir logo"
+        [label]="t().upload"
         icon="pi pi-upload"
         severity="secondary"
         [outlined]="true"
         type="button"
         [disabled]="!canEdit() || busy()"
         [loading]="busy()"
-        [attr.title]="
-          canEdit() ? null : 'Solo propietarios y administradores pueden cambiar el logo.'
-        "
+        [attr.title]="canEdit() ? null : t().uploadDisabledHint"
         (onClick)="chooseFile()"
       />
       @if (logoUrl()) {
         <p-button
-          label="Quitar logo"
+          [label]="t().remove"
           severity="danger"
           [text]="true"
           type="button"
@@ -38,7 +36,7 @@
       type="file"
       class="org-logo-field__file"
       [attr.accept]="accept"
-      aria-label="Elegir archivo de logo"
+      [attr.aria-label]="t().chooseFile"
       [disabled]="!canEdit()"
       (change)="onFileChosen($event)"
     />
