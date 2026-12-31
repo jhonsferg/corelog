@@ -21,6 +21,7 @@ export * from './team-api.service';
 export * from './kanban-api.service';
 export * from './chat-api.service';
 export * from './documents-api.service';
+export * from './meeting-api.service';
 export * from './note-api.service';
 export * from './issue-api.service';
 export * from './user-directory-api.service';
