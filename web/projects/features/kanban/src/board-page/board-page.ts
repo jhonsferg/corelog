@@ -93,10 +93,18 @@ export class BoardPage {
   private readonly organizations = inject(OrganizationStore);
   private readonly notify = inject(NotificationService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly boardId = toSignal(
-    inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('boardId') ?? '')),
+    this.route.paramMap.pipe(map((params) => params.get('boardId') ?? '')),
     { initialValue: '' },
   );
+  /** Card named by the `card` query parameter, as in a notification link. */
+  private readonly cardParam = toSignal(
+    this.route.queryParamMap.pipe(map((params) => params.get('card'))),
+    { initialValue: null },
+  );
+  /** Card from the URL already handled, so that closing its panel does not open it again. */
+  private handledCard: string | null = null;
 
   /** The board with everything, archived content included. */
   protected readonly board = signal<KanbanBoardContent | null>(null);
@@ -155,7 +163,40 @@ export class BoardPage {
       untracked(() => {
         this.board.set(null);
         this.filter.set(EMPTY_CARD_FILTER);
+        this.handledCard = null;
         this.load();
+      });
+    });
+    // A card named in the URL opens once its board is loaded, also when the board is already shown.
+    // An id that is not on the board is ignored.
+    effect(() => {
+      const cardId = this.cardParam();
+      const board = this.board();
+      untracked(() => {
+        if (!cardId) {
+          this.handledCard = null;
+          return;
+        }
+        if (!board || board.id !== this.boardId() || cardId === this.handledCard) return;
+        this.handledCard = cardId;
+        const onBoard = this.lists().some((list) => list.cards.some((card) => card.id === cardId));
+        if (onBoard) this.openCardId.set(cardId);
+      });
+    });
+    // Closing the card by any path (panel, save, archive, delete) drops the `card` parameter.
+    let shownCard: string | null = null;
+    effect(() => {
+      const open = this.openCardId();
+      untracked(() => {
+        if (shownCard !== null && open === null && this.cardParam() !== null) {
+          void this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { card: null },
+            queryParamsHandling: 'merge',
+            replaceUrl: true,
+          });
+        }
+        shownCard = open;
       });
     });
     // The board belongs to one organization: switching to another one leaves it.
