@@ -7,8 +7,8 @@ import { PageContainer } from '@corelog/ui/page-container';
 import { PageHeader } from '@corelog/ui/page-header';
 import { Message } from 'primeng/message';
 
-import { PROJECT_SETTINGS_SHELL_MESSAGES } from './project-settings-shell.messages';
 import { ProjectSettingsContext } from './project-settings-context';
+import { PROJECT_SETTINGS_SHELL_MESSAGES } from './project-settings-shell.messages';
 
 type SectionPath = keyof typeof PROJECT_SETTINGS_SHELL_MESSAGES.es.sections;
 
