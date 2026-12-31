@@ -75,10 +75,10 @@ function sleep(ms: number): Promise<void> {
 }
 
 /**
- * Import of issues from a CSV file or from another tool's export, in four steps: choose the source and upload,
- * map the columns, review a dry run (counts and the rows that would fail) and the real import with live progress.
- * A file is validated by the server once: the dry run and the real import are two jobs over the same file, so
- * the wizard keeps the file until it ends.
+ * Import of issues from a CSV file or another tool's export, in four steps: choose the source and upload,
+ * map the columns, review a dry run (counts and the rows that would fail) and the real import with live
+ * progress. A file is validated by the server once: the dry run and the real import are two jobs over the
+ * same file, so the wizard keeps the file until it ends.
  */
 @Component({
   selector: 'app-import-page',
