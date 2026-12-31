@@ -1,0 +1,5 @@
+Task ID,Task Name,Task Content,Status,Date Created,Due Date,Start Date,Parent ID,Assignees,Tags,Priority,List Name,Folder Name,Space Name,Attachments,Comments
+86abc001,Diseñar pantalla de inicio,Boceto inicial de la pantalla,to do,1767139200000,1767571200000,,,"[Ana Ejemplo, Luis Demo]","[diseño, ui]",high,Sprint 1,Producto,Espacio Demo,"[{""title"":""boceto.png"",""url"":""https://files.example.test/a/boceto.png""}]","[{""author"":""Luis Demo"",""text"":""Revisar colores"",""date"":""1767225600000""}]"
+86abc002,Configurar pagos,,in progress,2026-01-02 09:30,2026-01-10,,86abc001,[Luis Demo],[backend],urgent,Sprint 1,Producto,Espacio Demo,,[]
+86abc003,Migrar datos antiguos,Importación única,complete,1767139200000,,,,[],[],,Archivo,,Espacio Demo,,
+86abc004,Revisar contrato legal,"Revisar la cláusula de datos",waiting on client,"Jan 5, 2026 3:00 PM",,,,[Ana Ejemplo],,normal,Clientes,,Espacio Demo,,

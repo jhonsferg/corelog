@@ -1,0 +1,7 @@
+Task ID,Created At,Completed At,Name,Section/Column,Assignee,Assignee Email,Start Date,Due Date,Tags,Notes,Projects,Parent task
+1001,2026-11-02T09:15:00.000Z,,Preparar el lanzamiento,Por hacer,Ana Ejemplo,ana@example.com,2026-11-03,2026-11-20,"marketing, q4","Primera version del plan.
+Incluye hitos.","Lanzamiento Q4",
+1002,2026-11-02T09:20:00.000Z,2026-11-10T17:00:00.000Z,Redactar comunicado,Hecho,Ana Ejemplo,ana@example.com,,2026-11-12,marketing,,"Lanzamiento Q4",Preparar el lanzamiento
+1003,2026-11-03T10:00:00.000Z,,Revisar landing,En curso,,,,2026-12-01,"web, urgente",Revisar textos,"Lanzamiento Q4, Web 2026",Preparar el lanzamiento
+1004,2026-11-04T08:00:00.000Z,2026-11-05T12:00:00.000Z,Tarea sin seccion,,Luis Demo,luis@example.com,,,,,"Lanzamiento Q4",
+1005,2026-11-04T08:30:00.000Z,,Tarea huerfana,Por hacer,,,,,,,"Lanzamiento Q4",Nombre que no existe

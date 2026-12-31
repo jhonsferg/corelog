@@ -1,0 +1,8 @@
+ID,Team,Title,Description,Status,Priority,Project,Creator,Assignee,Labels,Created,Updated,Due Date,Parent issue
+ENG-1,Engineering,Set up the staging database,"Create the schema, then seed it.
+Keep the script in the repo.",Todo,High,Platform,Ana Ejemplo,Luis Prueba,"backend, infra",2026-01-05 09:12:00,2026-01-06 10:00:00,2026-01-31,
+ENG-2,Engineering,Review the login flow,,In Progress,Medium,Platform,Luis Prueba,Luis Prueba,frontend,2026-01-06 11:30:00,2026-01-08 16:45:10,,ENG-1
+ENG-3,Engineering,Remove the old cache,,Done,No priority,Platform,Ana Ejemplo,,backend,2026-01-02 08:00:00,2026-01-09 12:00:00,,
+ENG-4,Engineering,Duplicate of ENG-3,,Duplicate,Low,Platform,Ana Ejemplo,,,2026-01-03 08:00:00,2026-01-04 08:00:00,,
+DES-1,Design,Pick the new icon set,"Compare two sets, with ""rounded"" corners.",Backlog,Urgent,Brand,Marta Demo,Marta Demo,design,2026-01-10 14:00:00,2026-01-10 14:00:00,2026-02-01,
+DES-2,Design,Review the onboarding screens,,In Review,High,Brand,Marta Demo,Marta Demo,"design, ux",2026-01-11 09:00:00,2026-01-12 09:00:00,,DES-1

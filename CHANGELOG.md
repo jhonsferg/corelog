@@ -4,7 +4,7 @@ All notable changes to CoreLog are documented here. The format follows [Keep a C
 
 ## [Unreleased] - 1.0
 
-Version 1.0 turns CoreLog, a single-space issue tracker, into a complete work management platform: organizations, projects, workflows, boards, search, reports, automation and integrations, with a new Angular interface. To upgrade an earlier installation, follow the guide in `docs/deployment.md` and take a backup first.
+Version 1.0 turns CoreLog, a single-space issue tracker, into a complete work management platform: organizations, projects, workflows, boards, search, reports, automation and integrations, with a new Angular interface, and adds Kanban boards, chat and video meetings. To upgrade an earlier installation, follow the guide in `docs/deployment.md` and take a backup first.
 
 ### Added
 
@@ -22,6 +22,12 @@ Version 1.0 turns CoreLog, a single-space issue tracker, into a complete work ma
 - **Integrations:** signed webhooks with retries and queryable deliveries, personal API tokens with scopes and expiry, CSV issue import with a wizard, and JSON project export.
 - **Security and compliance:** two-step verification with recovery codes, revocable sessions, lockout after failed attempts, rate limits, email verification, password policy, audit log with export and configurable retention, legal consents at registration with versioned documents, phone with country code and account deactivation.
 - **Deployment:** production compose with every configuration variable, volumes for attachments, avatars, logos and imports, *healthchecks*, backup before each deployment and an upgrade, reverse proxy and TLS guide in `docs/deployment.md`.
+- **Kanban boards:** boards with lists and cards, created from templates; card details with due dates, people in charge, labels, checklists, comments, attachments and history; filters and export. Board access goes to people or teams with the viewer, commenter or editor role; commenters can comment without editing cards.
+- **Kanban notifications and reminders:** assignees and commenters get in-app notifications, and assignees of cards due within 24 hours are reminded every five minutes.
+- **Chat:** direct messages, groups and public channels inside an organization, with unread counts, a mentions inbox, edit and delete, and a live event stream (SSE) under `/api/v1/chat`.
+- **Video meetings:** organization rooms with invitation links, a lobby for guests and host moderation, with media through LiveKit. Optional: they stay disabled until the `LIVEKIT_*` variables are set.
+- **PDF and Excel export:** `/api/v1/documents` renders table rows as a PDF report or an XLSX workbook, and the Kanban board export uses it (one row per card).
+- **Quick install:** `scripts/install.sh` (or `scripts/install.ps1` on Windows) creates `.env` with generated secrets and starts the stack with Docker Compose.
 - **Quality:** authorization audit of every route, performance tests with 20,000 issues, Playwright suite in three sizes and two themes, accessibility scan and backend coverage threshold.
 
 ### Changed
@@ -31,6 +37,9 @@ Version 1.0 turns CoreLog, a single-space issue tracker, into a complete work ma
 - **Soft delete** on 18 tables (organizations, projects, issues, comments, notes, dashboards, rules, webhooks and others): deleted items are hidden and can be restored instead of being erased immediately. Revoked API tokens are hidden from the list, with a toggle to show them.
 - Data seeding (`cmd/seed`) is driven by the environment: the password comes from `SEED_PASSWORD`, and `--force-reset` refuses to empty a database with real accounts unless `SEED_ALLOW_DATA_LOSS=yes`.
 - Backend tests run with `-p 2` and the pipeline enforces a minimum coverage of 70%.
+- **Modular monolith:** the backend is split into Go modules under `modules/` and `platform/`, joined by `go.work`, with the `api`, `worker` and `scheduler` binaries in `cmd/`. The services planned earlier were dropped.
+- **License:** CoreLog is licensed under the GNU AGPL-3.0 (see `LICENSE`).
+- **Breaking:** the root `docker-compose.yaml` now requires a `.env` file: every secret is marked as required and Compose refuses to start without it. Run `scripts/install.sh` or `scripts/install.ps1` to create it. Only the web application is published, on `127.0.0.1:5173` by default (`CORELOG_BIND_ADDRESS` and `CORELOG_WEB_PORT` change this); PostgreSQL and the API are no longer published on the host.
 
 ### Security
 
@@ -39,6 +48,7 @@ Version 1.0 turns CoreLog, a single-space issue tracker, into a complete work ma
 - SSRF protection in webhooks (private addresses rejected in production), security headers and optional HSTS, JSON body size limit and HTTP server timeouts.
 - Immediate alert on a new sign-in, with the option to close that session from the alert itself.
 - Logs contain no passwords, tokens or secrets; no CORS headers when there are no valid origins.
+- Sessions renew through a rotating, single-use refresh cookie; expired access tokens are reported so that clients renew them.
 
 ### Deprecated
 
@@ -49,6 +59,7 @@ Version 1.0 turns CoreLog, a single-space issue tracker, into a complete work ma
 
 - The React interface (`ui/` folder), replaced by the Angular workspace in `web/`.
 - The SQL sample data script, replaced by `cmd/seed`.
+- The OIDC sign-in of the web application, the Garage object storage deployment and the code that only served the extracted services.
 
 ### Known limitations
 
@@ -57,3 +68,4 @@ Version 1.0 turns CoreLog, a single-space issue tracker, into a complete work ma
 - Statuses and memberships are still deleted permanently (no soft delete or restore).
 - Permanent purging of soft-deleted items (`PURGE_ENABLED`, configurable 30-day retention) is implemented with a dry-run mode (`PURGE_DRY_RUN=true` by default): check its counts in the scheduled jobs console before actually enabling it. It does not purge deleted comments, work logs or calendar events.
 - With several API replicas, background jobs may be duplicated; run them in a single replica.
+- Video meetings need a LiveKit server, and joining a room requires an account.

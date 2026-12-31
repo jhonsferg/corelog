@@ -1,0 +1,8 @@
+ID,Team,Title,Description,Status,Priority,Creator,Assignee,Labels,Created,Updated,Due Date,Parent issue
+OPS-1,Operations,Rotate the backup key,,Todo,High,Ana Ejemplo,,"a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u",not a date,2026-13-45,,
+,Operations,Row without an ID,,Todo,Low,,,,,,,
+OPS-1,Operations,Duplicate ID,,Todo,Low,,,,,,,
+OPS-2,,Row without a team,,Todo,Low,,,,,,,
+OPS-3,Operations,,,Todo,Low,,,,,,,
+OPS-4,Operations,Row without a status,,,Low,,,,,,,
+OPS-5,Operations,Pending vendor review,,Waiting for vendor,Low,,,,,,,OPS-5
