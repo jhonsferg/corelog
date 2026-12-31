@@ -7,6 +7,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -74,6 +75,7 @@ type previewDTO struct {
 	SuggestedMapping map[string]string `json:"suggested_mapping"`
 	TotalRows        int               `json:"total_rows"`
 	Delimiter        string            `json:"delimiter"`
+	Warnings         []string          `json:"warnings"`
 }
 
 type jobDTO struct {
@@ -102,7 +104,8 @@ func toJobDTO(j port.Job) jobDTO {
 		Mapping: j.Mapping, CreatedAt: j.CreatedAt, FinishedAt: j.FinishedAt}
 }
 
-// Upload receives the CSV (multipart field "file") and returns the preview.
+// Upload receives the file (multipart field "file") and returns the preview. The optional field "source" names the
+// format: csv (default), or the tool that exported the file (jira, trello, linear, asana, clickup).
 func (h *Handler) Upload(w http.ResponseWriter, r *http.Request) {
 	actor, role, project, ok := caller(w, r)
 	if !ok {
@@ -125,13 +128,18 @@ func (h *Handler) Upload(w http.ResponseWriter, r *http.Request) {
 		httpresponse.Error(w, domain.ErrBadCSV)
 		return
 	}
-	pv, err := h.service.Upload(r.Context(), actor, role, project, header.Filename, data)
+	source := strings.ToLower(strings.TrimSpace(r.FormValue("source")))
+	pv, err := h.service.UploadSource(r.Context(), actor, role, project, header.Filename, source, data)
 	if err != nil {
 		httpresponse.Error(w, err)
 		return
 	}
+	warnings := pv.Warnings
+	if warnings == nil {
+		warnings = []string{}
+	}
 	httpresponse.JSON(w, http.StatusCreated, previewDTO{JobID: pv.JobID, Columns: pv.Columns, SampleRows: pv.SampleRows,
-		SuggestedMapping: pv.SuggestedMapping, TotalRows: pv.TotalRows, Delimiter: pv.Delimiter})
+		SuggestedMapping: pv.SuggestedMapping, TotalRows: pv.TotalRows, Delimiter: pv.Delimiter, Warnings: warnings})
 }
 
 type startRequest struct {
