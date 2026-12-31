@@ -9,14 +9,16 @@ import {
   untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CatalogItem, CatalogKind, toCatalogOption } from '@corelog/core';
+import { CatalogItem, CatalogKind, injectMessages, toCatalogOption } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { FieldRow } from '@corelog/ui/field-row';
 import { SelectField } from '@corelog/ui/select-field';
 import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
 
-import { CATALOG_COPY, usageText } from './catalog-copy';
+import { CATALOG_DELETE_DIALOG_MESSAGES } from './catalog-delete-dialog.messages';
+import { CATALOG_COPY_MESSAGES, CATALOG_HELPER_MESSAGES } from './catalog-copy.messages';
+import { catalogCopy, usageText } from './catalog-copy';
 
 /**
  * Confirmation to delete a catalog item. When issues use it, the user must pick the item that receives
@@ -46,9 +48,15 @@ export class CatalogDeleteDialog {
 
   protected readonly target = signal<string | null>(null);
 
-  protected readonly copy = computed(() => CATALOG_COPY[this.kind()]);
+  protected readonly t = injectMessages(CATALOG_DELETE_DIALOG_MESSAGES);
+  private readonly catalogTexts = injectMessages(CATALOG_COPY_MESSAGES);
+  private readonly helperTexts = injectMessages(CATALOG_HELPER_MESSAGES);
+
+  protected readonly copy = computed(() => catalogCopy(this.kind(), this.catalogTexts()));
   protected readonly inUse = computed(() => (this.item()?.usageCount ?? 0) > 0);
-  protected readonly usage = computed(() => usageText(this.item()?.usageCount ?? 0).toLowerCase());
+  protected readonly usage = computed(() =>
+    usageText(this.item()?.usageCount ?? 0, this.helperTexts()).toLowerCase(),
+  );
   protected readonly targets = computed(() => {
     const item = this.item();
     if (!item) return [];
