@@ -45,12 +45,39 @@
       @switch (step()) {
         @case (0) {
           <div class="import-page__step" data-testid="import-step-upload">
+            <fieldset class="import-page__sources" data-testid="import-sources">
+              <legend class="import-page__legend">¿De dónde viene el archivo?</legend>
+              <div class="import-page__choices">
+                @for (option of sources; track option) {
+                  <label
+                    class="import-page__choice"
+                    [class.import-page__choice--selected]="source() === option"
+                  >
+                    <input
+                      class="import-page__radio"
+                      type="radio"
+                      name="import-source"
+                      [value]="option"
+                      [checked]="source() === option"
+                      [disabled]="busy()"
+                      [attr.data-testid]="'import-source-' + option"
+                      (change)="selectSource(option)"
+                    />
+                    <span class="import-page__choice-label">{{ sourceInfo[option].label }}</span>
+                  </label>
+                }
+              </div>
+              <p class="import-page__note" data-testid="import-source-help">
+                {{ sourceInfo[source()].howTo }}
+              </p>
+            </fieldset>
+
             <div
               class="import-page__drop"
               [class.import-page__drop--active]="dragging()"
               [class.import-page__drop--busy]="busy()"
               role="group"
-              aria-label="Zona para soltar un archivo CSV"
+              [attr.aria-label]="'Zona para soltar un archivo ' + fileKind()"
               data-testid="import-drop"
               (click)="openPicker()"
               (dragover)="onDragOver($event)"
@@ -61,7 +88,7 @@
               @if (busy()) {
                 <p class="import-page__drop-title">Leyendo el archivo…</p>
               } @else {
-                <p class="import-page__drop-title">Suelta aquí tu archivo CSV</p>
+                <p class="import-page__drop-title">Suelta aquí tu archivo {{ fileKind() }}</p>
                 <p class="import-page__drop-text">o elige uno de tu equipo</p>
               }
               <p-button
@@ -77,19 +104,26 @@
               #picker
               class="import-page__input"
               type="file"
-              accept=".csv,text/csv"
+              [attr.accept]="accept()"
               tabindex="-1"
               aria-hidden="true"
               data-testid="import-file"
               (change)="onPicked($event)"
             />
             <ul class="import-page__rules">
-              <li>
-                Formato CSV con codificación UTF-8 y una primera fila con los títulos de las
-                columnas.
-              </li>
+              @if (source() === 'csv') {
+                <li>
+                  Formato CSV con codificación UTF-8 y una primera fila con los títulos de las
+                  columnas.
+                </li>
+              } @else {
+                <li>
+                  Archivo {{ fileKind() }} tal como lo exporta {{ sourceInfo[source()].label }}, sin
+                  cambios.
+                </li>
+              }
               <li>Tamaño máximo: {{ maxText }}. Hasta 20 000 filas.</li>
-              <li>La columna de resumen es obligatoria; las demás son opcionales.</li>
+              <li>El resumen es obligatorio; los demás campos son opcionales.</li>
             </ul>
           </div>
         }
@@ -102,6 +136,28 @@
                 <strong>{{ chosen.name }}</strong>
                 <span>{{ formatBytes(chosen.size) }} · {{ preview()?.totalRows }} filas</span>
               </p>
+            }
+            @if (fileSource() !== 'csv') {
+              <p class="import-page__note" data-testid="import-source-note">
+                Los comentarios y los enlaces a adjuntos llegan dentro de la descripción. Los archivos
+                adjuntos no se descargan.
+              </p>
+            }
+            @if (warnings().length > 0) {
+              <details
+                class="import-page__warnings"
+                data-testid="import-warnings"
+                [open]="!longWarnings()"
+              >
+                <summary class="import-page__warnings-summary">
+                  Avisos sobre el archivo ({{ warnings().length }})
+                </summary>
+                <ul class="import-page__warnings-list">
+                  @for (warning of warnings(); track $index) {
+                    <li>{{ warning }}</li>
+                  }
+                </ul>
+              </details>
             }
             @if (preview(); as data) {
               <app-mapping-table
