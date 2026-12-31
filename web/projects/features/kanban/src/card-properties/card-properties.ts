@@ -14,16 +14,19 @@ import {
   KanbanApiService,
   NotificationService,
   OrganizationApiService,
+  TeamApiService,
   type KanbanBoardContent,
   type KanbanCard,
   type KanbanLabel,
+  type OrganizationMember,
+  type OrganizationPerson,
 } from '@corelog/core';
 import { ConfirmModal } from '@corelog/ui/confirm-modal';
 import { DateField } from '@corelog/ui/date-field';
 import { SelectField } from '@corelog/ui/select-field';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
-import { Observable, forkJoin, of } from 'rxjs';
+import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 
 import { KANBAN_BACKGROUNDS } from '../board-form-dialog/board-form-dialog';
 
@@ -48,6 +51,7 @@ export class CardProperties {
 
   private readonly api = inject(KanbanApiService);
   private readonly organizations = inject(OrganizationApiService);
+  private readonly teams = inject(TeamApiService);
   private readonly notify = inject(NotificationService);
 
   protected readonly colors = KANBAN_BACKGROUNDS;
@@ -139,15 +143,32 @@ export class CardProperties {
     this.apply(this.api.setCardDue(this.card().id, this.card().dueDate, done));
   }
 
-  /** Organization boards are visible to every member but guests; private ones to their members. */
+  /**
+   * Organization boards are visible to every member but guests; private ones to their members. The members of the
+   * teams that have a role on the board can see it too. Team members come without names, so they are named from the
+   * organization directory and left out when the name is not known.
+   */
   private loadPeople(): void {
     const board = this.board();
-    const organization$ =
+    const organization$: Observable<readonly OrganizationMember[]> =
       board.visibility === 'org'
         ? this.organizations.listMembers(board.organizationId, { silent: true })
         : of([]);
-    forkJoin([organization$, this.api.listMembers(board.id)]).subscribe({
-      next: ([organization, members]) => {
+    const teamUserIds$ = this.api.listTeams(board.id).pipe(
+      switchMap((teams) =>
+        teams.length === 0
+          ? of([] as string[])
+          : forkJoin(teams.map((team) => this.teams.listMembers(team.teamId))).pipe(
+              map((lists) => lists.flat().map((member) => member.userId)),
+            ),
+      ),
+      catchError(() => of([] as string[])),
+    );
+    const directory$ = this.teams
+      .listOrganizationPeople(board.organizationId)
+      .pipe(catchError(() => of([] as OrganizationPerson[])));
+    forkJoin([organization$, this.api.listMembers(board.id), teamUserIds$, directory$]).subscribe({
+      next: ([organization, members, teamUserIds, directory]) => {
         const people = new Map<string, string>();
         for (const person of organization) {
           if (person.role !== 'guest') {
@@ -155,6 +176,11 @@ export class CardProperties {
           }
         }
         for (const member of members) people.set(member.userId, member.name);
+        const names = new Map(directory.map((person) => [person.userId, person.name]));
+        for (const userId of teamUserIds) {
+          const name = names.get(userId);
+          if (name !== undefined && !people.has(userId)) people.set(userId, name);
+        }
         this.people.set([...people].map(([id, name]) => ({ id, name })));
       },
       error: (error: unknown) => this.notify.error(error),
