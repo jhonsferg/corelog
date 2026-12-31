@@ -1,0 +1,63 @@
+<app-page-container variant="wide" pageName="kanban" [ready]="boards() !== null || failed()">
+  <app-page-header
+    title="Kanban"
+    subtitle="Tableros ligeros para organizar el trabajo de cualquier equipo."
+  >
+    <div appPageHeaderActions class="boards-page__actions">
+      <p-button
+        [label]="archived() ? 'Ver activos' : 'Ver archivados'"
+        severity="secondary"
+        [text]="true"
+        (onClick)="archived.set(!archived())"
+      />
+      <p-button label="Nuevo tablero" icon="pi pi-plus" (onClick)="creating.set(true)" />
+    </div>
+  </app-page-header>
+
+  @if (failed()) {
+    <app-error-state
+      message="No se pudieron cargar los tableros."
+      [canRetry]="true"
+      (retry)="load()"
+    />
+  } @else if (boards(); as list) {
+    @if (list.length === 0) {
+      <app-empty-state
+        [title]="archived() ? 'No hay tableros archivados' : 'Aún no hay tableros'"
+        [description]="
+          archived()
+            ? 'Los tableros que archives aparecerán aquí.'
+            : 'Crea el primero para repartir el trabajo en listas y tarjetas.'
+        "
+      />
+    } @else {
+      <ul class="boards-page__grid">
+        @for (board of list; track board.id) {
+          <li>
+            <a
+              class="boards-page__tile boards-page__tile--{{ board.background }}"
+              [routerLink]="['/kanban', board.id]"
+            >
+              <span class="boards-page__name">{{ board.name }}</span>
+              <span class="boards-page__description">{{ board.description }}</span>
+              @if (board.visibility === 'private') {
+                <span class="boards-page__badge">
+                  <i class="pi pi-lock" aria-hidden="true"></i> Privado
+                </span>
+              }
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    <app-loading-skeleton variant="card" />
+  }
+</app-page-container>
+
+<app-board-form-dialog
+  [open]="creating()"
+  [saving]="saving()"
+  (saved)="create($event)"
+  (closed)="creating.set(false)"
+/>
