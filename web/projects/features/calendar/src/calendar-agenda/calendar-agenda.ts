@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { isoDate, parseIsoDate, type CalendarItem } from '@corelog/core';
+import { injectMessages, isoDate, parseIsoDate, type CalendarItem } from '@corelog/core';
 
-import { KIND_META, itemColor, timeLabel } from '../calendar-meta';
+import { injectCalendarLabels, itemColor } from '../calendar-labels';
+import { CALENDAR_AGENDA_MESSAGES } from './calendar-agenda.messages';
 
 /** Items of the visible month as a list grouped by day: the view for phones and for scanning what is next. */
 @Component({
@@ -16,7 +17,8 @@ export class CalendarAgenda {
   readonly itemSelected = output<CalendarItem>();
 
   protected readonly today = isoDate(new Date());
-  protected readonly kindMeta = KIND_META;
+  protected readonly t = injectMessages(CALENDAR_AGENDA_MESSAGES);
+  protected readonly labels = injectCalendarLabels();
 
   protected readonly days = computed(() => {
     const anchor = this.anchor();
@@ -30,7 +32,7 @@ export class CalendarAgenda {
   });
 
   protected dayTitle(date: Date): string {
-    const text = date.toLocaleDateString('es-ES', {
+    const text = date.toLocaleDateString(this.labels().locale, {
       weekday: 'long',
       day: 'numeric',
       month: 'long',
@@ -43,6 +45,6 @@ export class CalendarAgenda {
   }
 
   protected time(item: CalendarItem): string {
-    return timeLabel(item);
+    return this.labels().timeLabel(item);
   }
 }
