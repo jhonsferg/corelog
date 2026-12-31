@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input, model, signal } from '@angular/core';
-import { NOTE_TAGS_MAX, NOTE_TAG_MAX } from '@corelog/core';
+import { injectMessages, NOTE_TAGS_MAX, NOTE_TAG_MAX } from '@corelog/core';
 import { AppTooltip } from '@corelog/ui/tooltip';
 import { InputText } from 'primeng/inputtext';
 
-import { addNoteTags } from '../shared/note-tags';
+import { NOTE_TAG_MESSAGES } from '../shared/note-tags.messages';
+import { addNoteTags, type NoteTagError } from '../shared/note-tags';
+import { NOTE_TAGS_INPUT_MESSAGES } from './note-tags-input.messages';
 
 let nextTagsInputId = 0;
 
@@ -23,8 +25,15 @@ export class NoteTagsInput {
   /** Existing tags offered as quick picks. */
   readonly suggestions = input<readonly string[]>([]);
 
+  protected readonly t = injectMessages(NOTE_TAGS_INPUT_MESSAGES);
+  private readonly tagTexts = injectMessages(NOTE_TAG_MESSAGES);
   protected readonly draft = signal('');
-  protected readonly error = signal<string | null>(null);
+  protected readonly error = signal<NoteTagError | null>(null);
+  protected readonly errorText = computed(() => {
+    const reason = this.error();
+    if (!reason) return null;
+    return reason === 'too_long' ? this.tagTexts().tooLong : this.tagTexts().tooMany;
+  });
   protected readonly maxTagLength = NOTE_TAG_MAX;
   protected readonly maxTags = NOTE_TAGS_MAX;
   protected readonly id = `note-tags-${nextTagsInputId++}`;
