@@ -17,6 +17,10 @@ export const AUTH_ERROR_MESSAGES = defineMessages(
     accountDisabled:
       'Tu cuenta está desactivada. Pide a un administrador de tu organización que la reactive.',
     weakPassword: 'La contraseña es demasiado débil. Usa al menos 8 caracteres.',
+    network: 'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.',
+    forbidden:
+      'No tienes permiso para hacer esto. Pide acceso a quien administra la organización.',
+    notFound: 'No encontramos lo que buscas. Puede que se haya movido o eliminado.',
     emailNotVerified:
       'Tu correo todavía no está verificado. Abre el enlace del mensaje que te enviamos y vuelve a iniciar sesión.',
   },
@@ -30,6 +34,10 @@ export const AUTH_ERROR_MESSAGES = defineMessages(
     accountDisabled:
       'Your account is disabled. Ask an administrator of your organization to reactivate it.',
     weakPassword: 'The password is too weak. Use at least 8 characters.',
+    network: 'Could not connect to the server. Check your connection and try again.',
+    forbidden:
+      'You do not have permission to do this. Ask whoever manages the organization for access.',
+    notFound: 'We could not find what you are looking for. It may have been moved or deleted.',
     emailNotVerified:
       'Your email is not verified yet. Open the link in the message we sent you and sign in again.',
   },
