@@ -75,6 +75,8 @@ export const NAV_MESSAGES = defineMessages(
       collapseMenu: 'Contraer menú',
       menu: 'Menú',
       notesShortcut: 'Mis apuntes (n)',
+      skipToContent: 'Saltar al contenido',
+      page: (title: string) => `Página: ${title}`,
     },
   },
   {
@@ -150,6 +152,8 @@ export const NAV_MESSAGES = defineMessages(
       collapseMenu: 'Collapse menu',
       menu: 'Menu',
       notesShortcut: 'My notes (n)',
+      skipToContent: 'Skip to content',
+      page: (title: string) => `Page: ${title}`,
     },
   },
 );
