@@ -314,7 +314,7 @@ func (s *Store) ListConversations(ctx context.Context, orgID *uuid.UUID, userID 
 	err := sqlx.SelectContext(ctx, s.ex(ctx), &rows, `
 		SELECT `+conversationColumns+`, `+membershipColumns+`,
 			GREATEST(c.last_message_seq - m.last_read_seq, 0) AS unread_count,
-			(SELECT COUNT(*) FROM chat_message_mentions mm
+			(SELECT COUNT(DISTINCT mm.message_id) FROM chat_message_mentions mm
 				JOIN chat_messages msg ON msg.id = mm.message_id AND msg.deleted_at IS NULL
 				WHERE mm.conversation_id = c.id AND mm.seq > m.last_read_seq
 				AND (mm.user_id = m.user_id OR mm.special IS NOT NULL)) AS mention_count
