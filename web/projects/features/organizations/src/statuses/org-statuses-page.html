@@ -177,13 +177,7 @@
       [disabled]="busy()"
       (onClick)="closeForm()"
     />
-    <p-button
-      dialogFooter
-      type="button"
-      [label]="t().save"
-      [loading]="busy()"
-      (onClick)="save()"
-    />
+    <p-button dialogFooter type="button" [label]="t().save" [loading]="busy()" (onClick)="save()" />
   </app-dialog>
 
   <app-dialog
