@@ -5,14 +5,16 @@ import {
   DraftStatus,
   OrganizationStatus,
   WORKFLOW_CATEGORIES,
-  WORKFLOW_CATEGORY_LABELS,
   WorkflowCategory,
+  injectMessages,
   workflowCategoryVisual,
 } from '@corelog/core';
 import { SelectField, SelectFieldOption } from '@corelog/ui/select-field';
 import { AppTooltip } from '@corelog/ui/tooltip';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
+
+import { STATUS_LIST_MESSAGES } from './status-list.messages';
 
 export interface StatusMove {
   readonly from: number;
@@ -25,11 +27,6 @@ export interface NewStatus {
 }
 
 type AddMode = 'catalog' | 'new';
-
-const CATEGORY_OPTIONS: readonly SelectFieldOption[] = WORKFLOW_CATEGORIES.map((value) => ({
-  value,
-  label: WORKFLOW_CATEGORY_LABELS[value],
-}));
 
 /**
  * Statuses of the workflow in order. Rename new statuses inline (saved ones are renamed by organization
@@ -69,8 +66,16 @@ export class WorkflowStatusList {
   readonly removed = output<string>();
   readonly moved = output<StatusMove>();
 
-  protected readonly categoryOptions = CATEGORY_OPTIONS;
-  protected readonly labels = WORKFLOW_CATEGORY_LABELS;
+  protected readonly t = injectMessages(STATUS_LIST_MESSAGES);
+  private readonly categoryOptionList = computed<SelectFieldOption[]>(() =>
+    WORKFLOW_CATEGORIES.map((value) => ({ value, label: this.t().categories[value] })),
+  );
+  protected get categoryOptions(): readonly SelectFieldOption[] {
+    return this.categoryOptionList();
+  }
+  protected get labels(): Readonly<Record<WorkflowCategory, string>> {
+    return this.t().categories;
+  }
   protected readonly visual = workflowCategoryVisual;
 
   protected readonly editing = signal<string | null>(null);
@@ -85,7 +90,7 @@ export class WorkflowStatusList {
       .filter((item) => !used.has(item.id))
       .map((item) => ({
         value: item.id,
-        label: `${item.name} · ${WORKFLOW_CATEGORY_LABELS[item.category]}`,
+        label: `${item.name} · ${this.t().categories[item.category]}`,
       }));
   });
 
@@ -94,8 +99,8 @@ export class WorkflowStatusList {
   }
 
   protected countText(status: DraftStatus): string {
-    if (status.issueCount === 0) return 'Sin incidencias';
-    return status.issueCount === 1 ? '1 incidencia' : `${status.issueCount} incidencias`;
+    if (status.issueCount === 0) return this.t().noIssues;
+    return status.issueCount === 1 ? this.t().oneIssue : this.t().issues(status.issueCount);
   }
 
   protected startRename(status: DraftStatus): void {
