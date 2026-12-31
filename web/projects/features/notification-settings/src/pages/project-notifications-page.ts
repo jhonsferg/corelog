@@ -1,9 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import {
-  CurrentProjectStore,
-  injectMessages,
-  type NotificationSchemeScope,
-} from '@corelog/core';
+import { CurrentProjectStore, injectMessages, type NotificationSchemeScope } from '@corelog/core';
 import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
 import { Section } from '@corelog/ui/section';
 import { Message } from 'primeng/message';
