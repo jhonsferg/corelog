@@ -11,11 +11,15 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
+  type MeetingKind,
   type MeetingLobbyRequest,
   type MeetingParticipant,
+  type MeetingStatus,
   type MeetingTrackSource,
+  LanguageService,
   NotificationService,
   OrganizationStore,
+  injectMessages,
 } from '@corelog/core';
 import { ConfirmModal } from '@corelog/ui/confirm-modal';
 import { ErrorState } from '@corelog/ui/error-state';
@@ -28,14 +32,15 @@ import { map } from 'rxjs';
 import { MeetingHostPanel } from '../meeting-host-panel/meeting-host-panel';
 import { MeetingTileView } from '../meeting-tile/meeting-tile';
 import {
-  MEETING_KIND_LABELS,
-  MEETING_STATUS_LABELS,
   isHost,
   isModerator,
   meetingErrorMessage,
+  meetingKindLabel,
+  meetingStatusLabel,
 } from '../meeting-format';
 import { meetingJoinLink } from '../meeting-link';
 import { MeetingRoomStore } from '../meeting-room-store';
+import { MEETING_ROOM_MESSAGES } from './meeting-room-page.messages';
 
 /** What the screen shows: the stages of one visit to a room. */
 type RoomView = 'loading' | 'failed' | 'preview' | 'waiting' | 'call' | 'exit';
@@ -71,8 +76,8 @@ export class MeetingRoomPage {
   private readonly document = inject(DOCUMENT);
 
   protected readonly call = this.store.call;
-  protected readonly kindLabels = MEETING_KIND_LABELS;
-  protected readonly statusLabels = MEETING_STATUS_LABELS;
+  private readonly language = inject(LanguageService).language;
+  protected readonly t = injectMessages(MEETING_ROOM_MESSAGES);
   /** Browsers without screen capture (most phones) hide the share button. */
   protected readonly canShareScreen =
     typeof navigator !== 'undefined' &&
@@ -110,7 +115,7 @@ export class MeetingRoomPage {
   });
   protected readonly failureMessage = computed<string | undefined>(() => {
     const failure = this.store.loadFailure();
-    return failure ? meetingErrorMessage(failure) : undefined;
+    return failure ? meetingErrorMessage(failure, this.language()) : undefined;
   });
   protected readonly closed = computed(() => {
     const status = this.preflight()?.status;
@@ -127,7 +132,7 @@ export class MeetingRoomPage {
     return count > 0 ? String(count) : undefined;
   });
   protected readonly exitTitle = computed(() =>
-    this.phase() === 'ended' ? 'Reunión cerrada' : 'Saliste de la reunión',
+    this.phase() === 'ended' ? this.t().exitEnded : this.t().exitLeft,
   );
 
   /** Address other people open to join this room. */
@@ -148,14 +153,22 @@ export class MeetingRoomPage {
   /** Only the member is in the room (the camera tile count includes the member's own). */
   protected readonly alone = computed(() => this.call.participantCount() === 1);
   protected readonly micLabel = computed(() =>
-    this.call.micOn() ? 'Silenciar micrófono' : 'Activar micrófono',
+    this.call.micOn() ? this.t().muteMic : this.t().unmuteMic,
   );
   protected readonly cameraLabel = computed(() =>
-    this.call.cameraOn() ? 'Apagar cámara' : 'Encender cámara',
+    this.call.cameraOn() ? this.t().stopCamera : this.t().startCamera,
   );
   protected readonly screenLabel = computed(() =>
-    this.call.sharing() ? 'Dejar de compartir' : 'Compartir pantalla',
+    this.call.sharing() ? this.t().stopSharing : this.t().shareScreen,
   );
+
+  protected kindLabel(kind: MeetingKind): string {
+    return meetingKindLabel(kind, this.language());
+  }
+
+  protected statusLabel(status: MeetingStatus): string {
+    return meetingStatusLabel(status, this.language());
+  }
 
   constructor() {
     // A new room, or another organization, starts the screen again: the call of the previous one
@@ -201,9 +214,9 @@ export class MeetingRoomPage {
   protected async copyLink(): Promise<void> {
     try {
       await navigator.clipboard.writeText(this.joinLink());
-      this.notify.success('Enlace copiado. Compártelo para que otras personas se unan.');
+      this.notify.success(this.t().linkCopied);
     } catch {
-      this.notify.error('No se pudo copiar el enlace. Revisa los permisos del navegador.');
+      this.notify.error(this.t().linkFailed);
     }
   }
 
