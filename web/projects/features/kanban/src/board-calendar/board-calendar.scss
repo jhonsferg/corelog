@@ -1,0 +1,106 @@
+.board-calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cl-space-3);
+
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cl-space-2);
+  }
+
+  &__nav {
+    display: flex;
+    align-items: center;
+    gap: var(--cl-space-1);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--cl-font-body);
+    font-weight: var(--cl-weight-semibold);
+  }
+
+  // Seven columns for the weekdays and for the days, so each day lines up under its name.
+  &__weekdays,
+  &__days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--cl-space-1);
+  }
+
+  &__weekday {
+    padding: var(--cl-space-1);
+    color: var(--cl-text-subtle);
+    font-size: var(--cl-font-small);
+    text-align: center;
+  }
+
+  &__day {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cl-space-1);
+    min-width: 0;
+    min-height: 5rem;
+    padding: var(--cl-space-1);
+    border: 1px solid var(--cl-border);
+    border-radius: var(--cl-radius-sm);
+    background: var(--cl-bg-surface);
+
+    &--outside {
+      background: var(--cl-bg-sunken);
+      color: var(--cl-text-subtle);
+    }
+
+    &--today {
+      border-color: var(--cl-brand);
+      box-shadow: inset 0 0 0 1px var(--cl-brand);
+    }
+  }
+
+  &__number {
+    font-size: var(--cl-font-small);
+    font-weight: var(--cl-weight-semibold);
+  }
+
+  // A card is one line; its title is cut short so that the day keeps its size.
+  &__card {
+    max-width: 100%;
+    padding: 2px var(--cl-space-1);
+    border: 0;
+    border-left: 3px solid var(--cl-brand);
+    border-radius: var(--cl-radius-sm);
+    background: var(--cl-bg-sunken);
+    color: var(--cl-text);
+    font: inherit;
+    font-size: var(--cl-font-caption);
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:focus-visible {
+      box-shadow: var(--cl-shadow-focus);
+    }
+
+    &--done {
+      border-left-color: var(--cl-success-text);
+      color: var(--cl-text-subtle);
+      text-decoration: line-through;
+    }
+
+    &--overdue {
+      border-left-color: var(--cl-danger-text);
+    }
+  }
+
+  &__undated,
+  &__hint {
+    margin: 0;
+    color: var(--cl-text-subtle);
+    font-size: var(--cl-font-small);
+  }
+}
