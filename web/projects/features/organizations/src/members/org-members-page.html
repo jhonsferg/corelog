@@ -126,10 +126,7 @@
 
     <ng-template #emptyTpl>
       @if (query().trim() || roleFilter() !== 'all') {
-        <app-empty-state
-          [title]="t().emptyFilteredTitle"
-          [description]="t().emptyFilteredHint"
-        />
+        <app-empty-state [title]="t().emptyFilteredTitle" [description]="t().emptyFilteredHint" />
       } @else {
         <app-empty-state [title]="t().emptyTitle" [description]="t().emptyHint" />
         @if (canManage()) {
