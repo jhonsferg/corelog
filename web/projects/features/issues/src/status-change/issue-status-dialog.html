@@ -27,7 +27,11 @@
       @if (choices().length === 0) {
         <p class="issue-status-dialog__hint">{{ t().noTransitions }}</p>
       } @else {
-        <ul class="issue-status-dialog__list" role="radiogroup" [attr.aria-label]="t().newStatusGroup">
+        <ul
+          class="issue-status-dialog__list"
+          role="radiogroup"
+          [attr.aria-label]="t().newStatusGroup"
+        >
           @for (item of choices(); track item.value) {
             <li>
               <label
