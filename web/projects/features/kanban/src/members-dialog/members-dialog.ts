@@ -15,6 +15,7 @@ import {
   NotificationService,
   OrganizationApiService,
   TeamApiService,
+  injectMessages,
   type KanbanBoard,
   type KanbanMember,
   type KanbanRole,
@@ -27,6 +28,8 @@ import { Dialog } from '@corelog/ui/dialog';
 import { SelectField } from '@corelog/ui/select-field';
 import { Button } from 'primeng/button';
 import { Observable } from 'rxjs';
+
+import { MEMBERS_MESSAGES } from './members-dialog.messages';
 
 /**
  * People and teams with a role on the board. Only owners change them. A team gives its role to each of its
@@ -51,6 +54,7 @@ export class MembersDialog {
   private readonly teams = inject(TeamApiService);
   private readonly notify = inject(NotificationService);
 
+  protected readonly t = injectMessages(MEMBERS_MESSAGES);
   protected readonly members = signal<KanbanMember[]>([]);
   protected readonly boardTeams = signal<KanbanTeam[]>([]);
   private readonly people = signal<OrganizationMember[]>([]);
@@ -76,13 +80,15 @@ export class MembersDialog {
       .filter((team) => !granted.has(team.id))
       .map((team) => ({ value: team.id, label: team.name }));
   });
-  protected readonly roles = [
-    { value: 'owner', label: 'Propietario' },
-    { value: 'editor', label: 'Editor' },
-    { value: 'commenter', label: 'Comentarista' },
-    { value: 'viewer', label: 'Lector' },
-  ];
-  protected readonly teamRoles = this.roles.filter((role) => role.value !== 'owner');
+  protected readonly roles = computed(() => [
+    { value: 'owner', label: this.t().roleOwner },
+    { value: 'editor', label: this.t().roleEditor },
+    { value: 'commenter', label: this.t().roleCommenter },
+    { value: 'viewer', label: this.t().roleViewer },
+  ]);
+  protected readonly teamRoles = computed(() =>
+    this.roles().filter((role) => role.value !== 'owner'),
+  );
 
   constructor() {
     effect(() => {
@@ -138,7 +144,7 @@ export class MembersDialog {
   }
 
   protected roleLabel(role: KanbanRole): string {
-    return this.roles.find((option) => option.value === role)?.label ?? role;
+    return this.roles().find((option) => option.value === role)?.label ?? role;
   }
 
   private apply(change: Observable<void>): void {
