@@ -203,9 +203,9 @@ export class ProjectWizard {
   private readonly pristine = signal(true);
 
   protected readonly current = computed(() => this.steps()[this.step()]);
-  protected readonly templateData = computed<ProjectTemplateInfo & { label: string; description: string }>(
-    () => ({ ...templateInfo(this.template()), ...this.templateText()[this.template()] }),
-  );
+  protected readonly templateData = computed<
+    ProjectTemplateInfo & { label: string; description: string }
+  >(() => ({ ...templateInfo(this.template()), ...this.templateText()[this.template()] }));
   protected readonly displayName = computed(() => this.name().trim());
   protected readonly displayKey = computed(() => normalizeKey(this.key()));
   protected readonly leadName = computed(() => {
@@ -239,7 +239,8 @@ export class ProjectWizard {
   );
   protected readonly swatchCss = computed(() => projectColorCss(this.color()));
   protected readonly visibilityLabel = computed(
-    () => this.visibilityChoices().find((choice) => choice.value === this.visibility())?.label ?? '',
+    () =>
+      this.visibilityChoices().find((choice) => choice.value === this.visibility())?.label ?? '',
   );
 
   protected readonly nameError = computed<string | undefined>(() => {
