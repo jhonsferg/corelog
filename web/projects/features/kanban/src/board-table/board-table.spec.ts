@@ -43,7 +43,11 @@ const BOARD_LISTS: readonly KanbanList[] = [
 
 @Component({
   imports: [BoardTable],
-  template: `<app-board-table [lists]="lists()" [labels]="labels" (opened)="opened.push($event)" />`,
+  template: `<app-board-table
+    [lists]="lists()"
+    [labels]="labels"
+    (opened)="opened.push($event)"
+  />`,
 })
 class Host {
   readonly lists = signal<readonly KanbanList[]>(BOARD_LISTS);
