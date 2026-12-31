@@ -8,9 +8,9 @@ import {
   LOCATION_ASSIGN,
   NotificationService,
   OrganizationStore,
-  ROLE_LABELS,
   asApiError,
   authPathWithRedirect,
+  injectMessages,
   invitationErrorMessage,
 } from '@corelog/core';
 import { OrgLogo } from '@corelog/ui/org-logo';
@@ -20,21 +20,16 @@ import { BehaviorSubject, Observable, catchError, combineLatest, map, of, switch
 
 import { AuthAlert } from '../shared/auth-alert';
 import { AuthLayout } from '../shared/auth-layout';
+import { INVITE_ACCEPT_MESSAGES } from './invite-accept-page.messages';
 
-const LOAD_FAILED_MESSAGE = 'No se pudo cargar la invitación.';
-const INVALID_LINK_MESSAGE = 'Este enlace no es válido.';
-const UNUSABLE_MESSAGES: Readonly<Record<string, string>> = {
-  accepted: 'Esta invitación ya se ha utilizado. Si ya eres miembro, entra desde tu organización.',
-  revoked: 'Esta invitación fue revocada. Pide a un administrador que te envíe una nueva.',
-  expired: 'La invitación ha caducado. Pide a un administrador un enlace nuevo.',
-};
+type InviteTexts = (typeof INVITE_ACCEPT_MESSAGES)['es'];
 
 /** Sentence shown under the heading for a pending invitation; the inviter is omitted when unknown. */
-function invitationSentence(preview: InvitationPreview): string {
-  const target = `a unirte a ${preview.organizationName} como ${ROLE_LABELS[preview.role]}`;
+function invitationSentence(preview: InvitationPreview, texts: InviteTexts): string {
+  const role = texts.roles[preview.role];
   return preview.invitedBy
-    ? `${preview.invitedBy} te invita ${target}.`
-    : `Se te invita ${target}.`;
+    ? texts.invitedBy(preview.invitedBy, preview.organizationName, role)
+    : texts.invited(preview.organizationName, role);
 }
 
 type PreviewState =
@@ -62,7 +57,9 @@ export class InviteAcceptPage {
 
   protected readonly sessionChecked = this.auth.sessionChecked;
   protected readonly user = this.auth.user;
-  protected readonly roleLabels = ROLE_LABELS;
+  protected readonly t = injectMessages(INVITE_ACCEPT_MESSAGES);
+  protected readonly roleLabel = (role: InvitationPreview['role']): string =>
+    this.t().roles[role];
 
   protected readonly token = signal('');
   protected readonly state = signal<PreviewState>({ kind: 'loading' });
@@ -81,25 +78,25 @@ export class InviteAcceptPage {
   protected readonly failureMessage = computed(() => {
     const current = this.state();
     if (current.kind === 'failed') return current.message;
-    return current.kind === 'invalid' ? INVALID_LINK_MESSAGE : LOAD_FAILED_MESSAGE;
+    return current.kind === 'invalid' ? this.t().invalidLink : this.t().loadFailed;
   });
 
   protected readonly heading = computed(() => {
     const preview = this.ready();
-    if (preview) return `Invitación a ${preview.organizationName}`;
-    return this.state().kind === 'loading' ? 'Invitación' : 'Invitación no disponible';
+    if (preview) return this.t().headingOf(preview.organizationName);
+    return this.state().kind === 'loading' ? this.t().heading : this.t().unavailable;
   });
 
   protected readonly subheading = computed(() => {
     const preview = this.ready();
     if (preview) {
       return preview.status === 'pending'
-        ? invitationSentence(preview)
-        : 'Esta invitación ya no se puede aceptar.';
+        ? invitationSentence(preview, this.t())
+        : this.t().noLongerAccepted;
     }
     return this.state().kind === 'loading'
-      ? 'Comprobando la invitación...'
-      : 'No pudimos abrir esta invitación.';
+      ? this.t().checking
+      : this.t().couldNotOpen;
   });
 
   protected readonly returnPath = computed(() => `/invite/${encodeURIComponent(this.token())}`);
@@ -129,7 +126,8 @@ export class InviteAcceptPage {
   }
 
   protected unusableMessage(status: string): string {
-    return UNUSABLE_MESSAGES[status] ?? 'Esta invitación no está disponible.';
+    const table: Readonly<Record<string, string>> = this.t().unusable;
+    return table[status] ?? this.t().unusable.other;
   }
 
   protected accept(preview: InvitationPreview): void {
@@ -139,7 +137,7 @@ export class InviteAcceptPage {
       next: (membership) => {
         this.org.fetchOrgs();
         this.org.setCurrentOrg(membership.organizationId);
-        this.notifications.success(`Te has unido a ${preview.organizationName}`);
+        this.notifications.success(this.t().joined(preview.organizationName));
         this.assign(this.home);
       },
       error: (error: unknown) => {
@@ -189,7 +187,7 @@ export class InviteAcceptPage {
         const state: PreviewState =
           apiError.status === 404
             ? { kind: 'invalid' }
-            : { kind: 'failed', message: apiError.message || LOAD_FAILED_MESSAGE };
+            : { kind: 'failed', message: apiError.message || this.t().loadFailed };
         return of(state);
       }),
     );
