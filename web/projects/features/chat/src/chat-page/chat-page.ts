@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { OrganizationStore } from '@corelog/core';
 import { EmptyState } from '@corelog/ui/empty-state';
 import { PageContainer } from '@corelog/ui/page-container';
