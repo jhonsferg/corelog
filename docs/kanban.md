@@ -1,6 +1,6 @@
 # Kanban boards
 
-Lightweight boards of an organization, for teams that do not need projects, issues or workflows. They are separate from the project boards. Code: `modules/kanban`. API: `/api/v1/kanban` (see `openapi.yaml`). The web screens are not built yet.
+Lightweight boards of an organization, for teams that do not need projects, issues or workflows. They are separate from the project boards. Code: `modules/kanban`. API: `/api/v1/kanban` (see `openapi.yaml`). The screens are at `/workspace/kanban` (`web/projects/features/kanban`).
 
 ## Data
 
