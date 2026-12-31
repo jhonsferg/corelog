@@ -12,11 +12,13 @@ import {
 import { FormsModule } from '@angular/forms';
 import {
   AuthStore,
-  type ChatConversationKind,
-  type ChatVisibility,
+  LanguageService,
   NotificationService,
   OrganizationApiService,
   OrganizationStore,
+  injectMessages,
+  type ChatConversationKind,
+  type ChatVisibility,
   type OrganizationMember,
 } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
@@ -26,8 +28,9 @@ import { InputText } from 'primeng/inputtext';
 import { Textarea } from 'primeng/textarea';
 import { Subscription } from 'rxjs';
 
-import { CHAT_KIND_LABELS } from '../chat-format';
+import { chatKindLabel } from '../chat-format';
 import { ChatStore } from '../chat-store';
+import { NEW_CONVERSATION_MESSAGES } from './chat-new-conversation-dialog.messages';
 
 /** Longest name a group or channel can take (the API limit). */
 const NAME_MAX = 120;
@@ -52,16 +55,22 @@ export class ChatNewConversationDialog {
   private readonly members = inject(OrganizationApiService);
   private readonly notify = inject(NotificationService);
   private peopleRequest?: Subscription;
+  private readonly language = inject(LanguageService).language;
+  protected readonly t = injectMessages(NEW_CONVERSATION_MESSAGES);
 
-  protected readonly kinds: readonly { value: ChatConversationKind; label: string }[] = [
-    { value: 'dm', label: CHAT_KIND_LABELS.dm },
-    { value: 'group', label: CHAT_KIND_LABELS.group },
-    { value: 'channel', label: CHAT_KIND_LABELS.channel },
-  ];
-  protected readonly visibilities: readonly { value: ChatVisibility; label: string }[] = [
-    { value: 'private', label: 'Privado: solo sus miembros' },
-    { value: 'public', label: 'Público: cualquiera de la organización puede unirse' },
-  ];
+  protected readonly kinds = computed<readonly { value: ChatConversationKind; label: string }[]>(
+    () => [
+      { value: 'dm', label: chatKindLabel('dm', this.language()) },
+      { value: 'group', label: chatKindLabel('group', this.language()) },
+      { value: 'channel', label: chatKindLabel('channel', this.language()) },
+    ],
+  );
+  protected readonly visibilities = computed<readonly { value: ChatVisibility; label: string }[]>(
+    () => [
+      { value: 'private', label: this.t().visibilityPrivate },
+      { value: 'public', label: this.t().visibilityPublic },
+    ],
+  );
   protected readonly nameMax = NAME_MAX;
   protected readonly topicMax = TOPIC_MAX;
 
@@ -90,11 +99,11 @@ export class ChatNewConversationDialog {
   protected readonly submitLabel = computed(() => {
     switch (this.kind()) {
       case 'dm':
-        return 'Abrir conversación';
+        return this.t().openDirect;
       case 'group':
-        return 'Crear grupo';
+        return this.t().createGroup;
       case 'channel':
-        return 'Crear canal';
+        return this.t().createChannel;
     }
   });
   protected readonly nameValid = computed(() => this.name().trim().length <= NAME_MAX);
@@ -163,7 +172,7 @@ export class ChatNewConversationDialog {
 
   private nameOf(id: string): string {
     const person = this.people().find((item) => item.userId === id);
-    return person ? this.labelOf(person) : 'Persona';
+    return person ? this.labelOf(person) : this.t().unnamedPerson;
   }
 
   private resetForm(): void {
