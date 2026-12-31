@@ -94,4 +94,11 @@
   &__more {
     align-self: center;
   }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--cl-space-2);
+  }
 }
