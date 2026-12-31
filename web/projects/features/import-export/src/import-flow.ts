@@ -47,14 +47,6 @@ export function progressPercent(
   return Math.min(100, Math.round((job.processedRows / job.totalRows) * 100));
 }
 
-export const STATUS_TEXT: Readonly<Record<ImportJobStatus, string>> = {
-  queued: 'En cola',
-  validating: 'Preparando',
-  running: 'Importando',
-  done: 'Terminada',
-  failed: 'Con errores',
-};
-
 /**
  * Search that lists what an import created: the project's issues created since the job started. The window is
  * relative (minutes back from now), so it does not depend on the time zone of the viewer.
