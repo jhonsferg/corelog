@@ -2,11 +2,7 @@
   <h2 class="chat-list__title" id="chat-list-title">{{ t().title }}</h2>
 
   @if (store.listFailed()) {
-    <app-error-state
-      [message]="t().failed"
-      [canRetry]="true"
-      (retry)="store.loadConversations()"
-    />
+    <app-error-state [message]="t().failed" [canRetry]="true" (retry)="store.loadConversations()" />
   } @else if (store.conversations(); as list) {
     @if (list.length === 0) {
       <app-empty-state [title]="t().emptyTitle" [description]="t().emptyDescription">
