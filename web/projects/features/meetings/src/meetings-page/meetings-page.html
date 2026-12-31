@@ -1,11 +1,8 @@
 <app-page-container variant="wide" pageName="meetings" [ready]="ready()">
-  <app-page-header
-    title="Reuniones"
-    subtitle="Salas de video de tu organización, con enlace para compartir y sala de espera."
-  >
+  <app-page-header [title]="t().title" [subtitle]="t().subtitle">
     <div appPageHeaderActions class="meetings-page__actions">
       <p-button
-        label="Nueva reunión"
+        [label]="t().newMeeting"
         icon="pi pi-plus"
         [disabled]="!hasOrganization()"
         (onClick)="creating.set(true)"
@@ -14,13 +11,10 @@
   </app-page-header>
 
   @if (!hasOrganization()) {
-    <app-empty-state
-      title="Elige una organización"
-      description="Las reuniones pertenecen a una organización. Selecciona una para ver sus salas."
-    />
+    <app-empty-state [title]="t().pickOrgTitle" [description]="t().pickOrgDescription" />
   } @else if (failure()) {
     <app-error-state
-      title="No se pudieron cargar las reuniones"
+      [title]="t().failTitle"
       [message]="failureMessage()"
       [status]="failure()?.status"
       [canRetry]="true"
@@ -28,10 +22,7 @@
     />
   } @else if (rooms(); as list) {
     @if (list.length === 0) {
-      <app-empty-state
-        title="Aún no hay reuniones"
-        description="Crea una sala instantánea, programada o permanente y comparte su enlace."
-      />
+      <app-empty-state [title]="t().emptyTitle" [description]="t().emptyDescription" />
     } @else {
       <ul class="meetings-page__list">
         @for (room of list; track room.id) {
@@ -39,13 +30,13 @@
             <div class="meetings-page__info">
               <h2 class="meetings-page__title">{{ room.title }}</h2>
               <p class="meetings-page__meta">
-                <span class="meetings-page__tag">{{ kindLabels[room.kind] }}</span>
+                <span class="meetings-page__tag">{{ kindLabel(room.kind) }}</span>
                 <span class="meetings-page__tag meetings-page__tag--{{ room.status }}">
-                  {{ statusLabels[room.status] }}
+                  {{ statusLabel(room.status) }}
                 </span>
                 @if (room.hasPasscode) {
                   <span class="meetings-page__tag">
-                    <i class="pi pi-lock" aria-hidden="true"></i> Con código
+                    <i class="pi pi-lock" aria-hidden="true"></i> {{ t().withPasscode }}
                   </span>
                 }
                 <span>{{ timeLabel(room.kind, room.startsAt) }}</span>
@@ -53,14 +44,14 @@
             </div>
             <div class="meetings-page__buttons">
               <p-button
-                label="Copiar enlace"
+                [label]="t().copyLink"
                 icon="pi pi-copy"
                 severity="secondary"
                 [text]="true"
                 (onClick)="copyLink(room)"
               />
               <a class="meetings-page__enter" [routerLink]="[room.slug]">
-                <i class="pi pi-video" aria-hidden="true"></i> Entrar
+                <i class="pi pi-video" aria-hidden="true"></i> {{ t().enter }}
               </a>
             </div>
           </li>
