@@ -1,13 +1,23 @@
 import type { ImportJob, ImportJobStatus } from '@corelog/core';
 
+import { IMPORT_FLOW_MESSAGES } from './import-flow.messages';
+
 /** Largest file the server accepts. */
 export const MAX_IMPORT_BYTES = 10 * 1024 * 1024;
 
-/** Message for a file that cannot be imported, or null when it can be uploaded. */
-export function checkImportFile(file: Pick<File, 'name' | 'size'>): string | null {
-  if (!/\.(csv|txt)$/i.test(file.name)) return 'El archivo debe ser un CSV (extensión .csv).';
-  if (file.size === 0) return 'El archivo está vacío.';
-  if (file.size > MAX_IMPORT_BYTES) return 'El archivo supera el máximo de 10 MiB.';
+export type ImportFlowTexts = typeof IMPORT_FLOW_MESSAGES.es;
+
+/**
+ * Message for a file that cannot be imported, or null when it can be uploaded. The texts default to Spanish; the
+ * pages pass the ones of the current language.
+ */
+export function checkImportFile(
+  file: Pick<File, 'name' | 'size'>,
+  texts: ImportFlowTexts = IMPORT_FLOW_MESSAGES.es,
+): string | null {
+  if (!/\.(csv|txt)$/i.test(file.name)) return texts.notCsv;
+  if (file.size === 0) return texts.empty;
+  if (file.size > MAX_IMPORT_BYTES) return texts.tooLarge(formatBytes(MAX_IMPORT_BYTES));
   return null;
 }
 
