@@ -49,6 +49,7 @@ func (h *Handler) RegisterRoutes(r chi.Router) {
 		r.Patch("/cards/{id}", h.updateCard)
 		r.Delete("/cards/{id}", h.deleteCard)
 		r.Post("/cards/{id}/move", h.moveCard)
+		h.detailRoutes(r)
 	})
 }
 
@@ -274,8 +275,8 @@ func (h *Handler) getCard(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	card, err := h.service.Card(r.Context(), user, id)
-	answer(w, http.StatusOK, toCard(card), err)
+	detail, err := h.service.CardDetail(r.Context(), user, id)
+	answer(w, http.StatusOK, toDetail(detail), err)
 }
 
 func (h *Handler) updateCard(w http.ResponseWriter, r *http.Request) {
