@@ -33,7 +33,9 @@
     </div>
 
     <div class="team-form-modal__field">
-      <label class="team-form-modal__label" for="team-description">{{ t().descriptionLabel }}</label>
+      <label class="team-form-modal__label" for="team-description">{{
+        t().descriptionLabel
+      }}</label>
       <textarea
         pTextarea
         id="team-description"
@@ -52,11 +54,7 @@
 
     <div class="team-form-modal__field">
       <span class="team-form-modal__label">{{ t().colorLabel }}</span>
-      <app-color-picker
-        [label]="t().colorLabel"
-        formControlName="color"
-        data-testid="team-color"
-      />
+      <app-color-picker [label]="t().colorLabel" formControlName="color" data-testid="team-color" />
     </div>
   </div>
 
