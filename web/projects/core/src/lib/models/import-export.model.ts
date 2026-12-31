@@ -1,5 +1,8 @@
 export type ImportJobStatus = 'queued' | 'validating' | 'running' | 'done' | 'failed';
 
+/** Tool the file was exported from. `csv` is the generic format and the default. */
+export type ImportSource = 'csv' | 'jira' | 'trello' | 'linear' | 'asana' | 'clickup';
+
 export interface ImportRowError {
   readonly row: number;
   readonly errors: readonly string[];
@@ -14,6 +17,8 @@ export interface ImportPreview {
   readonly suggestedMapping: Readonly<Record<string, string>>;
   readonly totalRows: number;
   readonly delimiter: string;
+  /** Notes about the file that do not stop the import, such as fields that were ignored. */
+  readonly warnings?: readonly string[];
 }
 
 export interface ImportJob {

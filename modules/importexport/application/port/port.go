@@ -9,6 +9,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/jhonsferg/corelog/modules/importexport/domain"
+	"github.com/jhonsferg/corelog/modules/importexport/domain/external"
 )
 
 // Job is an import job.
@@ -130,11 +131,23 @@ type Preview struct {
 	SuggestedMapping map[string]string
 	TotalRows        int
 	Delimiter        string
+	// Warnings report what the conversion of an export of another tool skipped or kept in unmapped columns. Empty for
+	// CSV uploads.
+	Warnings []string
+}
+
+// SourceParser reads an export of another tool into the neutral model.
+type SourceParser interface {
+	Parse(source external.Source, r io.Reader) (external.Workspace, error)
 }
 
 // Service is the in-port.
 type Service interface {
+	// Upload is UploadSource for a CSV file.
 	Upload(ctx context.Context, actorID uuid.UUID, role string, projectID uuid.UUID, fileName string, data []byte) (Preview, error)
+	// UploadSource stores an export and returns its preview. source is "csv" (or empty) for a CoreLog CSV, or the name
+	// of another tool (jira, trello, linear, asana, clickup), whose export is converted to the same table.
+	UploadSource(ctx context.Context, actorID uuid.UUID, role string, projectID uuid.UUID, fileName, source string, data []byte) (Preview, error)
 	Start(ctx context.Context, actorID uuid.UUID, role string, projectID, jobID uuid.UUID, mapping map[string]string, dryRun bool) (Job, error)
 	Jobs(ctx context.Context, actorID uuid.UUID, role string, projectID uuid.UUID) ([]Job, error)
 	GetJob(ctx context.Context, actorID uuid.UUID, role string, projectID, jobID uuid.UUID) (Job, error)
