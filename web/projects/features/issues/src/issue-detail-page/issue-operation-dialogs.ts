@@ -20,6 +20,7 @@ import {
   NotificationService,
   ProjectStore,
   asApiError,
+  injectMessages,
   issuePath,
 } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
@@ -30,6 +31,7 @@ import { Message } from 'primeng/message';
 import { firstValueFrom } from 'rxjs';
 
 import { IssuePicker } from '../issue-picker/issue-picker';
+import { ISSUE_OPERATION_MESSAGES } from './issue-operation-dialogs.messages';
 
 export type IssueOperation = 'clone' | 'move' | 'convert';
 
@@ -61,6 +63,8 @@ export class IssueOperationDialogs {
   private readonly notify = inject(NotificationService);
   private readonly router = inject(Router);
 
+  protected readonly t = injectMessages(ISSUE_OPERATION_MESSAGES);
+
   readonly kind = input<IssueOperation | null>(null);
   readonly issue = input.required<IssueView>();
 
@@ -69,6 +73,15 @@ export class IssueOperationDialogs {
   readonly completed = output<IssueOperation>();
 
   protected readonly cloneOptions = CLONE_OPTIONS;
+  protected readonly cloneChoices = computed<{ value: CloneInclude; label: string }[]>(() => {
+    const texts = this.t();
+    return [
+      { value: 'subtasks', label: texts.includeSubtasks },
+      { value: 'links', label: texts.includeLinks },
+      { value: 'attachments', label: texts.includeAttachments },
+      { value: 'watchers', label: texts.includeWatchers },
+    ];
+  });
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly warnings = signal<readonly string[]>([]);
@@ -113,13 +126,14 @@ export class IssueOperationDialogs {
     return target?.hierarchyLevel === -1;
   });
   protected readonly heading = computed(() => {
+    const texts = this.t();
     switch (this.kind()) {
       case 'clone':
-        return 'Clonar incidencia';
+        return texts.headingClone;
       case 'move':
-        return 'Mover incidencia';
+        return texts.headingMove;
       case 'convert':
-        return 'Convertir tipo';
+        return texts.headingConvert;
       default:
         return '';
     }
@@ -174,7 +188,7 @@ export class IssueOperationDialogs {
         include: this.cloneInclude(),
       }),
     );
-    this.notify.success(`Incidencia ${created.key} creada`);
+    this.notify.success(this.t().cloned(created.key));
     this.completed.emit('clone');
     this.closed.emit();
     await this.router.navigateByUrl(issuePath(created.key));
@@ -183,7 +197,7 @@ export class IssueOperationDialogs {
   private async move(): Promise<void> {
     const issue = this.issue();
     if (!this.moveProject()) {
-      this.error.set('Elige el proyecto de destino.');
+      this.error.set(this.t().chooseTargetProject);
       return;
     }
     const mapping = this.needsMapping()
@@ -202,7 +216,7 @@ export class IssueOperationDialogs {
     if (result.warnings.length > 0) {
       this.notify.info(result.warnings.join(' '));
     }
-    this.notify.success(`Incidencia movida a ${result.issue.key}`);
+    this.notify.success(this.t().movedTo(result.issue.key));
     this.completed.emit('move');
     this.closed.emit();
     await this.router.navigateByUrl(issuePath(result.issue.key));
@@ -211,11 +225,11 @@ export class IssueOperationDialogs {
   private async convert(): Promise<void> {
     const issue = this.issue();
     if (!this.convertType()) {
-      this.error.set('Elige el nuevo tipo.');
+      this.error.set(this.t().chooseNewType);
       return;
     }
     if (this.convertNeedsParent() && !this.convertParent()) {
-      this.error.set('Una subtarea necesita una incidencia padre.');
+      this.error.set(this.t().subtaskNeedsParent);
       return;
     }
     await firstValueFrom(
@@ -224,7 +238,7 @@ export class IssueOperationDialogs {
         parentId: this.convertNeedsParent() ? this.convertParent() : undefined,
       }),
     );
-    this.notify.success('Tipo actualizado');
+    this.notify.success(this.t().typeUpdated);
     this.completed.emit('convert');
     this.closed.emit();
   }
@@ -234,9 +248,7 @@ export class IssueOperationDialogs {
     if (apiError.code === MAPPING_CODE) {
       this.needsMapping.set(true);
       this.mappingMessages.set(apiError.details.map((detail) => detail.message));
-      this.error.set(
-        'El proyecto de destino no admite todos los valores. Indica sus equivalentes.',
-      );
+      this.error.set(this.t().needsEquivalents);
       return;
     }
     this.error.set(apiError.message);
@@ -248,7 +260,7 @@ export class IssueOperationDialogs {
     this.warnings.set([]);
     this.saving.set(false);
     if (kind === 'clone') {
-      this.cloneSummary.set(`Copia de ${issue.summary}`.slice(0, 255));
+      this.cloneSummary.set(this.t().copyOf(issue.summary).slice(0, 255));
       this.cloneProject.set(issue.projectId);
       this.cloneInclude.set([]);
     } else if (kind === 'move') {
