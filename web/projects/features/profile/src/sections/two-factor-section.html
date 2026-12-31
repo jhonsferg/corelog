@@ -211,10 +211,7 @@
       [formControl]="password"
     />
   </app-field-row>
-  <app-field-row
-    #disableCodeRow
-    [label]="useRecovery() ? t().recoveryCode : t().sixDigitCode"
-  >
+  <app-field-row #disableCodeRow [label]="useRecovery() ? t().recoveryCode : t().sixDigitCode">
     <input
       pInputText
       class="two-factor__code"
