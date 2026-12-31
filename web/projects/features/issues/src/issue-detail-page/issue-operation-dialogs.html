@@ -124,11 +124,7 @@
   <p-button
     dialogFooter
     [label]="
-      kind() === 'clone'
-        ? t().submitClone
-        : kind() === 'move'
-          ? t().submitMove
-          : t().submitConvert
+      kind() === 'clone' ? t().submitClone : kind() === 'move' ? t().submitMove : t().submitConvert
     "
     class="touch-target"
     data-testid="operation-submit"
