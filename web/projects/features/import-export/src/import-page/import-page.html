@@ -94,8 +94,7 @@
                 <i class="pi pi-file" aria-hidden="true"></i>
                 <strong>{{ chosen.name }}</strong>
                 <span
-                  >{{ formatBytes(chosen.size) }} · {{ preview()?.totalRows }}
-                  {{ t().rows }}</span
+                  >{{ formatBytes(chosen.size) }} · {{ preview()?.totalRows }} {{ t().rows }}</span
                 >
               </p>
             }
@@ -154,7 +153,9 @@
                 <div class="import-page__table-wrap">
                   <table class="import-page__table" data-testid="dry-error-table">
                     <caption class="import-page__sr">
-                      {{ t().errorsCaption }}
+                      {{
+                        t().errorsCaption
+                      }}
                     </caption>
                     <thead>
                       <tr>
