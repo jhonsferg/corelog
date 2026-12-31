@@ -10,8 +10,7 @@ export const PROFILE_FORM_MESSAGES = defineMessages(
     unverified: 'Sin verificar',
     verifyPhone: 'Verificar teléfono',
     displayNameLabel: 'Nombre para mostrar',
-    displayNameHelper:
-      'Así aparecerás en listas y menciones. Si lo dejas vacío se usa tu nombre.',
+    displayNameHelper: 'Así aparecerás en listas y menciones. Si lo dejas vacío se usa tu nombre.',
     jobTitleLabel: 'Cargo',
     departmentLabel: 'Departamento',
     timezoneLabel: 'Zona horaria',
