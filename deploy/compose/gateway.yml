@@ -129,7 +129,7 @@ services:
 
       # SSE: GET /api/v1/notifications/stream (heartbeat every 20 s). No compress, no retry, no body-limit, no
       # inflight-limit, no circuit-breaker, no response buffering; the entrypoint has no write timeout.
-      traefik.http.routers.api-stream.rule: "(Host(`${GATEWAY_API_HOST:-api.corelog.utpdevs.dev}`) || Host(`${GATEWAY_WEB_HOST:-corelog.utpdevs.dev}`)) && (Path(`/api/v1/notifications/stream`))"
+      traefik.http.routers.api-stream.rule: "(Host(`${GATEWAY_API_HOST:-api.corelog.utpdevs.dev}`) || Host(`${GATEWAY_WEB_HOST:-corelog.utpdevs.dev}`)) && (Path(`/api/v1/notifications/stream`) || Path(`/api/v1/chat/stream`))"
       traefik.http.routers.api-stream.priority: "5000"
       traefik.http.routers.api-stream.entrypoints: "web"
       traefik.http.routers.api-stream.service: "api-stream"

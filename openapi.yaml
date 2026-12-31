@@ -57,6 +57,12 @@ tags:
     description: Immutable audit log and password recovery
   - name: health
     description: Service liveness
+  - name: chat
+    description: Conversations, messages, reactions, read markers, mentions and the live stream
+  - name: meetings
+    description: Video meeting rooms, lobby, participants and LiveKit webhook
+  - name: documents
+    description: Generate PDF and XLSX files from a table (stateless)
 paths:
   /auth/register:
     post:
@@ -10792,6 +10798,973 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /chat/conversations/direct:
+    post:
+      tags: [chat]
+      summary: Open a direct conversation with another organization member
+      description: Returns the existing direct conversation with that user when there is one (200), otherwise creates it (201). Self-chat is 422.
+      operationId: createChatDirectConversation
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ChatDirectRequest'}
+      responses:
+        '200':
+          description: Existing direct conversation
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ChatConversationEnvelope'}
+        '201':
+          description: Direct conversation created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ChatConversationEnvelope'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /chat/conversations/groups:
+    post:
+      tags: [chat]
+      summary: Create a group conversation
+      description: The creator is always a member. At most 50 members including the creator.
+      operationId: createChatGroup
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ChatGroupRequest'}
+      responses:
+        '201':
+          description: Group created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ChatConversationEnvelope'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /chat/conversations/channels:
+    post:
+      tags: [chat]
+      summary: Create a channel
+      description: Links the channel to a team or project when team_id or project_id is sent; the creator must be a member of it. 409 when the name is taken among active channels.
+      operationId: createChatChannel
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ChatChannelRequest'}
+      responses:
+        '201':
+          description: Channel created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ChatConversationEnvelope'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /chat/conversations:
+    get:
+      tags: [chat]
+      summary: List the conversations of the caller
+      description: With organization_id the caller must be an active member of that organization (403 otherwise); without it the list covers every conversation of the caller. Pages are ordered by the cursor; next_cursor is the id of the last item when the page is full.
+      operationId: listChatConversations
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/ChatOrganizationIdQuery'}
+        - {$ref: '#/components/parameters/ChatCursor'}
+        - {$ref: '#/components/parameters/ChatLimit'}
+      responses:
+        '200':
+          description: Page of conversations with the caller's membership and unread counts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items: {$ref: '#/components/schemas/ChatConversationListItem'}
+                      meta: {$ref: '#/components/schemas/ChatListMeta'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /chat/conversations/public:
+    get:
+      tags: [chat]
+      summary: Search the public channels of an organization
+      description: Only public, active channels of the organization are returned. The caller must be an active member of it.
+      operationId: listPublicChatChannels
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/ChatOrganizationIdQueryRequired'}
+        - {$ref: '#/components/parameters/ChatSearch'}
+        - {$ref: '#/components/parameters/ChatLimit'}
+      responses:
+        '200':
+          description: Public channels
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items: {$ref: '#/components/schemas/ChatPublicChannel'}
+                      meta: {$ref: '#/components/schemas/ChatListMeta'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /chat/conversations/{id}:
+    get:
+      tags: [chat]
+      summary: Get a conversation as seen by the caller
+      operationId: getChatConversation
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/ChatConversationId'}
+      responses:
+        '200':
+          description: Conversation
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ChatConversationEnvelope'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      tags: [chat]
+      summary: Rename a channel or change its topic
+      description: Only the channel owner. 409 when the name is taken.
+      operationId: updateChatConversation
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/ChatConversationId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ChatConversationPatch'}
+      responses:
+        '200':
+          description: Updated conversation
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ChatConversationEnvelope'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /chat/conversations/{id}/archive:
+    post:
+      tags: [chat]
+      summary: Archive a channel
+      description: Allowed for the channel owner, or for the owner or admin of the organization. Channels only. Archived conversations take no new messages.
+      operationId: archiveChatConversation
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/ChatConversationId'}
+      responses:
+        '204': {description: Channel archived}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /chat/conversations/{id}/members:
+    get:
+      tags: [chat]
+      summary: List the members of a conversation
+      operationId: listChatMembers
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/ChatConversationId'}
+      responses:
+        '200':
+          description: Members, with their role
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: '#/components/schemas/ChatMember'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [chat]
+      summary: Add members to a group or channel
+      description: Group members can add; channel members need to be channel owner. Not for direct conversations. Guests cannot add.
+      operationId: addChatMembers
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/ChatConversationId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ChatMemberIds'}
+      responses:
+        '200':
+          description: Members after the change
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: '#/components/schemas/ChatMember'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /chat/conversations/{id}/members/{user_id}:
+    delete:
+      tags: [chat]
+      summary: Remove a member, or leave the conversation
+      description: A channel or group owner can remove others; any member can remove itself. Not for direct conversations. When the last owner leaves, the oldest member becomes owner.
+      operationId: removeChatMember
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/ChatConversationId'}
+        - {$ref: '#/components/parameters/ChatUserId'}
+      responses:
+        '204': {description: Member removed}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /chat/conversations/{id}/me:
+    patch:
+      tags: [chat]
+      summary: Change the notification preferences of the caller
+      description: Personal preferences. Produces no stream event.
+      operationId: updateChatMembership
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/ChatConversationId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ChatMembershipPatch'}
+      responses:
+        '200':
+          description: Conversation with the updated membership
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ChatConversationEnvelope'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /chat/conversations/{id}/join:
+    post:
+      tags: [chat]
+      summary: Join a public channel
+      description: Org member (not a guest) only. Private conversations answer 404.
+      operationId: joinChatConversation
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/ChatConversationId'}
+      responses:
+        '200':
+          description: Joined; conversation with the new membership
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ChatConversationEnvelope'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /chat/conversations/{id}/leave:
+    post:
+      tags: [chat]
+      summary: Leave a group or channel
+      description: Not for direct conversations.
+      operationId: leaveChatConversation
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/ChatConversationId'}
+      responses:
+        '204': {description: Left the conversation}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /chat/conversations/{id}/messages:
+    get:
+      tags: [chat]
+      summary: List the messages of a conversation
+      description: Ascending by seq. Send at most one of before_seq and after_seq. Message lists return next_cursor null; page with before_seq or after_seq.
+      operationId: listChatMessages
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/ChatConversationId'}
+        - {$ref: '#/components/parameters/ChatBeforeSeq'}
+        - {$ref: '#/components/parameters/ChatAfterSeq'}
+        - {$ref: '#/components/parameters/ChatLimit'}
+      responses:
+        '200':
+          description: Page of messages
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items: {$ref: '#/components/schemas/ChatMessage'}
+                      meta: {$ref: '#/components/schemas/ChatListMeta'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    post:
+      tags: [chat]
+      summary: Send a message
+      description: >-
+        Send the same Idempotency-Key again to repeat a request safely: the stored message comes back with the header
+        Idempotent-Replayed set to true (200). The same key with other content answers 409. Archived conversations take no messages.
+      operationId: sendChatMessage
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/ChatConversationId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ChatSendRequest'}
+      responses:
+        '200':
+          description: Replay of a message sent with the same Idempotency-Key
+          headers:
+            Idempotent-Replayed:
+              schema: {type: string, enum: ['true']}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ChatMessageEnvelope'}
+        '201':
+          description: Message created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ChatMessageEnvelope'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /chat/conversations/{id}/messages/{message_id}/replies:
+    get:
+      tags: [chat]
+      summary: List the replies of a message thread
+      description: Ascending by seq.
+      operationId: listChatReplies
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/ChatConversationId'}
+        - {$ref: '#/components/parameters/ChatMessageId'}
+        - {$ref: '#/components/parameters/ChatAfterSeq'}
+        - {$ref: '#/components/parameters/ChatLimit'}
+      responses:
+        '200':
+          description: Page of replies
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items: {$ref: '#/components/schemas/ChatMessage'}
+                      meta: {$ref: '#/components/schemas/ChatListMeta'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /chat/conversations/{id}/messages/{message_id}:
+    patch:
+      tags: [chat]
+      summary: Edit a message
+      description: Only the author. Increments version. 409 when the message is deleted or the conversation archived.
+      operationId: editChatMessage
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/ChatConversationId'}
+        - {$ref: '#/components/parameters/ChatMessageId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ChatEditRequest'}
+      responses:
+        '200':
+          description: Edited message
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ChatMessageEnvelope'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    delete:
+      tags: [chat]
+      summary: Delete a message
+      description: Soft delete; body becomes null and deleted true. Allowed for the author, or for the group or channel owner. 409 when already deleted.
+      operationId: deleteChatMessage
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/ChatConversationId'}
+        - {$ref: '#/components/parameters/ChatMessageId'}
+      responses:
+        '204': {description: Message deleted}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /chat/conversations/{id}/messages/{message_id}/reactions/{emoji}:
+    put:
+      tags: [chat]
+      summary: Add a reaction to a message
+      description: Idempotent. Not allowed when the conversation is archived.
+      operationId: addChatReaction
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/ChatConversationId'}
+        - {$ref: '#/components/parameters/ChatMessageId'}
+        - {$ref: '#/components/parameters/ChatEmoji'}
+      responses:
+        '204': {description: Reaction present}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    delete:
+      tags: [chat]
+      summary: Remove a reaction from a message
+      description: Idempotent. Not allowed when the conversation is archived.
+      operationId: removeChatReaction
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/ChatConversationId'}
+        - {$ref: '#/components/parameters/ChatMessageId'}
+        - {$ref: '#/components/parameters/ChatEmoji'}
+      responses:
+        '204': {description: Reaction absent}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /chat/conversations/{id}/read:
+    put:
+      tags: [chat]
+      summary: Move the read marker of the caller
+      description: 'The marker never moves back and is capped at the newest seq. Personal, so it produces no stream event.'
+      operationId: markChatRead
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/ChatConversationId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ChatReadRequest'}
+      responses:
+        '204': {description: Read marker updated}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /chat/mentions:
+    get:
+      tags: [chat]
+      summary: Unread mentions of the caller
+      description: Across the active organizations and conversations of the caller. Any authenticated user.
+      operationId: listChatMentions
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/ChatLimit'}
+      responses:
+        '200':
+          description: Unread mentions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items: {$ref: '#/components/schemas/ChatMention'}
+                      meta: {$ref: '#/components/schemas/ChatListMeta'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /chat/stream:
+    get:
+      tags: [chat]
+      summary: Live chat events (Server-Sent Events)
+      description: >-
+        Long-lived text/event-stream. The server sends retry 3000, then one event per change, named by its type
+        (chat.message.created, chat.conversation.updated, ...), with a JSON data object of identifiers only, and a
+        ': ping' comment every 20 seconds. There is no replay: reload the conversations after a reconnection.
+        Each user holds up to 5 streams; the oldest closes when a sixth opens. Browsers cannot send the Authorization
+        header with EventSource: use a fetch-based reader.
+      operationId: streamChatEvents
+      security: [{bearerAuth: []}]
+      responses:
+        '200':
+          description: Event stream
+          content:
+            text/event-stream:
+              schema: {type: string}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /meetings/livekit/webhook:
+    post:
+      tags: [meetings]
+      summary: Receive a LiveKit webhook
+      description: >-
+        Called by the LiveKit server, not by clients. The request is verified with the API secret of the media
+        provider, sent in the Authorization header of the request (not a CoreLog bearer token). Answers 503 when no
+        media provider is configured.
+      operationId: receiveMeetingWebhook
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LiveKitWebhook'}
+      responses:
+        '200': {description: 'Webhook accepted, empty body'}
+        '401': {$ref: '#/components/responses/WebhookSignatureInvalid'}
+        '503': {$ref: '#/components/responses/MediaUnavailable'}
+  /meetings/{slug}:
+    get:
+      tags: [meetings]
+      summary: Preflight of a meeting link
+      description: Public view of a room for link visitors, rate limited per IP. Only the fields listed are public.
+      operationId: getMeetingPreflight
+      security: []
+      parameters:
+        - {$ref: '#/components/parameters/MeetingSlug'}
+      responses:
+        '200':
+          description: Public room state
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {$ref: '#/components/schemas/MeetingPreflight'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /meetings/{slug}/knock:
+    post:
+      tags: [meetings]
+      summary: Ask to enter a meeting as a guest
+      description: >-
+        Creates a lobby request and returns its ticket, shown once. The status is admitted when the lobby policy lets
+        the guest in directly. Rate limited per IP and per room.
+      operationId: knockMeeting
+      security: []
+      parameters:
+        - {$ref: '#/components/parameters/MeetingSlug'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MeetingKnockRequest'}
+      responses:
+        '202':
+          description: Lobby request created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {$ref: '#/components/schemas/MeetingKnockResult'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /meetings/{slug}/lobby:
+    get:
+      tags: [meetings]
+      summary: Status of a lobby request
+      description: Only the holder of the ticket can read it.
+      operationId: getMeetingLobbyStatus
+      security: []
+      parameters:
+        - {$ref: '#/components/parameters/MeetingSlug'}
+        - {$ref: '#/components/parameters/LobbyTicketHeader'}
+      responses:
+        '200':
+          description: Status of the request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {$ref: '#/components/schemas/MeetingLobbyStatus'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+    delete:
+      tags: [meetings]
+      summary: Cancel a lobby request
+      description: Only the holder of the ticket. Cancelling twice is harmless.
+      operationId: cancelMeetingLobby
+      security: []
+      parameters:
+        - {$ref: '#/components/parameters/MeetingSlug'}
+        - {$ref: '#/components/parameters/LobbyTicketHeader'}
+      responses:
+        '204': {description: Request cancelled}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /meetings/{slug}/lobby/join:
+    post:
+      tags: [meetings]
+      summary: Enter the meeting with an admitted lobby ticket
+      description: >-
+        Single use. Answers 200 with the media token when the request is admitted, or 202 with the same ticket while it
+        is still pending. A spent or foreign ticket answers 403 (meeting.ticket_invalid).
+      operationId: joinMeetingLobby
+      security: []
+      parameters:
+        - {$ref: '#/components/parameters/MeetingSlug'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MeetingLobbyJoinRequest'}
+      responses:
+        '200':
+          description: Joined the meeting
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {$ref: '#/components/schemas/MeetingJoinResult'}
+        '202':
+          description: Request still pending
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {$ref: '#/components/schemas/MeetingJoinResult'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+        '503': {$ref: '#/components/responses/MediaUnavailable'}
+  /meetings:
+    post:
+      tags: [meetings]
+      summary: Create a meeting room
+      description: >-
+        Any member of the organization can create a room. Only organization_id, kind and title are required; starts_at
+        is required for scheduled rooms. A non-member, or a header naming another organization, gets 403.
+      operationId: createMeeting
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/MeetingOrganizationHeader'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MeetingCreateRequest'}
+      responses:
+        '201':
+          description: Room created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {$ref: '#/components/schemas/MeetingRoom'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /meetings/{slug}/join:
+    post:
+      tags: [meetings]
+      summary: Join a meeting as a signed-in member
+      description: >-
+        Hosts, co-hosts and members the lobby policy lets through get 200 with the media token. Others get 202 and a
+        lobby ticket. Rate limited per account.
+      operationId: joinMeeting
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/MeetingSlug'}
+        - {$ref: '#/components/parameters/MeetingOrganizationHeader'}
+      responses:
+        '200':
+          description: Joined the meeting
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {$ref: '#/components/schemas/MeetingJoinResult'}
+        '202':
+          description: Request pending in the lobby
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {$ref: '#/components/schemas/MeetingJoinResult'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+        '503': {$ref: '#/components/responses/MediaUnavailable'}
+  /meetings/{slug}/participants:
+    get:
+      tags: [meetings]
+      summary: List the participants of the open session
+      description: Empty when nobody is in the meeting. Connected reports whether the participant has a live media connection.
+      operationId: listMeetingParticipants
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/MeetingSlug'}
+        - {$ref: '#/components/parameters/MeetingOrganizationHeader'}
+      responses:
+        '200':
+          description: Participants
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: '#/components/schemas/MeetingParticipant'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '503': {$ref: '#/components/responses/MediaUnavailable'}
+  /meetings/{slug}/participants/{participantID}/role:
+    put:
+      tags: [meetings]
+      summary: Change the role of a participant
+      description: Host only. Assignable roles are cohost, member and guest; the host role cannot be assigned or changed (409).
+      operationId: changeMeetingParticipantRole
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/MeetingSlug'}
+        - {$ref: '#/components/parameters/MeetingParticipantId'}
+        - {$ref: '#/components/parameters/MeetingOrganizationHeader'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MeetingRoleRequest'}
+      responses:
+        '204': {description: Role changed}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '503': {$ref: '#/components/responses/MediaUnavailable'}
+  /meetings/{slug}/participants/{participantID}/mute:
+    post:
+      tags: [meetings]
+      summary: Mute a participant's track
+      description: Host or co-host.
+      operationId: muteMeetingParticipant
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/MeetingSlug'}
+        - {$ref: '#/components/parameters/MeetingParticipantId'}
+        - {$ref: '#/components/parameters/MeetingOrganizationHeader'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MeetingMuteRequest'}
+      responses:
+        '204': {description: Track muted}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '503': {$ref: '#/components/responses/MediaUnavailable'}
+  /meetings/{slug}/participants/{participantID}:
+    delete:
+      tags: [meetings]
+      summary: Remove a participant from the meeting
+      description: Host or co-host. A co-host cannot remove a co-host, and the host is never removed (409). Records the departure.
+      operationId: removeMeetingParticipant
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/MeetingSlug'}
+        - {$ref: '#/components/parameters/MeetingParticipantId'}
+        - {$ref: '#/components/parameters/MeetingOrganizationHeader'}
+      responses:
+        '204': {description: Participant removed}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '503': {$ref: '#/components/responses/MediaUnavailable'}
+  /meetings/{slug}/lobby/{requestID}/admit:
+    post:
+      tags: [meetings]
+      summary: Admit a waiting lobby request
+      description: Host or co-host. Only a pending request can be decided.
+      operationId: admitMeetingLobbyRequest
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/MeetingSlug'}
+        - {$ref: '#/components/parameters/MeetingLobbyRequestId'}
+        - {$ref: '#/components/parameters/MeetingOrganizationHeader'}
+      responses:
+        '204': {description: Request admitted}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /meetings/{slug}/lobby/{requestID}/deny:
+    post:
+      tags: [meetings]
+      summary: Deny a waiting lobby request
+      description: Host or co-host. Only a pending request can be decided.
+      operationId: denyMeetingLobbyRequest
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/MeetingSlug'}
+        - {$ref: '#/components/parameters/MeetingLobbyRequestId'}
+        - {$ref: '#/components/parameters/MeetingOrganizationHeader'}
+      responses:
+        '204': {description: Request denied}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /meetings/{slug}/lock:
+    post:
+      tags: [meetings]
+      summary: Lock a meeting
+      description: Host or co-host. Locked rooms refuse new non-moderator entries.
+      operationId: lockMeeting
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/MeetingSlug'}
+        - {$ref: '#/components/parameters/MeetingOrganizationHeader'}
+      responses:
+        '204': {description: Room locked}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /meetings/{slug}/unlock:
+    post:
+      tags: [meetings]
+      summary: Unlock a meeting
+      description: Host or co-host.
+      operationId: unlockMeeting
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/MeetingSlug'}
+        - {$ref: '#/components/parameters/MeetingOrganizationHeader'}
+      responses:
+        '204': {description: Room unlocked}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /meetings/{slug}/end:
+    post:
+      tags: [meetings]
+      summary: End a meeting for everyone
+      description: Host only. Deletes the media room and closes the session. A second end answers 409 (meeting.ended).
+      operationId: endMeeting
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/MeetingSlug'}
+        - {$ref: '#/components/parameters/MeetingOrganizationHeader'}
+      responses:
+        '204': {description: Meeting ended}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '503': {$ref: '#/components/responses/MediaUnavailable'}
+  /documents/templates:
+    get:
+      tags: [documents]
+      summary: List the document templates
+      description: The format of each file is fixed by its template.
+      operationId: listDocumentTemplates
+      security: [{bearerAuth: []}]
+      responses:
+        '200':
+          description: Templates
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: '#/components/schemas/DocumentTemplate'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /documents:
+    post:
+      tags: [documents]
+      summary: Generate a PDF or XLSX file from a table
+      description: >-
+        Stateless: the file is built in memory and streamed back; nothing is stored. Every cell is text. The file name
+        comes from the title (documento when it has no usable characters). Limits: 5 MiB body, 5000 rows, 20 columns,
+        500 characters per title, header or cell.
+      operationId: generateDocument
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DocumentGenerateRequest'}
+      responses:
+        '200':
+          description: The generated file
+          headers:
+            Content-Disposition:
+              description: 'attachment; filename="<title>.pdf" or .xlsx'
+              schema: {type: string}
+            Content-Length:
+              schema: {type: integer}
+            X-Content-Type-Options:
+              schema: {type: string, enum: [nosniff]}
+            Cache-Control:
+              schema: {type: string, enum: [no-store]}
+          content:
+            application/pdf:
+              schema: {type: string, format: binary}
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: {type: string, format: binary}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '500': {$ref: '#/components/responses/ServerError'}
 components:
   securitySchemes:
     bearerAuth:
@@ -10799,6 +11772,108 @@ components:
       scheme: bearer
       bearerFormat: JWT
   parameters:
+    ChatConversationId:
+      name: id
+      in: path
+      required: true
+      description: Conversation id
+      schema: {type: string, format: uuid}
+    ChatMessageId:
+      name: message_id
+      in: path
+      required: true
+      description: Message id
+      schema: {type: string, format: uuid}
+    ChatUserId:
+      name: user_id
+      in: path
+      required: true
+      description: User id of the member
+      schema: {type: string, format: uuid}
+    ChatEmoji:
+      name: emoji
+      in: path
+      required: true
+      description: Reaction, 1 to 32 bytes, no spaces
+      schema: {type: string, minLength: 1, maxLength: 32}
+    ChatOrganizationIdQuery:
+      name: organization_id
+      in: query
+      required: false
+      description: Organization of the conversations. The caller must be an active member of it.
+      schema: {type: string, format: uuid}
+    ChatOrganizationIdQueryRequired:
+      name: organization_id
+      in: query
+      required: true
+      description: Organization whose public channels are searched
+      schema: {type: string, format: uuid}
+    ChatCursor:
+      name: cursor
+      in: query
+      required: false
+      description: Id of the last conversation of the previous page
+      schema: {type: string, format: uuid}
+    ChatLimit:
+      name: limit
+      in: query
+      required: false
+      description: Page size. Absent or 0 means 50; values above 100 are capped at 100.
+      schema: {type: integer, default: 50, maximum: 100}
+    ChatBeforeSeq:
+      name: before_seq
+      in: query
+      required: false
+      description: Messages with a seq lower than this value. Do not combine with after_seq.
+      schema: {type: integer, format: int64}
+    ChatAfterSeq:
+      name: after_seq
+      in: query
+      required: false
+      description: Messages with a seq higher than this value. Do not combine with before_seq.
+      schema: {type: integer, format: int64}
+    ChatSearch:
+      name: q
+      in: query
+      required: false
+      description: Text to match in the name or topic of a channel
+      schema: {type: string}
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: Visible ASCII, at most 64 characters. Repeating a key returns the stored message.
+      schema: {type: string, maxLength: 64, pattern: '^[!-~]{1,64}$'}
+    MeetingSlug:
+      name: slug
+      in: path
+      required: true
+      description: Public slug of the room (the end of its join link)
+      schema: {type: string, example: abcdefgh2345}
+    MeetingParticipantId:
+      name: participantID
+      in: path
+      required: true
+      description: Participant id in the open session
+      schema: {type: string, format: uuid}
+    MeetingLobbyRequestId:
+      name: requestID
+      in: path
+      required: true
+      description: Lobby request id
+      schema: {type: string, format: uuid}
+    LobbyTicketHeader:
+      name: X-Lobby-Ticket
+      in: header
+      required: true
+      description: Ticket returned once when the guest knocked
+      schema: {type: string}
+    MeetingOrganizationHeader:
+      name: X-Organization-ID
+      in: header
+      required: false
+      description: Active organization. A room of another organization answers 404; creating a room in another organization answers 403.
+      schema: {type: string, format: uuid}
     NotificationProjectId:
       name: project
       in: path
@@ -10925,6 +12000,24 @@ components:
         type: string
         minLength: 1
   responses:
+    MediaUnavailable:
+      description: The endpoint needs the media provider and this server has none configured (meeting.media_unavailable)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    WebhookSignatureInvalid:
+      description: The webhook signature was rejected (meeting.webhook_signature)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ServerError:
+      description: Unexpected failure while generating the file
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
     NotificationScheme:
       description: Effective notification scheme
       content:
@@ -15155,5 +16248,329 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/InvitationCreated'
+    ChatMembership:
+      type: object
+      required: [role, notify_level, last_read_seq, joined_at]
+      properties:
+        role: {type: string, enum: [owner, member]}
+        notify_level: {type: string, enum: [all, mentions, none]}
+        muted_until: {type: string, format: date-time, nullable: true}
+        last_read_seq: {type: integer, format: int64}
+        joined_at: {type: string, format: date-time}
+    ChatConversation:
+      type: object
+      required: [id, organization_id, kind, name, topic, visibility, last_seq, unread_count, created_at, updated_at, membership]
+      properties:
+        id: {type: string, format: uuid}
+        organization_id: {type: string, format: uuid}
+        kind: {type: string, enum: [dm, group, channel]}
+        name: {type: string}
+        topic: {type: string}
+        visibility: {type: string, enum: [public, private]}
+        team_id: {type: string, format: uuid, nullable: true}
+        project_id: {type: string, format: uuid, nullable: true}
+        last_seq: {type: integer, format: int64}
+        unread_count: {type: integer, format: int64}
+        archived_at: {type: string, format: date-time, nullable: true}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+        membership: {$ref: '#/components/schemas/ChatMembership'}
+    ChatConversationListItem:
+      allOf:
+        - $ref: '#/components/schemas/ChatConversation'
+        - type: object
+          required: [mention_count]
+          properties:
+            mention_count: {type: integer, format: int64}
+    ChatConversationEnvelope:
+      type: object
+      properties:
+        data: {$ref: '#/components/schemas/ChatConversation'}
+    ChatPublicChannel:
+      type: object
+      required: [id, organization_id, name, topic, created_at]
+      properties:
+        id: {type: string, format: uuid}
+        organization_id: {type: string, format: uuid}
+        name: {type: string}
+        topic: {type: string}
+        created_at: {type: string, format: date-time}
+    ChatMember:
+      type: object
+      required: [user_id, name, role, joined_at]
+      properties:
+        user_id: {type: string, format: uuid}
+        name: {type: string}
+        role: {type: string, enum: [owner, member]}
+        joined_at: {type: string, format: date-time}
+    ChatMessageAuthor:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+    ChatMessageMention:
+      type: object
+      properties:
+        user_id: {type: string, format: uuid, nullable: true}
+        special: {type: string, enum: [channel, here], nullable: true}
+    ChatReaction:
+      type: object
+      required: [emoji, count, me]
+      properties:
+        emoji: {type: string}
+        count: {type: integer}
+        me: {type: boolean}
+    ChatMessage:
+      type: object
+      description: A message. Body is null and deleted true once the message is removed.
+      required: [id, conversation_id, seq, author, kind, deleted, thread_reply_count, version, created_at, mentions, reactions]
+      properties:
+        id: {type: string, format: uuid}
+        conversation_id: {type: string, format: uuid}
+        seq: {type: integer, format: int64}
+        author: {$ref: '#/components/schemas/ChatMessageAuthor'}
+        kind: {type: string, enum: [user, system]}
+        body: {type: string, nullable: true}
+        deleted: {type: boolean}
+        parent_id: {type: string, format: uuid, nullable: true}
+        thread_reply_count: {type: integer}
+        version: {type: integer}
+        edited_at: {type: string, format: date-time, nullable: true}
+        created_at: {type: string, format: date-time}
+        mentions:
+          type: array
+          items: {$ref: '#/components/schemas/ChatMessageMention'}
+        reactions:
+          type: array
+          items: {$ref: '#/components/schemas/ChatReaction'}
+    ChatMessageEnvelope:
+      type: object
+      properties:
+        data: {$ref: '#/components/schemas/ChatMessage'}
+    ChatMention:
+      type: object
+      required: [conversation_id, conversation_name, message_id, seq, author_name, created_at]
+      properties:
+        conversation_id: {type: string, format: uuid}
+        conversation_name: {type: string}
+        message_id: {type: string, format: uuid}
+        seq: {type: integer, format: int64}
+        author_name: {type: string}
+        created_at: {type: string, format: date-time}
+    ChatListMeta:
+      type: object
+      properties:
+        next_cursor: {type: string, format: uuid, nullable: true}
+        limit: {type: integer}
+    ChatDirectRequest:
+      type: object
+      additionalProperties: false
+      required: [organization_id, user_id]
+      properties:
+        organization_id: {type: string, format: uuid}
+        user_id: {type: string, format: uuid, description: Active user of the organization}
+    ChatGroupRequest:
+      type: object
+      additionalProperties: false
+      required: [organization_id]
+      properties:
+        organization_id: {type: string, format: uuid}
+        name: {type: string, maxLength: 120}
+        member_ids:
+          type: array
+          items: {type: string, format: uuid}
+    ChatChannelRequest:
+      type: object
+      additionalProperties: false
+      required: [organization_id, name]
+      properties:
+        organization_id: {type: string, format: uuid}
+        name: {type: string, minLength: 1, maxLength: 120}
+        topic: {type: string, maxLength: 500}
+        visibility: {type: string, enum: [public, private], default: private}
+        team_id: {type: string, format: uuid, nullable: true}
+        project_id: {type: string, format: uuid, nullable: true}
+    ChatConversationPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        name: {type: string, minLength: 1, maxLength: 120}
+        topic: {type: string, maxLength: 500}
+    ChatMembershipPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        notify_level: {type: string, enum: [all, mentions, none]}
+        muted_until: {type: string, format: date-time, nullable: true, description: Mute until this instant; clear_mute removes the mute}
+        clear_mute: {type: boolean}
+    ChatMemberIds:
+      type: object
+      additionalProperties: false
+      required: [user_ids]
+      properties:
+        user_ids:
+          type: array
+          items: {type: string, format: uuid}
+    ChatSendRequest:
+      type: object
+      additionalProperties: false
+      required: [body]
+      properties:
+        body: {type: string, minLength: 1, maxLength: 4000, description: Length counted after trimming spaces}
+        parent_id: {type: string, format: uuid, nullable: true, description: Message being replied to (thread)}
+        user_ids:
+          type: array
+          maxItems: 20
+          items: {type: string, format: uuid}
+        special: {type: string, enum: ['', channel, here]}
+    ChatEditRequest:
+      type: object
+      additionalProperties: false
+      required: [body]
+      properties:
+        body: {type: string}
+    ChatReadRequest:
+      type: object
+      additionalProperties: false
+      required: [seq]
+      properties:
+        seq: {type: integer, format: int64}
+    LiveKitWebhook:
+      type: object
+      description: LiveKit webhook event, verified by its signature. Only identifiers and status are used.
+      additionalProperties: true
+    MeetingCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [organization_id, kind, title]
+      properties:
+        organization_id: {type: string, format: uuid}
+        kind: {type: string, enum: [instant, scheduled, persistent]}
+        title: {type: string}
+        starts_at: {type: string, format: date-time, description: Required for scheduled rooms}
+        ends_at: {type: string, format: date-time}
+        lobby_policy: {type: string, enum: [everyone_waits, org_skips, open], default: org_skips}
+        guest_policy: {type: string, enum: [none, link, invited_only], default: link}
+        passcode: {type: string}
+        locked: {type: boolean, default: false}
+        max_participants: {type: integer, minimum: 2, maximum: 500, default: 50}
+        project_id: {type: string, format: uuid}
+        calendar_event_id: {type: string, format: uuid}
+    MeetingRoom:
+      type: object
+      required: [id, slug, kind, title, status, join_url, lobby_policy, guest_policy, locked, has_passcode, max_participants]
+      properties:
+        id: {type: string, format: uuid}
+        slug: {type: string, example: abcdefgh2345}
+        kind: {type: string, enum: [instant, scheduled, persistent]}
+        title: {type: string}
+        status: {type: string, enum: [open, locked, ended, expired]}
+        join_url: {type: string, format: uri}
+        starts_at: {type: string, format: date-time, nullable: true}
+        expires_at: {type: string, format: date-time, nullable: true}
+        lobby_policy: {type: string, enum: [everyone_waits, org_skips, open]}
+        guest_policy: {type: string, enum: [none, link, invited_only]}
+        locked: {type: boolean}
+        has_passcode: {type: boolean}
+        max_participants: {type: integer}
+    MeetingPreflight:
+      type: object
+      description: Only these fields are public.
+      required: [title, kind, status, requires_login, requires_passcode, accepts_guests, lobby_required]
+      properties:
+        title: {type: string}
+        kind: {type: string, enum: [instant, scheduled, persistent]}
+        status: {type: string, enum: [open, locked, ended, expired]}
+        requires_login: {type: boolean}
+        requires_passcode: {type: boolean}
+        accepts_guests: {type: boolean}
+        lobby_required: {type: boolean}
+    MeetingKnockRequest:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: {type: string, minLength: 1, maxLength: 80}
+        passcode: {type: string, description: Only when the room has a passcode}
+    MeetingKnockResult:
+      type: object
+      required: [request_id, lobby_ticket, status]
+      properties:
+        request_id: {type: string, format: uuid}
+        lobby_ticket: {type: string, description: Shown once; keep it}
+        status: {type: string, enum: [pending, admitted]}
+    MeetingLobbyStatus:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [pending, admitted, denied, expired, cancelled]}
+    MeetingLobbyJoinRequest:
+      type: object
+      additionalProperties: false
+      required: [lobby_ticket]
+      properties:
+        lobby_ticket: {type: string}
+    MeetingJoinResult:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [joined, pending]}
+        request_id: {type: string, format: uuid, description: Present when pending}
+        lobby_ticket: {type: string, description: Present when pending}
+        ws_url: {type: string, format: uri, description: Present when joined}
+        token: {type: string, description: 'Media access token, present when joined'}
+        expires_at: {type: string, format: date-time}
+        participant_id: {type: string, format: uuid}
+    MeetingParticipant:
+      type: object
+      required: [id, name, role, is_guest, connected]
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        role: {type: string, enum: [host, cohost, member, guest]}
+        is_guest: {type: boolean}
+        joined_at: {type: string, format: date-time, nullable: true}
+        connected: {type: boolean}
+    MeetingRoleRequest:
+      type: object
+      additionalProperties: false
+      required: [role]
+      properties:
+        role: {type: string, enum: [cohost, member, guest]}
+    MeetingMuteRequest:
+      type: object
+      additionalProperties: false
+      required: [source]
+      properties:
+        source: {type: string, enum: [camera, microphone, screen_share, screen_share_audio]}
+    DocumentTemplate:
+      type: object
+      required: [id, name, format, content_type]
+      properties:
+        id: {type: string, enum: [table-report, table-workbook]}
+        name: {type: string, example: Reporte de tabla}
+        format: {type: string, enum: [pdf, xlsx]}
+        content_type: {type: string}
+    DocumentGenerateRequest:
+      type: object
+      additionalProperties: false
+      required: [template_id, columns]
+      properties:
+        template_id: {type: string, enum: [table-report, table-workbook]}
+        title: {type: string, maxLength: 500, description: Printed above the table in a PDF; sheet name in an XLSX; base of the file name}
+        columns:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items: {type: string, minLength: 1, maxLength: 500}
+        rows:
+          type: array
+          maxItems: 5000
+          items:
+            type: array
+            items: {type: string, maxLength: 500}
+          description: Each row has exactly one text cell per column
+
 security:
   - bearerAuth: []

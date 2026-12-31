@@ -30,4 +30,7 @@ use (
 	./modules/favorite
 	./modules/apitoken
 	./modules/kanban
+	./modules/meeting
+	./modules/document
+	./modules/chat
 )
