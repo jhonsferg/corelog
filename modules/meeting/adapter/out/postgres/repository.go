@@ -527,17 +527,24 @@ WHERE id = $1 AND status = 'admitted' AND consumed_at IS NULL`, requestID, at)
 }
 
 // PendingLobby implements port.Repository.
-func (r *Repository) PendingLobby(ctx context.Context, roomID uuid.UUID) ([]domain.LobbyRequest, error) {
-	var rows []lobbyRow
+func (r *Repository) PendingLobby(ctx context.Context, roomID uuid.UUID) ([]port.LobbyRequestRow, error) {
+	type row struct {
+		lobbyRow
+		Name sql.NullString `db:"name"`
+	}
+	var rows []row
 	err := sqlx.SelectContext(ctx, r.q(ctx), &rows, `
-SELECT `+lobbyColumns+` FROM meeting_lobby_requests
-WHERE room_id = $1 AND status = 'pending' ORDER BY requested_at, id`, roomID)
+SELECT x.*, COALESCE(u.name, x.guest_name, '') AS name
+FROM (SELECT `+lobbyColumns+` FROM meeting_lobby_requests
+      WHERE room_id = $1 AND status = 'pending') x
+LEFT JOIN users u ON u.id = x.user_id
+ORDER BY x.requested_at, x.id`, roomID)
 	if err != nil {
 		return nil, err
 	}
-	out := make([]domain.LobbyRequest, 0, len(rows))
-	for _, row := range rows {
-		out = append(out, *row.toDomain())
+	out := make([]port.LobbyRequestRow, 0, len(rows))
+	for _, rw := range rows {
+		out = append(out, port.LobbyRequestRow{LobbyRequest: *rw.toDomain(), Name: rw.Name.String})
 	}
 	return out, nil
 }
