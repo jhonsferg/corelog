@@ -3,6 +3,7 @@ package importexport
 
 import (
 	httpadapter "github.com/jhonsferg/corelog/modules/importexport/adapter/in/http"
+	"github.com/jhonsferg/corelog/modules/importexport/adapter/out/source"
 	"github.com/jhonsferg/corelog/modules/importexport/application/usecase"
 )
 
@@ -12,8 +13,12 @@ type Module struct {
 	Handler *httpadapter.Handler
 }
 
-// NewModule wires the use cases.
+// NewModule wires the use cases. Without an explicit source parser, the exports of the supported tools are read by
+// the built-in registry.
 func NewModule(deps usecase.Deps, jwtSecret string) *Module {
+	if deps.Sources == nil {
+		deps.Sources = source.Registry{}
+	}
 	service := usecase.NewService(deps)
 	return &Module{Service: service, Handler: httpadapter.NewHandler(service, jwtSecret)}
 }
