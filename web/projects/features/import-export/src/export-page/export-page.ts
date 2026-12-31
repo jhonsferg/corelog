@@ -4,6 +4,7 @@ import {
   ImportExportApiService,
   asApiError,
   downloadFile,
+  injectMessages,
   type DownloadedFile,
 } from '@corelog/core';
 import { CoreqlField } from '@corelog/ui/coreql-field';
@@ -15,15 +16,21 @@ import { firstValueFrom } from 'rxjs';
 
 import { formatBytes } from '../import-flow';
 
-type Kind = 'csv' | 'json';
+import { EXPORT_PAGE_MESSAGES } from './export-page.messages';
 
-/** Spanish text for the answers the export endpoints give when a size cap or a bad filter stops the download. */
-export function exportErrorMessage(status: number, code: string, fallback: string): string {
-  if (status === 422 && code.includes('too_large')) {
-    return 'El proyecto es demasiado grande para exportarlo de una vez. Usa un filtro para reducir las incidencias.';
-  }
-  if (status === 422) return `${fallback} Revisa el filtro CoreQL.`;
-  if (status === 403) return 'No tienes permiso para exportar este proyecto.';
+type Kind = 'csv' | 'json';
+export type ExportPageTexts = typeof EXPORT_PAGE_MESSAGES.es;
+
+/** Text for the answers the export endpoints give when a size cap or a bad filter stops the download. */
+export function exportErrorMessage(
+  status: number,
+  code: string,
+  fallback: string,
+  texts: ExportPageTexts,
+): string {
+  if (status === 422 && code.includes('too_large')) return texts.tooLarge;
+  if (status === 422) return texts.invalidFilter(fallback);
+  if (status === 403) return texts.forbidden;
   return fallback;
 }
 
@@ -41,6 +48,7 @@ export function exportErrorMessage(status: number, code: string, fallback: strin
 export class ExportPage {
   private readonly api = inject(ImportExportApiService);
   private readonly current = inject(CurrentProjectStore);
+  protected readonly t = injectMessages(EXPORT_PAGE_MESSAGES);
 
   protected readonly filter = signal('');
   protected readonly busy = signal<Kind | null>(null);
@@ -74,7 +82,7 @@ export class ExportPage {
       const failed = asApiError(failure);
       this.error.set({
         kind,
-        message: exportErrorMessage(failed.status, failed.code, failed.message),
+        message: exportErrorMessage(failed.status, failed.code, failed.message, this.t()),
       });
     } finally {
       this.busy.set(null);
