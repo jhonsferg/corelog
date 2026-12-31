@@ -121,7 +121,8 @@ func (s *Service) SetCardAssignees(ctx context.Context, userID, cardID uuid.UUID
 	if len(ids) > domain.MaxAssigneesPerCard {
 		return domain.ErrLimit
 	}
-	_, err := s.withCard(ctx, userID, cardID, func(ctx context.Context, card *domain.Card) error {
+	var added []uuid.UUID
+	card, err := s.withCard(ctx, userID, cardID, func(ctx context.Context, card *domain.Card) error {
 		for _, id := range ids {
 			if _, _, err := s.access(ctx, id, card.BoardID, domain.RoleViewer, false); err == domain.ErrBoardNotFound {
 				return domain.Invalid("user_ids", "la persona no puede ver el tablero")
@@ -129,12 +130,39 @@ func (s *Service) SetCardAssignees(ctx context.Context, userID, cardID uuid.UUID
 				return err
 			}
 		}
+		added = newcomers(card.AssigneeIDs, ids, userID)
 		if err := s.repo.SetCardAssignees(ctx, cardID, ids); err != nil {
 			return err
 		}
 		return s.record(ctx, card.BoardID, &card.ID, userID, domain.ActionCardAssigned, card.Title)
 	})
-	return err
+	if err != nil {
+		return err
+	}
+	s.notifyUsers(ctx, added, kindAssigned, cardMessage(assignedPrefix, card.Title), cardLink(card.BoardID, card.ID))
+	return nil
+}
+
+// newcomers returns the people of ids who are not in before and are not the actor.
+func newcomers(before, ids []uuid.UUID, actor uuid.UUID) []uuid.UUID {
+	var out []uuid.UUID
+	for _, id := range ids {
+		if id != actor && !slices.Contains(before, id) {
+			out = append(out, id)
+		}
+	}
+	return out
+}
+
+// without returns the people of ids except the one named by skip.
+func without(ids []uuid.UUID, skip uuid.UUID) []uuid.UUID {
+	out := make([]uuid.UUID, 0, len(ids))
+	for _, id := range ids {
+		if id != skip {
+			out = append(out, id)
+		}
+	}
+	return out
 }
 
 // SetCardDue sets or clears the due date of a card and whether it is done.
@@ -268,6 +296,7 @@ func (s *Service) CreateComment(ctx context.Context, userID, cardID uuid.UUID, b
 	}
 	now := s.clock.Now()
 	comment := domain.Comment{ID: uuid.New(), CardID: cardID, AuthorID: &userID, Body: body, CreatedAt: now, UpdatedAt: now}
+	var target domain.Card
 	_, err = s.withCard(ctx, userID, cardID, func(ctx context.Context, card *domain.Card) error {
 		if err := s.repo.InsertComment(ctx, comment); err != nil {
 			return err
@@ -275,10 +304,16 @@ func (s *Service) CreateComment(ctx context.Context, userID, cardID uuid.UUID, b
 		if err := s.record(ctx, card.BoardID, &card.ID, userID, domain.ActionCommentAdded, card.Title); err != nil {
 			return err
 		}
+		target = *card
 		comment, err = s.repo.Comment(ctx, comment.ID)
 		return err
 	})
-	return comment, err
+	if err != nil {
+		return comment, err
+	}
+	others := s.visibleTo(ctx, target.BoardID, without(target.AssigneeIDs, userID))
+	s.notifyUsers(ctx, others, kindComment, cardMessage(commentPrefix, target.Title), cardLink(target.BoardID, target.ID))
+	return comment, nil
 }
 
 // onComment runs fn on a comment. Authors manage their own; with ownerToo, board owners may as well.
