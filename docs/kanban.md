@@ -40,7 +40,7 @@ flowchart TD
 | Role | Can |
 | --- | --- |
 | viewer | read the board, its cards and its members |
-| editor | add, change, move, archive and delete lists and cards, with their labels, people, dates, checklists and comments |
+| editor | add, change, move and archive lists, add, change, move, archive and delete cards, with their labels, people, dates, checklists and comments |
 | owner | change, archive and delete the board and manage its members |
 
 Only editors comment; authors edit their comments, and board owners may delete any. A person can be put in charge of a card only if they can see the board. Guests cannot create boards. The creator of a board owns it, and a board always keeps at least one explicit owner.
