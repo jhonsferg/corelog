@@ -69,7 +69,10 @@ export class ProjectSettingsShell {
   protected readonly t = injectMessages(PROJECT_SETTINGS_SHELL_MESSAGES);
 
   protected readonly sections = computed<SettingsSection[]>(() =>
-    SETTINGS_SECTION_KEYS.map((section) => ({ ...section, label: this.t().sections[section.path] })),
+    SETTINGS_SECTION_KEYS.map((section) => ({
+      ...section,
+      label: this.t().sections[section.path],
+    })),
   );
 
   protected readonly loaded = computed(
