@@ -1,34 +1,23 @@
 <app-page-container variant="wide" pageName="kanban" [ready]="boards() !== null || failed()">
-  <app-page-header
-    title="Kanban"
-    subtitle="Tableros ligeros para organizar el trabajo de cualquier equipo."
-  >
+  <app-page-header [title]="t().title" [subtitle]="t().subtitle">
     <div appPageHeaderActions class="boards-page__actions">
       <p-button
-        [label]="archived() ? 'Ver activos' : 'Ver archivados'"
+        [label]="archived() ? t().showActive : t().showArchived"
         severity="secondary"
         [text]="true"
         (onClick)="archived.set(!archived())"
       />
-      <p-button label="Nuevo tablero" icon="pi pi-plus" (onClick)="creating.set(true)" />
+      <p-button [label]="t().newBoard" icon="pi pi-plus" (onClick)="creating.set(true)" />
     </div>
   </app-page-header>
 
   @if (failed()) {
-    <app-error-state
-      message="No se pudieron cargar los tableros."
-      [canRetry]="true"
-      (retry)="load()"
-    />
+    <app-error-state [message]="t().failed" [canRetry]="true" (retry)="load()" />
   } @else if (boards(); as list) {
     @if (list.length === 0) {
       <app-empty-state
-        [title]="archived() ? 'No hay tableros archivados' : 'Aún no hay tableros'"
-        [description]="
-          archived()
-            ? 'Los tableros que archives aparecerán aquí.'
-            : 'Crea el primero para repartir el trabajo en listas y tarjetas.'
-        "
+        [title]="archived() ? t().noArchived : t().noBoards"
+        [description]="archived() ? t().archivedHint : t().firstHint"
       />
     } @else {
       <ul class="boards-page__grid">
@@ -42,7 +31,7 @@
               <span class="boards-page__description">{{ board.description }}</span>
               @if (board.visibility === 'private') {
                 <span class="boards-page__badge">
-                  <i class="pi pi-lock" aria-hidden="true"></i> Privado
+                  <i class="pi pi-lock" aria-hidden="true"></i> {{ t().private }}
                 </span>
               }
             </a>
