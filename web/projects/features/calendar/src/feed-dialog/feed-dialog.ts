@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
-import type { CalendarFeedSecret, CalendarFeedState } from '@corelog/core';
+import { injectMessages, type CalendarFeedSecret, type CalendarFeedState } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { Button } from 'primeng/button';
+
+import { FEED_DIALOG_MESSAGES } from './feed-dialog.messages';
 
 /**
  * Subscription to the personal calendar from another app (an ICS feed). The address is shown a single time,
@@ -26,6 +28,7 @@ export class FeedDialog {
   readonly revoke = output<void>();
   readonly closeRequested = output<void>();
 
+  protected readonly t = injectMessages(FEED_DIALOG_MESSAGES);
   protected readonly copied = signal(false);
 
   protected async copy(url: string): Promise<void> {
