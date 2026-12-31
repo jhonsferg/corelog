@@ -5,6 +5,7 @@ import {
   COMMUNICATIONS_SLUG,
   ConsentStore,
   LegalStore,
+  injectMessages,
   type AcceptedConsent,
   type LegalDocumentSummary,
 } from '@corelog/core';
@@ -13,6 +14,8 @@ import { Section } from '@corelog/ui/section';
 import { ToneTag } from '@corelog/ui/tone-tag';
 import { Button } from 'primeng/button';
 import { ToggleSwitch } from 'primeng/toggleswitch';
+
+import { PRIVACY_SECTION_MESSAGES } from './privacy-section.messages';
 
 interface DocumentRow {
   readonly document: LegalDocumentSummary;
@@ -35,6 +38,7 @@ export class ProfilePrivacySection {
   private readonly legal = inject(LegalStore);
   private readonly consents = inject(ConsentStore);
 
+  protected readonly t = injectMessages(PRIVACY_SECTION_MESSAGES);
   protected readonly loading = this.consents.loading;
   protected readonly failure = signal<string | null>(null);
   protected readonly reading = signal<string | null>(null);
@@ -77,7 +81,7 @@ export class ProfilePrivacySection {
         await this.consents.revoke(document.slug);
       }
     } catch {
-      this.failure.set('No se pudo guardar tu elección. Inténtalo de nuevo.');
+      this.failure.set(this.t().saveFailed);
       await this.consents.load();
     }
   }
