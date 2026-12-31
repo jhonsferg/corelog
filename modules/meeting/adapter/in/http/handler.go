@@ -267,6 +267,20 @@ func (h *Handler) LobbyJoin(w http.ResponseWriter, r *http.Request) {
 	httpresponse.JSON(w, status, out)
 }
 
+// LobbyRequests handles GET /meetings/{slug}/lobby/requests: the host and co-host list who is waiting.
+func (h *Handler) LobbyRequests(w http.ResponseWriter, r *http.Request) {
+	actorID, ok := actor(w, r)
+	if !ok {
+		return
+	}
+	rows, err := h.svc.LobbyRequests(r.Context(), actorID, slugOf(r))
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	httpresponse.JSON(w, http.StatusOK, toLobbyRequestResponses(rows))
+}
+
 // Decide handles the admit and deny endpoints of the lobby.
 func (h *Handler) Decide(admit bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
