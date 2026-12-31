@@ -63,10 +63,7 @@ function participant(role: MeetingParticipant['role']): MeetingParticipant {
 }
 
 /** Joins a room whose media call connects at once, as the signed-in member `role`. */
-async function enterCall(
-  store: MeetingRoomStore,
-  role: MeetingParticipant['role'],
-): Promise<void> {
+async function enterCall(store: MeetingRoomStore, role: MeetingParticipant['role']): Promise<void> {
   vi.spyOn(store.call, 'connect').mockResolvedValue(undefined);
   vi.spyOn(store.call, 'disconnect').mockResolvedValue(undefined);
   store.load('abcdefgh2345');
