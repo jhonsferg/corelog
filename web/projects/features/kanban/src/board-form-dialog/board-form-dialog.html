@@ -1,0 +1,60 @@
+<app-dialog
+  [open]="open()"
+  [heading]="board() ? 'Ajustes del tablero' : 'Nuevo tablero'"
+  (closeRequested)="closed.emit()"
+>
+  <form id="kanban-board-form" class="board-form" [formGroup]="form" (ngSubmit)="submit()">
+    <label class="board-form__field">
+      <span class="board-form__label">Nombre</span>
+      <input pInputText formControlName="name" maxlength="120" required />
+    </label>
+    @if (form.controls.name.touched && !form.controls.name.value.trim()) {
+      <p class="board-form__error" role="alert">El nombre es obligatorio.</p>
+    }
+    <label class="board-form__field">
+      <span class="board-form__label">Descripción</span>
+      <textarea pTextarea formControlName="description" rows="3" maxlength="2000"></textarea>
+    </label>
+    <div class="board-form__field">
+      <span class="board-form__label" id="kanban-visibility">Quién puede verlo</span>
+      <app-select-field
+        formControlName="visibility"
+        ariaLabelledBy="kanban-visibility"
+        [options]="visibilities"
+      />
+    </div>
+    <div class="board-form__field">
+      <span class="board-form__label" id="kanban-background">Color</span>
+      <app-select-field
+        formControlName="background"
+        ariaLabelledBy="kanban-background"
+        [options]="backgrounds"
+      />
+    </div>
+  </form>
+
+  <div class="board-form__footer" dialogFooter>
+    @if (board(); as current) {
+      <p-button
+        [label]="current.archived ? 'Recuperar' : 'Archivar'"
+        severity="secondary"
+        [text]="true"
+        (onClick)="archiveToggled.emit()"
+      />
+      <p-button
+        label="Eliminar"
+        severity="danger"
+        [text]="true"
+        (onClick)="deleteRequested.emit()"
+      />
+    }
+    <span class="board-form__spacer"></span>
+    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="closed.emit()" />
+    <p-button
+      type="submit"
+      [label]="board() ? 'Guardar' : 'Crear tablero'"
+      [loading]="saving()"
+      (onClick)="submit()"
+    />
+  </div>
+</app-dialog>
