@@ -1,0 +1,13 @@
+// Accent of each board colour. The colours without a note token use the closest one or the text colour.
+$accents: (
+  'blue': var(--cl-note-blue-accent),
+  'sky': var(--cl-brand),
+  'green': var(--cl-note-green-accent),
+  'lime': var(--cl-note-green),
+  'yellow': var(--cl-note-yellow-accent),
+  'orange': var(--cl-note-orange-accent),
+  'red': var(--cl-note-red-accent),
+  'pink': var(--cl-note-pink-accent),
+  'purple': var(--cl-note-purple-accent),
+  'black': var(--cl-text),
+);

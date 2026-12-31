@@ -1,0 +1,201 @@
+<app-page-container variant="wide" pageName="kanban-board" [ready]="board() !== null || failed()">
+  @if (failed()) {
+    <app-error-state
+      message="No se pudo abrir el tablero. Puede que no exista o que no tengas acceso."
+      [canRetry]="true"
+      (retry)="load()"
+    />
+    <p><a routerLink="/kanban">Volver a los tableros</a></p>
+  } @else if (board(); as current) {
+    <app-page-header [title]="current.name" [subtitle]="current.description">
+      <div appPageHeaderActions class="board-page__actions">
+        <p-button label="Tableros" icon="pi pi-arrow-left" [text]="true" routerLink="/kanban" />
+        <p-button
+          label="Miembros"
+          icon="pi pi-users"
+          severity="secondary"
+          (onClick)="membersOpen.set(true)"
+        />
+        <p-button
+          label="Archivados"
+          icon="pi pi-inbox"
+          severity="secondary"
+          (onClick)="archivedOpen.set(true)"
+        />
+        @if (current.role === 'owner') {
+          <p-button
+            label="Ajustes"
+            icon="pi pi-cog"
+            severity="secondary"
+            (onClick)="settingsOpen.set(true)"
+          />
+        }
+      </div>
+    </app-page-header>
+
+    @if (current.archived) {
+      <p class="board-page__notice" role="status">Este tablero está archivado.</p>
+    } @else if (current.role === 'viewer') {
+      <p class="board-page__notice" role="status">Puedes ver este tablero, pero no modificarlo.</p>
+    }
+
+    <div
+      class="board-page__lists"
+      cdkDropList
+      cdkDropListOrientation="horizontal"
+      [cdkDropListDisabled]="!editable()"
+      (cdkDropListDropped)="dropList($event)"
+    >
+      @for (list of lists(); track list.id) {
+        <section class="board-page__list" cdkDrag [attr.aria-label]="list.name">
+          <header class="board-page__list-header" cdkDragHandle>
+            @if (renaming() === list.id) {
+              <input
+                #name
+                pInputText
+                class="board-page__input"
+                aria-label="Nombre de la lista"
+                maxlength="120"
+                [value]="list.name"
+                (keydown.enter)="rename(list, name.value)"
+                (keydown.escape)="renaming.set(null)"
+                (blur)="rename(list, name.value)"
+              />
+            } @else {
+              <h2 class="board-page__list-name">{{ list.name }}</h2>
+              @if (editable()) {
+                <p-button
+                  icon="pi pi-pencil"
+                  severity="secondary"
+                  [text]="true"
+                  size="small"
+                  [ariaLabel]="'Cambiar el nombre de ' + list.name"
+                  (onClick)="renaming.set(list.id)"
+                />
+                <p-button
+                  icon="pi pi-inbox"
+                  severity="secondary"
+                  [text]="true"
+                  size="small"
+                  [ariaLabel]="'Archivar la lista ' + list.name"
+                  (onClick)="archiveList(list)"
+                />
+              }
+            }
+          </header>
+
+          <div
+            class="board-page__cards"
+            cdkDropList
+            [id]="'cards-' + list.id"
+            [cdkDropListData]="list.id"
+            [cdkDropListConnectedTo]="listIds()"
+            [cdkDropListDisabled]="!editable()"
+            (cdkDropListDropped)="dropCard($event)"
+          >
+            @for (card of list.cards; track card.id) {
+              <button
+                type="button"
+                class="board-page__card"
+                cdkDrag
+                [cdkDragData]="card"
+                (click)="openCardId.set(card.id)"
+              >
+                <span class="board-page__card-title">{{ card.title }}</span>
+                @if (card.description) {
+                  <i
+                    class="pi pi-align-left board-page__card-mark"
+                    aria-label="Con descripción"
+                  ></i>
+                }
+              </button>
+            }
+          </div>
+
+          @if (editable()) {
+            @if (addingTo() === list.id) {
+              <input
+                #title
+                pInputText
+                class="board-page__input"
+                placeholder="Título y Enter"
+                aria-label="Título de la tarjeta nueva"
+                maxlength="200"
+                (keydown.enter)="addCard(list, title)"
+                (keydown.escape)="addingTo.set(null)"
+              />
+            } @else {
+              <p-button
+                label="Añadir tarjeta"
+                icon="pi pi-plus"
+                severity="secondary"
+                [text]="true"
+                (onClick)="addingTo.set(list.id)"
+              />
+            }
+          }
+        </section>
+      }
+
+      @if (editable()) {
+        <div class="board-page__new-list">
+          <input
+            #newList
+            pInputText
+            class="board-page__input"
+            placeholder="Nueva lista y Enter"
+            aria-label="Nombre de la lista nueva"
+            maxlength="120"
+            (keydown.enter)="addList(newList)"
+          />
+        </div>
+      }
+    </div>
+
+    <app-card-panel
+      [card]="openCard()"
+      [lists]="lists()"
+      [editable]="editable()"
+      [saving]="saving()"
+      (saved)="saveCard($event)"
+      (archiveRequested)="archiveCard()"
+      (deleteRequested)="askDeleteCard()"
+      (closed)="openCardId.set(null)"
+    />
+    <app-board-form-dialog
+      [open]="settingsOpen()"
+      [board]="current"
+      (saved)="saveBoard($event)"
+      (archiveToggled)="toggleArchived()"
+      (deleteRequested)="askDeleteBoard()"
+      (closed)="settingsOpen.set(false)"
+    />
+    <app-members-dialog
+      [open]="membersOpen()"
+      [board]="current"
+      (changed)="load()"
+      (closed)="membersOpen.set(false)"
+    />
+    <app-archived-dialog
+      [open]="archivedOpen()"
+      [lists]="current.lists"
+      [editable]="editable()"
+      (listRestored)="restoreList($event)"
+      (cardRestored)="restoreCard($event)"
+      (closed)="archivedOpen.set(false)"
+    />
+    <app-confirm-modal
+      [open]="pendingDelete() !== null"
+      [title]="pendingDelete()?.kind === 'board' ? 'Eliminar tablero' : 'Eliminar tarjeta'"
+      [description]="
+        'Se eliminará «' + (pendingDelete()?.name ?? '') + '» y no se podrá recuperar.'
+      "
+      confirmText="Eliminar"
+      [danger]="true"
+      (confirmed)="confirmDelete()"
+      (cancelled)="pendingDelete.set(null)"
+    />
+  } @else {
+    <app-loading-skeleton variant="card" />
+  }
+</app-page-container>

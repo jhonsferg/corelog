@@ -1,0 +1,23 @@
+<app-dialog [open]="open()" heading="Archivados" (closeRequested)="closed.emit()">
+  <div class="archived-dialog">
+    @for (list of archivedLists(); track list.id) {
+      <div class="archived-dialog__row">
+        <span class="archived-dialog__name">Lista: {{ list.name }}</span>
+        @if (editable()) {
+          <p-button label="Recuperar" [text]="true" (onClick)="listRestored.emit(list.id)" />
+        }
+      </div>
+    }
+    @for (entry of archivedCards(); track entry.card.id) {
+      <div class="archived-dialog__row">
+        <span class="archived-dialog__name">{{ entry.card.title }} ({{ entry.list }})</span>
+        @if (editable()) {
+          <p-button label="Recuperar" [text]="true" (onClick)="cardRestored.emit(entry.card)" />
+        }
+      </div>
+    }
+    @if (archivedLists().length === 0 && archivedCards().length === 0) {
+      <p class="archived-dialog__empty">No hay nada archivado.</p>
+    }
+  </div>
+</app-dialog>

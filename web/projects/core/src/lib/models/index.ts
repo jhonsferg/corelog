@@ -14,6 +14,7 @@ export * from './calendar.model';
 export * from './dashboard.model';
 export * from './notification.model';
 export * from './search.model';
+export * from './kanban.model';
 export * from './note.model';
 export * from './workflow.model';
 export * from './issue-view.model';

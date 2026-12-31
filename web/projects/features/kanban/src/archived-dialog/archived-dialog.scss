@@ -1,0 +1,21 @@
+@use '../../../../ui/styles/mixins' as m;
+
+.archived-dialog {
+  @include m.flex-column(2);
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cl-space-2);
+  }
+
+  &__name {
+    overflow-wrap: anywhere;
+  }
+
+  &__empty {
+    margin: 0;
+    color: var(--cl-text-subtle);
+  }
+}

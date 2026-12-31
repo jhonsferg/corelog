@@ -1,0 +1,49 @@
+<app-side-panel
+  size="md"
+  [open]="card() !== null"
+  [heading]="editable() ? 'Editar tarjeta' : 'Tarjeta'"
+  (closeRequested)="closed.emit()"
+>
+  @if (card()) {
+    <form class="card-panel" [formGroup]="form" (ngSubmit)="submit()">
+      <label class="card-panel__field">
+        <span class="card-panel__label">Título</span>
+        <input pInputText formControlName="title" maxlength="200" required />
+      </label>
+      <label class="card-panel__field">
+        <span class="card-panel__label">Descripción</span>
+        <textarea pTextarea formControlName="description" rows="8" maxlength="10000"></textarea>
+      </label>
+      <div class="card-panel__field">
+        <span class="card-panel__label" id="kanban-card-list">Lista</span>
+        <app-select-field
+          formControlName="listId"
+          ariaLabelledBy="kanban-card-list"
+          [options]="options()"
+        />
+      </div>
+    </form>
+  }
+
+  <div class="card-panel__footer" panelFooter>
+    @if (editable()) {
+      <p-button
+        label="Archivar"
+        severity="secondary"
+        [text]="true"
+        (onClick)="archiveRequested.emit()"
+      />
+      <p-button
+        label="Eliminar"
+        severity="danger"
+        [text]="true"
+        (onClick)="deleteRequested.emit()"
+      />
+      <span class="card-panel__spacer"></span>
+      <p-button label="Guardar" [loading]="saving()" (onClick)="submit()" />
+    } @else {
+      <span class="card-panel__spacer"></span>
+      <p-button label="Cerrar" severity="secondary" (onClick)="closed.emit()" />
+    }
+  </div>
+</app-side-panel>

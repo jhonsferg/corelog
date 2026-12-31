@@ -1,0 +1,35 @@
+@use '../../../../ui/styles/mixins' as m;
+
+.members-dialog {
+  @include m.flex-column(4);
+
+  &__hint {
+    margin: 0;
+    color: var(--cl-text-subtle);
+  }
+
+  &__list {
+    @include m.flex-column(2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__row,
+  &__add {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cl-space-2);
+  }
+
+  &__name,
+  &__person {
+    flex: 1 1 10rem;
+    overflow-wrap: anywhere;
+  }
+
+  &__role {
+    width: 9rem;
+  }
+}
