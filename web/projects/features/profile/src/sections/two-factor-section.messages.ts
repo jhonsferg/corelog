@@ -4,7 +4,8 @@ export const TWO_FACTOR_SECTION_MESSAGES = defineMessages(
   {
     title: 'Verificación en dos pasos',
     description:
-      'Pide un código de tu aplicación de autenticación además de la contraseña al iniciar sesión.',
+      'Pide un código de tu aplicación de autenticación además de la contraseña ' +
+      'al iniciar sesión.',
     statusLabel: 'Estado',
     enabled: 'Activada',
     disabled: 'Desactivada',
