@@ -185,12 +185,7 @@ export function calendarLabels(texts: CalendarLabelTexts, language: Language): C
         year: 'numeric',
       }),
     ariaLabel: (item) =>
-      texts.itemAria(
-        kinds[item.kind].label,
-        item.title,
-        timeLabel(item),
-        item.projectKey || null,
-      ),
+      texts.itemAria(kinds[item.kind].label, item.title, timeLabel(item), item.projectKey || null),
   };
 }
 
