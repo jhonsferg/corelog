@@ -11,17 +11,8 @@
           comment.body
         }}</textarea>
         <div class="card-comments__actions">
-          <p-button
-            [label]="t().saveComment"
-            size="small"
-            (onClick)="save(comment.id, edit)"
-          />
-          <p-button
-            [label]="t().cancel"
-            size="small"
-            [text]="true"
-            (onClick)="editing.set(null)"
-          />
+          <p-button [label]="t().saveComment" size="small" (onClick)="save(comment.id, edit)" />
+          <p-button [label]="t().cancel" size="small" [text]="true" (onClick)="editing.set(null)" />
         </div>
       } @else {
         <p class="card-comments__body">{{ comment.body }}</p>
