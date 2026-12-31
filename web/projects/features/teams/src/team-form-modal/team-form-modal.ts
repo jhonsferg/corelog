@@ -18,6 +18,7 @@ import {
   UNSAVED_CONFIRM_TEXT,
   UNSAVED_DESCRIPTION,
   UNSAVED_TITLE,
+  injectMessages,
   isApiError,
   resolveAvatarColor,
   warnBeforeUnload,
@@ -28,16 +29,12 @@ import { Dialog } from '@corelog/ui/dialog';
 
 import { messageOf } from '../shared/team-messages';
 import {
-  TEAM_DESCRIPTION_LENGTH_MESSAGE,
   TEAM_DESCRIPTION_MAX_LENGTH,
-  TEAM_NAME_HELP,
-  TEAM_NAME_LENGTH_MESSAGE,
-  TEAM_NAME_TAKEN_MESSAGE,
-  TEAM_SAVE_FALLBACK_MESSAGE,
   TeamFormInitial,
   TeamFormValues,
   teamNameValidator,
 } from './team-form';
+import { TEAM_FORM_MODAL_MESSAGES } from './team-form-modal.messages';
 
 /**
  * Create and edit form of a team, in a dialog. Server errors are shown where they belong: team.name_taken on
@@ -65,7 +62,7 @@ export class TeamFormModal {
   protected readonly unsavedDescription = UNSAVED_DESCRIPTION;
   protected readonly unsavedConfirm = UNSAVED_CONFIRM_TEXT;
   protected readonly unsavedCancel = UNSAVED_CANCEL_TEXT;
-  protected readonly nameHelp = TEAM_NAME_HELP;
+  protected readonly t = injectMessages(TEAM_FORM_MODAL_MESSAGES);
 
   protected readonly form = new FormGroup({
     name: new FormControl('', { nonNullable: true, validators: [teamNameValidator] }),
@@ -102,15 +99,13 @@ export class TeamFormModal {
   protected nameError(): string | null {
     const control = this.form.controls.name;
     if (control.hasError('server')) return control.getError('server');
-    return this.submitted() && control.hasError('length') ? TEAM_NAME_LENGTH_MESSAGE : null;
+    return this.submitted() && control.hasError('length') ? this.t().nameLength : null;
   }
 
   protected descriptionError(): string | null {
     const control = this.form.controls.description;
     if (control.hasError('server')) return control.getError('server');
-    return this.submitted() && control.hasError('maxlength')
-      ? TEAM_DESCRIPTION_LENGTH_MESSAGE
-      : null;
+    return this.submitted() && control.hasError('maxlength') ? this.t().descriptionLength : null;
   }
 
   /** Cancel, the close icon and Escape all come through here: unsaved edits ask first. */
@@ -152,11 +147,11 @@ export class TeamFormModal {
   private showSaveError(error: unknown): void {
     if (isApiError(error) && error.code === 'team.name_taken') {
       const name = this.form.controls.name;
-      name.setErrors({ ...name.errors, server: TEAM_NAME_TAKEN_MESSAGE });
+      name.setErrors({ ...name.errors, server: this.t().nameTaken });
       name.markAsTouched();
       return;
     }
-    this.serverError.set(messageOf(error, TEAM_SAVE_FALLBACK_MESSAGE));
+    this.serverError.set(messageOf(error, this.t().saveFallback));
   }
 
   private resetForm(): void {
