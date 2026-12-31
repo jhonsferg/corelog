@@ -267,7 +267,7 @@ export function zonedToIso(date: string, time: string, timeZone: string): string
   const [year, month, day] = date.split('-').map(Number);
   const [hour, minute] = time.split(':').map(Number);
   const wall = Date.UTC(year, month - 1, day, hour, minute);
-  let instant = wall;
+  let instant: number;
   try {
     // Two passes settle the offset around a daylight saving change.
     instant = wall - zoneOffsetMinutes(timeZone, new Date(wall)) * 60_000;
