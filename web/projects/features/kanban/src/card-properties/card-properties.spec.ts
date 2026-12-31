@@ -6,6 +6,7 @@ import {
   KanbanCard,
   NotificationService,
   OrganizationApiService,
+  TeamApiService,
 } from '@corelog/core';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -89,10 +90,15 @@ describe('CardProperties', () => {
           useValue: {
             deleteLabel,
             listMembers: () => of([]),
+            listTeams: () => of([]),
             setCardLabels: vi.fn(() => of(null)),
           },
         },
         { provide: OrganizationApiService, useValue: { listMembers: () => of([]) } },
+        {
+          provide: TeamApiService,
+          useValue: { listMembers: () => of([]), listOrganizationPeople: () => of([]) },
+        },
         { provide: NotificationService, useValue: { error: vi.fn() } },
       ],
     });
