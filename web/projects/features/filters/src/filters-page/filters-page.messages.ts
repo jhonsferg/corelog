@@ -1,0 +1,76 @@
+import { defineMessages } from '@corelog/core';
+
+export const FILTERS_PAGE_MESSAGES = defineMessages(
+  {
+    title: 'Filtros',
+    subtitle: 'Tus búsquedas guardadas y las que comparten contigo.',
+    scopes: {
+      all: 'Todos',
+      mine: 'Míos',
+      shared: 'Compartidos conmigo',
+      favorite: 'Favoritos',
+    },
+    listLabel: 'Lista de filtros',
+    columns: {
+      name: 'Nombre',
+      query: 'Consulta',
+      owner: 'Propietario',
+      access: 'Acceso',
+      subscription: 'Suscripción',
+    },
+    access: {
+      owner: 'Propietario',
+      edit: 'Puede editar',
+      view: 'Solo lectura',
+    },
+    open: 'Abrir',
+    editSubscription: 'Editar suscripción',
+    subscribe: 'Suscribirme',
+    share: 'Compartir',
+    delete: 'Eliminar',
+    subscriptionActive: 'Activa',
+    deleted: 'Filtro eliminado',
+    deleteTitle: 'Eliminar filtro',
+    deleteDescription: (name: string) =>
+      `Se eliminará «${name}» junto con sus comparticiones y suscripciones.`,
+    emptyTitle: 'Aún no hay filtros',
+    emptyDescription: 'Guarda una búsqueda desde el navegador de incidencias para verla aquí.',
+    goToIssues: 'Ir a incidencias',
+  },
+  {
+    title: 'Filters',
+    subtitle: 'Your saved searches and the ones shared with you.',
+    scopes: {
+      all: 'All',
+      mine: 'Mine',
+      shared: 'Shared with me',
+      favorite: 'Favorites',
+    },
+    listLabel: 'Filter list',
+    columns: {
+      name: 'Name',
+      query: 'Query',
+      owner: 'Owner',
+      access: 'Access',
+      subscription: 'Subscription',
+    },
+    access: {
+      owner: 'Owner',
+      edit: 'Can edit',
+      view: 'Read only',
+    },
+    open: 'Open',
+    editSubscription: 'Edit subscription',
+    subscribe: 'Subscribe',
+    share: 'Share',
+    delete: 'Delete',
+    subscriptionActive: 'Active',
+    deleted: 'Filter deleted',
+    deleteTitle: 'Delete filter',
+    deleteDescription: (name: string) =>
+      `«${name}» will be deleted along with its shares and subscriptions.`,
+    emptyTitle: 'There are no filters yet',
+    emptyDescription: 'Save a search from the issue browser to see it here.',
+    goToIssues: 'Go to issues',
+  },
+);
