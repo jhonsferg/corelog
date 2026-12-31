@@ -337,6 +337,14 @@ Production deployment (compose, variables, upgrading from the previous version, 
 - Frontend: each component has its `.html` template and `.scss` styles in their own files, using BEM and the `--cl-*` tokens; imports use the workspace aliases (`@corelog/core`, `@corelog/ui/<name>`, `@corelog/features/<name>`).
 - Code, commit messages, documentation and user-facing text are written in English.
 
+## Contributing
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests, branch and commit conventions and the pull request process. Report security vulnerabilities as described in [SECURITY.md](SECURITY.md), and follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## License
+
+CoreLog is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). See [LICENSE](LICENSE). Contributions are accepted under the same license.
+
 ## Original team
 
 Group 11, Development Tools course (UTP).
