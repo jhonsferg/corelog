@@ -34,6 +34,18 @@
           severity="secondary"
           (onClick)="exportBoard()"
         />
+        <p-button
+          label="Exportar a PDF"
+          icon="pi pi-file-pdf"
+          severity="secondary"
+          (onClick)="exportPdf()"
+        />
+        <p-button
+          label="Exportar a Excel"
+          icon="pi pi-file-excel"
+          severity="secondary"
+          (onClick)="exportExcel()"
+        />
         @if (current.role === 'owner') {
           <p-button
             label="Ajustes"

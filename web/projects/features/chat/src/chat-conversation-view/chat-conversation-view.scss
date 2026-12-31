@@ -1,0 +1,167 @@
+@use '../../../../ui/styles/mixins' as m;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.chat-view {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: var(--cl-space-2);
+    padding: var(--cl-space-2) var(--cl-space-3);
+    border-bottom: 1px solid var(--cl-border);
+    background: var(--cl-bg-surface);
+  }
+
+  // Shown on phones only, where the list and the conversation take turns.
+  &__back {
+    @include m.touch-target;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--cl-radius-md);
+    background: transparent;
+    color: var(--cl-text);
+    cursor: pointer;
+  }
+
+  &__heading {
+    min-width: 0;
+  }
+
+  &__title {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--cl-font-h3);
+  }
+
+  &__meta {
+    margin: 0;
+    font-size: var(--cl-font-small);
+    color: var(--cl-text-subtle);
+  }
+
+  &__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--cl-space-2) var(--cl-space-3);
+    overscroll-behavior: contain;
+  }
+
+  &__older {
+    display: flex;
+    margin: 0 auto var(--cl-space-2);
+  }
+
+  &__messages {
+    @include m.flex-column(1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__day {
+    margin: var(--cl-space-3) 0 var(--cl-space-1);
+    text-align: center;
+    font-size: var(--cl-font-small);
+    color: var(--cl-text-subtle);
+  }
+
+  &__message {
+    display: flex;
+    flex-direction: column;
+    align-self: flex-start;
+    max-width: 75ch;
+    padding: var(--cl-space-1) var(--cl-space-2);
+    border-radius: var(--cl-radius-md);
+
+    &--own {
+      align-self: flex-end;
+      background: var(--cl-brand-subtle);
+    }
+
+    &--system {
+      align-self: center;
+      color: var(--cl-text-subtle);
+      font-style: italic;
+    }
+
+    &--continued {
+      margin-top: calc(var(--cl-space-1) * -1);
+    }
+  }
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--cl-space-2);
+  }
+
+  &__author {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  &__time {
+    font-size: var(--cl-font-small);
+    color: var(--cl-text-subtle);
+  }
+
+  // Message text keeps the line breaks the author wrote.
+  &__text {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    &--deleted {
+      font-style: italic;
+      color: var(--cl-text-subtle);
+    }
+  }
+
+  &__edited {
+    font-size: var(--cl-font-small);
+    color: var(--cl-text-subtle);
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--cl-space-1);
+  }
+
+  &__edit {
+    @include m.flex-column(2);
+
+    textarea {
+      width: 100%;
+    }
+  }
+
+  &__archived {
+    margin: 0;
+    padding: var(--cl-space-3);
+    border-top: 1px solid var(--cl-border);
+    color: var(--cl-text-subtle);
+    text-align: center;
+  }
+
+  @include m.respond-down(768px) {
+    &__back {
+      display: inline-flex;
+    }
+  }
+}

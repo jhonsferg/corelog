@@ -1,0 +1,97 @@
+@use '../../../../ui/styles/mixins' as m;
+
+.chat-list {
+  @include m.flex-column(2);
+  min-height: 0;
+
+  &__title {
+    margin: 0;
+    padding: var(--cl-space-2) var(--cl-space-3);
+    font-size: var(--cl-font-h3);
+  }
+
+  &__items {
+    @include m.flex-column(1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  // Rows are tall enough to tap on a phone.
+  &__item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cl-space-2);
+    min-height: 3.5rem;
+    padding: var(--cl-space-2) var(--cl-space-3);
+    border: 0;
+    border-radius: var(--cl-radius-md);
+    background: transparent;
+    color: var(--cl-text);
+    text-align: start;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--cl-bg-hover);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--cl-brand);
+      outline-offset: -2px;
+    }
+
+    &--active {
+      background: var(--cl-bg-selected);
+    }
+  }
+
+  &__main {
+    @include m.flex-column(1);
+    min-width: 0;
+  }
+
+  &__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+
+    .chat-list__item--unread & {
+      font-weight: 700;
+    }
+  }
+
+  &__meta {
+    font-size: var(--cl-font-small);
+    color: var(--cl-text-subtle);
+  }
+
+  &__badges {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--cl-space-1);
+  }
+
+  &__mention {
+    font-weight: 700;
+    color: var(--cl-brand);
+  }
+
+  &__unread {
+    min-width: 1.5rem;
+    padding: 0 var(--cl-space-1);
+    border-radius: var(--cl-radius-full);
+    background: var(--cl-brand);
+    color: var(--cl-text-on-brand);
+    font-size: var(--cl-font-small);
+    font-weight: 600;
+    text-align: center;
+  }
+
+  &__more {
+    align-self: center;
+  }
+}

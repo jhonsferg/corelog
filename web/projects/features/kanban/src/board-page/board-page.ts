@@ -12,9 +12,11 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  DocumentsApiService,
   KanbanApiService,
   NotificationService,
   OrganizationStore,
+  type DocumentTemplateId,
   type KanbanBoardContent,
   type KanbanBoardInput,
   type KanbanCard,
@@ -44,6 +46,7 @@ import { CardHistory } from '../card-history/card-history';
 import { CardPanel, type CardSave } from '../card-panel/card-panel';
 import { CardProperties } from '../card-properties/card-properties';
 import { MembersDialog } from '../members-dialog/members-dialog';
+import { buildBoardExport, MAX_ROWS } from './board-export';
 import { afterIdAt, moveCard, moveList } from './board-moves';
 
 interface PendingDelete {
@@ -90,6 +93,7 @@ interface PendingDelete {
 })
 export class BoardPage {
   private readonly api = inject(KanbanApiService);
+  private readonly documents = inject(DocumentsApiService);
   private readonly organizations = inject(OrganizationStore);
   private readonly notify = inject(NotificationService);
   private readonly router = inject(Router);
@@ -250,6 +254,35 @@ export class BoardPage {
     const board = this.board();
     if (!board) return;
     this.api.exportBoard(board.id, board.name).subscribe({
+      error: (error: unknown) => this.notify.error(error),
+    });
+  }
+
+  protected exportPdf(): void {
+    this.exportTable('table-report', 'pdf');
+  }
+
+  protected exportExcel(): void {
+    this.exportTable('table-workbook', 'xlsx');
+  }
+
+  /** The board as shown (archived lists and cards left out), one row per card, saved by the API. */
+  private exportTable(templateId: DocumentTemplateId, extension: 'pdf' | 'xlsx'): void {
+    const board = this.board();
+    if (!board) return;
+    const { table, omitted } = buildBoardExport({
+      name: board.name,
+      labels: board.labels,
+      lists: this.lists(),
+    });
+    this.documents.generate(templateId, table, `${table.title}.${extension}`).subscribe({
+      next: () => {
+        if (omitted > 0) {
+          this.notify.info(
+            `El archivo incluye las primeras ${MAX_ROWS} tarjetas; ${omitted} no se exportaron.`,
+          );
+        }
+      },
       error: (error: unknown) => this.notify.error(error),
     });
   }

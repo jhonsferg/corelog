@@ -1,0 +1,52 @@
+@use '../../../../ui/styles/mixins' as m;
+
+.chat-new {
+  @include m.flex-column(4);
+
+  &__field {
+    @include m.flex-column(1);
+    min-width: 0;
+  }
+
+  &__label {
+    font-size: var(--cl-font-small);
+    color: var(--cl-text-subtle);
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cl-space-2);
+  }
+
+  // The picker takes the free width of its row; the button keeps its size.
+  &__grow {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+
+  &__chips {
+    @include m.cluster(2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cl-space-1);
+    padding-inline-start: var(--cl-space-2);
+    border-radius: var(--cl-radius-full);
+    background: var(--cl-bg-sunken);
+    font-size: var(--cl-font-small);
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--cl-space-2);
+  }
+}

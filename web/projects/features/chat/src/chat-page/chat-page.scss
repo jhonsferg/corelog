@@ -1,0 +1,63 @@
+@use '../../../../ui/styles/mixins' as m;
+
+.chat-page {
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cl-space-2);
+  }
+
+  &__offline {
+    margin: 0 0 var(--cl-space-2);
+    color: var(--cl-text-subtle);
+    font-size: var(--cl-font-small);
+  }
+
+  // Phones show one pane at a time: the list, or the open conversation.
+  &__layout {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--cl-border);
+    border-radius: var(--cl-radius-lg);
+    background: var(--cl-bg-surface);
+
+    &[data-view='list'] .chat-page__view {
+      display: none;
+    }
+
+    &[data-view='conversation'] .chat-page__list {
+      display: none;
+    }
+  }
+
+  &__list,
+  &__view {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  &__list {
+    overflow-y: auto;
+  }
+
+  @include m.respond-up(768px) {
+    &__layout {
+      &[data-view] .chat-page__list,
+      &[data-view] .chat-page__view {
+        display: flex;
+      }
+    }
+
+    &__list {
+      flex: 0 0 20rem;
+      border-right: 1px solid var(--cl-border);
+    }
+  }
+}

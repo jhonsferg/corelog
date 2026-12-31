@@ -63,6 +63,7 @@ describe('workspace routes', () => {
       'teams',
       'notes',
       'kanban',
+      'chat',
       'calendar',
       '**',
     ]);
