@@ -1,13 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { auditDiff, type AuditEntry } from '@corelog/core';
+import { auditDiff, injectMessages, type AuditEntry } from '@corelog/core';
 import { SidePanel } from '@corelog/ui/side-panel';
 
-const CHANGE_LABEL = {
-  added: 'Nuevo',
-  removed: 'Eliminado',
-  changed: 'Cambió',
-  same: 'Sin cambios',
-} as const;
+import { AUDIT_DRAWER_MESSAGES } from './audit-drawer.messages';
 
 /** Detail of one audit entry: who, when, from where and what changed, shown as text only. */
 @Component({
@@ -21,7 +16,7 @@ export class AuditDrawer {
   readonly entry = input<AuditEntry | null>(null);
   readonly closeRequested = output<void>();
 
-  protected readonly changeLabel = CHANGE_LABEL;
+  protected readonly t = injectMessages(AUDIT_DRAWER_MESSAGES);
   protected readonly rows = computed(() => {
     const entry = this.entry();
     return entry ? auditDiff(entry.before, entry.after) : [];
@@ -33,8 +28,12 @@ export class AuditDrawer {
     () => this.rows().length - this.changedRows().length,
   );
 
+  protected get changeLabel(): (typeof AUDIT_DRAWER_MESSAGES)['es']['change'] {
+    return this.t().change;
+  }
+
   protected formatDate(iso: string): string {
-    return new Date(iso).toLocaleString('es-ES', {
+    return new Date(iso).toLocaleString(this.t().locale, {
       dateStyle: 'full',
       timeStyle: 'medium',
     });
