@@ -103,7 +103,9 @@ func TestCreateRoomRefusesProjectsOfAnotherOrganization(t *testing.T) {
 	org, other := a.organization(), a.organization()
 	host := a.person(org, "owner")
 	project := uuid.New()
-	a.exec(`INSERT INTO projects (id, organization_id, key, name) VALUES ($1, $2, 'OTR', 'Other')`, project, other)
+	if _, err := a.db.Exec(`INSERT INTO projects (id, organization_id, key, name, lead_id) VALUES ($1, $2, 'OTR', 'Other', $3)`, project, other, host); err != nil {
+		t.Fatal(err)
+	}
 	body := `{"organization_id":"` + org.String() + `","kind":"instant","title":"x","project_id":"` + project.String() + `"}`
 	if code, raw := a.send(host, org, "POST", "/", body, nil); code != http.StatusUnprocessableEntity {
 		t.Fatalf("project of another organization = %d, want 422: %s", code, raw)
