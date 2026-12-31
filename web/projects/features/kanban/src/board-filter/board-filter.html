@@ -1,25 +1,25 @@
-<section class="board-filter" aria-label="Filtrar tarjetas">
+<section class="board-filter" [attr.aria-label]="t().region">
   <div class="board-filter__row">
     <input
       pInputText
       type="search"
       class="board-filter__search"
-      aria-label="Buscar tarjetas"
-      placeholder="Buscar tarjetas"
+      [attr.aria-label]="t().search"
+      [placeholder]="t().search"
       maxlength="120"
       [value]="filter().text"
       (input)="onText($any($event.target).value)"
     />
     <app-select-field
       class="board-filter__due"
-      ariaLabel="Filtrar por fecha límite"
-      [options]="dueOptions"
+      [ariaLabel]="t().dueLabel"
+      [options]="dueOptions()"
       [ngModel]="filter().due"
       (ngModelChange)="onDue($event)"
     />
     @if (filtering()) {
       <p-button
-        label="Quitar filtros"
+        [label]="t().clear"
         icon="pi pi-filter-slash"
         severity="secondary"
         size="small"
@@ -29,7 +29,7 @@
   </div>
 
   @if (labels().length > 0) {
-    <ul class="board-filter__labels" aria-label="Filtrar por etiqueta">
+    <ul class="board-filter__labels" [attr.aria-label]="t().labels">
       @for (label of labels(); track label.id) {
         <li>
           <button
