@@ -13,6 +13,7 @@ import { firstValueFrom } from 'rxjs';
 import {
   canCreateTeam,
   filterTeams,
+  injectMessages,
   NotificationService,
   OrganizationStore,
   TeamStore,
@@ -32,6 +33,7 @@ import { Toolbar, ToolbarLeft, ToolbarRight } from '@corelog/ui/toolbar';
 import { TeamCard } from '../team-card/team-card';
 import { TeamFormInitial, TeamFormValues } from '../team-form-modal/team-form';
 import { TeamFormModal } from '../team-form-modal/team-form-modal';
+import { TEAMS_PAGE_MESSAGES } from './teams-page.messages';
 
 const SKELETON_CARDS = 6;
 const EMPTY_TEAM: TeamFormInitial = { name: '', description: '', avatarColor: null };
@@ -66,6 +68,8 @@ export class TeamsPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
+  protected readonly t = injectMessages(TEAMS_PAGE_MESSAGES);
+
   protected readonly teams = this.store.teams;
   protected readonly error = this.store.error;
   protected readonly canCreate = computed(() =>
@@ -88,13 +92,9 @@ export class TeamsPage implements OnInit {
   protected readonly failed = computed(
     () => this.store.status() === 'error' && this.teams().length === 0,
   );
-  protected readonly errorMessage = computed(
-    () => this.error()?.message ?? 'No se pudieron cargar los equipos.',
-  );
+  protected readonly errorMessage = computed(() => this.error()?.message ?? this.t().errorFallback);
   protected readonly emptyDescription = computed(() =>
-    this.canCreate()
-      ? 'Crea el primer equipo para agrupar a las personas de la organización.'
-      : 'Pide a un administrador de la organización que cree un equipo.',
+    this.canCreate() ? this.t().emptyCanCreate : this.t().emptyCannotCreate,
   );
 
   protected readonly skeletonCards = Array.from({ length: SKELETON_CARDS }, (_, index) => index);
@@ -147,7 +147,7 @@ export class TeamsPage implements OnInit {
   /** Saves a new team; the modal stays open on failure so the user can correct it. */
   protected readonly handleCreate = async (values: TeamFormValues): Promise<void> => {
     await firstValueFrom(this.store.createTeam(values));
-    this.notify.success('Equipo creado');
+    this.notify.success(this.t().created);
     this.createOpen.set(false);
   };
 }
