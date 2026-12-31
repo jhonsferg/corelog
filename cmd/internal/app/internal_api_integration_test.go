@@ -13,7 +13,7 @@ import (
 	projectpostgres "github.com/jhonsferg/corelog/internal/project/adapter/out/postgres"
 	projectusecase "github.com/jhonsferg/corelog/internal/project/application/usecase"
 	"github.com/jhonsferg/corelog/internal/project/domain"
-	workflowpostgres "github.com/jhonsferg/corelog/internal/workflow/adapter/out/postgres"
+	workflowpostgres "github.com/jhonsferg/corelog/modules/workflow/adapter/out/postgres"
 	"github.com/jhonsferg/corelog/platform/apperror"
 	"github.com/jhonsferg/corelog/platform/database"
 	"github.com/jhonsferg/corelog/platform/database/testdb"

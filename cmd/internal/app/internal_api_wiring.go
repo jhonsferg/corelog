@@ -8,9 +8,9 @@ import (
 	"github.com/jmoiron/sqlx"
 
 	issuepostgres "github.com/jhonsferg/corelog/internal/issue/adapter/out/postgres"
-	orgdomain "github.com/jhonsferg/corelog/internal/organization/domain"
 	projectpostgres "github.com/jhonsferg/corelog/internal/project/adapter/out/postgres"
-	workflowpostgres "github.com/jhonsferg/corelog/internal/workflow/adapter/out/postgres"
+	orgdomain "github.com/jhonsferg/corelog/modules/organization/domain"
+	workflowpostgres "github.com/jhonsferg/corelog/modules/workflow/adapter/out/postgres"
 	"github.com/jhonsferg/corelog/platform/apperror"
 	"github.com/jhonsferg/corelog/platform/database"
 	"github.com/jhonsferg/corelog/platform/internalapi"

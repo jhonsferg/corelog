@@ -5,8 +5,8 @@ import (
 
 	"github.com/google/uuid"
 
-	orgport "github.com/jhonsferg/corelog/internal/organization/application/port"
-	orgdomain "github.com/jhonsferg/corelog/internal/organization/domain"
+	orgport "github.com/jhonsferg/corelog/modules/organization/application/port"
+	orgdomain "github.com/jhonsferg/corelog/modules/organization/domain"
 )
 
 // orgCatalogRoleChecker adapts the organization service to the role check the catalog use cases need.

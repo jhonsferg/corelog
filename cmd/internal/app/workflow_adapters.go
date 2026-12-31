@@ -7,8 +7,8 @@ import (
 
 	boardport "github.com/jhonsferg/corelog/internal/board/application/port"
 	issueport "github.com/jhonsferg/corelog/internal/issue/application/port"
-	workflowusecase "github.com/jhonsferg/corelog/internal/workflow/application/usecase"
-	workflowdomain "github.com/jhonsferg/corelog/internal/workflow/domain"
+	workflowusecase "github.com/jhonsferg/corelog/modules/workflow/application/usecase"
+	workflowdomain "github.com/jhonsferg/corelog/modules/workflow/domain"
 )
 
 // workflowEngineAdapter adapts the workflow service to the engine port of the issue module. It lives in the

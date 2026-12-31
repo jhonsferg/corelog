@@ -6,7 +6,7 @@ import (
 
 	"github.com/jmoiron/sqlx"
 
-	"github.com/jhonsferg/corelog/internal/legal/defaults"
+	"github.com/jhonsferg/corelog/modules/legal/defaults"
 )
 
 // seedLegalDocuments publishes the drafted legal documents as version 1 when a slug has no document yet. It is

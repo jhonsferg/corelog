@@ -5,11 +5,11 @@ import (
 
 	"github.com/google/uuid"
 
-	reportport "github.com/jhonsferg/corelog/internal/report/application/port"
-	reportdomain "github.com/jhonsferg/corelog/internal/report/domain"
-	searchport "github.com/jhonsferg/corelog/internal/search/application/port"
-	sprintport "github.com/jhonsferg/corelog/internal/sprint/application/port"
-	sprintdomain "github.com/jhonsferg/corelog/internal/sprint/domain"
+	reportport "github.com/jhonsferg/corelog/modules/report/application/port"
+	reportdomain "github.com/jhonsferg/corelog/modules/report/domain"
+	searchport "github.com/jhonsferg/corelog/modules/search/application/port"
+	sprintport "github.com/jhonsferg/corelog/modules/sprint/application/port"
+	sprintdomain "github.com/jhonsferg/corelog/modules/sprint/domain"
 )
 
 // reportSearchPageSize is the page size used to collect the issues a report filter matches.

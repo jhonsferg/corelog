@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	workflowdomain "github.com/jhonsferg/corelog/internal/workflow/domain"
+	workflowdomain "github.com/jhonsferg/corelog/modules/workflow/domain"
 )
 
 const (

@@ -8,7 +8,7 @@ import (
 
 	"github.com/google/uuid"
 
-	automationdomain "github.com/jhonsferg/corelog/internal/automation/domain"
+	automationdomain "github.com/jhonsferg/corelog/modules/automation/domain"
 )
 
 // mentionToken writes a mention in the syntax of the comment editor.

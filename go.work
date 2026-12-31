@@ -3,6 +3,22 @@ go 1.27.5
 use (
 	.
 	./platform
+	./modules/workflow
+	./modules/user
+	./modules/team
+	./modules/sprint
+	./modules/search
+	./modules/roadmap
+	./modules/report
+	./modules/release
+	./modules/organization
+	./modules/notification
+	./modules/legal
+	./modules/importexport
+	./modules/dashboard
+	./modules/calendar
+	./modules/automation
+	./modules/audit
 	./modules/worklog
 	./modules/webhook
 	./modules/note

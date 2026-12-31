@@ -11,9 +11,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/jhonsferg/corelog/internal/notification/adapter/out/email"
-	notificationpostgres "github.com/jhonsferg/corelog/internal/notification/adapter/out/postgres"
-	notificationusecase "github.com/jhonsferg/corelog/internal/notification/application/usecase"
+	"github.com/jhonsferg/corelog/modules/notification/adapter/out/email"
+	notificationpostgres "github.com/jhonsferg/corelog/modules/notification/adapter/out/postgres"
+	notificationusecase "github.com/jhonsferg/corelog/modules/notification/application/usecase"
 	"github.com/jhonsferg/corelog/platform/authtoken"
 	"github.com/jhonsferg/corelog/platform/clock"
 	"github.com/jhonsferg/corelog/platform/config"

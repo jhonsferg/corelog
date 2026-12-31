@@ -6,11 +6,11 @@ import (
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 
-	"github.com/jhonsferg/corelog/internal/search"
-	searchpostgres "github.com/jhonsferg/corelog/internal/search/adapter/out/postgres"
-	searchport "github.com/jhonsferg/corelog/internal/search/application/port"
-	searchdomain "github.com/jhonsferg/corelog/internal/search/domain"
 	noteport "github.com/jhonsferg/corelog/modules/note/application/port"
+	"github.com/jhonsferg/corelog/modules/search"
+	searchpostgres "github.com/jhonsferg/corelog/modules/search/adapter/out/postgres"
+	searchport "github.com/jhonsferg/corelog/modules/search/application/port"
+	searchdomain "github.com/jhonsferg/corelog/modules/search/domain"
 	"github.com/jhonsferg/corelog/platform/clock"
 )
 
