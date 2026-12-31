@@ -1,7 +1,4 @@
-import {
-  PERMISSION_CATALOG_MESSAGES,
-  PermissionCatalogCopy,
-} from './permission-catalog.messages';
+import { PERMISSION_CATALOG_MESSAGES, PermissionCatalogCopy } from './permission-catalog.messages';
 
 /** Copy of one permission of the catalog. */
 export interface PermissionCopy {
