@@ -1,10 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { noteHeadline, type Note, type NoteColor } from '@corelog/core';
+import { injectMessages, noteHeadline, type Note, type NoteColor } from '@corelog/core';
 import { RichTextView } from '@corelog/ui/rich-text-view';
 import { AppTooltip } from '@corelog/ui/tooltip';
 import { Popover } from 'primeng/popover';
 
 import { NoteColorPalette } from '../note-color-palette/note-color-palette';
+import { NOTE_CARD_MESSAGES } from './note-card.messages';
+
+/** What noteHeadline answers, in Spanish, for a note with no text at all. */
+const CORE_UNTITLED = 'Nota sin título';
 
 /**
  * One note of the grid: colored card with title, rendered markdown (clipped), tags and the actions
@@ -25,7 +29,11 @@ export class NoteCard {
   readonly changeColor = output<{ note: Note; color: NoteColor }>();
   readonly deleteNote = output<Note>();
 
-  protected readonly headline = computed(() => noteHeadline(this.note()));
+  protected readonly t = injectMessages(NOTE_CARD_MESSAGES);
+  protected readonly headline = computed(() => {
+    const headline = noteHeadline(this.note());
+    return headline === CORE_UNTITLED ? this.t().untitled : headline;
+  });
   protected readonly hasTitle = computed(() => this.note().title.trim() !== '');
   protected readonly hasBody = computed(() => this.note().body.trim() !== '');
 
