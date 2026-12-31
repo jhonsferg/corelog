@@ -7,10 +7,7 @@ const DEFAULT_TEXTS = ROADMAP_FORMAT_MESSAGES.es;
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})/;
 
 /** Short date ("3 dic 2026") of an ISO day; a missing date gets the texts' own label. */
-export function formatDay(
-  iso: string | null,
-  texts: RoadmapFormatTexts = DEFAULT_TEXTS,
-): string {
+export function formatDay(iso: string | null, texts: RoadmapFormatTexts = DEFAULT_TEXTS): string {
   const match = iso ? ISO_DAY.exec(iso) : null;
   if (!match) return texts.noDate;
   return `${Number(match[3])} ${texts.months[Number(match[2]) - 1]} ${match[1]}`;
