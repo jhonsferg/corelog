@@ -106,12 +106,7 @@
   }
 </app-section>
 
-<app-dialog
-  size="md"
-  [heading]="t().linkIssue"
-  [open]="linkOpen()"
-  (closeRequested)="closeLink()"
->
+<app-dialog size="md" [heading]="t().linkIssue" [open]="linkOpen()" (closeRequested)="closeLink()">
   <form class="issue-relations__form" (submit)="$event.preventDefault(); createLink()">
     @if (linkError(); as message) {
       <p-message severity="error" [closable]="false" role="alert">{{ message }}</p-message>
