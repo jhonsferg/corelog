@@ -1,0 +1,39 @@
+@use '../../../../ui/styles/mixins' as m;
+
+.card-checklists {
+  @include m.flex-column(3);
+  margin-top: var(--cl-space-4);
+
+  &__heading {
+    margin: 0;
+    font-size: var(--cl-font-body);
+    font-weight: var(--cl-weight-semibold);
+  }
+
+  &__list {
+    @include m.flex-column(2);
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cl-space-2);
+  }
+
+  &__title,
+  &__item {
+    overflow-wrap: anywhere;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: var(--cl-space-2);
+
+    &--done {
+      color: var(--cl-text-subtle);
+      text-decoration: line-through;
+    }
+  }
+}
