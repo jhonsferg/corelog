@@ -16,3 +16,13 @@ sequenceDiagram
   API-->>G: room token
   G->>LK: connect with the token
 ```
+
+## Self-hosted LiveKit
+
+`deploy/compose/livekit.yml` runs LiveKit on the server:
+
+1. Point a host name at the server and serve it over TLS, proxying to `127.0.0.1:7880` (see `deploy/vps/nginx/sites-enabled/40-corelog-livekit.conf`).
+2. Open `7881/tcp` and `7882/udp`. Keep `7880` closed.
+3. Set `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` in `.env`, and add the file to `COMPOSE_FILE`.
+
+There is no TURN server, so networks that block both media ports cannot join.
