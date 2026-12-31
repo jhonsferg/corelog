@@ -9,22 +9,26 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ThemeService } from '@corelog/core';
+import { ThemeService, injectMessages } from '@corelog/core';
 import { HeroCarousel } from '@corelog/ui/hero-carousel';
 import { LegalDocumentDialog } from '@corelog/ui/legal-document-dialog';
 import { ThemeToggleFab } from '@corelog/ui/theme-toggle-fab';
 
 import { AUTH_LOGO } from './auth-brand';
 import { AUTH_HERO, type AuthHeroVariant } from './auth-hero';
+import { AUTH_LAYOUT_MESSAGES } from './auth-layout.messages';
 
 let nextLayoutId = 0;
 
 /** Footer links; each opens the current version of the document in a modal without accepting anything. */
-const LEGAL_LINKS: readonly { readonly slug: string; readonly label: string }[] = [
-  { slug: 'privacy_policy', label: 'Privacidad' },
-  { slug: 'data_processing', label: 'Datos personales' },
-  { slug: 'terms_of_use', label: 'Términos' },
-  { slug: 'cookies', label: 'Cookies' },
+const LEGAL_SLUGS: readonly {
+  readonly slug: string;
+  readonly key: keyof typeof AUTH_LAYOUT_MESSAGES.es;
+}[] = [
+  { slug: 'privacy_policy', key: 'privacy' },
+  { slug: 'data_processing', key: 'personalData' },
+  { slug: 'terms_of_use', key: 'terms' },
+  { slug: 'cookies', key: 'cookies' },
 ];
 
 /** Id of the main landmark; the skip link points here. */
@@ -68,14 +72,18 @@ export class AuthLayout {
   protected readonly titleId = `auth-title-${nextLayoutId++}`;
   protected readonly logo = AUTH_LOGO;
   protected readonly mobileBackground = AUTH_MOBILE_BACKGROUND;
-  protected readonly hero = computed(() => AUTH_HERO[this.variant()]);
+  protected readonly t = injectMessages(AUTH_LAYOUT_MESSAGES);
+  private readonly heroTexts = injectMessages(AUTH_HERO);
+  protected readonly hero = computed(() => this.heroTexts()[this.variant()]);
   private readonly theme = inject(ThemeService);
   /** Dark unless the visitor chose the light theme (a stored preference wins; none means dark). */
   protected readonly authTheme = computed(() =>
     this.theme.hasPreference() && this.theme.resolved() === 'light' ? 'light' : 'dark',
   );
   protected readonly phone = signal(false);
-  protected readonly legalLinks = LEGAL_LINKS;
+  protected readonly legalLinks = computed(() =>
+    LEGAL_SLUGS.map((link) => ({ slug: link.slug, label: this.t()[link.key] })),
+  );
   /** Slug of the legal document open in the modal; null while closed. */
   protected readonly reading = signal<string | null>(null);
 
