@@ -1,0 +1,56 @@
+import { defineMessages } from '@corelog/core';
+
+/** Texts of the board calendar: month and weekday names, buttons and the undated summary. */
+export const BOARD_CALENDAR_MESSAGES = defineMessages(
+  {
+    previous: 'Mes anterior',
+    next: 'Mes siguiente',
+    today: 'Hoy',
+    months: [
+      'Enero',
+      'Febrero',
+      'Marzo',
+      'Abril',
+      'Mayo',
+      'Junio',
+      'Julio',
+      'Agosto',
+      'Septiembre',
+      'Octubre',
+      'Noviembre',
+      'Diciembre',
+    ],
+    /** Weekday names, Monday first, as the grid shows them. */
+    weekdays: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+    noCards: 'No hay tarjetas que mostrar.',
+    allDated: 'Todas las tarjetas tienen fecha límite.',
+    oneUndated: '1 tarjeta sin fecha límite.',
+    undated: (count: number) => `${count} tarjetas sin fecha límite.`,
+    hint: 'Para cambiar la fecha, abre la tarjeta.',
+  },
+  {
+    previous: 'Previous month',
+    next: 'Next month',
+    today: 'Today',
+    months: [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ],
+    weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    noCards: 'There are no cards to show.',
+    allDated: 'All cards have a due date.',
+    oneUndated: '1 card without a due date.',
+    undated: (count: number) => `${count} cards without a due date.`,
+    hint: 'To change the date, open the card.',
+  },
+);
