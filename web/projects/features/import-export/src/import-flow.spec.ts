@@ -1,5 +1,7 @@
 import {
+  IMPORT_SOURCES,
   MAX_IMPORT_BYTES,
+  acceptFor,
   checkImportFile,
   formatBytes,
   importIssuesQuery,
@@ -18,6 +20,31 @@ describe('checkImportFile', () => {
     expect(checkImportFile({ name: 'a.csv', size: 0 })).toContain('vacío');
     expect(checkImportFile({ name: 'a.csv', size: MAX_IMPORT_BYTES + 1 })).toContain('10 MiB');
     expect(checkImportFile({ name: 'a.csv', size: MAX_IMPORT_BYTES })).toBeNull();
+  });
+
+  it('expects the file type of the chosen tool', () => {
+    expect(checkImportFile({ name: 'tablero.json', size: 100 }, 'trello')).toBeNull();
+    expect(checkImportFile({ name: 'tablero.csv', size: 100 }, 'trello')).toContain('JSON');
+    expect(checkImportFile({ name: 'issues.csv', size: 100 }, 'jira')).toBeNull();
+    expect(checkImportFile({ name: 'issues.json', size: 100 }, 'linear')).toContain('CSV');
+    expect(checkImportFile({ name: 'a.csv', size: 100 }, 'csv')).toBeNull();
+  });
+});
+
+describe('acceptFor', () => {
+  it('accepts JSON only for Trello and CSV for the other tools', () => {
+    expect(acceptFor('trello')).toBe('.json,application/json');
+    expect(acceptFor('csv')).toBe('.csv,text/csv');
+    expect(acceptFor('jira')).toBe('.csv,text/csv');
+    expect(acceptFor('clickup')).toBe('.csv,text/csv');
+  });
+
+  it('gives every tool a short instruction', () => {
+    for (const info of Object.values(IMPORT_SOURCES)) {
+      expect(info.label.length).toBeGreaterThan(0);
+      expect(info.howTo.length).toBeGreaterThan(0);
+    }
+    expect(IMPORT_SOURCES.trello.extension).toBe('json');
   });
 });
 
