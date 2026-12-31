@@ -1,4 +1,4 @@
-import { addNoteTags, TAG_TOO_LONG, TOO_MANY_TAGS } from './note-tags';
+import { addNoteTags } from './note-tags';
 
 describe('addNoteTags', () => {
   it('normalizes typed tags and ignores repeats', () => {
@@ -11,7 +11,7 @@ describe('addNoteTags', () => {
   it('rejects a tag over 30 characters and keeps the rest', () => {
     const result = addNoteTags([], `${'a'.repeat(31)}, ok`);
     expect(result.tags).toEqual(['ok']);
-    expect(result.error).toBe(TAG_TOO_LONG);
+    expect(result.error).toBe('too_long');
   });
 
   it('accepts exactly 30 characters', () => {
@@ -23,6 +23,6 @@ describe('addNoteTags', () => {
     const result = addNoteTags(current, 'uno, dos');
     expect(result.tags).toHaveLength(10);
     expect(result.tags).toContain('uno');
-    expect(result.error).toBe(TOO_MANY_TAGS);
+    expect(result.error).toBe('too_many');
   });
 });
