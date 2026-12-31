@@ -3,8 +3,17 @@
 .members-dialog {
   @include m.flex-column(4);
 
+  &__title {
+    margin: 0;
+    font-size: 1rem;
+  }
+
   &__hint {
     margin: 0;
+    color: var(--cl-text-subtle);
+  }
+
+  &__count {
     color: var(--cl-text-subtle);
   }
 
