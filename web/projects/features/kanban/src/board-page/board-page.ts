@@ -1,0 +1,300 @@
+import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import {
+  KanbanApiService,
+  NotificationService,
+  OrganizationStore,
+  type KanbanBoardContent,
+  type KanbanBoardInput,
+  type KanbanCard,
+  type KanbanList,
+} from '@corelog/core';
+import { ConfirmModal } from '@corelog/ui/confirm-modal';
+import { ErrorState } from '@corelog/ui/error-state';
+import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
+import { PageContainer } from '@corelog/ui/page-container';
+import { PageHeader, PageHeaderActions } from '@corelog/ui/page-header';
+import { Button } from 'primeng/button';
+import { InputText } from 'primeng/inputtext';
+import { Observable, map } from 'rxjs';
+
+import { ArchivedDialog } from '../archived-dialog/archived-dialog';
+import { BoardFormDialog } from '../board-form-dialog/board-form-dialog';
+import { CardPanel, type CardSave } from '../card-panel/card-panel';
+import { MembersDialog } from '../members-dialog/members-dialog';
+import { afterIdAt, moveCard, moveList } from './board-moves';
+
+interface PendingDelete {
+  readonly kind: 'board' | 'card';
+  readonly id: string;
+  readonly name: string;
+}
+
+/**
+ * One board: lists side by side with their cards. Moves show at once and are then confirmed with the
+ * server; every change reloads the board, so the screen ends up as the server has it.
+ */
+@Component({
+  selector: 'app-board-page',
+  imports: [
+    ArchivedDialog,
+    BoardFormDialog,
+    Button,
+    CardPanel,
+    CdkDrag,
+    CdkDragHandle,
+    CdkDropList,
+    ConfirmModal,
+    ErrorState,
+    InputText,
+    LoadingSkeleton,
+    MembersDialog,
+    PageContainer,
+    PageHeader,
+    PageHeaderActions,
+    RouterLink,
+  ],
+  templateUrl: './board-page.html',
+  styleUrl: './board-page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class BoardPage {
+  private readonly api = inject(KanbanApiService);
+  private readonly organizations = inject(OrganizationStore);
+  private readonly notify = inject(NotificationService);
+  private readonly router = inject(Router);
+  private readonly boardId = toSignal(
+    inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('boardId') ?? '')),
+    { initialValue: '' },
+  );
+
+  /** The board with everything, archived content included. */
+  protected readonly board = signal<KanbanBoardContent | null>(null);
+  protected readonly failed = signal(false);
+  protected readonly saving = signal(false);
+  protected readonly openCardId = signal<string | null>(null);
+  protected readonly settingsOpen = signal(false);
+  protected readonly membersOpen = signal(false);
+  protected readonly archivedOpen = signal(false);
+  protected readonly pendingDelete = signal<PendingDelete | null>(null);
+  /** List whose "new card" field is open. */
+  protected readonly addingTo = signal<string | null>(null);
+  protected readonly renaming = signal<string | null>(null);
+
+  protected readonly editable = computed(() => {
+    const board = this.board();
+    return board !== null && board.role !== 'viewer' && !board.archived;
+  });
+  protected readonly lists = computed(() =>
+    (this.board()?.lists ?? [])
+      .filter((list) => !list.archived)
+      .map((list) => ({ ...list, cards: list.cards.filter((card) => !card.archived) })),
+  );
+  protected readonly listIds = computed(() => this.lists().map((list) => `cards-${list.id}`));
+  protected readonly openCard = computed(
+    () =>
+      this.lists()
+        .flatMap((list) => list.cards)
+        .find((card) => card.id === this.openCardId()) ?? null,
+  );
+
+  constructor() {
+    effect(() => {
+      this.boardId();
+      untracked(() => {
+        this.board.set(null);
+        this.load();
+      });
+    });
+    // The board belongs to one organization: switching to another one leaves it.
+    effect(() => {
+      const organization = this.organizations.currentOrgId();
+      const board = untracked(this.board);
+      if (board && organization !== board.organizationId) {
+        void this.router.navigate(['/kanban']);
+      }
+    });
+  }
+
+  protected load(): void {
+    const id = this.boardId();
+    if (!id) return;
+    this.failed.set(false);
+    this.api.getBoard(id, true).subscribe({
+      next: (board) => {
+        if (board.id === this.boardId()) this.board.set(board);
+      },
+      error: () => this.failed.set(true),
+    });
+  }
+
+  protected addList(input: HTMLInputElement): void {
+    const name = input.value.trim();
+    if (!name) return;
+    input.value = '';
+    this.apply(this.api.createList(this.boardId(), name));
+  }
+
+  protected rename(list: KanbanList, value: string): void {
+    const name = value.trim();
+    if (this.renaming() !== list.id) return;
+    this.renaming.set(null);
+    if (name && name !== list.name) this.apply(this.api.updateList(list.id, { name }));
+  }
+
+  protected archiveList(list: KanbanList): void {
+    this.apply(this.api.updateList(list.id, { archived: true }));
+  }
+
+  protected restoreList(id: string): void {
+    this.archivedOpen.set(false);
+    this.apply(this.api.updateList(id, { archived: false }));
+  }
+
+  /** Adds a card and keeps the field open, so several can be typed in a row. */
+  protected addCard(list: KanbanList, input: HTMLInputElement): void {
+    const title = input.value.trim();
+    if (!title) return;
+    input.value = '';
+    this.apply(this.api.createCard(list.id, title));
+  }
+
+  protected dropList(event: CdkDragDrop<unknown>): void {
+    if (event.previousIndex === event.currentIndex) return;
+    const board = this.board();
+    const moved = this.lists()[event.previousIndex];
+    if (!board || !moved) return;
+    const order = moveList(this.lists(), event.previousIndex, event.currentIndex);
+    this.board.set({
+      ...board,
+      lists: [...order.map((list) => this.full(list.id)), ...board.lists.filter((l) => l.archived)],
+    });
+    this.apply(this.api.moveList(moved.id, afterIdAt(order, event.currentIndex)));
+  }
+
+  protected dropCard(event: CdkDragDrop<string>): void {
+    const from = event.previousContainer.data;
+    const to = event.container.data;
+    if (from === to && event.previousIndex === event.currentIndex) return;
+    const board = this.board();
+    const card = event.item.data as KanbanCard;
+    if (!board) return;
+    const lists = moveCard(this.lists(), card.id, to, event.currentIndex);
+    const target = lists.find((list) => list.id === to)!;
+    this.board.set({
+      ...board,
+      lists: board.lists.map((list) => {
+        const visible = lists.find((l) => l.id === list.id);
+        return visible
+          ? { ...list, cards: [...visible.cards, ...list.cards.filter((c) => c.archived)] }
+          : list;
+      }),
+    });
+    this.apply(this.api.moveCard(card.id, to, afterIdAt(target.cards, event.currentIndex)));
+  }
+
+  protected saveCard(change: CardSave): void {
+    const card = this.openCard();
+    if (!card || this.saving()) return;
+    this.saving.set(true);
+    const { title, description, listId } = change;
+    this.api.updateCard(card.id, { title, description, version: card.version }).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.openCardId.set(null);
+        if (listId === card.listId) {
+          this.load();
+          return;
+        }
+        // Moved from the panel: it goes to the end of the other list.
+        const target = this.lists().find((list) => list.id === listId);
+        this.apply(this.api.moveCard(card.id, listId, target?.cards.at(-1)?.id ?? null));
+      },
+      error: (error: unknown) => {
+        this.saving.set(false);
+        this.notify.error(error);
+        this.load();
+      },
+    });
+  }
+
+  protected archiveCard(): void {
+    const card = this.openCard();
+    if (!card) return;
+    this.openCardId.set(null);
+    this.apply(this.api.updateCard(card.id, { archived: true, version: card.version }));
+  }
+
+  protected restoreCard(card: { id: string; version: number }): void {
+    this.archivedOpen.set(false);
+    this.apply(this.api.updateCard(card.id, { archived: false, version: card.version }));
+  }
+
+  protected saveBoard(input: KanbanBoardInput): void {
+    const board = this.board();
+    if (!board) return;
+    this.settingsOpen.set(false);
+    this.apply(this.api.updateBoard(board.id, { ...input, version: board.version }));
+  }
+
+  protected toggleArchived(): void {
+    const board = this.board();
+    if (!board) return;
+    this.settingsOpen.set(false);
+    this.apply(
+      this.api.updateBoard(board.id, { archived: !board.archived, version: board.version }),
+    );
+  }
+
+  protected askDeleteBoard(): void {
+    const board = this.board();
+    if (!board) return;
+    this.settingsOpen.set(false);
+    this.pendingDelete.set({ kind: 'board', id: board.id, name: board.name });
+  }
+
+  protected askDeleteCard(): void {
+    const card = this.openCard();
+    if (!card) return;
+    this.openCardId.set(null);
+    this.pendingDelete.set({ kind: 'card', id: card.id, name: card.title });
+  }
+
+  protected confirmDelete(): void {
+    const pending = this.pendingDelete();
+    if (!pending) return;
+    this.pendingDelete.set(null);
+    if (pending.kind === 'card') {
+      this.apply(this.api.deleteCard(pending.id));
+      return;
+    }
+    this.api.deleteBoard(pending.id).subscribe({
+      next: () => void this.router.navigate(['/kanban']),
+      error: (error: unknown) => this.notify.error(error),
+    });
+  }
+
+  private full(id: string): KanbanList {
+    return this.board()!.lists.find((list) => list.id === id)!;
+  }
+
+  private apply(change: Observable<unknown>): void {
+    change.subscribe({
+      next: () => this.load(),
+      error: (error: unknown) => {
+        this.notify.error(error);
+        this.load();
+      },
+    });
+  }
+}
