@@ -25,6 +25,7 @@ type BoardWithGrant struct {
 type Repository interface {
 	Details
 	History
+	Reminders
 
 	OrgRole(ctx context.Context, organizationID, userID uuid.UUID) (string, error)
 
