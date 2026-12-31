@@ -48,17 +48,17 @@ export type InvitableRole = Exclude<OrgRole, 'owner'>;
  * Rules for the emails field, checked in order: at least one email, no invalid entry, at most the API
  * limit. Each failure carries its message under the `message` key, in the language given by `texts`.
  */
-export function inviteEmailsValidator(texts: InviteFormTexts): ValidatorFn {
+export function inviteEmailsValidator(texts: () => InviteFormTexts): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
     const parsed = parseInviteEmails(String(control.value ?? ''));
     if (parsed.emails.length === 0) {
-      return { message: texts.noEmail };
+      return { message: texts().noEmail };
     }
     if (parsed.invalid.length > 0) {
-      return { message: texts.invalidEmail };
+      return { message: texts().invalidEmail };
     }
     if (parsed.emails.length > MAX_INVITATIONS_PER_REQUEST) {
-      return { message: texts.tooMany(MAX_INVITATIONS_PER_REQUEST) };
+      return { message: texts().tooMany(MAX_INVITATIONS_PER_REQUEST) };
     }
     return null;
   };
