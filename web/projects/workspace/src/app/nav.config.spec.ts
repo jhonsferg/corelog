@@ -15,13 +15,14 @@ const org = (role: OrgRole) => ({ id: 'o1', name: 'Acme', slug: 'acme', role });
 
 describe('workspace navigation', () => {
   describe('top menus', () => {
-    it('lists Proyectos, Filtros, Kanban, Chat, Paneles and Equipos in that order', () => {
+    it('lists Proyectos, Filtros, Kanban, Chat, Reuniones, Paneles and Equipos in that order', () => {
       const { menus } = buildTopNav(org('member'), WORKSPACE_NAV);
       expect(menus.map((menu) => menu.label)).toEqual([
         'Proyectos',
         'Filtros',
         'Kanban',
         'Chat',
+        'Reuniones',
         'Paneles',
         'Equipos',
       ]);
@@ -30,6 +31,7 @@ describe('workspace navigation', () => {
         '/issues',
         '/kanban',
         '/chat',
+        '/meetings',
         '/dashboard',
         '/teams',
       ]);
