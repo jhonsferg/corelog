@@ -91,8 +91,8 @@ func (f *authzFixture) call(method, target, token string, body any) (int, []byte
 	if token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
 	}
-	// The live stream never ends by itself: the audit only needs its status line.
-	if strings.Contains(target, "/notifications/stream") {
+	// The live streams never end by themselves: the audit only needs its status line.
+	if strings.Contains(target, "/notifications/stream") || strings.Contains(target, "/chat/stream") {
 		ctx, cancel := context.WithTimeout(req.Context(), 300*time.Millisecond)
 		defer cancel()
 		req = req.WithContext(ctx)
@@ -152,6 +152,10 @@ func newAuthzFixture(t *testing.T, opts ...func(*fixtureOptions)) *authzFixture 
 	for _, name := range []string{"IMPORTS_DIR", "ATTACHMENTS_DIR", "AVATARS_DIR", "LOGOS_DIR"} {
 		t.Setenv(name, t.TempDir())
 	}
+	// Without media the public meeting routes answer 503, which the audit takes for a failure. Nothing is contacted.
+	t.Setenv("LIVEKIT_URL", "http://127.0.0.1:1")
+	t.Setenv("LIVEKIT_API_KEY", "audit-key")
+	t.Setenv("LIVEKIT_API_SECRET", "audit-secret-of-at-least-32-characters")
 	db := testdb.New(t)
 	previous := middleware.DefaultLogger
 	middleware.DefaultLogger = middleware.RequestLogger(&middleware.DefaultLogFormatter{Logger: log.New(io.Discard, "", 0)})
