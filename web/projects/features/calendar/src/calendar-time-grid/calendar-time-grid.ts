@@ -12,7 +12,7 @@ import {
   signal,
 } from '@angular/core';
 import {
-  fullDateLabel,
+  injectMessages,
   isoDate,
   isTimedItem,
   layoutTimedItems,
@@ -21,7 +21,8 @@ import {
   type CalendarViewMode,
 } from '@corelog/core';
 
-import { KIND_META, itemAriaLabel, itemColor, timeLabel } from '../calendar-meta';
+import { injectCalendarLabels, itemColor } from '../calendar-labels';
+import { CALENDAR_TIME_GRID_MESSAGES } from './calendar-time-grid.messages';
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 const FIRST_VISIBLE_HOUR = 7;
@@ -65,7 +66,8 @@ export class CalendarTimeGrid {
   protected readonly hours = HOURS;
   protected readonly today = isoDate(new Date());
   protected readonly now = signal(new Date());
-  protected readonly kindMeta = KIND_META;
+  protected readonly t = injectMessages(CALENDAR_TIME_GRID_MESSAGES);
+  protected readonly labels = injectCalendarLabels();
 
   protected readonly columns = computed<Column[]>(() =>
     viewDays(this.mode(), this.anchor()).map((date) => {
@@ -108,12 +110,12 @@ export class CalendarTimeGrid {
   }
 
   protected headerLabel(date: Date): string {
-    return fullDateLabel(date);
+    return this.labels().fullDate(date);
   }
 
   protected weekday(date: Date): string {
     return date
-      .toLocaleDateString('es-ES', { weekday: 'short' })
+      .toLocaleDateString(this.labels().locale, { weekday: 'short' })
       .replace('.', '')
       .replace(/^./, (letter) => letter.toUpperCase());
   }
@@ -123,11 +125,11 @@ export class CalendarTimeGrid {
   }
 
   protected label(item: CalendarItem): string {
-    return itemAriaLabel(item);
+    return this.labels().ariaLabel(item);
   }
 
   protected time(item: CalendarItem): string {
-    return timeLabel(item);
+    return this.labels().timeLabel(item);
   }
 
   protected hourLabel(hour: number): string {
