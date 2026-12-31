@@ -56,52 +56,6 @@ interface QueryDraft {
   readonly query: string;
 }
 
-const TABS: readonly { id: TabId; label: string }[] = [
-  { id: 'columns', label: 'Columnas' },
-  { id: 'swimlanes', label: 'Carriles' },
-  { id: 'filters', label: 'Filtros rápidos' },
-  { id: 'cards', label: 'Tarjetas' },
-];
-
-const FIELD_LABELS: readonly { id: BoardCardField; label: string }[] = [
-  { id: 'key', label: 'Clave' },
-  { id: 'type', label: 'Tipo' },
-  { id: 'priority', label: 'Prioridad' },
-  { id: 'assignee', label: 'Responsable' },
-  { id: 'labels', label: 'Etiquetas' },
-  { id: 'points', label: 'Puntos' },
-  { id: 'epic', label: 'Épica' },
-  { id: 'subtasks', label: 'Subtareas' },
-  { id: 'flag', label: 'Impedimento' },
-];
-
-const SWIMLANE_OPTIONS: readonly SelectFieldOption[] = [
-  { value: 'none', label: 'Sin carriles' },
-  { value: 'assignee', label: 'Por responsable' },
-  { value: 'epic', label: 'Por épica' },
-  { value: 'story', label: 'Por historia' },
-  { value: 'query', label: 'Por consulta' },
-];
-
-const ESTIMATION_OPTIONS: readonly SelectFieldOption[] = [
-  { value: 'story_points', label: 'Puntos de historia' },
-  { value: 'issue_count', label: 'Número de incidencias' },
-  { value: 'time', label: 'Tiempo restante' },
-];
-
-const COLOR_NAMES: Readonly<Record<string, string>> = {
-  gray: 'Gris',
-  red: 'Rojo',
-  orange: 'Naranja',
-  amber: 'Ámbar',
-  green: 'Verde',
-  teal: 'Turquesa',
-  blue: 'Azul',
-  indigo: 'Índigo',
-  purple: 'Morado',
-  pink: 'Rosa',
-};
-
 const MAX_COLUMNS = 20;
 const MAX_QUERIES = 20;
 
@@ -184,11 +138,6 @@ export class BoardSettingsDrawer {
   protected readonly colorLabels = computed<Readonly<Record<string, string>>>(
     () => this.t().colors,
   );
-  protected readonly tabs = TABS;
-  protected readonly fieldLabels = FIELD_LABELS;
-  protected readonly swimlaneOptions = SWIMLANE_OPTIONS;
-  protected readonly estimationOptions = ESTIMATION_OPTIONS;
-  protected readonly colorNames = COLOR_NAMES;
   protected readonly busy = this.store.busy;
 
   protected readonly tab = signal<TabId>('columns');
@@ -252,11 +201,12 @@ export class BoardSettingsDrawer {
 
   /** Arrow keys move between tabs, as a tab list does. */
   protected onTabKeydown(event: KeyboardEvent): void {
-    const index = TABS.findIndex((item) => item.id === this.tab());
+    const tabs = this.tabItems();
+    const index = tabs.findIndex((item) => item.id === this.tab());
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
     if (step === 0) return;
     event.preventDefault();
-    const next = TABS[(index + step + TABS.length) % TABS.length];
+    const next = tabs[(index + step + tabs.length) % tabs.length];
     this.selectTab(next.id);
     const target = (event.currentTarget as HTMLElement).querySelector<HTMLElement>(
       `#settings-tab-${next.id}`,
