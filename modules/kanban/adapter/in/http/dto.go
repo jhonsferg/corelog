@@ -55,6 +55,7 @@ type cardResponse struct {
 	Tasks        int         `json:"tasks"`
 	TasksDone    int         `json:"tasks_done"`
 	CommentCount int         `json:"comment_count"`
+	Files        int         `json:"files"`
 }
 
 type memberResponse struct {
@@ -81,7 +82,7 @@ func toCard(c domain.Card) cardResponse {
 		ID: c.ID, BoardID: c.BoardID, ListID: c.ListID, Title: c.Title, Description: c.Description,
 		Archived: c.ArchivedAt != nil, Version: c.Version, CreatedAt: c.CreatedAt, UpdatedAt: c.UpdatedAt,
 		DueDate: c.DueDate, Done: c.Done, LabelIDs: ids(c.LabelIDs), AssigneeIDs: ids(c.AssigneeIDs),
-		Tasks: c.Tasks, TasksDone: c.TasksDone, CommentCount: c.CommentCount,
+		Tasks: c.Tasks, TasksDone: c.TasksDone, CommentCount: c.CommentCount, Files: c.Files,
 	}
 }
 
