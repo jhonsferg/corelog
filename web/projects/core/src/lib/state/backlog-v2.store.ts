@@ -15,6 +15,22 @@ import {
 } from '../utils/backlog-view-ops';
 import { AsyncState } from './async-state';
 import { resetOnLogout } from './session-scoped';
+import { currentLanguage, defineMessages } from '../i18n/language.service';
+
+const BACKLOG_V2_MESSAGES = defineMessages(
+  {
+    sprintClosed: 'Un sprint cerrado no admite cambios.',
+    archived: 'El proyecto está archivado y es de solo lectura.',
+    forbidden: 'No tienes permiso para mover estas incidencias.',
+    failed: 'No se pudo guardar el cambio. Se restauró el backlog.',
+  },
+  {
+    sprintClosed: 'A closed sprint does not accept changes.',
+    archived: 'The project is archived and read-only.',
+    forbidden: 'You do not have permission to move these issues.',
+    failed: 'The change could not be saved. The backlog was restored.',
+  },
+);
 
 /** How a click changes the selection. */
 export type SelectionMode = 'single' | 'toggle' | 'range';
@@ -23,13 +39,13 @@ export type SelectionMode = 'single' | 'toggle' | 'range';
 export function backlogErrorMessage(error: ApiError): string {
   switch (error.code) {
     case 'sprint.closed':
-      return 'Un sprint cerrado no admite cambios.';
+      return BACKLOG_V2_MESSAGES[currentLanguage()].sprintClosed;
     case 'project.archived':
-      return 'El proyecto está archivado y es de solo lectura.';
+      return BACKLOG_V2_MESSAGES[currentLanguage()].archived;
     default:
       return error.status === 403
-        ? 'No tienes permiso para mover estas incidencias.'
-        : 'No se pudo guardar el cambio. Se restauró el backlog.';
+        ? BACKLOG_V2_MESSAGES[currentLanguage()].forbidden
+        : BACKLOG_V2_MESSAGES[currentLanguage()].failed;
   }
 }
 
