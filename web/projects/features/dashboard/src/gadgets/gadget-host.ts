@@ -18,6 +18,8 @@ import {
   GadgetDataEnvelope,
   gadgetDefinition,
   injectMessages,
+  GADGET_CATALOG_MESSAGES,
+  gadgetCatalogIn,
 } from '@corelog/core';
 import { ChartCard } from '@corelog/ui/chart-card';
 import { GadgetFrame, GadgetFrameState } from '@corelog/ui/gadget-frame';
@@ -80,8 +82,11 @@ export class GadgetHost {
   protected readonly t = injectMessages(GADGET_HOST_MESSAGES);
   private readonly chartTexts = injectMessages(GADGET_CHART_MESSAGES);
   private readonly formatTexts = injectMessages(GADGET_FORMAT_MESSAGES);
+  private readonly catalogTexts = injectMessages(GADGET_CATALOG_MESSAGES);
 
-  protected readonly definition = computed(() => gadgetDefinition(this.gadget().type));
+  protected readonly definition = computed(() =>
+    gadgetDefinition(this.gadget().type, gadgetCatalogIn(this.catalogTexts())),
+  );
   protected readonly isText = computed(() => this.gadget().type === 'text');
   protected readonly content = computed(() => this.read.value()?.content ?? null);
   protected readonly chart = computed(() => {
