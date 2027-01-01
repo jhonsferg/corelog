@@ -151,7 +151,7 @@ POST /api/v1/auth/email/verify pub
 POST /api/v1/auth/email/verify/request self
 POST /api/v1/auth/login pub
 POST /api/v1/auth/login/2fa pub
-POST /api/v1/auth/logout self nopos
+POST /api/v1/auth/logout pub nopos
 POST /api/v1/auth/password/forgot pub
 POST /api/v1/auth/password/reset pub
 POST /api/v1/auth/refresh pub
