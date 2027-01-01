@@ -15,6 +15,7 @@ import { SprintApiService } from '../services/api/sprint-api.service';
 import { asApiError } from '../utils/api-error';
 import { AsyncState } from './async-state';
 import { resetOnLogout } from './session-scoped';
+import { LanguageService, currentLanguage, defineMessages } from '../i18n/language.service';
 
 /** Sprints of the project with the velocity of its closed sprints. */
 export interface SprintOverview {
@@ -44,11 +45,37 @@ export interface SprintIssueTotals {
 }
 
 const EMPTY_DRAFT: SprintDraft = { name: '', goal: '', startDate: '', endDate: '' };
-const MESSAGE_NAME_REQUIRED = 'El nombre del sprint es obligatorio.';
-const MESSAGE_DETAIL_FAILED = 'No se pudieron cargar las incidencias del sprint.';
-const MESSAGE_OVERVIEW_FAILED =
-  'No se pudieron cargar los sprints. Verifica que tengas acceso al proyecto e intenta de nuevo.';
-const MESSAGE_ACTION_FAILED = 'No se pudo completar la acción. Intenta de nuevo.';
+const MESSAGE_NAME_REQUIRED = defineMessages(
+  'El nombre del sprint es obligatorio.',
+  'The sprint name is required.',
+);
+const MESSAGE_DETAIL_FAILED = defineMessages(
+  'No se pudieron cargar las incidencias del sprint.',
+  'The sprint issues could not be loaded.',
+);
+const MESSAGE_OVERVIEW_FAILED = defineMessages(
+  'No se pudieron cargar los sprints. Verifica que tengas acceso al proyecto e intenta de nuevo.',
+  'The sprints could not be loaded. Check that you have access to the project and try again.',
+);
+const MESSAGE_ACTION_FAILED = defineMessages(
+  'No se pudo completar la acción. Intenta de nuevo.',
+  'The action could not be completed. Try again.',
+);
+const SPRINT_ACTION_MESSAGES = defineMessages(
+  {
+    forbidden: 'Solo el lead del proyecto o el administrador pueden gestionar sprints.',
+    conflict:
+      'Esa acción no está permitida en el estado actual del sprint o ya hay otro sprint activo.',
+    invalidDates:
+      'Revisa los datos del sprint: fechas en formato AAAA-MM-DD y fin posterior al inicio.',
+  },
+  {
+    forbidden: 'Only the project lead or the administrator can manage sprints.',
+    conflict:
+      'That action is not allowed in the current sprint state or another sprint is already active.',
+    invalidDates: 'Check the sprint data: dates in YYYY-MM-DD format and an end after the start.',
+  },
+);
 
 /**
  * Sprint planning for one project: the list, the selected sprint with its issues, burndown and
@@ -59,6 +86,7 @@ const MESSAGE_ACTION_FAILED = 'No se pudo completar la acción. Intenta de nuevo
 @Injectable({ providedIn: 'root' })
 export class SprintStore {
   private readonly sprintApi = inject(SprintApiService);
+  private readonly language = inject(LanguageService);
   private readonly backlogApi = inject(BacklogApiService);
   private projectId: string | null = null;
 
@@ -118,11 +146,11 @@ export class SprintStore {
     if (actionError) {
       return actionError;
     }
-    return this.detail.error() ? MESSAGE_DETAIL_FAILED : null;
+    return this.detail.error() ? MESSAGE_DETAIL_FAILED[this.language.language()] : null;
   });
 
   readonly loadErrorMessage = computed(() =>
-    this.overview.error() ? MESSAGE_OVERVIEW_FAILED : null,
+    this.overview.error() ? MESSAGE_OVERVIEW_FAILED[this.language.language()] : null,
   );
 
   constructor() {
@@ -172,7 +200,7 @@ export class SprintStore {
   create(): void {
     const draft = this.draftState();
     if (!draft.name.trim()) {
-      this.actionErrorState.set(MESSAGE_NAME_REQUIRED);
+      this.actionErrorState.set(MESSAGE_NAME_REQUIRED[currentLanguage()]);
       return;
     }
     const projectId = this.projectId;
@@ -309,13 +337,13 @@ export class SprintStore {
 
 function actionErrorMessage(error: { readonly status: number }): string {
   if (error.status === 403) {
-    return 'Solo el lead del proyecto o el administrador pueden gestionar sprints.';
+    return SPRINT_ACTION_MESSAGES[currentLanguage()].forbidden;
   }
   if (error.status === 409) {
-    return 'Esa acción no está permitida en el estado actual del sprint o ya hay otro sprint activo.';
+    return SPRINT_ACTION_MESSAGES[currentLanguage()].conflict;
   }
   if (error.status === 422) {
-    return 'Revisa los datos del sprint: fechas en formato AAAA-MM-DD y fin posterior al inicio.';
+    return SPRINT_ACTION_MESSAGES[currentLanguage()].invalidDates;
   }
-  return MESSAGE_ACTION_FAILED;
+  return MESSAGE_ACTION_FAILED[currentLanguage()];
 }
