@@ -226,7 +226,9 @@ export class IssuesListPage {
   protected readonly effectiveOrder = computed(() =>
     this.mode() === 'advanced' ? '' : this.order(),
   );
-  protected readonly chips = computed(() => basicFilterChips(this.filters(), undefined, this.chipTexts()));
+  protected readonly chips = computed(() =>
+    basicFilterChips(this.filters(), undefined, this.chipTexts()),
+  );
   protected readonly hasQuery = computed(() =>
     this.mode() === 'advanced' ? this.appliedJql().trim() !== '' : hasBasicFilters(this.filters()),
   );
