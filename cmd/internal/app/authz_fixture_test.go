@@ -92,7 +92,7 @@ func (f *authzFixture) call(method, target, token string, body any) (int, []byte
 		req.Header.Set("Authorization", "Bearer "+token)
 	}
 	// The live streams never end by themselves: the audit only needs its status line.
-	if strings.Contains(target, "/notifications/stream") || strings.Contains(target, "/chat/stream") {
+	if strings.Contains(target, "/notifications/stream") || strings.Contains(target, "/chat/stream") || (strings.Contains(target, "/organizations/") && strings.HasSuffix(target, "/stream")) {
 		ctx, cancel := context.WithTimeout(req.Context(), 300*time.Millisecond)
 		defer cancel()
 		req = req.WithContext(ctx)
