@@ -42,6 +42,8 @@ type Handler struct {
 	publicURL string
 	// consents is nil when the legal module is not wired.
 	consents ConsentGate
+	// stream serves GET /organizations/{org}/stream; nil when the live channel is not wired.
+	stream http.Handler
 }
 
 // NewHandler builds the handler. publicURL is the origin used in accept URLs (for example
@@ -54,6 +56,13 @@ func NewHandler(service port.Service, emails UserEmailLookup, clk clock.Clock, j
 		jwtSecret: jwtSecret,
 		publicURL: strings.TrimRight(publicURL, "/"),
 	}
+}
+
+// WithStream mounts the live change stream of an organization at GET /organizations/{org}/stream. The stream
+// runs behind the authentication of the organization routes and decides membership itself.
+func (h *Handler) WithStream(stream http.Handler) *Handler {
+	h.stream = stream
+	return h
 }
 
 func actorFrom(r *http.Request) (uuid.UUID, error) {

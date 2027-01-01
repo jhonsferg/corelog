@@ -178,7 +178,9 @@ func buildApp(cfg *config.Config, db *sqlx.DB, log *slog.Logger, withRouter bool
 	projectModule.WithRecents(favoriteModule.RecentRecorder)
 	noteModule := note.NewModule(notepostgres.NewRepository(db), notepostgres.NewLinkAccess(db), cfg.Auth.JWTSecret)
 	kanbanModule := kanban.NewModule(db, cfg.Auth.JWTSecret, filepath.Join(attachmentRoot, "kanban"), notificationModule.Service)
+	kanbanModule.Service.WithEvents(events.NewPostgresPublisher(func(ctx context.Context) sqlx.ExtContext { return database.Executor(ctx, db) }))
 	currentKanban.Store(kanbanModule.Service)
+	wireOrgStream(db, log, orgModule.Service, authorizer, kanbanModule.Service, orgModule.Handler)
 	chatModule := chat.NewModule(db, cfg.Auth.JWTSecret)
 	documentModule := document.NewModule(cfg.Auth.JWTSecret)
 	// Without LIVEKIT_* the meeting module runs and answers 503 where media is needed.

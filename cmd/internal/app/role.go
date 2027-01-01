@@ -51,6 +51,7 @@ const (
 	RuntimeAutomation            = "automation"
 	RuntimeImports               = "imports"
 	RuntimeScheduler             = "scheduler"
+	RuntimeOrgChanges            = "org-changes"
 )
 
 // Runtimes returns the runtimes a role starts: all is every runtime, http only the API, worker every

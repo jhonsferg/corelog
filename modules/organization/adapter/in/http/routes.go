@@ -1,6 +1,8 @@
 package http
 
 import (
+	"net/http"
+
 	"github.com/go-chi/chi/v5"
 
 	appmw "github.com/jhonsferg/corelog/platform/middleware"
@@ -35,6 +37,18 @@ func (h *Handler) RegisterRoutes(r chi.Router) {
 			r.Post("/invitations", h.CreateInvitations)
 			r.Post("/invitations/{id}/resend", h.ResendInvitation)
 			r.Delete("/invitations/{id}", h.RevokeInvitation)
+
+			r.Get("/stream", h.serveStream)
 		})
 	})
+}
+
+// serveStream hands the request to the live change stream. Membership is checked by the stream itself, at connect
+// and at every recheck, so a removed member stops receiving.
+func (h *Handler) serveStream(w http.ResponseWriter, r *http.Request) {
+	if h.stream == nil {
+		http.NotFound(w, r)
+		return
+	}
+	h.stream.ServeHTTP(w, r)
 }

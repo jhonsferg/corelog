@@ -65,6 +65,11 @@ var registry = []runtimeDef{
 	{Name: RuntimeScheduler, Async: true, NeedsDB: true, NeedsHub: true, Start: func(ctx context.Context, d runtimeDeps) {
 		startJobs(ctx, d.cfg, d.db, d.sessionDB, d.log)
 	}},
+	{Name: RuntimeOrgChanges, Async: true, NeedsDB: true, NeedsHub: true, Start: func(ctx context.Context, d runtimeDeps) {
+		if err := startOrgChangeDispatcher(ctx, d.sessionDB, d.log); err != nil {
+			d.log.Error("organization changes dispatcher stopped", "error", err)
+		}
+	}},
 	{Name: RuntimeHTTP, NeedsDB: true, NeedsHub: true, Start: func(ctx context.Context, d runtimeDeps) {
 		if d.app != nil && d.app.stream != nil {
 			d.app.stream.bus.Run(ctx)

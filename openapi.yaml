@@ -7932,6 +7932,61 @@ paths:
         '409':
           description: The caller is the last owner (code org.last_owner).
           content: {application/json: {schema: {$ref: '#/components/schemas/ErrorResponse'}}}
+  /organizations/{org}/stream:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+    get:
+      tags: [organizations]
+      summary: Live changes of an organization (Server-Sent Events)
+      description: |
+        A long-lived `text/event-stream` for the members of one organization, opened with `fetch` in streaming mode
+        and `Authorization: Bearer <session token>` (API tokens and WebSockets are not accepted). The first line is
+        `retry: 3000`; a `: ping` comment arrives every 20 seconds.
+
+        Event `change`: the data is a JSON object with identifiers and the type only, never content:
+        `type`, `project_id` and/or `board_id`, `entity_type`, `entity_id`, `actor_id` and `at` (UTC). The types are
+        `issue.created`, `issue.updated`, `issue.transitioned`, `issue.deleted`, `issue.restored`, `issue.link_added`,
+        `issue.link_removed` and `kanban.board_changed`. Comments and worklogs are not sent. The server sends a change
+        only when the caller may see every project and board it names (browse the project, view the board); a change
+        that names neither is never sent. The client reloads the affected resource through the REST routes.
+
+        ```
+        event: change
+        data: {"type":"issue.updated","project_id":"0d9c6e0a-2f3b-4c55-8d5e-1a2b3c4d5e6f","entity_type":"issue","entity_id":"6b1f0c2e-1d1e-4a35-9a54-0f6f4f7a2c11","actor_id":"3f2a1b0c-9d8e-4f7a-b6c5-d4e3f2a1b0c9","at":"2026-12-31T10:00:00Z"}
+        ```
+
+        Event `org`: the data is `{"type": ...}` for a change of state of the channel. `stream_replaced` (the user holds
+        more organization channels than allowed and this was the oldest; do not reconnect automatically),
+        `access_revoked` (the caller is no longer a member; do not reconnect), `session_revoked` (the session was
+        closed; the client closes its local session and does not reconnect).
+
+        There is no replay: after a reconnection the client reloads what it shows. Membership, the session and the
+        permissions are rechecked every 60 seconds, so a removed member stops receiving changes within that period.
+        A slow client whose buffer fills up is disconnected and must reconnect. Each user holds up to 3 organization
+        channels across all organizations.
+      operationId: streamOrganizationChanges
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Event stream open
+          content:
+            text/event-stream:
+              schema: {type: string}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: The request used an API token instead of a session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not a member of the organization, or the organization does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /organizations/{org}/transfer-ownership:
     parameters:
       - $ref: '#/components/parameters/OrganizationId'

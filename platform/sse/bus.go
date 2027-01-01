@@ -22,8 +22,8 @@ const DefaultChannel = "corelog_events"
 
 var channelPattern = regexp.MustCompile(`^[a-z_][a-z0-9_]{0,62}$`)
 
-// Bus publishes signals to every API instance through LISTEN/NOTIFY. The payload is "kind|user|id": just
-// identifiers. NOTIFY runs on the transaction found in the context, so it is delivered only after the commit.
+// Bus publishes signals to every API instance through LISTEN/NOTIFY. The payload is "kind|scope|id", where the
+// scope is the user, or the organization for KindOrgChange: just identifiers. NOTIFY runs on the transaction found in the context, so it is delivered only after the commit.
 // While the LISTEN connection is not established the bus delivers to the local hub directly, so a single
 // instance keeps working without it (the subscriber then retries loading a row that is not committed yet).
 type Bus struct {
@@ -51,8 +51,14 @@ func NewBus(hub *Hub, db *sqlx.DB, dsn, channel string, log *slog.Logger) *Bus {
 // Listening reports whether the LISTEN connection is up.
 func (b *Bus) Listening() bool { return b.listening.Load() }
 
+// encode writes "kind|scope|id", where the scope is the organization of a KindOrgChange signal and the user
+// of any other signal.
 func encode(sig Signal) string {
-	return sig.Kind + "|" + sig.UserID.String() + "|" + sig.ID
+	scope := sig.UserID
+	if sig.Kind == KindOrgChange {
+		scope = sig.OrgID
+	}
+	return sig.Kind + "|" + scope.String() + "|" + sig.ID
 }
 
 func decode(payload string) (Signal, bool) {
@@ -63,6 +69,9 @@ func decode(payload string) (Signal, bool) {
 	id, err := uuid.Parse(parts[1])
 	if err != nil || parts[0] == "" {
 		return Signal{}, false
+	}
+	if parts[0] == KindOrgChange {
+		return Signal{Kind: parts[0], OrgID: id, ID: parts[2]}, true
 	}
 	return Signal{Kind: parts[0], UserID: id, ID: parts[2]}, true
 }

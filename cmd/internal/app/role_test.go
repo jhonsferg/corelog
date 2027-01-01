@@ -33,7 +33,7 @@ func TestParseRole(t *testing.T) {
 	}
 }
 
-var asyncRuntimes = []string{RuntimeNotificationsDispatch, RuntimeAudit, RuntimeWebhooks, RuntimeAutomation, RuntimeImports, RuntimeScheduler}
+var asyncRuntimes = []string{RuntimeNotificationsDispatch, RuntimeAudit, RuntimeWebhooks, RuntimeAutomation, RuntimeImports, RuntimeScheduler, RuntimeOrgChanges}
 
 func TestRuntimesPerRole(t *testing.T) {
 	// all is exactly what the single process always started (dispatchers, audit, integrations, jobs and the
