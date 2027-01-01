@@ -50,6 +50,13 @@ type AssigneeWatcherRepository interface {
 	UpdateAndWatchAssignee(context.Context, *domain.Issue, uuid.UUID) error
 }
 
+// AssigneeClaimRepository assigns an issue in one conditional write, so two concurrent claims cannot both win.
+type AssigneeClaimRepository interface {
+	// ClaimIssue sets userID as assignee only if the issue has none. It reports false, without writing, when
+	// the issue already has an assignee or does not exist. It uses the ctx transaction if there is one.
+	ClaimIssue(ctx context.Context, issueID, userID uuid.UUID) (bool, error)
+}
+
 type SavedFilterRepository interface {
 	SaveSavedFilter(context.Context, *domain.SavedFilter) error
 	ListSavedFilters(context.Context, uuid.UUID) ([]*domain.SavedFilter, error)
