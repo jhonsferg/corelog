@@ -38,6 +38,7 @@ import {
   updateTransition,
   warnBeforeUnload,
   workflowErrorMessage,
+  WORKFLOW_ERROR_MESSAGES,
 } from '@corelog/core';
 import { ErrorState } from '@corelog/ui/error-state';
 import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
@@ -102,6 +103,7 @@ export class WorkflowEditorPage implements UnsavedChangesAware {
   private readonly catalog = inject(CatalogStore);
   private readonly notify = inject(NotificationService);
   protected readonly t = injectMessages(WORKFLOW_EDITOR_MESSAGES);
+  private readonly workflowTexts = injectMessages(WORKFLOW_ERROR_MESSAGES);
 
   readonly dirty = this.store.dirty;
 
@@ -236,7 +238,7 @@ export class WorkflowEditorPage implements UnsavedChangesAware {
         this.announcement.set(this.t().statusRenamed(change.name));
       },
       error: (error: unknown) =>
-        this.message.set(workflowErrorMessage(error, this.t().renameFailed)),
+        this.message.set(workflowErrorMessage(error, this.t().renameFailed, this.workflowTexts())),
     });
   }
 
@@ -404,7 +406,7 @@ export class WorkflowEditorPage implements UnsavedChangesAware {
           this.conflict.set(true);
           return;
         }
-        this.templateError.set(workflowErrorMessage(error, this.t().templateFailed));
+        this.templateError.set(workflowErrorMessage(error, this.t().templateFailed, this.workflowTexts()));
       },
     });
   }
@@ -471,7 +473,7 @@ export class WorkflowEditorPage implements UnsavedChangesAware {
         }
       },
       error: (error: unknown) =>
-        this.message.set(workflowErrorMessage(error, this.t().validateFailed)),
+        this.message.set(workflowErrorMessage(error, this.t().validateFailed, this.workflowTexts())),
     });
   }
 
@@ -518,7 +520,7 @@ export class WorkflowEditorPage implements UnsavedChangesAware {
       this.validated.set('invalid');
       return;
     }
-    this.message.set(workflowErrorMessage(error, this.t().saveFailed));
+    this.message.set(workflowErrorMessage(error, this.t().saveFailed, this.workflowTexts()));
   }
 
   private showIssues(errors: readonly WorkflowIssue[], warnings: readonly WorkflowIssue[]): void {
