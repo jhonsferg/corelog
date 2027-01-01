@@ -124,6 +124,8 @@ func buildApp(cfg *config.Config, db *sqlx.DB, log *slog.Logger, withRouter bool
 		database.NewTxManager(db), events.NewPostgresPublisher(func(ctx context.Context) sqlx.ExtContext { return database.Executor(ctx, db) }),
 		clock.RealClock{})
 	userModule.Handler.WithTwoFactor(twoFactorService)
+	userModule.Handler.WithPasswordEnabled(cfg.Federation.PasswordEnabled)
+	federationModule := newFederationModule(cfg, db, log, userModule, legalModule, twoFactorService)
 	userModule.WithPhoneVerification(userpostgres.NewPhoneVerificationRepository(db), usersms.NewNoopSender(log, cfg.Server.Env == "development"))
 	wireUserSecurity(cfg, db, log, userModule, userRepo, sessionRepo, database.NewTxManager(db),
 		events.NewPostgresPublisher(func(ctx context.Context) sqlx.ExtContext { return database.Executor(ctx, db) }))
@@ -272,7 +274,7 @@ func buildApp(cfg *config.Config, db *sqlx.DB, log *slog.Logger, withRouter bool
 		logo.RegisterRoutes(r)
 		catalogModule.Handler.RegisterCatalogRoutes(r)
 		customFieldModule.Handler.RegisterCustomFieldRoutes(r)
-		httpserver.Mount(r, userModule.Handler, teamModule.Handler, projectModule.Handler, boardModule.Handler, issueModule.Handler, sprintModule.Handler, notificationModule.Handler, calendarModule.Handler, searchModule.Handler, dashboardModule.Handler, favoriteModule.Handler, noteModule.Handler, kanbanModule.Handler, orgModule.Handler, workflowAdmin.Handler, releaseModule.Handler, worklogModule.Handler, legalModule.Handler, chatModule.Handler, documentModule.Handler, meetingModule.Handler)
+		httpserver.Mount(r, userModule.Handler, teamModule.Handler, projectModule.Handler, boardModule.Handler, issueModule.Handler, sprintModule.Handler, notificationModule.Handler, calendarModule.Handler, searchModule.Handler, dashboardModule.Handler, favoriteModule.Handler, noteModule.Handler, kanbanModule.Handler, orgModule.Handler, workflowAdmin.Handler, releaseModule.Handler, worklogModule.Handler, legalModule.Handler, chatModule.Handler, documentModule.Handler, meetingModule.Handler, federationModule.Handler)
 		reportModule.Handler.RegisterRoutes(r)
 		roadmapModule.Handler.RegisterRoutes(r)
 		auditModule.Handler.RegisterRoutes(r)
