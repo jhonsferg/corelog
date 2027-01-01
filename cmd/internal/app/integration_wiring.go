@@ -20,6 +20,9 @@ import (
 	"github.com/jhonsferg/corelog/modules/automation"
 	automationpostgres "github.com/jhonsferg/corelog/modules/automation/adapter/out/postgres"
 	automationusecase "github.com/jhonsferg/corelog/modules/automation/application/usecase"
+	"github.com/jhonsferg/corelog/modules/git"
+	gitpostgres "github.com/jhonsferg/corelog/modules/git/adapter/out/postgres"
+	gitusecase "github.com/jhonsferg/corelog/modules/git/application/usecase"
 	"github.com/jhonsferg/corelog/modules/importexport"
 	importpostgres "github.com/jhonsferg/corelog/modules/importexport/adapter/out/postgres"
 	importusecase "github.com/jhonsferg/corelog/modules/importexport/application/usecase"
@@ -62,6 +65,7 @@ type integrations struct {
 	webhooks     *webhook.Module
 	automation   *automation.Module
 	importExport *importexport.Module
+	git          *git.Module
 	log          *slog.Logger
 }
 
@@ -143,7 +147,12 @@ func wireIntegrations(d integrationDeps) (*integrations, error) {
 		Searcher: exportSearcher{bridge: bridge}, Reader: importpostgres.NewReader(db), Publisher: publisher, Clock: clk,
 	}, cfg.Auth.JWTSecret)
 
-	return &integrations{tokens: tokens, webhooks: webhooks, automation: rules, importExport: importExport, log: d.log}, nil
+	// Git integration: connections receive provider webhooks, links tie issues to commits and requests.
+	gitModule := git.NewModule(gitusecase.Deps{
+		Repo: gitpostgres.NewRepository(db), Box: git.CipherBox{Cipher: cipher}, Auth: d.projectAuthorizer, Tx: tx, Clock: clk,
+	}, cfg.Auth.JWTSecret, cfg.Security.AppPublicURL)
+
+	return &integrations{tokens: tokens, webhooks: webhooks, automation: rules, importExport: importExport, git: gitModule, log: d.log}, nil
 }
 
 // limiterOrNil avoids a typed nil inside the Limiter interface.
@@ -162,6 +171,7 @@ func (i *integrations) register(r chi.Router) {
 	i.webhooks.Handler.RegisterRoutes(r)
 	i.automation.Handler.RegisterRoutes(r)
 	i.importExport.Handler.RegisterRoutes(r)
+	i.git.Handler.RegisterRoutes(r)
 }
 
 // webhookMatcher adapts the search bridge to the webhook filter port.
