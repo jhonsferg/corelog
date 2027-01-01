@@ -14,6 +14,7 @@ import {
   asApiError,
   injectMessages,
   isRateLimited,
+  RATE_LIMIT_MESSAGES,
   rateLimitMessage,
   type TwoFactorEnrollment,
 } from '@corelog/core';
@@ -59,6 +60,7 @@ export class ProfileTwoFactorSection {
   private readonly notifications = inject(NotificationService);
 
   protected readonly t = injectMessages(TWO_FACTOR_SECTION_MESSAGES);
+  private readonly rateTexts = injectMessages(RATE_LIMIT_MESSAGES);
   protected readonly status = this.store.status.value;
   protected readonly statusLoading = this.store.status.loading;
   protected readonly statusError = computed(() => this.store.status.error()?.message ?? null);
@@ -226,7 +228,7 @@ export class ProfileTwoFactorSection {
   /** Message of a failed security call, with the wording of the codes this section knows. */
   private failureText(error: unknown): string {
     const api = asApiError(error);
-    if (isRateLimited(api)) return rateLimitMessage(api);
+    if (isRateLimited(api)) return rateLimitMessage(api, this.rateTexts());
     if (api.code === 'auth.two_factor_invalid') return this.t().codeInvalid;
     if (api.code === 'auth.invalid_credentials' || api.code === 'auth.incorrect_password') {
       return this.t().passwordInvalid;
