@@ -19,4 +19,5 @@ var (
 	ErrSignupExpired    = apperror.WithCode(apperror.KindUnauthorized, "auth.signup_expired", "el registro expiro: inicia sesion con el proveedor de nuevo")
 	ErrChallengeExpired = apperror.WithCode(apperror.KindUnauthorized, "auth.challenge_expired", "el desafio de inicio de sesion expiro: inicia sesion de nuevo")
 	ErrIdentityTaken    = apperror.WithCode(apperror.KindConflict, "auth.identity_taken", "esta cuenta del proveedor ya esta vinculada")
+	ErrReauthRequired   = apperror.WithCode(apperror.KindForbidden, "auth.reauth_required", "inicia sesion de nuevo para vincular una cuenta")
 )
