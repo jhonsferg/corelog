@@ -3,8 +3,7 @@ import { defineMessages } from '@corelog/core';
 export const API_TOKENS_MESSAGES = defineMessages(
   {
     title: 'Tokens de acceso personales',
-    description:
-      'Permiten que un programa o script use CoreLog en tu nombre, sin tu contraseña.',
+    description: 'Permiten que un programa o script use CoreLog en tu nombre, sin tu contraseña.',
     create: 'Crear token',
     notice: (active: number) =>
       'Un token actúa como tú y tiene tus mismos permisos, limitados por el alcance que elijas. ' +
@@ -14,8 +13,7 @@ export const API_TOKENS_MESSAGES = defineMessages(
     showRevoked: 'Mostrar tokens revocados',
     loadError: 'No se pudieron cargar tus tokens.',
     emptyTitle: 'Aún no tienes tokens',
-    emptyDescription:
-      'Crea uno cuando necesites conectar una herramienta externa a tu cuenta.',
+    emptyDescription: 'Crea uno cuando necesites conectar una herramienta externa a tu cuenta.',
     startsWith: 'Empieza por ',
     created: 'Creado',
     lastUsed: 'Último uso',
@@ -56,8 +54,7 @@ export const API_TOKENS_MESSAGES = defineMessages(
   },
   {
     title: 'Personal access tokens',
-    description:
-      'They let a program or script use CoreLog on your behalf, without your password.',
+    description: 'They let a program or script use CoreLog on your behalf, without your password.',
     create: 'Create token',
     notice: (active: number) =>
       'A token acts as you and has your same permissions, limited by the scope you choose. ' +
