@@ -26,7 +26,6 @@ import {
   injectMessages,
   safeRedirect,
 } from '@corelog/core';
-import { LanguageSwitch } from '@corelog/ui/language-switch';
 import { PasswordInput } from '@corelog/ui/password-input';
 import { Button } from 'primeng/button';
 
@@ -48,7 +47,6 @@ import { LOGIN_MESSAGES } from './login-page.messages';
     AuthAlert,
     AuthField,
     AuthControl,
-    LanguageSwitch,
     PasswordInput,
     Button,
     RouterLink,
