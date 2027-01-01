@@ -47,7 +47,7 @@
             @case ('roles') {
               <fieldset class="rule-list__roles">
                 <legend class="rule-list__param-label">{{ param.label }}</legend>
-                @for (role of roleOptions; track role.value) {
+                @for (role of roleOptions(); track role.value) {
                   <label class="rule-list__check">
                     <input
                       type="checkbox"
@@ -66,7 +66,7 @@
                 size="compact"
                 [ariaLabel]="param.label"
                 [disabled]="!canEdit()"
-                [options]="permissionOptions"
+                [options]="permissionOptions()"
                 [ngModel]="valueOf(rule, param.key)"
                 [ngModelOptions]="{ standalone: true }"
                 (ngModelChange)="setParam(index, param.key, $event)"
@@ -78,7 +78,7 @@
                 size="compact"
                 [ariaLabel]="param.label"
                 [disabled]="!canEdit()"
-                [options]="assignOptions"
+                [options]="assignOptions()"
                 [ngModel]="valueOf(rule, param.key)"
                 [ngModelOptions]="{ standalone: true }"
                 (ngModelChange)="setParam(index, param.key, $event)"
@@ -146,7 +146,7 @@
   }
 
   <datalist [id]="listId + '-fields'">
-    @for (option of fieldOptions; track option.value) {
+    @for (option of fieldOptions(); track option.value) {
       <option [value]="option.value">{{ option.label }}</option>
     }
   </datalist>
