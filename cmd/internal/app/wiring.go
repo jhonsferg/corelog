@@ -124,7 +124,7 @@ func buildApp(cfg *config.Config, db *sqlx.DB, log *slog.Logger, withRouter bool
 		database.NewTxManager(db), events.NewPostgresPublisher(func(ctx context.Context) sqlx.ExtContext { return database.Executor(ctx, db) }),
 		clock.RealClock{})
 	userModule.Handler.WithTwoFactor(twoFactorService)
-	userModule.Handler.WithPasswordEnabled(cfg.Federation.PasswordEnabled)
+	userModule.Handler.WithPasswordEnabled(cfg.Federation.PasswordOn())
 	federationModule := newFederationModule(cfg, db, log, userModule, legalModule, twoFactorService)
 	userModule.WithPhoneVerification(userpostgres.NewPhoneVerificationRepository(db), usersms.NewNoopSender(log, cfg.Server.Env == "development"))
 	wireUserSecurity(cfg, db, log, userModule, userRepo, sessionRepo, database.NewTxManager(db),
