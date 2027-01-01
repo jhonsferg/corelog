@@ -38,8 +38,8 @@ export class CoreqlField {
   protected readonly t = injectMessages(COREQL_FIELD_MESSAGES);
 
   readonly value = model('');
-  readonly ariaLabel = input('Consulta CoreQL');
-  readonly placeholder = input('Por ejemplo: priority = High AND statusCategory != done');
+  readonly ariaLabel = input<string>();
+  readonly placeholder = input<string>();
   /** Whether the text is valid; null while it has not been checked. */
   readonly valid = output<boolean>();
 
