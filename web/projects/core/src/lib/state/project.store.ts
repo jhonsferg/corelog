@@ -112,7 +112,7 @@ export class ProjectStore {
         .list()
         .pipe(
           catchError((error: unknown) =>
-            this.fail(error, PROJECT_MESSAGES.listFailed[currentLanguage()]),
+            this.fail(error, PROJECT_MESSAGES[currentLanguage()].listFailed),
           ),
         ),
     );
@@ -133,7 +133,7 @@ export class ProjectStore {
     return this.api.archive(id).pipe(
       tap((project) => this.replaceProject(project)),
       catchError((error: unknown) =>
-        this.fail(error, PROJECT_MESSAGES.archiveFailed[currentLanguage()]),
+        this.fail(error, PROJECT_MESSAGES[currentLanguage()].archiveFailed),
       ),
     );
   }
@@ -142,7 +142,7 @@ export class ProjectStore {
     return this.api.restore(id).pipe(
       tap((project) => this.replaceProject(project)),
       catchError((error: unknown) =>
-        this.fail(error, PROJECT_MESSAGES.restoreFailed[currentLanguage()]),
+        this.fail(error, PROJECT_MESSAGES[currentLanguage()].restoreFailed),
       ),
     );
   }
@@ -164,7 +164,7 @@ export class ProjectStore {
         this.error.set(null);
       }),
       catchError((error: unknown) =>
-        this.fail(error, PROJECT_MESSAGES.deleteFailed[currentLanguage()]),
+        this.fail(error, PROJECT_MESSAGES[currentLanguage()].deleteFailed),
       ),
     );
   }
@@ -175,7 +175,7 @@ export class ProjectStore {
       const error: ApiError = {
         status: 422,
         code: 'project.organization_required',
-        message: PROJECT_MESSAGES.organizationRequired[currentLanguage()],
+        message: PROJECT_MESSAGES[currentLanguage()].organizationRequired,
         details: [],
       };
       this.error.set(error);
@@ -187,7 +187,7 @@ export class ProjectStore {
         this.error.set(null);
       }),
       catchError((error: unknown) =>
-        this.fail(error, PROJECT_MESSAGES.createFailed[currentLanguage()]),
+        this.fail(error, PROJECT_MESSAGES[currentLanguage()].createFailed),
       ),
     );
   }
@@ -201,7 +201,7 @@ export class ProjectStore {
         this.error.set(null);
       }),
       catchError((error: unknown) =>
-        this.fail(error, PROJECT_MESSAGES.updateFailed[currentLanguage()]),
+        this.fail(error, PROJECT_MESSAGES[currentLanguage()].updateFailed),
       ),
     );
   }
@@ -219,7 +219,7 @@ export class ProjectStore {
         .listMembers(projectId)
         .pipe(
           catchError((error: unknown) =>
-            this.fail(error, PROJECT_MESSAGES.membersLoadFailed[currentLanguage()]),
+            this.fail(error, PROJECT_MESSAGES[currentLanguage()].membersLoadFailed),
           ),
         ),
     );
@@ -237,7 +237,7 @@ export class ProjectStore {
       }),
       map(() => undefined),
       catchError((error: unknown) =>
-        this.fail(error, PROJECT_MESSAGES.addMemberFailed[currentLanguage()]),
+        this.fail(error, PROJECT_MESSAGES[currentLanguage()].addMemberFailed),
       ),
     );
   }
