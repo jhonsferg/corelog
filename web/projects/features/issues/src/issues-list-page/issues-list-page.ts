@@ -38,6 +38,7 @@ import {
   type SavedQuery,
   type Issue,
   type SortSpec,
+  CHIP_MESSAGES,
 } from '@corelog/core';
 import { BulkAction } from '@corelog/ui/bulk-bar';
 import { FilterSubscriptionDialog } from '@corelog/ui/filter-subscription-dialog';
@@ -141,6 +142,7 @@ export class IssuesListPage {
 
   protected readonly t = injectMessages(ISSUES_LIST_PAGE_MESSAGES);
   private readonly fieldTitles = injectMessages(NAVIGATOR_FIELD_MESSAGES);
+  private readonly chipTexts = injectMessages(CHIP_MESSAGES);
 
   protected readonly modeOptions = computed<Array<{ value: NavigatorMode; label: string }>>(() => [
     { value: 'basic', label: this.t().modeBasic },
@@ -224,7 +226,7 @@ export class IssuesListPage {
   protected readonly effectiveOrder = computed(() =>
     this.mode() === 'advanced' ? '' : this.order(),
   );
-  protected readonly chips = computed(() => basicFilterChips(this.filters()));
+  protected readonly chips = computed(() => basicFilterChips(this.filters(), undefined, this.chipTexts()));
   protected readonly hasQuery = computed(() =>
     this.mode() === 'advanced' ? this.appliedJql().trim() !== '' : hasBasicFilters(this.filters()),
   );
