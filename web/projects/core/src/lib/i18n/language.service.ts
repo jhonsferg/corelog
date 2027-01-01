@@ -19,6 +19,17 @@ export function defineMessages<T>(es: T, en: NoInfer<T>): Messages<T> {
   return { es, en };
 }
 
+/** Language of the last LanguageService in use, for helpers outside injection contexts. */
+let activeLanguage: Language = 'es';
+
+/**
+ * The language in use right now, for helpers that build texts outside injection contexts (errors
+ * normalized in utilities or stores). Components should prefer `injectMessages`.
+ */
+export function currentLanguage(): Language {
+  return activeLanguage;
+}
+
 /** The language of the interface, remembered in this browser. Stored data is never translated. */
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
@@ -27,11 +38,13 @@ export class LanguageService {
   readonly language = this.current.asReadonly();
 
   constructor() {
+    activeLanguage = this.current();
     this.document.documentElement.lang = this.current();
   }
 
   set(language: Language): void {
     this.current.set(language);
+    activeLanguage = language;
     this.document.documentElement.lang = language;
     try {
       localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
