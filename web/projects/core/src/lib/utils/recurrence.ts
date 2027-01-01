@@ -1,3 +1,4 @@
+import { defineMessages } from '../i18n/language.service';
 /** Repetition of a calendar event, in the subset of RFC 5545 the API accepts. */
 export type RecurrenceFreq = 'NONE' | 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY';
 export type WeekdayCode = 'MO' | 'TU' | 'WE' | 'TH' | 'FR' | 'SA' | 'SU';
@@ -17,47 +18,141 @@ export interface RecurrenceSpec {
 
 export const WEEKDAY_CODES: readonly WeekdayCode[] = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
 
-/** Plural names, for "los lunes y miércoles". */
-const WEEKDAY_PLURAL: Readonly<Record<WeekdayCode, string>> = {
-  MO: 'lunes',
-  TU: 'martes',
-  WE: 'miércoles',
-  TH: 'jueves',
-  FR: 'viernes',
-  SA: 'sábados',
-  SU: 'domingos',
-};
+export interface RecurrenceTexts {
+  /** Locale of the dates written in the summary. */
+  readonly locale: string;
+  /** Plural names, for "los lunes y miércoles" (Spanish) or "on Mondays" (English). */
+  readonly weekdayPlural: Readonly<Record<WeekdayCode, string>>;
+  /** Singular names, for "el lunes" or "on Monday". */
+  readonly weekdaySingular: Readonly<Record<WeekdayCode, string>>;
+  readonly weekdayShort: Readonly<Record<WeekdayCode, string>>;
+  readonly weekdayLabel: Readonly<Record<WeekdayCode, string>>;
+  readonly and: string;
+  readonly never: string;
+  readonly unit: Readonly<
+    Record<'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY', { one: string; many: (n: number) => string }>
+  >;
+  /** Days introduced by a single weekday (" el lunes", " on Monday"). */
+  readonly dayOne: (day: string) => string;
+  /** Days after a list of weekdays (" los lunes y miércoles", " on Monday and Wednesday"). */
+  readonly dayMany: (days: string) => string;
+  readonly countOne: string;
+  readonly countMany: (n: number) => string;
+  readonly until: (date: string) => string;
+}
 
-/** Singular names, for "el lunes". */
-const WEEKDAY_SINGULAR: Readonly<Record<WeekdayCode, string>> = {
-  MO: 'lunes',
-  TU: 'martes',
-  WE: 'miércoles',
-  TH: 'jueves',
-  FR: 'viernes',
-  SA: 'sábado',
-  SU: 'domingo',
-};
+export const RECURRENCE_MESSAGES = defineMessages<RecurrenceTexts>(
+  {
+    locale: 'es-ES',
+    weekdayPlural: {
+      MO: 'lunes',
+      TU: 'martes',
+      WE: 'miércoles',
+      TH: 'jueves',
+      FR: 'viernes',
+      SA: 'sábados',
+      SU: 'domingos',
+    },
+    weekdaySingular: {
+      MO: 'lunes',
+      TU: 'martes',
+      WE: 'miércoles',
+      TH: 'jueves',
+      FR: 'viernes',
+      SA: 'sábado',
+      SU: 'domingo',
+    },
+    weekdayShort: {
+      MO: 'L',
+      TU: 'M',
+      WE: 'X',
+      TH: 'J',
+      FR: 'V',
+      SA: 'S',
+      SU: 'D',
+    },
+    weekdayLabel: {
+      MO: 'Lunes',
+      TU: 'Martes',
+      WE: 'Miércoles',
+      TH: 'Jueves',
+      FR: 'Viernes',
+      SA: 'Sábado',
+      SU: 'Domingo',
+    },
+    and: 'y',
+    never: 'No se repite',
+    unit: {
+      DAILY: { one: 'Cada día', many: (n) => `Cada ${n} días` },
+      WEEKLY: { one: 'Cada semana', many: (n) => `Cada ${n} semanas` },
+      MONTHLY: { one: 'Cada mes', many: (n) => `Cada ${n} meses` },
+      YEARLY: { one: 'Cada año', many: (n) => `Cada ${n} años` },
+    },
+    dayOne: (day) => ` el ${day}`,
+    dayMany: (days) => ` los ${days}`,
+    countOne: ', 1 vez',
+    countMany: (n) => `, ${n} veces`,
+    until: (date) => `, hasta el ${date}`,
+  },
+  {
+    locale: 'en-US',
+    weekdayPlural: {
+      MO: 'Mondays',
+      TU: 'Tuesdays',
+      WE: 'Wednesdays',
+      TH: 'Thursdays',
+      FR: 'Fridays',
+      SA: 'Saturdays',
+      SU: 'Sundays',
+    },
+    weekdaySingular: {
+      MO: 'Monday',
+      TU: 'Tuesday',
+      WE: 'Wednesday',
+      TH: 'Thursday',
+      FR: 'Friday',
+      SA: 'Saturday',
+      SU: 'Sunday',
+    },
+    weekdayShort: {
+      MO: 'M',
+      TU: 'T',
+      WE: 'W',
+      TH: 'T',
+      FR: 'F',
+      SA: 'S',
+      SU: 'S',
+    },
+    weekdayLabel: {
+      MO: 'Monday',
+      TU: 'Tuesday',
+      WE: 'Wednesday',
+      TH: 'Thursday',
+      FR: 'Friday',
+      SA: 'Saturday',
+      SU: 'Sunday',
+    },
+    and: 'and',
+    never: 'Does not repeat',
+    unit: {
+      DAILY: { one: 'Every day', many: (n) => `Every ${n} days` },
+      WEEKLY: { one: 'Every week', many: (n) => `Every ${n} weeks` },
+      MONTHLY: { one: 'Every month', many: (n) => `Every ${n} months` },
+      YEARLY: { one: 'Every year', many: (n) => `Every ${n} years` },
+    },
+    dayOne: (day) => ` on ${day}`,
+    dayMany: (days) => ` on ${days}`,
+    countOne: ', 1 time',
+    countMany: (n) => `, ${n} times`,
+    until: (date) => `, until ${date}`,
+  },
+);
 
-export const WEEKDAY_SHORT: Readonly<Record<WeekdayCode, string>> = {
-  MO: 'L',
-  TU: 'M',
-  WE: 'X',
-  TH: 'J',
-  FR: 'V',
-  SA: 'S',
-  SU: 'D',
-};
-
-export const WEEKDAY_LABEL: Readonly<Record<WeekdayCode, string>> = {
-  MO: 'Lunes',
-  TU: 'Martes',
-  WE: 'Miércoles',
-  TH: 'Jueves',
-  FR: 'Viernes',
-  SA: 'Sábado',
-  SU: 'Domingo',
-};
+/** Spanish names of the weekdays, kept for callers that render outside a language context. */
+export const WEEKDAY_SHORT: Readonly<Record<WeekdayCode, string>> =
+  RECURRENCE_MESSAGES.es.weekdayShort;
+export const WEEKDAY_LABEL: Readonly<Record<WeekdayCode, string>> =
+  RECURRENCE_MESSAGES.es.weekdayLabel;
 
 export const NO_RECURRENCE: RecurrenceSpec = {
   freq: 'NONE',
@@ -128,47 +223,43 @@ export function buildRecurrence(spec: RecurrenceSpec): string | null {
   return parts.join(';');
 }
 
-function joinList(items: readonly string[]): string {
+function joinList(items: readonly string[], and: string): string {
   if (items.length <= 1) return items.join('');
-  return `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}`;
+  return `${items.slice(0, -1).join(', ')} ${and} ${items[items.length - 1]}`;
 }
 
-function longDate(iso: string): string {
+function longDate(iso: string, locale: string): string {
   const [year, month, day] = iso.split('-').map(Number);
-  return new Date(year, month - 1, day).toLocaleDateString('es-ES', {
+  return new Date(year, month - 1, day).toLocaleDateString(locale, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
   });
 }
 
-/** Human summary in Spanish, for example "Cada semana los lunes y miércoles, 10 veces". */
-export function summarizeRecurrence(spec: RecurrenceSpec): string {
-  if (spec.freq === 'NONE') return 'No se repite';
+/**
+ * Human summary of a rule, in Spanish by default, for example "Cada semana los lunes y miércoles,
+ * 10 veces".
+ */
+export function summarizeRecurrence(
+  spec: RecurrenceSpec,
+  texts: RecurrenceTexts = RECURRENCE_MESSAGES.es,
+): string {
+  if (spec.freq === 'NONE') return texts.never;
   const n = spec.interval;
-  let text: string;
-  switch (spec.freq) {
-    case 'DAILY':
-      text = n === 1 ? 'Cada día' : `Cada ${n} días`;
-      break;
-    case 'WEEKLY': {
-      text = n === 1 ? 'Cada semana' : `Cada ${n} semanas`;
-      const days = WEEKDAY_CODES.filter((code) => spec.weekdays.includes(code));
-      if (days.length === 1) text += ` el ${WEEKDAY_SINGULAR[days[0]]}`;
-      else if (days.length > 1)
-        text += ` los ${joinList(days.map((code) => WEEKDAY_PLURAL[code]))}`;
-      break;
+  const unit = texts.unit[spec.freq];
+  let text = n === 1 ? unit.one : unit.many(n);
+  if (spec.freq === 'WEEKLY') {
+    const days = WEEKDAY_CODES.filter((code) => spec.weekdays.includes(code));
+    if (days.length === 1) text += texts.dayOne(texts.weekdaySingular[days[0]]);
+    else if (days.length > 1) {
+      text += texts.dayMany(joinList(days.map((code) => texts.weekdayPlural[code]), texts.and));
     }
-    case 'MONTHLY':
-      text = n === 1 ? 'Cada mes' : `Cada ${n} meses`;
-      break;
-    default:
-      text = n === 1 ? 'Cada año' : `Cada ${n} años`;
   }
   if (spec.end.kind === 'count') {
-    text += spec.end.count === 1 ? ', 1 vez' : `, ${spec.end.count} veces`;
+    text += spec.end.count === 1 ? texts.countOne : texts.countMany(spec.end.count);
   } else if (spec.end.kind === 'until') {
-    text += `, hasta el ${longDate(spec.end.date)}`;
+    text += texts.until(longDate(spec.end.date, texts.locale));
   }
   return text;
 }
