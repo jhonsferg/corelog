@@ -6,6 +6,7 @@ import type {
   Tokens,
 } from 'marked';
 
+import { currentLanguage, defineMessages } from '../../i18n/language.service';
 import { escapeHtml } from './html';
 import { splitIssueKeys } from './issue-keys';
 import { isUserId } from './mention-token';
@@ -43,8 +44,11 @@ function initialsOf(name: string): string {
   return escapeHtml(initials || '?');
 }
 
+/** Name shown for a mention whose user name is empty. */
+const MENTION_FALLBACK = defineMessages('Usuario', 'User');
+
 function mentionHtml(userId: string, name: string, interactive: boolean): string {
-  const shown = name.trim() ? name : 'Usuario';
+  const shown = name.trim() ? name : MENTION_FALLBACK[currentLanguage()];
   const data = `data-user-id="${escapeHtml(userId)}" data-user-name="${escapeHtml(shown)}"`;
   if (interactive) {
     return (
