@@ -25,6 +25,7 @@ export const LOGIN_MESSAGES = defineMessages(
     useAppCode: 'Usar el código de mi aplicación',
     useRecoveryCode: 'Usar un código de recuperación',
     backToSignIn: 'Volver al inicio de sesión',
+    or: 'o',
   },
   {
     title: 'Sign in',
@@ -49,5 +50,6 @@ export const LOGIN_MESSAGES = defineMessages(
     useAppCode: 'Use the code from my app',
     useRecoveryCode: 'Use a recovery code',
     backToSignIn: 'Back to sign in',
+    or: 'or',
   },
 );

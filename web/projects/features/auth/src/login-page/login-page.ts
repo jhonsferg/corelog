@@ -8,6 +8,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   FormControl,
@@ -18,6 +19,7 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   AuthStore,
+  FederationApiService,
   HOME_URL,
   LOCATION_ASSIGN,
   LanguageService,
@@ -28,16 +30,25 @@ import {
 } from '@corelog/core';
 import { PasswordInput } from '@corelog/ui/password-input';
 import { Button } from 'primeng/button';
+import { catchError, of } from 'rxjs';
 
 import { authErrorMessage } from '../auth-messages';
 import { focusFirstInvalid, goAfterAuth } from '../auth-navigation';
+import { FederatedButtons } from '../shared/federated-buttons';
+import {
+  FEDERATED_ERROR_KEYS,
+  FEDERATED_ERROR_MESSAGES,
+  type FederatedErrorKey,
+} from '../shared/federated-error.messages';
 import { AuthAlert } from '../shared/auth-alert';
 import { AuthControl, AuthField } from '../shared/auth-field';
 import { AuthLayout } from '../shared/auth-layout';
 import { LOGIN_MESSAGES } from './login-page.messages';
 
 /**
- * Sign-in screen. Server field details are shown under their fields; other failures in a banner.
+ * Sign-in screen. Provider buttons sit above the password form when the server offers them; the form, the
+ * forgot link and the register link disappear when password sign-in is switched off. Server field details are
+ * shown under their fields; other failures in a banner.
  */
 @Component({
   selector: 'app-login-page',
@@ -47,6 +58,7 @@ import { LOGIN_MESSAGES } from './login-page.messages';
     AuthAlert,
     AuthField,
     AuthControl,
+    FederatedButtons,
     PasswordInput,
     Button,
     RouterLink,
@@ -62,6 +74,7 @@ export class LoginPage {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly home = inject(HOME_URL);
   private readonly assign = inject(LOCATION_ASSIGN);
+  private readonly federation = inject(FederationApiService);
 
   protected readonly t = injectMessages(LOGIN_MESSAGES);
   private readonly languages = inject(LanguageService);
@@ -77,6 +90,24 @@ export class LoginPage {
   protected readonly registerQuery: Readonly<Record<string, string>> = this.returnUrl
     ? { returnUrl: this.returnUrl }
     : {};
+
+  /** Return path for the provider sign-in; null when the return path is missing or unsafe. */
+  protected readonly federatedReturn = safeRedirect(this.returnUrl, '') || null;
+  protected readonly federatedTexts = injectMessages(FEDERATED_ERROR_MESSAGES);
+  /** Text of the `error` code the provider sign-in left in the address, if any. */
+  private readonly federatedKey: FederatedErrorKey | null =
+    FEDERATED_ERROR_KEYS[this.route.snapshot.queryParamMap.get('error') ?? ''] ?? null;
+  protected readonly federatedNotice = computed(() =>
+    this.federatedKey ? this.federatedTexts()[this.federatedKey] : null,
+  );
+
+  /** Sign-in methods of the server. Null when they could not be read: the password form then stays. */
+  protected readonly methods = toSignal(
+    this.federation.providers().pipe(catchError(() => of(null))),
+    { initialValue: null },
+  );
+  protected readonly passwordEnabled = computed(() => this.methods()?.password !== false);
+  protected readonly providers = computed(() => this.methods()?.providers ?? []);
 
   protected readonly emailMessages = computed(() => ({
     required: this.t().emailInvalid,
@@ -95,6 +126,11 @@ export class LoginPage {
   });
 
   protected readonly challenge = this.auth.twoFactorChallenge;
+  /** Second step of a provider sign-in: the challenge is a cookie the API set (?step=two_factor). */
+  protected readonly oauthChallenge = signal(
+    this.route.snapshot.queryParamMap.get('step') === 'two_factor',
+  );
+  protected readonly twoStep = computed(() => this.challenge() !== null || this.oauthChallenge());
   /** The second step asks for a recovery code instead of the six digits of the app. */
   protected readonly useRecovery = signal(false);
   protected readonly codeMessages = computed(() => ({ required: this.t().codeRequired }));
@@ -156,13 +192,20 @@ export class LoginPage {
     }
     this.submitting.set(true);
     try {
-      await this.auth.completeTwoFactor(
-        this.useRecovery() ? { recoveryCode: value } : { code: value },
-      );
+      if (this.oauthChallenge()) {
+        await this.auth.completeFederatedTwoFactor(value);
+      } else {
+        await this.auth.completeTwoFactor(
+          this.useRecovery() ? { recoveryCode: value } : { code: value },
+        );
+      }
       this.afterSignIn();
     } catch (error) {
       this.formError.set(authErrorMessage(error, 'login', this.languages.language()));
-      if (!this.challenge()) {
+      if (this.oauthChallenge() && asApiError(error).code === 'auth.challenge_expired') {
+        // The provider sign-in has to start again: back to the buttons with the reason shown.
+        this.leaveSecondStep();
+      } else if (!this.oauthChallenge() && !this.challenge()) {
         // The challenge expired: back to the credentials with the reason shown.
         this.submitted.set(false);
         this.codeForm.reset();
@@ -183,10 +226,23 @@ export class LoginPage {
   }
 
   protected backToCredentials(): void {
+    if (this.oauthChallenge()) {
+      this.leaveSecondStep();
+      this.formError.set(null);
+      void this.router.navigateByUrl('/login');
+      return;
+    }
     this.auth.cancelTwoFactor();
     this.codeForm.reset();
     this.useRecovery.set(false);
     this.formError.set(null);
+    this.submitted.set(false);
+  }
+
+  private leaveSecondStep(): void {
+    this.oauthChallenge.set(false);
+    this.useRecovery.set(false);
+    this.codeForm.reset();
     this.submitted.set(false);
   }
 

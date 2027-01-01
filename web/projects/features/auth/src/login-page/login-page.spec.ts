@@ -3,10 +3,21 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
-import { ApiError, AuthStore, HOME_URL, LOCATION_ASSIGN, LoginPayload } from '@corelog/core';
+import {
+  ApiError,
+  AuthProviders,
+  AuthStore,
+  FederationApiService,
+  HOME_URL,
+  LOCATION_ASSIGN,
+  LoginPayload,
+} from '@corelog/core';
+import { Observable, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
 import { LoginPage } from './login-page';
+
+const PASSWORD_ONLY: AuthProviders = { password: true, providers: [] };
 
 function apiError(patch: Partial<ApiError> = {}): ApiError {
   return {
@@ -24,10 +35,19 @@ interface Setup {
   login: ReturnType<typeof vi.fn<(payload: LoginPayload) => Promise<void>>>;
   assign: ReturnType<typeof vi.fn<(url: string) => void>>;
   router: Router;
+  federatedTwoFactor: ReturnType<typeof vi.fn<(code: string) => Promise<void>>>;
 }
 
-function setup(query: Record<string, string> = {}): Setup {
+/**
+ * Builds the page. `methods` is the answer of GET /meta/auth-providers (the default offers the password
+ * only); a failing observable stands for a server that could not be reached.
+ */
+function setup(
+  query: Record<string, string> = {},
+  methods: Observable<AuthProviders> = of(PASSWORD_ONLY),
+): Setup {
   const login = vi.fn<(payload: LoginPayload) => Promise<void>>().mockResolvedValue(undefined);
+  const federatedTwoFactor = vi.fn<(code: string) => Promise<void>>().mockResolvedValue(undefined);
   const assign = vi.fn<(url: string) => void>();
   TestBed.configureTestingModule({
     imports: [LoginPage],
@@ -39,7 +59,15 @@ function setup(query: Record<string, string> = {}): Setup {
         provide: ActivatedRoute,
         useValue: { snapshot: { queryParamMap: convertToParamMap(query) } },
       },
-      { provide: AuthStore, useValue: { login, twoFactorChallenge: signal<string | null>(null) } },
+      {
+        provide: AuthStore,
+        useValue: {
+          login,
+          completeFederatedTwoFactor: federatedTwoFactor,
+          twoFactorChallenge: signal<string | null>(null),
+        },
+      },
+      { provide: FederationApiService, useValue: { providers: () => methods } },
       { provide: LOCATION_ASSIGN, useValue: assign },
       { provide: HOME_URL, useValue: '/workspace/' },
     ],
@@ -48,7 +76,14 @@ function setup(query: Record<string, string> = {}): Setup {
   vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
   const fixture = TestBed.createComponent(LoginPage);
   fixture.detectChanges();
-  return { fixture, el: fixture.nativeElement as HTMLElement, login, assign, router };
+  return {
+    fixture,
+    el: fixture.nativeElement as HTMLElement,
+    login,
+    assign,
+    router,
+    federatedTwoFactor,
+  };
 }
 
 /** The control a visible label points to. */
@@ -283,6 +318,61 @@ describe('LoginPage form behaviour', () => {
     fill(el, 'ana@corelog.test', 'Secreta123');
     submit(el);
     await settle(fixture);
+    expect(assign).toHaveBeenCalledWith('/workspace/');
+  });
+
+  it('shows the provider buttons above the password form when the server offers them', async () => {
+    const { fixture, el } = setup(
+      { returnUrl: '/workspace/issues' },
+      of({ password: true, providers: [{ id: 'github', name: 'GitHub' }] }),
+    );
+    await settle(fixture);
+    expect(el.querySelector('[data-testid="federated-github"]')).not.toBeNull();
+    expect(controlOf(el, 'Correo electrónico')).not.toBeNull();
+    expect(el.querySelector('[data-testid="login-forgot"]')).not.toBeNull();
+  });
+
+  it('hides the password form, the forgot link and the register link when password sign-in is off', async () => {
+    const { fixture, el } = setup(
+      {},
+      of({ password: false, providers: [{ id: 'google', name: 'Google' }] }),
+    );
+    await settle(fixture);
+    expect(el.querySelector('[data-testid="federated-google"]')).not.toBeNull();
+    expect(controlOf(el, 'Correo electrónico')).toBeNull();
+    expect(el.querySelector('[data-testid="login-forgot"]')).toBeNull();
+    expect(el.querySelector('.auth-layout__switch')).toBeNull();
+  });
+
+  it('keeps the password form when the sign-in methods cannot be read', async () => {
+    const { fixture, el } = setup({}, throwError(() => new Error('offline')));
+    await settle(fixture);
+    expect(controlOf(el, 'Correo electrónico')).not.toBeNull();
+    expect(el.querySelector('[data-testid="federated-github"]')).toBeNull();
+  });
+
+  it('explains a provider sign-in that was refused by the address it came back to', () => {
+    const { el } = setup({ error: 'account_exists' });
+    expect(el.querySelector('[data-testid="login-federated-error"]')?.textContent).toContain(
+      'Ya existe una cuenta con este correo',
+    );
+  });
+
+  it('asks for the code of a provider sign-in without offering the recovery code', () => {
+    const { el } = setup({ step: 'two_factor' });
+    expect(el.querySelector('[data-testid="two-factor-step"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="two-factor-toggle"]')).toBeNull();
+  });
+
+  it('finishes a provider sign-in with the code from the second step', async () => {
+    const { fixture, el, federatedTwoFactor, assign } = setup({ step: 'two_factor' });
+    const code = el.querySelector<HTMLInputElement>('[data-testid="two-factor-code"]');
+    if (!code) throw new Error('code field not rendered');
+    code.value = ' 123456 ';
+    code.dispatchEvent(new Event('input'));
+    submit(el);
+    await settle(fixture);
+    expect(federatedTwoFactor).toHaveBeenCalledWith('123456');
     expect(assign).toHaveBeenCalledWith('/workspace/');
   });
 });
