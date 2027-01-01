@@ -3,6 +3,7 @@ package usecase
 
 import (
 	"context"
+	"errors"
 
 	"github.com/google/uuid"
 
@@ -10,8 +11,13 @@ import (
 	"github.com/jhonsferg/corelog/modules/kanban/domain"
 	"github.com/jhonsferg/corelog/platform/clock"
 	"github.com/jhonsferg/corelog/platform/database"
+	"github.com/jhonsferg/corelog/platform/events"
 	"github.com/jhonsferg/corelog/platform/orgscope"
 )
+
+// BoardChangedEvent is the domain event published after every change of a board. Its payload names the board,
+// so the live stream can tell the members who see the board to reload it.
+const BoardChangedEvent = "kanban.board_changed"
 
 // Service is the application service of the module.
 type Service struct {
@@ -20,6 +26,7 @@ type Service struct {
 	clock    clock.Clock
 	files    port.Files
 	notifier port.Notifier
+	events   events.Publisher
 }
 
 // NewService builds the service.
@@ -31,6 +38,44 @@ func NewService(repo port.Repository, tx database.TxManager, clk clock.Clock, fi
 func (s *Service) WithNotifier(notifier port.Notifier) *Service {
 	s.notifier = notifier
 	return s
+}
+
+// WithEvents sets where the change events of the boards go. Each change publishes its event in the transaction
+// of the change. Without a publisher, no event is published.
+func (s *Service) WithEvents(publisher events.Publisher) *Service {
+	s.events = publisher
+	return s
+}
+
+// CanView reports whether the user may see the board: a member with any role, or someone the board is shared with.
+// A missing board or one the user cannot see answers false; any other failure is returned.
+func (s *Service) CanView(ctx context.Context, userID, boardID uuid.UUID) (bool, error) {
+	_, _, err := s.access(ctx, userID, boardID, domain.RoleViewer, false)
+	switch {
+	case err == nil:
+		return true, nil
+	case errors.Is(err, domain.ErrBoardNotFound), errors.Is(err, domain.ErrForbidden):
+		return false, nil
+	default:
+		return false, err
+	}
+}
+
+// publishChanged records the change of the board in the outbox. It runs inside the transaction of the change.
+func (s *Service) publishChanged(ctx context.Context, board domain.Board, actorID uuid.UUID) error {
+	if s.events == nil {
+		return nil
+	}
+	orgID, boardID, actor := board.OrganizationID, board.ID, actorID
+	return s.events.Publish(ctx, events.Event{
+		OrgID:      &orgID,
+		EntityID:   &boardID,
+		ActorID:    &actor,
+		Type:       BoardChangedEvent,
+		EntityType: "board",
+		Payload:    map[string]any{"board_id": boardID.String()},
+		CreatedAt:  s.clock.Now(),
+	})
 }
 
 // access loads the board and the role of the user on it, and requires at least the given role. A board of
@@ -80,6 +125,9 @@ func (s *Service) writeAt(ctx context.Context, userID, boardID uuid.UUID, need d
 		if board.ArchivedAt != nil {
 			return domain.ErrArchived
 		}
-		return fn(ctx)
+		if err := fn(ctx); err != nil {
+			return err
+		}
+		return s.publishChanged(ctx, board, userID)
 	})
 }
