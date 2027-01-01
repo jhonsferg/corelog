@@ -22,7 +22,7 @@ import {
   NotificationService,
   OrganizationAdminStore,
   OrganizationStore,
-  ROLE_LABELS,
+  ROLE_LABEL_MESSAGES,
   canManageOrg,
   injectMessages,
   invitableRoles,
@@ -96,6 +96,7 @@ export class OrgInvitationsPage {
   private readonly formTexts = injectMessages(INVITE_FORM_MESSAGES);
   private readonly adminTexts = injectMessages(ADMIN_ERROR_MESSAGES);
   private readonly language = inject(LanguageService).language;
+  private readonly roleLabels = computed(() => ROLE_LABEL_MESSAGES[this.language()]);
 
   protected readonly org = this.orgs.currentOrg;
   protected readonly role = this.orgs.currentRole;
@@ -136,7 +137,7 @@ export class OrgInvitationsPage {
   protected readonly formatDate = (iso: string) => formatOrgDate(iso, this.language());
 
   protected readonly roleOptions = computed(() =>
-    invitableRoles(this.role()).map((item) => ({ value: item, label: ROLE_LABELS[item] })),
+    invitableRoles(this.role()).map((item) => ({ value: item, label: this.roleLabels()[item] })),
   );
 
   protected readonly form = new FormGroup({
@@ -283,7 +284,7 @@ export class OrgInvitationsPage {
   }
 
   protected roleLabel(role: InvitableRole | Invitation['role']): string {
-    return ROLE_LABELS[role];
+    return this.roleLabels()[role];
   }
 
   protected statusLabel(status: InvitationStatus): string {
