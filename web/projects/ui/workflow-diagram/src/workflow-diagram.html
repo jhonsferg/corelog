@@ -1,12 +1,12 @@
 <div class="workflow-diagram" data-testid="workflow-diagram">
-  <div class="workflow-diagram__toolbar" role="toolbar" aria-label="Controles del diagrama">
+  <div class="workflow-diagram__toolbar" role="toolbar" [attr.aria-label]="t().toolbar">
     <p-button
       icon="pi pi-minus"
       severity="secondary"
       [text]="true"
       class="touch-target"
-      ariaLabel="Alejar"
-      appTooltip="Alejar"
+      [attr.aria-label]="t().zoomOut"
+      [appTooltip]="t().zoomOut"
       (onClick)="zoomOut()"
     />
     <span class="workflow-diagram__zoom" aria-live="polite">{{ zoomLabel() }}</span>
@@ -15,8 +15,8 @@
       severity="secondary"
       [text]="true"
       class="touch-target"
-      ariaLabel="Acercar"
-      appTooltip="Acercar"
+      [attr.aria-label]="t().zoomIn"
+      [appTooltip]="t().zoomIn"
       (onClick)="zoomIn()"
     />
     <p-button
@@ -24,8 +24,8 @@
       severity="secondary"
       [text]="true"
       class="touch-target"
-      ariaLabel="Ajustar a la vista"
-      appTooltip="Ajustar a la vista"
+      [attr.aria-label]="t().fit"
+      [appTooltip]="t().fit"
       (onClick)="fit()"
     />
   </div>
@@ -35,7 +35,7 @@
     class="workflow-diagram__svg"
     [class.workflow-diagram__svg--panning]="panning()"
     role="group"
-    aria-label="Diagrama del flujo de trabajo. La tabla de transiciones contiene la misma información."
+    [attr.aria-label]="t().diagram"
     tabindex="0"
     preserveAspectRatio="xMidYMid meet"
     [attr.viewBox]="viewBox()"
