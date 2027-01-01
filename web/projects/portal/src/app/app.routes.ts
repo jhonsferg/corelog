@@ -1,8 +1,9 @@
 import { Routes } from '@angular/router';
 
-import { authGuard, externalPath, guestGuard } from '@corelog/core';
+import { authGuard, externalPath, guestGuard, injectMessages } from '@corelog/core';
 import { AUTH_ROUTES } from '@corelog/features/auth';
 import { ONBOARDING_ROUTES } from '@corelog/features/organizations';
+import { PORTAL_MESSAGES } from './portal.messages';
 import { landingGuard } from './routing/landing.guard';
 
 /** Pages that only signed-out users may open. The invitation preview is public. */
@@ -28,7 +29,7 @@ export const routes: Routes = [
   externalPath('m/**', (url) => url.replace(/^\/m\//, '/workspace/meetings/')),
   {
     path: '**',
-    title: 'Página no encontrada',
+    title: () => injectMessages(PORTAL_MESSAGES)().notFound,
     loadComponent: () => import('./portal-not-found').then((m) => m.PortalNotFound),
   },
 ];
