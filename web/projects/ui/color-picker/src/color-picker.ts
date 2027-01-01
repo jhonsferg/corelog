@@ -10,8 +10,10 @@ import {
   viewChildren,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { injectMessages } from '@corelog/core';
 import { InputText } from 'primeng/inputtext';
 
+import { COLOR_PICKER_MESSAGES } from './color-picker.messages';
 import {
   HEX_COLOR_ERROR,
   PALETTE_SIZE,
@@ -43,6 +45,8 @@ let nextColorPickerId = 0;
   ],
 })
 export class ColorPicker implements ControlValueAccessor {
+  protected readonly t = injectMessages(COLOR_PICKER_MESSAGES);
+
   /** Accessible name of the group, for example "Color de la etiqueta". */
   readonly label = input.required<string>();
   /** 'palette-N' for a palette color, '#RRGGBB' for a custom color, null when there is none. */
