@@ -310,8 +310,7 @@ export const RULE_TEXTS_ES: RuleTexts = {
   problems: {
     nameRequired: 'Escribe un nombre para la regla.',
     nameTooLong: (max) => `El nombre admite hasta ${max} caracteres.`,
-    intervalRange: (min, max) =>
-      `El intervalo va de ${min} minutos a ${max} (una semana).`,
+    intervalRange: (min, max) => `El intervalo va de ${min} minutos a ${max} (una semana).`,
     scheduledQueryRequired: 'Indica la consulta de las incidencias a revisar.',
     conditionsMax: (max) => `Máximo ${max} condiciones.`,
     coreqlRequired: 'Escribe la consulta CoreQL.',
@@ -483,8 +482,7 @@ export const RULE_TEXTS_EN: RuleTexts = {
     commentAdded: 'a comment is added',
     sprintStarted: 'a sprint starts',
     sprintCompleted: 'a sprint ends',
-    scheduled: (minutes, query) =>
-      `every ${minutes} minutes, for the issues that match ${query}`,
+    scheduled: (minutes, query) => `every ${minutes} minutes, for the issues that match ${query}`,
     queryCondition: (query) => `matches ${query}`,
     fieldEquals: (field, value) => `${field} is ${value}`,
     fieldIn: (field, values) => `${field} is ${values}`,
@@ -512,8 +510,7 @@ export const RULE_TEXTS_EN: RuleTexts = {
   problems: {
     nameRequired: 'Write a name for the rule.',
     nameTooLong: (max) => `The name allows up to ${max} characters.`,
-    intervalRange: (min, max) =>
-      `The interval goes from ${min} minutes to ${max} (one week).`,
+    intervalRange: (min, max) => `The interval goes from ${min} minutes to ${max} (one week).`,
     scheduledQueryRequired: 'Enter the query of the issues to check.',
     conditionsMax: (max) => `At most ${max} conditions.`,
     coreqlRequired: 'Write the CoreQL query.',
