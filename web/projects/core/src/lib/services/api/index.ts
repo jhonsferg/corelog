@@ -54,3 +54,4 @@ export * from './api-token-api.service';
 export * from './webhook-api.service';
 export * from './automation-api.service';
 export * from './import-export-api.service';
+export * from './git-connection-api.service';
