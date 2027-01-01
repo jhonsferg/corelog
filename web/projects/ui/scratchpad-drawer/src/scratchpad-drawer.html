@@ -22,12 +22,7 @@
     ></textarea>
     <div class="scratchpad-drawer__actions">
       <span class="scratchpad-drawer__hint">{{ t().hint }}</span>
-      <p-button
-        [label]="t().save"
-        icon="pi pi-check"
-        [disabled]="!canSave()"
-        (onClick)="save()"
-      />
+      <p-button [label]="t().save" icon="pi pi-check" [disabled]="!canSave()" (onClick)="save()" />
     </div>
   </section>
 
