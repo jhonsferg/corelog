@@ -15,24 +15,46 @@ import { SprintV2ApiService } from '../services/api/sprint-v2-api.service';
 import { asApiError } from '../utils/api-error';
 import { AsyncState } from './async-state';
 import { resetOnLogout } from './session-scoped';
+import { currentLanguage, defineMessages } from '../i18n/language.service';
+
+const SPRINT_V2_MESSAGES = defineMessages(
+  {
+    alreadyActive: 'Ya hay un sprint activo en el proyecto. Complétalo antes de iniciar otro.',
+    empty: 'El sprint no tiene incidencias. Añade alguna o inícialo igualmente.',
+    closed: 'El sprint ya está cerrado y no admite cambios.',
+    notPlanned: 'Solo se pueden eliminar sprints planificados.',
+    archived: 'El proyecto está archivado y es de solo lectura.',
+    forbidden: 'Solo quien gestiona los sprints puede hacer este cambio.',
+    failed: 'No se pudo completar la acción. Intenta de nuevo.',
+  },
+  {
+    alreadyActive: 'There is already an active sprint in the project. Complete it before starting another.',
+    empty: 'The sprint has no issues. Add some or start it anyway.',
+    closed: 'The sprint is already closed and does not accept changes.',
+    notPlanned: 'Only planned sprints can be deleted.',
+    archived: 'The project is archived and read-only.',
+    forbidden: 'Only whoever manages the sprints can make this change.',
+    failed: 'The action could not be completed. Try again.',
+  },
+);
 
 /** Spanish message for a failed sprint action, by the code of the server answer. */
 export function sprintErrorMessage(error: ApiError): string {
   switch (error.code) {
     case 'sprint.already_active':
-      return 'Ya hay un sprint activo en el proyecto. Complétalo antes de iniciar otro.';
+      return SPRINT_V2_MESSAGES.alreadyActive[currentLanguage()];
     case 'sprint.empty':
-      return 'El sprint no tiene incidencias. Añade alguna o inícialo igualmente.';
+      return SPRINT_V2_MESSAGES.empty[currentLanguage()];
     case 'sprint.closed':
-      return 'El sprint ya está cerrado y no admite cambios.';
+      return SPRINT_V2_MESSAGES.closed[currentLanguage()];
     case 'sprint.not_planned':
-      return 'Solo se pueden eliminar sprints planificados.';
+      return SPRINT_V2_MESSAGES.notPlanned[currentLanguage()];
     case 'project.archived':
-      return 'El proyecto está archivado y es de solo lectura.';
+      return SPRINT_V2_MESSAGES.archived[currentLanguage()];
     default:
-      if (error.status === 403) return 'Solo quien gestiona los sprints puede hacer este cambio.';
+      if (error.status === 403) return SPRINT_V2_MESSAGES.forbidden[currentLanguage()];
       if (error.status === 422 && error.details[0]?.message) return error.details[0].message;
-      return 'No se pudo completar la acción. Intenta de nuevo.';
+      return SPRINT_V2_MESSAGES.failed[currentLanguage()];
   }
 }
 
