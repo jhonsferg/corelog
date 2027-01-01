@@ -196,13 +196,13 @@ func AllowsMethod(scopes []Scope, method string) bool {
 }
 
 // SessionOnlyPath reports whether a request path must never be served to a token: authentication,
-// credentials, sessions, two-factor and token management itself.
+// credentials, sessions, two-factor, legal consents and token management itself.
 func SessionOnlyPath(path string) bool {
 	if i := strings.Index(path, "/api/v1"); i >= 0 {
 		path = path[i+len("/api/v1"):]
 	}
 	path = strings.TrimSuffix(path, "/")
-	for _, p := range []string{"/auth", "/me/api-tokens", "/me/password", "/me/sessions", "/me/deactivate", "/me/phone"} {
+	for _, p := range []string{"/auth", "/me/api-tokens", "/me/password", "/me/sessions", "/me/deactivate", "/me/phone", "/me/consents"} {
 		if path == p || strings.HasPrefix(path, p+"/") {
 			return true
 		}
