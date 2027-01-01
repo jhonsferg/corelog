@@ -1,4 +1,4 @@
-import { currentLanguage, defineMessages } from '../i18n/language.service';
+import { defineMessages } from '../i18n/language.service';
 /** Labels of the comment reactions, in Spanish and English. */
 export const COMMENT_REACTION_MESSAGES = defineMessages<Readonly<Record<string, string>>>(
   {
