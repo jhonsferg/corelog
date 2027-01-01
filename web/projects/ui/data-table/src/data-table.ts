@@ -24,6 +24,7 @@ import { Popover } from 'primeng/popover';
 import { Select } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 
+import { injectMessages } from '@corelog/core';
 import { BulkAction, BulkBar } from '@corelog/ui/bulk-bar';
 import { EmptyState } from '@corelog/ui/empty-state';
 import { ErrorState } from '@corelog/ui/error-state';
@@ -37,6 +38,7 @@ import {
   readStoredValue,
   writeStoredValue,
 } from './table-state';
+import { DATA_TABLE_MESSAGES } from './data-table.messages';
 
 export type Density = 'comfortable' | 'compact';
 export type ColumnAlign = 'left' | 'center' | 'right';
@@ -192,6 +194,7 @@ function compareCells(a: unknown, b: unknown): number {
   },
 })
 export class DataTable<T extends object> {
+  protected readonly t = injectMessages(DATA_TABLE_MESSAGES);
   /** Key of the column-visibility preference (`corelog.table.<tableKey>.columns`). */
   readonly tableKey = input.required<string>();
   readonly columns = input.required<DataTableColumn[]>();
@@ -233,7 +236,7 @@ export class DataTable<T extends object> {
 
   protected readonly groupName = `corelog-density-${nextTableId++}`;
   protected readonly pageSizeOptions = computed(() =>
-    this.pageSizes().map((value) => ({ label: `${value} / página`, value })),
+    this.pageSizes().map((value) => ({ label: this.t().perPage(value), value })),
   );
   protected readonly rowMenuItems = signal<MenuItem[]>([]);
 
