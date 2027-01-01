@@ -20,7 +20,10 @@ import {
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { injectMessages } from '@corelog/core';
 import { map } from 'rxjs';
+
+import { TOOLBAR_MESSAGES } from './toolbar.messages';
 
 const OVERFLOW_QUERY = '(max-width: 1279.98px)';
 
@@ -71,6 +74,7 @@ export class ToolbarSecondary {}
   },
 })
 export class Toolbar {
+  protected readonly t = injectMessages(TOOLBAR_MESSAGES);
   /** Sticks under the top bar (offset by the top bar height) while the page scrolls. */
   readonly sticky = input(false, { transform: booleanAttribute });
   /** Accessible name of the toolbar. */
