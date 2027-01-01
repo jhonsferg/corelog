@@ -112,6 +112,19 @@ describe('BoardViewStore', () => {
     expect(api.view).toHaveBeenCalledTimes(2);
   });
 
+  it('reports a move as moving until the server answers', () => {
+    const { store, api } = setup();
+    const answer = new Subject<BoardMoveResult>();
+    api.moveCard.mockReturnValue(answer);
+
+    store.move('a', 'c2');
+    expect(store.moving()).toBe(true);
+
+    answer.next(resultOf());
+    answer.complete();
+    expect(store.moving()).toBe(false);
+  });
+
   it('warns, without blocking, when the move leaves the column over its limit', () => {
     const { store, api } = setup();
     api.view.mockReturnValue(NEVER);
