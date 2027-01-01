@@ -51,7 +51,7 @@ func newFederationModule(cfg *config.Config, db *sqlx.DB, log *slog.Logger, user
 		Accounts:        accounts,
 		Consents:        federationConsents{legal: legalModule.Service},
 		SecondFactor:    federationSecondFactor{svc: twoFactor},
-		Sessions:        federationSessions{h: users.Handler},
+		Sessions:        federationSessions{h: users.Handler, repo: userpostgres.NewSessionRepository(db)},
 		Tx:              database.NewTxManager(db),
 		Clock:           clk,
 	}
@@ -96,7 +96,23 @@ func toUserTokens(t fedport.SessionTokens) userhttp.FederatedTokens {
 }
 
 // federationSessions opens the sessions of federated sign-ins with the user module, inside the caller's transaction.
-type federationSessions struct{ h *userhttp.Handler }
+type federationSessions struct {
+	h    *userhttp.Handler
+	repo *userpostgres.SessionRepository
+}
+
+func (s federationSessions) OpenedSince(ctx context.Context, userID, sessionID uuid.UUID, since time.Time) (bool, error) {
+	active, err := s.repo.ListActive(ctx, userID, time.Now().UTC())
+	if err != nil {
+		return false, err
+	}
+	for _, session := range active {
+		if session.ID == sessionID {
+			return !session.CreatedAt.Before(since), nil
+		}
+	}
+	return false, nil
+}
 
 func (s federationSessions) Open(ctx context.Context, userID uuid.UUID, meta fedport.SessionMeta) (fedport.SessionTokens, error) {
 	t, err := s.h.OpenFederatedSession(ctx, userID, meta.UserAgent, meta.IP)
