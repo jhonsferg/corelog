@@ -152,7 +152,7 @@ export class NotesStore {
           this.loadingState.set(false);
         },
         error: (error: unknown) => {
-          this.errorState.set(storeError(error, NOTES_MESSAGES.loadFailed[currentLanguage()]));
+          this.errorState.set(storeError(error, NOTES_MESSAGES[currentLanguage()].loadFailed));
           this.loadingState.set(false);
         },
       });
@@ -186,7 +186,7 @@ export class NotesStore {
           this.loadingMoreState.set(false);
         },
         error: (error: unknown) => {
-          this.errorState.set(storeError(error, NOTES_MESSAGES.loadMoreFailed[currentLanguage()]));
+          this.errorState.set(storeError(error, NOTES_MESSAGES[currentLanguage()].loadMoreFailed));
           this.loadingMoreState.set(false);
         },
       });
@@ -198,7 +198,7 @@ export class NotesStore {
       next: (page) =>
         this.recentState.set(page.items.filter((note) => !this.pendingDeletes.has(note.id))),
       error: (error: unknown) =>
-        this.errorState.set(storeError(error, NOTES_MESSAGES.loadFailed[currentLanguage()])),
+        this.errorState.set(storeError(error, NOTES_MESSAGES[currentLanguage()].loadFailed)),
     });
   }
 
@@ -210,7 +210,7 @@ export class NotesStore {
       next: (page) =>
         this.issueItemsState.set(page.items.filter((note) => !this.pendingDeletes.has(note.id))),
       error: (error: unknown) =>
-        this.errorState.set(storeError(error, NOTES_MESSAGES.loadFailed[currentLanguage()])),
+        this.errorState.set(storeError(error, NOTES_MESSAGES[currentLanguage()].loadFailed)),
     });
   }
 
@@ -229,7 +229,7 @@ export class NotesStore {
         if (note.tags.length > 0) this.refreshTags();
       }),
       catchError((error: unknown) =>
-        this.fail(error, NOTES_MESSAGES.saveFailed[currentLanguage()]),
+        this.fail(error, NOTES_MESSAGES[currentLanguage()].saveFailed),
       ),
     );
   }
@@ -243,7 +243,7 @@ export class NotesStore {
         if (input.tags !== undefined) this.refreshTags();
       }),
       catchError((error: unknown) =>
-        this.fail(error, NOTES_MESSAGES.updateFailed[currentLanguage()]),
+        this.fail(error, NOTES_MESSAGES[currentLanguage()].updateFailed),
       ),
     );
   }
@@ -264,8 +264,8 @@ export class NotesStore {
           storeError(
             error,
             target
-              ? NOTES_MESSAGES.pinFailed[currentLanguage()]
-              : NOTES_MESSAGES.unpinFailed[currentLanguage()],
+              ? NOTES_MESSAGES[currentLanguage()].pinFailed
+              : NOTES_MESSAGES[currentLanguage()].unpinFailed,
           ),
         );
       },
@@ -448,7 +448,7 @@ export class NotesStore {
         // Keep the unsent edit so the next change or a retry sends it again.
         this.pendingEdits.set(id, { ...change, ...this.pendingEdits.get(id) });
         this.saveStateState.set('error');
-        this.errorState.set(storeError(error, NOTES_MESSAGES.saveFailed[currentLanguage()]));
+        this.errorState.set(storeError(error, NOTES_MESSAGES[currentLanguage()].saveFailed));
       },
     });
   }
@@ -464,7 +464,7 @@ export class NotesStore {
       error: (error: unknown) => {
         this.pendingDeletes.delete(id);
         this.place(pending.note);
-        this.errorState.set(storeError(error, NOTES_MESSAGES.deleteFailed[currentLanguage()]));
+        this.errorState.set(storeError(error, NOTES_MESSAGES[currentLanguage()].deleteFailed));
       },
     });
   }
