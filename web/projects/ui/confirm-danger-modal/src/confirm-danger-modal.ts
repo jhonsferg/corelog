@@ -38,7 +38,8 @@ export class ConfirmDangerModal {
   readonly description = input<string>();
   /** Exact text the user must type (project or organization name). */
   readonly confirmation = input.required<string>();
-  readonly confirmText = input('Eliminar');
+  /** Label of the confirm button; the language's default when not set. */
+  readonly confirmText = input<string>();
   readonly loading = input(false);
   readonly confirmed = output<void>();
   readonly cancelled = output<void>();
