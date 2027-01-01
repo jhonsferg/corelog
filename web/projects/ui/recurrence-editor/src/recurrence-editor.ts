@@ -7,6 +7,7 @@ import {
   WEEKDAY_CODES,
   WEEKDAY_LABEL,
   WEEKDAY_SHORT,
+  injectMessages,
   parseRecurrence,
   summarizeRecurrence,
   weekdayCodeOf,
@@ -16,6 +17,8 @@ import {
 } from '@corelog/core';
 import { DateField } from '@corelog/ui/date-field';
 import { SelectField, type SelectFieldOption } from '@corelog/ui/select-field';
+
+import { RECURRENCE_EDITOR_MESSAGES } from './recurrence-editor.messages';
 
 let nextRecurrenceEditorId = 0;
 
@@ -47,6 +50,15 @@ const UNIT_LABEL: Readonly<Record<RecurrenceFreq, string>> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecurrenceEditor {
+  protected readonly t = injectMessages(RECURRENCE_EDITOR_MESSAGES);
+  protected readonly frequencyOptions = computed(() => this.t().frequencies);
+  protected readonly weekdayChoices = computed(() =>
+    WEEKDAY_CODES.map((code) => ({
+      code,
+      short: this.t().weekdayShort[code],
+      label: this.t().weekdayLabel[code],
+    })),
+  );
   readonly value = model<RecurrenceSpec>(NO_RECURRENCE);
   /** Day the event starts (AAAA-MM-DD): a new weekly rule starts on its weekday. */
   readonly startDate = input<string | null>(null);
