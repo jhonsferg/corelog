@@ -16,7 +16,7 @@ const CONNECTION: GitConnection = {
   createdAt: '2026-01-01T00:00:00Z',
 };
 
-function mount(options: { permissions?: string[]; connections?: GitConnection[] } = {}) {
+async function mount(options: { permissions?: string[]; connections?: GitConnection[] } = {}) {
   const permissions = options.permissions ?? ['manage_members'];
   const api = {
     list: vi.fn(() => of(options.connections ?? [CONNECTION])),
@@ -38,8 +38,9 @@ function mount(options: { permissions?: string[]; connections?: GitConnection[] 
     ],
   });
   const fixture = TestBed.createComponent(GitConnectionsPage);
-  // The load starts from an effect, so a second pass renders the list it fetched.
+  // The load starts from an effect and resolves later, so wait before rendering what it fetched.
   fixture.detectChanges();
+  await new Promise((resolve) => setTimeout(resolve));
   fixture.detectChanges();
   return { api, fixture, element: fixture.nativeElement as HTMLElement };
 }
@@ -47,8 +48,8 @@ function mount(options: { permissions?: string[]; connections?: GitConnection[] 
 describe('GitConnectionsPage', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  it('lists the connections of the project for a project manager', () => {
-    const { api, element } = mount();
+  it('lists the connections of the project for a project manager', async () => {
+    const { api, element } = await mount();
     expect(api.list).toHaveBeenCalledWith('p-1');
     const items = element.querySelectorAll('[data-testid="git-item"]');
     expect(items).toHaveLength(1);
@@ -56,22 +57,22 @@ describe('GitConnectionsPage', () => {
     expect(items[0].textContent).toContain('GitHub');
   });
 
-  it('shows the empty state with a way to connect a repository', () => {
-    const { element } = mount({ connections: [] });
+  it('shows the empty state with a way to connect a repository', async () => {
+    const { element } = await mount({ connections: [] });
     expect(element.querySelector('[data-testid="git-empty"]')).not.toBeNull();
     expect(element.querySelector('[data-testid="git-create-first"]')).not.toBeNull();
     expect(element.querySelector('[data-testid="git-list"]')).toBeNull();
   });
 
-  it('does not load nor offer changes to people who do not manage the project', () => {
-    const { api, element } = mount({ permissions: ['browse_project'] });
+  it('does not load nor offer changes to people who do not manage the project', async () => {
+    const { api, element } = await mount({ permissions: ['browse_project'] });
     expect(api.list).not.toHaveBeenCalled();
     expect(element.querySelector('[data-testid="git-not-manager"]')).not.toBeNull();
     expect(element.querySelector('[data-testid="git-new"]')).toBeNull();
   });
 
-  it('asks before deleting a connection', () => {
-    const { api, fixture, element } = mount();
+  it('asks before deleting a connection', async () => {
+    const { api, fixture, element } = await mount();
     element.querySelector<HTMLButtonElement>('[data-testid="git-delete"] button')?.click();
     fixture.detectChanges();
     expect(api.remove).not.toHaveBeenCalled();
