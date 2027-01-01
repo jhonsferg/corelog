@@ -168,7 +168,9 @@ export class OrgCatalogsPage {
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.formError.set(catalogErrorMessage(error, this.t().saveFallback, this.catalogErrorTexts()));
+        this.formError.set(
+          catalogErrorMessage(error, this.t().saveFallback, this.catalogErrorTexts()),
+        );
       },
     });
   }
@@ -183,7 +185,9 @@ export class OrgCatalogsPage {
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.listError.set(catalogErrorMessage(error, this.t().reorderFallback, this.catalogErrorTexts()));
+        this.listError.set(
+          catalogErrorMessage(error, this.t().reorderFallback, this.catalogErrorTexts()),
+        );
       },
     });
   }
@@ -199,7 +203,9 @@ export class OrgCatalogsPage {
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.listError.set(catalogErrorMessage(error, this.t().defaultFallback, this.catalogErrorTexts()));
+        this.listError.set(
+          catalogErrorMessage(error, this.t().defaultFallback, this.catalogErrorTexts()),
+        );
       },
     });
   }
@@ -229,7 +235,9 @@ export class OrgCatalogsPage {
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.deleteError.set(catalogErrorMessage(error, this.t().deleteFallback, this.catalogErrorTexts()));
+        this.deleteError.set(
+          catalogErrorMessage(error, this.t().deleteFallback, this.catalogErrorTexts()),
+        );
       },
     });
   }
