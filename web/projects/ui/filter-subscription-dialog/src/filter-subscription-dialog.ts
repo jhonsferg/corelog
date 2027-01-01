@@ -29,21 +29,6 @@ import { FILTER_SUBSCRIPTION_MESSAGES } from './filter-subscription-dialog.messa
 /** Days in the order the selector lists them, Monday first; the value is the day of the week. */
 const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
-const WEEKDAYS = [
-  { value: 1, label: 'Lunes' },
-  { value: 2, label: 'Martes' },
-  { value: 3, label: 'Miércoles' },
-  { value: 4, label: 'Jueves' },
-  { value: 5, label: 'Viernes' },
-  { value: 6, label: 'Sábado' },
-  { value: 0, label: 'Domingo' },
-];
-
-const FREQUENCIES: Array<{ value: SubscriptionFrequency; label: string }> = [
-  { value: 'daily', label: 'Cada día' },
-  { value: 'weekly', label: 'Cada semana' },
-];
-
 const HOURS = Array.from({ length: 24 }, (_, hour) => ({
   value: hour,
   label: `${String(hour).padStart(2, '0')}:00`,
@@ -84,9 +69,7 @@ export class FilterSubscriptionDialog {
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly subscribed = computed(() => this.filter()?.isSubscribed ?? false);
-  protected readonly weekdays = WEEKDAYS;
   protected readonly hours = HOURS;
-  protected readonly frequencies = FREQUENCIES;
   protected readonly frequencyOptions = computed<
     Array<{ value: SubscriptionFrequency; label: string }>
   >(() => [
