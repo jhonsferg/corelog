@@ -28,6 +28,7 @@ import {
   injectMessages,
   projectAccessVariantOf,
   projectPath,
+  CREATE_PROJECT_RIGHTS_MESSAGES,
 } from '@corelog/core';
 import { CardGrid } from '@corelog/ui/card-grid';
 import {
@@ -119,6 +120,7 @@ export class ProjectsPage implements OnInit {
   private readonly languages = inject(LanguageService);
 
   protected readonly t = injectMessages(PROJECTS_PAGE_MESSAGES);
+  private readonly rightsTexts = injectMessages(CREATE_PROJECT_RIGHTS_MESSAGES);
   protected readonly templateText = injectMessages(PROJECT_TEMPLATE_MESSAGES);
 
   protected readonly columns = computed<DataTableColumn[]>(() => [
@@ -176,6 +178,7 @@ export class ProjectsPage implements OnInit {
       this.auth.user()?.role,
       this.orgs.currentRole(),
       this.orgs.currentOrg()?.settings.whoCanCreateProjects,
+      this.rightsTexts(),
     ),
   );
   protected readonly canCreate = computed(() => this.rights().allowed);
