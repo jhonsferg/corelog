@@ -1,4 +1,5 @@
 import type { Country, PhoneValue } from '../models/country.model';
+import { defineMessages } from '../i18n/language.service';
 
 /** Longest national number the E.164 plan allows. */
 export const PHONE_MAX_DIGITS = 15;
@@ -51,9 +52,17 @@ export function formatNational(digits: string, country: Country | undefined): st
   return parts.join(' ');
 }
 
-/** Placeholder of the national field: the example, spaced the same way the typed number is. */
-export function phonePlaceholder(country: Country | undefined): string {
-  return country?.example ? formatNational(country.example, country) : 'Número de teléfono';
+export const PHONE_PLACEHOLDER_MESSAGES = defineMessages('Número de teléfono', 'Phone number');
+
+/**
+ * Placeholder of the national field: the example, spaced the same way the typed number is. The
+ * fallback, used when the country has no example, is Spanish by default.
+ */
+export function phonePlaceholder(
+  country: Country | undefined,
+  fallback = PHONE_PLACEHOLDER_MESSAGES.es,
+): string {
+  return country?.example ? formatNational(country.example, country) : fallback;
 }
 
 /** True when the digits fit the length range of the country. */
