@@ -54,6 +54,7 @@ var routeBodies = map[string]string{
 	"POST /api/v1/issues/{}/worklogs":                         `{"time_spent":"1h"}`,
 	"POST /api/v1/projects/{}/versions":                       `{"name":"probe-v"}`,
 	"POST /api/v1/projects/{}/labels":                         `{"name":"probe","color":"blue"}`,
+	"POST /api/v1/projects/{}/git/connections":                `{"provider":"github","name":"Probe repo"}`,
 	"POST /api/v1/projects/{}/components":                     `{"name":"probe"}`,
 	"POST /api/v1/sprints":                                    `{"name":"Probe sprint"}`,
 	"PATCH /api/v1/organizations/{}":                          `{"description":"probe"}`,

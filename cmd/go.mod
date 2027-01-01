@@ -15,6 +15,7 @@ require (
 	github.com/jhonsferg/corelog/modules/dashboard v0.0.0
 	github.com/jhonsferg/corelog/modules/document v0.0.0
 	github.com/jhonsferg/corelog/modules/favorite v0.0.0
+	github.com/jhonsferg/corelog/modules/git v0.0.0
 	github.com/jhonsferg/corelog/modules/importexport v0.0.0
 	github.com/jhonsferg/corelog/modules/issue v0.0.0
 	github.com/jhonsferg/corelog/modules/kanban v0.0.0
@@ -170,6 +171,8 @@ replace github.com/jhonsferg/corelog/modules/dashboard => ../modules/dashboard
 replace github.com/jhonsferg/corelog/modules/favorite => ../modules/favorite
 
 replace github.com/jhonsferg/corelog/modules/kanban => ../modules/kanban
+
+replace github.com/jhonsferg/corelog/modules/git => ../modules/git
 
 replace github.com/jhonsferg/corelog/modules/importexport => ../modules/importexport
 

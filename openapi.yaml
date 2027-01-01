@@ -11,6 +11,8 @@ servers:
   - url: http://localhost:8080/api/v1
     description: Local development server
 tags:
+  - name: git
+    description: GitHub and GitLab connections and issue links
   - name: kanban
     description: Lightweight boards of an organization, separate from the project boards
   - name: dashboards
@@ -11406,6 +11408,132 @@ paths:
             text/event-stream:
               schema: {type: string}
         '401': {$ref: '#/components/responses/Unauthorized'}
+  /projects/{project}/git/connections:
+    get:
+      tags: [git]
+      summary: List the git connections of a project
+      description: Project managers only (leads and organization administrators). Secrets are never listed.
+      operationId: listGitConnections
+      parameters:
+        - {name: project, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Connections of the project, oldest first
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: '#/components/schemas/GitConnection'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [git]
+      summary: Create a git connection
+      description: >-
+        Creates a connection for GitHub or GitLab and returns its webhook URL and signing secret. The secret is returned
+        only in this response. Configure the repository webhook with the URL and the secret. GitHub signs the body
+        (X-Hub-Signature-256); GitLab sends the secret as X-Gitlab-Token. Issue keys of the project found in commit
+        messages, branch names, and pull or merge request titles, bodies and branches are linked to their issues.
+      operationId: createGitConnection
+      parameters:
+        - {name: project, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [provider, name]
+              properties:
+                provider: {type: string, enum: [github, gitlab]}
+                name: {type: string, maxLength: 120}
+      responses:
+        '201':
+          description: Connection created; the secret is shown in this response only
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {$ref: '#/components/schemas/GitConnectionCreated'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /projects/{project}/git/connections/{id}:
+    delete:
+      tags: [git]
+      summary: Delete a git connection
+      description: Removes the connection with its accepted deliveries and issue links. Project managers only.
+      operationId: deleteGitConnection
+      parameters:
+        - {name: project, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '204': {description: Connection deleted}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /issues/{id}/git-links:
+    get:
+      tags: [git]
+      summary: List the commits and requests linked to an issue
+      description: Same visibility as the issue. An issue the caller cannot browse is reported as not found.
+      operationId: listIssueGitLinks
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Links of the issue, oldest first
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: '#/components/schemas/GitLink'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /git/connections/{id}/webhook:
+    post:
+      tags: [git]
+      summary: Receive a GitHub or GitLab webhook
+      description: >-
+        Called by the repository host, not by clients. GitHub sends X-GitHub-Event, X-GitHub-Delivery and
+        X-Hub-Signature-256 (HMAC-SHA256 of the raw body, hex, after sha256=). GitLab sends X-Gitlab-Event,
+        X-Gitlab-Event-UUID and X-Gitlab-Token. Only push events and pull or merge request events link anything; other
+        events are acknowledged as ignored. A delivery id already received is acknowledged as duplicate and links
+        nothing new. Bodies over 1 MiB are refused with 413.
+      operationId: receiveGitWebhook
+      security: []
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '202':
+          description: Delivery accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      status: {type: string, enum: [processed, duplicate, ignored]}
+                      links: {type: integer, description: Number of issue links created by this delivery}
+        '401': {$ref: '#/components/responses/WebhookSignatureInvalid'}
+        '413': {description: 'The body is over 1 MiB'}
+        '422': {$ref: '#/components/responses/ValidationError'}
   /meetings/livekit/webhook:
     post:
       tags: [meetings]
@@ -12490,6 +12618,34 @@ components:
         revoked_at: {type: string, format: date-time, nullable: true}
         created_at: {type: string, format: date-time}
         token: {type: string, description: Clear token; only appears in the creation response}
+    GitConnection:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        project_id: {type: string, format: uuid}
+        provider: {type: string, enum: [github, gitlab]}
+        name: {type: string}
+        created_by: {type: string, format: uuid, nullable: true}
+        created_at: {type: string, format: date-time}
+    GitConnectionCreated:
+      allOf:
+        - $ref: '#/components/schemas/GitConnection'
+        - type: object
+          properties:
+            webhook_url: {type: string, description: Public URL to configure in the repository host}
+            secret: {type: string, description: 'Signing secret, returned once'}
+    GitLink:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        issue_id: {type: string, format: uuid}
+        connection_id: {type: string, format: uuid}
+        provider: {type: string, enum: [github, gitlab]}
+        kind: {type: string, enum: [commit, branch, pull_request, merge_request]}
+        ref: {type: string, description: 'Commit id, branch name, or request number'}
+        title: {type: string}
+        url: {type: string, nullable: true, description: 'http or https address, null when none is known'}
+        created_at: {type: string, format: date-time}
     Webhook:
       type: object
       properties:

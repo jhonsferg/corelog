@@ -33,4 +33,5 @@ use (
 	./modules/meeting
 	./modules/document
 	./modules/chat
+	./modules/git
 )
