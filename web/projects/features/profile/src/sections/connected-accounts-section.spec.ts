@@ -103,7 +103,7 @@ describe('ProfileConnectedAccountsSection', () => {
   });
 
   it('explains that the only way in cannot be unlinked', async () => {
-    const { fixture, notifications, changed } = setup({
+    const { fixture, el, notifications, changed } = setup({
       unlink: throwError(() => ({
         status: 409,
         code: 'auth.last_sign_in_method',
@@ -111,6 +111,9 @@ describe('ProfileConnectedAccountsSection', () => {
         details: [],
       })),
     });
+    buttonOf(el, 'github')?.click();
+    fixture.detectChanges();
+
     const section = fixture.componentInstance as unknown as { confirmUnlink(): Promise<void> };
     await section.confirmUnlink();
 
