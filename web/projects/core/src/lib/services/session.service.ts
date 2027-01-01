@@ -18,20 +18,33 @@ export class SessionService {
   private readonly loginUrl = inject(LOGIN_URL);
 
   private readonly tokenState = signal<string | null>(this.storage.getItem(AUTH_TOKEN_KEY));
+  /** Counts how often the session ended in this tab. A renewal that started earlier compares it before storing. */
+  private endings = 0;
 
   readonly isAuthenticated = computed(() => this.tokenState() !== null);
 
   constructor() {
-    // Another tab may sign in or out while this app is open.
+    // Another tab may sign in or out while this app is open. A sign-out there ends the session here too.
     this.document.defaultView?.addEventListener('storage', (event: StorageEvent) => {
-      if (event.key === AUTH_TOKEN_KEY || event.key === null) {
-        this.tokenState.set(this.storage.getItem(AUTH_TOKEN_KEY));
+      if (event.key !== AUTH_TOKEN_KEY && event.key !== null) {
+        return;
       }
+      const stored = this.storage.getItem(AUTH_TOKEN_KEY);
+      if (stored === null && this.tokenState() !== null) {
+        this.expire();
+        return;
+      }
+      this.tokenState.set(stored);
     });
   }
 
   token(): string | null {
     return this.tokenState();
+  }
+
+  /** Changes every time the session ends in this tab (logout, expiry or another tab's sign-out). */
+  sessionEpoch(): number {
+    return this.endings;
   }
 
   /** Epoch milliseconds when the access token expires, or null when the server did not say. */
@@ -57,6 +70,7 @@ export class SessionService {
   clear(): void {
     this.storage.removeItem(AUTH_TOKEN_KEY);
     this.storage.removeItem(AUTH_EXPIRES_AT_KEY);
+    this.endings += 1;
     this.tokenState.set(null);
   }
 
