@@ -1,4 +1,5 @@
 import { IssuePriority, IssueStatus, IssueType } from '../models/issue.model';
+import { defineMessages } from '../i18n/language.service';
 
 /** Visual category of a status badge. The UI maps each category to a design token. */
 export type IssueStatusCategory = 'todo' | 'progress' | 'done';
@@ -8,27 +9,83 @@ export interface IssueStatusMeta {
   readonly category: IssueStatusCategory;
 }
 
-export const ISSUE_STATUS_META: Readonly<Record<IssueStatus, IssueStatusMeta>> = {
-  open: { label: 'Abierto', category: 'todo' },
-  in_progress: { label: 'En progreso', category: 'progress' },
-  resolved: { label: 'Resuelto', category: 'done' },
-  closed: { label: 'Cerrado', category: 'done' },
+export interface IssueLabelTexts {
+  readonly status: Readonly<Record<IssueStatus, string>>;
+  readonly priority: Readonly<Record<IssuePriority, string>>;
+  readonly type: Readonly<Record<IssueType, string>>;
+}
+
+export const ISSUE_LABEL_MESSAGES = defineMessages<IssueLabelTexts>(
+  {
+    status: {
+      open: 'Abierto',
+      in_progress: 'En progreso',
+      resolved: 'Resuelto',
+      closed: 'Cerrado',
+    },
+    priority: {
+      low: 'Baja',
+      medium: 'Media',
+      high: 'Alta',
+      critical: 'Crítica',
+    },
+    type: {
+      task: 'Tarea',
+      bug: 'Error',
+      story: 'Historia',
+      epic: 'Épica',
+      subtask: 'Subtarea',
+    },
+  },
+  {
+    status: {
+      open: 'Open',
+      in_progress: 'In progress',
+      resolved: 'Resolved',
+      closed: 'Closed',
+    },
+    priority: {
+      low: 'Low',
+      medium: 'Medium',
+      high: 'High',
+      critical: 'Critical',
+    },
+    type: {
+      task: 'Task',
+      bug: 'Bug',
+      story: 'Story',
+      epic: 'Epic',
+      subtask: 'Subtask',
+    },
+  },
+);
+
+const STATUS_CATEGORY: Readonly<Record<IssueStatus, IssueStatusCategory>> = {
+  open: 'todo',
+  in_progress: 'progress',
+  resolved: 'done',
+  closed: 'done',
 };
 
-export const ISSUE_PRIORITY_LABELS: Readonly<Record<IssuePriority, string>> = {
-  low: 'Baja',
-  medium: 'Media',
-  high: 'Alta',
-  critical: 'Crítica',
-};
+/** Status labels and visual categories of the legacy statuses, in the given texts. */
+export function issueStatusMetaIn(
+  texts: IssueLabelTexts = ISSUE_LABEL_MESSAGES.es,
+): Readonly<Record<IssueStatus, IssueStatusMeta>> {
+  return {
+    open: { label: texts.status.open, category: STATUS_CATEGORY.open },
+    in_progress: { label: texts.status.in_progress, category: STATUS_CATEGORY.in_progress },
+    resolved: { label: texts.status.resolved, category: STATUS_CATEGORY.resolved },
+    closed: { label: texts.status.closed, category: STATUS_CATEGORY.closed },
+  };
+}
 
-export const ISSUE_TYPE_LABELS: Readonly<Record<IssueType, string>> = {
-  task: 'Tarea',
-  bug: 'Error',
-  story: 'Historia',
-  epic: 'Épica',
-  subtask: 'Subtarea',
-};
+export const ISSUE_STATUS_META: Readonly<Record<IssueStatus, IssueStatusMeta>> =
+  issueStatusMetaIn();
+
+export const ISSUE_PRIORITY_LABELS: Readonly<Record<IssuePriority, string>> =
+  ISSUE_LABEL_MESSAGES.es.priority;
+
+export const ISSUE_TYPE_LABELS: Readonly<Record<IssueType, string>> = ISSUE_LABEL_MESSAGES.es.type;
 
 /** What is needed to label an issue: its server key when the payload carries one, else its id. */
 export interface IssueKeyRef {
@@ -63,12 +120,12 @@ export function issueStatusView(issue: {
     readonly name: string;
     readonly category: 'todo' | 'in_progress' | 'done';
   } | null;
-}): IssueStatusMeta {
+}, texts: IssueLabelTexts = ISSUE_LABEL_MESSAGES.es): IssueStatusMeta {
   if (issue.workflowStatus) {
     return {
       label: issue.workflowStatus.name,
       category: workflowCategoryVisual(issue.workflowStatus.category),
     };
   }
-  return ISSUE_STATUS_META[issue.status];
+  return issueStatusMetaIn(texts)[issue.status];
 }
