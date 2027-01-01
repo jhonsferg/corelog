@@ -14,14 +14,11 @@ import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Textarea } from 'primeng/textarea';
 import {
-  UNSAVED_CANCEL_TEXT,
-  UNSAVED_CONFIRM_TEXT,
-  UNSAVED_DESCRIPTION,
-  UNSAVED_TITLE,
   injectMessages,
   isApiError,
   resolveAvatarColor,
   warnBeforeUnload,
+  UNSAVED_CHANGES_MESSAGES,
 } from '@corelog/core';
 import { ColorPicker } from '@corelog/ui/color-picker';
 import { ConfirmModal } from '@corelog/ui/confirm-modal';
@@ -58,10 +55,11 @@ export class TeamFormModal {
   /** True while the open form holds unsaved edits. Two-way bound by the page. */
   readonly dirty = model(false);
 
-  protected readonly unsavedTitle = UNSAVED_TITLE;
-  protected readonly unsavedDescription = UNSAVED_DESCRIPTION;
-  protected readonly unsavedConfirm = UNSAVED_CONFIRM_TEXT;
-  protected readonly unsavedCancel = UNSAVED_CANCEL_TEXT;
+  private readonly unsavedCopy = injectMessages(UNSAVED_CHANGES_MESSAGES);
+  protected readonly unsavedTitle = computed(() => this.unsavedCopy().title);
+  protected readonly unsavedDescription = computed(() => this.unsavedCopy().description);
+  protected readonly unsavedConfirm = computed(() => this.unsavedCopy().confirm);
+  protected readonly unsavedCancel = computed(() => this.unsavedCopy().cancel);
   protected readonly t = injectMessages(TEAM_FORM_MODAL_MESSAGES);
 
   protected readonly form = new FormGroup({
