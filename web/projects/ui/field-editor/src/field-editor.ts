@@ -10,9 +10,12 @@ import { FormsModule } from '@angular/forms';
 import { Checkbox } from 'primeng/checkbox';
 import { MultiSelect } from 'primeng/multiselect';
 
+import { injectMessages } from '@corelog/core';
 import { DateField } from '@corelog/ui/date-field';
 import { SelectField } from '@corelog/ui/select-field';
 import { PickableUser, UserPicker } from '@corelog/ui/user-picker';
+
+import { FIELD_EDITOR_MESSAGES } from './field-editor.messages';
 
 export interface FieldEditorOption {
   readonly id: string;
@@ -34,6 +37,8 @@ export interface FieldEditorOption {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FieldEditor {
+  protected readonly t = injectMessages(FIELD_EDITOR_MESSAGES);
+
   readonly type = input.required<string>();
   /** Accessible name of the control. */
   readonly label = input.required<string>();
