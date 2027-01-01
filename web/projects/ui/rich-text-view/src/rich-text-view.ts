@@ -12,6 +12,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { injectMessages } from '@corelog/core';
+
+import { RICH_TEXT_VIEW_MESSAGES } from './rich-text-view.messages';
 import { Router } from '@angular/router';
 import { renderMarkdownFragment, type IssueResolver } from '@corelog/core';
 
@@ -37,6 +40,8 @@ interface LightboxImage {
   },
 })
 export class RichTextView {
+  protected readonly t = injectMessages(RICH_TEXT_VIEW_MESSAGES);
+
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
