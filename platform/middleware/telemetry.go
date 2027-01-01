@@ -106,7 +106,7 @@ func Telemetry(opts TelemetryOptions) func(http.Handler) http.Handler {
 }
 
 func isStream(r *http.Request) bool {
-	return r.Method == http.MethodGet && strings.HasSuffix(r.URL.Path, "/notifications/stream")
+	return r.Method == http.MethodGet && (strings.HasSuffix(r.URL.Path, "/notifications/stream") || IsOrgStreamPath(r.URL.Path))
 }
 
 func statusClass(status int) string {
