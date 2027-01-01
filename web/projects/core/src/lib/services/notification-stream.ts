@@ -2,6 +2,7 @@ import { Injectable, InjectionToken, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { API_URL } from '../config/api.config';
+import { currentLanguage, defineMessages } from '../i18n/language.service';
 import type {
   NotificationAction,
   NotificationDto,
@@ -10,6 +11,9 @@ import type {
 import { NotificationStore } from '../state/notification.store';
 import { resetOnLogout } from '../state/session-scoped';
 import { sessionIdOfToken } from '../utils/session-token';
+
+/** Title of a new-login alert that arrives without one. */
+const SESSION_ALERT_TITLE = defineMessages('Nuevo inicio de sesión', 'New sign-in');
 import { SseParser, type SseEvent } from '../utils/sse-parser';
 import { toNotification } from './api/notification-api.service';
 import { SessionService } from './session.service';
@@ -301,7 +305,7 @@ export class NotificationStream {
     this.alertState.set({
       notificationId: event.notification_id ?? null,
       sessionId,
-      title: event.data?.title ?? 'Nuevo inicio de sesión',
+      title: event.data?.title ?? SESSION_ALERT_TITLE[currentLanguage()],
       message: event.message ?? '',
       actions: event.data?.actions ?? [],
     });
