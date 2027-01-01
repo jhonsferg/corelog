@@ -2,6 +2,7 @@ package http
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"strconv"
@@ -308,11 +309,16 @@ func (h *Handler) Assign(w http.ResponseWriter, r *http.Request) {
 	h.writeIssue(w, r, http.StatusOK, issue)
 }
 
-// Claim assigns the issue to the caller when it has no assignee. It takes no body.
+// Claim assigns the issue to the caller when it has no assignee. It takes no body or an empty object.
 func (h *Handler) Claim(w http.ResponseWriter, r *http.Request) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
 		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authenticated"))
+		return
+	}
+
+	if err := validation.DecodeStrict(r.Body, &struct{}{}); err != nil && !errors.Is(err, io.EOF) {
+		httpresponse.Error(w, apperror.New(apperror.KindValidation, "the request takes no fields"))
 		return
 	}
 
