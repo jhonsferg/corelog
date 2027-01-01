@@ -1,13 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
-  ASSIGN_TARGET_OPTIONS,
+  buildRuleSpecs,
   DEFAULT_DONE_RESOLUTION,
-  PERMISSION_OPTIONS,
-  PROJECT_ROLE_OPTIONS,
   RuleKind,
+  RULE_MESSAGES,
   RuleParamSpec,
-  STANDARD_FIELD_OPTIONS,
   WorkflowRule,
   injectMessages,
   newRule,
@@ -50,14 +48,23 @@ export class WorkflowRuleList {
 
   protected readonly t = injectMessages(RULE_LIST_MESSAGES);
   protected readonly listId = `workflow-rules-${nextRuleListId++}`;
-  protected readonly roleOptions = PROJECT_ROLE_OPTIONS;
-  protected readonly permissionOptions: readonly SelectFieldOption[] = PERMISSION_OPTIONS;
-  protected readonly assignOptions: readonly SelectFieldOption[] = ASSIGN_TARGET_OPTIONS;
-  protected readonly fieldOptions = STANDARD_FIELD_OPTIONS;
+  private readonly ruleTexts = injectMessages(RULE_MESSAGES);
+  private readonly specs = computed(() => buildRuleSpecs(this.ruleTexts()));
+  protected readonly roleOptions = computed(() => this.ruleTexts().projectRoles);
+  protected readonly permissionOptions = computed<readonly SelectFieldOption[]>(
+    () => this.ruleTexts().permissions,
+  );
+  protected readonly assignOptions = computed<readonly SelectFieldOption[]>(
+    () => this.ruleTexts().assignTargets,
+  );
+  protected readonly fieldOptions = computed(() => this.ruleTexts().standardFields);
   protected readonly adding = signal<string | null>(null);
 
   protected readonly typeOptions = computed<SelectFieldOption[]>(() =>
-    specsOfKind(this.kind()).map((spec) => ({ value: spec.type, label: spec.label })),
+    specsOfKind(this.kind(), this.specs()).map((spec) => ({
+      value: spec.type,
+      label: spec.label,
+    })),
   );
   protected readonly resolutionOptions = computed<SelectFieldOption[]>(() => [
     { value: DEFAULT_DONE_RESOLUTION, label: this.t().resolutionDefault },
@@ -69,7 +76,7 @@ export class WorkflowRuleList {
     description: string;
     params: readonly RuleParamSpec[];
   } {
-    const spec = ruleSpec(rule.type);
+    const spec = ruleSpec(rule.type, this.specs());
     return {
       label: spec?.label ?? rule.type,
       description: spec?.description ?? '',
@@ -78,7 +85,7 @@ export class WorkflowRuleList {
   }
 
   protected errorOf(rule: WorkflowRule): string | null {
-    return ruleFieldError(rule);
+    return ruleFieldError(rule, this.ruleTexts());
   }
 
   protected valueOf(rule: WorkflowRule, key: string): string {
