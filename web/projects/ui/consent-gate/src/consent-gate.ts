@@ -8,11 +8,13 @@ import {
   untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AuthStore, ConsentStore, asApiError } from '@corelog/core';
+import { AuthStore, ConsentStore, asApiError, injectMessages } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { LegalConsentCheckbox } from '@corelog/ui/legal-consent-checkbox';
 import { LegalDocumentDialog } from '@corelog/ui/legal-document-dialog';
 import { Button } from 'primeng/button';
+
+import { CONSENT_GATE_MESSAGES } from './consent-gate.messages';
 
 /**
  * Blocking modal shown when the signed-in account has required legal documents whose current version it
@@ -29,6 +31,7 @@ import { Button } from 'primeng/button';
 export class ConsentGate {
   private readonly consents = inject(ConsentStore);
   private readonly auth = inject(AuthStore);
+  protected readonly t = injectMessages(CONSENT_GATE_MESSAGES);
 
   protected readonly pending = this.consents.pending;
   protected readonly open = this.consents.hasPending;
@@ -80,9 +83,7 @@ export class ConsentGate {
         'login_reprompt',
       );
     } catch (error) {
-      this.failure.set(
-        asApiError(error).message || 'No se pudo registrar tu aceptación. Inténtalo de nuevo.',
-      );
+      this.failure.set(asApiError(error).message || this.t().saveFailed);
     }
   }
 
