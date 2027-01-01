@@ -23,12 +23,16 @@ const BACKLOG_V2_MESSAGES = defineMessages(
     archived: 'El proyecto está archivado y es de solo lectura.',
     forbidden: 'No tienes permiso para mover estas incidencias.',
     failed: 'No se pudo guardar el cambio. Se restauró el backlog.',
+    moved: 'Incidencia movida',
+    movedMany: 'incidencias movidas',
   },
   {
     sprintClosed: 'A closed sprint does not accept changes.',
     archived: 'The project is archived and read-only.',
     forbidden: 'You do not have permission to move these issues.',
     failed: 'The change could not be saved. The backlog was restored.',
+    moved: 'Issue moved',
+    movedMany: 'issues moved',
   },
 );
 
@@ -183,7 +187,9 @@ export class BacklogViewStore {
       .subscribe({
         next: () => {
           this.announcementState.set(
-            issueIds.length === 1 ? 'Incidencia movida' : `${issueIds.length} incidencias movidas`,
+            issueIds.length === 1
+              ? BACKLOG_V2_MESSAGES[currentLanguage()].moved
+              : `${issueIds.length} ${BACKLOG_V2_MESSAGES[currentLanguage()].movedMany}`,
           );
           this.refresh();
         },
