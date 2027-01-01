@@ -60,6 +60,11 @@ const [projectList, projectNew, projectDetail] = createProjectsRoutes({
       loadChildren: () => import('@corelog/features/automation').then((m) => m.AUTOMATION_ROUTES),
     },
     {
+      path: 'integrations',
+      loadChildren: () =>
+        import('@corelog/features/integrations').then((m) => m.PROJECT_GIT_ROUTES),
+    },
+    {
       path: 'import',
       loadChildren: () => import('@corelog/features/import-export').then((m) => m.IMPORT_ROUTES),
     },
