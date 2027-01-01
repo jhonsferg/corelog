@@ -73,7 +73,12 @@
       (input)="onSearch($event)"
       (keydown)="onSearchKey($event)"
     />
-    <ul class="phone-input__list" role="listbox" [attr.aria-label]="t().countries" [attr.id]="listId">
+    <ul
+      class="phone-input__list"
+      role="listbox"
+      [attr.aria-label]="t().countries"
+      [attr.id]="listId"
+    >
       @for (item of filtered(); track item.code; let i = $index) {
         <li
           class="phone-input__option"
