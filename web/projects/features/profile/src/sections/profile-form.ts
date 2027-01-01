@@ -30,6 +30,8 @@ import {
   samePhone,
   type PhoneValue,
   User,
+  PROFILE_ERROR_MESSAGES,
+  IDENTITY_ERROR_MESSAGES,
 } from '@corelog/core';
 import { PhoneInput } from '@corelog/ui/phone-input';
 import { ToneTag } from '@corelog/ui/tone-tag';
@@ -113,6 +115,8 @@ export class ProfileForm {
   readonly verified = output<User>();
 
   protected readonly t = injectMessages(PROFILE_FORM_MESSAGES);
+  private readonly profileErrorTexts = injectMessages(PROFILE_ERROR_MESSAGES);
+  private readonly identityTexts = injectMessages(IDENTITY_ERROR_MESSAGES);
   protected readonly verifyOpen = signal(false);
   /** The saved phone is shown with its verification state only while the field still holds it. */
   protected readonly savedPhone = computed(() => this.user().phone ?? null);
@@ -194,8 +198,8 @@ export class ProfileForm {
       await this.save()(payload);
     } catch (error) {
       for (const [field, message] of Object.entries({
-        ...profileFieldErrors(error),
-        ...identityFieldErrors(error),
+        ...profileFieldErrors(error, this.profileErrorTexts()),
+        ...identityFieldErrors(error, this.identityTexts()),
       })) {
         this.form.get(field)?.setErrors({ server: message });
       }
