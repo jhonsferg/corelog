@@ -20,12 +20,12 @@ type racingClaimRepo struct {
 }
 
 func (r *racingClaimRepo) ClaimIssue(ctx context.Context, issueID, _ uuid.UUID) (bool, error) {
-	issue, err := r.Repository.FindByID(ctx, issueID)
+	issue, err := r.FindByID(ctx, issueID)
 	if err != nil {
 		return false, err
 	}
 	issue.AssigneeID = &r.winner
-	if err := r.Repository.Update(ctx, issue); err != nil {
+	if err := r.Update(ctx, issue); err != nil {
 		return false, err
 	}
 	return false, nil
