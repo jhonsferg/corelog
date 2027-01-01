@@ -21,6 +21,7 @@ import {
   issuePath,
   issueStatusView,
   shortIssueKeyOf,
+  ISSUE_LABEL_MESSAGES,
 } from '@corelog/core';
 import {
   DataTable,
@@ -97,6 +98,7 @@ export class IssueList {
   private readonly narrow = this.breakpoints.matches(NARROW_TABLE_QUERY);
   private readonly language = inject(LanguageService).language;
   protected readonly t = injectMessages(ISSUE_LIST_MESSAGES);
+  private readonly issueLabelTexts = injectMessages(ISSUE_LABEL_MESSAGES);
 
   readonly issues = input.required<Issue[]>();
   readonly loading = input(false);
@@ -129,11 +131,11 @@ export class IssueList {
   });
 
   protected statusLabel(issue: Issue): string {
-    return issueStatusView(issue).label;
+    return issueStatusView(issue, this.issueLabelTexts()).label;
   }
 
   protected statusCategory(issue: Issue): IssueStatusCategory {
-    return issueStatusView(issue).category;
+    return issueStatusView(issue, this.issueLabelTexts()).category;
   }
 
   protected updatedText(issue: Issue): string {
