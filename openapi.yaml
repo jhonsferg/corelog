@@ -378,15 +378,18 @@ paths:
   /auth/logout:
     post:
       tags: [users]
-      summary: Sign out of the current session (revokes the token)
+      summary: Sign out (closes the session of the bearer token and of the refresh cookie)
+      description: >-
+        Needs no valid access token, so a client whose token has expired can still sign out. Closes the session
+        of the Authorization bearer token when it is valid and active, and the session of the corelog_refresh
+        cookie whether its token is current, spent or expired. The cookie is cleared. Answers 204 even when
+        there is nothing to close.
       operationId: logout
-      security:
-        - bearerAuth: []
+      security: []
       responses:
         '204':
-          description: The session was closed; the token is no longer valid
-        '401':
-          $ref: '#/components/responses/Unauthorized'
+          description: Sign-out done; the refresh cookie is cleared
+        '500': {$ref: '#/components/responses/ServerError'}
   /users/me:
     get:
       tags: [users]
