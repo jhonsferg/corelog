@@ -373,9 +373,10 @@
       width: 100%;
     }
 
-    // Keeps the legal links clear of the floating theme button.
+    // Keeps the legal links above the floating controls (language and theme, two 44px buttons with a gap, 24px
+    // from the edge), so the links and the form never sit under them.
     &__legal {
-      padding-bottom: var(--cl-space-12);
+      padding-bottom: calc(var(--cl-space-12) * 2 + var(--cl-space-4));
     }
 
     &__switch {
