@@ -1,7 +1,7 @@
 @if (loading()) {
   <app-loading-skeleton variant="card" />
 } @else if (items().length === 0) {
-  <p class="activity-feed__empty">{{ emptyText() }}</p>
+  <p class="activity-feed__empty">{{ emptyText() ?? t().empty }}</p>
 } @else {
   <ol class="activity-feed">
     @for (item of items(); track item.id) {
@@ -19,11 +19,11 @@
           <p class="activity-feed__head">
             <span class="activity-feed__actor">{{ item.actorName }}</span>
             <span class="activity-feed__verb">{{
-              item.kind === 'comment' ? 'comentó' : 'actualizó la incidencia'
+              item.kind === 'comment' ? t().commented : t().updatedIssue
             }}</span>
             <time class="activity-feed__time" [title]="item.timeTitle">{{ item.timeText }}</time>
             @if (item.edited) {
-              <span class="activity-feed__time">(editado)</span>
+              <span class="activity-feed__time">{{ t().edited }}</span>
             }
           </p>
           @if (item.kind === 'comment' && item.body) {
@@ -40,10 +40,13 @@
                     @if (line.from) {
                       <span class="activity-feed__from">{{ line.from }}</span>
                     } @else {
-                      <span class="activity-feed__from">vacío</span>
+                      <span class="activity-feed__from">{{ t().emptyValue }}</span>
                     }
-                    <i class="pi pi-arrow-right activity-feed__arrow" aria-label="cambió a"></i>
-                    <span class="activity-feed__to">{{ line.to ?? 'vacío' }}</span>
+                    <i
+                      class="pi pi-arrow-right activity-feed__arrow"
+                      [attr.aria-label]="t().changedTo"
+                    ></i>
+                    <span class="activity-feed__to">{{ line.to ?? t().emptyValue }}</span>
                   }
                 </li>
               }
@@ -61,7 +64,7 @@
       [disabled]="loadingMore()"
       (click)="loadMore.emit()"
     >
-      {{ loadingMore() ? 'Cargando…' : 'Cargar más' }}
+      {{ loadingMore() ? t().loadingMore : t().loadMore }}
     </button>
   }
 }
