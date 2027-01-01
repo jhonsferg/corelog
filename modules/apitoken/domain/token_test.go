@@ -130,8 +130,10 @@ func TestAllowsMethod(t *testing.T) {
 func TestSessionOnlyPath(t *testing.T) {
 	for path, want := range map[string]bool{
 		"/api/v1/auth/login": true, "/api/v1/auth/2fa/enroll": true, "/api/v1/me/api-tokens": true,
-		"/api/v1/me/api-tokens/abc": true, "/api/v1/me/password": true, "/api/v1/me/sessions/x": true,
-		"/api/v1/me/deactivate": true, "/api/v1/me/phone/verify": true, "/api/v1/me/api-tokens/": true,
+		"/api/v1/me/api-tokens/abc": true, "/api/v1/users/me/password": true, "/api/v1/users/me/sessions/x": true,
+		"/api/v1/users/me/deactivate": true, "/api/v1/users/me/phone/verify": true,
+		"/api/v1/users/me/phone/verification": true, "/api/v1/users/me/identities/github/link": true,
+		"/api/v1/users/me": false, "/api/v1/users/me/avatar": false, "/api/v1/me/api-tokens/": true,
 		"/api/v1/me/consents": true, "/api/v1/me/consents/accept": true, "/api/v1/me/consentsx": false,
 		"/api/v1/me": false, "/api/v1/me/timesheet": false, "/api/v1/issues": false, "/api/v1/authors": false,
 		"/me/api-tokens": true,
