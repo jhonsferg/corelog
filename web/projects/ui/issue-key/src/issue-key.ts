@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IssueTypeRef, NotificationService } from '@corelog/core';
+import { injectMessages, IssueTypeRef, NotificationService } from '@corelog/core';
 import { IssueTypeIcon } from '@corelog/ui/issue-type-icon';
 import { AppTooltip } from '@corelog/ui/tooltip';
 import { Tooltip } from 'primeng/tooltip';
+
+import { ISSUE_KEY_MESSAGES } from './issue-key.messages';
 
 /**
  * Issue key with type icon and copy-to-clipboard button. With an `href` the key is a link; without
@@ -19,6 +21,7 @@ import { Tooltip } from 'primeng/tooltip';
 })
 export class IssueKey {
   private readonly notifications = inject(NotificationService);
+  protected readonly t = injectMessages(ISSUE_KEY_MESSAGES);
 
   /** Full issue key, for example CL-120. This is the value that is copied. */
   readonly issueKey = input.required<string>();
@@ -51,6 +54,6 @@ export class IssueKey {
     } catch {
       return;
     }
-    this.notifications.success('Clave copiada');
+    this.notifications.success(this.t().copied);
   }
 }
