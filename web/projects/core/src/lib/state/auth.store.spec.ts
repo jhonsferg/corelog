@@ -527,4 +527,72 @@ describe('AuthStore proactive renewal after a page load', () => {
     expect(second.isAuthenticated()).toBe(true);
     http.verify();
   });
+
+  it('finishes a provider sign-in that asks for a code and stores the session', async () => {
+    const http = setup();
+    const store = TestBed.inject(AuthStore);
+
+    const pending = store.completeFederatedTwoFactor('123456');
+    const request = http.expectOne('/api/v1/auth/oauth/2fa');
+    expect(request.request.body).toEqual({ code: '123456' });
+    request.flush(LOGIN_RESPONSE);
+    await pending;
+
+    expect(store.status()).toBe('authenticated');
+    expect(store.user()?.email).toBe('ada@example.com');
+    expect(localStorage.getItem(AUTH_TOKEN_KEY)).toBe('sample-jwt-token');
+    http.verify();
+  });
+
+  it('creates the account from the provider signup and signs it in', async () => {
+    const http = setup();
+    const store = TestBed.inject(AuthStore);
+
+    const pending = store.completeFederatedSignup({
+      firstName: 'Ada',
+      lastName: 'Lovelace',
+      consents: [{ slug: 'privacy_policy', version: 1 }],
+    });
+    const request = http.expectOne('/api/v1/auth/oauth/signup');
+    expect(request.request.body).toMatchObject({ first_name: 'Ada', last_name: 'Lovelace' });
+    request.flush(LOGIN_RESPONSE);
+    await pending;
+
+    expect(store.isAuthenticated()).toBe(true);
+    expect(store.user()?.email).toBe('ada@example.com');
+    http.verify();
+  });
+
+  it('starts the session from the refresh cookie after a provider sign-in', async () => {
+    const http = setup();
+    const store = TestBed.inject(AuthStore);
+
+    const restoring = store.resumeFromRefreshCookie();
+    http.expectOne('/api/v1/auth/refresh').flush(LOGIN_RESPONSE);
+    await vi.advanceTimersByTimeAsync(0);
+    http.expectOne('/api/v1/users/me').flush({ data: USER_RESPONSE });
+    await restoring;
+
+    expect(store.isAuthenticated()).toBe(true);
+    expect(localStorage.getItem(AUTH_TOKEN_KEY)).toBe('sample-jwt-token');
+    http.verify();
+  });
+
+  it('rejects the cookie resume and stays signed out when the refresh is refused', async () => {
+    const http = setup();
+    const store = TestBed.inject(AuthStore);
+
+    const restoring = store.resumeFromRefreshCookie();
+    http
+      .expectOne('/api/v1/auth/refresh')
+      .flush(
+        { error: { message: 'refresh refused', code: 'auth.refresh_invalid' } },
+        { status: 401, statusText: 'Unauthorized' },
+      );
+    await expect(restoring).rejects.toMatchObject({ status: 401 });
+
+    expect(store.isAuthenticated()).toBe(false);
+    expect(store.status()).toBe('error');
+    http.verify();
+  });
 });
