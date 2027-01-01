@@ -74,11 +74,13 @@ func (s *Service) client(p domain.Provider) (port.ProviderClient, error) {
 	return c, nil
 }
 
-// StartInput is an authorization request. LinkUserID is set when a signed-in user links the provider.
+// StartInput is an authorization request. LinkUserID is set when a signed-in user links the provider, with the
+// session that asks in LinkSessionID.
 type StartInput struct {
-	Provider   domain.Provider
-	RedirectTo string
-	LinkUserID *uuid.UUID
+	Provider      domain.Provider
+	RedirectTo    string
+	LinkUserID    *uuid.UUID
+	LinkSessionID uuid.UUID
 }
 
 // StartResult holds the URL of the provider and the binding token, which the browser keeps in a cookie.
@@ -94,6 +96,15 @@ func (s *Service) Start(ctx context.Context, in StartInput) (StartResult, error)
 	client, err := s.client(in.Provider)
 	if err != nil {
 		return StartResult{}, err
+	}
+	if in.LinkUserID != nil {
+		recent, err := s.d.Sessions.OpenedSince(ctx, *in.LinkUserID, in.LinkSessionID, s.now().Add(-domain.ReauthWindow))
+		if err != nil {
+			return StartResult{}, err
+		}
+		if !recent {
+			return StartResult{}, domain.ErrReauthRequired
+		}
 	}
 	redirect, err := domain.SafeRedirect(in.RedirectTo)
 	if err != nil {
