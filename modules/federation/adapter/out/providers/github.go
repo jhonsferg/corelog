@@ -116,7 +116,7 @@ func (c *githubClient) getJSON(ctx context.Context, client *http.Client, url str
 	if err != nil {
 		return fmt.Errorf("providers: github %s: %w", url, err)
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	if res.StatusCode != http.StatusOK {
 		_, _ = io.Copy(io.Discard, io.LimitReader(res.Body, githubMaxBody))
 		return fmt.Errorf("providers: github %s answered %d", url, res.StatusCode)
