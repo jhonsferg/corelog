@@ -253,7 +253,12 @@ export function summarizeRecurrence(
     const days = WEEKDAY_CODES.filter((code) => spec.weekdays.includes(code));
     if (days.length === 1) text += texts.dayOne(texts.weekdaySingular[days[0]]);
     else if (days.length > 1) {
-      text += texts.dayMany(joinList(days.map((code) => texts.weekdayPlural[code]), texts.and));
+      text += texts.dayMany(
+        joinList(
+          days.map((code) => texts.weekdayPlural[code]),
+          texts.and,
+        ),
+      );
     }
   }
   if (spec.end.kind === 'count') {
