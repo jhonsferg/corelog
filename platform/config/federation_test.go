@@ -19,7 +19,7 @@ func TestFederationDefaultsKeepPasswordOnly(t *testing.T) {
 		t.Fatalf("defaults must load: %v", err)
 	}
 	f := cfg.Federation
-	if !f.PasswordEnabled || f.AnyProviderEnabled() {
+	if !f.PasswordOn() || f.AnyProviderEnabled() {
 		t.Fatalf("defaults: password on, no provider; got %+v", f)
 	}
 	if f.GitLabBaseURL != "https://gitlab.com" {
