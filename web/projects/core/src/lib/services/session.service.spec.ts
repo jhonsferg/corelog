@@ -54,9 +54,7 @@ describe('SessionService', () => {
     const session = TestBed.inject(SessionService);
     session.startSession('token-1');
     localStorage.setItem(AUTH_TOKEN_KEY, 'token-2');
-    window.dispatchEvent(
-      new StorageEvent('storage', { key: AUTH_TOKEN_KEY, newValue: 'token-2' }),
-    );
+    window.dispatchEvent(new StorageEvent('storage', { key: AUTH_TOKEN_KEY, newValue: 'token-2' }));
     expect(session.token()).toBe('token-2');
     expect(recorder.urls).toEqual([]);
   });
