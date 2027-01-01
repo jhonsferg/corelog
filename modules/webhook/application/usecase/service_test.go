@@ -623,3 +623,55 @@ func TestCorruptSecretKillsTheDelivery(t *testing.T) {
 		t.Fatalf("corrupt secret: %+v", d)
 	}
 }
+
+func TestDeliveryBodyForSlackAndOtherURLs(t *testing.T) {
+	cases := []struct {
+		name  string
+		url   string
+		slack bool
+	}{
+		{name: "slack incoming webhook", url: "https://hooks.slack.com/services/T000/B000/XXXX", slack: true},
+		{name: "slack host in upper case", url: "HTTPS://HOOKS.SLACK.COM/services/T000/B000/XXXX", slack: true},
+		{name: "look-alike host is a generic endpoint", url: "https://hooks.slack.com.evil.test/services/T000", slack: false},
+		{name: "look-alike path is a generic endpoint", url: "https://evil.test/hooks.slack.com/services", slack: false},
+		{name: "plain http slack host is a generic endpoint", url: "http://hooks.slack.com/services/T000", slack: false},
+		{name: "ordinary endpoint keeps the envelope", url: "https://example.com/hook", slack: false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			e := newEnv(t)
+			ctx := context.Background()
+			_, secret := e.create(t, port.CreateInput{URL: tc.url})
+			if err := e.svc.Capture(ctx, event(7)); err != nil {
+				t.Fatal(err)
+			}
+			if len(e.repo.deliveries) != 1 {
+				t.Fatalf("deliveries: %d", len(e.repo.deliveries))
+			}
+			stored := e.repo.deliveries[0].Payload
+			if n, err := e.svc.RunDue(ctx); err != nil || n != 1 || len(e.sender.requests) != 1 {
+				t.Fatalf("RunDue = %d, %v, requests %d", n, err, len(e.sender.requests))
+			}
+			req := e.sender.requests[0]
+			if !tc.slack {
+				if string(req.Body) != string(stored) {
+					t.Fatalf("generic body changed:\n%s\nwant\n%s", req.Body, stored)
+				}
+			} else {
+				var m map[string]string
+				if err := json.Unmarshal(req.Body, &m); err != nil || len(m) != 1 {
+					t.Fatalf("slack body must be {\"text\": ...} only: %s", req.Body)
+				}
+				want := "*CoreLog:* issue.created\n*CORE-1* Resumen (status: Open)\nProject: Core\nBy: Ana"
+				if m["text"] != want {
+					t.Fatalf("text = %q, want %q", m["text"], want)
+				}
+			}
+			// The signature covers the body actually sent, whichever format it has.
+			ts, _ := time_(req.Headers[domain.HeaderTimestamp])
+			if !domain.Verify(secret, ts, req.Body, req.Headers[domain.HeaderSignature]) {
+				t.Fatal("signature does not cover the body sent")
+			}
+		})
+	}
+}
