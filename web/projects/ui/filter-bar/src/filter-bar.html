@@ -1,7 +1,10 @@
 <div class="filter-bar">
   <div class="filter-bar__controls">
     <div class="filter-bar__search">
-      <app-search-input [(value)]="searchValue" [placeholder]="searchPlaceholder()" />
+      <app-search-input
+        [(value)]="searchValue"
+        [placeholder]="searchPlaceholder() ?? t().searchPlaceholder"
+      />
     </div>
     @for (filter of filters(); track filter.key) {
       <app-select-field
@@ -17,7 +20,7 @@
     @if (hasActive()) {
       <button type="button" class="filter-bar__clear" (click)="clear.emit()">
         <i class="pi pi-filter-slash" aria-hidden="true"></i>
-        Limpiar filtros
+        {{ t().clear }}
       </button>
     }
   </div>
@@ -28,15 +31,15 @@
   }
 </div>
 @if (chips().length > 0) {
-  <ul class="filter-bar__chips" aria-label="Filtros activos">
+  <ul class="filter-bar__chips" [attr.aria-label]="t().chipsLabel">
     @for (chip of chips(); track chip.key) {
       <li class="filter-bar__chip">
         <span class="filter-bar__chip-text">{{ chip.text }}</span>
         <button
           type="button"
           class="filter-bar__chip-remove"
-          [attr.aria-label]="'Quitar filtro ' + chip.text"
-          [attr.title]="'Quitar filtro ' + chip.text"
+          [attr.aria-label]="t().removeFilter(chip.text)"
+          [attr.title]="t().removeFilter(chip.text)"
           (click)="removeChip(chip)"
         >
           <i class="pi pi-times" aria-hidden="true"></i>
