@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
 import { FormsModule } from '@angular/forms';
 import {
   DraftStatus,
-  STANDARD_FIELD_OPTIONS,
+  RULE_MESSAGES,
   WorkflowRule,
   WorkflowTransition,
   fieldLabel,
@@ -42,8 +42,10 @@ export class WorkflowTransitionPanel {
 
   protected readonly t = injectMessages(TRANSITION_PANEL_MESSAGES);
   protected readonly fieldInput = signal('');
-  protected readonly fieldChoices = STANDARD_FIELD_OPTIONS;
-  protected readonly fieldLabelOf = fieldLabel;
+  private readonly ruleTexts = injectMessages(RULE_MESSAGES);
+  protected readonly fieldChoices = computed(() => this.ruleTexts().standardFields);
+  protected readonly fieldLabelOf = (field: string): string =>
+    fieldLabel(field, this.ruleTexts());
 
   protected readonly targetOptions = computed<SelectFieldOption[]>(() =>
     this.statuses().map((status) => ({ value: status.ref, label: status.name })),
