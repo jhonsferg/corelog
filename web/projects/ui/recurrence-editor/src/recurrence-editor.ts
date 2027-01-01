@@ -5,38 +5,19 @@ import {
   MAX_RECURRENCE_INTERVAL,
   NO_RECURRENCE,
   WEEKDAY_CODES,
-  WEEKDAY_LABEL,
-  WEEKDAY_SHORT,
   injectMessages,
   parseRecurrence,
-  summarizeRecurrence,
   weekdayCodeOf,
   type RecurrenceFreq,
   type RecurrenceSpec,
   type WeekdayCode,
 } from '@corelog/core';
 import { DateField } from '@corelog/ui/date-field';
-import { SelectField, type SelectFieldOption } from '@corelog/ui/select-field';
+import { SelectField } from '@corelog/ui/select-field';
 
 import { RECURRENCE_EDITOR_MESSAGES } from './recurrence-editor.messages';
 
 let nextRecurrenceEditorId = 0;
-
-const FREQUENCIES: readonly SelectFieldOption[] = [
-  { value: 'NONE', label: 'No se repite' },
-  { value: 'DAILY', label: 'Cada día' },
-  { value: 'WEEKLY', label: 'Cada semana' },
-  { value: 'MONTHLY', label: 'Cada mes' },
-  { value: 'YEARLY', label: 'Cada año' },
-];
-
-const UNIT_LABEL: Readonly<Record<RecurrenceFreq, string>> = {
-  NONE: '',
-  DAILY: 'días',
-  WEEKLY: 'semanas',
-  MONTHLY: 'meses',
-  YEARLY: 'años',
-};
 
 /**
  * Builds a repetition rule: none, daily, weekly (weekday chips), monthly or yearly, every N units, ending
@@ -64,17 +45,11 @@ export class RecurrenceEditor {
   readonly startDate = input<string | null>(null);
 
   protected readonly uid = `recurrence-editor-${nextRecurrenceEditorId++}`;
-  protected readonly frequencies = FREQUENCIES;
-  protected readonly weekdays = WEEKDAY_CODES.map((code) => ({
-    code,
-    short: WEEKDAY_SHORT[code],
-    label: WEEKDAY_LABEL[code],
-  }));
   protected readonly maxInterval = MAX_RECURRENCE_INTERVAL;
   protected readonly maxCount = MAX_RECURRENCE_COUNT;
   protected readonly repeats = computed(() => this.value().freq !== 'NONE');
-  protected readonly unit = computed(() => UNIT_LABEL[this.value().freq]);
-  protected readonly summary = computed(() => summarizeRecurrence(this.value()));
+  protected readonly unit = computed(() => this.t().units[this.value().freq]);
+  protected readonly summary = computed(() => this.t().summary(this.value()));
   protected readonly endKind = computed(() => this.value().end.kind);
   protected readonly count = computed(() => {
     const end = this.value().end;
