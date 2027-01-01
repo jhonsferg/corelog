@@ -366,6 +366,8 @@ func (s *SecondFactor) CompleteChallenge(_ context.Context, _, _ uuid.UUID, code
 
 // Sessions opens in-memory sessions and counts them.
 type Sessions struct {
+	// Stale makes every session look too old to link a provider.
+	Stale  bool
 	mu     sync.Mutex
 	Opened []port.SessionTokens
 	Metas  []port.SessionMeta
@@ -423,4 +425,11 @@ func (p *Provider) Exchange(_ context.Context, code, verifier, nonce string) (do
 		return domain.Profile{}, p.ExchangeErr
 	}
 	return p.Profile, nil
+}
+
+// OpenedSince reports every session as recent unless Stale is set.
+func (s *Sessions) OpenedSince(context.Context, uuid.UUID, uuid.UUID, time.Time) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return !s.Stale, nil
 }
