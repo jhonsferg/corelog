@@ -16,6 +16,7 @@ import {
   NotificationService,
   catalogErrorMessage,
   injectMessages,
+  CATALOG_ERROR_MESSAGES,
 } from '@corelog/core';
 import { CatalogIcon } from '@corelog/ui/catalog-icon';
 import { ErrorState } from '@corelog/ui/error-state';
@@ -48,6 +49,7 @@ export class ProjectIssueTypesPage {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly t = injectMessages(PROJECT_ISSUE_TYPES_MESSAGES);
+  private readonly catalogErrorTexts = injectMessages(CATALOG_ERROR_MESSAGES);
 
   protected readonly status = signal<LoadStatus>('loading');
   protected readonly saving = signal(false);
@@ -136,7 +138,7 @@ export class ProjectIssueTypesPage {
         },
         error: (error: unknown) => {
           this.saving.set(false);
-          this.error.set(catalogErrorMessage(error, this.t().saveFailed));
+          this.error.set(catalogErrorMessage(error, this.t().saveFailed, this.catalogErrorTexts()));
         },
       });
   }
