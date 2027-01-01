@@ -107,3 +107,14 @@ worklogs are not sent: a comment can have a restricted visibility, and the event
 Kanban publishes `kanban.board_changed` from its write path (`writeAt`), in the transaction of the change, with the
 board id in the payload. Read-only calls publish nothing. A failure to write the outbox row rolls the change back,
 the same rule as the issue events.
+
+## Web client
+
+`web/projects/core/src/lib/services/organization-stream.ts` opens the stream with the same fetch, bearer header and
+backoff as the notification stream. One connection per organization is shared by every subscriber, and it closes
+when the last one leaves, when another organization is watched, or on logout. `access_revoked`, `session_revoked`
+and `stream_replaced` end the connection for good. After a reconnection the client emits a `resync` signal, because
+the stream keeps no replay. `connectLiveReload` turns the signals into a reload of a screen: the reload is debounced
+(500 ms), never overlaps another read, and waits while the user drags or a write or read is in flight. The kanban
+board reloads on `kanban.board_changed` for its board; the project board reloads on `issue.*` changes of its project
+and on `kanban.board_changed` for its board; the sprints page reloads on `issue.*` changes of its project. Those reloads are silent: the data on screen stays until the new data arrives.
