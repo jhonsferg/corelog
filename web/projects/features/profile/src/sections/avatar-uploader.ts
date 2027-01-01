@@ -98,7 +98,10 @@ export class ProfileAvatarUploader implements OnDestroy {
       this.replacePreview(null);
       this.notifications.success(this.t().uploaded);
     } catch (failure) {
-      this.error.set(avatarErrorMessage(failure, this.avatarTexts()) ?? messageOr(failure, this.t().uploadFailed));
+      this.error.set(
+        avatarErrorMessage(failure, this.avatarTexts()) ??
+          messageOr(failure, this.t().uploadFailed),
+      );
     } finally {
       this.busy.set(null);
     }
