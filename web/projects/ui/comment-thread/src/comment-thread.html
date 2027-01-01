@@ -14,9 +14,9 @@
         <span class="comment-thread__author">{{ comment.authorName }}</span>
         <time class="comment-thread__time" [title]="comment.timeTitle">{{ comment.timeText }}</time>
         @if (comment.internal) {
-          <span class="comment-thread__badge" data-testid="comment-internal"
-            >{{ t().internal }}</span
-          >
+          <span class="comment-thread__badge" data-testid="comment-internal">{{
+            t().internal
+          }}</span>
         }
         @if (comment.edited && !comment.deleted) {
           <button
