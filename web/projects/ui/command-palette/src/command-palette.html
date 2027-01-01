@@ -63,7 +63,12 @@
       </div>
 
       @if (hasOptions()) {
-        <div [id]="listId" role="listbox" [attr.aria-label]="t().listLabel" class="command-palette__list">
+        <div
+          [id]="listId"
+          role="listbox"
+          [attr.aria-label]="t().listLabel"
+          class="command-palette__list"
+        >
           @for (section of sections(); track section.name) {
             <div role="group" class="command-palette__group" [attr.aria-label]="section.label">
               <div class="command-palette__group-title" aria-hidden="true">{{ section.label }}</div>
@@ -111,7 +116,9 @@
           <kbd class="command-palette__kbd">↑</kbd><kbd class="command-palette__kbd">↓</kbd>
           {{ t().navigate }}
         </span>
-        <span class="command-palette__hint"> <kbd class="command-palette__kbd">⏎</kbd> {{ t().open }} </span>
+        <span class="command-palette__hint">
+          <kbd class="command-palette__kbd">⏎</kbd> {{ t().open }}
+        </span>
         <span class="command-palette__hint">
           <kbd class="command-palette__kbd">esc</kbd> {{ t().close }}
         </span>
