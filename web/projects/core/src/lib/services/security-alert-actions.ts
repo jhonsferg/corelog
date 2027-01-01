@@ -3,15 +3,29 @@ import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import type { NotificationAction, NotificationData } from '../models/notification.model';
+import { currentLanguage, defineMessages } from '../i18n/language.service';
 import { AccountSecurityApiService } from './api/account-security-api.service';
 import { NotificationService } from './notification.service';
 
 /** Page with the sessions and the password of the account. */
 export const SECURITY_PAGE = '/profile/security';
 
+export const SECURITY_ALERT_MESSAGES = defineMessages(
+  {
+    notMe: 'No fui yo',
+    viewSessions: 'Ver mis sesiones',
+    secured: 'Cerramos la sesión desconocida. Te recomendamos cambiar tu contraseña.',
+  },
+  {
+    notMe: 'It was not me',
+    viewSessions: 'View my sessions',
+    secured: 'We closed the unknown session. We recommend changing your password.',
+  },
+);
+
 /** The two actions of a new-login alert. */
-export const NOT_ME_LABEL = 'No fui yo';
-export const VIEW_SESSIONS_LABEL = 'Ver mis sesiones';
+export const NOT_ME_LABEL = SECURITY_ALERT_MESSAGES.es.notMe;
+export const VIEW_SESSIONS_LABEL = SECURITY_ALERT_MESSAGES.es.viewSessions;
 
 /** What the user can do about a new-login alert, shared by the alert banner and the notification list. */
 @Injectable({ providedIn: 'root' })
@@ -25,9 +39,10 @@ export class SecurityAlertActions {
     if (data?.actions?.length) {
       return data.actions;
     }
+    const texts = SECURITY_ALERT_MESSAGES[currentLanguage()];
     return [
-      { label: NOT_ME_LABEL, method: 'DELETE' },
-      { label: VIEW_SESSIONS_LABEL, link: SECURITY_PAGE },
+      { label: texts.notMe, method: 'DELETE' },
+      { label: texts.viewSessions, link: SECURITY_PAGE },
     ];
   }
 
@@ -58,9 +73,7 @@ export class SecurityAlertActions {
   /** Closes the unknown session and, on success, confirms and sends the user to change the password. */
   async notMeAndSecure(sessionId: string | null | undefined): Promise<void> {
     if (await this.notMe(sessionId)) {
-      this.notifications.success(
-        'Cerramos la sesión desconocida. Te recomendamos cambiar tu contraseña.',
-      );
+      this.notifications.success(SECURITY_ALERT_MESSAGES[currentLanguage()].secured);
       this.open();
     }
   }
