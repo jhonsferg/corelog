@@ -118,6 +118,12 @@ describe('AuthLayout', () => {
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
   });
 
+  it('shows the floating language button outside the form flow', () => {
+    const el = render();
+    expect(el.querySelector('.auth-layout__content [data-testid="language-toggle"]')).toBeNull();
+    expect(el.querySelector('app-floating-controls [data-testid="language-toggle"]')).not.toBeNull();
+  });
+
   it('drops the hero on phones and shows the full-bleed background instead', () => {
     stubPhone(true);
     const el = render();
