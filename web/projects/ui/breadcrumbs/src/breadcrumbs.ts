@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { injectMessages } from '@corelog/core';
+
+import { BREADCRUMBS_MESSAGES } from './breadcrumbs.messages';
 import { RouterLink } from '@angular/router';
 
 export type BreadcrumbItem = {
@@ -19,6 +22,7 @@ export type BreadcrumbItem = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Breadcrumbs {
+  protected readonly t = injectMessages(BREADCRUMBS_MESSAGES);
   readonly items = input.required<BreadcrumbItem[]>();
 
   protected isMiddle(index: number): boolean {
