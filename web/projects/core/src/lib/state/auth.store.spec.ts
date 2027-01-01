@@ -355,6 +355,54 @@ describe('AuthStore', () => {
     expect(store.isAuthenticated()).toBe(false);
     expect(store.sessionChecked()).toBe(true);
   });
+
+  it('keeps the stored session when the account check fails with a server error', async () => {
+    const http = setup();
+    TestBed.inject(SessionService).startSession('stored-token');
+    const store = TestBed.inject(AuthStore);
+
+    const pending = store.restoreSession();
+    http
+      .expectOne('/api/v1/users/me')
+      .flush({ error: { message: 'x', code: 'internal' } }, { status: 503, statusText: 'x' });
+    await pending;
+
+    expect(localStorage.getItem(AUTH_TOKEN_KEY)).toBe('stored-token');
+    expect(store.user()).toBeNull();
+    expect(store.status()).toBe('idle');
+    expect(store.sessionChecked()).toBe(true);
+    http.verify();
+  });
+
+  it('keeps the stored session when the server cannot be reached', async () => {
+    const http = setup();
+    TestBed.inject(SessionService).startSession('stored-token');
+    const store = TestBed.inject(AuthStore);
+
+    const pending = store.restoreSession();
+    http.expectOne('/api/v1/users/me').error(new ProgressEvent('error'));
+    await pending;
+
+    expect(localStorage.getItem(AUTH_TOKEN_KEY)).toBe('stored-token');
+    expect(store.sessionChecked()).toBe(true);
+  });
+
+  it('discards the stored session when the account is forbidden', async () => {
+    const http = setup();
+    const session = TestBed.inject(SessionService);
+    session.startSession('stored-token');
+    const store = TestBed.inject(AuthStore);
+
+    const pending = store.restoreSession();
+    http
+      .expectOne('/api/v1/users/me')
+      .flush({ error: { message: 'x', code: 'auth.forbidden' } }, { status: 403, statusText: 'x' });
+    await pending;
+
+    expect(localStorage.getItem(AUTH_TOKEN_KEY)).toBeNull();
+    expect(session.isAuthenticated()).toBe(false);
+    expect(store.sessionChecked()).toBe(true);
+  });
 });
 
 describe('AuthStore proactive renewal after a page load', () => {
