@@ -7,6 +7,7 @@ import {
   AccountSession,
   AuthStore,
   ChangePasswordPayload,
+  USER_AGENT_MESSAGES,
   describeUserAgent,
   injectMessages,
   LOCATION_ASSIGN,
@@ -61,7 +62,9 @@ export class ProfileSecuritySection {
   private readonly loginUrl = inject(LOGIN_URL);
 
   protected readonly t = injectMessages(SECURITY_SECTION_MESSAGES);
-  protected readonly describeAgent = describeUserAgent;
+  private readonly agentTexts = injectMessages(USER_AGENT_MESSAGES);
+  protected readonly describeAgent = (userAgent: string) =>
+    describeUserAgent(userAgent, this.agentTexts());
 
   protected isMobile(userAgent: string): boolean {
     return MOBILE_PATTERN.test(userAgent);
