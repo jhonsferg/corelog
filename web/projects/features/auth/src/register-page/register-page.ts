@@ -37,6 +37,7 @@ import {
   type ConsentRef,
   type IdentityField,
   type PhoneValue,
+  IDENTITY_ERROR_MESSAGES,
 } from '@corelog/core';
 import { LanguageSwitch } from '@corelog/ui/language-switch';
 import { LegalConsentGroup } from '@corelog/ui/legal-consent-checkbox';
@@ -103,6 +104,7 @@ export class RegisterPage {
     : {};
 
   protected readonly t = injectMessages(REGISTER_MESSAGES);
+  private readonly identityTexts = injectMessages(IDENTITY_ERROR_MESSAGES);
   private readonly languages = inject(LanguageService);
   protected readonly firstNameMessages = computed(() => ({
     required: this.t().firstNameRequired,
@@ -305,7 +307,7 @@ export class RegisterPage {
       this.goTo(LAST_STEP);
       return;
     }
-    const fields = identityFieldErrors(error);
+    const fields = identityFieldErrors(error, this.identityTexts());
     const names = Object.keys(fields) as IdentityField[];
     for (const field of names) {
       const control = this.form.get(field);
