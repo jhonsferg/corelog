@@ -3,6 +3,6 @@
   [(value)]="value"
   [problems]="problems()"
   [provider]="provider"
-  [ariaLabel]="ariaLabel()"
-  [placeholder]="placeholder()"
+  [ariaLabel]="ariaLabel() ?? t().ariaLabel"
+  [placeholder]="placeholder() ?? t().placeholder"
 />
