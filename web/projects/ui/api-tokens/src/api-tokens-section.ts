@@ -15,6 +15,7 @@ import {
   type ApiToken,
   type ApiTokenScope,
 } from '@corelog/core';
+import { injectMessages } from '@corelog/core';
 import { ConfirmModal } from '@corelog/ui/confirm-modal';
 import { Dialog } from '@corelog/ui/dialog';
 import { EmptyState } from '@corelog/ui/empty-state';
@@ -26,6 +27,8 @@ import { ToneTag, type Tone } from '@corelog/ui/tone-tag';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { firstValueFrom } from 'rxjs';
+
+import { API_TOKENS_MESSAGES } from './api-tokens-section.messages';
 
 import {
   SCOPE_LABELS,
@@ -74,6 +77,8 @@ export class ApiTokensSection {
   private readonly api = inject(ApiTokenApiService);
   private readonly notifications = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly t = injectMessages(API_TOKENS_MESSAGES);
 
   protected readonly status = signal<LoadStatus>('loading');
   protected readonly tokens = signal<readonly ApiToken[]>([]);
