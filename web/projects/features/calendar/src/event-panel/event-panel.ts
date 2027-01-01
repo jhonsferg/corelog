@@ -6,6 +6,7 @@ import {
   type CalendarEventDetail,
   type CalendarItem,
   type RsvpResponse,
+  RECURRENCE_MESSAGES,
 } from '@corelog/core';
 import { SidePanel } from '@corelog/ui/side-panel';
 import { Button } from 'primeng/button';
@@ -38,13 +39,14 @@ export class EventPanel {
   readonly closeRequested = output<void>();
 
   protected readonly t = injectMessages(EVENT_PANEL_MESSAGES);
+  private readonly recurrenceTexts = injectMessages(RECURRENCE_MESSAGES);
   protected readonly labels = injectCalendarLabels();
   protected readonly responses = RESPONSES;
 
   protected readonly heading = computed(() => this.item()?.title ?? this.t().heading);
   protected readonly recurrence = computed(() => {
     const rule = this.detail()?.recurrenceRule;
-    return rule ? summarizeRecurrence(parseRecurrence(rule)) : null;
+    return rule ? summarizeRecurrence(parseRecurrence(rule), this.recurrenceTexts()) : null;
   });
 
   /** "viernes, 27 de noviembre · 10:00 - 11:00" or the day span for all-day items. */
