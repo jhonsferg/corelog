@@ -1,10 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import {
-  AuthStore,
-  PasswordResetApiService,
-  asApiError,
-  injectMessages,
-} from '@corelog/core';
+import { AuthStore, PasswordResetApiService, asApiError, injectMessages } from '@corelog/core';
 import { firstValueFrom } from 'rxjs';
 
 import { VERIFY_EMAIL_BANNER_MESSAGES } from './verify-email-banner.messages';
