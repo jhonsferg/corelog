@@ -45,7 +45,7 @@ func newFederationModule(cfg *config.Config, db *sqlx.DB, log *slog.Logger, user
 	accounts := federationAccounts{repo: userpostgres.NewUserRepository(db)}
 	deps := fedusecase.Deps{
 		Providers:       fedproviders.Build(cfg.Federation),
-		PasswordEnabled: cfg.Federation.PasswordEnabled,
+		PasswordEnabled: cfg.Federation.PasswordOn(),
 		Pending:         store,
 		Identities:      store,
 		Accounts:        accounts,
