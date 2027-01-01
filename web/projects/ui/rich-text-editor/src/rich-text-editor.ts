@@ -28,10 +28,13 @@ import {
   mentionToken,
   type TextEdit,
   type ToolbarAction,
+  injectMessages,
 } from '@corelog/core';
 import { Avatar } from '@corelog/ui/avatar';
 import { RichTextView } from '@corelog/ui/rich-text-view';
 import { AppTooltip } from '@corelog/ui/tooltip';
+
+import { RICH_TEXT_EDITOR_MESSAGES } from './rich-text-editor.messages';
 
 import { clearDraft, readDraft, writeDraft } from './draft';
 import { EDITOR_GLYPHS } from './rich-text-editor-glyphs';
@@ -64,12 +67,12 @@ type EditorCommand = 'mention' | 'issue' | 'image';
 
 interface FormatButton {
   readonly action: ToolbarAction | EditorCommand;
-  readonly label: string;
   /** Icon font classes, or the stroke paths of a glyph when the font has no fitting icon. */
   readonly icon: string | readonly string[];
 }
 
 interface ToolGroup {
+  /** Key of the group in the messages: headings, text, lists, blocks or insert. */
   readonly name: string;
   readonly buttons: readonly FormatButton[];
 }
@@ -84,41 +87,41 @@ const DRAFT_DEBOUNCE_MS = 400;
  */
 const TOOL_GROUPS: readonly ToolGroup[] = [
   {
-    name: 'Encabezados',
-    buttons: [{ action: 'heading', label: 'Encabezado', icon: EDITOR_GLYPHS.heading }],
+    name: 'headings',
+    buttons: [{ action: 'heading', icon: EDITOR_GLYPHS.heading }],
   },
   {
-    name: 'Texto',
+    name: 'text',
     buttons: [
-      { action: 'bold', label: 'Negrita', icon: EDITOR_GLYPHS.bold },
-      { action: 'italic', label: 'Cursiva', icon: EDITOR_GLYPHS.italic },
-      { action: 'strikethrough', label: 'Tachado', icon: EDITOR_GLYPHS.strikethrough },
+      { action: 'bold', icon: EDITOR_GLYPHS.bold },
+      { action: 'italic', icon: EDITOR_GLYPHS.italic },
+      { action: 'strikethrough', icon: EDITOR_GLYPHS.strikethrough },
     ],
   },
   {
-    name: 'Listas',
+    name: 'lists',
     buttons: [
-      { action: 'bulletList', label: 'Lista con viñetas', icon: 'pi pi-list' },
-      { action: 'numberedList', label: 'Lista numerada', icon: EDITOR_GLYPHS.numberedList },
-      { action: 'taskList', label: 'Lista de tareas', icon: 'pi pi-list-check' },
+      { action: 'bulletList', icon: 'pi pi-list' },
+      { action: 'numberedList', icon: EDITOR_GLYPHS.numberedList },
+      { action: 'taskList', icon: 'pi pi-list-check' },
     ],
   },
   {
-    name: 'Bloques',
+    name: 'blocks',
     buttons: [
-      { action: 'quote', label: 'Cita', icon: EDITOR_GLYPHS.quote },
-      { action: 'code', label: 'Código en línea', icon: 'pi pi-code' },
-      { action: 'codeBlock', label: 'Bloque de código', icon: 'pi pi-file' },
-      { action: 'link', label: 'Enlace', icon: 'pi pi-link' },
-      { action: 'table', label: 'Tabla', icon: 'pi pi-table' },
+      { action: 'quote', icon: EDITOR_GLYPHS.quote },
+      { action: 'code', icon: 'pi pi-code' },
+      { action: 'codeBlock', icon: 'pi pi-file' },
+      { action: 'link', icon: 'pi pi-link' },
+      { action: 'table', icon: 'pi pi-table' },
     ],
   },
   {
-    name: 'Insertar',
+    name: 'insert',
     buttons: [
-      { action: 'mention', label: 'Mencionar persona', icon: 'pi pi-at' },
-      { action: 'issue', label: 'Enlazar incidencia', icon: 'pi pi-hashtag' },
-      { action: 'image', label: 'Subir imagen', icon: 'pi pi-image' },
+      { action: 'mention', icon: 'pi pi-at' },
+      { action: 'issue', icon: 'pi pi-hashtag' },
+      { action: 'image', icon: 'pi pi-image' },
     ],
   },
 ];
@@ -158,6 +161,7 @@ const LIST_POSITIONS: ConnectedPosition[] = [
   host: { class: 'rich-text-editor' },
 })
 export class RichTextEditor implements ControlValueAccessor, OnInit {
+  protected readonly t = injectMessages(RICH_TEXT_EDITOR_MESSAGES);
   readonly ariaLabel = input.required<string>();
   readonly placeholder = input('');
   readonly minRows = input(4);
@@ -184,8 +188,10 @@ export class RichTextEditor implements ControlValueAccessor, OnInit {
   /** Toolbar groups; the image button only exists when uploads are enabled. */
   protected readonly toolGroups = computed(() =>
     TOOL_GROUPS.map((group) => ({
-      ...group,
-      buttons: group.buttons.filter((button) => button.action !== 'image' || !!this.uploadImage()),
+      name: this.t().groups[group.name] ?? group.name,
+      buttons: group.buttons
+        .filter((button) => button.action !== 'image' || !!this.uploadImage())
+        .map((button) => ({ ...button, label: this.t().tools[button.action] ?? button.action })),
     })).filter((group) => group.buttons.length > 0),
   );
   protected readonly acceptedTypes = ACCEPTED_IMAGE_TYPES.join(',');
@@ -230,7 +236,7 @@ export class RichTextEditor implements ControlValueAccessor, OnInit {
       : null;
   });
   protected readonly pickerLabel = computed(() =>
-    this.popup()?.kind === 'issue' ? 'Incidencias' : 'Personas',
+    this.popup()?.kind === 'issue' ? this.t().issues : this.t().people,
   );
 
   private onChangeFn: (value: string) => void = () => undefined;
@@ -530,7 +536,7 @@ export class RichTextEditor implements ControlValueAccessor, OnInit {
     if (!upload) return;
     const images = files.filter((file) => ACCEPTED_IMAGE_TYPES.includes(file.type));
     if (images.length === 0) {
-      this.uploadError.set('Formato no admitido. Usa PNG, JPG, GIF o WEBP.');
+      this.uploadError.set(this.t().badType);
       return;
     }
     const el = this.textarea()?.nativeElement;
@@ -548,7 +554,7 @@ export class RichTextEditor implements ControlValueAccessor, OnInit {
       const pos = caret + inserted.length;
       this.applyEdit({ value: next, selectionStart: pos, selectionEnd: pos });
     } catch {
-      this.uploadError.set('No se pudo subir la imagen. Inténtalo de nuevo.');
+      this.uploadError.set(this.t().uploadFailed);
     } finally {
       this.uploading.set(false);
     }
