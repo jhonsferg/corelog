@@ -10,7 +10,8 @@ import (
 // FederationConfig switches the sign-in methods. Password sign-in is on by default; the providers are off
 // by default, so a deployment that sets none of these keeps the password behaviour it always had.
 type FederationConfig struct {
-	PasswordEnabled bool `env:"AUTH_PASSWORD_ENABLED" envDefault:"true"`
+	// PasswordEnabled is AUTH_PASSWORD_ENABLED. Unset means enabled; read it through PasswordOn.
+	PasswordEnabled *bool `env:"AUTH_PASSWORD_ENABLED"`
 
 	GitHub    ProviderConfig `envPrefix:"AUTH_GITHUB_"`
 	Google    ProviderConfig `envPrefix:"AUTH_GOOGLE_"`
@@ -26,6 +27,9 @@ type FederationConfig struct {
 	// RedirectBase + /api/v1/auth/oauth/{provider}/callback). Empty uses APP_PUBLIC_URL.
 	RedirectBase string `env:"AUTH_OAUTH_REDIRECT_BASE"`
 }
+
+// PasswordOn reports whether password sign-in is on.
+func (f FederationConfig) PasswordOn() bool { return f.PasswordEnabled == nil || *f.PasswordEnabled }
 
 // ProviderConfig holds the switch and the OAuth client credentials of one provider.
 type ProviderConfig struct {
@@ -67,7 +71,7 @@ func (f *FederationConfig) finish(appPublicURL string) error {
 		}
 	}
 
-	if !f.PasswordEnabled && !f.AnyProviderEnabled() {
+	if !f.PasswordOn() && !f.AnyProviderEnabled() {
 		return fmt.Errorf("config: no sign-in method is enabled: set AUTH_PASSWORD_ENABLED=true or enable a provider")
 	}
 	return nil
