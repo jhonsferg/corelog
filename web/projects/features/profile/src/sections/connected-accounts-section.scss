@@ -1,0 +1,41 @@
+.connected-accounts {
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0;
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__name {
+    font-weight: 600;
+  }
+
+  &__hint {
+    overflow: hidden;
+    color: var(--cl-text-subtle);
+    font-size: var(--cl-font-body);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__alert {
+    color: var(--cl-text-subtle);
+    font-size: var(--cl-font-body);
+  }
+}
