@@ -1,5 +1,6 @@
 import { Issue } from './issue.model';
 import { IssueTransition } from './workflow.model';
+import { defineMessages } from '../i18n/language.service';
 
 /** Effective permissions of the viewer on one issue, as named by the API. */
 export type IssuePermission =
@@ -140,14 +141,44 @@ export interface PatchIssueResult {
 export type IssueLinkKindV2 =
   'blocks' | 'relates' | 'duplicates' | 'clones' | 'causes' | 'implements';
 
-export const LINK_KIND_OPTIONS: readonly { value: IssueLinkKindV2; label: string }[] = [
-  { value: 'blocks', label: 'Bloquea' },
-  { value: 'relates', label: 'Se relaciona con' },
-  { value: 'duplicates', label: 'Duplica' },
-  { value: 'clones', label: 'Clona' },
-  { value: 'causes', label: 'Causa' },
-  { value: 'implements', label: 'Implementa' },
+/** Labels of the link kinds. Spanish gives the shape. */
+export const LINK_KIND_MESSAGES = defineMessages<Readonly<Record<IssueLinkKindV2, string>>>(
+  {
+    blocks: 'Bloquea',
+    relates: 'Se relaciona con',
+    duplicates: 'Duplica',
+    clones: 'Clona',
+    causes: 'Causa',
+    implements: 'Implementa',
+  },
+  {
+    blocks: 'Blocks',
+    relates: 'Relates to',
+    duplicates: 'Duplicates',
+    clones: 'Clones',
+    causes: 'Causes',
+    implements: 'Implements',
+  },
+);
+
+/** Link kind choices with their labels in the given texts. Spanish by default. */
+export function linkKindOptionsIn(
+  labels: Readonly<Record<IssueLinkKindV2, string>> = LINK_KIND_MESSAGES.es,
+): readonly { value: IssueLinkKindV2; label: string }[] {
+  return LINK_KIND_ORDER.map((value) => ({ value, label: labels[value] }));
+}
+
+const LINK_KIND_ORDER: readonly IssueLinkKindV2[] = [
+  'blocks',
+  'relates',
+  'duplicates',
+  'clones',
+  'causes',
+  'implements',
 ];
+
+export const LINK_KIND_OPTIONS: readonly { value: IssueLinkKindV2; label: string }[] =
+  linkKindOptionsIn();
 
 export interface IssueLinkEntry {
   readonly id: string;
