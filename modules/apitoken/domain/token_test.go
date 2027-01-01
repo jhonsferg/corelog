@@ -132,6 +132,7 @@ func TestSessionOnlyPath(t *testing.T) {
 		"/api/v1/auth/login": true, "/api/v1/auth/2fa/enroll": true, "/api/v1/me/api-tokens": true,
 		"/api/v1/me/api-tokens/abc": true, "/api/v1/me/password": true, "/api/v1/me/sessions/x": true,
 		"/api/v1/me/deactivate": true, "/api/v1/me/phone/verify": true, "/api/v1/me/api-tokens/": true,
+		"/api/v1/me/consents": true, "/api/v1/me/consents/accept": true, "/api/v1/me/consentsx": false,
 		"/api/v1/me": false, "/api/v1/me/timesheet": false, "/api/v1/issues": false, "/api/v1/authors": false,
 		"/me/api-tokens": true,
 	} {
