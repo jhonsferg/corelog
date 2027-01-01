@@ -19,6 +19,7 @@ import {
   avatarErrorMessage,
   injectMessages,
   validateAvatarFile,
+  AVATAR_ERROR_MESSAGES,
 } from '@corelog/core';
 import { Avatar } from '@corelog/ui/avatar';
 import { UserAvatar } from '@corelog/ui/user-avatar';
@@ -53,6 +54,7 @@ export class ProfileAvatarUploader implements OnDestroy {
   readonly userChange = output<User>();
 
   protected readonly t = injectMessages(AVATAR_UPLOADER_MESSAGES);
+  private readonly avatarTexts = injectMessages(AVATAR_ERROR_MESSAGES);
   protected readonly sizeLimitMb = AVATAR_MAX_BYTES / MEGABYTE;
   protected readonly preview = signal<Preview | null>(null);
   protected readonly error = signal<string | null>(null);
@@ -72,7 +74,7 @@ export class ProfileAvatarUploader implements OnDestroy {
     input.value = '';
     if (!file) return;
 
-    const problem = validateAvatarFile(file);
+    const problem = validateAvatarFile(file, this.avatarTexts());
     if (problem) {
       this.error.set(problem);
       this.replacePreview(null);
@@ -96,7 +98,7 @@ export class ProfileAvatarUploader implements OnDestroy {
       this.replacePreview(null);
       this.notifications.success(this.t().uploaded);
     } catch (failure) {
-      this.error.set(avatarErrorMessage(failure) ?? messageOr(failure, this.t().uploadFailed));
+      this.error.set(avatarErrorMessage(failure, this.avatarTexts()) ?? messageOr(failure, this.t().uploadFailed));
     } finally {
       this.busy.set(null);
     }
