@@ -126,7 +126,8 @@ export class ChartCard {
   readonly labels = input<readonly string[]>([]);
   readonly series = input<readonly ChartCardSeries[]>([]);
   readonly isEmpty = input(false);
-  readonly emptyText = input('Sin datos para mostrar');
+  /** Text shown without data; the language's default when not set. */
+  readonly emptyText = input<string>();
   /** Helper line under the empty text. */
   readonly emptyDescription = input<string>();
   readonly marker = input<ChartMarker>();
