@@ -22,4 +22,6 @@ var (
 	// ErrInvalidIssueRef: the path segment is neither a UUID nor a well-formed issue key.
 	ErrInvalidIssueRef     = apperror.WithCode(apperror.KindValidation, "issue.invalid_id", "el identificador de la incidencia no es un UUID ni una clave valida")
 	ErrCrossTeamAssignment = apperror.WithCode(apperror.KindForbidden, "issue.cross_team_assignment", "the assignee must belong to the same team as the assigner")
+	// ErrAlreadyAssigned: a claim found the issue assigned to someone else.
+	ErrAlreadyAssigned = apperror.WithCode(apperror.KindConflict, "issue.already_assigned", "the issue already has an assignee")
 )
