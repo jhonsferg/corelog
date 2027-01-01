@@ -31,9 +31,7 @@ function labelFrom(labels: Labels, value: string | undefined): string {
 }
 
 export const TRIGGER_CHOICES = choicesOf<AutomationTriggerType>(RULE_TEXTS_ES.triggerLabels);
-export const CONDITION_CHOICES = choicesOf<AutomationConditionType>(
-  RULE_TEXTS_ES.conditionLabels,
-);
+export const CONDITION_CHOICES = choicesOf<AutomationConditionType>(RULE_TEXTS_ES.conditionLabels);
 export const ACTION_CHOICES = choicesOf<AutomationActionType>(RULE_TEXTS_ES.actionLabels);
 
 /** Fields of an issue a condition can compare. */
@@ -65,10 +63,8 @@ export const triggerLabel = (
   type: AutomationTriggerType,
   texts: RuleTexts = RULE_TEXTS_ES,
 ): string => labelFrom(texts.triggerLabels, type);
-export const actionLabel = (
-  type: AutomationActionType,
-  texts: RuleTexts = RULE_TEXTS_ES,
-): string => labelFrom(texts.actionLabels, type);
+export const actionLabel = (type: AutomationActionType, texts: RuleTexts = RULE_TEXTS_ES): string =>
+  labelFrom(texts.actionLabels, type);
 export const conditionLabel = (
   type: AutomationConditionType,
   texts: RuleTexts = RULE_TEXTS_ES,
@@ -174,9 +170,7 @@ export function parseList(text: string): readonly string[] {
 
 const q = (text: string | undefined): string => (text?.trim() ? `«${text.trim()}»` : '…');
 const listOf = (values: readonly string[] | undefined, texts: RuleTexts): string =>
-  values && values.length > 0
-    ? values.map((v) => `«${v}»`).join(texts.sentences.listOr)
-    : '…';
+  values && values.length > 0 ? values.map((v) => `«${v}»`).join(texts.sentences.listOr) : '…';
 
 export function summarizeTrigger(t: AutomationTrigger, texts: RuleTexts = RULE_TEXTS_ES): string {
   const s = texts.sentences;
@@ -225,11 +219,7 @@ export function summarizeCondition(
   }
 }
 
-function whoText(
-  a: AutomationAction,
-  names: (id: string) => string,
-  texts: RuleTexts,
-): string {
+function whoText(a: AutomationAction, names: (id: string) => string, texts: RuleTexts): string {
   switch (a.who) {
     case 'reporter':
       return texts.sentences.whoReporter;
@@ -329,11 +319,7 @@ export function smartValueProblem(
   return null;
 }
 
-function textProblem(
-  text: string | undefined,
-  required: boolean,
-  texts: RuleTexts,
-): string | null {
+function textProblem(text: string | undefined, required: boolean, texts: RuleTexts): string | null {
   if (required && !text?.trim()) return texts.problems.textRequired;
   if ((text?.length ?? 0) > MAX_TEXT_LENGTH) return texts.problems.textTooLong(MAX_TEXT_LENGTH);
   return smartValueProblem(text, texts);
@@ -366,8 +352,7 @@ export function validateRule(
   rule.conditions.forEach((c, i) => {
     const path = `conditions[${i}]`;
     if (c.type === 'query' && !c.query?.trim()) out.push({ path, message: p.coreqlRequired });
-    if (c.type === 'field_equals' && !c.value?.trim())
-      out.push({ path, message: p.valueRequired });
+    if (c.type === 'field_equals' && !c.value?.trim()) out.push({ path, message: p.valueRequired });
     if (c.type === 'field_in' && (c.values?.length ?? 0) === 0)
       out.push({ path, message: p.valuesRequired });
     if (c.type === 'issue_type' && (c.values?.length ?? 0) === 0)
