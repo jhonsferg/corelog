@@ -19,6 +19,13 @@ var (
 	ErrInvalidCredentials = apperror.WithCode(apperror.KindUnauthorized, "auth.invalid_credentials", "invalid email or password")
 	ErrIncorrectPassword  = apperror.WithCode(apperror.KindUnauthorized, "auth.incorrect_password", "current password is incorrect")
 
+	// ErrPasswordNotSet is returned when an account without a local password asks to change it.
+	ErrPasswordNotSet = apperror.WithCode(apperror.KindConflict, "auth.password_not_set", "tu cuenta no tiene contraseña: usa el restablecimiento de contraseña para crear una")
+	// ErrPasswordDisabled is returned by the password flows while password sign-in is switched off.
+	ErrPasswordDisabled = apperror.WithCode(apperror.KindForbidden, "auth.password_disabled", "el acceso con contraseña está deshabilitado")
+	// ErrReauthRequired is returned when an account without a password is closed from a session that is not recent.
+	ErrReauthRequired = apperror.WithCode(apperror.KindForbidden, "auth.reauth_required", "inicia sesión de nuevo para cerrar tu cuenta")
+
 	// ErrNotOrganizationMember is returned when the caller is not a member of the organization.
 	// It is a 404 so that the existence of the organization is not revealed.
 	ErrNotOrganizationMember = apperror.WithCode(apperror.KindNotFound, "organization.not_found", "organizacion no encontrada")
