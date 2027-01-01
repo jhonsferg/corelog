@@ -56,14 +56,18 @@ export class ProjectPermissionsStore {
   saveScheme(projectId: string, grants: readonly PermissionGrant[]): Observable<PermissionScheme> {
     return this.api.putScheme(projectId, grants).pipe(
       tap((scheme) => this.schemeRead.set(scheme)),
-      catchError((error: unknown) => this.fail(error, PERMISSIONS_MESSAGES.saveFailed[currentLanguage()])),
+      catchError((error: unknown) =>
+        this.fail(error, PERMISSIONS_MESSAGES.saveFailed[currentLanguage()]),
+      ),
     );
   }
 
   resetScheme(projectId: string): Observable<PermissionScheme> {
     return this.api.resetScheme(projectId).pipe(
       tap((scheme) => this.schemeRead.set(scheme)),
-      catchError((error: unknown) => this.fail(error, PERMISSIONS_MESSAGES.restoreFailed[currentLanguage()])),
+      catchError((error: unknown) =>
+        this.fail(error, PERMISSIONS_MESSAGES.restoreFailed[currentLanguage()]),
+      ),
     );
   }
 
@@ -83,7 +87,9 @@ export class ProjectPermissionsStore {
           teamRole,
         ]),
       ),
-      catchError((error: unknown) => this.fail(error, PERMISSIONS_MESSAGES.teamRoleSaveFailed[currentLanguage()])),
+      catchError((error: unknown) =>
+        this.fail(error, PERMISSIONS_MESSAGES.teamRoleSaveFailed[currentLanguage()]),
+      ),
     );
   }
 
@@ -92,7 +98,9 @@ export class ProjectPermissionsStore {
       tap(() =>
         this.teamRolesRead.update((items) => items?.filter((item) => item.teamId !== teamId)),
       ),
-      catchError((error: unknown) => this.fail(error, PERMISSIONS_MESSAGES.teamRoleRemoveFailed[currentLanguage()])),
+      catchError((error: unknown) =>
+        this.fail(error, PERMISSIONS_MESSAGES.teamRoleRemoveFailed[currentLanguage()]),
+      ),
     );
   }
 
