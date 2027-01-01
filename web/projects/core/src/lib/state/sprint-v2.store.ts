@@ -28,7 +28,8 @@ const SPRINT_V2_MESSAGES = defineMessages(
     failed: 'No se pudo completar la acción. Intenta de nuevo.',
   },
   {
-    alreadyActive: 'There is already an active sprint in the project. Complete it before starting another.',
+    alreadyActive:
+      'There is already an active sprint in the project. Complete it before starting another.',
     empty: 'The sprint has no issues. Add some or start it anyway.',
     closed: 'The sprint is already closed and does not accept changes.',
     notPlanned: 'Only planned sprints can be deleted.',
