@@ -13,7 +13,8 @@ function setup(stored?: string) {
 }
 
 function option(code: string): HTMLButtonElement | null {
-  return document.querySelector<HTMLButtonElement>(`[data-testid="language-option"][lang="${code}"]`);
+  const selector = `[data-testid="language-option"][lang="${code}"]`;
+  return document.querySelector<HTMLButtonElement>(selector);
 }
 
 describe('LanguageFab', () => {
