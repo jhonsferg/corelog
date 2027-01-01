@@ -8,10 +8,13 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { injectMessages } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Textarea } from 'primeng/textarea';
+
+import { SAVE_FILTER_DIALOG_MESSAGES } from './save-filter-dialog.messages';
 
 export const FILTER_NAME_MAX = 120;
 export const FILTER_DESCRIPTION_MAX = 500;
@@ -32,6 +35,7 @@ export interface SaveFilterRequest {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SaveFilterDialog {
+  protected readonly t = injectMessages(SAVE_FILTER_DIALOG_MESSAGES);
   readonly open = input(false);
   /** Name and description of the loaded filter, when the user can edit it. */
   readonly current = input<{ readonly name: string; readonly description: string } | null>(null);
