@@ -166,9 +166,16 @@ func (s *Service) deliver(ctx context.Context, d port.DueDelivery, retry bool) e
 	if err != nil {
 		return s.record(ctx, d, domain.StatusDead, nil, nil, "no se pudo abrir el secreto del webhook", 0)
 	}
+	body := d.Payload
+	if domain.IsSlackURL(d.URL) {
+		// Slack incoming webhooks take {"text": "..."}. The body is converted here, at send time, so a retry or a
+		// redelivery of the stored envelope is converted the same way; the signature below covers this body.
+		if body, err = domain.SlackMessage(d.Payload); err != nil {
+			return s.record(ctx, d, domain.StatusDead, nil, nil, "no se pudo construir el mensaje de Slack", 0)
+		}
+	}
 	now := s.Clock.Now()
 	ts := now.Unix()
-	body := d.Payload
 	res := s.Sender.Send(ctx, port.SendRequest{URL: d.URL, Body: body, Headers: map[string]string{
 		"Content-Type":         "application/json",
 		"User-Agent":           "CoreLog-Webhooks/1",
