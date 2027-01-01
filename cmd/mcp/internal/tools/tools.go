@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -47,13 +48,14 @@ const (
 
 // All returns every tool, bound to api.
 func All(api API) []mcp.Tool {
-	return []mcp.Tool{
+	core := []mcp.Tool{
 		listProjects(api),
 		searchIssues(api),
 		getIssue(api),
 		createIssue(api),
 		addComment(api),
 	}
+	return append(core, teamworkTools(api)...)
 }
 
 // ---- list_projects ----
@@ -224,7 +226,7 @@ func createIssue(api API) mcp.Tool {
 			"issue_type_id": uuidProp("Issue type from the project catalogue. Omit for the project default."),
 			"priority_id":   uuidProp("Priority from the organization catalogue. Omit for the default."),
 			"assignee_id":   uuidProp("Assignee. Omit to apply the project's default assignee policy."),
-			"parent_id":     uuidProp("Parent issue UUID, to create a sub-task."),
+			"parent_id":     uuidV4Prop("Parent issue UUID (version 4), to create a sub-task."),
 			"due_date":      map[string]any{"type": "string", "format": "date", "description": "Due date, YYYY-MM-DD."},
 		}, "summary", "description"),
 		Call: func(ctx context.Context, raw json.RawMessage) (string, error) {
@@ -251,7 +253,6 @@ func createIssue(api API) mcp.Tool {
 				{"issue_type_id", a.IssueTypeID, &body.IssueTypeID},
 				{"priority_id", a.PriorityID, &body.PriorityID},
 				{"assignee_id", a.AssigneeID, &body.AssigneeID},
-				{"parent_id", a.ParentID, &body.ParentID},
 			}
 			for _, o := range optional {
 				if o.value == "" {
@@ -262,6 +263,14 @@ func createIssue(api API) mcp.Tool {
 				}
 				v := o.value
 				*o.dst = &v
+			}
+			// The issue API accepts only version 4 UUIDs for parent_id.
+			if a.ParentID != "" {
+				if err := requireUUIDv4("parent_id", a.ParentID); err != nil {
+					return "", err
+				}
+				v := a.ParentID
+				body.ParentID = &v
 			}
 			if a.DueDate != "" {
 				if _, err := time.Parse(dateLayout, a.DueDate); err != nil {
@@ -362,6 +371,21 @@ func requireUUID(name, value string) error {
 		return fmt.Errorf("%s must be a UUID", name)
 	}
 	return nil
+}
+
+// uuidV4Pattern is the canonical form the issue API checks with its uuid4 rule.
+var uuidV4Pattern = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$`)
+
+// requireUUIDv4 accepts only canonical RFC 4122 version 4 UUIDs, the rule the issue API applies to parent_id.
+func requireUUIDv4(name, value string) error {
+	if !uuidV4Pattern.MatchString(value) {
+		return fmt.Errorf("%s must be a UUID version 4", name)
+	}
+	return nil
+}
+
+func uuidV4Prop(description string) map[string]any {
+	return map[string]any{"type": "string", "format": "uuid", "pattern": uuidV4Pattern.String(), "description": description}
 }
 
 // issueRef accepts an issue UUID or a readable key such as CORE-12 and rejects anything that could change the path.
