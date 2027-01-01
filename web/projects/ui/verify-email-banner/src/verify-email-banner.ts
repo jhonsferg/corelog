@@ -1,6 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { AuthStore, PasswordResetApiService, asApiError } from '@corelog/core';
+import {
+  AuthStore,
+  PasswordResetApiService,
+  asApiError,
+  injectMessages,
+} from '@corelog/core';
 import { firstValueFrom } from 'rxjs';
+
+import { VERIFY_EMAIL_BANNER_MESSAGES } from './verify-email-banner.messages';
 
 const DISMISSED_KEY = 'corelog.verify-email-banner.dismissed';
 
@@ -27,6 +34,7 @@ function readDismissed(): boolean {
 export class VerifyEmailBanner {
   private readonly auth = inject(AuthStore);
   private readonly api = inject(PasswordResetApiService);
+  protected readonly t = injectMessages(VERIFY_EMAIL_BANNER_MESSAGES);
 
   /** True once the banner was dismissed in this browser session. */
   private readonly dismissed = signal(readDismissed());
@@ -50,26 +58,26 @@ export class VerifyEmailBanner {
       await firstValueFrom(this.api.requestVerification());
       this.feedback.set({
         kind: 'success',
-        text: 'Te enviamos un correo con el enlace. Revisa tu bandeja de entrada.',
+        text: this.t().sentOk,
       });
     } catch (failure) {
       const error = asApiError(failure);
       if (error.status === 429) {
         this.feedback.set({
           kind: 'error',
-          text: 'Pediste demasiados correos seguidos. Espera un momento antes de volver a intentarlo.',
+          text: this.t().rateLimited,
         });
       } else if (error.code === 'auth.email_already_verified') {
         this.verifiedNow.set(true);
       } else if (error.code === 'auth.verification_unavailable') {
         this.feedback.set({
           kind: 'error',
-          text: 'El envío de correos no está disponible por ahora. Inténtalo más tarde.',
+          text: this.t().unavailable,
         });
       } else {
         this.feedback.set({
           kind: 'error',
-          text: 'No pudimos enviar el correo. Inténtalo de nuevo.',
+          text: this.t().failed,
         });
       }
     } finally {
