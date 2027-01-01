@@ -39,7 +39,8 @@ export class DurationInput implements ControlValueAccessor {
 
   readonly inputId = input<string>(`duration-input-${nextId++}`);
   readonly ariaLabel = input<string>();
-  readonly placeholder = input('Ej.: 2h 30m');
+  /** Empty-field hint; the language's default when not set. */
+  readonly placeholder = input<string>();
   readonly working = input<WorkingTime>(DEFAULT_WORKING_TIME);
   /** Longest accepted duration in seconds; 0 means no limit. */
   readonly maxSeconds = input(MAX_DURATION_SECONDS);
