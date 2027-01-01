@@ -44,8 +44,7 @@ export class WorkflowTransitionPanel {
   protected readonly fieldInput = signal('');
   private readonly ruleTexts = injectMessages(RULE_MESSAGES);
   protected readonly fieldChoices = computed(() => this.ruleTexts().standardFields);
-  protected readonly fieldLabelOf = (field: string): string =>
-    fieldLabel(field, this.ruleTexts());
+  protected readonly fieldLabelOf = (field: string): string => fieldLabel(field, this.ruleTexts());
 
   protected readonly targetOptions = computed<SelectFieldOption[]>(() =>
     this.statuses().map((status) => ({ value: status.ref, label: status.name })),
