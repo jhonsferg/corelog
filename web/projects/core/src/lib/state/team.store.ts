@@ -110,7 +110,9 @@ export class TeamStore {
       this.api
         .list()
         .pipe(
-          catchError((error: unknown) => this.fail(error, TEAM_MESSAGES.listFailed[currentLanguage()])),
+          catchError((error: unknown) =>
+            this.fail(error, TEAM_MESSAGES.listFailed[currentLanguage()]),
+          ),
         ),
     );
   }
@@ -119,7 +121,11 @@ export class TeamStore {
     this.currentRead.load(
       this.api
         .get(id)
-        .pipe(catchError((error: unknown) => this.fail(error, TEAM_MESSAGES.loadFailed[currentLanguage()]))),
+        .pipe(
+          catchError((error: unknown) =>
+            this.fail(error, TEAM_MESSAGES.loadFailed[currentLanguage()]),
+          ),
+        ),
     );
   }
 
@@ -140,7 +146,9 @@ export class TeamStore {
         this.teamsRead.update((items) => sortByName([...(items ?? []), team]));
         this.error.set(null);
       }),
-      catchError((error: unknown) => this.fail(error, TEAM_MESSAGES.createFailed[currentLanguage()])),
+      catchError((error: unknown) =>
+        this.fail(error, TEAM_MESSAGES.createFailed[currentLanguage()]),
+      ),
     );
   }
 
@@ -156,7 +164,9 @@ export class TeamStore {
         }
         this.error.set(null);
       }),
-      catchError((error: unknown) => this.fail(error, TEAM_MESSAGES.updateFailed[currentLanguage()])),
+      catchError((error: unknown) =>
+        this.fail(error, TEAM_MESSAGES.updateFailed[currentLanguage()]),
+      ),
     );
   }
 
@@ -169,7 +179,9 @@ export class TeamStore {
         }
         this.error.set(null);
       }),
-      catchError((error: unknown) => this.fail(error, TEAM_MESSAGES.deleteFailed[currentLanguage()])),
+      catchError((error: unknown) =>
+        this.fail(error, TEAM_MESSAGES.deleteFailed[currentLanguage()]),
+      ),
     );
   }
 
@@ -179,7 +191,9 @@ export class TeamStore {
 
   addMember(teamId: string, userId: string, role?: TeamRole): Observable<void> {
     return this.api.addMember(teamId, userId, role, { silent: true }).pipe(
-      catchError((error: unknown) => this.fail(error, TEAM_MESSAGES.addMemberFailed[currentLanguage()])),
+      catchError((error: unknown) =>
+        this.fail(error, TEAM_MESSAGES.addMemberFailed[currentLanguage()]),
+      ),
       // The list is refreshed after a successful add; a failed refresh only sets membersError.
       switchMap(() =>
         this.membersRead.track(this.membersSource(teamId)).pipe(catchError(() => of(undefined))),
@@ -199,7 +213,9 @@ export class TeamStore {
         this.error.set(null);
       }),
       map(() => undefined),
-      catchError((error: unknown) => this.fail(error, TEAM_MESSAGES.changeRoleFailed[currentLanguage()])),
+      catchError((error: unknown) =>
+        this.fail(error, TEAM_MESSAGES.changeRoleFailed[currentLanguage()]),
+      ),
     );
   }
 
@@ -210,7 +226,9 @@ export class TeamStore {
         this.error.set(null);
       }),
       map(() => undefined),
-      catchError((error: unknown) => this.fail(error, TEAM_MESSAGES.removeMemberFailed[currentLanguage()])),
+      catchError((error: unknown) =>
+        this.fail(error, TEAM_MESSAGES.removeMemberFailed[currentLanguage()]),
+      ),
     );
   }
 
