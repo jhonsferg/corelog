@@ -4,8 +4,15 @@ import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
 import { LocationRecorder, provideCorelogTesting, recordLocation } from '../../testing';
-import { TokenRefreshService, isTokenExpiredError } from './token-refresh.service';
-import { SessionService } from './session.service';
+import {
+  RenewalSupersededError,
+  TokenRefreshService,
+  isTokenExpiredError,
+} from './token-refresh.service';
+import { AUTH_TOKEN_KEY, SessionService } from './session.service';
+
+const IN_PROGRESS = { error: { message: 'x', code: 'auth.refresh_in_progress' } };
+const CONFLICT = { status: 409, statusText: 'Conflict' };
 
 function setup(recorder: LocationRecorder = recordLocation()) {
   TestBed.configureTestingModule({
@@ -160,5 +167,81 @@ describe('TokenRefreshService', () => {
       .flush({ data: { token: 'token-2', expires_in: 300, user: {} } });
     await vi.advanceTimersByTimeAsync(0);
     expect(session.token()).toBe('token-2');
+  });
+
+  it('adopts the token another tab stored after its 409, without a second request', async () => {
+    const { refresher, session, backend } = setup();
+    session.startSession('token-1', 300);
+    const attempt = refresher.refresh();
+    backend.expectOne('/api/v1/auth/refresh').flush(IN_PROGRESS, CONFLICT);
+    await vi.advanceTimersByTimeAsync(0);
+
+    localStorage.setItem(AUTH_TOKEN_KEY, 'token-2');
+    window.dispatchEvent(new StorageEvent('storage', { key: AUTH_TOKEN_KEY, newValue: 'token-2' }));
+    await vi.advanceTimersByTimeAsync(300);
+
+    await expect(attempt).resolves.toBe('token-2');
+    backend.expectNone('/api/v1/auth/refresh');
+    expect(session.token()).toBe('token-2');
+  });
+
+  it('retries the renewal once after a 409 when no token was stored meanwhile', async () => {
+    const { refresher, session, backend } = setup();
+    session.startSession('token-1', 300);
+    const attempt = refresher.refresh();
+    backend.expectOne('/api/v1/auth/refresh').flush(IN_PROGRESS, CONFLICT);
+    await vi.advanceTimersByTimeAsync(0);
+    backend.expectNone('/api/v1/auth/refresh');
+
+    await vi.advanceTimersByTimeAsync(300);
+    backend
+      .expectOne('/api/v1/auth/refresh')
+      .flush({ data: { token: 'token-2', expires_in: 300, user: {} } });
+    await expect(attempt).resolves.toBe('token-2');
+    expect(session.token()).toBe('token-2');
+  });
+
+  it('fails after a second 409 without waiting again and keeps the session', async () => {
+    const { refresher, session, backend } = setup();
+    session.startSession('token-1', 300);
+    const attempt = refresher.refresh();
+    backend.expectOne('/api/v1/auth/refresh').flush(IN_PROGRESS, CONFLICT);
+    await vi.advanceTimersByTimeAsync(300);
+    backend.expectOne('/api/v1/auth/refresh').flush(IN_PROGRESS, CONFLICT);
+
+    await expect(attempt).rejects.toMatchObject({ status: 409 });
+    await vi.advanceTimersByTimeAsync(60_000);
+    backend.expectNone('/api/v1/auth/refresh');
+    expect(session.token()).toBe('token-1');
+  });
+
+  it('drops a token obtained after the session ended during the request', async () => {
+    const { refresher, session, backend } = setup();
+    session.startSession('token-1', 300);
+    const attempt = refresher.refresh();
+    session.clear();
+    backend
+      .expectOne('/api/v1/auth/refresh')
+      .flush({ data: { token: 'token-2', expires_in: 300, user: {} } });
+
+    await expect(attempt).rejects.toBeInstanceOf(RenewalSupersededError);
+    expect(session.isAuthenticated()).toBe(false);
+    expect(localStorage.getItem(AUTH_TOKEN_KEY)).toBeNull();
+    await vi.advanceTimersByTimeAsync(10 * 60_000);
+    backend.expectNone('/api/v1/auth/refresh');
+  });
+
+  it('drops a token when another tab signed out during the request', async () => {
+    const { refresher, session, backend } = setup();
+    session.startSession('token-1', 300);
+    const attempt = refresher.refresh();
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+    window.dispatchEvent(new StorageEvent('storage', { key: AUTH_TOKEN_KEY, newValue: null }));
+    backend
+      .expectOne('/api/v1/auth/refresh')
+      .flush({ data: { token: 'token-2', expires_in: 300, user: {} } });
+
+    await expect(attempt).rejects.toBeInstanceOf(RenewalSupersededError);
+    expect(localStorage.getItem(AUTH_TOKEN_KEY)).toBeNull();
   });
 });
