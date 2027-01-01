@@ -24,35 +24,73 @@ import { asApiError } from '../utils/api-error';
 import { MoveCardOptions, moveCardInView } from '../utils/board-view-ops';
 import { AsyncState } from './async-state';
 import { resetOnLogout } from './session-scoped';
+import { currentLanguage, defineMessages } from '../i18n/language.service';
 
 const STORAGE_PREFIX = 'corelog.board.';
 
-const MESSAGES = {
-  forbidden: 'No tienes permiso para mover incidencias en este proyecto.',
-  unavailable:
-    'El flujo de trabajo no tiene una transición que lleve la incidencia a esa columna desde su estado actual.',
-  stale:
-    'Otra persona cambió el estado de la incidencia. El tablero se actualizó; inténtalo de nuevo.',
-  archived: 'El proyecto está archivado y es de solo lectura.',
-  invalid: 'No se puede soltar la incidencia ahí.',
-  failed: 'No se pudo mover la incidencia. Intenta de nuevo.',
-  wipOver: 'La columna superó su límite de trabajo en curso.',
-} as const;
+const MESSAGES = defineMessages(
+  {
+    forbidden: 'No tienes permiso para mover incidencias en este proyecto.',
+    unavailable:
+      'El flujo de trabajo no tiene una transición que lleve la incidencia a esa columna desde su estado actual.',
+    stale:
+      'Otra persona cambió el estado de la incidencia. El tablero se actualizó; inténtalo de nuevo.',
+    archived: 'El proyecto está archivado y es de solo lectura.',
+    invalid: 'No se puede soltar la incidencia ahí.',
+    failed: 'No se pudo mover la incidencia. Intenta de nuevo.',
+    wipOver: 'La columna superó su límite de trabajo en curso.',
+  },
+  {
+    forbidden: 'You do not have permission to move issues in this project.',
+    unavailable:
+      'The workflow has no transition that takes the issue to that column from its current status.',
+    stale: 'Someone else changed the status of the issue. The board was updated; try again.',
+    archived: 'The project is archived and read-only.',
+    invalid: 'The issue cannot be dropped there.',
+    failed: 'The issue could not be moved. Try again.',
+    wipOver: 'The column exceeded its work-in-progress limit.',
+  },
+);
+const BOARD_SETTINGS_MESSAGES = defineMessages(
+  {
+    nameTaken: 'Ya existe un tablero con ese nombre en el proyecto.',
+    tooMany: 'El proyecto alcanzó el máximo de 20 tableros.',
+    defaultNotDeletable: 'El tablero principal del proyecto no se puede eliminar.',
+    invalidColumns:
+      'Las columnas no son válidas. Revisa el nombre y los estados de cada una.',
+    invalidQuery:
+      'La consulta no es válida. Usa la gramática de los ejemplos, por ejemplo: assignee = currentUser().',
+    forbidden: 'Solo quien administra el tablero puede cambiar su configuración.',
+    failed: 'No se pudo guardar la configuración. Intenta de nuevo.',
+  },
+  {
+    nameTaken: 'A board with that name already exists in the project.',
+    tooMany: 'The project reached the maximum of 20 boards.',
+    defaultNotDeletable: 'The main board of the project cannot be deleted.',
+    invalidColumns: 'The columns are not valid. Check the name and the statuses of each one.',
+    invalidQuery:
+      'The query is not valid. Use the grammar of the examples, for example: assignee = currentUser().',
+    forbidden: 'Only whoever manages the board can change its settings.',
+    failed: 'The settings could not be saved. Try again.',
+  },
+);
 
 /** Spanish message for a failed card move, by the code of the server answer. */
 export function boardMoveErrorMessage(error: ApiError): string {
   switch (error.code) {
     case 'issue.transition_unavailable':
-      return MESSAGES.unavailable;
+      return MESSAGES[currentLanguage()].unavailable;
     case 'issue.status_conflict':
     case 'board.rank_conflict':
-      return MESSAGES.stale;
+      return MESSAGES[currentLanguage()].stale;
     case 'project.archived':
-      return MESSAGES.archived;
+      return MESSAGES[currentLanguage()].archived;
     case 'board.invalid_move':
-      return MESSAGES.invalid;
+      return MESSAGES[currentLanguage()].invalid;
     default:
-      return error.status === 403 ? MESSAGES.forbidden : MESSAGES.failed;
+      return error.status === 403
+        ? MESSAGES[currentLanguage()].forbidden
+        : MESSAGES[currentLanguage()].failed;
   }
 }
 
@@ -60,24 +98,24 @@ export function boardMoveErrorMessage(error: ApiError): string {
 export function boardSettingsErrorMessage(error: ApiError): string {
   switch (error.code) {
     case 'board.name_taken':
-      return 'Ya existe un tablero con ese nombre en el proyecto.';
+      return BOARD_SETTINGS_MESSAGES[currentLanguage()].nameTaken;
     case 'board.too_many':
-      return 'El proyecto alcanzó el máximo de 20 tableros.';
+      return BOARD_SETTINGS_MESSAGES[currentLanguage()].tooMany;
     case 'board.default_not_deletable':
-      return 'El tablero principal del proyecto no se puede eliminar.';
+      return BOARD_SETTINGS_MESSAGES[currentLanguage()].defaultNotDeletable;
     case 'board.invalid_columns':
       return (
         error.details[0]?.message ||
-        'Las columnas no son válidas. Revisa el nombre y los estados de cada una.'
+        BOARD_SETTINGS_MESSAGES[currentLanguage()].invalidColumns
       );
     case 'board.invalid_query':
-      return 'La consulta no es válida. Usa la gramática de los ejemplos, por ejemplo: assignee = currentUser().';
+      return BOARD_SETTINGS_MESSAGES[currentLanguage()].invalidQuery;
     case 'project.archived':
-      return MESSAGES.archived;
+      return MESSAGES[currentLanguage()].archived;
     default:
       return error.status === 403
-        ? 'Solo quien administra el tablero puede cambiar su configuración.'
-        : 'No se pudo guardar la configuración. Intenta de nuevo.';
+        ? BOARD_SETTINGS_MESSAGES[currentLanguage()].forbidden
+        : BOARD_SETTINGS_MESSAGES[currentLanguage()].failed;
   }
 }
 
@@ -295,7 +333,7 @@ export class BoardViewStore {
         this.announcementState.set(
           `${card?.key ?? 'Incidencia'} movida a ${this.columnName(columnId)}`,
         );
-        if (result.wip?.exceeded) this.wipWarningState.set(MESSAGES.wipOver);
+        if (result.wip?.exceeded) this.wipWarningState.set(MESSAGES[currentLanguage()].wipOver);
         this.refresh();
       },
       error: (raw: unknown) => {
