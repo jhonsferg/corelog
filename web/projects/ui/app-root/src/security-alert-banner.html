@@ -3,10 +3,8 @@
     <i class="pi pi-shield security-alert__icon" aria-hidden="true"></i>
     <div class="security-alert__body">
       @if (closed()) {
-        <p class="security-alert__title">Cerramos la sesión desconocida</p>
-        <p class="security-alert__message">
-          Te recomendamos cambiar tu contraseña por si alguien más la conoce.
-        </p>
+        <p class="security-alert__title">{{ t().closedTitle }}</p>
+        <p class="security-alert__message">{{ t().closedMessage }}</p>
         <div class="security-alert__actions">
           <button
             type="button"
@@ -14,7 +12,7 @@
             data-testid="security-alert-change-password"
             (click)="changePassword()"
           >
-            Cambiar contraseña
+            {{ t().changePassword }}
           </button>
           <button
             type="button"
@@ -22,7 +20,7 @@
             data-testid="security-alert-close"
             (click)="dismiss()"
           >
-            Cerrar
+            {{ t().close }}
           </button>
         </div>
       } @else {
@@ -47,7 +45,7 @@
     <button
       type="button"
       class="security-alert__dismiss"
-      aria-label="Descartar aviso"
+      [attr.aria-label]="t().dismiss"
       data-testid="security-alert-dismiss"
       (click)="dismiss()"
     >
