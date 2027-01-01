@@ -6,7 +6,14 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { NotificationStream, SecurityAlertActions, type NotificationAction } from '@corelog/core';
+import {
+  NotificationStream,
+  SecurityAlertActions,
+  injectMessages,
+  type NotificationAction,
+} from '@corelog/core';
+
+import { SECURITY_ALERT_MESSAGES } from './security-alert-banner.messages';
 
 /**
  * Prominent alert for a login from a new device. It stays until the user acts (or the stream
@@ -22,6 +29,7 @@ import { NotificationStream, SecurityAlertActions, type NotificationAction } fro
 export class SecurityAlertBanner {
   private readonly stream = inject(NotificationStream);
   private readonly actions = inject(SecurityAlertActions);
+  protected readonly t = injectMessages(SECURITY_ALERT_MESSAGES);
 
   protected readonly alert = this.stream.securityAlert;
   protected readonly busy = signal(false);
