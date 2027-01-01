@@ -56,8 +56,7 @@ const BOARD_SETTINGS_MESSAGES = defineMessages(
     nameTaken: 'Ya existe un tablero con ese nombre en el proyecto.',
     tooMany: 'El proyecto alcanzó el máximo de 20 tableros.',
     defaultNotDeletable: 'El tablero principal del proyecto no se puede eliminar.',
-    invalidColumns:
-      'Las columnas no son válidas. Revisa el nombre y los estados de cada una.',
+    invalidColumns: 'Las columnas no son válidas. Revisa el nombre y los estados de cada una.',
     invalidQuery:
       'La consulta no es válida. Usa la gramática de los ejemplos, por ejemplo: assignee = currentUser().',
     forbidden: 'Solo quien administra el tablero puede cambiar su configuración.',
@@ -104,10 +103,7 @@ export function boardSettingsErrorMessage(error: ApiError): string {
     case 'board.default_not_deletable':
       return BOARD_SETTINGS_MESSAGES[currentLanguage()].defaultNotDeletable;
     case 'board.invalid_columns':
-      return (
-        error.details[0]?.message ||
-        BOARD_SETTINGS_MESSAGES[currentLanguage()].invalidColumns
-      );
+      return error.details[0]?.message || BOARD_SETTINGS_MESSAGES[currentLanguage()].invalidColumns;
     case 'board.invalid_query':
       return BOARD_SETTINGS_MESSAGES[currentLanguage()].invalidQuery;
     case 'project.archived':
