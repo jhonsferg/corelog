@@ -23,6 +23,7 @@ export * from './lib/services/loading.service';
 export * from './lib/services/notification.service';
 export * from './lib/services/notification-stream';
 export * from './lib/services/chat-stream';
+export * from './lib/services/organization-stream';
 export * from './lib/services/security-alert-actions';
 export * from './lib/utils/sse-parser';
 export * from './lib/utils/session-token';
