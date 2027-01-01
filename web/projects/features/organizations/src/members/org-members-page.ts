@@ -25,7 +25,7 @@ import {
   OrganizationStore,
   OrgRole,
   ORG_ROLES,
-  ROLE_LABELS,
+  ROLE_LABEL_MESSAGES,
   assignableRoles,
   LanguageService,
   canManageOrg,
@@ -115,6 +115,7 @@ export class OrgMembersPage {
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly language = inject(LanguageService).language;
+  private readonly roleLabels = computed(() => ROLE_LABEL_MESSAGES[this.language()]);
 
   protected readonly t = injectMessages(ORG_MEMBERS_PAGE_MESSAGES);
   private readonly adminTexts = injectMessages(ADMIN_ERROR_MESSAGES);
@@ -144,7 +145,7 @@ export class OrgMembersPage {
 
   protected readonly roleFilterOptions = computed<{ label: string; value: RoleFilter }[]>(() => [
     { value: 'all', label: this.t().allRoles },
-    ...ORG_ROLES.map((role) => ({ value: role, label: ROLE_LABELS[role] })),
+    ...ORG_ROLES.map((role) => ({ value: role, label: this.roleLabels()[role] })),
   ]);
   protected readonly formatDate = (iso: string): string => formatOrgDate(iso, this.language());
 
@@ -274,7 +275,7 @@ export class OrgMembersPage {
   }
 
   protected roleLabel(role: OrgRole): string {
-    return ROLE_LABELS[role];
+    return this.roleLabels()[role];
   }
 
   protected canChangeRole(member: OrganizationMember): boolean {
@@ -284,7 +285,7 @@ export class OrgMembersPage {
   protected roleOptions(member: OrganizationMember): { value: OrgRole; label: string }[] {
     return assignableRoles(this.role(), member.role, this.isSelf(member)).map((item) => ({
       value: item,
-      label: ROLE_LABELS[item],
+      label: this.roleLabels()[item],
     }));
   }
 
@@ -398,8 +399,8 @@ export class OrgMembersPage {
     const ownerNote = pending.role === 'owner' ? texts.ownerNote : '';
     return texts.changeRoleSentence(
       pending.member.name,
-      ROLE_LABELS[pending.member.role],
-      ROLE_LABELS[pending.role],
+      this.roleLabels()[pending.member.role],
+      this.roleLabels()[pending.role],
       ownerNote,
     );
   }
