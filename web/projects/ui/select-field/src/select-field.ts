@@ -46,7 +46,7 @@ export const SELECT_FILTER_THRESHOLD = 8;
 export class SelectField implements ControlValueAccessor {
   protected readonly t = injectMessages(SELECT_FIELD_MESSAGES);
   readonly options = input<readonly SelectFieldOption[]>([]);
-  readonly placeholder = input('Seleccionar');
+  readonly placeholder = input<string>();
   readonly inputId = input<string>();
   readonly ariaLabel = input<string>();
   readonly ariaLabelledBy = input<string>();
@@ -57,7 +57,7 @@ export class SelectField implements ControlValueAccessor {
   readonly showClear = input(false);
   readonly loading = input(false);
   readonly invalid = input(false);
-  readonly emptyMessage = input('No hay opciones');
+  readonly emptyMessage = input<string>();
   /** Disabled state from the template; a form control can disable it too. */
   readonly disabled = input(false);
   /** Why the control is disabled. Shown as its tooltip so a disabled select explains itself. */
