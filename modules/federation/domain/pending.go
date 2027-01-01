@@ -23,6 +23,10 @@ const (
 // PendingTTL bounds how long any pending record, and therefore any authorization, may stay open.
 const PendingTTL = 10 * time.Minute
 
+// ReauthWindow is how recently a session must have been opened to link a provider, so a stolen long-lived
+// session cannot add a way in that outlives it.
+const ReauthWindow = 10 * time.Minute
+
 // NewToken returns a random token of 256 bits, base64url encoded. It is what the browser or the provider sees;
 // the store keeps only its digest.
 func NewToken() (string, error) {
