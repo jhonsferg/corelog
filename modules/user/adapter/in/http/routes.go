@@ -17,10 +17,11 @@ func (h *Handler) RegisterRoutes(r chi.Router) {
 		r.Post("/password/forgot", h.ForgotPassword)
 		r.Post("/password/reset", h.ResetPassword)
 		r.Post("/email/verify", h.VerifyEmail)
+		// Sign-out answers without a valid access token: an expired one must still close the session.
+		r.With(appmw.OptionalAuthenticate(h.jwtSecret)).Post("/logout", h.Logout)
 
 		r.Group(func(r chi.Router) {
 			r.Use(appmw.Authenticate(h.jwtSecret))
-			r.Post("/logout", h.Logout)
 			r.Post("/email/verify/request", h.RequestEmailVerification)
 			r.Get("/2fa", h.TwoFactorStatus)
 			r.Post("/2fa/enroll", h.TwoFactorEnroll)
