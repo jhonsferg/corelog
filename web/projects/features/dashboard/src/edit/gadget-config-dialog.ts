@@ -20,6 +20,8 @@ import {
   ProjectApiService,
   gadgetDefinition,
   injectMessages,
+  GADGET_CATALOG_MESSAGES,
+  gadgetCatalogIn,
 } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { FieldControl, FieldRow } from '@corelog/ui/field-row';
@@ -77,10 +79,11 @@ export class GadgetConfigDialog {
   readonly closeRequested = output<void>();
 
   protected readonly t = injectMessages(GADGET_CONFIG_DIALOG_MESSAGES);
+  private readonly catalogTexts = injectMessages(GADGET_CATALOG_MESSAGES);
   protected readonly titleMax = MAX_TITLE;
   protected readonly definition = computed<GadgetDefinition | null>(() => {
     const type = this.type();
-    return type ? gadgetDefinition(type) : null;
+    return type ? gadgetDefinition(type, gadgetCatalogIn(this.catalogTexts())) : null;
   });
   protected readonly heading = computed(() => {
     const texts = this.t();
