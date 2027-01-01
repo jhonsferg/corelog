@@ -17,6 +17,7 @@ import {
   OrganizationAdminStore,
   injectMessages,
   validateLogoFile,
+  LOGO_ERROR_MESSAGES,
 } from '@corelog/core';
 import { firstValueFrom } from 'rxjs';
 
@@ -44,6 +45,7 @@ export class OrgLogoField {
 
   protected readonly t = injectMessages(ORG_LOGO_FIELD_MESSAGES);
   private readonly adminTexts = injectMessages(ADMIN_ERROR_MESSAGES);
+  private readonly logoTexts = injectMessages(LOGO_ERROR_MESSAGES);
 
   protected readonly logoUrl = this.admin.logoUrl;
   protected readonly busy = signal(false);
@@ -59,7 +61,7 @@ export class OrgLogoField {
     const file = input.files?.[0];
     input.value = '';
     if (!file) return;
-    const problem = validateLogoFile(file);
+    const problem = validateLogoFile(file, this.logoTexts());
     this.clientError.set(problem);
     if (problem) return;
 
