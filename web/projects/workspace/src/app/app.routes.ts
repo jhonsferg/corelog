@@ -3,6 +3,7 @@ import { Routes } from '@angular/router';
 import {
   authGuard,
   externalPath,
+  injectMessages,
   requireOrgGuard,
   sameUrl,
   unsavedChangesGuard,
@@ -22,6 +23,8 @@ import { createProjectsRoutes } from '@corelog/features/projects';
 import { TEAMS_ROUTES } from '@corelog/features/teams';
 import { ISSUE_BROWSE_ROUTES, ISSUES_ROUTES, TIMESHEET_ROUTES } from '@corelog/features/issues';
 
+import { WORKSPACE_MESSAGES } from './workspace.messages';
+
 /**
  * Project list at /projects and the project workspace at /projects/:key. The calendar, reports and
  * the settings sections owned by other features are routed here, so the project feature does not
@@ -31,7 +34,7 @@ const [projectList, projectNew, projectDetail] = createProjectsRoutes({
   children: [
     {
       path: 'calendar',
-      title: 'Calendario',
+      title: () => injectMessages(WORKSPACE_MESSAGES)().calendar,
       loadComponent: () => import('@corelog/features/calendar').then((m) => m.ProjectCalendarPage),
     },
     {
@@ -42,13 +45,13 @@ const [projectList, projectNew, projectDetail] = createProjectsRoutes({
   settingsSections: [
     {
       path: 'workflow',
-      title: 'Flujo de trabajo',
+      title: () => injectMessages(WORKSPACE_MESSAGES)().workflow,
       canDeactivate: [unsavedChangesGuard],
       loadComponent: () => import('@corelog/features/workflow').then((m) => m.WorkflowEditorPage),
     },
     {
       path: 'notifications',
-      title: 'Notificaciones del proyecto',
+      title: () => injectMessages(WORKSPACE_MESSAGES)().notifications,
       loadComponent: () =>
         import('@corelog/features/notification-settings').then((m) => m.ProjectNotificationsPage),
     },
@@ -114,7 +117,7 @@ export const routes: Routes = [
       { path: 'calendar', children: CALENDAR_ROUTES },
       {
         path: '**',
-        title: 'Página no encontrada',
+        title: () => injectMessages(WORKSPACE_MESSAGES)().notFound,
         loadComponent: () => import('@corelog/ui/not-found').then((m) => m.NotFound),
       },
     ],
