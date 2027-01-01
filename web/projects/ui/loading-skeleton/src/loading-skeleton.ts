@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { injectMessages } from '@corelog/core';
+
+import { LOADING_SKELETON_MESSAGES } from './loading-skeleton.messages';
 
 export type LoadingSkeletonVariant = 'table' | 'card' | 'detail';
 
@@ -10,6 +13,8 @@ export type LoadingSkeletonVariant = 'table' | 'card' | 'detail';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoadingSkeleton {
+  protected readonly t = injectMessages(LOADING_SKELETON_MESSAGES);
+
   /** Shape of the content being loaded. */
   readonly variant = input<LoadingSkeletonVariant>('table');
   /** Number of rows in the table variant. */
