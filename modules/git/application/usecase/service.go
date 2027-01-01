@@ -136,11 +136,10 @@ func (s *Service) ListIssueLinks(ctx context.Context, actorID uuid.UUID, globalR
 // ReceiveInput is one delivery as it arrived at the public endpoint.
 type ReceiveInput struct {
 	ConnectionID uuid.UUID
-	// Credential is the value of the provider's signature or token header, empty when absent.
-	Credential string
-	DeliveryID string
-	Event      string
-	Body       []byte
+	// Headers are the request headers of the delivery. Only the names the domain assigns to the provider of the
+	// connection are read, so the receiver can load the connection before it knows the provider.
+	Headers map[string]string
+	Body    []byte
 }
 
 // ReceiveResult tells what a verified delivery did.
@@ -164,14 +163,14 @@ func (s *Service) Receive(ctx context.Context, in ReceiveInput) (ReceiveResult, 
 	if err != nil {
 		return ReceiveResult{}, apperror.Wrap(apperror.KindInternal, "no se pudo leer el secreto", err)
 	}
-	if !domain.Verify(stored.Provider, secret, in.Credential, in.Body) {
+	if !domain.Verify(stored.Provider, secret, in.Headers[domain.CredentialHeader(stored.Provider)], in.Body) {
 		return ReceiveResult{}, domain.ErrInvalidSignature
 	}
-	deliveryID, err := domain.ValidateDelivery(in.DeliveryID)
+	deliveryID, err := domain.ValidateDelivery(in.Headers[domain.DeliveryHeader(stored.Provider)])
 	if err != nil {
 		return ReceiveResult{}, err
 	}
-	refs, handled, err := domain.ParseEvent(stored.Provider, in.Event, in.Body)
+	refs, handled, err := domain.ParseEvent(stored.Provider, in.Headers[domain.EventHeader(stored.Provider)], in.Body)
 	if err != nil {
 		return ReceiveResult{}, err
 	}
