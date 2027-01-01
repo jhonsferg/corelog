@@ -228,6 +228,7 @@ GET /api/v1/issues/{}/attachments pR
 POST /api/v1/issues/{}/attachments pW
 GET /api/v1/issues/{}/attachments/{} pR soft404
 GET /api/v1/issues/{}/children pR
+POST /api/v1/issues/{}/claim pW
 POST /api/v1/issues/{}/clone pW
 GET /api/v1/issues/{}/comments pR
 POST /api/v1/issues/{}/comments pW
