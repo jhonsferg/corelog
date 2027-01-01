@@ -39,7 +39,6 @@ import {
   type PhoneValue,
   IDENTITY_ERROR_MESSAGES,
 } from '@corelog/core';
-import { LanguageSwitch } from '@corelog/ui/language-switch';
 import { LegalConsentGroup } from '@corelog/ui/legal-consent-checkbox';
 import { PasswordInput } from '@corelog/ui/password-input';
 import { PasswordStrength } from '@corelog/ui/password-strength';
@@ -78,7 +77,6 @@ const STEP_OF_FIELD: Readonly<Record<IdentityField, number>> = {
     AuthField,
     AuthControl,
     AuthStepper,
-    LanguageSwitch,
     LegalConsentGroup,
     PasswordInput,
     PasswordStrength,
