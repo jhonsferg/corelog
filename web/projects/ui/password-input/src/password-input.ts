@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, forwardRef, input, signal } from '@angular/core';
+import { injectMessages } from '@corelog/core';
+
+import { PASSWORD_INPUT_MESSAGES } from './password-input.messages';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 /**
@@ -19,6 +22,8 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
   ],
 })
 export class PasswordInput implements ControlValueAccessor {
+  protected readonly t = injectMessages(PASSWORD_INPUT_MESSAGES);
+
   /** Id of the native input; the toggle controls it through aria-controls. */
   readonly inputId = input.required<string>();
   readonly autocomplete = input('current-password');
