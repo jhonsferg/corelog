@@ -215,7 +215,7 @@ func TestReceiveGitHubPushLinksOnlyOwnProjectIssues(t *testing.T) {
 		{"id":"abc123","message":"KAN-12 fix; also OTH-5","url":"https://github.com/a/b/commit/abc123"}]}`)
 
 	res, err := f.svc.Receive(context.Background(), ReceiveInput{
-		ConnectionID: connID, Credential: githubSig(secret, body), DeliveryID: "d-1", Event: "push", Body: body,
+		ConnectionID: connID, Headers: ghHeaders(githubSig(secret, body), "d-1", "push"), Body: body,
 	})
 	if err != nil {
 		t.Fatalf("Receive: %v", err)
@@ -237,7 +237,7 @@ func TestReceiveRedeliveryIsIdempotent(t *testing.T) {
 	f := newFixture(t, ActionManage)
 	connID, secret := f.connect(t, "github")
 	body := []byte(`{"action":"opened","pull_request":{"number":7,"title":"KAN-12 work","html_url":"https://github.com/a/b/pull/7","head":{"ref":"x"}}}`)
-	in := ReceiveInput{ConnectionID: connID, Credential: githubSig(secret, body), DeliveryID: "same", Event: "pull_request", Body: body}
+	in := ReceiveInput{ConnectionID: connID, Headers: ghHeaders(githubSig(secret, body), "same", "pull_request"), Body: body}
 
 	first, err := f.svc.Receive(context.Background(), in)
 	if err != nil || first.Status != StatusProcessed || first.Links != 1 {
@@ -263,7 +263,7 @@ func TestReceiveRejectsBadCredentials(t *testing.T) {
 	}
 	for name, id := range cases {
 		_, err := f.svc.Receive(context.Background(), ReceiveInput{
-			ConnectionID: id, Credential: githubSig("wrong", body), DeliveryID: "d", Event: "push", Body: body,
+			ConnectionID: id, Headers: ghHeaders(githubSig("wrong", body), "d", "push"), Body: body,
 		})
 		if !errors.Is(err, domain.ErrInvalidSignature) {
 			t.Fatalf("%s: err = %v, want ErrInvalidSignature", name, err)
@@ -280,12 +280,12 @@ func TestReceiveNeedsDeliveryIDAndIgnoresPing(t *testing.T) {
 	body := []byte(`{"zen":"Keep it logically awesome."}`)
 
 	if _, err := f.svc.Receive(context.Background(), ReceiveInput{
-		ConnectionID: connID, Credential: githubSig(secret, body), DeliveryID: "", Event: "ping", Body: body,
+		ConnectionID: connID, Headers: ghHeaders(githubSig(secret, body), "", "ping"), Body: body,
 	}); !errors.Is(err, domain.ErrInvalidDelivery) {
 		t.Fatalf("missing delivery id err = %v", err)
 	}
 	res, err := f.svc.Receive(context.Background(), ReceiveInput{
-		ConnectionID: connID, Credential: githubSig(secret, body), DeliveryID: "ping-1", Event: "ping", Body: body,
+		ConnectionID: connID, Headers: ghHeaders(githubSig(secret, body), "ping-1", "ping"), Body: body,
 	})
 	if err != nil || res.Status != StatusIgnored {
 		t.Fatalf("ping = %+v, %v", res, err)
@@ -297,7 +297,7 @@ func TestListIssueLinksHidesInvisibleIssues(t *testing.T) {
 	connID, secret := f.connect(t, "github")
 	body := []byte(`{"ref":"refs/heads/main","commits":[{"id":"c1","message":"KAN-12 done","url":""}]}`)
 	if _, err := f.svc.Receive(context.Background(), ReceiveInput{
-		ConnectionID: connID, Credential: githubSig(secret, body), DeliveryID: "d", Event: "push", Body: body,
+		ConnectionID: connID, Headers: ghHeaders(githubSig(secret, body), "d", "push"), Body: body,
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -330,5 +330,14 @@ func TestListAndDeleteConnectionsOfOneProject(t *testing.T) {
 	}
 	if err := f.svc.DeleteConnection(context.Background(), f.actor, "user", f.project, connID); err != nil {
 		t.Fatalf("delete: %v", err)
+	}
+}
+
+// ghHeaders returns the GitHub headers of a delivery as the receiver reads them.
+func ghHeaders(signature, delivery, event string) map[string]string {
+	return map[string]string{
+		domain.GitHubCredentialHdr: signature,
+		domain.GitHubDeliveryHdr:   delivery,
+		domain.GitHubEventHeader:   event,
 	}
 }
