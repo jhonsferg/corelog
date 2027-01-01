@@ -1,0 +1,48 @@
+import { defineMessages } from '@corelog/core';
+
+export const DATA_TABLE_MESSAGES = defineMessages(
+  {
+    columns: 'Columnas',
+    visibleColumns: 'Columnas visibles',
+    density: 'Densidad',
+    comfortable: 'Cómoda',
+    compact: 'Compacta',
+    pageSize: 'Elementos por página',
+    perPage: (value: number) => value + ' / página',
+    prevPage: 'Página anterior',
+    nextPage: 'Página siguiente',
+    pageStatus: (page: number, total: number) => 'Página ' + page + ' de ' + total,
+    range: (from: number, to: number, total: number) =>
+      from + ' a ' + to + ' de ' + total + ' elementos',
+    noRange: '0 elementos',
+    emptyTitle: 'Sin resultados',
+    emptyText: 'No hay elementos que mostrar.',
+    rowActions: 'Acciones de la fila',
+    loading: 'Cargando',
+    selectRow: 'Seleccionar fila',
+    selectAll: 'Seleccionar todas las filas',
+    actions: 'Acciones',
+  },
+  {
+    columns: 'Columns',
+    visibleColumns: 'Visible columns',
+    density: 'Density',
+    comfortable: 'Comfortable',
+    compact: 'Compact',
+    pageSize: 'Items per page',
+    perPage: (value: number) => value + ' / page',
+    prevPage: 'Previous page',
+    nextPage: 'Next page',
+    pageStatus: (page: number, total: number) => 'Page ' + page + ' of ' + total,
+    range: (from: number, to: number, total: number) =>
+      from + ' to ' + to + ' of ' + total + ' items',
+    noRange: '0 items',
+    emptyTitle: 'No results',
+    emptyText: 'There are no items to show.',
+    rowActions: 'Row actions',
+    loading: 'Loading',
+    selectRow: 'Select row',
+    selectAll: 'Select all rows',
+    actions: 'Actions',
+  },
+);
