@@ -19,6 +19,7 @@ import {
   OrganizationStore,
   canComment,
   canEdit,
+  connectLiveReload,
   injectMessages,
   type DocumentTemplateId,
   type KanbanBoardContent,
@@ -36,7 +37,7 @@ import { PageContainer } from '@corelog/ui/page-container';
 import { PageHeader, PageHeaderActions } from '@corelog/ui/page-header';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
-import { Observable, map } from 'rxjs';
+import { Observable, finalize, map } from 'rxjs';
 
 import { ActivityDialog } from '../activity-dialog/activity-dialog';
 import { ArchivedDialog } from '../archived-dialog/archived-dialog';
@@ -121,6 +122,10 @@ export class BoardPage {
   );
   /** Card from the URL already handled, so that closing its panel does not open it again. */
   private handledCard: string | null = null;
+  /** Reads, writes and a drag in progress: a live reload of the board waits for them. */
+  private reads = 0;
+  private writes = 0;
+  private dragging = false;
   /** The `view` query parameter, read back as the view shown. */
   private readonly viewParam = toSignal(
     this.route.queryParamMap.pipe(map((params) => params.get('view'))),
@@ -239,18 +244,42 @@ export class BoardPage {
         void this.router.navigate(['/kanban']);
       }
     });
+    // Another member changed this board: read it again in the background.
+    const organizationId = this.organizations.currentOrgId();
+    if (organizationId) {
+      connectLiveReload({
+        organizationId,
+        relevant: (change) =>
+          change.type === 'kanban.board_changed' && change.boardId === this.boardId(),
+        reload: () => this.load(),
+        busy: () => this.dragging || this.reads > 0 || this.writes > 0 || this.saving(),
+      });
+    }
   }
 
   protected load(): void {
     const id = this.boardId();
     if (!id) return;
     this.failed.set(false);
-    this.api.getBoard(id, true).subscribe({
-      next: (board) => {
-        if (board.id === this.boardId()) this.board.set(board);
-      },
-      error: () => this.failed.set(true),
-    });
+    this.reads += 1;
+    this.api
+      .getBoard(id, true)
+      .pipe(finalize(() => (this.reads -= 1)))
+      .subscribe({
+        next: (board) => {
+          if (board.id === this.boardId()) this.board.set(board);
+        },
+        error: () => this.failed.set(true),
+      });
+  }
+
+  /** A drag started or ended. A live reload waits while the user drags. */
+  protected dragStarted(): void {
+    this.dragging = true;
+  }
+
+  protected dragEnded(): void {
+    this.dragging = false;
   }
 
   /** Shows another view. The choice goes into the URL, so a reload or a shared link keeps it. */
@@ -475,7 +504,8 @@ export class BoardPage {
   }
 
   private apply(change: Observable<unknown>): void {
-    change.subscribe({
+    this.writes += 1;
+    change.pipe(finalize(() => (this.writes -= 1))).subscribe({
       next: () => this.load(),
       error: (error: unknown) => {
         this.notify.error(error);
