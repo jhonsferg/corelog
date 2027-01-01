@@ -25,7 +25,7 @@ export class Stepper {
   /** Zero-based index of the step being filled. */
   readonly current = input(0);
   /** Name of the navigation landmark. */
-  readonly label = input('Progreso');
+  readonly label = input<string>();
   /** When false, completed steps are not links back (a step that cannot be undone). */
   readonly backable = input(true);
   /** Emits the index of a completed step the person chose to go back to. */
