@@ -8,9 +8,11 @@ import type {
   AutomationTrigger,
   AutomationTriggerType,
 } from '@corelog/core';
+import { injectMessages } from '@corelog/core';
 import { CoreqlField } from '@corelog/ui/coreql-field';
 import { AppTooltip } from '@corelog/ui/tooltip';
 
+import { RULE_BUILDER_MESSAGES } from './rule-builder.messages';
 import {
   ACTION_CHOICES,
   ASSIGN_CHOICES,
@@ -27,6 +29,7 @@ import {
   actionLabel,
   actionOfType,
   addItem,
+  choicesOf,
   conditionLabel,
   conditionOfType,
   moveItem,
@@ -58,6 +61,7 @@ export interface RuleTarget {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RuleBuilder {
+  protected readonly t = injectMessages(RULE_BUILDER_MESSAGES);
   readonly rule = model.required<AutomationRuleDraft>();
   /** Status names offered when a field asks for a status. */
   readonly statuses = input<readonly string[]>([]);
@@ -81,7 +85,20 @@ export class RuleBuilder {
   protected readonly conditionLabel = conditionLabel;
   protected readonly actionLabel = actionLabel;
 
-  protected readonly summary = computed(() => summarizeRule(this.rule(), (id) => this.nameOf(id)));
+  protected readonly triggerOptions = computed(() => choicesOf(this.t().triggerLabels));
+  protected readonly conditionOptions = computed(() => choicesOf(this.t().conditionLabels));
+  protected readonly actionOptions = computed(() => choicesOf(this.t().actionLabels));
+  protected readonly comparableOptions = computed(() => choicesOf(this.t().comparableLabels));
+  protected readonly settableOptions = computed(() => choicesOf(this.t().settableLabels));
+  protected readonly updatedOptions = computed(() => choicesOf(this.t().updatedLabels));
+  protected readonly roleOptions = computed(() => choicesOf(this.t().roleLabels));
+  protected readonly assignOptions = computed(() => choicesOf(this.t().assignLabels));
+  protected readonly notifyOptions = computed(() => choicesOf(this.t().notifyLabels));
+  protected readonly smartOptions = computed(() => choicesOf(this.t().smartLabels));
+
+  protected readonly summary = computed(() =>
+    summarizeRule(this.rule(), (id) => this.nameOf(id), this.t()),
+  );
   protected readonly trigger = computed(() => this.rule().trigger);
 
   /** Text control that last had the focus, where a smart value chip lands. */
