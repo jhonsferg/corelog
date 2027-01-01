@@ -709,6 +709,12 @@ paths:
                         type: string
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: The session was not opened in the last 10 minutes (auth.reauth_required)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '404':
           $ref: '#/components/responses/NotFound'
         '429':
