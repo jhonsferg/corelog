@@ -1,0 +1,19 @@
+.auth-callback-page {
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--cl-control-h-md);
+    color: var(--cl-brand);
+    font-size: var(--cl-font-body);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      box-shadow: var(--cl-shadow-focus);
+      outline: none;
+    }
+  }
+}
