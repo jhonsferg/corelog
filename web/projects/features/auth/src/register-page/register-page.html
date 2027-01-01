@@ -34,11 +34,7 @@
           <app-auth-alert tone="error">{{ message }}</app-auth-alert>
         }
 
-        <section
-          class="register-page__step"
-          data-testid="register-step-1"
-          [hidden]="step() !== 0"
-        >
+        <section class="register-page__step" data-testid="register-step-1" [hidden]="step() !== 0">
           <div class="register-page__names">
             <app-auth-field
               [label]="t().firstName"
@@ -97,11 +93,7 @@
           </app-auth-field>
         </section>
 
-        <section
-          class="register-page__step"
-          data-testid="register-step-2"
-          [hidden]="step() !== 1"
-        >
+        <section class="register-page__step" data-testid="register-step-2" [hidden]="step() !== 1">
           <app-auth-field
             [label]="t().email"
             icon="pi-envelope"
@@ -166,11 +158,7 @@
           </app-auth-field>
         </section>
 
-        <section
-          class="register-page__step"
-          data-testid="register-step-3"
-          [hidden]="step() !== 2"
-        >
+        <section class="register-page__step" data-testid="register-step-3" [hidden]="step() !== 2">
           <app-legal-consent-group
             formControlName="consents"
             [showErrors]="attempted()[2]"
