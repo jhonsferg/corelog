@@ -41,6 +41,8 @@ import {
   projectPath,
   LanguageService,
   injectMessages,
+  ISSUE_LABEL_MESSAGES,
+  WORKFLOW_ERROR_MESSAGES,
 } from '@corelog/core';
 import { ArchivedNotice } from '@corelog/ui/archived-notice';
 import { BreadcrumbItem, Breadcrumbs } from '@corelog/ui/breadcrumbs';
@@ -148,6 +150,8 @@ export class IssueDetailPage {
   private readonly language = inject(LanguageService).language;
 
   protected readonly t = injectMessages(ISSUE_DETAIL_MESSAGES);
+  private readonly issueLabelTexts = injectMessages(ISSUE_LABEL_MESSAGES);
+  private readonly workflowTexts = injectMessages(WORKFLOW_ERROR_MESSAGES);
   protected readonly names = injectMemberNames();
   protected readonly teammates = injectTeammateSearch();
   protected readonly mentionSearch = inject(MentionSearch).search;
@@ -213,7 +217,7 @@ export class IssueDetailPage {
     return (
       issue.workflowStatus ?? {
         id: '',
-        name: issueStatusView(issue).label,
+        name: issueStatusView(issue, this.issueLabelTexts()).label,
         category:
           issue.status === 'in_progress'
             ? ('in_progress' as const)
@@ -763,7 +767,7 @@ export class IssueDetailPage {
         if (error.status === 403) {
           this.transitionsForbidden.set(true);
         } else {
-          this.transitionsError.set(transitionErrorMessage(error));
+          this.transitionsError.set(transitionErrorMessage(error, this.workflowTexts()));
         }
       },
     });
