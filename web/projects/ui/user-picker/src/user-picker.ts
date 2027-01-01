@@ -89,7 +89,9 @@ export class UserPicker {
     () => this.users().find((user) => user.id === this.value()) ?? null,
   );
   protected readonly text = computed(() => this.typed() ?? this.selected()?.name ?? '');
-  protected readonly accessibleName = computed(() => this.ariaLabel() ?? this.placeholder());
+  protected readonly accessibleName = computed(
+    () => this.ariaLabel() ?? this.placeholder() ?? this.t().placeholder,
+  );
   protected readonly canClear = computed(
     () => this.allowClear() && !this.disabled() && (this.selected() !== null || this.text() !== ''),
   );
