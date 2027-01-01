@@ -97,17 +97,24 @@ func TestSessionRefresh(t *testing.T) {
 	refused("reused", first, http.StatusUnauthorized, "auth.refresh_invalid")
 	refused("after reuse", third, http.StatusUnauthorized, "auth.refresh_invalid")
 
-	access, cookie := login()
-	// An expired access token says so: it is what makes the web client renew instead of signing out.
+	// Sign-out needs no valid access token: an expired one still closes the session of the refresh cookie.
+	_, cookie := login()
 	expired, err := authtoken.GenerateWithSession(authzSecret, -time.Minute, uuid.New(), "user", uuid.New())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if rec, _ := send("logout", "", expired, nil); !strings.Contains(rec.Body.String(), "auth.token_expired") {
-		t.Fatalf("expired token: %d %s", rec.Code, rec.Body)
+	if rec, cleared := send("logout", "", expired, cookie); rec.Code != http.StatusNoContent || cleared == nil || cleared.Value != "" {
+		t.Fatalf("logout with expired token: %d %s", rec.Code, rec.Body)
 	}
-	if rec, _ := send("logout", "", access, cookie); rec.Code != http.StatusNoContent {
-		t.Fatalf("logout: %d %s", rec.Code, rec.Body)
+	refused("after expired logout", cookie, http.StatusUnauthorized, "auth.refresh_invalid")
+
+	access, cookie := login()
+	if rec, _ := send("logout", "", access, nil); rec.Code != http.StatusNoContent {
+		t.Fatalf("logout with bearer only: %d %s", rec.Code, rec.Body)
 	}
-	refused("after logout", cookie, http.StatusUnauthorized, "auth.refresh_invalid")
+	refused("after bearer logout", cookie, http.StatusUnauthorized, "auth.refresh_invalid")
+
+	if rec, _ := send("logout", "", "", nil); rec.Code != http.StatusNoContent {
+		t.Fatalf("logout with nothing to close: %d %s", rec.Code, rec.Body)
+	}
 }
