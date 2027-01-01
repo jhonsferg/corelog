@@ -5,6 +5,7 @@ go 1.27.5
 require (
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/google/uuid v1.6.0
+	github.com/jackc/pgx/v5 v5.14.1
 	github.com/jhonsferg/corelog/modules/apitoken v0.0.0
 	github.com/jhonsferg/corelog/modules/audit v0.0.0
 	github.com/jhonsferg/corelog/modules/authorization v0.0.0
@@ -15,6 +16,7 @@ require (
 	github.com/jhonsferg/corelog/modules/dashboard v0.0.0
 	github.com/jhonsferg/corelog/modules/document v0.0.0
 	github.com/jhonsferg/corelog/modules/favorite v0.0.0
+	github.com/jhonsferg/corelog/modules/federation v0.0.0
 	github.com/jhonsferg/corelog/modules/git v0.0.0
 	github.com/jhonsferg/corelog/modules/importexport v0.0.0
 	github.com/jhonsferg/corelog/modules/issue v0.0.0
@@ -54,12 +56,14 @@ require (
 	github.com/caarlos0/env/v11 v11.4.2 // indirect
 	github.com/cenkalti/backoff/v7 v7.0.3 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
+	github.com/coreos/go-oidc/v3 v3.22.0 // indirect
 	github.com/dennwc/iters v1.2.2 // indirect
 	github.com/frostbyte73/core v0.1.1 // indirect
 	github.com/fsnotify/fsnotify v1.10.1 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
 	github.com/gammazero/deque v1.2.3 // indirect
 	github.com/go-chi/cors v1.2.2 // indirect
+	github.com/go-jose/go-jose/v4 v4.1.8 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
 	github.com/go-playground/locales v0.14.2 // indirect
@@ -73,7 +77,6 @@ require (
 	github.com/hashicorp/go-retryablehttp v0.7.8 // indirect
 	github.com/jackc/pgpassfile v1.0.0 // indirect
 	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
-	github.com/jackc/pgx/v5 v5.14.1 // indirect
 	github.com/jackc/puddle/v2 v2.2.4 // indirect
 	github.com/joho/godotenv v1.5.1 // indirect
 	github.com/jxskiss/base62 v1.1.0 // indirect
@@ -142,6 +145,7 @@ require (
 	golang.org/x/exp v0.0.0-20261113113407-e3970619a1a4 // indirect
 	golang.org/x/image v0.49.0 // indirect
 	golang.org/x/net v0.65.0 // indirect
+	golang.org/x/oauth2 v0.38.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
@@ -171,6 +175,8 @@ replace github.com/jhonsferg/corelog/modules/dashboard => ../modules/dashboard
 replace github.com/jhonsferg/corelog/modules/favorite => ../modules/favorite
 
 replace github.com/jhonsferg/corelog/modules/kanban => ../modules/kanban
+
+replace github.com/jhonsferg/corelog/modules/federation => ../modules/federation
 
 replace github.com/jhonsferg/corelog/modules/git => ../modules/git
 
