@@ -15,7 +15,14 @@ import {
   signal,
   viewChildren,
 } from '@angular/core';
-import { IssueTransition, WorkflowStatusRef, workflowCategoryVisual } from '@corelog/core';
+import {
+  IssueTransition,
+  WorkflowStatusRef,
+  injectMessages,
+  workflowCategoryVisual,
+} from '@corelog/core';
+
+import { TRANSITION_BUTTON_MESSAGES } from './transition-button.messages';
 
 let nextTransitionButtonId = 0;
 
@@ -44,6 +51,7 @@ const PANEL_POSITIONS: ConnectedPosition[] = [
 export class TransitionButton {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly items = viewChildren<ElementRef<HTMLButtonElement>>('item');
+  protected readonly t = injectMessages(TRANSITION_BUTTON_MESSAGES);
 
   /** Current status of the issue. */
   readonly current = input.required<Pick<WorkflowStatusRef, 'name' | 'category'>>();
@@ -75,7 +83,7 @@ export class TransitionButton {
   );
   protected readonly hint = computed(() => {
     if (this.disabledReason()) return this.disabledReason();
-    if (this.empty()) return 'No hay transiciones disponibles desde este estado.';
+    if (this.empty()) return this.t().noTransitions;
     return null;
   });
 
