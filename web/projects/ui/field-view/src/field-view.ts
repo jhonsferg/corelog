@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { LanguageService, injectMessages } from '@corelog/core';
 
 import { FieldEditorOption } from '@corelog/ui/field-editor';
 
-/** Text shown for a field with no value. */
-export const FIELD_VIEW_EMPTY = 'Sin valor';
+import { FIELD_VIEW_MESSAGES } from './field-view.messages';
 
 /** Formats an ISO date or datetime as dd/MM/yyyy (and HH:mm for datetimes). */
 export function formatFieldDate(value: string, withTime: boolean): string {
@@ -25,6 +25,9 @@ export function formatFieldDate(value: string, withTime: boolean): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FieldView {
+  protected readonly t = injectMessages(FIELD_VIEW_MESSAGES);
+  private readonly language = inject(LanguageService).language;
+
   readonly type = input.required<string>();
   readonly value = input<unknown>(null);
   readonly options = input<readonly FieldEditorOption[]>([]);
@@ -56,7 +59,7 @@ export class FieldView {
     const value = this.value();
     switch (this.type()) {
       case 'checkbox':
-        return value === true ? 'Sí' : 'No';
+        return value === true ? this.t().yes : this.t().no;
       case 'date':
         return typeof value === 'string' ? formatFieldDate(value, false) : '';
       case 'datetime':
@@ -66,7 +69,9 @@ export class FieldView {
       case 'user':
         return typeof value === 'string' ? this.userName()(value) : '';
       case 'number':
-        return typeof value === 'number' ? value.toLocaleString('es') : String(value ?? '');
+        return typeof value === 'number'
+          ? value.toLocaleString(this.language())
+          : String(value ?? '');
       default:
         return value === null || value === undefined ? '' : String(value);
     }
@@ -79,7 +84,10 @@ export class FieldView {
       : null;
   });
 
-  protected readonly emptyText = FIELD_VIEW_EMPTY;
+  /** Text shown for a field with no value, in the current language. */
+  protected get emptyText(): string {
+    return this.t().empty;
+  }
 
   private labelOf(id: string): string {
     return this.options().find((option) => option.id === id)?.label ?? id;
