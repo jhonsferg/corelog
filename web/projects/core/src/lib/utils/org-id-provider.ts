@@ -1,6 +1,7 @@
 import { InjectionToken } from '@angular/core';
 
 import { ApiError } from '../models';
+import { currentLanguage, defineMessages } from '../i18n/language.service';
 
 /** Returns the id of the active organization, or null when none is selected. */
 export type OrganizationIdProvider = () => string | null;
@@ -21,11 +22,17 @@ export const ORGANIZATION_ID_PROVIDER = new InjectionToken<OrganizationIdProvide
   },
 );
 
+export const NO_CURRENT_ORGANIZATION_MESSAGES = defineMessages(
+  'No hay una organización activa. Elige o crea una organización para continuar.',
+  'There is no active organization. Choose or create one to continue.',
+);
+
+/** Error for a request that needs an active organization, in the current language. */
 export function noCurrentOrganizationError(): ApiError {
   return {
     status: 0,
     code: NO_CURRENT_ORGANIZATION_CODE,
-    message: 'No hay una organización activa. Elige o crea una organización para continuar.',
+    message: NO_CURRENT_ORGANIZATION_MESSAGES[currentLanguage()],
     details: [],
   };
 }
