@@ -145,8 +145,11 @@ func (s *TwoFactorService) Disable(ctx context.Context, userID uuid.UUID, passwo
 	if err != nil {
 		return err
 	}
-	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password)); err != nil {
-		return domain.ErrIncorrectPassword
+	// Without a local password (a federated account) the TOTP or recovery code checked below is the proof.
+	if user.HasPassword() {
+		if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password)); err != nil {
+			return domain.ErrIncorrectPassword
+		}
 	}
 	setup, err := s.enabledSetup(ctx, userID)
 	if err != nil {
