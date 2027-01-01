@@ -57,7 +57,7 @@ export class ProjectPermissionsStore {
     return this.api.putScheme(projectId, grants).pipe(
       tap((scheme) => this.schemeRead.set(scheme)),
       catchError((error: unknown) =>
-        this.fail(error, PERMISSIONS_MESSAGES.saveFailed[currentLanguage()]),
+        this.fail(error, PERMISSIONS_MESSAGES[currentLanguage()].saveFailed),
       ),
     );
   }
@@ -66,7 +66,7 @@ export class ProjectPermissionsStore {
     return this.api.resetScheme(projectId).pipe(
       tap((scheme) => this.schemeRead.set(scheme)),
       catchError((error: unknown) =>
-        this.fail(error, PERMISSIONS_MESSAGES.restoreFailed[currentLanguage()]),
+        this.fail(error, PERMISSIONS_MESSAGES[currentLanguage()].restoreFailed),
       ),
     );
   }
@@ -88,7 +88,7 @@ export class ProjectPermissionsStore {
         ]),
       ),
       catchError((error: unknown) =>
-        this.fail(error, PERMISSIONS_MESSAGES.teamRoleSaveFailed[currentLanguage()]),
+        this.fail(error, PERMISSIONS_MESSAGES[currentLanguage()].teamRoleSaveFailed),
       ),
     );
   }
@@ -99,7 +99,7 @@ export class ProjectPermissionsStore {
         this.teamRolesRead.update((items) => items?.filter((item) => item.teamId !== teamId)),
       ),
       catchError((error: unknown) =>
-        this.fail(error, PERMISSIONS_MESSAGES.teamRoleRemoveFailed[currentLanguage()]),
+        this.fail(error, PERMISSIONS_MESSAGES[currentLanguage()].teamRoleRemoveFailed),
       ),
     );
   }
