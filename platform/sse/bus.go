@@ -51,8 +51,14 @@ func NewBus(hub *Hub, db *sqlx.DB, dsn, channel string, log *slog.Logger) *Bus {
 // Listening reports whether the LISTEN connection is up.
 func (b *Bus) Listening() bool { return b.listening.Load() }
 
+// encode writes "kind|scope|id", where the scope is the organization of a KindOrgChange signal and the user
+// of any other signal.
 func encode(sig Signal) string {
-	return sig.Kind + "|" + sig.UserID.String() + "|" + sig.ID
+	scope := sig.UserID
+	if sig.Kind == KindOrgChange {
+		scope = sig.OrgID
+	}
+	return sig.Kind + "|" + scope.String() + "|" + sig.ID
 }
 
 func decode(payload string) (Signal, bool) {
@@ -63,6 +69,9 @@ func decode(payload string) (Signal, bool) {
 	id, err := uuid.Parse(parts[1])
 	if err != nil || parts[0] == "" {
 		return Signal{}, false
+	}
+	if parts[0] == KindOrgChange {
+		return Signal{Kind: parts[0], OrgID: id, ID: parts[2]}, true
 	}
 	return Signal{Kind: parts[0], UserID: id, ID: parts[2]}, true
 }
