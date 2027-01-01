@@ -84,3 +84,8 @@ needs the TOTP or recovery code alone.
 `000072_federated_login` makes `users.password_hash` nullable and adds `auth_identities`, `auth_pending` and the
 `federated_signup` consent source. Its down migration keeps the consent evidence under `register` and sets empty
 hashes for accounts without one, so it never deletes a user.
+
+## Linking needs a recent sign-in
+
+Linking a provider from the profile works only within 10 minutes of signing in; later it answers 403
+`auth.reauth_required` and the person signs in again.
