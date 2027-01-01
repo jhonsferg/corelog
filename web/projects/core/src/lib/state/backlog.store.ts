@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { currentLanguage, defineMessages } from '../i18n/language.service';
 import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 
 import type { BacklogItem } from '../models/backlog.model';
@@ -9,9 +10,18 @@ import { asApiError } from '../utils/api-error';
 import { AsyncState } from './async-state';
 import { resetOnLogout } from './session-scoped';
 
-const MESSAGE_FORBIDDEN = 'No tienes permiso para ordenar el backlog de este proyecto.';
-const MESSAGE_INVALID_POSITION = 'La posición de la incidencia no es válida.';
-const MESSAGE_FAILED = 'No se pudo reordenar el backlog. Intenta de nuevo.';
+const MESSAGE_FORBIDDEN = defineMessages(
+  'No tienes permiso para ordenar el backlog de este proyecto.',
+  'You do not have permission to reorder the backlog of this project.',
+);
+const MESSAGE_INVALID_POSITION = defineMessages(
+  'La posición de la incidencia no es válida.',
+  'The position of the issue is not valid.',
+);
+const MESSAGE_FAILED = defineMessages(
+  'No se pudo reordenar el backlog. Intenta de nuevo.',
+  'The backlog could not be reordered. Try again.',
+);
 
 /** A planned or active sprint with the issues assigned to it, as the backlog page lists it. */
 export interface BacklogSprint {
@@ -131,10 +141,10 @@ export class BacklogStore {
 
 function backlogErrorMessage(error: { readonly status: number }): string {
   if (error.status === 403) {
-    return MESSAGE_FORBIDDEN;
+    return MESSAGE_FORBIDDEN[currentLanguage()];
   }
   if (error.status === 422) {
-    return MESSAGE_INVALID_POSITION;
+    return MESSAGE_INVALID_POSITION[currentLanguage()];
   }
-  return MESSAGE_FAILED;
+  return MESSAGE_FAILED[currentLanguage()];
 }
