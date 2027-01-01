@@ -1,9 +1,25 @@
 <div class="security-section">
   <app-section [title]="t().passwordTitle" [description]="t().passwordDescription">
-    <app-profile-password-form [isSubmitting]="savingPassword()" [save]="changePassword" />
+    @if (passwordSet()) {
+      <app-profile-password-form [isSubmitting]="savingPassword()" [save]="changePassword" />
+    } @else {
+      <p class="security-section__hint">
+        {{ passwordMode() ? t().passwordlessHint : t().passwordlessNoReset }}
+      </p>
+      @if (passwordMode()) {
+        <a class="security-section__link" href="/forgot-password">{{ t().setPassword }}</a>
+      }
+    }
   </app-section>
 
   <app-profile-two-factor-section />
+
+  <app-profile-connected-accounts-section
+    [identities]="identities()"
+    [unavailable]="linksFailed()"
+    [providers]="providers()"
+    (changed)="loadLinks()"
+  />
 
   <app-section [title]="t().sessionsTitle" [description]="t().sessionsDescription">
     @if (hasOtherSessions()) {
@@ -105,16 +121,18 @@
   (closeRequested)="closeDeactivate()"
 >
   <p class="security-section__dialog-text">
-    {{ t().deleteDialogText }}
+    {{ passwordSet() ? t().deleteDialogText : t().deleteDialogPasswordless }}
   </p>
 
-  <app-field-row #deactivateRow [label]="t().currentPassword">
-    <app-password-input
-      [inputId]="deactivateRow.controlId"
-      autocomplete="current-password"
-      [formControl]="deactivatePassword"
-    />
-  </app-field-row>
+  @if (passwordSet()) {
+    <app-field-row #deactivateRow [label]="t().currentPassword">
+      <app-password-input
+        [inputId]="deactivateRow.controlId"
+        autocomplete="current-password"
+        [formControl]="deactivatePassword"
+      />
+    </app-field-row>
+  }
 
   <p-button dialogFooter [label]="t().cancel" severity="secondary" (onClick)="closeDeactivate()" />
   <p-button
