@@ -47,9 +47,7 @@ export class BoardColumnHeader {
     return max !== null ? `${this.total() ?? this.count()}/${max}` : String(this.count());
   });
   protected readonly tooltip = computed(() =>
-    this.hasLimit()
-      ? `${this.stateLabel()} (${this.limitText()})`
-      : this.t().noLimit,
+    this.hasLimit() ? `${this.stateLabel()} (${this.limitText()})` : this.t().noLimit,
   );
   protected readonly colorClass = computed(() =>
     this.color() ? `board-column-header--${this.color()}` : '',
