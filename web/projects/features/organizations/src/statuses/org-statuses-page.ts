@@ -28,6 +28,7 @@ import {
   isApiError,
   workflowCategoryVisual,
   workflowErrorMessage,
+  WORKFLOW_ERROR_MESSAGES,
 } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { EmptyState } from '@corelog/ui/empty-state';
@@ -89,6 +90,7 @@ export class OrgStatusesPage {
   private readonly notify = inject(NotificationService);
 
   protected readonly t = injectMessages(ORG_STATUSES_PAGE_MESSAGES);
+  private readonly workflowTexts = injectMessages(WORKFLOW_ERROR_MESSAGES);
 
   protected readonly categoryOptions = CATEGORY_OPTIONS;
   protected readonly labels = WORKFLOW_CATEGORY_LABELS;
@@ -183,7 +185,7 @@ export class OrgStatusesPage {
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.formError.set(workflowErrorMessage(error, this.t().saveFallback));
+        this.formError.set(workflowErrorMessage(error, this.t().saveFallback, this.workflowTexts()));
       },
     });
   }
@@ -228,7 +230,7 @@ export class OrgStatusesPage {
         if (isApiError(error) && error.code === 'workflow.status_in_use') {
           this.deleteNeedsTarget.set(true);
         }
-        this.deleteError.set(workflowErrorMessage(error, this.t().deleteFallback));
+        this.deleteError.set(workflowErrorMessage(error, this.t().deleteFallback, this.workflowTexts()));
       },
     });
   }
@@ -254,7 +256,7 @@ export class OrgStatusesPage {
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.listError.set(workflowErrorMessage(error, this.t().reorderFallback));
+        this.listError.set(workflowErrorMessage(error, this.t().reorderFallback, this.workflowTexts()));
       },
     });
   }
