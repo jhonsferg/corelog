@@ -8,7 +8,7 @@
   <div class="legal-document-dialog" [attr.aria-busy]="state().kind === 'loading'">
     @switch (state().kind) {
       @case ('loading') {
-        <p class="legal-document-dialog__status" role="status">Cargando el documento...</p>
+        <p class="legal-document-dialog__status" role="status">{{ t().loading }}</p>
       }
       @case ('error') {
         <div
@@ -16,18 +16,18 @@
           role="alert"
         >
           <p class="legal-document-dialog__message">
-            No se pudo cargar el documento. Inténtalo de nuevo.
+            {{ t().loadError }}
           </p>
-          <p-button label="Reintentar" severity="secondary" size="small" (onClick)="retry()" />
+          <p-button [label]="t().retry" severity="secondary" size="small" (onClick)="retry()" />
         </div>
       }
       @case ('ready') {
         @if (document(); as doc) {
           <p class="legal-document-dialog__meta">
-            Versión {{ doc.version }}
+            {{ t().version }} {{ doc.version }}
             @if (doc.effectiveFrom) {
               <span aria-hidden="true">·</span>
-              Vigente desde {{ doc.effectiveFrom | date: 'dd/MM/yyyy' }}
+              {{ t().effectiveFrom }} {{ doc.effectiveFrom | date: 'dd/MM/yyyy' }}
             }
           </p>
           <app-rich-text-view class="legal-document-dialog__body" [value]="doc.bodyMarkdown" />
@@ -35,8 +35,8 @@
       }
     }
   </div>
-  <p-button dialogFooter label="Cerrar" severity="secondary" (onClick)="closed.emit()" />
+  <p-button dialogFooter [label]="t().close" severity="secondary" (onClick)="closed.emit()" />
   @if (acceptable() && document()) {
-    <p-button dialogFooter label="Aceptar y cerrar" (onClick)="accept()" />
+    <p-button dialogFooter [label]="t().acceptAndClose" (onClick)="accept()" />
   }
 </app-dialog>
