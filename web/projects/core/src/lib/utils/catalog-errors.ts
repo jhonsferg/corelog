@@ -25,8 +25,7 @@ export const CATALOG_ERROR_MESSAGES = defineMessages<CatalogErrorTexts>(
     'catalog.name_taken': 'An item with that name already exists. Choose another.',
     'catalog.hierarchy_level_taken':
       'A type with that hierarchy level already exists: there can only be one epic and one subtask.',
-    'catalog.in_use':
-      'Issues use this item. Choose which item they move to before deleting it.',
+    'catalog.in_use': 'Issues use this item. Choose which item they move to before deleting it.',
     'catalog.reassign_target_invalid': 'The item chosen to receive the issues is not valid.',
     'catalog.reassign_to_self': 'Choose an item other than the one you are deleting.',
     'catalog.last_required_item':
