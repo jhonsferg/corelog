@@ -21,7 +21,10 @@ import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/f
 import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 
+import { injectMessages } from '@corelog/core';
 import { DateField, parseIsoDate } from '@corelog/ui/date-field';
+
+import { INLINE_EDIT_MESSAGES } from './inline-edit.messages';
 
 export type InlineEditType = 'text' | 'select' | 'date' | 'user';
 /**
@@ -36,8 +39,8 @@ export interface InlineEditOption {
   readonly label: string;
 }
 
-export const INLINE_EDIT_SAVE_ERROR =
-  'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.';
+/** Spanish fallback of a failed save, used when the error carries no message. */
+export const INLINE_EDIT_SAVE_ERROR = INLINE_EDIT_MESSAGES.es.saveError;
 const EMPTY_TEXT = 'Sin valor';
 
 /** Hint under the editor, or above it when there is no room below. */
@@ -58,9 +61,9 @@ function formatDisplayDate(iso: string): string {
 }
 
 /** Message of the error thrown by the save, or the generic message when it carries none. */
-function saveErrorMessage(error: unknown): string {
+function saveErrorMessage(error: unknown, fallback: string): string {
   const message = (error as { readonly message?: unknown } | null)?.message;
-  return typeof message === 'string' && message.trim() !== '' ? message : INLINE_EDIT_SAVE_ERROR;
+  return typeof message === 'string' && message.trim() !== '' ? message : fallback;
 }
 
 /**
@@ -83,6 +86,7 @@ function saveErrorMessage(error: unknown): string {
   ],
 })
 export class InlineEdit implements ControlValueAccessor {
+  protected readonly t = injectMessages(INLINE_EDIT_MESSAGES);
   protected readonly hintPositions = HINT_POSITIONS;
   /** Field name, for example "Título". Used as the accessible name of the editor. */
   readonly label = input.required<string>();
@@ -234,7 +238,7 @@ export class InlineEdit implements ControlValueAccessor {
       this.value.set(next);
       this.onChangeFn(next);
     } catch (error) {
-      this.error.set(saveErrorMessage(error));
+      this.error.set(saveErrorMessage(error, this.t().saveError));
     } finally {
       this.pendingValue.set(undefined);
     }
