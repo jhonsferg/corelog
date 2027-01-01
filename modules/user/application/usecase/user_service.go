@@ -173,6 +173,10 @@ func (s *UserService) Authenticate(ctx context.Context, in port.AuthenticateInpu
 		return nil, err
 	}
 
+	// An account without a local password (a federated one) cannot sign in with one.
+	if !user.HasPassword() {
+		return nil, domain.ErrInvalidCredentials
+	}
 	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(in.Password)); err != nil {
 		return nil, domain.ErrInvalidCredentials
 	}
@@ -294,6 +298,9 @@ func (s *UserService) ChangePassword(ctx context.Context, userID uuid.UUID, in p
 		return err
 	}
 
+	if !user.HasPassword() {
+		return domain.ErrPasswordNotSet
+	}
 	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(in.CurrentPassword)); err != nil {
 		return domain.ErrIncorrectPassword
 	}
@@ -410,19 +417,49 @@ func (s *UserService) RevokeOtherSessions(ctx context.Context, userID, currentSe
 	return s.sessions.RevokeExcept(ctx, userID, &currentSessionID, time.Now().UTC())
 }
 
-// DeactivateAccount closes the account after confirming the password and revokes all its sessions.
+// recentSignInWindow is how recent the current session must be to close an account that has no password.
+const recentSignInWindow = 10 * time.Minute
+
+// DeactivateAccount closes the account after confirming the password and revokes all its sessions. An account
+// without a local password cannot be closed this way: it uses DeactivateRecentSession.
 func (s *UserService) DeactivateAccount(ctx context.Context, userID uuid.UUID, password string) error {
 	user, err := s.repo.FindByID(ctx, userID)
 	if err != nil {
 		return err
 	}
+	if !user.HasPassword() {
+		return domain.ErrReauthRequired
+	}
 	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password)); err != nil {
 		return domain.ErrIncorrectPassword
 	}
+	return s.deactivate(ctx, user)
+}
 
+// DeactivateRecentSession closes the account of a user without a local password. The session that asks must
+// have been opened within recentSignInWindow, so a stolen long-lived session cannot close the account.
+func (s *UserService) DeactivateRecentSession(ctx context.Context, userID, sessionID uuid.UUID) error {
+	user, err := s.repo.FindByID(ctx, userID)
+	if err != nil {
+		return err
+	}
+	now := time.Now().UTC()
+	sessions, err := s.sessions.ListActive(ctx, userID, now)
+	if err != nil {
+		return err
+	}
+	for _, session := range sessions {
+		if session.ID == sessionID && now.Sub(session.CreatedAt) <= recentSignInWindow {
+			return s.deactivate(ctx, user)
+		}
+	}
+	return domain.ErrReauthRequired
+}
+
+func (s *UserService) deactivate(ctx context.Context, user *domain.User) error {
 	run := func(ctx context.Context) error {
 		if s.detacher != nil {
-			sole, err := s.detacher.SoleOwnedOrganizations(ctx, userID)
+			sole, err := s.detacher.SoleOwnedOrganizations(ctx, user.ID)
 			if err != nil {
 				return err
 			}
@@ -437,11 +474,11 @@ func (s *UserService) DeactivateAccount(ctx context.Context, userID uuid.UUID, p
 			return err
 		}
 		if s.detacher != nil {
-			if err := s.detacher.DetachMemberships(ctx, userID); err != nil {
+			if err := s.detacher.DetachMemberships(ctx, user.ID); err != nil {
 				return err
 			}
 		}
-		return s.sessions.RevokeExcept(ctx, userID, nil, now)
+		return s.sessions.RevokeExcept(ctx, user.ID, nil, now)
 	}
 
 	if s.tx == nil {
