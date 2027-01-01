@@ -16,6 +16,7 @@ import {
   DashboardV2ApiService,
   DashboardV2Store,
   NotificationService,
+  injectMessages,
 } from '@corelog/core';
 import { ConfirmDangerModal } from '@corelog/ui/confirm-danger-modal';
 import { EmptyState } from '@corelog/ui/empty-state';
@@ -31,21 +32,14 @@ import { Menu } from 'primeng/menu';
 import { DashboardFormDialog, DashboardFormValue } from '../form-dialog/dashboard-form-dialog';
 import { DashboardShareDialog } from '../share-dialog/share-dialog';
 
+import { DASHBOARDS_PAGE_MESSAGES } from './dashboards-page.messages';
+
 type ManagerTab = 'all' | 'mine' | 'shared' | 'favorites';
 
 interface TabChoice {
   readonly value: ManagerTab;
   readonly label: string;
 }
-
-const TABS: readonly TabChoice[] = [
-  { value: 'all', label: 'Todos' },
-  { value: 'mine', label: 'Míos' },
-  { value: 'shared', label: 'Compartidos conmigo' },
-  { value: 'favorites', label: 'Favoritos' },
-];
-
-const DATE = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', year: 'numeric' });
 
 function messageOf(error: unknown, fallback: string): string {
   const message = (error as Partial<ApiError> | null)?.message;
@@ -80,7 +74,16 @@ export class DashboardsPage {
   private readonly router = inject(Router);
   private readonly notifications = inject(NotificationService);
 
-  protected readonly tabs = TABS;
+  protected readonly t = injectMessages(DASHBOARDS_PAGE_MESSAGES);
+  protected readonly tabs = computed<readonly TabChoice[]>(() => {
+    const texts = this.t();
+    return [
+      { value: 'all', label: texts.all },
+      { value: 'mine', label: texts.mine },
+      { value: 'shared', label: texts.shared },
+      { value: 'favorites', label: texts.favorites },
+    ];
+  });
   protected readonly tab = signal<ManagerTab>('all');
   protected readonly query = signal('');
 
@@ -117,7 +120,13 @@ export class DashboardsPage {
 
   protected date(value: string): string {
     const parsed = new Date(value);
-    return Number.isNaN(parsed.getTime()) ? '' : DATE.format(parsed).replace('.', '');
+    if (Number.isNaN(parsed.getTime())) return '';
+    const format = new Intl.DateTimeFormat(this.t().locale, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+    return format.format(parsed).replace('.', '');
   }
 
   protected retry(): void {
@@ -127,10 +136,11 @@ export class DashboardsPage {
   }
 
   protected openMenu(event: Event, dashboard: Dashboard, menu: Menu): void {
+    const texts = this.t();
     const items: MenuItem[] = [];
     if (dashboard.canEdit) {
       items.push({
-        label: 'Cambiar nombre y descripción',
+        label: texts.renameItem,
         icon: 'pi pi-pencil',
         command: () => {
           this.formError.set(null);
@@ -138,23 +148,27 @@ export class DashboardsPage {
         },
       });
     }
-    items.push({ label: 'Duplicar', icon: 'pi pi-copy', command: () => this.duplicate(dashboard) });
+    items.push({
+      label: texts.duplicate,
+      icon: 'pi pi-copy',
+      command: () => this.duplicate(dashboard),
+    });
     if (dashboard.canManage) {
       items.push({
-        label: 'Compartir',
+        label: texts.share,
         icon: 'pi pi-share-alt',
         command: () => this.openShare(dashboard),
       });
       if (!dashboard.isDefault) {
         items.push({
-          label: 'Usar como panel principal',
+          label: texts.makeDefault,
           icon: 'pi pi-home',
           command: () => this.makeDefault(dashboard),
         });
       }
       items.push({ separator: true });
       items.push({
-        label: 'Eliminar',
+        label: texts.remove,
         icon: 'pi pi-trash',
         command: () => this.deleting.set(dashboard),
       });
@@ -176,12 +190,12 @@ export class DashboardsPage {
       next: (created) => {
         this.formBusy.set(false);
         this.createOpen.set(false);
-        this.notifications.success('Panel creado.');
+        this.notifications.success(this.t().created);
         void this.router.navigate(['/dashboards', created.id]);
       },
       error: (error: unknown) => {
         this.formBusy.set(false);
-        this.formError.set(messageOf(error, 'No se pudo crear el panel.'));
+        this.formError.set(messageOf(error, this.t().createFallback));
       },
     });
   }
@@ -195,11 +209,11 @@ export class DashboardsPage {
       next: () => {
         this.formBusy.set(false);
         this.renaming.set(null);
-        this.notifications.success('Panel actualizado.');
+        this.notifications.success(this.t().updated);
       },
       error: (error: unknown) => {
         this.formBusy.set(false);
-        this.formError.set(messageOf(error, 'No se pudo actualizar el panel.'));
+        this.formError.set(messageOf(error, this.t().updateFallback));
       },
     });
   }
@@ -207,7 +221,7 @@ export class DashboardsPage {
   protected duplicate(dashboard: Dashboard): void {
     this.store.duplicate(dashboard.id).subscribe({
       next: (copy) => {
-        this.notifications.success('Panel duplicado.');
+        this.notifications.success(this.t().duplicated);
         void this.router.navigate(['/dashboards', copy.id]);
       },
       error: (error: unknown) => this.notifications.error(error),
@@ -216,7 +230,7 @@ export class DashboardsPage {
 
   protected makeDefault(dashboard: Dashboard): void {
     this.store.makeDefault(dashboard.id).subscribe({
-      next: () => this.notifications.success('Este panel es ahora tu panel principal.'),
+      next: () => this.notifications.success(this.t().madeDefault),
       error: (error: unknown) => this.notifications.error(error),
     });
   }
@@ -228,8 +242,7 @@ export class DashboardsPage {
     this.shareDetail.set(null);
     this.api.get(dashboard.id).subscribe({
       next: (detail) => this.shareDetail.set(detail),
-      error: (error: unknown) =>
-        this.shareError.set(messageOf(error, 'No se pudieron cargar los accesos.')),
+      error: (error: unknown) => this.shareError.set(messageOf(error, this.t().sharesLoadFallback)),
     });
   }
 
@@ -242,14 +255,14 @@ export class DashboardsPage {
       next: () => {
         this.shareBusy.set(false);
         this.sharing.set(null);
-        this.notifications.success('Accesos actualizados.');
+        this.notifications.success(this.t().sharesSaved);
         this.store.loadList({
           scope: this.tab() === 'mine' ? 'mine' : this.tab() === 'shared' ? 'shared' : 'all',
         });
       },
       error: (error: unknown) => {
         this.shareBusy.set(false);
-        this.shareError.set(messageOf(error, 'No se pudieron guardar los accesos.'));
+        this.shareError.set(messageOf(error, this.t().sharesFallback));
       },
     });
   }
@@ -262,7 +275,7 @@ export class DashboardsPage {
       next: () => {
         this.deleteBusy.set(false);
         this.deleting.set(null);
-        this.notifications.success('Panel eliminado.');
+        this.notifications.success(this.t().deleted);
       },
       error: (error: unknown) => {
         this.deleteBusy.set(false);

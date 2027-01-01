@@ -8,29 +8,18 @@
   }
 
   <app-section
-    [title]="archived() ? 'Restaurar el proyecto' : 'Archivar el proyecto'"
-    [description]="
-      archived()
-        ? 'El proyecto está archivado y en solo lectura.'
-        : 'Pausa el proyecto sin perder nada de lo que contiene.'
-    "
-    ariaLabel="Archivar o restaurar"
+    [title]="archived() ? t().restoreTitle : t().archiveTitle"
+    [description]="archived() ? t().restoreDescription : t().archiveDescription"
+    [ariaLabel]="t().archiveSectionLabel"
   >
     <div class="project-danger__row">
       <p class="project-danger__text">
-        @if (archived()) {
-          Al restaurarlo, el equipo vuelve a poder crear y editar incidencias, mover el tablero y
-          cambiar la configuración. Todo está como lo dejaron.
-        } @else {
-          Un proyecto archivado deja de mostrarse en las listas normales y queda en solo lectura:
-          nadie puede crear ni editar incidencias. Sus incidencias, comentarios y archivos se
-          conservan y puedes restaurarlo cuando quieras.
-        }
+        {{ archived() ? t().restoreBody : t().archiveBody }}
       </p>
       @if (canArchive()) {
         <p-button
           type="button"
-          [label]="archived() ? 'Restaurar proyecto' : 'Archivar proyecto'"
+          [label]="archived() ? t().restoreProject : t().archiveProject"
           [icon]="archived() ? 'pi pi-replay' : 'pi pi-inbox'"
           severity="secondary"
           [disabled]="busy()"
@@ -38,28 +27,23 @@
           data-testid="danger-archive"
         />
       } @else {
-        <p class="project-danger__locked">
-          Solo los líderes pueden archivar o restaurar el proyecto.
-        </p>
+        <p class="project-danger__locked">{{ t().leadsOnly }}</p>
       }
     </div>
   </app-section>
 
   <app-section
     class="project-danger__delete"
-    title="Eliminar el proyecto"
-    description="Esta acción no se puede deshacer."
-    ariaLabel="Eliminar"
+    [title]="t().deleteTitle"
+    [description]="t().deleteDescription"
+    [ariaLabel]="t().deleteSectionLabel"
   >
     <div class="project-danger__row">
-      <p class="project-danger__text">
-        Se elimina el proyecto y deja de estar disponible para todas las personas. Si solo quieres
-        dejarlo de lado por un tiempo, es mejor archivarlo.
-      </p>
+      <p class="project-danger__text">{{ t().deleteBody }}</p>
       @if (canDelete()) {
         <p-button
           type="button"
-          label="Eliminar proyecto"
+          [label]="t().deleteProject"
           icon="pi pi-trash"
           severity="danger"
           [disabled]="busy()"
@@ -67,20 +51,16 @@
           data-testid="danger-delete"
         />
       } @else {
-        <p class="project-danger__locked">No tienes permiso para eliminar este proyecto.</p>
+        <p class="project-danger__locked">{{ t().noDeletePermission }}</p>
       }
     </div>
   </app-section>
 
   <app-confirm-modal
     [open]="archiveOpen()"
-    [title]="archived() ? '¿Restaurar el proyecto?' : '¿Archivar el proyecto?'"
-    [description]="
-      archived()
-        ? 'El equipo podrá volver a editar el proyecto y trabajar en sus incidencias.'
-        : 'El proyecto quedará en solo lectura y saldrá de las listas normales. Puedes restaurarlo cuando quieras.'
-    "
-    [confirmText]="archived() ? 'Restaurar' : 'Archivar'"
+    [title]="archived() ? t().restoreQuestion : t().archiveQuestion"
+    [description]="archived() ? t().restoreConfirmDescription : t().archiveConfirmDescription"
+    [confirmText]="archived() ? t().restore : t().archive"
     [loading]="busy()"
     (confirmed)="toggleArchive()"
     (cancelled)="archiveOpen.set(false)"
@@ -88,14 +68,10 @@
 
   <app-confirm-danger-modal
     [open]="deleteOpen()"
-    title="Eliminar el proyecto"
-    [description]="
-      'Se eliminará ' +
-      (project()?.name ?? '') +
-      ' para todas las personas. Esta acción no se puede deshacer.'
-    "
+    [title]="t().deleteTitle"
+    [description]="t().deleteConfirmDescription(project()?.name ?? '')"
     [confirmation]="project()?.name ?? ''"
-    confirmText="Eliminar proyecto"
+    [confirmText]="t().deleteProject"
     [loading]="busy()"
     (confirmed)="deleteProject()"
     (cancelled)="deleteOpen.set(false)"

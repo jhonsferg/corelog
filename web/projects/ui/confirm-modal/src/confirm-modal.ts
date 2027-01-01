@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { injectMessages } from '@corelog/core';
+
+import { CONFIRM_MODAL_MESSAGES } from './confirm-modal.messages';
 import { Dialog } from '@corelog/ui/dialog';
 import { Button } from 'primeng/button';
 
@@ -15,12 +18,13 @@ import { Button } from 'primeng/button';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConfirmModal {
+  protected readonly t = injectMessages(CONFIRM_MODAL_MESSAGES);
   readonly open = input(false);
   readonly title = input.required<string>();
   /** Consequence of the action, visible before confirming. */
   readonly description = input<string>();
-  readonly confirmText = input('Confirmar');
-  readonly cancelText = input('Cancelar');
+  readonly confirmText = input<string>();
+  readonly cancelText = input<string>();
   /** Marks the action as destructive: the confirm button uses the danger style. */
   readonly danger = input(false);
   readonly loading = input(false);

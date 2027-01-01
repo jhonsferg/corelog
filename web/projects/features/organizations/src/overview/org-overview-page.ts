@@ -11,11 +11,13 @@ import { RouterLink } from '@angular/router';
 import {
   AuditApiService,
   AuthStore,
+  LanguageService,
   ORGANIZATION_ID_PROVIDER,
   OrganizationApiService,
   OrganizationStore,
   ProjectApiService,
   TeamApiService,
+  injectMessages,
   type AuditEntry,
 } from '@corelog/core';
 import { PageContainer } from '@corelog/ui/page-container';
@@ -25,93 +27,34 @@ import { StatTile } from '@corelog/ui/stat-tile';
 import { firstValueFrom } from 'rxjs';
 
 import { relativeTimeLabel } from '../platform/platform-format';
+import { ORG_OVERVIEW_PAGE_MESSAGES, OrgOverviewShortcutKey } from './org-overview-page.messages';
 
 interface Shortcut {
+  readonly key: OrgOverviewShortcutKey;
   readonly path: string;
-  readonly label: string;
-  readonly hint: string;
   readonly icon: string;
   readonly platform?: boolean;
 }
 
 /** Pages of the administration area, as the overview offers them. */
 const SHORTCUTS: readonly Shortcut[] = [
+  { key: 'settings', path: '/organization/settings', icon: 'pi pi-cog' },
+  { key: 'members', path: '/organization/members', icon: 'pi pi-users' },
+  { key: 'invitations', path: '/organization/invitations', icon: 'pi pi-envelope' },
+  { key: 'catalogs', path: '/organization/catalogs', icon: 'pi pi-tags' },
+  { key: 'customFields', path: '/organization/custom-fields', icon: 'pi pi-list' },
+  { key: 'statuses', path: '/organization/statuses', icon: 'pi pi-sitemap' },
+  { key: 'notifications', path: '/organization/notifications', icon: 'pi pi-bell' },
+  { key: 'audit', path: '/organization/audit', icon: 'pi pi-shield' },
+  { key: 'legal', path: '/organization/legal', icon: 'pi pi-file', platform: true },
   {
-    path: '/organization/settings',
-    label: 'Configuración',
-    hint: 'Nombre, logo, políticas y zona horaria.',
-    icon: 'pi pi-cog',
-  },
-  {
-    path: '/organization/members',
-    label: 'Miembros',
-    hint: 'Roles y accesos de las personas.',
-    icon: 'pi pi-users',
-  },
-  {
-    path: '/organization/invitations',
-    label: 'Invitaciones',
-    hint: 'Invita a más personas y revisa las pendientes.',
-    icon: 'pi pi-envelope',
-  },
-  {
-    path: '/organization/catalogs',
-    label: 'Tipos, prioridades y resoluciones',
-    hint: 'Catálogos de las incidencias.',
-    icon: 'pi pi-tags',
-  },
-  {
-    path: '/organization/custom-fields',
-    label: 'Campos personalizados',
-    hint: 'Datos extra para tus incidencias.',
-    icon: 'pi pi-list',
-  },
-  {
-    path: '/organization/statuses',
-    label: 'Estados',
-    hint: 'Estados disponibles en los flujos de trabajo.',
-    icon: 'pi pi-sitemap',
-  },
-  {
-    path: '/organization/notifications',
-    label: 'Notificaciones',
-    hint: 'Avisos por defecto de los proyectos.',
-    icon: 'pi pi-bell',
-  },
-  {
-    path: '/organization/audit',
-    label: 'Auditoría',
-    hint: 'Quién hizo qué y cuándo.',
-    icon: 'pi pi-shield',
-  },
-  {
-    path: '/organization/legal',
-    label: 'Documentos legales',
-    hint: 'Políticas y términos que aceptan las personas.',
-    icon: 'pi pi-file',
-    platform: true,
-  },
-  {
+    key: 'platformAudit',
     path: '/organization/platform-audit',
-    label: 'Auditoría de la plataforma',
-    hint: 'Registro de toda la plataforma.',
     icon: 'pi pi-shield',
     platform: true,
   },
-  {
-    path: '/organization/email-outbox',
-    label: 'Cola de correo',
-    hint: 'Correos salientes y reintentos.',
-    icon: 'pi pi-send',
-    platform: true,
-  },
-  {
-    path: '/organization/jobs',
-    label: 'Trabajos programados',
-    hint: 'Tareas automáticas y su última ejecución.',
-    icon: 'pi pi-clock',
-    platform: true,
-  },
+  { key: 'emailOutbox', path: '/organization/email-outbox', icon: 'pi pi-send', platform: true },
+  { key: 'jobs', path: '/organization/jobs', icon: 'pi pi-clock', platform: true },
 ];
 
 type Count = number | null | undefined;
@@ -132,6 +75,9 @@ export class OrgOverviewPage {
   private readonly teamApi = inject(TeamApiService);
   private readonly auditApi = inject(AuditApiService);
   private readonly auth = inject(AuthStore);
+  private readonly language = inject(LanguageService).language;
+
+  protected readonly t = injectMessages(ORG_OVERVIEW_PAGE_MESSAGES);
 
   /** `undefined` while loading, `null` when the number could not be read. */
   protected readonly members = signal<Count>(undefined);
@@ -141,14 +87,24 @@ export class OrgOverviewPage {
   protected readonly recent = signal<readonly AuditEntry[] | null | undefined>(undefined);
   protected readonly now = signal(new Date());
 
-  protected readonly name = computed(() => this.organizations.currentOrg()?.name ?? 'Organización');
+  protected readonly name = computed(
+    () => this.organizations.currentOrg()?.name ?? this.t().organizationFallback,
+  );
   protected readonly ready = computed(
     () =>
       this.members() !== undefined && this.projects() !== undefined && this.recent() !== undefined,
   );
-  protected readonly shortcuts = computed(() =>
-    SHORTCUTS.filter((shortcut) => !shortcut.platform || this.auth.isPlatformAdmin()),
-  );
+  protected readonly shortcuts = computed(() => {
+    const labels = this.t().shortcuts;
+    return SHORTCUTS.filter((shortcut) => !shortcut.platform || this.auth.isPlatformAdmin()).map(
+      (shortcut) => ({
+        path: shortcut.path,
+        icon: shortcut.icon,
+        label: labels[shortcut.key].label,
+        hint: labels[shortcut.key].hint,
+      }),
+    );
+  });
 
   constructor() {
     effect(() => {
@@ -165,7 +121,7 @@ export class OrgOverviewPage {
   }
 
   protected ago(iso: string): string {
-    return relativeTimeLabel(iso, this.now());
+    return relativeTimeLabel(iso, this.language(), this.now());
   }
 
   private async load(organization: string): Promise<void> {

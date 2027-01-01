@@ -35,7 +35,7 @@
         type="text"
         class="inline-edit__control"
         [attr.aria-label]="label()"
-        [placeholder]="placeholder()"
+        [placeholder]="placeholder() ?? t().placeholder"
         [value]="draft()"
         (input)="onDraftInput($event)"
       />
@@ -48,7 +48,7 @@
       [cdkConnectedOverlayPush]="true"
       [cdkConnectedOverlayViewportMargin]="8"
     >
-      <p class="inline-edit__hint">Enter para guardar, Esc para cancelar</p>
+      <p class="inline-edit__hint">{{ t().hint }}</p>
     </ng-template>
   </div>
 } @else {
@@ -67,7 +67,7 @@
       [class.inline-edit__trigger--done]="tone() === 'done'"
       [class.inline-edit__trigger--danger]="tone() === 'danger'"
       [class.inline-edit__trigger--warning]="tone() === 'warning'"
-      [attr.aria-label]="'Editar ' + label() + ': ' + shownText()"
+      [attr.aria-label]="t().editLabel(label(), shownText())"
       [attr.aria-haspopup]="isSelectType() ? 'listbox' : null"
       [attr.title]="disabled() || locked() ? disabledReason() : null"
       [disabled]="pending() || disabled() || locked()"
@@ -88,7 +88,7 @@
       }
     </button>
     @if (pending()) {
-      <span role="status" class="inline-edit__sr">Guardando</span>
+      <span role="status" class="inline-edit__sr">{{ t().saving }}</span>
     }
     @if (error(); as message) {
       <span role="alert" class="inline-edit__error">

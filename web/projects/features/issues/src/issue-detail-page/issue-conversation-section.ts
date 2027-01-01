@@ -13,6 +13,7 @@ import {
   ActivityEntry,
   ActivityFilter,
   AuthStore,
+  COMMENT_REACTION_MESSAGES,
   COMMENT_REACTIONS,
   CommentInternalRole,
   CommentReactionKey,
@@ -21,8 +22,10 @@ import {
   CommentV2,
   CommentV2ApiService,
   IssueViewStore,
+  LanguageService,
   NotificationService,
   asApiError,
+  injectMessages,
 } from '@corelog/core';
 import { ActivityFeed, ActivityItemView, ActivityLineView } from '@corelog/ui/activity-feed';
 import {
@@ -45,28 +48,11 @@ import { firstValueFrom } from 'rxjs';
 
 import { MentionSearch } from '../shared/mention-search';
 import { exactDate, timeAgo } from '../shared/time';
+import { ISSUE_CONVERSATION_MESSAGES } from './issue-conversation-section.messages';
 
 type Tab = 'all' | 'comments' | 'history';
 
-const TABS: readonly { id: Tab; label: string }[] = [
-  { id: 'all', label: 'Todo' },
-  { id: 'comments', label: 'Comentarios' },
-  { id: 'history', label: 'Historial' },
-];
-
-const ROLE_OPTIONS: readonly { value: CommentInternalRole; label: string }[] = [
-  { value: 'contributor', label: 'Colaboradores y líderes' },
-  { value: 'lead', label: 'Solo líderes' },
-];
-
 const PAGE_SIZE = 25;
-
-const STATUS_NAMES: Readonly<Record<string, string>> = {
-  open: 'Abierto',
-  in_progress: 'En progreso',
-  resolved: 'Resuelto',
-  closed: 'Cerrado',
-};
 
 /**
  * Conversation of one issue in three tabs: everything, threaded comments (composer with @ mentions,
@@ -105,13 +91,32 @@ export class IssueConversationSection {
   readonly issueId = input.required<string>();
   readonly archived = input(false);
 
-  protected readonly tabs = TABS;
-  protected readonly roleOptions = ROLE_OPTIONS;
-  protected readonly reactionChoices = COMMENT_REACTIONS.map((r) => ({
-    key: r.key,
-    glyph: r.glyph,
-    label: r.label,
-  }));
+  private readonly language = inject(LanguageService).language;
+  protected readonly t = injectMessages(ISSUE_CONVERSATION_MESSAGES);
+
+  protected readonly tabChoices = computed<{ id: Tab; label: string }[]>(() => {
+    const texts = this.t();
+    return [
+      { id: 'all', label: texts.tabAll },
+      { id: 'comments', label: texts.tabComments },
+      { id: 'history', label: texts.tabHistory },
+    ];
+  });
+  protected readonly roleChoices = computed<{ value: CommentInternalRole; label: string }[]>(() => {
+    const texts = this.t();
+    return [
+      { value: 'contributor', label: texts.roleContributor },
+      { value: 'lead', label: texts.roleLead },
+    ];
+  });
+  private readonly reactionLabels = injectMessages(COMMENT_REACTION_MESSAGES);
+  protected readonly reactionChoices = computed(() =>
+    COMMENT_REACTIONS.map((r) => ({
+      key: r.key,
+      glyph: r.glyph,
+      label: this.reactionLabels()[r.key],
+    })),
+  );
   protected readonly tab = signal<Tab>('all');
 
   // Activity (all, history).
@@ -165,8 +170,8 @@ export class IssueConversationSection {
       kind: entry.type,
       actorId: entry.actor.id,
       actorName: entry.actor.name,
-      timeText: timeAgo(entry.createdAt),
-      timeTitle: exactDate(entry.createdAt),
+      timeText: timeAgo(entry.createdAt, this.language()),
+      timeTitle: exactDate(entry.createdAt, this.language()),
       body: entry.comment?.body,
       edited: entry.comment?.edited,
       lines: entry.changes.map((change) => this.lineOf(change)),
@@ -193,7 +198,7 @@ export class IssueConversationSection {
   }
 
   protected onTabKeydown(event: KeyboardEvent): void {
-    const order = TABS.map((item) => item.id);
+    const order = this.tabChoices().map((item) => item.id);
     const index = order.indexOf(this.tab());
     let next = index;
     if (event.key === 'ArrowRight') next = (index + 1) % order.length;
@@ -314,7 +319,7 @@ export class IssueConversationSection {
       await firstValueFrom(this.api.remove(id));
       this.deletingId.set(null);
       this.viewStore.adjustCounts({ comments: -1 });
-      this.notify.success('Comentario eliminado');
+      this.notify.success(this.t().commentDeleted);
       await this.load(this.tab(), false);
     } catch (error) {
       this.deletingId.set(null);
@@ -399,15 +404,25 @@ export class IssueConversationSection {
     }
   }
 
+  private statusName(value: string | null): string | null {
+    if (value === null) return null;
+    const texts = this.t();
+    const names: Readonly<Record<string, string>> = {
+      open: texts.statusOpen,
+      in_progress: texts.statusInProgress,
+      resolved: texts.statusResolved,
+      closed: texts.statusClosed,
+    };
+    return names[value] ?? value;
+  }
+
   private lineOf(change: ActivityEntry['changes'][number]): ActivityLineView {
-    const statusName = (value: string | null): string | null =>
-      value === null ? null : (STATUS_NAMES[value] ?? value);
     if (change.action === 'link_added') {
       return {
         label: change.label,
         from: null,
         to: null,
-        text: 'Vínculo añadido: ' + (change.to ?? ''),
+        text: this.t().linkAdded(change.to ?? ''),
       };
     }
     if (change.action === 'link_removed') {
@@ -415,17 +430,17 @@ export class IssueConversationSection {
         label: change.label,
         from: null,
         to: null,
-        text: 'Vínculo eliminado: ' + (change.from ?? ''),
+        text: this.t().linkRemoved(change.from ?? ''),
       };
     }
     if (change.action === 'created' || (!change.label && !change.field)) {
-      return { label: '', from: null, to: null, text: 'Creó la incidencia' };
+      return { label: '', from: null, to: null, text: this.t().createdIssue };
     }
     const isStatus = change.field === 'status';
     return {
       label: change.label,
-      from: isStatus ? statusName(change.from) : change.from,
-      to: isStatus ? statusName(change.to) : change.to,
+      from: isStatus ? this.statusName(change.from) : change.from,
+      to: isStatus ? this.statusName(change.to) : change.to,
     };
   }
 
@@ -437,8 +452,8 @@ export class IssueConversationSection {
       authorId: comment.authorId,
       authorName: comment.authorName,
       body: comment.body,
-      timeText: timeAgo(comment.createdAt),
-      timeTitle: exactDate(comment.createdAt),
+      timeText: timeAgo(comment.createdAt, this.language()),
+      timeTitle: exactDate(comment.createdAt, this.language()),
       edited: comment.edited,
       deleted: comment.deleted,
       internal: comment.visibility === 'internal',
@@ -447,7 +462,7 @@ export class IssueConversationSection {
         return {
           key: reaction.emoji,
           glyph: choice?.glyph ?? reaction.emoji,
-          label: choice?.label ?? reaction.emoji,
+          label: choice ? this.reactionLabels()[choice.key] : reaction.emoji,
           count: reaction.count,
           viewerReacted: reaction.viewerReacted,
         };
@@ -481,9 +496,7 @@ export class IssueConversationSection {
 
   private warn(warnings: readonly string[]): void {
     if (warnings.length > 0) {
-      this.notify.info(
-        'Algunas menciones se guardaron como texto porque la persona no puede ver el comentario.',
-      );
+      this.notify.info(this.t().mentionsWarning);
     }
   }
 }

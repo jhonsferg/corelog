@@ -9,6 +9,7 @@ export * from './lib/config/primeng-autofocus';
 export * from './lib/config/project-nav';
 export * from './lib/config/project-paths';
 export * from './lib/config/theme';
+export * from './lib/i18n/language.service';
 export * from './lib/guards/auth.guard';
 export * from './lib/guards/guest.guard';
 export * from './lib/guards/project-route.resolver';

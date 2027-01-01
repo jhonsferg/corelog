@@ -2,11 +2,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  computed,
   forwardRef,
   signal,
   viewChildren,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { injectMessages } from '@corelog/core';
+
+import { PROJECT_ICON_PICKER_MESSAGES } from './project-icon-picker.messages';
 
 export interface ProjectIconOption {
   /** PrimeIcons class stored in the project; empty means "show the key initials". */
@@ -14,24 +18,27 @@ export interface ProjectIconOption {
   readonly label: string;
 }
 
-export const PROJECT_ICON_OPTIONS: readonly ProjectIconOption[] = [
-  { value: '', label: 'Sin icono (iniciales de la clave)' },
-  { value: 'pi pi-briefcase', label: 'Maletín' },
-  { value: 'pi pi-compass', label: 'Brújula' },
-  { value: 'pi pi-star', label: 'Estrella' },
-  { value: 'pi pi-bolt', label: 'Rayo' },
-  { value: 'pi pi-heart', label: 'Corazón' },
-  { value: 'pi pi-globe', label: 'Mundo' },
-  { value: 'pi pi-shield', label: 'Escudo' },
-  { value: 'pi pi-code', label: 'Código' },
-  { value: 'pi pi-chart-bar', label: 'Gráfico' },
-  { value: 'pi pi-cog', label: 'Engranaje' },
-  { value: 'pi pi-flag', label: 'Bandera' },
-  { value: 'pi pi-bookmark', label: 'Marcador' },
-  { value: 'pi pi-cloud', label: 'Nube' },
-  { value: 'pi pi-database', label: 'Base de datos' },
-  { value: 'pi pi-mobile', label: 'Móvil' },
-  { value: 'pi pi-shopping-cart', label: 'Carrito' },
+type IconName = keyof typeof PROJECT_ICON_PICKER_MESSAGES.es.names;
+
+/** The icons in the order the picker shows them; the names are the keys of the texts. */
+const ICON_CHOICES: readonly { readonly value: string; readonly name: IconName }[] = [
+  { value: '', name: 'none' },
+  { value: 'pi pi-briefcase', name: 'briefcase' },
+  { value: 'pi pi-compass', name: 'compass' },
+  { value: 'pi pi-star', name: 'star' },
+  { value: 'pi pi-bolt', name: 'bolt' },
+  { value: 'pi pi-heart', name: 'heart' },
+  { value: 'pi pi-globe', name: 'globe' },
+  { value: 'pi pi-shield', name: 'shield' },
+  { value: 'pi pi-code', name: 'code' },
+  { value: 'pi pi-chart-bar', name: 'chartBar' },
+  { value: 'pi pi-cog', name: 'cog' },
+  { value: 'pi pi-flag', name: 'flag' },
+  { value: 'pi pi-bookmark', name: 'bookmark' },
+  { value: 'pi pi-cloud', name: 'cloud' },
+  { value: 'pi pi-database', name: 'database' },
+  { value: 'pi pi-mobile', name: 'mobile' },
+  { value: 'pi pi-shopping-cart', name: 'cart' },
 ];
 
 /** Icon of a project as a keyboard-navigable radio group (arrows move and choose). */
@@ -45,7 +52,10 @@ export const PROJECT_ICON_OPTIONS: readonly ProjectIconOption[] = [
   ],
 })
 export class ProjectIconPicker implements ControlValueAccessor {
-  protected readonly options = PROJECT_ICON_OPTIONS;
+  protected readonly t = injectMessages(PROJECT_ICON_PICKER_MESSAGES);
+  protected readonly options = computed<ProjectIconOption[]>(() =>
+    ICON_CHOICES.map((choice) => ({ value: choice.value, label: this.t().names[choice.name] })),
+  );
   protected readonly value = signal('');
   protected readonly disabled = signal(false);
 
@@ -71,7 +81,7 @@ export class ProjectIconPicker implements ControlValueAccessor {
 
   /** The tab stop is the chosen option; an unknown stored value falls back to the first one. */
   protected isTabStop(option: ProjectIconOption): boolean {
-    const known = this.options.some((item) => item.value === this.value());
+    const known = this.options().some((item) => item.value === this.value());
     return known ? option.value === this.value() : option.value === '';
   }
 
@@ -83,7 +93,8 @@ export class ProjectIconPicker implements ControlValueAccessor {
   }
 
   protected onKeydown(event: KeyboardEvent, index: number): void {
-    const last = this.options.length - 1;
+    const options = this.options();
+    const last = options.length - 1;
     let next: number | null = null;
     switch (event.key) {
       case 'ArrowRight':
@@ -103,7 +114,7 @@ export class ProjectIconPicker implements ControlValueAccessor {
     }
     if (next === null) return;
     event.preventDefault();
-    this.choose(this.options[next]);
+    this.choose(options[next]);
     this.buttons()[next]?.nativeElement.focus();
   }
 }

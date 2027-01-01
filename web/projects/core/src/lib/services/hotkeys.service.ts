@@ -1,5 +1,34 @@
 import { DestroyRef, DOCUMENT, Injectable, Signal, inject, signal } from '@angular/core';
+import { currentLanguage, defineMessages } from '../i18n/language.service';
 import { Router } from '@angular/router';
+
+/** Texts of the global shortcuts, shown in the shortcuts dialog. */
+const SHORTCUT_MESSAGES = defineMessages(
+  {
+    general: 'General',
+    navigation: 'Navegación',
+    create: 'Crear incidencia',
+    help: 'Mostrar atajos de teclado',
+    notes: 'Notas rápidas',
+    goIssues: 'Ir a Incidencias',
+    goDashboard: 'Ir a Mi resumen',
+    goProjects: 'Ir a Proyectos',
+    goBoard: 'Ir al tablero del proyecto',
+    goProjectsNoProject: 'Ir a Proyectos (no hay proyecto abierto)',
+  },
+  {
+    general: 'General',
+    navigation: 'Navigation',
+    create: 'Create issue',
+    help: 'Show keyboard shortcuts',
+    notes: 'Quick notes',
+    goIssues: 'Go to Issues',
+    goDashboard: 'Go to My overview',
+    goProjects: 'Go to Projects',
+    goBoard: 'Go to the project board',
+    goProjectsNoProject: 'Go to Projects (no project open)',
+  },
+);
 
 /** Time allowed between the two keys of a sequence such as "g b". */
 export const SEQUENCE_TIMEOUT_MS = 1000;
@@ -90,35 +119,34 @@ export class HotkeysService {
       void this.router.navigateByUrl(path);
     };
 
+    const t = SHORTCUT_MESSAGES[currentLanguage()];
     const bindings: HotkeyBinding[] = [
       {
         keys: 'c',
-        group: 'General',
-        description: 'Crear incidencia',
+        group: t.general,
+        description: t.create,
         run: onCreate ? () => onCreate() : go('/issues/new'),
       },
       {
         keys: '?',
-        group: 'General',
-        description: 'Mostrar atajos de teclado',
+        group: t.general,
+        description: t.help,
         run: () => onHelp?.(),
       },
       {
         keys: 'n',
-        group: 'General',
-        description: 'Notas rápidas',
+        group: t.general,
+        description: t.notes,
         comingSoon: !onNotes,
         run: onNotes ? () => onNotes() : undefined,
       },
-      { keys: 'g i', group: 'Navegación', description: 'Ir a Incidencias', run: go('/issues') },
-      { keys: 'g d', group: 'Navegación', description: 'Ir a Mi resumen', run: go('/dashboard') },
-      { keys: 'g p', group: 'Navegación', description: 'Ir a Proyectos', run: go('/projects') },
+      { keys: 'g i', group: t.navigation, description: t.goIssues, run: go('/issues') },
+      { keys: 'g d', group: t.navigation, description: t.goDashboard, run: go('/dashboard') },
+      { keys: 'g p', group: t.navigation, description: t.goProjects, run: go('/projects') },
       {
         keys: 'g b',
-        group: 'Navegación',
-        description: projectId
-          ? 'Ir al tablero del proyecto'
-          : 'Ir a Proyectos (no hay proyecto abierto)',
+        group: t.navigation,
+        description: projectId ? t.goBoard : t.goProjectsNoProject,
         run: go(boardPath),
       },
     ];

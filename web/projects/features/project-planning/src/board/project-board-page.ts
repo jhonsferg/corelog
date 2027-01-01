@@ -39,6 +39,7 @@ import {
   asApiError,
   dropNeighbors,
   boardSettingsErrorMessage,
+  injectMessages,
   projectAccessVariantOf,
   projectPath,
   sprintErrorMessage,
@@ -60,15 +61,16 @@ import { Message } from 'primeng/message';
 import { Skeleton } from 'primeng/skeleton';
 
 import { daysLeftOf, daysLeftText } from '../shared/planning-format';
+import { PLANNING_FORMAT_MESSAGES } from '../shared/planning-format.messages';
 import { trackProjectScope } from '../shared/project-scope';
 import { CompleteSprintDialog, CompleteSprintSummary } from '../sprints/complete-sprint-dialog';
 import { BoardCell, boardHeaders, boardRows, estimateText } from './board-grid';
+import { BOARD_GRID_MESSAGES } from './board-grid.messages';
 import { BoardSettingsDrawer } from './board-settings-drawer';
 import { BoardSprintChip, BoardToolbar } from './board-toolbar';
+import { PROJECT_BOARD_PAGE_MESSAGES } from './project-board-page.messages';
 
 const MIN_SUMMARY = 3;
-const LOAD_ERROR_MESSAGE =
-  'No se pudo cargar el tablero. Verifica que tengas acceso al proyecto e intenta de nuevo.';
 
 const EMPTY_SUMMARY: CompleteSprintSummary = {
   doneIssues: 0,
@@ -132,7 +134,12 @@ export class ProjectBoardPage {
   protected readonly isMobile = this.breakpoints.matches(PROJECT_MOBILE_QUERY);
   protected readonly view = this.store.view.value;
   protected readonly skeletonColumns = [0, 1, 2, 3];
-  protected readonly loadErrorMessage = LOAD_ERROR_MESSAGE;
+  protected readonly t = injectMessages(PROJECT_BOARD_PAGE_MESSAGES);
+  private readonly grid = injectMessages(BOARD_GRID_MESSAGES);
+  private readonly planning = injectMessages(PLANNING_FORMAT_MESSAGES);
+  protected get loadErrorMessage(): string {
+    return this.t().loadError;
+  }
   protected readonly unmappedId = UNMAPPED_COLUMN_ID;
 
   protected readonly scope = trackProjectScope(this.current, this.destroyRef, (projectId) => {
@@ -167,7 +174,7 @@ export class ProjectBoardPage {
     return {
       id: view.sprint.id,
       name: view.sprint.name,
-      remaining: daysLeftText(days),
+      remaining: daysLeftText(days, this.planning()),
       overdue: days !== null && days < 0,
     };
   });
@@ -178,7 +185,7 @@ export class ProjectBoardPage {
 
   protected readonly headers = computed(() => {
     const view = this.view();
-    return view ? boardHeaders(view, this.store.estimation()) : [];
+    return view ? boardHeaders(view, this.store.estimation(), this.grid()) : [];
   });
   private readonly mobileColumnState = signal<string | null>(null);
   protected readonly mobileColumnId = computed(() => {
@@ -194,7 +201,7 @@ export class ProjectBoardPage {
   protected readonly rows = computed(() => {
     const view = this.view();
     if (!view) return [];
-    const rows = boardRows(view);
+    const rows = boardRows(view, this.grid());
     const active = this.mobileColumnId();
     if (!this.isMobile() || !active) return rows;
     return rows.map((row) => ({
@@ -262,7 +269,7 @@ export class ProjectBoardPage {
   }
 
   protected estimateOf(estimate: number): string {
-    return estimateText(estimate, this.estimation());
+    return estimateText(estimate, this.estimation(), this.grid());
   }
 
   protected columnNameOf(columnId: string): string {
@@ -355,7 +362,7 @@ export class ProjectBoardPage {
   protected submitCreate(): void {
     const summary = this.draft().trim();
     if (summary.length < MIN_SUMMARY) {
-      this.createError.set('Escribe al menos 3 caracteres.');
+      this.createError.set(this.t().minSummary);
       return;
     }
     this.store.createCard(summary).subscribe({
@@ -363,7 +370,7 @@ export class ProjectBoardPage {
         this.draft.set('');
         this.createError.set(null);
       },
-      error: () => this.createError.set('No se pudo crear la incidencia. Intenta de nuevo.'),
+      error: () => this.createError.set(this.t().issueCreateError),
     });
   }
 
@@ -381,12 +388,12 @@ export class ProjectBoardPage {
           this.runner()?.run(match);
         } else {
           this.store.clearInputRequest();
-          this.notify.error('El flujo no tiene una transición disponible para ese movimiento.');
+          this.notify.error(this.t().transitionMissing);
         }
       },
       error: () => {
         this.store.clearInputRequest();
-        this.notify.error('No se pudo mover la incidencia. Intenta de nuevo.');
+        this.notify.error(this.t().moveError);
       },
     });
   }
@@ -419,7 +426,7 @@ export class ProjectBoardPage {
         });
         this.completeOpen.set(true);
       },
-      error: () => this.notify.error('No se pudo leer el sprint. Intenta de nuevo.'),
+      error: () => this.notify.error(this.t().readSprintError),
     });
   }
 
@@ -432,7 +439,7 @@ export class ProjectBoardPage {
       next: (result) => {
         this.completeBusy.set(false);
         this.completeOpen.set(false);
-        this.notify.success(`Sprint «${result.sprint.name}» completado`);
+        this.notify.success(this.t().sprintCompleted(result.sprint.name));
         this.sprintPlan.loadSprints(project.id);
         void this.router.navigateByUrl(projectPath(project, `sprints/${sprint.id}/report`));
       },
@@ -454,7 +461,7 @@ export class ProjectBoardPage {
   protected submitCreateBoard(): void {
     const name = this.newBoardName().trim();
     if (!name) {
-      this.createBoardError.set('Escribe un nombre.');
+      this.createBoardError.set(this.t().writeName);
       return;
     }
     this.store.createBoard({ name }).subscribe({
@@ -470,7 +477,7 @@ export class ProjectBoardPage {
       next: () => {
         this.deleteBoardBusy.set(false);
         this.deleteBoardOpen.set(false);
-        this.notify.success('Tablero eliminado');
+        this.notify.success(this.t().boardDeleted);
       },
       error: (error: unknown) => {
         this.deleteBoardBusy.set(false);

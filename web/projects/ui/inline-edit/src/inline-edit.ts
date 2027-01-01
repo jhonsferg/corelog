@@ -21,7 +21,10 @@ import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/f
 import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 
+import { injectMessages } from '@corelog/core';
 import { DateField, parseIsoDate } from '@corelog/ui/date-field';
+
+import { INLINE_EDIT_MESSAGES } from './inline-edit.messages';
 
 export type InlineEditType = 'text' | 'select' | 'date' | 'user';
 /**
@@ -36,9 +39,8 @@ export interface InlineEditOption {
   readonly label: string;
 }
 
-export const INLINE_EDIT_SAVE_ERROR =
-  'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.';
-const EMPTY_TEXT = 'Sin valor';
+/** Spanish fallback of a failed save, used when the error carries no message. */
+export const INLINE_EDIT_SAVE_ERROR = INLINE_EDIT_MESSAGES.es.saveError;
 
 /** Hint under the editor, or above it when there is no room below. */
 const HINT_POSITIONS: ConnectedPosition[] = [
@@ -58,9 +60,9 @@ function formatDisplayDate(iso: string): string {
 }
 
 /** Message of the error thrown by the save, or the generic message when it carries none. */
-function saveErrorMessage(error: unknown): string {
+function saveErrorMessage(error: unknown, fallback: string): string {
   const message = (error as { readonly message?: unknown } | null)?.message;
-  return typeof message === 'string' && message.trim() !== '' ? message : INLINE_EDIT_SAVE_ERROR;
+  return typeof message === 'string' && message.trim() !== '' ? message : fallback;
 }
 
 /**
@@ -83,6 +85,7 @@ function saveErrorMessage(error: unknown): string {
   ],
 })
 export class InlineEdit implements ControlValueAccessor {
+  protected readonly t = injectMessages(INLINE_EDIT_MESSAGES);
   protected readonly hintPositions = HINT_POSITIONS;
   /** Field name, for example "Título". Used as the accessible name of the editor. */
   readonly label = input.required<string>();
@@ -91,7 +94,8 @@ export class InlineEdit implements ControlValueAccessor {
   readonly value = model<string | null>(null);
   /** Options for select and user (user: value = id, label = name). */
   readonly options = input<InlineEditOption[]>([]);
-  readonly placeholder = input(EMPTY_TEXT);
+  /** Text shown when there is no value; the language's default when not set. */
+  readonly placeholder = input<string>();
   /** Look of the closed field. Use `lozenge` or `field` for values that are chosen from a list (status, priority). */
   readonly appearance = input<InlineEditAppearance>('text');
   /** Color of the `lozenge` appearance. */
@@ -129,7 +133,7 @@ export class InlineEdit implements ControlValueAccessor {
   protected readonly shownText = computed(() => {
     const shown = this.shown();
     if (shown === null || shown === undefined) {
-      return this.placeholder();
+      return this.placeholder() ?? this.t().placeholder;
     }
     if (this.type() === 'date') {
       return formatDisplayDate(shown);
@@ -234,7 +238,7 @@ export class InlineEdit implements ControlValueAccessor {
       this.value.set(next);
       this.onChangeFn(next);
     } catch (error) {
-      this.error.set(saveErrorMessage(error));
+      this.error.set(saveErrorMessage(error, this.t().saveError));
     } finally {
       this.pendingValue.set(undefined);
     }

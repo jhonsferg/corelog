@@ -1,12 +1,14 @@
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { CatalogItem, CatalogKind } from '@corelog/core';
+import { CatalogItem, CatalogKind, injectMessages } from '@corelog/core';
 import { CatalogIcon } from '@corelog/ui/catalog-icon';
 import { EmptyState } from '@corelog/ui/empty-state';
 import { AppTooltip } from '@corelog/ui/tooltip';
 import { Button } from 'primeng/button';
 
-import { CATALOG_COPY, hierarchyText, protectedReason, usageText } from './catalog-copy';
+import { catalogCopy, hierarchyText, protectedReason, usageText } from './catalog-copy';
+import { CATALOG_COPY_MESSAGES, CATALOG_HELPER_MESSAGES } from './catalog-copy.messages';
+import { CATALOG_TABLE_MESSAGES } from './catalog-table.messages';
 
 /**
  * Ordered list of one catalog. Rows are reordered by dragging the handle or with the move up and move
@@ -33,14 +35,23 @@ export class CatalogTable {
   readonly deleteRequested = output<CatalogItem>();
   readonly createRequested = output<void>();
 
-  protected readonly copy = computed(() => CATALOG_COPY[this.kind()]);
+  protected readonly t = injectMessages(CATALOG_TABLE_MESSAGES);
+  private readonly catalogTexts = injectMessages(CATALOG_COPY_MESSAGES);
+  private readonly helperTexts = injectMessages(CATALOG_HELPER_MESSAGES);
+
+  protected readonly copy = computed(() => catalogCopy(this.kind(), this.catalogTexts()));
   protected readonly reorderDisabled = computed(() => !this.canManage() || this.busy());
 
-  protected readonly usageText = usageText;
-  protected readonly hierarchyText = hierarchyText;
+  protected usage(count: number): string {
+    return usageText(count, this.helperTexts());
+  }
+
+  protected hierarchy(item: CatalogItem): string | null {
+    return hierarchyText(item, this.helperTexts());
+  }
 
   protected deleteReason(item: CatalogItem): string | null {
-    return protectedReason(this.kind(), item, this.items().length);
+    return protectedReason(this.kind(), item, this.items().length, this.helperTexts());
   }
 
   protected drop(event: CdkDragDrop<unknown>): void {

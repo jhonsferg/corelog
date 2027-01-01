@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { SavedQuery } from '@corelog/core';
+import { type SavedQuery, injectMessages } from '@corelog/core';
 import { AppTooltip } from '@corelog/ui/tooltip';
+
+import { FILTERS_SIDEBAR_MESSAGES } from './filters-sidebar.messages';
 
 interface FilterGroup {
   readonly key: string;
@@ -25,16 +27,25 @@ export class FiltersSidebar {
   readonly select = output<SavedQuery>();
   readonly toggleSubscription = output<SavedQuery>();
 
+  protected readonly t = injectMessages(FILTERS_SIDEBAR_MESSAGES);
+
   protected readonly groups = computed<FilterGroup[]>(() => {
     const all = this.filters();
+    const texts = this.t();
     const groups: FilterGroup[] = [
-      { key: 'mine', title: 'Mis filtros', filters: all.filter((f) => f.access === 'owner') },
+      { key: 'mine', title: texts.mine, filters: all.filter((f) => f.access === 'owner') },
       {
         key: 'shared',
-        title: 'Compartidos conmigo',
+        title: texts.shared,
         filters: all.filter((f) => f.access !== 'owner'),
       },
     ];
     return groups.filter((group) => group.filters.length > 0);
   });
+
+  /** Label of the subscription button for one saved filter. */
+  protected bellLabel(filter: SavedQuery): string {
+    const texts = this.t();
+    return (filter.isSubscribed ? texts.unsubscribeLabel : texts.subscribeLabel) + filter.name;
+  }
 }

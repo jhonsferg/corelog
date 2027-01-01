@@ -1,4 +1,5 @@
 import { OrgRole, OrgWhoCan } from '../models/organization.model';
+import { defineMessages } from '../i18n/language.service';
 
 /** Upper bound of the organization logo, as enforced by the API (PUT /organizations/{id}/logo). */
 export const LOGO_MAX_BYTES = 2 * 1024 * 1024;
@@ -9,16 +10,38 @@ export function canManageOrg(role: OrgRole | null | undefined): boolean {
   return role === 'owner' || role === 'admin';
 }
 
-/** Spanish message for a logo file that the API would reject, or null when the file is acceptable. */
-export function validateLogoFile(file: {
+export interface LogoErrorTexts {
   readonly type: string;
-  readonly size: number;
-}): string | null {
+  readonly size: string;
+}
+
+export const LOGO_ERROR_MESSAGES = defineMessages<LogoErrorTexts>(
+  {
+    type: 'Formato no admitido. Usa una imagen PNG, JPEG o WebP.',
+    size: 'La imagen supera el tamaño máximo de 2 MB.',
+  },
+  {
+    type: 'Unsupported format. Use a PNG, JPEG or WebP image.',
+    size: 'The image is larger than the 2 MB maximum size.',
+  },
+);
+
+/**
+ * Client-side check of a logo file that the API would reject. Returns a message, or null when the
+ * file is acceptable. Spanish by default.
+ */
+export function validateLogoFile(
+  file: {
+    readonly type: string;
+    readonly size: number;
+  },
+  texts: LogoErrorTexts = LOGO_ERROR_MESSAGES.es,
+): string | null {
   if (!LOGO_MIME_TYPES.includes(file.type)) {
-    return 'Formato no admitido. Usa una imagen PNG, JPEG o WebP.';
+    return texts.type;
   }
   if (file.size > LOGO_MAX_BYTES) {
-    return 'La imagen supera el tamaño máximo de 2 MB.';
+    return texts.size;
   }
   return null;
 }
@@ -38,7 +61,9 @@ export function canViewMembers(role: OrgRole | null | undefined): boolean {
   return role === 'owner' || role === 'admin' || role === 'member';
 }
 
-/** Roles the actor may assign to the target. Never to self (the API answers org.self_role_change). */
+/**
+ * Roles the actor may assign to the target. Never to self (the API answers org.self_role_change).
+ */
 export function assignableRoles(
   actor: OrgRole | null | undefined,
   target: OrgRole,
@@ -84,28 +109,42 @@ export function invitableRoles(actor: OrgRole | null | undefined): OrgRole[] {
 
 export interface CreateProjectRights {
   readonly allowed: boolean;
-  /** Spanish explanation shown when creation is not allowed. */
+  /** Explanation shown when creation is not allowed, in the texts given. */
   readonly reason: string | null;
 }
 
+export interface CreateProjectRightsTexts {
+  readonly guest: string;
+  readonly onlyAdmins: string;
+}
+
+export const CREATE_PROJECT_RIGHTS_MESSAGES = defineMessages<CreateProjectRightsTexts>(
+  {
+    guest: 'Los invitados no pueden crear proyectos.',
+    onlyAdmins: 'Solo los administradores de la organización pueden crear proyectos.',
+  },
+  {
+    guest: 'Guests cannot create projects.',
+    onlyAdmins: 'Only organization administrators can create projects.',
+  },
+);
+
 /**
  * Who may create projects: global admins, organization owners and admins, and organization members
- * when the organization policy opens creation to members.
+ * when the organization policy opens creation to members. Spanish reasons by default.
  */
 export function createProjectRights(
   globalRole: string | null | undefined,
   orgRole: OrgRole | null | undefined,
   policy: OrgWhoCan | null | undefined,
+  texts: CreateProjectRightsTexts = CREATE_PROJECT_RIGHTS_MESSAGES.es,
 ): CreateProjectRights {
   if (globalRole === 'admin' || orgRole === 'owner' || orgRole === 'admin') {
     return { allowed: true, reason: null };
   }
   if (orgRole === 'member' && policy === 'members') return { allowed: true, reason: null };
   if (orgRole === 'guest') {
-    return { allowed: false, reason: 'Los invitados no pueden crear proyectos.' };
+    return { allowed: false, reason: texts.guest };
   }
-  return {
-    allowed: false,
-    reason: 'Solo los administradores de la organización pueden crear proyectos.',
-  };
+  return { allowed: false, reason: texts.onlyAdmins };
 }

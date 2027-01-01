@@ -1,4 +1,7 @@
 import { Routes } from '@angular/router';
+import { injectMessages } from '@corelog/core';
+
+import { AUDIT_ROUTE_MESSAGES } from './audit.messages';
 
 /**
  * Audit log pages. The organization log is mounted by the admin app under /organization/audit and the platform
@@ -7,7 +10,7 @@ import { Routes } from '@angular/router';
 export const ORG_AUDIT_ROUTES: Routes = [
   {
     path: '',
-    title: 'Auditoría',
+    title: () => injectMessages(AUDIT_ROUTE_MESSAGES)().organization,
     data: { scope: 'organization' },
     loadComponent: () => import('./audit-page/audit-page').then((m) => m.AuditPage),
   },
@@ -16,7 +19,7 @@ export const ORG_AUDIT_ROUTES: Routes = [
 export const PLATFORM_AUDIT_ROUTES: Routes = [
   {
     path: '',
-    title: 'Auditoría de la plataforma',
+    title: () => injectMessages(AUDIT_ROUTE_MESSAGES)().platform,
     data: { scope: 'platform' },
     loadComponent: () => import('./audit-page/audit-page').then((m) => m.AuditPage),
   },

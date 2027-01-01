@@ -1,6 +1,6 @@
-<nav class="stepper" [attr.aria-label]="label()">
+<nav class="stepper" [attr.aria-label]="label() ?? t().label">
   <p class="stepper__summary">
-    <span class="stepper__count">Paso {{ current() + 1 }} de {{ total() }}</span>
+    <span class="stepper__count">{{ t().stepOf(current() + 1, total()) }}</span>
     <span class="stepper__name">{{ steps()[current()].label }}</span>
   </p>
   <div class="stepper__bar" aria-hidden="true">
@@ -25,7 +25,7 @@
               ><i class="pi pi-check stepper__check"></i
             ></span>
             <span class="stepper__label"
-              ><span class="stepper__sr">Paso {{ i + 1 }} completado: volver a </span
+              ><span class="stepper__sr">{{ t().doneBack(i + 1) }}</span
               >{{ step.label }}</span
             >
           </button>
@@ -40,7 +40,7 @@
             </span>
             <span class="stepper__label">
               @if (i === current()) {
-                <span class="stepper__sr">Paso {{ i + 1 }} de {{ total() }}: </span>
+                <span class="stepper__sr">{{ t().stepOf(i + 1, total()) }}: </span>
               }
               {{ step.label }}
             </span>

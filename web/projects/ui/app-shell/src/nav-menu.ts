@@ -1,11 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { injectMessages } from '@corelog/core';
 import { ProjectAvatar } from '@corelog/ui/project-avatar';
 
 import { DropdownMenu } from './dropdown-menu';
 import type { MenuEntry } from './menu-model';
 import type { NavMenu as NavMenuModel } from './navigation';
+import { NAV_MESSAGES, navLabel } from './navigation.messages';
 import { ShellIcon } from './shell-icon';
 import { ShellMenuData } from './shell-menu-data';
 
@@ -30,12 +32,16 @@ export function hrefOf(entry: MenuEntry): string {
 })
 export class TopMenu {
   private readonly data = inject(ShellMenuData);
+  protected readonly t = injectMessages(NAV_MESSAGES);
 
   readonly menu = input.required<NavMenuModel>();
   /** Path of the page in view, to mark the menu of the current area. */
   readonly currentPath = input('');
 
   protected readonly open = signal(false);
+  protected readonly label = computed(() =>
+    navLabel(this.t().labels, this.menu().key, this.menu().label),
+  );
   protected readonly model = computed(() => this.data.modelOf(this.menu()));
   protected readonly active = computed(() => {
     const path = this.menu().path;

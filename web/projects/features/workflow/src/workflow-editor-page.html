@@ -10,16 +10,13 @@
   } @else if (draft()) {
     <header class="workflow-page__intro">
       <div>
-        <h2 class="workflow-page__title">Flujo de trabajo</h2>
-        <p class="workflow-page__lead">
-          Define los estados por los que pasa una incidencia y las transiciones permitidas entre
-          ellos.
-        </p>
+        <h2 class="workflow-page__title">{{ t().title }}</h2>
+        <p class="workflow-page__lead">{{ t().lead }}</p>
       </div>
       @if (canEdit()) {
         <p-button
           icon="pi pi-refresh"
-          label="Restaurar plantilla"
+          [label]="t().restoreTemplate"
           severity="secondary"
           [outlined]="true"
           data-testid="workflow-templates"
@@ -32,8 +29,8 @@
     @if (!canEdit()) {
       <p-message severity="info" [closable]="false" data-testid="workflow-readonly">
         <span class="workflow-page__notice">
-          <strong>Solo lectura</strong>
-          <span>Solo quienes gestionan el flujo de trabajo pueden cambiarlo.</span>
+          <strong>{{ t().readonlyTitle }}</strong>
+          <span>{{ t().readonlyText }}</span>
         </span>
       </p-message>
     }
@@ -41,13 +38,10 @@
     @if (conflict()) {
       <p-message severity="warn" [closable]="false" role="alert" data-testid="workflow-conflict">
         <span class="workflow-page__notice">
-          <strong>El flujo cambió mientras lo editabas</strong>
-          <span
-            >Alguien guardó una versión nueva. Recarga para ver sus cambios; los tuyos se
-            descartarán.</span
-          >
+          <strong>{{ t().conflictTitle }}</strong>
+          <span>{{ t().conflictText }}</span>
           <p-button
-            label="Recargar"
+            [label]="t().reload"
             size="small"
             severity="secondary"
             [outlined]="true"
@@ -67,26 +61,24 @@
       <div class="workflow-page__dirty" role="status" data-testid="workflow-dirty">
         <span class="workflow-page__dirty-text">
           @if (store.dirty()) {
-            <i class="pi pi-pencil" aria-hidden="true"></i> Tienes cambios sin guardar.
+            <i class="pi pi-pencil" aria-hidden="true"></i> {{ t().unsaved }}
           } @else {
-            <i class="pi pi-check" aria-hidden="true"></i> Sin cambios pendientes.
+            <i class="pi pi-check" aria-hidden="true"></i> {{ t().noPending }}
           }
           @if (validated() === 'valid') {
-            <strong class="workflow-page__ok" data-testid="workflow-valid"
-              >El flujo es válido.</strong
-            >
+            <strong class="workflow-page__ok" data-testid="workflow-valid">{{ t().valid }}</strong>
           }
         </span>
         <span class="workflow-page__dirty-actions">
           <p-button
-            label="Descartar"
+            [label]="t().discard"
             severity="secondary"
             [text]="true"
             [disabled]="busy() || !store.dirty()"
             (onClick)="discard()"
           />
           <p-button
-            label="Validar"
+            [label]="t().validate"
             severity="secondary"
             [outlined]="true"
             data-testid="workflow-validate"
@@ -95,7 +87,7 @@
             (onClick)="validate()"
           />
           <p-button
-            label="Guardar"
+            [label]="t().save"
             data-testid="workflow-save"
             [loading]="store.saving()"
             [disabled]="busy() || !store.dirty()"
@@ -127,7 +119,7 @@
     }
 
     <div class="workflow-page__layout" [class.workflow-page__layout--diagram]="tab() === 'diagram'">
-      <app-section title="Estados" class="workflow-page__statuses" [fill]="false">
+      <app-section [title]="t().statuses" class="workflow-page__statuses" [fill]="false">
         <app-workflow-status-list
           [statuses]="statuses()"
           [initialRef]="draft()?.initialRef ?? ''"
@@ -145,8 +137,8 @@
         />
       </app-section>
 
-      <app-section title="Transiciones" class="workflow-page__main">
-        <div class="workflow-page__tabs" role="tablist" aria-label="Vista del flujo">
+      <app-section [title]="t().transitions" class="workflow-page__main">
+        <div class="workflow-page__tabs" role="tablist" [attr.aria-label]="t().viewLabel">
           <button
             type="button"
             role="tab"
@@ -160,7 +152,7 @@
             (click)="setTab('table')"
             (keydown)="onTabKeydown($event)"
           >
-            Tabla
+            {{ t().tableTab }}
           </button>
           <button
             type="button"
@@ -175,7 +167,7 @@
             (click)="setTab('diagram')"
             (keydown)="onTabKeydown($event)"
           >
-            Diagrama
+            {{ t().diagramTab }}
           </button>
         </div>
 
@@ -229,7 +221,7 @@
       [requirements]="pending.requirements"
       [targets]="mappingTargets()"
       [busy]="busy()"
-      [confirmLabel]="pending.purpose === 'remove' ? 'Quitar el estado' : 'Continuar'"
+      [confirmLabel]="pending.purpose === 'remove' ? t().removeStatusAction : t().continueAction"
       (confirmed)="confirmMapping($event)"
       (closeRequested)="closeMapping()"
     />

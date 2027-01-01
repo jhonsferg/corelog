@@ -19,12 +19,14 @@ import {
   PALETTE_SEARCH_DEBOUNCE_MS,
   SEARCH_MIN_CHARS,
   getRecent,
+  injectMessages,
   type RecentItem,
   type SearchHit,
 } from '@corelog/core';
 
 import { MarkText } from '@corelog/ui/mark-text';
 
+import { COMMAND_PALETTE_MESSAGES } from './command-palette.messages';
 import { CommandRegistry, type Command, type CommandGroup } from './command-registry';
 import { groupHits, highlightSegments, matchesQuery, type HitGroup } from './groups';
 
@@ -115,6 +117,7 @@ export class CommandPalette {
   /** Emits the typed text when the user asks for every result in the navigator. */
   readonly openAll = output<string>();
 
+  protected readonly t = injectMessages(COMMAND_PALETTE_MESSAGES);
   protected readonly listId = `command-palette-list-${nextPaletteId++}`;
   protected readonly sectionIcon = SECTION_ICON;
   protected readonly minChars = SEARCH_MIN_CHARS;
@@ -163,7 +166,7 @@ export class CommandPalette {
       options.push({
         key: 'search-all',
         section: 'Búsqueda',
-        title: `Ver todos los resultados de «${term}»`,
+        title: this.t().searchAll(term),
         run: () => this.openAll.emit(term),
       });
     }
@@ -194,8 +197,10 @@ export class CommandPalette {
     const options = this.options();
     const safeActive = this.safeActive();
     const term = this.term();
+    const labels = this.t().sections;
     return SECTION_ORDER.map((name) => ({
       name,
+      label: labels[name],
       items: options
         .map((option, index) => ({
           option,

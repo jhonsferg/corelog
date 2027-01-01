@@ -5,6 +5,7 @@ import {
   NotificationStore,
   NotificationStream,
   SecurityAlertActions,
+  injectMessages,
   type AppNotification,
   type NotificationAction,
 } from '@corelog/core';
@@ -12,6 +13,7 @@ import { OverlayBadge } from 'primeng/overlaybadge';
 import { AppTooltip } from '@corelog/ui/tooltip';
 import { Popover } from 'primeng/popover';
 
+import { NOTIFICATIONS_BELL_MESSAGES } from './notifications-bell.messages';
 import { ShellIcon } from './shell-icon';
 
 /** Bell with the unread counter, the notification list and the mark-all action. */
@@ -28,6 +30,7 @@ export class NotificationsBell {
   private readonly stream = inject(NotificationStream);
   private readonly securityActions = inject(SecurityAlertActions);
 
+  protected readonly t = injectMessages(NOTIFICATIONS_BELL_MESSAGES);
   protected readonly count = this.store.unreadCount;
   protected readonly items = this.store.items;
   protected readonly badgeValue = computed(() => {
@@ -36,7 +39,8 @@ export class NotificationsBell {
   });
   protected readonly label = computed(() => {
     const count = this.count();
-    return count > 0 ? `Notificaciones, ${count} sin leer` : 'Notificaciones';
+    const texts = this.t();
+    return count > 0 ? texts.unread(count) : texts.notifications;
   });
 
   constructor() {

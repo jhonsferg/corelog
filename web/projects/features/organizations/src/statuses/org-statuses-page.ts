@@ -21,12 +21,14 @@ import {
   OrganizationStore,
   StatusCatalogStore,
   WORKFLOW_CATEGORIES,
-  WORKFLOW_CATEGORY_LABELS,
+  WORKFLOW_CATEGORY_LABEL_MESSAGES,
   WorkflowCategory,
   canManageOrg,
+  injectMessages,
   isApiError,
   workflowCategoryVisual,
   workflowErrorMessage,
+  WORKFLOW_ERROR_MESSAGES,
 } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { EmptyState } from '@corelog/ui/empty-state';
@@ -35,17 +37,14 @@ import { FieldControl, FieldRow } from '@corelog/ui/field-row';
 import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
 import { PageContainer } from '@corelog/ui/page-container';
 import { PageHeader, PageHeaderActions } from '@corelog/ui/page-header';
-import { SelectField, SelectFieldOption } from '@corelog/ui/select-field';
+import { SelectField, type SelectFieldOption } from '@corelog/ui/select-field';
 import { Section } from '@corelog/ui/section';
 import { AppTooltip } from '@corelog/ui/tooltip';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
 
-const CATEGORY_OPTIONS: readonly SelectFieldOption[] = WORKFLOW_CATEGORIES.map((value) => ({
-  value,
-  label: WORKFLOW_CATEGORY_LABELS[value],
-}));
+import { ORG_STATUSES_PAGE_MESSAGES } from './org-statuses-page.messages';
 
 /**
  * Status catalog of the organization: name and category of every status the project workflows can use.
@@ -85,15 +84,20 @@ export class OrgStatusesPage {
   private readonly orgs = inject(OrganizationStore);
   private readonly notify = inject(NotificationService);
 
-  protected readonly categoryOptions = CATEGORY_OPTIONS;
-  protected readonly labels = WORKFLOW_CATEGORY_LABELS;
+  protected readonly t = injectMessages(ORG_STATUSES_PAGE_MESSAGES);
+  private readonly workflowTexts = injectMessages(WORKFLOW_ERROR_MESSAGES);
+
+  protected readonly categoryOptions = computed(() =>
+    WORKFLOW_CATEGORIES.map((value) => ({ value, label: this.labels()[value] })),
+  );
+  protected readonly labels = injectMessages(WORKFLOW_CATEGORY_LABEL_MESSAGES);
   protected readonly visual = workflowCategoryVisual;
 
   protected readonly statuses = this.store.statuses;
   protected readonly canManage = computed(() => canManageOrg(this.orgs.currentRole()));
   protected readonly subtitle = computed(() => {
     const org = this.orgs.currentOrg();
-    return org ? `Estados de ${org.name}` : undefined;
+    return org ? this.t().subtitleOf(org.name) : undefined;
   });
   protected readonly loading = computed(() => this.store.loading() && !this.store.loaded());
   protected readonly loadError = computed(() => (this.store.loaded() ? null : this.store.error()));
@@ -113,10 +117,10 @@ export class OrgStatusesPage {
     }),
     category: new FormControl<WorkflowCategory>('todo', { nonNullable: true }),
   });
-  protected readonly nameMessages = {
-    required: 'Escribe un nombre.',
-    maxlength: 'El nombre es demasiado largo.',
-  };
+  protected readonly nameMessages = computed(() => ({
+    required: this.t().nameRequired,
+    maxlength: this.t().nameTooLong,
+  }));
 
   protected readonly deleteOpen = signal(false);
   protected readonly deleting = signal<OrganizationStatus | null>(null);
@@ -174,13 +178,13 @@ export class OrgStatusesPage {
       next: (saved) => {
         this.busy.set(false);
         this.formOpen.set(false);
-        this.notify.success(
-          item ? `Se guardaron los cambios de ${saved.name}` : `Se creó ${saved.name}`,
-        );
+        this.notify.success(item ? this.t().saved(saved.name) : this.t().created(saved.name));
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.formError.set(workflowErrorMessage(error, 'No se pudo guardar. Inténtalo de nuevo.'));
+        this.formError.set(
+          workflowErrorMessage(error, this.t().saveFallback, this.workflowTexts()),
+        );
       },
     });
   }
@@ -218,7 +222,7 @@ export class OrgStatusesPage {
       next: () => {
         this.busy.set(false);
         this.deleteOpen.set(false);
-        this.notify.success(`Se eliminó ${status.name}`);
+        this.notify.success(this.t().deleted(status.name));
       },
       error: (error: unknown) => {
         this.busy.set(false);
@@ -226,7 +230,7 @@ export class OrgStatusesPage {
           this.deleteNeedsTarget.set(true);
         }
         this.deleteError.set(
-          workflowErrorMessage(error, 'No se pudo eliminar. Inténtalo de nuevo.'),
+          workflowErrorMessage(error, this.t().deleteFallback, this.workflowTexts()),
         );
       },
     });
@@ -249,11 +253,13 @@ export class OrgStatusesPage {
     this.store.reorder(ids).subscribe({
       next: () => {
         this.busy.set(false);
-        this.announcement.set('Orden actualizado');
+        this.announcement.set(this.t().orderUpdated);
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.listError.set(workflowErrorMessage(error, 'No se pudo cambiar el orden.'));
+        this.listError.set(
+          workflowErrorMessage(error, this.t().reorderFallback, this.workflowTexts()),
+        );
       },
     });
   }

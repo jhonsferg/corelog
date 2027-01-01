@@ -1,5 +1,7 @@
 import { BasicFilters, EMPTY_BASIC_FILTERS } from '@corelog/core';
 
+import { NavigatorFieldTitles } from './navigator-state.messages';
+
 export type NavigatorMode = 'basic' | 'advanced';
 
 /** Column of the results table that the user can show or hide. */
@@ -8,21 +10,27 @@ export interface NavigatorColumn {
   readonly title: string;
 }
 
-export const NAVIGATOR_COLUMNS: readonly NavigatorColumn[] = [
-  { key: 'key', title: 'Clave' },
-  { key: 'summary', title: 'Resumen' },
-  { key: 'type', title: 'Tipo' },
-  { key: 'status', title: 'Estado' },
-  { key: 'priority', title: 'Prioridad' },
-  { key: 'assignee', title: 'Responsable' },
-  { key: 'reporter', title: 'Informante' },
-  { key: 'project', title: 'Proyecto' },
-  { key: 'labels', title: 'Etiquetas' },
-  { key: 'points', title: 'Puntos' },
-  { key: 'due', title: 'Vencimiento' },
-  { key: 'created', title: 'Creada' },
-  { key: 'updated', title: 'Actualizada' },
+/** Keys of the results table columns, in table order. */
+const COLUMN_KEYS: ReadonlyArray<keyof NavigatorFieldTitles> = [
+  'key',
+  'summary',
+  'type',
+  'status',
+  'priority',
+  'assignee',
+  'reporter',
+  'project',
+  'labels',
+  'points',
+  'due',
+  'created',
+  'updated',
 ];
+
+/** The results table columns in table order, titled in the current language. */
+export function navigatorColumns(titles: NavigatorFieldTitles): NavigatorColumn[] {
+  return COLUMN_KEYS.map((key) => ({ key, title: titles[key] }));
+}
 
 export const DEFAULT_COLUMNS: readonly string[] = [
   'key',
@@ -33,17 +41,24 @@ export const DEFAULT_COLUMNS: readonly string[] = [
   'updated',
 ];
 
-/** Fields the results can be sorted by, with the CoreQL field name. */
-export const SORT_FIELDS: ReadonlyArray<{ readonly value: string; readonly label: string }> = [
-  { value: 'updated', label: 'Actualizada' },
-  { value: 'created', label: 'Creada' },
-  { value: 'key', label: 'Clave' },
-  { value: 'priority', label: 'Prioridad' },
-  { value: 'status', label: 'Estado' },
-  { value: 'assignee', label: 'Responsable' },
-  { value: 'summary', label: 'Resumen' },
-  { value: 'due', label: 'Vencimiento' },
+/** Keys the results can be sorted by, in the order of the sort menu. */
+const SORT_FIELD_KEYS: ReadonlyArray<keyof NavigatorFieldTitles> = [
+  'updated',
+  'created',
+  'key',
+  'priority',
+  'status',
+  'assignee',
+  'summary',
+  'due',
 ];
+
+/** Fields the results can be sorted by: the CoreQL field name and its label in the language. */
+export function sortFields(
+  titles: NavigatorFieldTitles,
+): ReadonlyArray<{ readonly value: string; readonly label: string }> {
+  return SORT_FIELD_KEYS.map((value) => ({ value, label: titles[value] }));
+}
 
 export const DEFAULT_ORDER = 'updated DESC';
 
@@ -118,7 +133,7 @@ export const BASIC_PARAM_NAMES: readonly string[] = Object.values(FILTER_PARAMS)
 
 /** Valid column keys from a comma list; falls back to the defaults when none is valid. */
 export function parseColumns(value: string | null | undefined): string[] {
-  const known = new Set(NAVIGATOR_COLUMNS.map((column) => column.key));
+  const known = new Set<string>(COLUMN_KEYS);
   const picked = (value ?? '').split(',').filter((key) => known.has(key));
   return picked.length > 0 ? picked : [...DEFAULT_COLUMNS];
 }
@@ -126,7 +141,7 @@ export function parseColumns(value: string | null | undefined): string[] {
 /** Columns in table order, always with the summary so a row stays recognizable. */
 export function orderedColumns(keys: readonly string[]): string[] {
   const wanted = new Set([...keys, 'summary']);
-  return NAVIGATOR_COLUMNS.map((column) => column.key).filter((key) => wanted.has(key));
+  return COLUMN_KEYS.filter((key) => wanted.has(key));
 }
 
 /** Escapes a value for a CSV cell. */

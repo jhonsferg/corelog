@@ -12,6 +12,7 @@ import {
   ApiTokenApiService,
   NotificationService,
   asApiError,
+  injectMessages,
   type ApiToken,
   type ApiTokenScope,
 } from '@corelog/core';
@@ -27,14 +28,8 @@ import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { firstValueFrom } from 'rxjs';
 
-import {
-  SCOPE_LABELS,
-  TOKEN_STATE_LABELS,
-  expiryFromDate,
-  tokenState,
-  tomorrow,
-  type TokenState,
-} from './token-state';
+import { API_TOKENS_MESSAGES } from './api-tokens-section.messages';
+import { expiryFromDate, tokenState, tomorrow, type TokenState } from './token-state';
 
 type LoadStatus = 'loading' | 'ready' | 'error';
 
@@ -74,6 +69,7 @@ export class ApiTokensSection {
   private readonly api = inject(ApiTokenApiService);
   private readonly notifications = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly t = injectMessages(API_TOKENS_MESSAGES);
 
   protected readonly status = signal<LoadStatus>('loading');
   protected readonly tokens = signal<readonly ApiToken[]>([]);
@@ -101,9 +97,6 @@ export class ApiTokensSection {
     scope: new FormControl<ApiTokenScope>('read', { nonNullable: true }),
     expires: new FormControl('', { nonNullable: true }),
   });
-
-  protected readonly scopeLabels = SCOPE_LABELS;
-  protected readonly stateLabels = TOKEN_STATE_LABELS;
 
   constructor() {
     this.load();
@@ -185,7 +178,7 @@ export class ApiTokensSection {
           ? list.map((t) => (t.id === token.id ? { ...t, revokedAt: new Date().toISOString() } : t))
           : list.filter((t) => t.id !== token.id),
       );
-      this.notifications.success(`El token «${token.name}» quedó revocado.`);
+      this.notifications.success(this.t().revoked(token.name));
       this.revoking.set(null);
     } catch (error) {
       this.notifications.error(error);
@@ -195,10 +188,11 @@ export class ApiTokensSection {
   }
 
   protected scopeText(token: ApiToken): string {
+    const scopes = this.t().scopes;
     return token.scopes.includes('admin')
-      ? SCOPE_LABELS.admin
+      ? scopes.admin
       : token.scopes.includes('write')
-        ? SCOPE_LABELS.write
-        : SCOPE_LABELS.read;
+        ? scopes.write
+        : scopes.read;
   }
 }

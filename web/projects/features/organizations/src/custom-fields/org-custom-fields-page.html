@@ -1,14 +1,10 @@
 <app-page-container variant="wide" pageName="org-custom-fields" [ready]="!loading()">
-  <app-page-header
-    banner="settings"
-    title="Campos personalizados"
-    subtitle="Datos adicionales que tus incidencias pueden pedir según el proyecto y el tipo."
-  >
+  <app-page-header banner="settings" [title]="t().title" [subtitle]="t().subtitle">
     @if (canManage() && !loadError()) {
       <div appPageHeaderActions>
         <p-button
           icon="pi pi-plus"
-          label="Crear campo"
+          [label]="t().createField"
           data-testid="custom-field-create"
           (onClick)="openCreate()"
         />
@@ -18,7 +14,7 @@
 
   @if (!canManage()) {
     <p-message severity="info" [closable]="false">
-      <strong>Solo lectura.</strong> Solo los administradores pueden cambiar los campos.
+      <strong>{{ t().readOnlyStrong }}</strong> {{ t().readOnlyBody }}
     </p-message>
   }
 
@@ -27,18 +23,15 @@
   } @else if (loading()) {
     <app-loading-skeleton variant="card" />
   } @else if (fields().length === 0) {
-    <app-empty-state
-      title="Aún no hay campos personalizados"
-      description="Crea un campo y define en qué proyectos y tipos de incidencia se usa."
-    />
+    <app-empty-state [title]="t().emptyTitle" [description]="t().emptyHint" />
   } @else {
-    <app-section title="Campos">
+    <app-section [title]="t().fieldsSection">
       <ul class="org-custom-fields__list">
         @for (field of fields(); track field.id) {
           <li class="org-custom-fields__item" data-testid="custom-field-item">
             <div class="org-custom-fields__main">
               <span class="org-custom-fields__name">{{ field.name }}</span>
-              <span class="org-custom-fields__type">{{ typeLabels[field.type] }}</span>
+              <span class="org-custom-fields__type">{{ typeLabels()[field.type] }}</span>
               @if (field.description) {
                 <p class="org-custom-fields__muted">{{ field.description }}</p>
               }
@@ -47,7 +40,7 @@
             @if (canManage()) {
               <div class="org-custom-fields__actions">
                 <p-button
-                  label="Contextos"
+                  [label]="t().contexts"
                   severity="secondary"
                   [outlined]="true"
                   class="touch-target"
@@ -58,7 +51,7 @@
                   severity="secondary"
                   [text]="true"
                   class="touch-target"
-                  [ariaLabel]="'Editar ' + field.name"
+                  [ariaLabel]="t().editOf(field.name)"
                   (onClick)="openEdit(field)"
                 />
                 <p-button
@@ -66,7 +59,7 @@
                   severity="danger"
                   [text]="true"
                   class="touch-target"
-                  [ariaLabel]="'Eliminar ' + field.name"
+                  [ariaLabel]="t().removeOf(field.name)"
                   (onClick)="deleting.set(field)"
                 />
               </div>
@@ -80,7 +73,7 @@
 
 <app-dialog
   size="md"
-  [heading]="editing() ? 'Editar campo' : 'Crear campo'"
+  [heading]="editing() ? t().editField : t().createField"
   [open]="formOpen()"
   (closeRequested)="closeForm()"
 >
@@ -88,7 +81,7 @@
     @if (formError(); as message) {
       <p-message severity="error" [closable]="false" role="alert">{{ message }}</p-message>
     }
-    <app-field-row #nameRow label="Nombre" [required]="true">
+    <app-field-row #nameRow [label]="t().nameLabel" [required]="true">
       <input
         data-autofocus
         class="org-custom-fields__input"
@@ -100,7 +93,7 @@
         (ngModelChange)="name.set($event)"
       />
     </app-field-row>
-    <app-field-row #descRow label="Descripción" [optional]="true">
+    <app-field-row #descRow [label]="t().descriptionLabel" [optional]="true">
       <input
         class="org-custom-fields__input"
         type="text"
@@ -111,13 +104,13 @@
         (ngModelChange)="description.set($event)"
       />
     </app-field-row>
-    <app-field-row #typeRow label="Tipo de campo" [required]="true">
+    <app-field-row #typeRow [label]="t().typeLabel" [required]="true">
       <app-select-field
         [inputId]="typeRow.controlId"
-        ariaLabel="Tipo de campo"
-        [options]="typeOptions"
+        [ariaLabel]="t().typeLabel"
+        [options]="typeOptions()"
         [disabled]="editing() !== null"
-        disabledReason="El tipo no se puede cambiar una vez creado el campo."
+        [disabledReason]="t().typeLocked"
         [ngModel]="type()"
         [ngModelOptions]="{ standalone: true }"
         (ngModelChange)="type.set($event)"
@@ -126,21 +119,21 @@
 
     @if (hasOptions()) {
       <fieldset class="org-custom-fields__options">
-        <legend class="org-custom-fields__legend">Opciones</legend>
+        <legend class="org-custom-fields__legend">{{ t().optionsLegend }}</legend>
         @for (row of options(); track $index; let i = $index) {
           <div class="org-custom-fields__option">
             <input
               class="org-custom-fields__input"
               type="text"
               maxlength="60"
-              [attr.aria-label]="'Opción ' + (i + 1)"
+              [attr.aria-label]="t().optionAria(i + 1)"
               [name]="'option-' + i"
               [ngModel]="row.label"
               (ngModelChange)="setOptionLabel(i, $event)"
             />
             @if (row.id) {
               <p-button
-                [label]="row.archived ? 'Restaurar' : 'Archivar'"
+                [label]="row.archived ? t().restore : t().archive"
                 severity="secondary"
                 [text]="true"
                 class="touch-target"
@@ -152,14 +145,14 @@
                 severity="secondary"
                 [text]="true"
                 class="touch-target"
-                [ariaLabel]="'Quitar la opción ' + (i + 1)"
+                [ariaLabel]="t().removeOptionAria(i + 1)"
                 (onClick)="removeOption(i)"
               />
             }
           </div>
         }
         <p-button
-          label="Añadir opción"
+          [label]="t().addOption"
           icon="pi pi-plus"
           severity="secondary"
           [outlined]="true"
@@ -172,7 +165,7 @@
 
     @if (type() === 'number') {
       <div class="org-custom-fields__limits">
-        <app-field-row #minRow label="Mínimo" [optional]="true">
+        <app-field-row #minRow [label]="t().minLabel" [optional]="true">
           <input
             class="org-custom-fields__input"
             type="number"
@@ -182,7 +175,7 @@
             (ngModelChange)="min.set($event)"
           />
         </app-field-row>
-        <app-field-row #maxRow label="Máximo" [optional]="true">
+        <app-field-row #maxRow [label]="t().maxLabel" [optional]="true">
           <input
             class="org-custom-fields__input"
             type="number"
@@ -197,7 +190,7 @@
   </form>
   <p-button
     dialogFooter
-    label="Cancelar"
+    [label]="t().cancel"
     severity="secondary"
     [text]="true"
     class="touch-target"
@@ -206,7 +199,7 @@
   />
   <p-button
     dialogFooter
-    [label]="editing() ? 'Guardar' : 'Crear'"
+    [label]="editing() ? t().save : t().create"
     class="touch-target"
     data-testid="custom-field-submit"
     [loading]="saving()"
@@ -216,8 +209,8 @@
 
 <app-dialog
   size="lg"
-  [heading]="'Contextos de ' + (contextField()?.name ?? '')"
-  subtitle="Dónde se usa el campo y si es obligatorio."
+  [heading]="t().contextsOf(contextField()?.name ?? '')"
+  [subtitle]="t().contextsSubtitle"
   [open]="contextField() !== null"
   (closeRequested)="closeContexts()"
 >
@@ -228,14 +221,14 @@
     @for (row of contexts(); track $index; let i = $index) {
       <div class="org-custom-fields__context" data-testid="custom-field-context">
         <app-select-field
-          [ariaLabel]="'Proyecto del contexto ' + (i + 1)"
+          [ariaLabel]="t().projectContextAria(i + 1)"
           [options]="projectOptions()"
           [ngModel]="row.projectId"
           [ngModelOptions]="{ standalone: true }"
           (ngModelChange)="patchContext(i, { projectId: $event ?? '' })"
         />
         <app-select-field
-          [ariaLabel]="'Tipo del contexto ' + (i + 1)"
+          [ariaLabel]="t().typeContextAria(i + 1)"
           [options]="issueTypeOptions()"
           [ngModel]="row.issueTypeId"
           [ngModelOptions]="{ standalone: true }"
@@ -247,20 +240,20 @@
             [checked]="row.required"
             (change)="patchContext(i, { required: $any($event.target).checked })"
           />
-          <span>Obligatorio</span>
+          <span>{{ t().requiredLabel }}</span>
         </label>
         <p-button
           icon="pi pi-times"
           severity="secondary"
           [text]="true"
           class="touch-target"
-          [ariaLabel]="'Quitar el contexto ' + (i + 1)"
+          [ariaLabel]="t().removeContextAria(i + 1)"
           (onClick)="removeContext(i)"
         />
       </div>
     }
     <p-button
-      label="Añadir contexto"
+      [label]="t().addContext"
       icon="pi pi-plus"
       severity="secondary"
       [outlined]="true"
@@ -271,7 +264,7 @@
   </div>
   <p-button
     dialogFooter
-    label="Cancelar"
+    [label]="t().cancel"
     severity="secondary"
     [text]="true"
     class="touch-target"
@@ -280,7 +273,7 @@
   />
   <p-button
     dialogFooter
-    label="Guardar"
+    [label]="t().save"
     class="touch-target"
     data-testid="custom-field-contexts-save"
     [loading]="saving()"
@@ -289,11 +282,9 @@
 </app-dialog>
 
 <app-confirm-modal
-  title="Eliminar el campo"
-  [description]="
-    'Se borrará «' + (deleting()?.name ?? '') + '» y sus valores en todas las incidencias.'
-  "
-  confirmText="Eliminar"
+  [title]="t().deleteTitle"
+  [description]="t().deleteDescription(deleting()?.name ?? '')"
+  [confirmText]="t().remove"
   [danger]="true"
   [open]="deleting() !== null"
   [loading]="saving()"

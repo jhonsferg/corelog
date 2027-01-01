@@ -4,8 +4,9 @@ import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   asApiError,
+  injectMessages,
   OrganizationStore,
-  ORG_ROLE_LABELS,
+  ORG_ROLE_LABEL_MESSAGES,
   ORG_ROLE_TONES,
   OrgRole,
   PeopleApiService,
@@ -25,10 +26,7 @@ import { UserAvatar } from '@corelog/ui/user-avatar';
 import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
 import { catchError, map, of, switchMap } from 'rxjs';
 
-const LOAD_FAILED_MESSAGE = 'No se pudo cargar la persona.';
-const NOT_FOUND_TITLE = 'Persona no encontrada';
-const NOT_FOUND_DESCRIPTION =
-  'Esta persona no forma parte de la organización activa o ya no existe.';
+import { PERSON_PAGE_MESSAGES } from './person-page.messages';
 
 interface PersonData {
   readonly person: PersonProfile;
@@ -70,13 +68,15 @@ export class PersonPage {
   private readonly peopleApi = inject(PeopleApiService);
   private readonly teamApi = inject(TeamApiService);
   private readonly route = inject(ActivatedRoute);
+  protected readonly t = injectMessages(PERSON_PAGE_MESSAGES);
+  private readonly roleLabels = injectMessages(ORG_ROLE_LABEL_MESSAGES);
 
   protected toneOf(role: OrgRole): LozengeTone {
     return ORG_ROLE_TONES[role];
   }
 
   protected labelOf(role: OrgRole): string {
-    return ORG_ROLE_LABELS[role];
+    return this.roleLabels()[role];
   }
 
   /** Job title and department on one line, whichever of them is filled in. */
@@ -84,8 +84,13 @@ export class PersonPage {
     return [person.jobTitle, person.department].filter((part) => part !== '').join(' · ');
   }
 
-  protected readonly notFoundTitle = NOT_FOUND_TITLE;
-  protected readonly notFoundDescription = NOT_FOUND_DESCRIPTION;
+  protected get notFoundTitle(): string {
+    return this.t().notFoundTitle;
+  }
+
+  protected get notFoundDescription(): string {
+    return this.t().notFoundDescription;
+  }
 
   private readonly orgId = computed(() => this.organizations.currentOrg()?.id ?? null);
   private readonly userId = toSignal(
@@ -121,7 +126,7 @@ export class PersonPage {
         kind: 'error',
         message:
           apiError.status === 0 && apiError.code === 'unknown'
-            ? LOAD_FAILED_MESSAGE
+            ? this.t().loadFailed
             : apiError.message,
       };
     }
@@ -137,7 +142,7 @@ export class PersonPage {
   });
 
   protected readonly crumbs = computed<BreadcrumbItem[]>(() => [
-    { label: 'Personas', to: '..' },
+    { label: this.t().crumbPeople, to: '..' },
     { label: this.displayName() },
   ]);
 

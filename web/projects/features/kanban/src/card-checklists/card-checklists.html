@@ -1,5 +1,5 @@
-<section class="card-checklists" aria-label="Listas de tareas">
-  <h3 class="card-checklists__heading">Listas de tareas</h3>
+<section class="card-checklists" [attr.aria-label]="t().heading">
+  <h3 class="card-checklists__heading">{{ t().heading }}</h3>
   @for (checklist of checklists(); track checklist.id) {
     <div class="card-checklists__list">
       <div class="card-checklists__row">
@@ -12,7 +12,7 @@
             severity="secondary"
             size="small"
             [text]="true"
-            [ariaLabel]="'Eliminar la lista ' + checklist.title"
+            [ariaLabel]="t().removeList(checklist.title)"
             (onClick)="askDeleteChecklist(checklist)"
           />
         }
@@ -34,7 +34,7 @@
               severity="secondary"
               size="small"
               [text]="true"
-              [ariaLabel]="'Eliminar la tarea ' + item.text"
+              [ariaLabel]="t().removeTask(item.text)"
               (onClick)="removeItem(item.id)"
             />
           }
@@ -44,8 +44,8 @@
         <input
           #item
           pInputText
-          placeholder="Nueva tarea y Enter"
-          [attr.aria-label]="'Nueva tarea en ' + checklist.title"
+          [placeholder]="t().newTaskPlaceholder"
+          [attr.aria-label]="t().newTaskIn(checklist.title)"
           maxlength="500"
           (keydown.enter)="addItem(checklist.id, item)"
         />
@@ -56,8 +56,8 @@
     <input
       #title
       pInputText
-      placeholder="Nueva lista de tareas y Enter"
-      aria-label="Título de la lista de tareas nueva"
+      [placeholder]="t().newListPlaceholder"
+      [attr.aria-label]="t().newListLabel"
       maxlength="120"
       (keydown.enter)="addChecklist(title)"
     />
@@ -65,9 +65,9 @@
 
   <app-confirm-modal
     [open]="pendingChecklist() !== null"
-    title="Eliminar lista de tareas"
+    [title]="t().deleteHeading"
     [description]="pendingDescription()"
-    confirmText="Eliminar"
+    [confirmText]="t().confirmDelete"
     [danger]="true"
     (confirmed)="confirmDeleteChecklist()"
     (cancelled)="pendingChecklist.set(null)"

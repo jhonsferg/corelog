@@ -3,7 +3,7 @@
     <span
       class="gadget-host__handle"
       cdkDragHandle
-      appTooltip="Arrastra para mover"
+      [appTooltip]="t().dragToMove"
       aria-hidden="true"
     >
       <i class="pi pi-arrows-alt"></i>
@@ -12,8 +12,8 @@
       type="button"
       class="gadget-host__menu"
       aria-haspopup="menu"
-      [attr.aria-label]="'Opciones de ' + gadget().title"
-      appTooltip="Opciones"
+      [attr.aria-label]="t().optionsOf(gadget().title)"
+      [appTooltip]="t().options"
       [attr.data-testid]="'gadget-menu-' + gadget().id"
       (click)="optionsMenu.toggle($event)"
     >
@@ -25,8 +25,8 @@
       type="button"
       class="gadget-host__menu"
       [class.gadget-host__menu--busy]="refreshing()"
-      [attr.aria-label]="'Actualizar ' + gadget().title"
-      appTooltip="Actualizar"
+      [attr.aria-label]="t().refreshOf(gadget().title)"
+      [appTooltip]="t().refresh"
       [disabled]="refreshing()"
       (click)="refresh()"
     >
@@ -74,15 +74,13 @@
         @if (markdown().trim()) {
           <app-rich-text-view [value]="markdown()" />
         } @else {
-          <p class="gadget-host__muted">Este gadget no tiene texto todavía.</p>
+          <p class="gadget-host__muted">{{ t().noText }}</p>
         }
       } @else if (unsaved()) {
         <div class="gadget-host__preview" data-testid="gadget-unsaved">
           <i class="pi" [class]="'pi ' + definition().icon" aria-hidden="true"></i>
           <p class="gadget-host__preview-title">{{ definition().label }}</p>
-          <p class="gadget-host__preview-text">
-            Guarda el panel para ver los datos de este gadget.
-          </p>
+          <p class="gadget-host__preview-text">{{ t().saveToSee }}</p>
         </div>
       } @else if (content(); as data) {
         @switch (gadget().type) {

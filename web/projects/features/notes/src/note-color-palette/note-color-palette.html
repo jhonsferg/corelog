@@ -1,4 +1,4 @@
-<div class="note-color-palette" role="radiogroup" [attr.aria-label]="label()">
+<div class="note-color-palette" role="radiogroup" [attr.aria-label]="groupLabel()">
   @for (color of colors; track color; let index = $index) {
     <button
       #swatch
@@ -7,9 +7,9 @@
       class="note-color-palette__swatch"
       [attr.data-color]="color"
       [attr.aria-checked]="value() === color"
-      [attr.aria-label]="labels[color]"
+      [attr.aria-label]="t().colors[color]"
       [attr.tabindex]="value() === color ? 0 : -1"
-      [appTooltip]="labels[color]"
+      [appTooltip]="t().colors[color]"
       (click)="select(color)"
       (keydown)="onKeydown($event, index)"
     >

@@ -19,6 +19,32 @@ import { ORGANIZATION_ID_PROVIDER } from '../utils/org-id-provider';
 import { storeError } from '../utils/store-error';
 import { AsyncState } from './async-state';
 import { resetOnLogout } from './session-scoped';
+import { currentLanguage, defineMessages } from '../i18n/language.service';
+
+const PROJECT_MESSAGES = defineMessages(
+  {
+    listFailed: 'No se pudieron cargar los proyectos',
+    archiveFailed: 'No se pudo archivar el proyecto',
+    restoreFailed: 'No se pudo restaurar el proyecto',
+    deleteFailed: 'No se pudo eliminar el proyecto',
+    organizationRequired: 'Selecciona una organización antes de crear un proyecto.',
+    createFailed: 'No se pudo crear el proyecto',
+    updateFailed: 'No se pudo actualizar el proyecto',
+    membersLoadFailed: 'No se pudieron cargar los miembros',
+    addMemberFailed: 'No se pudo agregar el miembro',
+  },
+  {
+    listFailed: 'The projects could not be loaded',
+    archiveFailed: 'The project could not be archived',
+    restoreFailed: 'The project could not be restored',
+    deleteFailed: 'The project could not be deleted',
+    organizationRequired: 'Choose an organization before creating a project.',
+    createFailed: 'The project could not be created',
+    updateFailed: 'The project could not be updated',
+    membersLoadFailed: 'The members could not be loaded',
+    addMemberFailed: 'The member could not be added',
+  },
+);
 
 export type ProjectStoreStatus = 'idle' | 'loading' | 'error';
 
@@ -85,7 +111,9 @@ export class ProjectStore {
       this.api
         .list()
         .pipe(
-          catchError((error: unknown) => this.fail(error, 'No se pudieron cargar los proyectos')),
+          catchError((error: unknown) =>
+            this.fail(error, PROJECT_MESSAGES[currentLanguage()].listFailed),
+          ),
         ),
     );
   }
@@ -104,14 +132,18 @@ export class ProjectStore {
   archiveProject(id: string): Observable<Project> {
     return this.api.archive(id).pipe(
       tap((project) => this.replaceProject(project)),
-      catchError((error: unknown) => this.fail(error, 'No se pudo archivar el proyecto')),
+      catchError((error: unknown) =>
+        this.fail(error, PROJECT_MESSAGES[currentLanguage()].archiveFailed),
+      ),
     );
   }
 
   restoreProject(id: string): Observable<Project> {
     return this.api.restore(id).pipe(
       tap((project) => this.replaceProject(project)),
-      catchError((error: unknown) => this.fail(error, 'No se pudo restaurar el proyecto')),
+      catchError((error: unknown) =>
+        this.fail(error, PROJECT_MESSAGES[currentLanguage()].restoreFailed),
+      ),
     );
   }
 
@@ -131,7 +163,9 @@ export class ProjectStore {
         );
         this.error.set(null);
       }),
-      catchError((error: unknown) => this.fail(error, 'No se pudo eliminar el proyecto')),
+      catchError((error: unknown) =>
+        this.fail(error, PROJECT_MESSAGES[currentLanguage()].deleteFailed),
+      ),
     );
   }
 
@@ -141,7 +175,7 @@ export class ProjectStore {
       const error: ApiError = {
         status: 422,
         code: 'project.organization_required',
-        message: 'Selecciona una organización antes de crear un proyecto.',
+        message: PROJECT_MESSAGES[currentLanguage()].organizationRequired,
         details: [],
       };
       this.error.set(error);
@@ -152,7 +186,9 @@ export class ProjectStore {
         this.projectsRead.update((items) => sortByName([...(items ?? []), project]));
         this.error.set(null);
       }),
-      catchError((error: unknown) => this.fail(error, 'No se pudo crear el proyecto')),
+      catchError((error: unknown) =>
+        this.fail(error, PROJECT_MESSAGES[currentLanguage()].createFailed),
+      ),
     );
   }
 
@@ -164,7 +200,9 @@ export class ProjectStore {
         );
         this.error.set(null);
       }),
-      catchError((error: unknown) => this.fail(error, 'No se pudo actualizar el proyecto')),
+      catchError((error: unknown) =>
+        this.fail(error, PROJECT_MESSAGES[currentLanguage()].updateFailed),
+      ),
     );
   }
 
@@ -180,7 +218,9 @@ export class ProjectStore {
       this.api
         .listMembers(projectId)
         .pipe(
-          catchError((error: unknown) => this.fail(error, 'No se pudieron cargar los miembros')),
+          catchError((error: unknown) =>
+            this.fail(error, PROJECT_MESSAGES[currentLanguage()].membersLoadFailed),
+          ),
         ),
     );
   }
@@ -196,7 +236,9 @@ export class ProjectStore {
         this.error.set(null);
       }),
       map(() => undefined),
-      catchError((error: unknown) => this.fail(error, 'No se pudo agregar el miembro')),
+      catchError((error: unknown) =>
+        this.fail(error, PROJECT_MESSAGES[currentLanguage()].addMemberFailed),
+      ),
     );
   }
 

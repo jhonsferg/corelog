@@ -14,10 +14,12 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import {
   CurrentProjectStore,
   DefaultAssigneePolicy,
+  LanguageService,
   NotificationService,
   Project,
   UnsavedChangesAware,
   asApiError,
+  injectMessages,
   warnBeforeUnload,
 } from '@corelog/core';
 import { ColorPicker } from '@corelog/ui/color-picker';
@@ -32,15 +34,12 @@ import { map } from 'rxjs';
 
 import { ProjectSettingsContext } from '../project-settings-context';
 import { settingsErrorMessage } from '../settings-copy';
+import { SETTINGS_COPY_MESSAGES } from '../settings-copy.messages';
+import { PROJECT_DETAILS_PAGE_MESSAGES } from './project-details-page.messages';
 import { ProjectIconPicker } from './project-icon-picker';
 
 export const NAME_MAX = 120;
 export const DESCRIPTION_MAX = 2000;
-
-export const ASSIGNEE_OPTIONS: readonly SelectFieldOption[] = [
-  { value: 'unassigned', label: 'Sin asignar' },
-  { value: 'lead', label: 'Asignar al líder del proyecto' },
-];
 
 interface DetailsValues {
   name: string;
@@ -87,12 +86,19 @@ export class ProjectDetailsPage implements UnsavedChangesAware {
   private readonly current = inject(CurrentProjectStore);
   private readonly notify = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly languages = inject(LanguageService);
+
+  protected readonly t = injectMessages(PROJECT_DETAILS_PAGE_MESSAGES);
+  private readonly copy = injectMessages(SETTINGS_COPY_MESSAGES);
 
   protected readonly project = this.context.project;
   protected readonly canEdit = this.context.canEditNow;
   protected readonly nameMax = NAME_MAX;
   protected readonly descriptionMax = DESCRIPTION_MAX;
-  protected readonly assigneeOptions = ASSIGNEE_OPTIONS;
+  protected readonly assigneeOptions = computed<SelectFieldOption[]>(() => [
+    { value: 'unassigned', label: this.t().unassigned },
+    { value: 'lead', label: this.t().assignToLead },
+  ]);
 
   protected readonly form = new FormGroup({
     name: new FormControl('', {
@@ -128,7 +134,7 @@ export class ProjectDetailsPage implements UnsavedChangesAware {
     if (leadId) ids.add(leadId);
     return [...ids]
       .map((id) => ({ value: id, label: this.context.personOf(id).name }))
-      .sort((a, b) => a.label.localeCompare(b.label, 'es'));
+      .sort((a, b) => a.label.localeCompare(b.label, this.languages.language()));
   });
 
   private readonly versionKey = computed(() => {
@@ -190,7 +196,7 @@ export class ProjectDetailsPage implements UnsavedChangesAware {
           // A lead transfer changes who can do what, for the caller included.
           this.context.reloadProjectData(updated.id);
           this.current.reloadPermissions();
-          this.notify.success('Detalles del proyecto guardados');
+          this.notify.success(this.t().saved);
         },
         error: (error: unknown) => {
           this.saving.set(false);
@@ -218,8 +224,7 @@ export class ProjectDetailsPage implements UnsavedChangesAware {
         mapped = true;
       }
     }
-    if (!mapped)
-      this.failure.set(settingsErrorMessage(error, 'No se pudieron guardar los cambios.'));
+    if (!mapped) this.failure.set(settingsErrorMessage(error, this.t().saveFailed, this.copy()));
   }
 
   protected errorOf(name: 'name' | 'description' | 'leadId'): string | undefined {
@@ -227,9 +232,9 @@ export class ProjectDetailsPage implements UnsavedChangesAware {
     if (!(control.touched || this.submitted()) || !control.errors) return undefined;
     if (control.errors['server']) return String(control.errors['server']);
     if (control.errors['required']) {
-      return name === 'name' ? 'Escribe el nombre del proyecto.' : 'Elige a la persona que lidera.';
+      return name === 'name' ? this.t().nameRequired : this.t().leadRequired;
     }
-    if (control.errors['maxlength']) return 'El texto es demasiado largo.';
+    if (control.errors['maxlength']) return this.t().tooLong;
     return undefined;
   }
 }

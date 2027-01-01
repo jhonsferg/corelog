@@ -1,4 +1,7 @@
-import type { ReportKind } from '@corelog/core';
+import { computed, type Signal } from '@angular/core';
+import { injectMessages, type ReportKind } from '@corelog/core';
+
+import { REPORT_CATALOG_MESSAGES } from './report-catalog.messages';
 
 export type ReportGroupId = 'agile' | 'flow' | 'versions' | 'other';
 
@@ -17,90 +20,71 @@ export interface ReportGroup {
   readonly kinds: readonly ReportKind[];
 }
 
-export const REPORT_META: Readonly<Record<ReportKind, ReportMeta>> = {
-  burndown: {
-    kind: 'burndown',
-    title: 'Burndown del sprint',
-    description: 'Trabajo restante día a día frente a la línea ideal.',
-    icon: 'pi pi-chart-line',
-  },
-  burnup: {
-    kind: 'burnup',
-    title: 'Burnup del sprint',
-    description: 'Alcance total y trabajo completado día a día.',
-    icon: 'pi pi-arrow-up-right',
-  },
-  velocity: {
-    kind: 'velocity',
-    title: 'Velocidad',
-    description: 'Puntos comprometidos y completados en los últimos sprints.',
-    icon: 'pi pi-gauge',
-  },
-  'cumulative-flow': {
-    kind: 'cumulative-flow',
-    title: 'Flujo acumulado',
-    description: 'Incidencias por categoría de estado y día.',
-    icon: 'pi pi-chart-bar',
-  },
-  'sprint-report': {
-    kind: 'sprint-report',
-    title: 'Resumen del sprint',
-    description: 'Comprometido, completado, añadido y retirado de un sprint.',
-    icon: 'pi pi-flag',
-  },
-  control: {
-    kind: 'control',
-    title: 'Gráfico de control',
-    description: 'Tiempo de ciclo de las incidencias resueltas.',
-    icon: 'pi pi-stopwatch',
-  },
-  'created-vs-resolved': {
-    kind: 'created-vs-resolved',
-    title: 'Creadas frente a resueltas',
-    description: 'Incidencias creadas y resueltas por día, semana o mes.',
-    icon: 'pi pi-arrows-h',
-  },
-  'resolution-time': {
-    kind: 'resolution-time',
-    title: 'Tiempo de resolución',
-    description: 'Promedio, mediana y percentil 90 hasta resolver.',
-    icon: 'pi pi-clock',
-  },
-  'time-tracking': {
-    kind: 'time-tracking',
-    title: 'Seguimiento de tiempo',
-    description: 'Tiempo estimado frente a dedicado.',
-    icon: 'pi pi-hourglass',
-  },
-  workload: {
-    kind: 'workload',
-    title: 'Carga de trabajo',
-    description: 'Incidencias abiertas y estimación restante por persona.',
-    icon: 'pi pi-users',
-  },
-  version: {
-    kind: 'version',
-    title: 'Versión',
-    description: 'Progreso y detalle de las incidencias de una versión.',
-    icon: 'pi pi-tag',
-  },
+/** The reports of the catalog and their groups, in one language. */
+export interface ReportCatalog {
+  readonly meta: Readonly<Record<ReportKind, ReportMeta>>;
+  /** Groups of the hub, in display order. */
+  readonly groups: readonly ReportGroup[];
+}
+
+export type ReportCatalogTexts = (typeof REPORT_CATALOG_MESSAGES)['es'];
+
+const REPORT_ICONS: Readonly<Record<ReportKind, string>> = {
+  burndown: 'pi pi-chart-line',
+  burnup: 'pi pi-arrow-up-right',
+  velocity: 'pi pi-gauge',
+  'cumulative-flow': 'pi pi-chart-bar',
+  'sprint-report': 'pi pi-flag',
+  control: 'pi pi-stopwatch',
+  'created-vs-resolved': 'pi pi-arrows-h',
+  'resolution-time': 'pi pi-clock',
+  'time-tracking': 'pi pi-hourglass',
+  workload: 'pi pi-users',
+  version: 'pi pi-tag',
 };
 
-/** Groups of the hub, in display order. */
-export const REPORT_GROUPS: readonly ReportGroup[] = [
+const GROUP_KINDS: readonly {
+  readonly id: Exclude<ReportGroupId, 'other'>;
+  readonly kinds: readonly ReportKind[];
+}[] = [
   {
     id: 'agile',
-    title: 'Ágil',
     kinds: ['burndown', 'burnup', 'velocity', 'cumulative-flow', 'sprint-report'],
   },
   {
     id: 'flow',
-    title: 'Tiempo y flujo',
     kinds: ['control', 'created-vs-resolved', 'resolution-time', 'time-tracking', 'workload'],
   },
-  { id: 'versions', title: 'Versiones', kinds: ['version'] },
+  { id: 'versions', kinds: ['version'] },
 ];
 
+/** The catalog built from the texts of one language. */
+export function reportCatalog(texts: ReportCatalogTexts): ReportCatalog {
+  const meta = Object.fromEntries(
+    (Object.keys(REPORT_ICONS) as ReportKind[]).map((kind) => [
+      kind,
+      {
+        kind,
+        title: texts.kinds[kind].title,
+        description: texts.kinds[kind].description,
+        icon: REPORT_ICONS[kind],
+      },
+    ]),
+  ) as Record<ReportKind, ReportMeta>;
+  const groups = GROUP_KINDS.map((group) => ({
+    id: group.id,
+    title: texts.groups[group.id],
+    kinds: group.kinds,
+  }));
+  return { meta, groups };
+}
+
+/** The catalog in the current language; call it in an injection context. */
+export function injectReportCatalog(): Signal<ReportCatalog> {
+  const texts = injectMessages(REPORT_CATALOG_MESSAGES);
+  return computed(() => reportCatalog(texts()));
+}
+
 export function isReportKind(value: string): value is ReportKind {
-  return value in REPORT_META;
+  return value in REPORT_ICONS;
 }

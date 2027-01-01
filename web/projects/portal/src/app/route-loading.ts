@@ -7,8 +7,11 @@ import {
   NavigationStart,
   Router,
 } from '@angular/router';
+import { injectMessages } from '@corelog/core';
 import { ProgressSpinner } from 'primeng/progressspinner';
 import { filter, map } from 'rxjs';
+
+import { PORTAL_MESSAGES } from './portal.messages';
 
 /** Centered indicator shown while the router loads a lazy route or waits for a guard. */
 @Component({
@@ -20,6 +23,7 @@ import { filter, map } from 'rxjs';
 })
 export class RouteLoading {
   private readonly router = inject(Router);
+  protected readonly t = injectMessages(PORTAL_MESSAGES);
 
   protected readonly loading = toSignal(
     this.router.events.pipe(

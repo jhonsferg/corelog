@@ -12,7 +12,9 @@ import {
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   KanbanApiService,
+  LanguageService,
   NotificationService,
+  injectMessages,
   type KanbanBackground,
   type KanbanBoard,
   type KanbanBoardInput,
@@ -25,18 +27,7 @@ import { InputText } from 'primeng/inputtext';
 import { Textarea } from 'primeng/textarea';
 import { Subscription } from 'rxjs';
 
-export const KANBAN_BACKGROUNDS: readonly { value: KanbanBackground; label: string }[] = [
-  { value: 'blue', label: 'Azul' },
-  { value: 'sky', label: 'Celeste' },
-  { value: 'green', label: 'Verde' },
-  { value: 'lime', label: 'Lima' },
-  { value: 'yellow', label: 'Amarillo' },
-  { value: 'orange', label: 'Naranja' },
-  { value: 'red', label: 'Rojo' },
-  { value: 'pink', label: 'Rosa' },
-  { value: 'purple', label: 'Morado' },
-  { value: 'black', label: 'Negro' },
-];
+import { BOARD_FORM_MESSAGES, backgroundOptions } from './board-form-dialog.messages';
 
 /** Creates a board, or edits, archives and deletes the one given. */
 @Component({
@@ -55,11 +46,13 @@ export class BoardFormDialog {
   readonly deleteRequested = output<void>();
   readonly closed = output<void>();
 
-  protected readonly backgrounds = KANBAN_BACKGROUNDS;
-  protected readonly visibilities = [
-    { value: 'org', label: 'Toda la organización puede verlo' },
-    { value: 'private', label: 'Solo los miembros del tablero' },
-  ];
+  private readonly language = inject(LanguageService).language;
+  protected readonly t = injectMessages(BOARD_FORM_MESSAGES);
+  protected readonly backgrounds = computed(() => backgroundOptions(this.language()));
+  protected readonly visibilities = computed(() => [
+    { value: 'org', label: this.t().visibilityOrg },
+    { value: 'private', label: this.t().visibilityPrivate },
+  ]);
   private readonly api = inject(KanbanApiService);
   private readonly notify = inject(NotificationService);
   private templateRequest?: Subscription;
@@ -68,7 +61,7 @@ export class BoardFormDialog {
   protected readonly templates = signal<readonly KanbanTemplate[]>([]);
   /** The empty value means no template. Its label is the first option. */
   protected readonly templateOptions = computed(() => [
-    { value: '', label: 'Sin plantilla' },
+    { value: '', label: this.t().noTemplate },
     ...this.templates().map((template) => ({ value: template.key, label: template.name })),
   ]);
 

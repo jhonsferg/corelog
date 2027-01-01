@@ -26,6 +26,7 @@ import {
 import { asApiError } from '../utils/api-error';
 import { AsyncState } from './async-state';
 import { resetOnLogout } from './session-scoped';
+import { currentLanguage, defineMessages } from '../i18n/language.service';
 
 /** One member of an organization, as needed to resolve ids to names. */
 export interface MemberNameEntry {
@@ -50,6 +51,9 @@ export const MEMBER_NAMES_SOURCE = new InjectionToken<MemberNamesSource>('MEMBER
 export const UNKNOWN_MEMBER_NAME = 'Usuario desconocido';
 /** Placeholder shown while the member list of the organization is still loading. */
 export const LOADING_MEMBER_NAME = 'Cargando…';
+
+const UNKNOWN_MEMBER = defineMessages(UNKNOWN_MEMBER_NAME, 'Unknown user');
+const LOADING_MEMBER = defineMessages(LOADING_MEMBER_NAME, 'Loading…');
 
 /**
  * Issue state: the paged list, the selected issue and the collaboration data of the issue
@@ -318,12 +322,12 @@ export class IssueStore {
   memberNameOf(userId: string): string {
     const names = this.memberNames.value();
     if (names) {
-      return names.get(userId) ?? UNKNOWN_MEMBER_NAME;
+      return names.get(userId) ?? UNKNOWN_MEMBER[currentLanguage()];
     }
     if (this.memberNames.error() !== null || this.memberOrganization() === null) {
-      return UNKNOWN_MEMBER_NAME;
+      return UNKNOWN_MEMBER[currentLanguage()];
     }
-    return LOADING_MEMBER_NAME;
+    return LOADING_MEMBER[currentLanguage()];
   }
 
   reset(): void {

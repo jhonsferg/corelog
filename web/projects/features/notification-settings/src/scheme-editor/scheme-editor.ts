@@ -16,6 +16,7 @@ import {
   OrganizationApiService,
   ORGANIZATION_ID_PROVIDER,
   TeamStore,
+  injectMessages,
   type NotificationChannel,
   type NotificationEvent,
   type NotificationRecipient,
@@ -33,11 +34,11 @@ import { ToggleSwitch } from 'primeng/toggleswitch';
 import { firstValueFrom } from 'rxjs';
 
 import {
-  CHANNEL_LABELS,
-  EVENT_GROUPS,
-  ROLE_LABELS,
-  SIMPLE_RECIPIENTS,
   addRecipient,
+  channelLabels,
+  eventGroups,
+  roleLabels,
+  simpleRecipients,
   customize,
   isDirty,
   overrideCount,
@@ -50,15 +51,8 @@ import {
   toInputs,
   type DraftRule,
 } from './scheme-draft';
-
-const ADD_PLACEHOLDER = 'Añadir destinatario';
-
-const ADD_OPTIONS: readonly SelectFieldOption[] = [
-  ...SIMPLE_RECIPIENTS.map((s) => ({ value: `simple:${s.type}`, label: s.label })),
-  ...Object.entries(ROLE_LABELS).map(([role, label]) => ({ value: `role:${role}`, label })),
-  { value: 'user', label: 'Una persona...' },
-  { value: 'team', label: 'Un equipo...' },
-];
+import { SCHEME_DRAFT_MESSAGES } from './scheme-draft.messages';
+import { SCHEME_EDITOR_MESSAGES } from './scheme-editor.messages';
 
 type PickerMode = 'user' | 'team';
 
@@ -98,11 +92,34 @@ export class SchemeEditor {
   /** Whether the person may change the scheme; otherwise the matrix is read-only. */
   readonly canEdit = input(true);
 
-  protected readonly groups = EVENT_GROUPS;
+  protected readonly t = injectMessages(SCHEME_EDITOR_MESSAGES);
+  private readonly draftTexts = injectMessages(SCHEME_DRAFT_MESSAGES);
+  private readonly groupList = computed(() => eventGroups(this.draftTexts()));
+  private readonly addOptionList = computed<readonly SelectFieldOption[]>(() => [
+    ...simpleRecipients(this.draftTexts()).map((s) => ({
+      value: `simple:${s.type}`,
+      label: s.label,
+    })),
+    ...Object.entries(roleLabels(this.draftTexts())).map(([role, label]) => ({
+      value: `role:${role}`,
+      label,
+    })),
+    { value: 'user', label: this.t().addPerson },
+    { value: 'team', label: this.t().addTeam },
+  ]);
+  protected get groups(): ReturnType<typeof eventGroups> {
+    return this.groupList();
+  }
+  protected get channelLabels(): Readonly<Record<NotificationChannel, string>> {
+    return channelLabels(this.draftTexts());
+  }
+  protected get addOptions(): readonly SelectFieldOption[] {
+    return this.addOptionList();
+  }
+  protected get addPlaceholder(): string {
+    return this.t().addPlaceholder;
+  }
   protected readonly channels = NOTIFICATION_CHANNELS;
-  protected readonly channelLabels = CHANNEL_LABELS;
-  protected readonly addOptions = ADD_OPTIONS;
-  protected readonly addPlaceholder = ADD_PLACEHOLDER;
 
   protected readonly draft = signal<readonly DraftRule[]>([]);
   protected readonly people = signal<readonly PickableUser[]>([]);
@@ -193,10 +210,14 @@ export class SchemeEditor {
   }
 
   protected labelOf(recipient: NotificationRecipient): string {
-    return recipientLabel(recipient, {
-      person: (id) => this.people().find((p) => p.id === id)?.name ?? 'Persona de la organización',
-      team: (id) => this.teams.teams().find((t) => t.id === id)?.name ?? 'eliminado',
-    });
+    return recipientLabel(
+      recipient,
+      {
+        person: (id) => this.people().find((p) => p.id === id)?.name ?? this.t().personFallback,
+        team: (id) => this.teams.teams().find((t) => t.id === id)?.name ?? this.t().teamDeleted,
+      },
+      this.draftTexts(),
+    );
   }
 
   protected keyOf(recipient: NotificationRecipient): string {
@@ -252,14 +273,14 @@ export class SchemeEditor {
     this.rowFailures.set(new Map());
     this.generalFailure.set(null);
     if (await this.store.save(inputs)) {
-      this.notices.success('Esquema de notificaciones guardado');
+      this.notices.success(this.t().saved);
       return;
     }
     const failure = this.store.error();
     if (!failure) return;
     const mapped = rowErrors(failure, inputs);
     this.rowFailures.set(mapped.byEvent);
-    this.generalFailure.set(mapped.general ?? 'Revisa las filas marcadas.');
+    this.generalFailure.set(mapped.general ?? this.t().checkRows);
   }
 
   protected async reset(): Promise<void> {
@@ -268,12 +289,10 @@ export class SchemeEditor {
     this.generalFailure.set(null);
     if (await this.store.reset()) {
       this.notices.success(
-        this.organizationScope()
-          ? 'Se restableció el esquema base'
-          : 'El proyecto vuelve a heredar el esquema de la organización',
+        this.organizationScope() ? this.t().resetOrgDone : this.t().resetProjectDone,
       );
     } else {
-      this.generalFailure.set(this.store.error()?.message ?? 'No se pudo restablecer el esquema.');
+      this.generalFailure.set(this.store.error()?.message ?? this.t().resetFailed);
     }
   }
 }

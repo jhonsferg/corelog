@@ -12,12 +12,14 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import {
   AuthStore,
   IssueViewStore,
+  LanguageService,
   NotificationService,
   RemainingMode,
   Worklog,
   WorklogApiService,
   WorklogTotals,
   asApiError,
+  injectMessages,
   parseDuration,
   MAX_DURATION_SECONDS,
 } from '@corelog/core';
@@ -37,13 +39,7 @@ import { Message } from 'primeng/message';
 import { firstValueFrom } from 'rxjs';
 
 import { exactDate } from '../shared/time';
-
-const MODE_OPTIONS: readonly { value: RemainingMode; label: string }[] = [
-  { value: 'auto', label: 'Reducir automáticamente' },
-  { value: 'set', label: 'Fijar un valor nuevo' },
-  { value: 'reduce', label: 'Reducir en una cantidad' },
-  { value: 'leave', label: 'No cambiar' },
-];
+import { ISSUE_WORKLOGS_MESSAGES } from './issue-worklogs-section.messages';
 
 function todayIso(): string {
   const now = new Date();
@@ -90,6 +86,9 @@ export class IssueWorklogsSection {
   private readonly auth = inject(AuthStore);
   private readonly notify = inject(NotificationService);
   private readonly fb = inject(FormBuilder);
+  private readonly language = inject(LanguageService).language;
+
+  protected readonly t = injectMessages(ISSUE_WORKLOGS_MESSAGES);
 
   readonly issueId = input.required<string>();
   readonly archived = input(false);
@@ -105,9 +104,17 @@ export class IssueWorklogsSection {
   protected readonly formError = signal<string | null>(null);
   protected readonly deleting = signal<Worklog | null>(null);
 
-  protected readonly modeOptions = MODE_OPTIONS;
+  protected readonly modeChoices = computed(() => {
+    const texts = this.t();
+    return [
+      { value: 'auto' as RemainingMode, label: texts.modeAuto },
+      { value: 'set' as RemainingMode, label: texts.modeSet },
+      { value: 'reduce' as RemainingMode, label: texts.modeReduce },
+      { value: 'leave' as RemainingMode, label: texts.modeLeave },
+    ];
+  });
   protected readonly maxSeconds = MAX_DURATION_SECONDS;
-  protected readonly exact = exactDate;
+  protected readonly exact = (iso: string): string => exactDate(iso, this.language());
 
   protected readonly form = this.fb.nonNullable.group({
     timeSpent: '',
@@ -191,16 +198,16 @@ export class IssueWorklogsSection {
     const value = this.form.getRawValue();
     const seconds = parseDuration(value.timeSpent);
     if (seconds === null || seconds <= 0 || seconds > MAX_DURATION_SECONDS) {
-      this.formError.set('Indica el tiempo dedicado, por ejemplo 1h 30m (máximo 3 días).');
+      this.formError.set(this.t().errorTimeSpent);
       return;
     }
     if (this.showRemainingValue() && !this.editing() && parseDuration(value.value) === null) {
-      this.formError.set('Indica la cantidad para la estimación restante.');
+      this.formError.set(this.t().errorRemainingAmount);
       return;
     }
     const startedAt = new Date(`${value.date}T${value.time || '00:00'}`);
     if (Number.isNaN(startedAt.getTime())) {
-      this.formError.set('La fecha y la hora no son válidas.');
+      this.formError.set(this.t().errorDateTime);
       return;
     }
     this.formError.set(null);
@@ -229,7 +236,7 @@ export class IssueWorklogsSection {
         );
       }
       this.dialogOpen.set(false);
-      this.notify.success(editing ? 'Registro actualizado' : 'Tiempo registrado');
+      this.notify.success(editing ? this.t().updated : this.t().loggedToast);
       await this.afterChange();
     } catch (error) {
       this.formError.set(asApiError(error).message);
@@ -245,7 +252,7 @@ export class IssueWorklogsSection {
     try {
       await firstValueFrom(this.api.remove(worklog.id));
       this.deleting.set(null);
-      this.notify.success('Registro eliminado');
+      this.notify.success(this.t().deleted);
       await this.afterChange();
     } catch (error) {
       this.deleting.set(null);
@@ -258,7 +265,7 @@ export class IssueWorklogsSection {
   private async saveEstimate(which: 'original' | 'remaining', next: string | null): Promise<void> {
     const text = next?.trim() ?? '';
     if (text !== '' && parseDuration(text) === null) {
-      throw new Error('Usa semanas, días, horas y minutos, por ejemplo 1d 2h 30m.');
+      throw new Error(this.t().estimateFormat);
     }
     try {
       const totals = await firstValueFrom(
@@ -266,7 +273,7 @@ export class IssueWorklogsSection {
       );
       this.totals.set(totals);
       void this.viewStore.refresh();
-      this.notify.success('Estimación actualizada');
+      this.notify.success(this.t().estimateUpdated);
     } catch (error) {
       throw new Error(asApiError(error).message, { cause: error });
     }

@@ -1,8 +1,16 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
   NotificationApiService,
+  injectMessages,
   type EmailNotificationMode,
   type NotificationPreferencesChange,
 } from '@corelog/core';
@@ -11,12 +19,9 @@ import { SelectField, type SelectFieldOption } from '@corelog/ui/select-field';
 import { ToggleSwitch } from 'primeng/toggleswitch';
 
 import { messageOr } from '../shared/feature-error';
+import { NOTIFICATIONS_SECTION_MESSAGES } from './notifications-section.messages';
 
-const EMAIL_MODES: readonly SelectFieldOption[] = [
-  { value: 'immediate', label: 'Inmediato' },
-  { value: 'daily', label: 'Resumen diario' },
-  { value: 'off', label: 'Apagado' },
-];
+const EMAIL_MODE_VALUES: readonly EmailNotificationMode[] = ['immediate', 'daily', 'off'];
 
 /** In-app and email notification preferences. */
 @Component({
@@ -30,13 +35,16 @@ export class ProfileNotificationsSection {
   private readonly preferences = inject(NotificationApiService);
   private readonly destroyRef = inject(DestroyRef);
 
+  protected readonly t = injectMessages(NOTIFICATIONS_SECTION_MESSAGES);
   /** Null while the preference is not loaded (or not available): the switch stays disabled. */
   protected readonly inAppEnabled = signal<boolean | null>(null);
   /** True until the preferences answer; the switch shows a spinner and stays disabled meanwhile. */
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly status = signal<string | null>(null);
-  protected readonly emailModes = EMAIL_MODES;
+  protected readonly emailModes = computed<readonly SelectFieldOption[]>(() =>
+    EMAIL_MODE_VALUES.map((value) => ({ value, label: this.t().modes[value] })),
+  );
   protected readonly emailMode = signal<EmailNotificationMode>('immediate');
   protected readonly notifyOwnActions = signal(false);
 
@@ -65,15 +73,11 @@ export class ProfileNotificationsSection {
       .subscribe({
         next: (saved) => {
           this.inAppEnabled.set(saved.inApp);
-          this.status.set(
-            saved.inApp
-              ? 'Avisos en la aplicación activados'
-              : 'Avisos en la aplicación desactivados',
-          );
+          this.status.set(saved.inApp ? this.t().inAppOn : this.t().inAppOff);
         },
         error: (failure: unknown) => {
           this.inAppEnabled.set(previous);
-          this.error.set(messageOr(failure, 'No se pudo guardar la preferencia'));
+          this.error.set(messageOr(failure, this.t().saveFailed));
         },
       });
   }
@@ -82,18 +86,14 @@ export class ProfileNotificationsSection {
     if (mode !== 'immediate' && mode !== 'daily' && mode !== 'off') return;
     const previous = this.emailMode();
     this.emailMode.set(mode);
-    this.save({ email: mode }, 'Correo actualizado', () => this.emailMode.set(previous));
+    this.save({ email: mode }, this.t().emailSaved, () => this.emailMode.set(previous));
   }
 
   protected toggleOwnActions(checked: boolean): void {
     const previous = this.notifyOwnActions();
     this.notifyOwnActions.set(checked);
-    this.save(
-      { notifyOwnActions: checked },
-      checked
-        ? 'Recibirás avisos de tus propias acciones'
-        : 'No recibirás avisos de tus propias acciones',
-      () => this.notifyOwnActions.set(previous),
+    this.save({ notifyOwnActions: checked }, checked ? this.t().ownOn : this.t().ownOff, () =>
+      this.notifyOwnActions.set(previous),
     );
   }
 
@@ -107,7 +107,7 @@ export class ProfileNotificationsSection {
         next: () => this.status.set(message),
         error: (failure: unknown) => {
           restore();
-          this.error.set(messageOr(failure, 'No se pudo guardar la preferencia'));
+          this.error.set(messageOr(failure, this.t().saveFailed));
         },
       });
   }

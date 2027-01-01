@@ -1,7 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { DraftStatus, WorkflowTransition, ruleCounts, workflowCategoryVisual } from '@corelog/core';
+import {
+  DraftStatus,
+  WorkflowTransition,
+  injectMessages,
+  ruleCounts,
+  workflowCategoryVisual,
+} from '@corelog/core';
 import { AppTooltip } from '@corelog/ui/tooltip';
 import { Button } from 'primeng/button';
+
+import { TRANSITION_TABLE_MESSAGES } from './transition-table.messages';
 
 interface TransitionRow {
   readonly transition: WorkflowTransition;
@@ -33,6 +41,7 @@ export class WorkflowTransitionTable {
   readonly duplicated = output<string>();
   readonly removed = output<string>();
 
+  protected readonly t = injectMessages(TRANSITION_TABLE_MESSAGES);
   protected readonly visual = workflowCategoryVisual;
 
   protected readonly rows = computed<TransitionRow[]>(() => {

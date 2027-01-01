@@ -1,5 +1,8 @@
 import { signal, computed, type Signal } from '@angular/core';
+import type { Language } from '@corelog/core';
 import type { Participant, Room, Track, TrackPublication } from 'livekit-client';
+
+import { MEETING_CALL_MESSAGES } from './meeting-call.messages';
 
 /** State of the media connection of the signed-in member. */
 export type MeetingCallState = 'idle' | 'connecting' | 'connected' | 'reconnecting' | 'closed';
@@ -25,13 +28,8 @@ export interface MeetingCallOptions {
   readonly camera: boolean;
 }
 
-export const MIC_ERROR_MESSAGE =
-  'No pudimos activar el micrófono. Revisa los permisos del navegador.';
-export const CAMERA_ERROR_MESSAGE =
-  'No pudimos activar la cámara. Revisa los permisos del navegador.';
-export const SCREEN_ERROR_MESSAGE = 'No se pudo compartir la pantalla.';
-const CONNECT_ERROR_MESSAGE =
-  'No pudimos conectar con la sala de video. Revisa tu conexión e inténtalo de nuevo.';
+/** A media problem: one of the known texts, or a text the browser or the library gave. */
+type MeetingCallFault = 'mic' | 'camera' | 'screen' | 'connect' | { readonly text: string };
 
 /**
  * Media connection of one meeting, over livekit-client. The library is imported when the call
@@ -54,15 +52,23 @@ export class MeetingCall {
   private readonly micOnSignal = signal(false);
   private readonly cameraOnSignal = signal(false);
   private readonly sharingSignal = signal(false);
-  private readonly errorSignal = signal<string | null>(null);
+  private readonly errorSignal = signal<MeetingCallFault | null>(null);
+
+  /** The language the texts of this call are shown in. */
+  constructor(private readonly language: Signal<Language> = signal<Language>('es')) {}
 
   readonly state: Signal<MeetingCallState> = this.stateSignal.asReadonly();
   readonly tiles: Signal<readonly MeetingTile[]> = this.tilesSignal.asReadonly();
   readonly micOn: Signal<boolean> = this.micOnSignal.asReadonly();
   readonly cameraOn: Signal<boolean> = this.cameraOnSignal.asReadonly();
   readonly sharing: Signal<boolean> = this.sharingSignal.asReadonly();
-  /** Last media problem, in Spanish. Cleared by the next successful action. */
-  readonly error: Signal<string | null> = this.errorSignal.asReadonly();
+  /** Last media problem, in the current language. Cleared by the next successful action. */
+  readonly error: Signal<string | null> = computed(() => {
+    const fault = this.errorSignal();
+    if (fault === null) return null;
+    const texts = MEETING_CALL_MESSAGES[this.language()];
+    return typeof fault === 'string' ? texts[fault] : fault.text;
+  });
   readonly participantCount = computed(
     () => this.tilesSignal().filter((t) => t.kind === 'camera').length,
   );
@@ -92,9 +98,9 @@ export class MeetingCall {
     } catch {
       if (generation === this.generation) {
         await this.disconnect();
-        this.errorSignal.set(CONNECT_ERROR_MESSAGE);
+        this.errorSignal.set('connect');
       }
-      throw new Error(CONNECT_ERROR_MESSAGE);
+      throw new Error(MEETING_CALL_MESSAGES[this.language()].connect);
     }
     if (generation !== this.generation) {
       await room.disconnect(true);
@@ -115,7 +121,7 @@ export class MeetingCall {
       await local.setMicrophoneEnabled(on);
       this.errorSignal.set(null);
     } catch {
-      this.errorSignal.set(MIC_ERROR_MESSAGE);
+      this.errorSignal.set('mic');
     }
     this.micOnSignal.set(local.isMicrophoneEnabled);
     this.rebuild();
@@ -129,7 +135,7 @@ export class MeetingCall {
       await local.setCameraEnabled(on);
       this.errorSignal.set(null);
     } catch {
-      this.errorSignal.set(CAMERA_ERROR_MESSAGE);
+      this.errorSignal.set('camera');
     }
     this.cameraOnSignal.set(local.isCameraEnabled);
     this.rebuild();
@@ -145,7 +151,7 @@ export class MeetingCall {
       this.errorSignal.set(null);
     } catch (error) {
       if (!this.isCancelled(error)) {
-        this.errorSignal.set(SCREEN_ERROR_MESSAGE);
+        this.errorSignal.set('screen');
       }
     }
     this.sharingSignal.set(local.isScreenShareEnabled);
@@ -208,7 +214,8 @@ export class MeetingCall {
       this.stateSignal.set('closed');
     });
     room.on(RoomEvent.MediaDevicesError, (error: Error) => {
-      if (generation === this.generation) this.errorSignal.set(error.message || MIC_ERROR_MESSAGE);
+      if (generation !== this.generation) return;
+      this.errorSignal.set(error.message ? { text: error.message } : 'mic');
     });
   }
 

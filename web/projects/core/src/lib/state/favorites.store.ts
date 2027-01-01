@@ -6,6 +6,16 @@ import { FavoritesApiService } from '../services/api/favorites-api.service';
 import { storeError } from '../utils/store-error';
 import { AsyncState } from './async-state';
 import { resetOnLogout } from './session-scoped';
+import { currentLanguage, defineMessages } from '../i18n/language.service';
+
+const MESSAGE_MARK = defineMessages(
+  'No se pudo marcar el proyecto como favorito',
+  'The project could not be marked as a favorite',
+);
+const MESSAGE_UNMARK = defineMessages(
+  'No se pudo quitar el proyecto de favoritos',
+  'The project could not be removed from favorites',
+);
 
 /** What is needed to show a project as a favorite right after starring it. */
 export interface StarrableProject {
@@ -69,7 +79,7 @@ export class FavoritesStore {
     return this.api.star('project', project.id).pipe(
       catchError((error: unknown) => {
         this.favoritesRead.set(previous);
-        return this.fail(error, 'No se pudo marcar el proyecto como favorito');
+        return this.fail(error, MESSAGE_MARK[currentLanguage()]);
       }),
     );
   }
@@ -80,7 +90,7 @@ export class FavoritesStore {
     return this.api.unstar('project', projectId).pipe(
       catchError((error: unknown) => {
         this.favoritesRead.set(previous);
-        return this.fail(error, 'No se pudo quitar el proyecto de favoritos');
+        return this.fail(error, MESSAGE_UNMARK[currentLanguage()]);
       }),
     );
   }

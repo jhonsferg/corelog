@@ -19,9 +19,11 @@ import {
   IssueStatus,
   IssueViewApiService,
   IssueViewStore,
-  LINK_KIND_OPTIONS,
+  LINK_KIND_MESSAGES,
+  linkKindOptionsIn,
   NotificationService,
   asApiError,
+  injectMessages,
   issuePath,
 } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
@@ -37,6 +39,7 @@ import { Message } from 'primeng/message';
 import { firstValueFrom } from 'rxjs';
 
 import { IssuePicker } from '../issue-picker/issue-picker';
+import { ISSUE_RELATIONS_MESSAGES } from './issue-relations-section.messages';
 
 interface LinkGroup {
   readonly label: string;
@@ -79,6 +82,9 @@ export class IssueRelationsSection {
   private readonly catalog = inject(CatalogStore);
   private readonly notify = inject(NotificationService);
 
+  protected readonly t = injectMessages(ISSUE_RELATIONS_MESSAGES);
+  private readonly linkLabels = injectMessages(LINK_KIND_MESSAGES);
+
   readonly issueId = input.required<string>();
   readonly projectId = input.required<string>();
   readonly archived = input(false);
@@ -100,10 +106,7 @@ export class IssueRelationsSection {
   protected readonly linkTarget = signal('');
   protected readonly linkSaving = signal(false);
   protected readonly linkError = signal<string | null>(null);
-  protected readonly kindOptions = LINK_KIND_OPTIONS.map((o) => ({
-    value: o.value,
-    label: o.label,
-  }));
+  protected readonly kindOptions = computed(() => linkKindOptionsIn(this.linkLabels()));
 
   protected readonly canEdit = computed(() => !this.archived() && this.viewStore.can('edit_issue'));
   protected readonly canLink = computed(() => !this.archived() && this.viewStore.can('link_issue'));
@@ -154,7 +157,7 @@ export class IssueRelationsSection {
   protected async createLink(): Promise<void> {
     const target = this.linkTarget();
     if (!target) {
-      this.linkError.set('Elige la incidencia que quieres vincular.');
+      this.linkError.set(this.t().chooseIssue);
       return;
     }
     this.linkSaving.set(true);
@@ -162,7 +165,7 @@ export class IssueRelationsSection {
     try {
       await firstValueFrom(this.viewApi.createLink(this.issueId(), target, this.linkKind()));
       this.linkOpen.set(false);
-      this.notify.success('Vínculo creado');
+      this.notify.success(this.t().linkCreated);
       await this.load(this.issueId(), false);
       void this.viewStore.refresh();
     } catch (error) {
@@ -177,7 +180,7 @@ export class IssueRelationsSection {
       await firstValueFrom(this.viewApi.deleteLink(this.issueId(), link.id));
       this.links.update((list) => list.filter((item) => item.id !== link.id));
       this.viewStore.adjustCounts({ links: -1 });
-      this.notify.success('Vínculo eliminado');
+      this.notify.success(this.t().linkRemoved);
     } catch (error) {
       this.notify.error(asApiError(error).message);
     }
@@ -199,7 +202,7 @@ export class IssueRelationsSection {
         }),
       );
       this.newSubtask.set('');
-      this.notify.success('Subtarea creada');
+      this.notify.success(this.t().subtaskCreated);
       await this.load(this.issueId(), false);
       void this.viewStore.refresh();
     } catch (error) {

@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
+import { injectMessages } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { Button } from 'primeng/button';
+
+import { SHORTCUTS_DIALOG_MESSAGES } from './shortcuts-dialog.messages';
 
 /** One keyboard shortcut as listed in the dialog. The shell supplies the list for the current screen. */
 export interface ShortcutEntry {
@@ -58,6 +61,7 @@ export function groupShortcuts(entries: readonly ShortcutEntry[]): ShortcutGroup
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShortcutsDialog {
+  protected readonly t = injectMessages(SHORTCUTS_DIALOG_MESSAGES);
   /** Whether the dialog is shown. The dialog sets it to false when it closes itself. */
   readonly open = model(false);
   /** Shortcuts to list. */

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
+import { injectMessages } from '@corelog/core';
 
 import {
   IMPORT_FIELDS,
@@ -8,6 +9,7 @@ import {
   type FieldMapping,
   type MappingField,
 } from './mapping';
+import { MAPPING_TABLE_MESSAGES } from './mapping-table.messages';
 
 /**
  * Table that maps the columns of an uploaded file to CoreLog fields: one row per column with its sample values and
@@ -21,6 +23,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MappingTable {
+  protected readonly t = injectMessages(MAPPING_TABLE_MESSAGES);
   readonly columns = input.required<readonly string[]>();
   /** Rows of the file used to show example values. */
   readonly sampleRows = input<readonly (readonly string[])[]>([]);
@@ -49,8 +52,11 @@ export class MappingTable {
     return !!col && col !== column;
   }
 
-  protected labelOf(field: string): string {
-    return this.fields().find((f) => f.key === field)?.label ?? '';
+  /** Name of an import field: the language's name when the caller keeps the default Spanish label. */
+  protected labelOf(field: MappingField): string {
+    const fallback = IMPORT_FIELDS.find((f) => f.key === field.key)?.label;
+    if (field.label !== fallback) return field.label;
+    return this.t().fieldLabels[field.key] ?? field.label;
   }
 
   protected choose(column: string, event: Event): void {

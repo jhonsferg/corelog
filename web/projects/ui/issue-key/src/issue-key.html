@@ -40,8 +40,8 @@
     <button
       type="button"
       class="issue-key__copy-button"
-      aria-label="Copiar clave"
-      appTooltip="Copiar clave"
+      [attr.aria-label]="t().copy"
+      [appTooltip]="t().copy"
       [attr.tabindex]="tabIndex()"
       (click)="copy($event)"
     >

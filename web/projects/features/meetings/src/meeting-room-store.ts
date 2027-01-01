@@ -2,7 +2,9 @@ import { Injectable, OnDestroy, computed, effect, inject, signal, untracked } fr
 import {
   type ApiError,
   asApiError,
+  LanguageService,
   MeetingApiService,
+  type Language,
   type MeetingJoinResult,
   type MeetingLobbyRequest,
   type MeetingLobbyStatus,
@@ -21,13 +23,29 @@ import {
   timer,
 } from 'rxjs';
 
-import {
-  CAMERA_ERROR_MESSAGE,
-  MeetingCall,
-  type MeetingCallOptions,
-  type MeetingTile,
-} from './meeting-call';
+import { MEETING_CALL_MESSAGES } from './meeting-call.messages';
+import { MeetingCall, type MeetingCallOptions, type MeetingTile } from './meeting-call';
 import { isMediaUnavailable, isModerator, meetingErrorMessage } from './meeting-format';
+import { MEETING_STORE_MESSAGES } from './meeting-room-store.messages';
+
+/** A text stored now and read in the language the screen shows when it is read. */
+type Localized = (language: Language) => string;
+type StoreTexts = typeof MEETING_STORE_MESSAGES.es;
+
+function localized(pick: (texts: StoreTexts) => string): Localized {
+  return (language) => pick(MEETING_STORE_MESSAGES[language]);
+}
+
+/** The text of a failed action, in the language the screen shows when it is read. */
+function errorText(error: unknown): Localized {
+  return (language) => meetingErrorMessage(error, language);
+}
+
+const cameraError: Localized = (language) => MEETING_CALL_MESSAGES[language].camera;
+
+function resolve(text: Localized | null, language: Language): string | null {
+  return text ? text(language) : null;
+}
 
 /** Time between two looks at the lobby ticket while a member waits. */
 export const LOBBY_POLL_INTERVAL_MS = 3000;
@@ -37,19 +55,6 @@ export const LOBBY_REQUESTS_POLL_INTERVAL_MS = 3000;
 
 /** Where the member is in the screen. */
 export type MeetingPhase = 'preview' | 'joining' | 'waiting' | 'in-call' | 'left' | 'ended';
-
-const LOBBY_MESSAGES: Readonly<
-  Record<Exclude<MeetingLobbyStatus, 'pending' | 'admitted'>, string>
-> = {
-  denied: 'Un anfitrión ha rechazado tu entrada.',
-  expired: 'La solicitud de entrada ha caducado. Vuelve a intentar entrar.',
-  cancelled: 'La solicitud de entrada se canceló.',
-};
-
-const CALL_CLOSED_MESSAGE =
-  'Se cerró la conexión con la reunión. Si la reunión terminó, ya no puedes volver a entrar.';
-const ENDED_BY_YOU_MESSAGE = 'Terminaste la reunión para todos.';
-const LEFT_MESSAGE = 'Saliste de la reunión.';
 
 /** Statuses of a lobby poll that mean the ticket will never be admitted: polling stops. */
 const FATAL_STATUSES = new Set([403, 404, 409]);
@@ -69,7 +74,8 @@ function wait(ms: number): Promise<void> {
 @Injectable()
 export class MeetingRoomStore implements OnDestroy {
   private readonly api = inject(MeetingApiService);
-  readonly call = new MeetingCall();
+  private readonly language = inject(LanguageService).language;
+  readonly call = new MeetingCall(this.language);
 
   private slug = '';
   private epoch = 0;
@@ -83,35 +89,35 @@ export class MeetingRoomStore implements OnDestroy {
   private readonly loadStatusState = signal<'loading' | 'ready' | 'failed'>('loading');
   private readonly loadFailureState = signal<ApiError | null>(null);
   private readonly phaseState = signal<MeetingPhase>('preview');
-  private readonly joinErrorState = signal<string | null>(null);
+  private readonly joinErrorState = signal<Localized | null>(null);
   private readonly mediaUnavailableState = signal(false);
-  private readonly exitMessageState = signal<string | null>(null);
+  private readonly exitMessageState = signal<Localized | null>(null);
   private readonly lockedState = signal(false);
   private readonly busyState = signal(false);
-  private readonly actionErrorState = signal<string | null>(null);
+  private readonly actionErrorState = signal<Localized | null>(null);
   private readonly participantsState = signal<readonly MeetingParticipant[]>([]);
   private readonly myParticipantIdState = signal<string | null>(null);
   private readonly previewStreamState = signal<MediaStream | null>(null);
   private readonly previewCameraState = signal(false);
-  private readonly previewErrorState = signal<string | null>(null);
+  private readonly previewErrorState = signal<Localized | null>(null);
   private readonly lobbyRequestsState = signal<readonly MeetingLobbyRequest[]>([]);
 
   readonly preflight = this.preflightState.asReadonly();
   readonly loadStatus = this.loadStatusState.asReadonly();
   readonly loadFailure = this.loadFailureState.asReadonly();
   readonly phase = this.phaseState.asReadonly();
-  readonly joinError = this.joinErrorState.asReadonly();
+  readonly joinError = computed(() => resolve(this.joinErrorState(), this.language()));
   readonly mediaUnavailable = this.mediaUnavailableState.asReadonly();
-  readonly exitMessage = this.exitMessageState.asReadonly();
+  readonly exitMessage = computed(() => resolve(this.exitMessageState(), this.language()));
   readonly locked = this.lockedState.asReadonly();
   readonly busy = this.busyState.asReadonly();
-  readonly actionError = this.actionErrorState.asReadonly();
+  readonly actionError = computed(() => resolve(this.actionErrorState(), this.language()));
   readonly participants = this.participantsState.asReadonly();
   /** Participant id of the signed-in member in the open session. */
   readonly myParticipantId = this.myParticipantIdState.asReadonly();
   readonly previewStream = this.previewStreamState.asReadonly();
   readonly previewCamera = this.previewCameraState.asReadonly();
-  readonly previewError = this.previewErrorState.asReadonly();
+  readonly previewError = computed(() => resolve(this.previewErrorState(), this.language()));
   /** Requests waiting in the lobby, oldest first. Filled only for a host or co-host in the call. */
   readonly lobbyRequests = this.lobbyRequestsState.asReadonly();
   /** Role of the signed-in member in the open session; null until the participant list answers. */
@@ -128,7 +134,7 @@ export class MeetingRoomStore implements OnDestroy {
       untracked(() => {
         if (state === 'closed' && this.phase() === 'in-call') {
           this.epoch++;
-          this.exitMessageState.set(CALL_CLOSED_MESSAGE);
+          this.exitMessageState.set(localized((texts) => texts.callClosed));
           this.phaseState.set('ended');
           this.stopLobbyWatch();
         }
@@ -230,7 +236,7 @@ export class MeetingRoomStore implements OnDestroy {
     this.stopLobbyWatch();
     this.lobbyTicket = null;
     this.phaseState.set('left');
-    this.exitMessageState.set(LEFT_MESSAGE);
+    this.exitMessageState.set(localized((texts) => texts.left));
     await this.call.disconnect();
     this.participantsState.set([]);
   }
@@ -244,12 +250,12 @@ export class MeetingRoomStore implements OnDestroy {
       await firstValueFrom(this.api.end(this.slug));
       this.epoch++;
       this.phaseState.set('ended');
-      this.exitMessageState.set(ENDED_BY_YOU_MESSAGE);
+      this.exitMessageState.set(localized((texts) => texts.endedByYou));
       this.stopLobbyWatch();
       await this.call.disconnect();
       this.participantsState.set([]);
     } catch (error) {
-      this.actionErrorState.set(meetingErrorMessage(error));
+      this.actionErrorState.set(errorText(error));
     } finally {
       this.busyState.set(false);
     }
@@ -434,12 +440,12 @@ export class MeetingRoomStore implements OnDestroy {
           }
           continue;
         }
-        this.finishWaiting(LOBBY_MESSAGES[status]);
+        this.finishWaiting(localized((texts) => texts.lobby[status]));
         return;
       } catch (error) {
         if (epoch !== this.epoch) return;
         if (FATAL_STATUSES.has(asApiError(error).status)) {
-          this.finishWaiting(meetingErrorMessage(error));
+          this.finishWaiting(errorText(error));
           return;
         }
         // Any other failure is treated as a blip: the next look tries again.
@@ -448,7 +454,7 @@ export class MeetingRoomStore implements OnDestroy {
   }
 
   /** The lobby refused or lost the member: back to the preview with the reason. */
-  private finishWaiting(message: string): void {
+  private finishWaiting(message: Localized): void {
     this.epoch++;
     this.lobbyTicket = null;
     this.phaseState.set('preview');
@@ -457,7 +463,7 @@ export class MeetingRoomStore implements OnDestroy {
 
   private showJoinError(error: unknown): void {
     this.phaseState.set('preview');
-    this.joinErrorState.set(meetingErrorMessage(error));
+    this.joinErrorState.set(errorText(error));
     this.mediaUnavailableState.set(isMediaUnavailable(error));
   }
 
@@ -468,7 +474,7 @@ export class MeetingRoomStore implements OnDestroy {
     const devices = typeof navigator !== 'undefined' ? navigator.mediaDevices : undefined;
     if (!devices?.getUserMedia) {
       this.previewCameraState.set(false);
-      this.previewErrorState.set(CAMERA_ERROR_MESSAGE);
+      this.previewErrorState.set(cameraError);
       return;
     }
     try {
@@ -481,7 +487,7 @@ export class MeetingRoomStore implements OnDestroy {
     } catch {
       if (token !== this.previewToken) return;
       this.previewCameraState.set(false);
-      this.previewErrorState.set(CAMERA_ERROR_MESSAGE);
+      this.previewErrorState.set(cameraError);
     }
   }
 
@@ -493,7 +499,7 @@ export class MeetingRoomStore implements OnDestroy {
       await firstValueFrom(action());
       onDone?.();
     } catch (error) {
-      this.actionErrorState.set(meetingErrorMessage(error));
+      this.actionErrorState.set(errorText(error));
     } finally {
       this.busyState.set(false);
     }

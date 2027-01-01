@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { injectMessages } from '@corelog/core';
 import { ErrorPage } from '@corelog/ui/error-page';
+
+import { PORTAL_MESSAGES } from './portal.messages';
 
 /**
  * Not-found page of the portal: the shared 404 page under a branded header, so a visitor who mistyped
@@ -13,4 +16,6 @@ import { ErrorPage } from '@corelog/ui/error-page';
   styleUrl: './portal-not-found.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PortalNotFound {}
+export class PortalNotFound {
+  protected readonly t = injectMessages(PORTAL_MESSAGES);
+}

@@ -13,15 +13,18 @@ import { FormsModule } from '@angular/forms';
 import {
   type MeetingKind,
   type MeetingRoom,
+  LanguageService,
   MeetingApiService,
   OrganizationStore,
+  injectMessages,
 } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { SelectField } from '@corelog/ui/select-field';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 
-import { MEETING_KIND_LABELS, localDateTimeToIso, meetingErrorMessage } from '../meeting-format';
+import { localDateTimeToIso, meetingErrorMessage, meetingKindLabel } from '../meeting-format';
+import { MEETING_CREATE_MESSAGES } from './meeting-create-dialog.messages';
 
 /** Creates an instant, scheduled or persistent room in the active organization. */
 @Component({
@@ -39,23 +42,37 @@ export class MeetingCreateDialog {
   private readonly api = inject(MeetingApiService);
   private readonly organizations = inject(OrganizationStore);
 
-  protected readonly kinds: readonly { value: MeetingKind; label: string }[] = [
-    { value: 'instant', label: MEETING_KIND_LABELS.instant },
-    { value: 'scheduled', label: MEETING_KIND_LABELS.scheduled },
-    { value: 'persistent', label: MEETING_KIND_LABELS.persistent },
-  ];
-  protected readonly kindHints: Readonly<Record<MeetingKind, string>> = {
-    instant: 'Una sala para empezar ahora. Compartes el enlace y entras.',
-    scheduled: 'Una sala con fecha y hora de inicio.',
-    persistent: 'Una sala fija que puedes reutilizar cuando quieras.',
-  };
+  private readonly language = inject(LanguageService).language;
+  protected readonly t = injectMessages(MEETING_CREATE_MESSAGES);
+  protected readonly kinds = computed<readonly { value: MeetingKind; label: string }[]>(() => [
+    { value: 'instant', label: meetingKindLabel('instant', this.language()) },
+    { value: 'scheduled', label: meetingKindLabel('scheduled', this.language()) },
+    { value: 'persistent', label: meetingKindLabel('persistent', this.language()) },
+  ]);
 
   protected readonly kind = signal<MeetingKind>('instant');
   protected readonly title = signal('');
   protected readonly startsAt = signal('');
   protected readonly passcode = signal('');
   protected readonly saving = signal(false);
-  protected readonly error = signal<string | null>(null);
+  /** The failed request; its text is read in the current language. */
+  private readonly failure = signal<{ readonly error: unknown } | null>(null);
+  protected readonly error = computed(() => {
+    const failure = this.failure();
+    return failure ? meetingErrorMessage(failure.error, this.language()) : null;
+  });
+
+  protected kindHint(kind: MeetingKind): string {
+    const texts = this.t();
+    switch (kind) {
+      case 'instant':
+        return texts.hintInstant;
+      case 'scheduled':
+        return texts.hintScheduled;
+      case 'persistent':
+        return texts.hintPersistent;
+    }
+  }
 
   protected readonly titleValid = computed(() => this.title().trim().length > 0);
   protected readonly startValid = computed(
@@ -82,7 +99,7 @@ export class MeetingCreateDialog {
     const passcode = this.passcode().trim();
     const startsAt = this.kind() === 'scheduled' ? localDateTimeToIso(this.startsAt()) : null;
     this.saving.set(true);
-    this.error.set(null);
+    this.failure.set(null);
     this.api
       .createRoom({
         organizationId,
@@ -99,7 +116,7 @@ export class MeetingCreateDialog {
         },
         error: (error: unknown) => {
           this.saving.set(false);
-          this.error.set(meetingErrorMessage(error));
+          this.failure.set({ error });
         },
       });
   }
@@ -110,6 +127,6 @@ export class MeetingCreateDialog {
     this.startsAt.set('');
     this.passcode.set('');
     this.saving.set(false);
-    this.error.set(null);
+    this.failure.set(null);
   }
 }

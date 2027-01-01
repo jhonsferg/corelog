@@ -1,6 +1,7 @@
 import { PermissionScheme, ProjectMemberRole } from '@corelog/core';
 
 import { groupPermissions, permissionCopy } from '../permission-catalog';
+import { PermissionCatalogCopy } from '../permission-catalog.messages';
 
 export interface RoleAbility {
   readonly permission: string;
@@ -21,17 +22,24 @@ export interface RoleSummary {
 }
 
 /** What a role can do in the project, read from the permission scheme (never from a fixed table). */
-export function summarizeRole(scheme: PermissionScheme, role: ProjectMemberRole): RoleSummary {
+export function summarizeRole(
+  scheme: PermissionScheme,
+  role: ProjectMemberRole,
+  copy?: PermissionCatalogCopy,
+): RoleSummary {
   const held = new Set(
     scheme.grants.filter((grant) => grant.holders.includes(role)).map((grant) => grant.permission),
   );
-  const groups = groupPermissions(scheme.grants.map((grant) => grant.permission))
+  const groups = groupPermissions(
+    scheme.grants.map((grant) => grant.permission),
+    copy,
+  )
     .map((group) => ({
       key: group.key,
       label: group.label,
       abilities: group.permissions
         .filter((permission) => held.has(permission))
-        .map((permission) => ({ permission, ...permissionCopy(permission) })),
+        .map((permission) => ({ permission, ...permissionCopy(permission, copy) })),
     }))
     .filter((group) => group.abilities.length > 0);
   return {

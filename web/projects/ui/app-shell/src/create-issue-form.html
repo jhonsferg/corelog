@@ -1,7 +1,7 @@
 <app-dialog
   size="md"
   [heading]="heading()"
-  [subtitle]="created() ? undefined : 'Registra un problema o una tarea para tu equipo.'"
+  [subtitle]="created() ? undefined : t().subtitle"
   [open]="true"
   (closeRequested)="requestClose()"
 >
@@ -14,34 +14,28 @@
       </div>
     }
     @case ('loading') {
-      <p class="create-issue-form__note" role="status">Cargando proyectos…</p>
+      <p class="create-issue-form__note" role="status">{{ t().loading }}</p>
     }
     @case ('failed') {
       <p class="create-issue-form__note create-issue-form__note--error" role="alert">
-        No se pudieron cargar tus proyectos. Revisa tu conexión e inténtalo de nuevo.
+        {{ t().failedProjects }}
       </p>
     }
     @case ('empty') {
       <div class="create-issue-form__empty">
         <i class="pi pi-folder-open create-issue-form__empty-icon" aria-hidden="true"></i>
-        <p class="create-issue-form__empty-title">Aún no hay proyectos</p>
+        <p class="create-issue-form__empty-title">{{ t().noProjects }}</p>
         @if (canCreateProject()) {
-          <p class="create-issue-form__note">
-            Las incidencias viven dentro de un proyecto. Crea el primero para empezar.
-          </p>
+          <p class="create-issue-form__note">{{ t().noProjectsCanCreate }}</p>
         } @else {
-          <p class="create-issue-form__note">
-            Las incidencias viven dentro de un proyecto y todavía no hay ninguno al que puedas
-            agregar incidencias. Pide a quien administra la organización que cree uno o que te
-            agregue a uno existente.
-          </p>
+          <p class="create-issue-form__note">{{ t().noProjectsCannotCreate }}</p>
         }
       </div>
     }
     @default {
       <form
         class="create-issue-form__form"
-        aria-label="Crear incidencia"
+        [attr.aria-label]="t().dialogLabel"
         novalidate
         [formGroup]="form"
         (ngSubmit)="submit()"
@@ -53,10 +47,10 @@
         <div class="create-issue-form__row">
           <app-field-row
             #projectRow
-            label="Proyecto"
+            [label]="t().project"
             [required]="true"
             [control]="form.controls.projectId"
-            [messages]="projectMessages"
+            [messages]="projectMessages()"
             [submitted]="submitted()"
           >
             <p-select
@@ -69,12 +63,12 @@
               filterBy="label"
               optionLabel="label"
               optionValue="value"
-              placeholder="Elige un proyecto"
+              [placeholder]="t().pickProject"
               class="create-issue-form__control"
             />
           </app-field-row>
 
-          <app-field-row #typeRow label="Tipo" [required]="true">
+          <app-field-row #typeRow [label]="t().type" [required]="true">
             <p-select
               formControlName="issueTypeId"
               appendTo="body"
@@ -103,11 +97,11 @@
 
         <app-field-row
           #summaryRow
-          label="Resumen"
+          [label]="t().summary"
           [required]="true"
-          helper="Describe el problema o la tarea en una frase."
+          [helper]="t().summaryHelper"
           [control]="form.controls.summary"
-          [messages]="summaryMessages"
+          [messages]="summaryMessages()"
           [submitted]="submitted()"
         >
           <input
@@ -125,16 +119,16 @@
 
         <app-field-row
           #descriptionRow
-          label="Descripción"
+          [label]="t().description"
           [required]="true"
           [control]="form.controls.description"
-          [messages]="descriptionMessages"
+          [messages]="descriptionMessages()"
           [submitted]="submitted()"
         >
           <app-rich-text-editor
-            ariaLabel="Descripción"
+            [ariaLabel]="t().description"
             formControlName="description"
-            placeholder="Qué pasa, cómo reproducirlo y qué esperabas. Usa @ para mencionar."
+            [placeholder]="t().descriptionPlaceholder"
             [minRows]="5"
             [maxRows]="10"
             [searchUsers]="searchUsers"
@@ -142,7 +136,7 @@
         </app-field-row>
 
         <div class="create-issue-form__row">
-          <app-field-row #priorityRow label="Prioridad" [required]="true">
+          <app-field-row #priorityRow [label]="t().priority" [required]="true">
             <p-select
               formControlName="priorityId"
               appendTo="body"
@@ -168,10 +162,10 @@
             </p-select>
           </app-field-row>
 
-          <app-field-row #assigneeRow label="Asignar a" [optional]="true">
+          <app-field-row #assigneeRow [label]="t().assignee" [optional]="true">
             <app-user-picker
-              ariaLabel="Asignar a"
-              placeholder="Sin asignar"
+              [ariaLabel]="t().assignee"
+              [placeholder]="t().unassigned"
               [users]="assigneeCandidates()"
               [value]="form.controls.assigneeId.value"
               (valueChange)="form.controls.assigneeId.setValue($event)"
@@ -201,27 +195,32 @@
   }
 
   @if (view() === 'done') {
-    <p-button dialogFooter label="Crear otra" severity="secondary" (onClick)="createAnother()" />
+    <p-button
+      dialogFooter
+      [label]="t().createAnother"
+      severity="secondary"
+      (onClick)="createAnother()"
+    />
   }
   @if (view() === 'done') {
-    <p-button dialogFooter label="Ver incidencia" (onClick)="openCreated()" />
+    <p-button dialogFooter [label]="t().viewIssue" (onClick)="openCreated()" />
   }
   @if (view() === 'empty' && !canCreateProject()) {
-    <p-button dialogFooter label="Entendido" severity="secondary" (onClick)="requestClose()" />
+    <p-button dialogFooter [label]="t().gotIt" severity="secondary" (onClick)="requestClose()" />
   }
   @if (showCancel()) {
-    <p-button dialogFooter label="Cancelar" severity="secondary" (onClick)="requestClose()" />
+    <p-button dialogFooter [label]="t().cancel" severity="secondary" (onClick)="requestClose()" />
   }
   @if (view() === 'failed') {
-    <p-button dialogFooter label="Reintentar" (onClick)="reloadProjects()" />
+    <p-button dialogFooter [label]="t().retry" (onClick)="reloadProjects()" />
   }
   @if (view() === 'empty' && canCreateProject()) {
-    <p-button dialogFooter label="Crear un proyecto" (onClick)="goToProjects()" />
+    <p-button dialogFooter [label]="t().createProject" (onClick)="goToProjects()" />
   }
   @if (view() === 'form') {
     <p-button
       dialogFooter
-      label="Crear incidencia"
+      [label]="t().create"
       icon="pi pi-plus"
       [loading]="submitting()"
       (onClick)="submit()"
@@ -231,10 +230,10 @@
 
 <app-confirm-modal
   [open]="discardOpen()"
-  [title]="unsavedTitle"
-  [description]="unsavedDescription"
-  [confirmText]="unsavedConfirm"
-  [cancelText]="unsavedCancel"
+  [title]="t().unsavedTitle"
+  [description]="t().unsavedDescription"
+  [confirmText]="t().unsavedConfirm"
+  [cancelText]="t().unsavedCancel"
   (confirmed)="discard()"
   (cancelled)="discardOpen.set(false)"
 />

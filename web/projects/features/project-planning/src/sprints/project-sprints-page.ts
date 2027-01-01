@@ -14,6 +14,7 @@ import {
   SprintPlanStore,
   SprintStatus,
   VelocityPoint,
+  injectMessages,
   projectAccessVariantOf,
   projectPath,
 } from '@corelog/core';
@@ -27,16 +28,11 @@ import { Lozenge } from '@corelog/ui/lozenge';
 import { PageContainer } from '@corelog/ui/page-container';
 import { PageHeader } from '@corelog/ui/page-header';
 
-import {
-  SPRINT_STATUS_LABELS,
-  SPRINT_STATUS_TONES,
-  formatPoints,
-  sprintDatesOf,
-} from '../shared/planning-format';
+import { SPRINT_STATUS_TONES, formatPoints, sprintDatesOf } from '../shared/planning-format';
+import { PLANNING_FORMAT_MESSAGES } from '../shared/planning-format.messages';
 import { trackProjectScope } from '../shared/project-scope';
 
-const LOAD_ERROR_MESSAGE =
-  'No se pudieron cargar los sprints. Verifica que tengas acceso al proyecto e intenta de nuevo.';
+import { PROJECT_SPRINTS_PAGE_MESSAGES } from './project-sprints-page.messages';
 
 interface SprintGroup {
   readonly status: SprintStatus;
@@ -72,7 +68,11 @@ export class ProjectSprintsPage {
   private readonly current = inject(CurrentProjectStore);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly loadErrorMessage = LOAD_ERROR_MESSAGE;
+  protected readonly t = injectMessages(PROJECT_SPRINTS_PAGE_MESSAGES);
+  private readonly planning = injectMessages(PLANNING_FORMAT_MESSAGES);
+  protected get loadErrorMessage(): string {
+    return this.t().loadError;
+  }
   protected readonly velocity = signal<readonly VelocityPoint[]>([]);
 
   protected readonly scope = trackProjectScope(this.current, this.destroyRef, (projectId) => {
@@ -92,10 +92,11 @@ export class ProjectSprintsPage {
 
   protected readonly groups = computed<SprintGroup[]>(() => {
     const sprints = this.store.sprints.value() ?? [];
+    const labels = this.t().groups;
     const order: [SprintStatus, string][] = [
-      ['active', 'Sprint activo'],
-      ['planned', 'Planificados'],
-      ['closed', 'Cerrados'],
+      ['active', labels.active],
+      ['planned', labels.planned],
+      ['closed', labels.closed],
     ];
     return order
       .map(([status, title]) => ({
@@ -109,10 +110,10 @@ export class ProjectSprintsPage {
 
   protected readonly velocityLabels = computed(() => this.velocity().map((point) => point.name));
   protected readonly velocitySeries = computed<ChartCardSeries[]>(() => [
-    { label: 'Puntos completados', data: this.velocity().map((point) => point.points) },
+    { label: this.t().velocitySeries, data: this.velocity().map((point) => point.points) },
   ]);
   protected readonly velocityTable = computed<ChartTable>(() => ({
-    headers: ['Sprint', 'Puntos completados'],
+    headers: this.t().velocityHeaders,
     rows: this.velocity().map((point) => [point.name, point.points]),
   }));
 
@@ -120,7 +121,7 @@ export class ProjectSprintsPage {
   protected readonly boardPath = computed(() => this.pathOf('board'));
 
   protected statusLabel(status: SprintStatus): string {
-    return SPRINT_STATUS_LABELS[status];
+    return this.planning().sprintStatus[status];
   }
 
   protected tone(status: SprintStatus): (typeof SPRINT_STATUS_TONES)[SprintStatus] {
@@ -128,15 +129,18 @@ export class ProjectSprintsPage {
   }
 
   protected dates(sprint: AgileSprint): string {
-    return sprintDatesOf(sprint);
+    return sprintDatesOf(sprint, this.planning());
   }
 
   protected points(sprint: AgileSprint): string {
+    const planning = this.planning();
     if (sprint.status === 'closed') {
-      return `${formatPoints(sprint.completedPoints ?? 0)} de ${formatPoints(sprint.committedPoints ?? 0)} pts`;
+      const done = formatPoints(sprint.completedPoints ?? 0, planning);
+      const committed = formatPoints(sprint.committedPoints ?? 0, planning);
+      return this.t().closedPoints(done, committed);
     }
     return sprint.committedPoints !== null
-      ? `${formatPoints(sprint.committedPoints)} pts comprometidos`
+      ? this.t().committedPoints(formatPoints(sprint.committedPoints, planning))
       : '';
   }
 

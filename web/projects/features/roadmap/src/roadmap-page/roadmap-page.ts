@@ -21,6 +21,7 @@ import {
   buildScale,
   dayNumber,
   defaultRange,
+  injectMessages,
   issuePath,
   projectPath,
 } from '@corelog/core';
@@ -35,7 +36,6 @@ import { SearchInput } from '@corelog/ui/search-input';
 import { Timeline } from '@corelog/ui/timeline';
 
 import {
-  GROUP_LABELS,
   describeBar,
   formatDay,
   formatRange,
@@ -43,6 +43,9 @@ import {
   toBand,
   toTimelineRow,
 } from '../roadmap-format';
+import { ROADMAP_FORMAT_MESSAGES } from '../roadmap-format.messages';
+
+import { ROADMAP_PAGE_MESSAGES } from './roadmap-page.messages';
 
 type RoadmapView = 'timeline' | 'table';
 
@@ -50,12 +53,6 @@ interface Choice<T extends string> {
   readonly value: T;
   readonly label: string;
 }
-
-const ZOOM_LABELS: Readonly<Record<TimelineZoom, string>> = {
-  week: 'Semanas',
-  month: 'Meses',
-  quarter: 'Trimestres',
-};
 
 /** Phones show a list with progress bars instead of the timeline. */
 const PHONE_QUERY = '(max-width: 767.98px)';
@@ -93,22 +90,35 @@ export class RoadmapPage {
   protected readonly zoom = signal<TimelineZoom>('month');
   protected readonly view = signal<RoadmapView>('timeline');
 
-  protected readonly groupChoices: readonly Choice<RoadmapGroupBy>[] = (
-    Object.keys(GROUP_LABELS) as RoadmapGroupBy[]
-  ).map((value) => ({ value, label: GROUP_LABELS[value] }));
-  protected readonly filterChoices: readonly Choice<RoadmapFilter>[] = [
-    { value: 'all', label: 'Todas' },
-    { value: 'open', label: 'Abiertas' },
-    { value: 'done', label: 'Terminadas' },
-  ];
-  protected readonly zoomChoices: readonly Choice<TimelineZoom>[] = TIMELINE_ZOOMS.map((value) => ({
-    value,
-    label: ZOOM_LABELS[value],
-  }));
-  protected readonly viewChoices: readonly Choice<RoadmapView>[] = [
-    { value: 'timeline', label: 'Línea de tiempo' },
-    { value: 'table', label: 'Vista de tabla' },
-  ];
+  protected readonly t = injectMessages(ROADMAP_PAGE_MESSAGES);
+  private readonly format = injectMessages(ROADMAP_FORMAT_MESSAGES);
+
+  protected readonly groupChoices = computed<readonly Choice<RoadmapGroupBy>[]>(() => {
+    const groups = this.format().groups;
+    return (Object.keys(groups) as RoadmapGroupBy[]).map((value) => ({
+      value,
+      label: groups[value],
+    }));
+  });
+  protected readonly filterChoices = computed<readonly Choice<RoadmapFilter>[]>(() => {
+    const filters = this.t().filters;
+    return [
+      { value: 'all', label: filters.all },
+      { value: 'open', label: filters.open },
+      { value: 'done', label: filters.done },
+    ];
+  });
+  protected readonly zoomChoices = computed<readonly Choice<TimelineZoom>[]>(() => {
+    const zooms = this.t().zooms;
+    return TIMELINE_ZOOMS.map((value) => ({ value, label: zooms[value] }));
+  });
+  protected readonly viewChoices = computed<readonly Choice<RoadmapView>[]>(() => {
+    const views = this.t().views;
+    return [
+      { value: 'timeline', label: views.timeline },
+      { value: 'table', label: views.table },
+    ];
+  });
 
   protected readonly ready = computed(() => this.store.roadmap.hasValue());
   protected readonly failed = computed(() => this.store.roadmap.error() !== null);
@@ -123,7 +133,9 @@ export class RoadmapPage {
     () => this.store.filter() !== 'all' || this.store.query().trim() !== '',
   );
 
-  protected readonly rows = computed(() => this.store.dated().map(toTimelineRow));
+  protected readonly rows = computed(() =>
+    this.store.dated().map((bar) => toTimelineRow(bar, this.format())),
+  );
   protected readonly undated = computed(() => this.store.undated());
   protected readonly bands = computed(() => {
     const roadmap = this.store.roadmap.value();
@@ -147,15 +159,16 @@ export class RoadmapPage {
     () => this.store.groupBy() === 'epic' && this.current.can('edit_issue') && !this.isArchived(),
   );
 
-  protected readonly columnTitle = computed(() => GROUP_LABELS[this.store.groupBy()]);
+  protected readonly columnTitle = computed(() => this.format().groups[this.store.groupBy()]);
   protected readonly emptyTitle = computed(() => {
+    const titles = this.t().emptyTitles;
     switch (this.store.groupBy()) {
       case 'version':
-        return 'Aún no hay versiones';
+        return titles.version;
       case 'sprint':
-        return 'Aún no hay sprints';
+        return titles.sprint;
       default:
-        return 'Aún no hay épicas';
+        return titles.epic;
     }
   });
 
@@ -193,8 +206,7 @@ export class RoadmapPage {
 
   protected reorder(order: readonly string[]): void {
     this.store.rank(order).subscribe({
-      error: () =>
-        this.notifications.error('No se pudo guardar el orden. Se restauró el orden anterior.'),
+      error: () => this.notifications.error(this.t().orderError),
     });
   }
 
@@ -203,19 +215,19 @@ export class RoadmapPage {
   }
 
   protected describe(bar: RoadmapBar): string {
-    return describeBar(bar);
+    return describeBar(bar, this.format());
   }
 
   protected status(bar: RoadmapBar): string {
-    return statusLabel(bar);
+    return statusLabel(bar, this.format());
   }
 
   protected range(bar: RoadmapBar): string {
-    return formatRange(bar.start, bar.end);
+    return formatRange(bar.start, bar.end, this.format());
   }
 
   protected day(iso: string | null): string {
-    return dayNumber(iso) === null ? 'Sin fecha' : formatDay(iso);
+    return dayNumber(iso) === null ? this.format().noDate : formatDay(iso, this.format());
   }
 
   protected tone(bar: RoadmapBar): 'brand' | 'success' {

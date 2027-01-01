@@ -1,41 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { injectMessages } from '@corelog/core';
 import { EmptyIllustration, type StateImage } from '@corelog/ui/empty-illustration';
 import { Button } from 'primeng/button';
 
-interface StateCopy {
-  readonly icon: string;
-  readonly title: string;
-  readonly description: string;
-}
+import { ERROR_STATE_MESSAGES } from './error-state.messages';
 
-const NETWORK_COPY: StateCopy = {
-  icon: 'pi pi-wifi',
-  title: 'Sin conexión',
-  description: 'No pudimos comunicarnos con el servidor. Revisa tu conexión e inténtalo de nuevo.',
-};
+type CopyKind = 'network' | 'forbidden' | 'notFound' | 'server' | 'default';
 
-const FORBIDDEN_COPY: StateCopy = {
-  icon: 'pi pi-lock',
-  title: 'No tienes acceso a este contenido',
-  description: 'Tu cuenta no tiene permiso para verlo. Pide acceso a un administrador.',
-};
-
-const NOT_FOUND_COPY: StateCopy = {
-  icon: 'pi pi-search',
-  title: 'No encontramos lo que buscas',
-  description: 'Puede que se haya movido o eliminado.',
-};
-
-const SERVER_COPY: StateCopy = {
-  icon: 'pi pi-exclamation-triangle',
-  title: 'Algo salió mal',
-  description: 'Tuvimos un problema al cargar la información. Inténtalo de nuevo en unos minutos.',
-};
-
-const DEFAULT_COPY: StateCopy = {
-  icon: 'pi pi-exclamation-circle',
-  title: 'No se pudo cargar la información',
-  description: 'Inténtalo de nuevo. Si el problema continúa, avisa a un administrador.',
+const ICONS: Readonly<Record<CopyKind, string>> = {
+  network: 'pi pi-wifi',
+  forbidden: 'pi pi-lock',
+  notFound: 'pi pi-search',
+  server: 'pi pi-exclamation-triangle',
+  default: 'pi pi-exclamation-circle',
 };
 
 /** Words that give away an untranslated API error message. */
@@ -47,20 +24,20 @@ export function isRawEnglishMessage(text: string): boolean {
   return /^[\x20-\x7E]+$/.test(text) && RAW_ENGLISH.test(text);
 }
 
-function copyForStatus(status: number | null | undefined): StateCopy | null {
+function kindForStatus(status: number | null | undefined): CopyKind | null {
   if (status === undefined || status === null) {
     return null;
   }
   if (status === 0) {
-    return NETWORK_COPY;
+    return 'network';
   }
   if (status === 401 || status === 403) {
-    return FORBIDDEN_COPY;
+    return 'forbidden';
   }
   if (status === 404) {
-    return NOT_FOUND_COPY;
+    return 'notFound';
   }
-  return status >= 500 ? SERVER_COPY : null;
+  return status >= 500 ? 'server' : null;
 }
 
 /**
@@ -77,6 +54,8 @@ function copyForStatus(status: number | null | undefined): StateCopy | null {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ErrorState {
+  protected readonly t = injectMessages(ERROR_STATE_MESSAGES);
+
   /** Replaces the title chosen from the status. */
   readonly title = input<string>();
   readonly message = input<string>();
@@ -87,9 +66,10 @@ export class ErrorState {
   readonly canRetry = input(false);
   readonly retry = output<void>();
 
-  private readonly copy = computed(() => copyForStatus(this.status()) ?? DEFAULT_COPY);
+  private readonly kind = computed(() => kindForStatus(this.status()) ?? 'default');
+  private readonly copy = computed(() => this.t().copy[this.kind()]);
 
-  protected readonly icon = computed(() => this.copy().icon);
+  protected readonly icon = computed(() => ICONS[this.kind()]);
   protected readonly heading = computed(() => this.title() ?? this.copy().title);
   protected readonly helper = computed(() => {
     const message = this.message()?.trim();

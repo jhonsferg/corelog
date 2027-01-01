@@ -1,5 +1,5 @@
 @if (items().length === 0) {
-  <app-empty-state [title]="copy().emptyTitle" description="Crea el primero para empezar.">
+  <app-empty-state [title]="copy().emptyTitle" [description]="t().emptyHint">
     @if (canManage()) {
       <p-button
         action
@@ -52,15 +52,15 @@
 
         <div class="catalog-table__tags">
           @if (item.isDefault) {
-            <span class="catalog-table__tag catalog-table__tag--default">Predeterminado</span>
+            <span class="catalog-table__tag catalog-table__tag--default">{{ t().defaultTag }}</span>
           }
-          @if (hierarchyText(item); as level) {
+          @if (hierarchy(item); as level) {
             <span class="catalog-table__tag">{{ level }}</span>
           }
         </div>
 
         <span class="catalog-table__usage" data-testid="catalog-usage">{{
-          usageText(item.usageCount)
+          usage(item.usageCount)
         }}</span>
 
         @if (canManage()) {
@@ -70,8 +70,8 @@
               severity="secondary"
               [text]="true"
               class="touch-target"
-              [ariaLabel]="'Subir ' + item.name"
-              appTooltip="Subir"
+              [ariaLabel]="t().moveUpOf(item.name)"
+              [appTooltip]="t().moveUp"
               [disabled]="first || busy()"
               (onClick)="move(index, -1)"
             />
@@ -80,8 +80,8 @@
               severity="secondary"
               [text]="true"
               class="touch-target"
-              [ariaLabel]="'Bajar ' + item.name"
-              appTooltip="Bajar"
+              [ariaLabel]="t().moveDownOf(item.name)"
+              [appTooltip]="t().moveDown"
               [disabled]="last || busy()"
               (onClick)="move(index, 1)"
             />
@@ -91,8 +91,8 @@
                 severity="secondary"
                 [text]="true"
                 class="touch-target"
-                [ariaLabel]="'Usar ' + item.name + ' como predeterminado'"
-                appTooltip="Usar como predeterminado"
+                [ariaLabel]="t().useDefaultOf(item.name)"
+                [appTooltip]="t().useDefault"
                 [disabled]="busy()"
                 (onClick)="defaultRequested.emit(item)"
               />
@@ -102,18 +102,18 @@
               severity="secondary"
               [text]="true"
               class="touch-target"
-              [ariaLabel]="'Editar ' + item.name"
-              appTooltip="Editar"
+              [ariaLabel]="t().editOf(item.name)"
+              [appTooltip]="t().edit"
               [disabled]="busy()"
               (onClick)="editRequested.emit(item)"
             />
-            <span [appTooltip]="deleteReason(item) ?? 'Eliminar'">
+            <span [appTooltip]="deleteReason(item) ?? t().remove">
               <p-button
                 icon="pi pi-trash"
                 severity="danger"
                 [text]="true"
                 class="touch-target"
-                [ariaLabel]="'Eliminar ' + item.name"
+                [ariaLabel]="t().removeOf(item.name)"
                 [disabled]="busy() || deleteReason(item) !== null"
                 (onClick)="deleteRequested.emit(item)"
               />

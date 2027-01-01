@@ -1,4 +1,11 @@
+import { TestBed } from '@angular/core/testing';
+
 import { AUTH_ROUTES } from './auth.routes';
+
+/** Titles follow the current language, so they are read in an injection context. */
+function titleOf(title: unknown): string {
+  return TestBed.runInInjectionContext(() => (title as () => string)());
+}
 
 describe('AUTH_ROUTES', () => {
   it('declares sign-in, registration and invitation routes with Spanish titles', () => {
@@ -10,7 +17,7 @@ describe('AUTH_ROUTES', () => {
       'verify-email',
       'invite/:token',
     ]);
-    expect(AUTH_ROUTES.map((route) => route.title)).toEqual([
+    expect(AUTH_ROUTES.map((route) => titleOf(route.title))).toEqual([
       'Iniciar sesión',
       'Crear cuenta',
       'Recuperar contraseña',

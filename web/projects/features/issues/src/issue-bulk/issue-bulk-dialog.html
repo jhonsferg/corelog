@@ -14,10 +14,10 @@
 
     @switch (kind()) {
       @case ('assign') {
-        <app-field-row label="Responsable" helper="Déjalo vacío para quitar el responsable.">
+        <app-field-row [label]="t().assignee" [helper]="t().assigneeHelper">
           <app-user-picker
-            ariaLabel="Responsable"
-            placeholder="Sin asignar"
+            [ariaLabel]="t().assignee"
+            [placeholder]="t().unassigned"
             [users]="users()"
             [value]="assignee()"
             (valueChange)="assignee.set($event)"
@@ -26,10 +26,10 @@
         </app-field-row>
       }
       @case ('set_priority') {
-        <app-field-row #prioRow label="Prioridad" [required]="true">
+        <app-field-row #prioRow [label]="t().priority" [required]="true">
           <app-select-field
             [inputId]="prioRow.controlId"
-            ariaLabel="Prioridad"
+            [ariaLabel]="t().priority"
             [options]="priorityOptions()"
             [ngModel]="priority()"
             [ngModelOptions]="{ standalone: true }"
@@ -38,10 +38,10 @@
         </app-field-row>
       }
       @case ('move') {
-        <app-field-row #projRow label="Proyecto de destino" [required]="true">
+        <app-field-row #projRow [label]="t().targetProject" [required]="true">
           <app-select-field
             [inputId]="projRow.controlId"
-            ariaLabel="Proyecto de destino"
+            [ariaLabel]="t().targetProject"
             [options]="projectOptions()"
             [ngModel]="project()"
             [ngModelOptions]="{ standalone: true }"
@@ -49,13 +49,12 @@
           />
         </app-field-row>
         <p class="issue-bulk__note">
-          Si el destino no admite el tipo, la prioridad o el estado de una incidencia, se indicará
-          abajo y esa incidencia no se moverá.
+          {{ t().moveNote }}
         </p>
       }
       @case ('delete') {
         <p class="issue-bulk__note">
-          Las incidencias dejarán de aparecer en listas, tableros y búsquedas.
+          {{ t().deleteNote }}
         </p>
       }
     }
@@ -73,7 +72,7 @@
   </form>
   <p-button
     dialogFooter
-    [label]="failures().length > 0 ? 'Cerrar' : 'Cancelar'"
+    [label]="failures().length > 0 ? t().close : t().cancel"
     severity="secondary"
     [text]="true"
     class="touch-target"

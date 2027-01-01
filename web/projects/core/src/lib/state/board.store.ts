@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { currentLanguage, defineMessages } from '../i18n/language.service';
 
 import type { BoardCard, BoardColumn, BoardFilter, ProjectBoard } from '../models/board.model';
 import { BoardApiService } from '../services/api/board-api.service';
@@ -9,19 +10,42 @@ import { resetOnLogout } from './session-scoped';
 
 const EMPTY_FILTER: BoardFilter = { search: '', priority: null, onlyMine: false };
 
-const MESSAGE_MOVE_FORBIDDEN = 'No tienes permiso para mover incidencias en este proyecto.';
-const MESSAGE_MOVE_CONFLICT =
-  'La columna destino alcanzó su límite WIP o el flujo no permite ese cambio.';
-const MESSAGE_MOVE_UNAVAILABLE =
-  'El flujo de trabajo no tiene una transición que lleve la incidencia a esa columna desde su estado actual.';
-const MESSAGE_MOVE_NOT_ALLOWED = 'No puedes ejecutar esa transición en esta incidencia.';
-const MESSAGE_MOVE_STALE =
-  'Otra persona cambió el estado de la incidencia. El tablero se actualizó; inténtalo de nuevo.';
-const MESSAGE_MOVE_FAILED = 'No se pudo mover la incidencia. Intenta de nuevo.';
-const MESSAGE_WIP_FORBIDDEN =
-  'Solo el lead del proyecto o el administrador pueden cambiar el límite WIP.';
-const MESSAGE_WIP_FAILED = 'No se pudo guardar el límite WIP. Intenta de nuevo.';
-const MESSAGE_WIP_INVALID = 'El límite WIP debe ser un número entero mayor que 0.';
+const MESSAGE_MOVE_FORBIDDEN = defineMessages(
+  'No tienes permiso para mover incidencias en este proyecto.',
+  'You do not have permission to move issues in this project.',
+);
+const MESSAGE_MOVE_CONFLICT = defineMessages(
+  'La columna destino alcanzó su límite WIP o el flujo no permite ese cambio.',
+  'The target column reached its WIP limit or the workflow does not allow that change.',
+);
+const MESSAGE_MOVE_UNAVAILABLE = defineMessages(
+  'El flujo de trabajo no tiene una transición que lleve la incidencia a esa columna desde su estado actual.',
+  'The workflow has no transition that takes the issue to that column from its current status.',
+);
+const MESSAGE_MOVE_NOT_ALLOWED = defineMessages(
+  'No puedes ejecutar esa transición en esta incidencia.',
+  'You cannot run that transition on this issue.',
+);
+const MESSAGE_MOVE_STALE = defineMessages(
+  'Otra persona cambió el estado de la incidencia. El tablero se actualizó; inténtalo de nuevo.',
+  'Someone else changed the status of the issue. The board was updated; try again.',
+);
+const MESSAGE_MOVE_FAILED = defineMessages(
+  'No se pudo mover la incidencia. Intenta de nuevo.',
+  'The issue could not be moved. Try again.',
+);
+const MESSAGE_WIP_FORBIDDEN = defineMessages(
+  'Solo el lead del proyecto o el administrador pueden cambiar el límite WIP.',
+  'Only the project lead or the administrator can change the WIP limit.',
+);
+const MESSAGE_WIP_FAILED = defineMessages(
+  'No se pudo guardar el límite WIP. Intenta de nuevo.',
+  'The WIP limit could not be saved. Try again.',
+);
+const MESSAGE_WIP_INVALID = defineMessages(
+  'El límite WIP debe ser un número entero mayor que 0.',
+  'The WIP limit must be a whole number greater than 0.',
+);
 
 /** A move that the workflow accepts only after the person provides data (fields, comment, resolution). */
 export interface BoardPendingInput {
@@ -177,7 +201,7 @@ export class BoardStore {
     }
     const parsed = parseWipLimit(raw);
     if (!parsed.valid) {
-      this.moveErrorState.set(MESSAGE_WIP_INVALID);
+      this.moveErrorState.set(MESSAGE_WIP_INVALID[currentLanguage()]);
       return;
     }
     const column = board.columns.find((candidate) => candidate.id === columnId);
@@ -225,23 +249,24 @@ export class BoardStore {
 
 function moveErrorMessage(error: { readonly status: number; readonly code?: string }): string {
   if (error.code === 'issue.transition_unavailable') {
-    return MESSAGE_MOVE_UNAVAILABLE;
+    return MESSAGE_MOVE_UNAVAILABLE[currentLanguage()];
   }
   if (error.code === 'workflow.transition_not_allowed') {
-    return MESSAGE_MOVE_NOT_ALLOWED;
+    return MESSAGE_MOVE_NOT_ALLOWED[currentLanguage()];
   }
   if (error.code === 'issue.status_conflict') {
-    return MESSAGE_MOVE_STALE;
+    return MESSAGE_MOVE_STALE[currentLanguage()];
   }
   if (error.status === 403) {
-    return MESSAGE_MOVE_FORBIDDEN;
+    return MESSAGE_MOVE_FORBIDDEN[currentLanguage()];
   }
   if (error.status === 409) {
-    return MESSAGE_MOVE_CONFLICT;
+    return MESSAGE_MOVE_CONFLICT[currentLanguage()];
   }
-  return MESSAGE_MOVE_FAILED;
+  return MESSAGE_MOVE_FAILED[currentLanguage()];
 }
 
 function wipErrorMessage(error: { readonly status: number }): string {
-  return error.status === 403 ? MESSAGE_WIP_FORBIDDEN : MESSAGE_WIP_FAILED;
+  const texts = error.status === 403 ? MESSAGE_WIP_FORBIDDEN : MESSAGE_WIP_FAILED;
+  return texts[currentLanguage()];
 }

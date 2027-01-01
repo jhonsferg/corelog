@@ -12,7 +12,7 @@
 
     @if (failed()) {
       <div class="project-workspace__header">
-        <app-error-state [message]="loadFailedMessage" [canRetry]="true" (retry)="retry()" />
+        <app-error-state [message]="t().loadFailed" [canRetry]="true" (retry)="retry()" />
       </div>
     }
 
@@ -44,7 +44,7 @@
           </div>
           <div class="project-workspace__meta">
             <span class="project-workspace__lead">
-              Responsable: <span data-testid="workspace-lead">{{ leadName(current) }}</span>
+              {{ t().lead }} <span data-testid="workspace-lead">{{ leadName(current) }}</span>
             </span>
             @if (current.description) {
               <span
@@ -59,7 +59,7 @@
                   [attr.aria-expanded]="descriptionOpen()"
                   (click)="toggleDescription()"
                 >
-                  {{ descriptionOpen() ? 'Ver menos' : 'Ver más' }}
+                  {{ descriptionOpen() ? t().showLess : t().showMore }}
                 </button>
               }
             }

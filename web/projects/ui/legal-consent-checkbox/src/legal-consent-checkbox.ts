@@ -8,6 +8,9 @@ import {
   signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { injectMessages } from '@corelog/core';
+
+import { LEGAL_CONSENT_MESSAGES } from './legal-consent-checkbox.messages';
 
 let nextConsentId = 0;
 
@@ -31,6 +34,8 @@ let nextConsentId = 0;
 })
 export class LegalConsentCheckbox implements ControlValueAccessor {
   /** Text before the link, for example "He leído y acepto la". */
+  protected readonly t = injectMessages(LEGAL_CONSENT_MESSAGES);
+
   readonly before = input('');
   readonly linkLabel = input('');
   readonly after = input('');

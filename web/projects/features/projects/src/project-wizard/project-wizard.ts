@@ -31,8 +31,10 @@ import {
   TeamStore,
   applyServerErrors,
   asApiError,
+  injectMessages,
   projectPath,
   warnBeforeUnload,
+  CREATE_PROJECT_RIGHTS_MESSAGES,
 } from '@corelog/core';
 import { ColorPicker } from '@corelog/ui/color-picker';
 import { ErrorPage } from '@corelog/ui/error-page';
@@ -47,7 +49,9 @@ import { Textarea } from 'primeng/textarea';
 import { Observable, catchError, of, switchMap } from 'rxjs';
 
 import { createProjectRights } from '../projects-page/projects-page.utils';
+import { PROJECT_TEMPLATE_MESSAGES } from './project-templates.messages';
 import { PROJECT_TEMPLATES, ProjectTemplateInfo, templateInfo } from './project-templates';
+import { PROJECT_WIZARD_MESSAGES } from './project-wizard.messages';
 import {
   KeyStatus,
   PROJECT_KEY_MAX_LENGTH,
@@ -59,41 +63,27 @@ import {
 
 export interface WizardStep {
   readonly id: 'template' | 'details' | 'access' | 'review';
-  readonly label: string;
 }
 
+/** The steps in order; their labels come from the language in use. */
 export const WIZARD_STEPS: readonly WizardStep[] = [
-  { id: 'template', label: 'Plantilla' },
-  { id: 'details', label: 'Detalles' },
-  { id: 'access', label: 'Acceso' },
-  { id: 'review', label: 'Revisión' },
+  { id: 'template' },
+  { id: 'details' },
+  { id: 'access' },
+  { id: 'review' },
 ];
 
 interface ChoiceOption<T extends string> {
   readonly value: T;
-  readonly label: string;
-  readonly description: string;
   readonly icon: string;
 }
 
+/** Visibility choices; their texts come from the language in use. */
 const VISIBILITY_CHOICES: readonly ChoiceOption<ProjectVisibility>[] = [
-  {
-    value: 'open',
-    label: 'Abierto',
-    description: 'Cualquier persona de la organización puede verlo.',
-    icon: 'pi pi-globe',
-  },
-  {
-    value: 'private',
-    label: 'Privado',
-    description: 'Solo lo ven las personas y equipos que agregues.',
-    icon: 'pi pi-lock',
-  },
+  { value: 'open', icon: 'pi pi-globe' },
+  { value: 'private', icon: 'pi pi-lock' },
 ];
 
-const KEY_TAKEN_MESSAGE = 'Ya existe un proyecto con esta clave. Prueba con otra.';
-const KEY_INVALID_MESSAGE =
-  'Usa de 2 a 10 caracteres: una letra mayúscula y después letras o números.';
 const KEY_CHECK_DELAY_MS = 350;
 const NAME_MIN = 2;
 const NAME_MAX = 120;
@@ -136,9 +126,23 @@ export class ProjectWizard {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly steps = WIZARD_STEPS;
-  protected readonly templates = PROJECT_TEMPLATES;
-  protected readonly visibilityChoices = VISIBILITY_CHOICES;
+  protected readonly t = injectMessages(PROJECT_WIZARD_MESSAGES);
+  private readonly rightsTexts = injectMessages(CREATE_PROJECT_RIGHTS_MESSAGES);
+  protected readonly templateText = injectMessages(PROJECT_TEMPLATE_MESSAGES);
+
+  protected readonly steps = computed(() =>
+    WIZARD_STEPS.map((step) => ({ ...step, label: this.t().steps[step.id] })),
+  );
+  protected readonly templates = computed(() =>
+    PROJECT_TEMPLATES.map((item) => ({ ...item, ...this.templateText()[item.value] })),
+  );
+  protected readonly visibilityChoices = computed(() =>
+    VISIBILITY_CHOICES.map((choice) => ({
+      ...choice,
+      label: this.t().visibility[choice.value].label,
+      description: this.t().visibility[choice.value].description,
+    })),
+  );
   protected readonly keyMaxLength = PROJECT_KEY_MAX_LENGTH;
   protected readonly idPrefix = `project-wizard-${nextWizardId++}`;
 
@@ -147,6 +151,7 @@ export class ProjectWizard {
       this.auth.user()?.role,
       this.orgs.currentRole(),
       this.orgs.currentOrg()?.settings.whoCanCreateProjects,
+      this.rightsTexts(),
     ),
   );
   /** The organization role is read once the organization is known; until then nothing is decided. */
@@ -200,16 +205,16 @@ export class ProjectWizard {
   });
   private readonly pristine = signal(true);
 
-  protected readonly current = computed(() => this.steps[this.step()]);
-  protected readonly templateData = computed<ProjectTemplateInfo>(() =>
-    templateInfo(this.template()),
-  );
+  protected readonly current = computed(() => this.steps()[this.step()]);
+  protected readonly templateData = computed<
+    ProjectTemplateInfo & { label: string; description: string }
+  >(() => ({ ...templateInfo(this.template()), ...this.templateText()[this.template()] }));
   protected readonly displayName = computed(() => this.name().trim());
   protected readonly displayKey = computed(() => normalizeKey(this.key()));
   protected readonly leadName = computed(() => {
     const id = this.leadId();
     if (!id || id === this.auth.user()?.id) return this.selfName();
-    return this.people().find((person) => person.id === id)?.name ?? 'Responsable elegido';
+    return this.people().find((person) => person.id === id)?.name ?? this.t().unknownLead;
   });
   protected readonly selectedTeams = computed(() =>
     this.teams().filter((team) => this.teamIds().includes(team.id)),
@@ -237,7 +242,8 @@ export class ProjectWizard {
   );
   protected readonly swatchCss = computed(() => projectColorCss(this.color()));
   protected readonly visibilityLabel = computed(
-    () => VISIBILITY_CHOICES.find((choice) => choice.value === this.visibility())?.label ?? '',
+    () =>
+      this.visibilityChoices().find((choice) => choice.value === this.visibility())?.label ?? '',
   );
 
   protected readonly nameError = computed<string | undefined>(() => {
@@ -246,31 +252,28 @@ export class ProjectWizard {
     if (!this.nameTouched() && !this.detailsSubmitted()) return undefined;
     const control = this.form.controls.name;
     this.nameStatus();
-    if (control.hasError('required')) return 'Escribe un nombre';
-    if (control.hasError('minlength'))
-      return `El nombre debe tener al menos ${NAME_MIN} caracteres`;
-    if (control.hasError('maxlength')) {
-      return `El nombre no puede tener más de ${NAME_MAX} caracteres`;
-    }
+    if (control.hasError('required')) return this.t().nameRequired;
+    if (control.hasError('minlength')) return this.t().nameMin(NAME_MIN);
+    if (control.hasError('maxlength')) return this.t().nameMax(NAME_MAX);
     return undefined;
   });
   protected readonly keyError = computed<string | undefined>(() => {
     const server = this.serverErrors().key;
     if (server) return server;
     const status = this.keyStatus();
-    if (status === 'taken') return KEY_TAKEN_MESSAGE;
-    if (status === 'invalid') return KEY_INVALID_MESSAGE;
-    if (this.detailsSubmitted() && this.displayKey() === '') return 'Escribe una clave';
+    if (status === 'taken') return this.t().keyTaken;
+    if (status === 'invalid') return this.t().keyInvalid;
+    if (this.detailsSubmitted() && this.displayKey() === '') return this.t().keyRequired;
     return undefined;
   });
   protected readonly keyHelper = computed(() => {
     switch (this.keyStatus()) {
       case 'checking':
-        return 'Comprobando disponibilidad...';
+        return this.t().keyChecking;
       case 'available':
-        return 'Clave disponible.';
+        return this.t().keyAvailable;
       default:
-        return 'Prefijo de las incidencias, por ejemplo CORE-12. Se sugiere a partir del nombre.';
+        return this.t().keyHelper;
     }
   });
 
@@ -289,11 +292,11 @@ export class ProjectWizard {
   protected readonly blocker = computed<string | null>(() => {
     if (this.current().id !== 'details') return null;
     this.nameStatus();
-    if (this.form.controls.name.invalid) return 'Escribe un nombre de al menos 2 caracteres.';
+    if (this.form.controls.name.invalid) return this.t().blockerName(NAME_MIN);
     const status = this.keyStatus();
-    if (this.displayKey() === '' || status === 'invalid') return 'Escribe una clave válida.';
-    if (status === 'taken') return 'La clave ya está en uso.';
-    if (status === 'checking') return 'Espera a que termine la comprobación de la clave.';
+    if (this.displayKey() === '' || status === 'invalid') return this.t().blockerKey;
+    if (status === 'taken') return this.t().blockerTaken;
+    if (status === 'checking') return this.t().blockerChecking;
     return null;
   });
   protected readonly canAdvance = computed(() => this.blocker() === null);
@@ -334,6 +337,10 @@ export class ProjectWizard {
     this.loadPeople();
   }
 
+  protected progressLabel(): string {
+    return this.t().progress(this.step() + 1, this.steps().length, this.current().label);
+  }
+
   protected stepId(index: number): string {
     return `${this.idPrefix}-step-${index}`;
   }
@@ -360,7 +367,7 @@ export class ProjectWizard {
       this.form.controls.name.markAsTouched();
     }
     if (!this.canAdvance()) return;
-    const target = Math.min(this.step() + 1, this.steps.length - 1);
+    const target = Math.min(this.step() + 1, this.steps().length - 1);
     this.step.set(target);
     this.furthest.update((value) => Math.max(value, target));
   }
@@ -449,7 +456,7 @@ export class ProjectWizard {
         next: (project) => {
           this.submitting.set(false);
           this.created.set(true);
-          this.notify.success('Proyecto creado');
+          this.notify.success(this.t().created);
           void this.router.navigateByUrl(projectPath(project));
         },
         error: (error: unknown) => this.onCreateFailed(error),
@@ -471,25 +478,25 @@ export class ProjectWizard {
       this.serverErrors.set({ name: read('name'), key: read('key') });
     }
     if (keyTaken && !this.serverErrors().key) {
-      this.serverErrors.update((errors) => ({ ...errors, key: KEY_TAKEN_MESSAGE }));
+      this.serverErrors.update((errors) => ({ ...errors, key: this.t().keyTaken }));
       this.keyStatus.set('taken');
     }
     if (mapped || keyTaken) {
       this.step.set(DETAILS_STEP);
       return;
     }
-    this.notify.error(apiError.message || 'No se pudo crear el proyecto');
+    this.notify.error(apiError.message || this.t().createFailed);
   }
 
   /** The project exists but the chosen lead could not be set: say so and keep the creator as lead. */
   private leadNotAssigned(project: Project): Observable<Project> {
-    this.notify.info('El proyecto se creó, pero no se pudo asignar a la persona responsable.');
+    this.notify.info(this.t().leadNotAssigned);
     return of(project);
   }
 
   private selfName(): string {
     const user = this.auth.user();
-    return user ? user.displayName || user.name : 'Tú';
+    return user ? user.displayName || user.name : this.t().selfFallback;
   }
 
   private checkKey(key: string): void {

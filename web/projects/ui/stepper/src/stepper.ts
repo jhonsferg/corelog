@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { injectMessages } from '@corelog/core';
+
+import { STEPPER_MESSAGES } from './stepper.messages';
 
 /** One step: the text under its circle. */
 export interface StepperStep {
@@ -17,11 +20,12 @@ export interface StepperStep {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Stepper {
+  protected readonly t = injectMessages(STEPPER_MESSAGES);
   readonly steps = input.required<readonly StepperStep[]>();
   /** Zero-based index of the step being filled. */
   readonly current = input(0);
   /** Name of the navigation landmark. */
-  readonly label = input('Progreso');
+  readonly label = input<string>();
   /** When false, completed steps are not links back (a step that cannot be undone). */
   readonly backable = input(true);
   /** Emits the index of a completed step the person chose to go back to. */

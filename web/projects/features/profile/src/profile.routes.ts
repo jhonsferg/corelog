@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
-import { unsavedChangesGuard } from '@corelog/core';
+import { injectMessages, unsavedChangesGuard } from '@corelog/core';
+
+import { PROFILE_PAGE_MESSAGES } from './profile-page/profile-page.messages';
 
 /**
  * Account profile with its sections, mounted by the workspace app under /workspace/profile.
@@ -9,13 +11,13 @@ import { unsavedChangesGuard } from '@corelog/core';
 export const PROFILE_ROUTES: Routes = [
   {
     path: '',
-    title: 'Mi perfil',
+    title: () => injectMessages(PROFILE_PAGE_MESSAGES)().title,
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./profile-page/profile-page').then((m) => m.ProfilePage),
   },
   {
     path: ':section',
-    title: 'Mi perfil',
+    title: () => injectMessages(PROFILE_PAGE_MESSAGES)().title,
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./profile-page/profile-page').then((m) => m.ProfilePage),
   },

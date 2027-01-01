@@ -16,32 +16,32 @@
     class="nav-drawer__panel"
     role="dialog"
     aria-modal="true"
-    aria-label="Navegación"
+    [attr.aria-label]="t().shell.navigation"
     (keydown)="onPanelKeydown($event)"
   >
     <div class="nav-drawer__head">
-      <p class="nav-drawer__heading">Navegación</p>
+      <p class="nav-drawer__heading">{{ t().shell.navigation }}</p>
       <button
         #closeButton
         type="button"
         class="nav-drawer__close"
-        aria-label="Cerrar navegación"
+        [attr.aria-label]="t().shell.closeNavigation"
         (click)="close()"
       >
         <app-shell-icon name="close" />
       </button>
     </div>
 
-    <nav aria-label="Navegación móvil" class="nav-drawer__nav">
+    <nav [attr.aria-label]="t().shell.mobileNavigation" class="nav-drawer__nav">
       @if (showOrgSwitcher() && orgSwitcher(); as switcher) {
-        <section class="nav-drawer__group" aria-label="Organización">
-          <p class="nav-drawer__title">Organización</p>
+        <section class="nav-drawer__group" [attr.aria-label]="t().shell.organization">
+          <p class="nav-drawer__title">{{ t().shell.organization }}</p>
           <ng-container *ngTemplateOutlet="switcher" />
         </section>
       }
 
-      <section class="nav-drawer__group" aria-label="Explorar">
-        <p class="nav-drawer__title">Explorar</p>
+      <section class="nav-drawer__group" [attr.aria-label]="t().shell.explore">
+        <p class="nav-drawer__title">{{ t().shell.explore }}</p>
         <ul class="nav-drawer__list">
           @for (menu of menus(); track menu.key) {
             <li>
@@ -53,7 +53,7 @@
                 (click)="toggleMenu(menu)"
               >
                 <app-shell-icon class="nav-drawer__icon" [name]="iconOf(menu)" />
-                <span class="nav-drawer__label">{{ menu.label }}</span>
+                <span class="nav-drawer__label">{{ menuLabel(menu) }}</span>
                 <app-shell-icon
                   class="nav-drawer__chevron"
                   [class.nav-drawer__chevron--open]="expanded() === menu.key"
@@ -113,7 +113,7 @@
                   (click)="close()"
                 >
                   <app-shell-icon class="nav-drawer__icon" [name]="item.icon" />
-                  <span class="nav-drawer__label">{{ item.label }}</span>
+                  <span class="nav-drawer__label">{{ itemLabel(item) }}</span>
                 </a>
               </li>
             }

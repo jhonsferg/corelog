@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   input,
@@ -12,6 +13,7 @@ import {
 import { RouterLink } from '@angular/router';
 import {
   AutomationApiService,
+  injectMessages,
   issuePath,
   type AutomationRule,
   type AutomationRun,
@@ -24,14 +26,11 @@ import { SidePanel } from '@corelog/ui/side-panel';
 import { ToneTag, type Tone } from '@corelog/ui/tone-tag';
 import { Button } from 'primeng/button';
 
+import { RULE_RUNS_DRAWER_MESSAGES } from './rule-runs-drawer.messages';
+
 type Filter = 'all' | AutomationRunStatus;
 type LoadStatus = 'loading' | 'ready' | 'error';
 
-const LABELS: Readonly<Record<AutomationRunStatus, string>> = {
-  success: 'Correcta',
-  skipped: 'Omitida',
-  failed: 'Fallida',
-};
 const TONES: Readonly<Record<AutomationRunStatus, Tone>> = {
   success: 'green',
   skipped: 'neutral',
@@ -64,13 +63,24 @@ export class RuleRunsDrawer {
   protected readonly status = signal<LoadStatus>('loading');
   protected readonly runs = signal<readonly AutomationRun[]>([]);
   protected readonly filter = signal<Filter>('all');
-  protected readonly filters: readonly { value: Filter; label: string }[] = [
-    { value: 'all', label: 'Todas' },
-    { value: 'success', label: 'Correctas' },
-    { value: 'failed', label: 'Fallidas' },
-    { value: 'skipped', label: 'Omitidas' },
-  ];
-  protected readonly labels = LABELS;
+  protected readonly t = injectMessages(RULE_RUNS_DRAWER_MESSAGES);
+  private readonly filterOptions = computed<readonly { value: Filter; label: string }[]>(() => [
+    { value: 'all', label: this.t().filterAll },
+    { value: 'success', label: this.t().filterSuccess },
+    { value: 'failed', label: this.t().filterFailed },
+    { value: 'skipped', label: this.t().filterSkipped },
+  ]);
+  private readonly statusLabels = computed<Readonly<Record<AutomationRunStatus, string>>>(() => ({
+    success: this.t().statusSuccess,
+    skipped: this.t().statusSkipped,
+    failed: this.t().statusFailed,
+  }));
+  protected get filters(): readonly { value: Filter; label: string }[] {
+    return this.filterOptions();
+  }
+  protected get labels(): Readonly<Record<AutomationRunStatus, string>> {
+    return this.statusLabels();
+  }
   protected readonly tones = TONES;
   protected readonly issuePath = issuePath;
 

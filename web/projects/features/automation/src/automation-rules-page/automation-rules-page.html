@@ -1,9 +1,9 @@
 <div class="automation-rules">
   <app-section
     fill
-    title="Automatización"
-    description="Reglas que actúan solas: cuando pasa algo en el proyecto, hacen lo que les indiques."
-    ariaLabel="Reglas de automatización"
+    [title]="t().sectionTitle"
+    [description]="t().sectionDescription"
+    [ariaLabel]="t().sectionAria"
   >
     @if (canEdit()) {
       <a
@@ -13,7 +13,7 @@
         data-testid="rule-new"
       >
         <i class="pi pi-plus" aria-hidden="true"></i>
-        <span>Crear regla</span>
+        <span>{{ t().createRule }}</span>
       </a>
     }
 
@@ -27,17 +27,10 @@
           height="320"
           decoding="async"
         />
-        <app-empty-state
-          title="No puedes gestionar automatizaciones"
-          description="Esta sección es para quienes lideran el proyecto. Pide a un líder que te dé el permiso si lo necesitas."
-        />
+        <app-empty-state [title]="t().forbiddenTitle" [description]="t().forbiddenDescription" />
       </div>
     } @else if (status() === 'error') {
-      <app-error-state
-        message="No se pudieron cargar las reglas."
-        [canRetry]="true"
-        (retry)="load()"
-      />
+      <app-error-state [message]="t().loadError" [canRetry]="true" (retry)="load()" />
     } @else if (status() === 'loading') {
       <app-loading-skeleton variant="detail" [rows]="3" />
     } @else if (rules().length === 0) {
@@ -50,10 +43,7 @@
           height="320"
           decoding="async"
         />
-        <app-empty-state
-          title="Aún no hay reglas"
-          description="Automatiza tareas repetitivas: asignar, comentar, etiquetar o mover incidencias sin hacerlo a mano."
-        />
+        <app-empty-state [title]="t().emptyTitle" [description]="t().emptyDescription" />
       </div>
     } @else {
       <ul class="automation-rules__list" data-testid="rules-list">
@@ -73,36 +63,36 @@
                 <p-toggleswitch
                   [ngModel]="rule.enabled"
                   [disabled]="!canEdit()"
-                  [ariaLabel]="'Regla ' + rule.name + (rule.enabled ? ' activa' : ' desactivada')"
+                  [ariaLabel]="t().switchAria(rule.name, rule.enabled)"
                   data-testid="rule-enabled"
                   (onChange)="setEnabled(rule, $event.checked)"
                 />
-                <span>{{ rule.enabled ? 'Activa' : 'Desactivada' }}</span>
+                <span>{{ rule.enabled ? t().active : t().inactive }}</span>
               </label>
             </div>
             <dl class="automation-rules__facts">
               <div>
-                <dt>Ejecuciones</dt>
+                <dt>{{ t().runCount }}</dt>
                 <dd data-testid="rule-run-count">{{ rule.runCount }}</dd>
               </div>
               <div>
-                <dt>Última ejecución</dt>
+                <dt>{{ t().lastRun }}</dt>
                 <dd>
                   @if (rule.lastRunAt) {
                     {{ rule.lastRunAt | date: 'dd/MM/yyyy HH:mm' }}
                   } @else {
-                    Nunca
+                    {{ t().never }}
                   }
                 </dd>
               </div>
               <div>
-                <dt>Versión</dt>
+                <dt>{{ t().version }}</dt>
                 <dd>{{ rule.version }}</dd>
               </div>
             </dl>
             <div class="automation-rules__actions">
               <p-button
-                label="Historial"
+                [label]="t().history"
                 icon="pi pi-history"
                 severity="secondary"
                 [outlined]="true"
@@ -115,12 +105,12 @@
                   class="automation-rules__link"
                   [routerLink]="link(rule.id)"
                   data-testid="rule-edit"
-                  [attr.aria-label]="'Editar la regla ' + rule.name"
+                  [attr.aria-label]="t().editNamed(rule.name)"
                 >
-                  <i class="pi pi-pencil" aria-hidden="true"></i> Editar
+                  <i class="pi pi-pencil" aria-hidden="true"></i> {{ t().edit }}
                 </a>
                 <p-button
-                  label="Duplicar"
+                  [label]="t().duplicate"
                   icon="pi pi-copy"
                   severity="secondary"
                   [text]="true"
@@ -130,7 +120,7 @@
                   (onClick)="duplicate(rule)"
                 />
                 <p-button
-                  label="Eliminar"
+                  [label]="t().remove"
                   icon="pi pi-trash"
                   severity="danger"
                   [text]="true"
@@ -140,7 +130,7 @@
                 />
               } @else {
                 <a class="automation-rules__link" [routerLink]="link(rule.id)">
-                  <i class="pi pi-eye" aria-hidden="true"></i> Ver
+                  <i class="pi pi-eye" aria-hidden="true"></i> {{ t().view }}
                 </a>
               }
             </div>
@@ -155,9 +145,9 @@
 
 <app-confirm-modal
   [open]="deleting() !== null"
-  [title]="'¿Eliminar la regla «' + (deleting()?.name ?? '') + '»?'"
-  description="La regla y su historial de ejecuciones se eliminan. No se puede deshacer."
-  confirmText="Eliminar regla"
+  [title]="t().deleteTitle(deleting()?.name ?? '')"
+  [description]="t().deleteDescription"
+  [confirmText]="t().deleteConfirm"
   [danger]="true"
   [loading]="busy()"
   (confirmed)="remove()"

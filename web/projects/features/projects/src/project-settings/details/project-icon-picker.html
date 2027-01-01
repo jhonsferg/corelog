@@ -1,5 +1,5 @@
-<div class="project-icon-picker" role="radiogroup" aria-label="Icono del proyecto">
-  @for (option of options; track option.value; let index = $index) {
+<div class="project-icon-picker" role="radiogroup" [attr.aria-label]="t().groupLabel">
+  @for (option of options(); track option.value; let index = $index) {
     <button
       #option
       type="button"

@@ -10,11 +10,15 @@ import {
 import { RouterLink } from '@angular/router';
 import {
   type ApiError,
+  type MeetingKind,
+  type MeetingStatus,
   asApiError,
+  LanguageService,
   MeetingApiService,
   type MeetingRoom,
   NotificationService,
   OrganizationStore,
+  injectMessages,
 } from '@corelog/core';
 import { EmptyState } from '@corelog/ui/empty-state';
 import { ErrorState } from '@corelog/ui/error-state';
@@ -25,11 +29,12 @@ import { Button } from 'primeng/button';
 
 import { MeetingCreateDialog } from '../meeting-create-dialog/meeting-create-dialog';
 import {
-  MEETING_KIND_LABELS,
-  MEETING_STATUS_LABELS,
   meetingErrorMessage,
+  meetingKindLabel,
+  meetingStatusLabel,
   meetingTimeLabel,
 } from '../meeting-format';
+import { MEETINGS_PAGE_MESSAGES } from './meetings-page.messages';
 
 /** Rooms of the active organization, with the link to each and the way to create one. */
 @Component({
@@ -55,9 +60,8 @@ export class MeetingsPage {
   private readonly notify = inject(NotificationService);
   private loadGeneration = 0;
 
-  protected readonly kindLabels = MEETING_KIND_LABELS;
-  protected readonly statusLabels = MEETING_STATUS_LABELS;
-  protected readonly timeLabel = meetingTimeLabel;
+  private readonly language = inject(LanguageService).language;
+  protected readonly t = injectMessages(MEETINGS_PAGE_MESSAGES);
 
   protected readonly rooms = signal<readonly MeetingRoom[] | null>(null);
   protected readonly failure = signal<ApiError | null>(null);
@@ -68,8 +72,20 @@ export class MeetingsPage {
   );
   protected readonly failureMessage = computed<string | undefined>(() => {
     const failure = this.failure();
-    return failure ? meetingErrorMessage(failure) : undefined;
+    return failure ? meetingErrorMessage(failure, this.language()) : undefined;
   });
+
+  protected kindLabel(kind: MeetingKind): string {
+    return meetingKindLabel(kind, this.language());
+  }
+
+  protected statusLabel(status: MeetingStatus): string {
+    return meetingStatusLabel(status, this.language());
+  }
+
+  protected timeLabel(kind: MeetingKind, startsAt: string | null): string {
+    return meetingTimeLabel(kind, startsAt, this.language());
+  }
 
   constructor() {
     // Every change of organization drops the rooms shown and loads those of the new one.
@@ -99,15 +115,15 @@ export class MeetingsPage {
 
   protected onCreated(room: MeetingRoom): void {
     this.rooms.update((list) => [room, ...(list ?? []).filter((item) => item.id !== room.id)]);
-    this.notify.success('Reunión creada. Ya puedes compartir el enlace.');
+    this.notify.success(this.t().created);
   }
 
   protected async copyLink(room: MeetingRoom): Promise<void> {
     try {
       await navigator.clipboard.writeText(room.joinUrl);
-      this.notify.success('Enlace copiado.');
+      this.notify.success(this.t().copied);
     } catch {
-      this.notify.error(new Error('No se pudo copiar el enlace. Cópialo desde la reunión.'));
+      this.notify.error(new Error(this.t().copyFailed));
     }
   }
 }

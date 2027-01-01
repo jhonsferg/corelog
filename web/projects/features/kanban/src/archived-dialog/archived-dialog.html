@@ -1,23 +1,23 @@
-<app-dialog [open]="open()" heading="Archivados" (closeRequested)="closed.emit()">
+<app-dialog [open]="open()" [heading]="t().heading" (closeRequested)="closed.emit()">
   <div class="archived-dialog">
     @for (list of archivedLists(); track list.id) {
       <div class="archived-dialog__row">
-        <span class="archived-dialog__name">Lista: {{ list.name }}</span>
+        <span class="archived-dialog__name">{{ t().list(list.name) }}</span>
         @if (editable()) {
-          <p-button label="Recuperar" [text]="true" (onClick)="listRestored.emit(list.id)" />
+          <p-button [label]="t().restore" [text]="true" (onClick)="listRestored.emit(list.id)" />
         }
       </div>
     }
     @for (entry of archivedCards(); track entry.card.id) {
       <div class="archived-dialog__row">
-        <span class="archived-dialog__name">{{ entry.card.title }} ({{ entry.list }})</span>
+        <span class="archived-dialog__name">{{ t().card(entry.card.title, entry.list) }}</span>
         @if (editable()) {
-          <p-button label="Recuperar" [text]="true" (onClick)="cardRestored.emit(entry.card)" />
+          <p-button [label]="t().restore" [text]="true" (onClick)="cardRestored.emit(entry.card)" />
         }
       </div>
     }
     @if (archivedLists().length === 0 && archivedCards().length === 0) {
-      <p class="archived-dialog__empty">No hay nada archivado.</p>
+      <p class="archived-dialog__empty">{{ t().empty }}</p>
     }
   </div>
 </app-dialog>

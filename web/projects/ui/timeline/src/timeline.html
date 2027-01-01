@@ -1,4 +1,10 @@
-<div class="timeline" data-scroll-x role="region" [attr.aria-label]="label()" tabindex="0">
+<div
+  class="timeline"
+  data-scroll-x
+  role="region"
+  [attr.aria-label]="label() ?? t().label"
+  tabindex="0"
+>
   <div
     class="timeline__grid"
     [style.--timeline-canvas-w.px]="scale().width"
@@ -8,7 +14,7 @@
     [style.--timeline-bands-h.px]="bandsHeight()"
     [style.--timeline-canvas-h.px]="canvasHeight()"
   >
-    <div class="timeline__corner">{{ columnTitle() }}</div>
+    <div class="timeline__corner">{{ columnTitle() ?? t().columnTitle }}</div>
     <div class="timeline__axis" aria-hidden="true">
       @for (tick of scale().ticks; track tick.day) {
         <span
@@ -19,13 +25,15 @@
         >
       }
       @if (scale().todayX !== null) {
-        <span class="timeline__today-flag" [style.--timeline-x.px]="scale().todayX">Hoy</span>
+        <span class="timeline__today-flag" [style.--timeline-x.px]="scale().todayX">{{
+          t().today
+        }}</span>
       }
     </div>
 
     <div class="timeline__labels">
       @if (bandsHeight() > 0) {
-        <div class="timeline__bands-label">Versiones y sprints</div>
+        <div class="timeline__bands-label">{{ t().bands }}</div>
       }
       <div
         class="timeline__rows"
@@ -42,7 +50,7 @@
                 class="timeline__handle"
                 cdkDragHandle
                 aria-hidden="true"
-                appTooltip="Arrastra para reordenar"
+                [appTooltip]="t().drag"
               >
                 <i class="pi pi-bars"></i>
               </span>
@@ -65,8 +73,8 @@
                   type="button"
                   class="timeline__move-button"
                   [disabled]="first"
-                  [attr.aria-label]="'Subir ' + row.title"
-                  appTooltip="Subir"
+                  [attr.aria-label]="t().moveUp(row.title)"
+                  [appTooltip]="t().up"
                   (click)="move(i, -1)"
                 >
                   <i class="pi pi-chevron-up" aria-hidden="true"></i>
@@ -75,8 +83,8 @@
                   type="button"
                   class="timeline__move-button"
                   [disabled]="last"
-                  [attr.aria-label]="'Bajar ' + row.title"
-                  appTooltip="Bajar"
+                  [attr.aria-label]="t().moveDown(row.title)"
+                  [appTooltip]="t().down"
                   (click)="move(i, 1)"
                 >
                   <i class="pi pi-chevron-down" aria-hidden="true"></i>

@@ -1,19 +1,19 @@
 <div class="rule-builder">
   <section class="rule-builder__block" aria-labelledby="rb-trigger-title">
     <h3 class="rule-builder__block-title" id="rb-trigger-title">
-      <span class="rule-builder__badge">1</span> Cuándo
+      <span class="rule-builder__badge">1</span> {{ t().whenTitle }}
     </h3>
     <div class="rule-builder__card">
       <div class="rule-builder__grid">
         <label class="rule-builder__field">
-          <span class="rule-builder__label">Disparador</span>
+          <span class="rule-builder__label">{{ t().trigger }}</span>
           <select
             class="rule-builder__control"
             data-testid="rule-trigger"
             [disabled]="readonly()"
             (change)="setTriggerType($event)"
           >
-            @for (choice of triggerChoices; track choice.value) {
+            @for (choice of triggerOptions(); track choice.value) {
               <option [value]="choice.value" [selected]="choice.value === trigger().type">
                 {{ choice.label }}
               </option>
@@ -23,13 +23,13 @@
 
         @if (trigger().type === 'issue_updated') {
           <label class="rule-builder__field">
-            <span class="rule-builder__label">Campo que cambia</span>
+            <span class="rule-builder__label">{{ t().updatedField }}</span>
             <select
               class="rule-builder__control"
               [disabled]="readonly()"
               (change)="patchTrigger({ field: $any($event.target).value || undefined })"
             >
-              @for (choice of updatedFields; track choice.value) {
+              @for (choice of updatedOptions(); track choice.value) {
                 <option
                   [value]="choice.value"
                   [selected]="choice.value === (trigger().field ?? '')"
@@ -43,12 +43,14 @@
 
         @if (trigger().type === 'issue_transitioned') {
           <label class="rule-builder__field">
-            <span class="rule-builder__label">Desde el estado <em>(opcional)</em></span>
+            <span class="rule-builder__label"
+              >{{ t().fromState }} <em>({{ t().optional }})</em></span
+            >
             <input
               class="rule-builder__control"
               type="text"
               list="rule-builder-statuses"
-              placeholder="Cualquiera"
+              [placeholder]="t().anyState"
               data-testid="rule-trigger-from"
               [disabled]="readonly()"
               [value]="trigger().from ?? ''"
@@ -56,12 +58,14 @@
             />
           </label>
           <label class="rule-builder__field">
-            <span class="rule-builder__label">Hasta el estado <em>(opcional)</em></span>
+            <span class="rule-builder__label"
+              >{{ t().toState }} <em>({{ t().optional }})</em></span
+            >
             <input
               class="rule-builder__control"
               type="text"
               list="rule-builder-statuses"
-              placeholder="Cualquiera"
+              [placeholder]="t().anyState"
               data-testid="rule-trigger-to"
               [disabled]="readonly()"
               [value]="trigger().to ?? ''"
@@ -72,7 +76,7 @@
 
         @if (trigger().type === 'scheduled') {
           <label class="rule-builder__field">
-            <span class="rule-builder__label">Repetir cada (minutos)</span>
+            <span class="rule-builder__label">{{ t().every }}</span>
             <input
               class="rule-builder__control"
               type="number"
@@ -89,9 +93,9 @@
 
       @if (trigger().type === 'scheduled') {
         <div class="rule-builder__field">
-          <span class="rule-builder__label">Incidencias que revisar (consulta CoreQL)</span>
+          <span class="rule-builder__label">{{ t().scheduledQuery }}</span>
           <app-coreql-field
-            ariaLabel="Consulta de las incidencias a revisar"
+            [ariaLabel]="t().scheduledQueryAria"
             [value]="trigger().query ?? ''"
             (valueChange)="patchTrigger({ query: $event })"
           />
@@ -106,13 +110,11 @@
 
   <section class="rule-builder__block" aria-labelledby="rb-conditions-title">
     <h3 class="rule-builder__block-title" id="rb-conditions-title">
-      <span class="rule-builder__badge">2</span> Solo si <em>(opcional)</em>
+      <span class="rule-builder__badge">2</span> {{ t().ifTitle }} <em>({{ t().optional }})</em>
     </h3>
 
     @if (rule().conditions.length === 0) {
-      <p class="rule-builder__hint">
-        Sin condiciones, la regla se aplica cada vez que ocurre el disparador.
-      </p>
+      <p class="rule-builder__hint">{{ t().noConditions }}</p>
     }
 
     <ol class="rule-builder__list" data-testid="rule-conditions">
@@ -120,14 +122,14 @@
         <li class="rule-builder__card" [attr.data-testid]="'rule-condition-' + i">
           <div class="rule-builder__item-head">
             <label class="rule-builder__field rule-builder__field--grow">
-              <span class="rule-builder__label">Condición {{ i + 1 }}</span>
+              <span class="rule-builder__label">{{ t().condition }} {{ i + 1 }}</span>
               <select
                 class="rule-builder__control"
                 [disabled]="readonly()"
-                [attr.aria-label]="'Tipo de la condición ' + (i + 1)"
+                [attr.aria-label]="t().conditionTypeAria(i + 1)"
                 (change)="setConditionType(i, $event)"
               >
-                @for (choice of conditionChoices; track choice.value) {
+                @for (choice of conditionOptions(); track choice.value) {
                   <option [value]="choice.value" [selected]="choice.value === condition.type">
                     {{ choice.label }}
                   </option>
@@ -139,8 +141,8 @@
                 <button
                   type="button"
                   class="rule-builder__tool"
-                  aria-label="Subir la condición"
-                  appTooltip="Subir"
+                  [attr.aria-label]="t().moveUpCondition"
+                  [appTooltip]="t().up"
                   [disabled]="i === 0"
                   (click)="moveCondition(i, -1)"
                 >
@@ -149,8 +151,8 @@
                 <button
                   type="button"
                   class="rule-builder__tool"
-                  aria-label="Bajar la condición"
-                  appTooltip="Bajar"
+                  [attr.aria-label]="t().moveDownCondition"
+                  [appTooltip]="t().down"
                   [disabled]="last"
                   (click)="moveCondition(i, 1)"
                 >
@@ -159,8 +161,8 @@
                 <button
                   type="button"
                   class="rule-builder__tool rule-builder__tool--danger"
-                  aria-label="Quitar la condición"
-                  appTooltip="Quitar"
+                  [attr.aria-label]="t().removeCondition"
+                  [appTooltip]="t().remove"
                   data-testid="rule-condition-remove"
                   (click)="removeCondition(i)"
                 >
@@ -174,13 +176,13 @@
             @case ('field_equals') {
               <div class="rule-builder__grid">
                 <label class="rule-builder__field">
-                  <span class="rule-builder__label">Campo</span>
+                  <span class="rule-builder__label">{{ t().field }}</span>
                   <select
                     class="rule-builder__control"
                     [disabled]="readonly()"
                     (change)="patchCondition(i, { field: $any($event.target).value })"
                   >
-                    @for (choice of comparable; track choice.value) {
+                    @for (choice of comparableOptions(); track choice.value) {
                       <option [value]="choice.value" [selected]="choice.value === condition.field">
                         {{ choice.label }}
                       </option>
@@ -188,7 +190,7 @@
                   </select>
                 </label>
                 <label class="rule-builder__field">
-                  <span class="rule-builder__label">Es igual a</span>
+                  <span class="rule-builder__label">{{ t().equalsTo }}</span>
                   <input
                     class="rule-builder__control"
                     type="text"
@@ -202,13 +204,13 @@
             @case ('field_in') {
               <div class="rule-builder__grid">
                 <label class="rule-builder__field">
-                  <span class="rule-builder__label">Campo</span>
+                  <span class="rule-builder__label">{{ t().field }}</span>
                   <select
                     class="rule-builder__control"
                     [disabled]="readonly()"
                     (change)="patchCondition(i, { field: $any($event.target).value })"
                   >
-                    @for (choice of comparable; track choice.value) {
+                    @for (choice of comparableOptions(); track choice.value) {
                       <option [value]="choice.value" [selected]="choice.value === condition.field">
                         {{ choice.label }}
                       </option>
@@ -216,7 +218,7 @@
                   </select>
                 </label>
                 <label class="rule-builder__field">
-                  <span class="rule-builder__label">Es uno de (separados por coma)</span>
+                  <span class="rule-builder__label">{{ t().oneOf }}</span>
                   <input
                     class="rule-builder__control"
                     type="text"
@@ -229,11 +231,11 @@
             }
             @case ('issue_type') {
               <label class="rule-builder__field">
-                <span class="rule-builder__label">Tipos de incidencia (separados por coma)</span>
+                <span class="rule-builder__label">{{ t().issueTypes }}</span>
                 <input
                   class="rule-builder__control"
                   type="text"
-                  placeholder="Error, Tarea"
+                  [placeholder]="t().typesPlaceholder"
                   [disabled]="readonly()"
                   [value]="listText(condition.values)"
                   (input)="setConditionValues(i, $event)"
@@ -242,13 +244,13 @@
             }
             @case ('actor_role') {
               <label class="rule-builder__field">
-                <span class="rule-builder__label">Rol de quien actúa</span>
+                <span class="rule-builder__label">{{ t().actorRole }}</span>
                 <select
                   class="rule-builder__control"
                   [disabled]="readonly()"
                   (change)="patchCondition(i, { role: $any($event.target).value })"
                 >
-                  @for (choice of roles; track choice.value) {
+                  @for (choice of roleOptions(); track choice.value) {
                     <option [value]="choice.value" [selected]="choice.value === condition.role">
                       {{ choice.label }}
                     </option>
@@ -258,9 +260,9 @@
             }
             @case ('query') {
               <div class="rule-builder__field">
-                <span class="rule-builder__label">Consulta CoreQL</span>
+                <span class="rule-builder__label">{{ t().coreqlQuery }}</span>
                 <app-coreql-field
-                  [ariaLabel]="'Consulta de la condición ' + (i + 1)"
+                  [ariaLabel]="t().conditionQueryAria(i + 1)"
                   [value]="condition.query ?? ''"
                   (valueChange)="patchCondition(i, { query: $event })"
                 />
@@ -283,14 +285,14 @@
         [disabled]="rule().conditions.length >= maxConditions"
         (click)="addCondition()"
       >
-        <i class="pi pi-plus" aria-hidden="true"></i> Añadir condición
+        <i class="pi pi-plus" aria-hidden="true"></i> {{ t().addCondition }}
       </button>
     }
   </section>
 
   <section class="rule-builder__block" aria-labelledby="rb-actions-title">
     <h3 class="rule-builder__block-title" id="rb-actions-title">
-      <span class="rule-builder__badge">3</span> Entonces
+      <span class="rule-builder__badge">3</span> {{ t().thenTitle }}
     </h3>
 
     <ol class="rule-builder__list" data-testid="rule-actions">
@@ -298,15 +300,15 @@
         <li class="rule-builder__card" [attr.data-testid]="'rule-action-' + i">
           <div class="rule-builder__item-head">
             <label class="rule-builder__field rule-builder__field--grow">
-              <span class="rule-builder__label">Acción {{ i + 1 }}</span>
+              <span class="rule-builder__label">{{ t().action }} {{ i + 1 }}</span>
               <select
                 class="rule-builder__control"
                 [disabled]="readonly()"
-                [attr.aria-label]="'Tipo de la acción ' + (i + 1)"
+                [attr.aria-label]="t().actionTypeAria(i + 1)"
                 [attr.data-testid]="'rule-action-type-' + i"
                 (change)="setActionType(i, $event)"
               >
-                @for (choice of actionChoices; track choice.value) {
+                @for (choice of actionOptions(); track choice.value) {
                   <option [value]="choice.value" [selected]="choice.value === action.type">
                     {{ choice.label }}
                   </option>
@@ -318,8 +320,8 @@
                 <button
                   type="button"
                   class="rule-builder__tool"
-                  aria-label="Subir la acción"
-                  appTooltip="Subir"
+                  [attr.aria-label]="t().moveUpAction"
+                  [appTooltip]="t().up"
                   data-testid="rule-action-up"
                   [disabled]="i === 0"
                   (click)="moveAction(i, -1)"
@@ -329,8 +331,8 @@
                 <button
                   type="button"
                   class="rule-builder__tool"
-                  aria-label="Bajar la acción"
-                  appTooltip="Bajar"
+                  [attr.aria-label]="t().moveDownAction"
+                  [appTooltip]="t().down"
                   data-testid="rule-action-down"
                   [disabled]="last"
                   (click)="moveAction(i, 1)"
@@ -340,8 +342,8 @@
                 <button
                   type="button"
                   class="rule-builder__tool rule-builder__tool--danger"
-                  aria-label="Quitar la acción"
-                  appTooltip="Quitar"
+                  [attr.aria-label]="t().removeAction"
+                  [appTooltip]="t().remove"
                   data-testid="rule-action-remove"
                   (click)="removeAction(i)"
                 >
@@ -354,7 +356,7 @@
           @switch (action.type) {
             @case ('transition_issue') {
               <label class="rule-builder__field">
-                <span class="rule-builder__label">Estado de destino</span>
+                <span class="rule-builder__label">{{ t().targetStatus }}</span>
                 <input
                   class="rule-builder__control"
                   type="text"
@@ -368,13 +370,13 @@
             @case ('assign_issue') {
               <div class="rule-builder__grid">
                 <label class="rule-builder__field">
-                  <span class="rule-builder__label">Asignar a</span>
+                  <span class="rule-builder__label">{{ t().assignTo }}</span>
                   <select
                     class="rule-builder__control"
                     [disabled]="readonly()"
                     (change)="setWho(i, $event)"
                   >
-                    @for (choice of assignChoices; track choice.value) {
+                    @for (choice of assignOptions(); track choice.value) {
                       <option [value]="choice.value" [selected]="choice.value === action.who">
                         {{ choice.label }}
                       </option>
@@ -383,13 +385,13 @@
                 </label>
                 @if (action.who === 'user') {
                   <label class="rule-builder__field">
-                    <span class="rule-builder__label">Persona</span>
+                    <span class="rule-builder__label">{{ t().person }}</span>
                     <select
                       class="rule-builder__control"
                       [disabled]="readonly()"
                       (change)="patchAction(i, { userId: $any($event.target).value || undefined })"
                     >
-                      <option value="" [selected]="!action.userId">Elige una persona</option>
+                      <option value="" [selected]="!action.userId">{{ t().choosePerson }}</option>
                       @for (person of people(); track person.id) {
                         <option [value]="person.id" [selected]="person.id === action.userId">
                           {{ person.name }}
@@ -400,13 +402,13 @@
                 }
                 @if (action.who === 'round_robin') {
                   <label class="rule-builder__field">
-                    <span class="rule-builder__label">Equipo</span>
+                    <span class="rule-builder__label">{{ t().team }}</span>
                     <select
                       class="rule-builder__control"
                       [disabled]="readonly()"
                       (change)="patchAction(i, { teamId: $any($event.target).value || undefined })"
                     >
-                      <option value="" [selected]="!action.teamId">Elige un equipo</option>
+                      <option value="" [selected]="!action.teamId">{{ t().chooseTeam }}</option>
                       @for (team of teams(); track team.id) {
                         <option [value]="team.id" [selected]="team.id === action.teamId">
                           {{ team.name }}
@@ -420,13 +422,13 @@
             @case ('set_field') {
               <div class="rule-builder__grid">
                 <label class="rule-builder__field">
-                  <span class="rule-builder__label">Campo</span>
+                  <span class="rule-builder__label">{{ t().field }}</span>
                   <select
                     class="rule-builder__control"
                     [disabled]="readonly()"
                     (change)="patchAction(i, { field: $any($event.target).value })"
                   >
-                    @for (choice of settable; track choice.value) {
+                    @for (choice of settableOptions(); track choice.value) {
                       <option [value]="choice.value" [selected]="choice.value === action.field">
                         {{ choice.label }}
                       </option>
@@ -434,7 +436,7 @@
                   </select>
                 </label>
                 <label class="rule-builder__field">
-                  <span class="rule-builder__label">Nuevo valor</span>
+                  <span class="rule-builder__label">{{ t().newValue }}</span>
                   <input
                     class="rule-builder__control"
                     type="text"
@@ -448,7 +450,7 @@
             }
             @case ('add_comment') {
               <label class="rule-builder__field">
-                <span class="rule-builder__label">Comentario</span>
+                <span class="rule-builder__label">{{ t().comment }}</span>
                 <textarea
                   class="rule-builder__control rule-builder__control--area"
                   rows="3"
@@ -462,7 +464,7 @@
             }
             @case ('create_subtask') {
               <label class="rule-builder__field">
-                <span class="rule-builder__label">Resumen de la subtarea</span>
+                <span class="rule-builder__label">{{ t().subtaskSummary }}</span>
                 <input
                   class="rule-builder__control"
                   type="text"
@@ -475,7 +477,7 @@
             }
             @case ('add_label') {
               <label class="rule-builder__field">
-                <span class="rule-builder__label">Etiqueta</span>
+                <span class="rule-builder__label">{{ t().label }}</span>
                 <input
                   class="rule-builder__control"
                   type="text"
@@ -488,7 +490,7 @@
             }
             @case ('remove_label') {
               <label class="rule-builder__field">
-                <span class="rule-builder__label">Etiqueta</span>
+                <span class="rule-builder__label">{{ t().label }}</span>
                 <input
                   class="rule-builder__control"
                   type="text"
@@ -501,11 +503,11 @@
             }
             @case ('send_webhook') {
               <label class="rule-builder__field">
-                <span class="rule-builder__label">Dirección (http o https)</span>
+                <span class="rule-builder__label">{{ t().urlLabel }}</span>
                 <input
                   class="rule-builder__control"
                   type="url"
-                  placeholder="https://ejemplo.com/aviso"
+                  [placeholder]="t().urlPlaceholder"
                   [disabled]="readonly()"
                   [value]="action.url ?? ''"
                   (input)="patchAction(i, { url: $any($event.target).value })"
@@ -515,13 +517,13 @@
             @case ('send_notification') {
               <div class="rule-builder__grid">
                 <label class="rule-builder__field">
-                  <span class="rule-builder__label">Avisar a</span>
+                  <span class="rule-builder__label">{{ t().notifyTo }}</span>
                   <select
                     class="rule-builder__control"
                     [disabled]="readonly()"
                     (change)="setWho(i, $event)"
                   >
-                    @for (choice of notifyChoices; track choice.value) {
+                    @for (choice of notifyOptions(); track choice.value) {
                       <option [value]="choice.value" [selected]="choice.value === action.who">
                         {{ choice.label }}
                       </option>
@@ -530,13 +532,13 @@
                 </label>
                 @if (action.who === 'user') {
                   <label class="rule-builder__field">
-                    <span class="rule-builder__label">Persona</span>
+                    <span class="rule-builder__label">{{ t().person }}</span>
                     <select
                       class="rule-builder__control"
                       [disabled]="readonly()"
                       (change)="patchAction(i, { userId: $any($event.target).value || undefined })"
                     >
-                      <option value="" [selected]="!action.userId">Elige una persona</option>
+                      <option value="" [selected]="!action.userId">{{ t().choosePerson }}</option>
                       @for (person of people(); track person.id) {
                         <option [value]="person.id" [selected]="person.id === action.userId">
                           {{ person.name }}
@@ -547,7 +549,7 @@
                 }
               </div>
               <label class="rule-builder__field">
-                <span class="rule-builder__label">Mensaje</span>
+                <span class="rule-builder__label">{{ t().message }}</span>
                 <textarea
                   class="rule-builder__control rule-builder__control--area"
                   rows="2"
@@ -561,14 +563,14 @@
           }
 
           @if (acceptsSmart(action) && !readonly()) {
-            <div class="rule-builder__smart" role="group" aria-label="Valores inteligentes">
-              <span class="rule-builder__smart-label">Insertar:</span>
-              @for (smart of smartValues; track smart.value) {
+            <div class="rule-builder__smart" role="group" [attr.aria-label]="t().smartGroup">
+              <span class="rule-builder__smart-label">{{ t().insert }}</span>
+              @for (smart of smartOptions(); track smart.value) {
                 <button
                   type="button"
                   class="rule-builder__chip"
                   [attr.data-testid]="'rule-smart-' + smart.value"
-                  [attr.aria-label]="'Insertar ' + smart.label"
+                  [attr.aria-label]="t().insertChip(smart.label)"
                   (mousedown)="$event.preventDefault()"
                   (click)="insertSmart(smart.value, i)"
                 >
@@ -597,13 +599,13 @@
         [disabled]="rule().actions.length >= maxActions"
         (click)="addAction()"
       >
-        <i class="pi pi-plus" aria-hidden="true"></i> Añadir acción
+        <i class="pi pi-plus" aria-hidden="true"></i> {{ t().addAction }}
       </button>
     }
   </section>
 
   <section class="rule-builder__summary" aria-labelledby="rb-summary-title">
-    <h3 class="rule-builder__summary-title" id="rb-summary-title">Resumen</h3>
+    <h3 class="rule-builder__summary-title" id="rb-summary-title">{{ t().summary }}</h3>
     <p class="rule-builder__summary-text" data-testid="rule-summary" aria-live="polite">
       {{ summary() }}
     </p>

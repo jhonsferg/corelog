@@ -17,6 +17,9 @@ import {
   DashboardV2ApiService,
   GadgetDataEnvelope,
   gadgetDefinition,
+  injectMessages,
+  GADGET_CATALOG_MESSAGES,
+  gadgetCatalogIn,
 } from '@corelog/core';
 import { ChartCard } from '@corelog/ui/chart-card';
 import { GadgetFrame, GadgetFrameState } from '@corelog/ui/gadget-frame';
@@ -25,10 +28,13 @@ import { AppTooltip } from '@corelog/ui/tooltip';
 import type { MenuItem } from 'primeng/api';
 import { Menu } from 'primeng/menu';
 
+import { GADGET_CHART_MESSAGES } from './gadget-chart-model.messages';
+import { GADGET_HOST_MESSAGES } from './gadget-host.messages';
 import { GadgetIssues } from './gadget-issues';
 import { GadgetLists } from './gadget-lists';
 import { GadgetMatrix } from './gadget-matrix';
 import { formatClock } from './gadget-format';
+import { GADGET_FORMAT_MESSAGES } from './gadget-format.messages';
 import { isChartGadget, toChartModel } from './gadget-chart-model';
 
 /**
@@ -73,12 +79,19 @@ export class GadgetHost {
   readonly moveTo = output<number>();
   readonly nudge = output<-1 | 1>();
 
-  protected readonly definition = computed(() => gadgetDefinition(this.gadget().type));
+  protected readonly t = injectMessages(GADGET_HOST_MESSAGES);
+  private readonly chartTexts = injectMessages(GADGET_CHART_MESSAGES);
+  private readonly formatTexts = injectMessages(GADGET_FORMAT_MESSAGES);
+  private readonly catalogTexts = injectMessages(GADGET_CATALOG_MESSAGES);
+
+  protected readonly definition = computed(() =>
+    gadgetDefinition(this.gadget().type, gadgetCatalogIn(this.catalogTexts())),
+  );
   protected readonly isText = computed(() => this.gadget().type === 'text');
   protected readonly content = computed(() => this.read.value()?.content ?? null);
   protected readonly chart = computed(() => {
     const content = this.content();
-    return content ? toChartModel(content) : null;
+    return content ? toChartModel(content, this.chartTexts(), this.formatTexts()) : null;
   });
   protected readonly isChart = computed(() => isChartGadget(this.gadget().type));
   protected readonly markdown = computed(() => {
@@ -93,13 +106,11 @@ export class GadgetHost {
   });
   protected readonly refreshing = computed(() => this.read.loading() && this.read.hasValue());
   protected readonly errorMessage = computed(() =>
-    this.read.error()?.status === 403
-      ? 'No tienes acceso a los datos de este gadget.'
-      : 'No se pudo cargar este gadget. Intenta de nuevo.',
+    this.read.error()?.status === 403 ? this.t().noAccess : this.t().loadError,
   );
   protected readonly subtitle = computed(() => {
     const at = this.read.value()?.generatedAt;
-    return at && !this.editing() ? `Actualizado a las ${formatClock(at)}` : undefined;
+    return at && !this.editing() ? this.t().updatedAt(formatClock(at)) : undefined;
   });
 
   /** Chart cards take over the frame once their data is ready. */
@@ -108,26 +119,35 @@ export class GadgetHost {
   );
 
   protected readonly menuItems = computed<MenuItem[]>(() => {
+    const texts = this.t();
     const items: MenuItem[] = [
-      { label: 'Configurar', icon: 'pi pi-cog', command: () => this.configure.emit() },
+      { label: texts.configure, icon: 'pi pi-cog', command: () => this.configure.emit() },
     ];
     if (this.index() > 0) {
-      items.push({ label: 'Subir', icon: 'pi pi-arrow-up', command: () => this.nudge.emit(-1) });
+      items.push({
+        label: texts.moveUp,
+        icon: 'pi pi-arrow-up',
+        command: () => this.nudge.emit(-1),
+      });
     }
     if (this.index() < this.count() - 1) {
-      items.push({ label: 'Bajar', icon: 'pi pi-arrow-down', command: () => this.nudge.emit(1) });
+      items.push({
+        label: texts.moveDown,
+        icon: 'pi pi-arrow-down',
+        command: () => this.nudge.emit(1),
+      });
     }
     for (let target = 0; target < this.columnCount(); target += 1) {
       if (target === this.column()) continue;
       items.push({
-        label: `Mover a la columna ${target + 1}`,
+        label: texts.moveToColumn(target + 1),
         icon: 'pi pi-arrow-right-arrow-left',
         command: () => this.moveTo.emit(target),
       });
     }
     items.push({ separator: true });
     items.push({
-      label: 'Quitar del panel',
+      label: texts.remove,
       icon: 'pi pi-trash',
       command: () => this.remove.emit(),
     });

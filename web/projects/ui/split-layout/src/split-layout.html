@@ -6,7 +6,7 @@
   <div class="split-layout__main">
     <ng-content select="[appSplitMain]" />
   </div>
-  <aside class="split-layout__side" [attr.aria-label]="sideLabel()">
+  <aside class="split-layout__side" [attr.aria-label]="sideLabel() ?? t().sideLabel">
     <ng-content select="[appSplitSide]" />
   </aside>
 </div>

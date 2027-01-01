@@ -3,6 +3,7 @@ import { Routes } from '@angular/router';
 import {
   authGuard,
   externalPath,
+  injectMessages,
   requireOrgAdminGuard,
   requireOrgGuard,
   requirePlatformAdminGuard,
@@ -16,6 +17,8 @@ import {
   ORG_OVERVIEW_ROUTES,
   PLATFORM_ADMIN_ROUTES,
 } from '@corelog/features/organizations';
+
+import { ADMIN_MESSAGES } from './admin.messages';
 
 /**
  * Admin routes at /admin/. Work pages, the profile and onboarding belong to other applications and
@@ -57,13 +60,13 @@ export const routes: Routes = [
       },
       {
         path: '403',
-        title: 'Acceso denegado',
+        title: () => injectMessages(ADMIN_MESSAGES)().forbidden,
         data: { variant: 403 },
         loadComponent: () => import('@corelog/ui/error-page').then((m) => m.ErrorPage),
       },
       {
         path: '**',
-        title: 'Página no encontrada',
+        title: () => injectMessages(ADMIN_MESSAGES)().notFound,
         loadComponent: () => import('@corelog/ui/not-found').then((m) => m.NotFound),
       },
     ],

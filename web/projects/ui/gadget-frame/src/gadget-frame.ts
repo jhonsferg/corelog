@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { injectMessages } from '@corelog/core';
 import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
 import { AppTooltip } from '@corelog/ui/tooltip';
+
+import { GADGET_FRAME_MESSAGES } from './gadget-frame.messages';
 
 export type GadgetFrameState = 'loading' | 'error' | 'ready';
 
@@ -20,8 +23,11 @@ let nextFrameId = 0;
 })
 export class GadgetFrame {
   readonly title = input.required<string>();
+  protected readonly t = injectMessages(GADGET_FRAME_MESSAGES);
+
   readonly state = input<GadgetFrameState>('ready');
-  readonly errorMessage = input('No se pudo cargar este gadget.');
+  /** Text shown when the gadget fails; the language's default when not set. */
+  readonly errorMessage = input<string>();
   /** Text under the title, for example the time of the last update. */
   readonly subtitle = input<string>();
   /** Shows the refresh button. */

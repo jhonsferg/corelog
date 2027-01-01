@@ -1,13 +1,13 @@
 <div
   class="report-params"
   role="group"
-  aria-label="Parámetros del informe"
+  [attr.aria-label]="t().paramsLabel"
   data-testid="report-params"
 >
   <div class="report-params__row">
     @if (hasRange()) {
       <div class="report-params__field">
-        <span class="report-params__label" [id]="id('presets')">Periodo</span>
+        <span class="report-params__label" [id]="id('presets')">{{ t().presets }}</span>
         <div class="report-params__presets" role="group" [attr.aria-labelledby]="id('presets')">
           @for (days of presets; track days) {
             <button
@@ -18,13 +18,13 @@
               [attr.data-testid]="'report-preset-' + days"
               (click)="applyPreset(days)"
             >
-              {{ days }} días
+              {{ t().days(days) }}
             </button>
           }
         </div>
       </div>
       <div class="report-params__field">
-        <label class="report-params__label" [for]="id('from')">Desde</label>
+        <label class="report-params__label" [for]="id('from')">{{ t().from }}</label>
         <app-date-field
           class="report-params__control"
           [inputId]="id('from')"
@@ -35,7 +35,7 @@
         />
       </div>
       <div class="report-params__field">
-        <label class="report-params__label" [for]="id('to')">Hasta</label>
+        <label class="report-params__label" [for]="id('to')">{{ t().to }}</label>
         <app-date-field
           class="report-params__control"
           [inputId]="id('to')"
@@ -49,11 +49,11 @@
 
     @if (has('sprint')) {
       <div class="report-params__field">
-        <label class="report-params__label" [for]="id('sprint')">Sprint</label>
+        <label class="report-params__label" [for]="id('sprint')">{{ t().sprint }}</label>
         <app-select-field
           class="report-params__control"
           [inputId]="id('sprint')"
-          ariaLabel="Sprint"
+          [ariaLabel]="t().sprint"
           [options]="sprints()"
           [placeholder]="sprintPlaceholder()"
           [showClear]="true"
@@ -65,12 +65,12 @@
 
     @if (has('version')) {
       <div class="report-params__field">
-        <label class="report-params__label" [for]="id('version')">Versión</label>
+        <label class="report-params__label" [for]="id('version')">{{ t().version }}</label>
         <app-select-field
           class="report-params__control"
           [inputId]="id('version')"
-          ariaLabel="Versión"
-          placeholder="Elige una versión"
+          [ariaLabel]="t().version"
+          [placeholder]="t().chooseVersion"
           [options]="versions()"
           [ngModel]="query().version ?? null"
           (ngModelChange)="patch({ version: $event })"
@@ -80,11 +80,11 @@
 
     @if (has('group_by') && groupOptions().length > 0) {
       <div class="report-params__field">
-        <label class="report-params__label" [for]="id('group')">Agrupar por</label>
+        <label class="report-params__label" [for]="id('group')">{{ t().groupBy }}</label>
         <app-select-field
           class="report-params__control"
           [inputId]="id('group')"
-          ariaLabel="Agrupar por"
+          [ariaLabel]="t().groupBy"
           filter="off"
           [options]="groupOptions()"
           [ngModel]="groupValue()"
@@ -95,13 +95,13 @@
 
     @if (has('interval')) {
       <div class="report-params__field">
-        <label class="report-params__label" [for]="id('interval')">Periodo de agrupación</label>
+        <label class="report-params__label" [for]="id('interval')">{{ t().interval }}</label>
         <app-select-field
           class="report-params__control"
           [inputId]="id('interval')"
-          ariaLabel="Periodo de agrupación"
+          [ariaLabel]="t().interval"
           filter="off"
-          [options]="intervalOptions"
+          [options]="intervalOptions()"
           [ngModel]="intervalValue()"
           (ngModelChange)="patch({ interval: $event })"
         />
@@ -110,13 +110,13 @@
 
     @if (has('limit')) {
       <div class="report-params__field">
-        <label class="report-params__label" [for]="id('limit')">Sprints</label>
+        <label class="report-params__label" [for]="id('limit')">{{ t().limit }}</label>
         <app-select-field
           class="report-params__control"
           [inputId]="id('limit')"
-          ariaLabel="Número de sprints"
+          [ariaLabel]="t().limitAria"
           filter="off"
-          [options]="limitOptions"
+          [options]="limitOptions()"
           [ngModel]="limitValue()"
           (ngModelChange)="setLimit($event)"
         />
@@ -128,12 +128,12 @@
 
   @if (has('filter')) {
     <div class="report-params__filter">
-      <span class="report-params__label" [id]="id('filter')">Filtro (CoreQL, opcional)</span>
+      <span class="report-params__label" [id]="id('filter')">{{ t().filterLabel }}</span>
       <div class="report-params__filter-row">
         <app-coreql-input
           class="report-params__filter-input"
-          ariaLabel="Filtro CoreQL"
-          placeholder="Por ejemplo: type = bug AND priority = high"
+          [ariaLabel]="t().filterAria"
+          [placeholder]="t().filterPlaceholder"
           [(value)]="filterDraft"
           (run)="applyFilter()"
         />
@@ -144,7 +144,7 @@
           [disabled]="!filterDirty()"
           (click)="applyFilter()"
         >
-          Aplicar filtro
+          {{ t().applyFilter }}
         </button>
       </div>
     </div>

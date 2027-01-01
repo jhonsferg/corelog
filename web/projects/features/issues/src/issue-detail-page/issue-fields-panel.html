@@ -1,13 +1,13 @@
 @if (view(); as issue) {
-  <app-section title="Campos" class="issue-fields">
+  <app-section [title]="t().section" class="issue-fields">
     <div class="issue-fields__list" data-testid="issue-fields">
       <app-field-row
-        label="Tipo"
+        [label]="t().type"
         variant="inline"
         [disabledReason]="canEdit() ? undefined : lockedReason()"
       >
         <app-inline-edit
-          label="Tipo"
+          [label]="t().type"
           type="select"
           appearance="field"
           [value]="issue.issueType.id"
@@ -19,14 +19,14 @@
       </app-field-row>
 
       <app-field-row
-        label="Etiquetas"
+        [label]="t().labels"
         variant="inline"
         [helper]="canEdit() ? labelHint() : undefined"
       >
         @if (canEdit()) {
           <app-field-editor
             type="labels"
-            label="Etiquetas"
+            [label]="t().labels"
             [value]="labels()"
             (valueChange)="setLabels($event)"
           />
@@ -35,11 +35,11 @@
         }
       </app-field-row>
 
-      <app-field-row label="Componentes" variant="inline">
+      <app-field-row [label]="t().components" variant="inline">
         @if (canEdit()) {
           <app-field-editor
             type="multiselect"
-            label="Componentes"
+            [label]="t().components"
             [options]="componentOptions()"
             [value]="componentIds()"
             (valueChange)="setComponents($event)"
@@ -53,11 +53,11 @@
         }
       </app-field-row>
 
-      <app-field-row label="Versión de corrección" variant="inline">
+      <app-field-row [label]="t().fixVersion" variant="inline">
         @if (canEdit()) {
           <app-field-editor
             type="multiselect"
-            label="Versión de corrección"
+            [label]="t().fixVersion"
             [options]="versionOptions()"
             [value]="fixVersionIds()"
             (valueChange)="setVersions('fix', $event)"
@@ -71,11 +71,11 @@
         }
       </app-field-row>
 
-      <app-field-row label="Versión afectada" variant="inline">
+      <app-field-row [label]="t().affectsVersion" variant="inline">
         @if (canEdit()) {
           <app-field-editor
             type="multiselect"
-            label="Versión afectada"
+            [label]="t().affectsVersion"
             [options]="versionOptions()"
             [value]="affectsVersionIds()"
             (valueChange)="setVersions('affects', $event)"
@@ -89,7 +89,7 @@
         }
       </app-field-row>
 
-      <app-field-row label="Incidencia padre" variant="inline">
+      <app-field-row [label]="t().parent" variant="inline">
         <div class="issue-fields__parent">
           @if (issue.breadcrumb.parent; as parent) {
             <a class="issue-fields__link" [routerLink]="issuePathOf(parent.key)">{{
@@ -97,7 +97,7 @@
             }}</a>
             <span class="issue-fields__muted">{{ parent.summary }}</span>
           } @else {
-            <span class="issue-fields__muted">Sin incidencia padre</span>
+            <span class="issue-fields__muted">{{ t().noParent }}</span>
           }
           @if (canEdit()) {
             @if (changingParent()) {
@@ -109,7 +109,7 @@
             } @else {
               <div class="issue-fields__inline-actions">
                 <p-button
-                  [label]="issue.breadcrumb.parent ? 'Cambiar' : 'Elegir padre'"
+                  [label]="issue.breadcrumb.parent ? t().change : t().chooseParent"
                   severity="secondary"
                   size="small"
                   [text]="true"
@@ -118,7 +118,7 @@
                 />
                 @if (issue.breadcrumb.parent) {
                   <p-button
-                    label="Quitar"
+                    [label]="t().remove"
                     severity="secondary"
                     size="small"
                     [text]="true"
@@ -132,11 +132,11 @@
         </div>
       </app-field-row>
 
-      <app-field-row label="Puntos de historia" variant="inline">
+      <app-field-row [label]="t().storyPoints" variant="inline">
         <app-inline-edit
-          label="Puntos de historia"
+          [label]="t().storyPoints"
           type="text"
-          placeholder="Sin estimar"
+          [placeholder]="t().unestimated"
           [value]="issue.storyPoints === null ? null : '' + issue.storyPoints"
           [locked]="!canEdit()"
           [disabledReason]="lockedReason()"
@@ -144,11 +144,11 @@
         />
       </app-field-row>
 
-      <app-field-row label="Fecha de inicio" variant="inline">
+      <app-field-row [label]="t().startDate" variant="inline">
         <app-inline-edit
-          label="Fecha de inicio"
+          [label]="t().startDate"
           type="date"
-          placeholder="Sin fecha"
+          [placeholder]="t().noStartDate"
           [value]="issue.startDate"
           [locked]="!canEdit()"
           [disabledReason]="lockedReason()"
@@ -156,11 +156,11 @@
         />
       </app-field-row>
 
-      <app-field-row label="Fecha límite" variant="inline">
+      <app-field-row [label]="t().dueDate" variant="inline">
         <app-inline-edit
-          label="Fecha límite"
+          [label]="t().dueDate"
           type="date"
-          placeholder="Sin fecha límite"
+          [placeholder]="t().noDueDate"
           [value]="issue.dueDate"
           [locked]="!canEdit()"
           [disabledReason]="lockedReason()"
@@ -168,10 +168,10 @@
         />
       </app-field-row>
 
-      <app-field-row label="Marcada" variant="inline">
+      <app-field-row [label]="t().flagged" variant="inline">
         <app-field-editor
           type="checkbox"
-          label="Incidencia marcada"
+          [label]="t().flaggedIssue"
           [disabled]="!canEdit()"
           [value]="issue.flagged"
           (valueChange)="setFlag($event)"
@@ -203,14 +203,14 @@
     </div>
 
     <dl class="issue-fields__facts">
-      <dt>Reportado por</dt>
+      <dt>{{ t().reportedBy }}</dt>
       <dd class="issue-fields__person">
         <app-user-avatar [id]="issue.reporterId" [name]="issue.reporterName" [size]="24" />
         {{ issue.reporterName }}
       </dd>
-      <dt>Creado</dt>
+      <dt>{{ t().created }}</dt>
       <dd [title]="exact(issue.createdAt)">{{ ago(issue.createdAt) }}</dd>
-      <dt>Actualizado</dt>
+      <dt>{{ t().updated }}</dt>
       <dd [title]="exact(issue.updatedAt)">{{ ago(issue.updatedAt) }}</dd>
     </dl>
   </app-section>

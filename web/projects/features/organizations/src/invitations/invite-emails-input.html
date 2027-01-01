@@ -13,7 +13,7 @@
       <button
         type="button"
         class="invite-emails-input__remove"
-        [attr.aria-label]="'Quitar ' + chip.email"
+        [attr.aria-label]="t().remove(chip.email)"
         [disabled]="disabled()"
         (click)="remove($index); $event.stopPropagation()"
       >
@@ -30,7 +30,7 @@
     autocapitalize="off"
     spellcheck="false"
     [id]="inputId()"
-    [placeholder]="chips().length === 0 ? placeholder() : ''"
+    [placeholder]="chips().length === 0 ? (placeholder() ?? t().placeholder) : ''"
     [disabled]="disabled()"
     [attr.aria-describedby]="describedBy()"
     [attr.aria-invalid]="invalid() ? 'true' : null"

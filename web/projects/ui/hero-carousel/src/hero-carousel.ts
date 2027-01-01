@@ -10,6 +10,9 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { injectMessages } from '@corelog/core';
+
+import { HERO_CAROUSEL_MESSAGES } from './hero-carousel.messages';
 
 /** One photograph of the carousel. The image is decorative: the caption carries the meaning. */
 export interface HeroSlide {
@@ -45,9 +48,11 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
   },
 })
 export class HeroCarousel {
+  protected readonly t = injectMessages(HERO_CAROUSEL_MESSAGES);
+
   readonly slides = input.required<readonly HeroSlide[]>();
-  /** Accessible name of the carousel region. */
-  readonly label = input('Imágenes destacadas');
+  /** Accessible name of the carousel region; the language's default when not set. */
+  readonly label = input<string>();
   readonly intervalMs = input(7000);
   /** Emits the index of the active slide, also the first one, so a backdrop can follow the carousel. */
   readonly slideChange = output<number>();
@@ -75,7 +80,7 @@ export class HeroCarousel {
   );
   protected readonly status = computed(() => {
     const slide = this.current();
-    return slide ? `${this.index() + 1} de ${this.count()}: ${slide.caption}` : '';
+    return slide ? this.t().status(this.index() + 1, this.count(), slide.caption) : '';
   });
 
   constructor() {

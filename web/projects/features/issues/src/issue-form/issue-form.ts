@@ -1,10 +1,19 @@
-import { ChangeDetectionStrategy, Component, effect, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import {
   ISSUE_SUMMARY_MAX_LENGTH,
   ISSUE_SUMMARY_MIN_LENGTH,
   IssueDraftFormGroup,
   MentionUser,
+  injectMessages,
 } from '@corelog/core';
 import { FieldControl, FieldRow } from '@corelog/ui/field-row';
 import { RichTextEditor } from '@corelog/ui/rich-text-editor';
@@ -13,6 +22,8 @@ import { SelectField, SelectFieldOption } from '@corelog/ui/select-field';
 import { PickableUser, UserPicker } from '@corelog/ui/user-picker';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
+
+import { ISSUE_FORM_MESSAGES } from './issue-form.messages';
 
 /**
  * New-issue form. From 992 px the main fields sit in the left column and the classification (project,
@@ -54,17 +65,24 @@ export class IssueForm {
   readonly cancelled = output<void>();
 
   protected readonly summaryMaxLength = ISSUE_SUMMARY_MAX_LENGTH;
-  protected readonly summaryMessages = {
-    required: 'Escribe un resumen.',
-    minlength: 'El resumen es demasiado corto',
-    maxlength: `El resumen no puede superar ${ISSUE_SUMMARY_MAX_LENGTH} caracteres.`,
-  };
-  protected readonly descriptionMessages = {
-    required: 'Describe la incidencia.',
-    minlength: 'La descripción es demasiado corta',
-  };
-  protected readonly projectMessages = { required: 'Elige un proyecto.' };
-  protected readonly summaryHelper = `Describe el problema en una frase (mínimo ${ISSUE_SUMMARY_MIN_LENGTH} caracteres).`;
+  protected readonly t = injectMessages(ISSUE_FORM_MESSAGES);
+  /** Validation texts and helper in the current language (the template reads these). */
+  protected readonly summaryRules = computed(() => {
+    const texts = this.t();
+    return {
+      required: texts.summaryRequired,
+      minlength: texts.summaryMinlength,
+      maxlength: texts.summaryMaxlength(ISSUE_SUMMARY_MAX_LENGTH),
+    };
+  });
+  protected readonly descriptionRules = computed(() => {
+    const texts = this.t();
+    return { required: texts.descriptionRequired, minlength: texts.descriptionMinlength };
+  });
+  protected readonly projectRules = computed(() => ({
+    required: this.t().projectRequired,
+  }));
+  protected readonly helperText = computed(() => this.t().summaryHelper(ISSUE_SUMMARY_MIN_LENGTH));
   /** True after the first submit attempt: errors of untouched fields become visible. */
   protected readonly attempted = signal(false);
 

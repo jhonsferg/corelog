@@ -13,8 +13,16 @@ import {
 import { FormsModule } from '@angular/forms';
 import { AutoComplete } from 'primeng/autocomplete';
 import { Subscription, finalize } from 'rxjs';
-import { IssueStatus, Issue, IssueApiService, shortIssueKeyOf } from '@corelog/core';
+import {
+  IssueStatus,
+  Issue,
+  IssueApiService,
+  injectMessages,
+  shortIssueKeyOf,
+} from '@corelog/core';
 import { StatusTag } from '@corelog/ui/status-tag';
+
+import { ISSUE_PICKER_MESSAGES } from './issue-picker.messages';
 
 /** Delay before a search is sent, in milliseconds. Keeps one request per pause, not per key. */
 export const ISSUE_SEARCH_DEBOUNCE_MS = 300;
@@ -45,6 +53,8 @@ interface IssueOption {
 export class IssuePicker {
   private readonly api = inject(IssueApiService);
   private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly t = injectMessages(ISSUE_PICKER_MESSAGES);
 
   /** Id of the issue being viewed. */
   readonly excludeId = input.required<string>();

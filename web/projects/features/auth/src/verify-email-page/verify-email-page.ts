@@ -5,14 +5,17 @@ import {
   PasswordResetApiService,
   asApiError,
   isRateLimited,
-  rateLimitMessage,
+  LanguageService,
+  injectMessages,
 } from '@corelog/core';
 import { Button } from 'primeng/button';
 import { ProgressSpinner } from 'primeng/progressspinner';
 import { firstValueFrom } from 'rxjs';
 
+import { rateLimitCopy } from '../auth-messages';
 import { AuthAlert } from '../shared/auth-alert';
 import { AuthLayout } from '../shared/auth-layout';
+import { VERIFY_EMAIL_MESSAGES } from './verify-email-page.messages';
 
 export type VerifyState = 'loading' | 'success' | 'error';
 
@@ -29,6 +32,8 @@ export class VerifyEmailPage {
   private readonly token = inject(ActivatedRoute).snapshot.queryParamMap.get('token') ?? '';
 
   protected readonly auth = inject(AuthStore);
+  protected readonly t = injectMessages(VERIFY_EMAIL_MESSAGES);
+  private readonly languages = inject(LanguageService);
   protected readonly state = signal<VerifyState>(this.token ? 'loading' : 'error');
   protected readonly resendMessage = signal<string | null>(null);
   protected readonly resending = signal(false);
@@ -53,15 +58,15 @@ export class VerifyEmailPage {
     this.resendMessage.set(null);
     try {
       await firstValueFrom(this.api.requestVerification());
-      this.resendMessage.set('Te enviamos un correo nuevo. Revisa tu bandeja de entrada.');
+      this.resendMessage.set(this.t().resent);
     } catch (error) {
       const api = asApiError(error);
       if (api.status === 409) {
-        this.resendMessage.set('Tu correo ya está verificado.');
+        this.resendMessage.set(this.t().alreadyVerified);
       } else if (isRateLimited(api)) {
-        this.resendMessage.set(rateLimitMessage(api));
+        this.resendMessage.set(rateLimitCopy(api, this.languages.language()));
       } else {
-        this.resendMessage.set('No se pudo enviar el correo. Inténtalo de nuevo en unos minutos.');
+        this.resendMessage.set(this.t().sendFailed);
       }
     } finally {
       this.resending.set(false);

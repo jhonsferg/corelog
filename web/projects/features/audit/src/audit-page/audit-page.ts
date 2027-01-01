@@ -15,6 +15,7 @@ import {
   OrganizationApiService,
   UserDirectoryApiService,
   asApiError,
+  injectMessages,
   type AuditEntry,
   type AuditFilters,
   type AuditScope,
@@ -32,6 +33,8 @@ import { InputText } from 'primeng/inputtext';
 import { firstValueFrom } from 'rxjs';
 
 import { AuditDrawer } from '../audit-drawer/audit-drawer';
+
+import { AUDIT_PAGE_MESSAGES } from './audit-page.messages';
 
 const ENTITY_TYPES = [
   'issue',
@@ -51,25 +54,6 @@ const ENTITY_TYPES = [
   'api_token',
   'automation',
 ];
-
-const ENTITY_LABELS: Readonly<Record<string, string>> = {
-  issue: 'Incidencia',
-  project: 'Proyecto',
-  organization: 'Organización',
-  user: 'Usuario',
-  team: 'Equipo',
-  sprint: 'Sprint',
-  version: 'Versión',
-  comment: 'Comentario',
-  board: 'Tablero',
-  workflow: 'Flujo de trabajo',
-  filter: 'Filtro',
-  dashboard: 'Panel',
-  calendar_event: 'Evento',
-  webhook: 'Webhook',
-  api_token: 'Token de API',
-  automation: 'Automatización',
-};
 
 const ALL = '';
 
@@ -103,15 +87,24 @@ export class AuditPage {
   private readonly directory = inject(UserDirectoryApiService);
   private readonly platform = inject(ActivatedRoute).snapshot.data['scope'] === 'platform';
 
-  protected readonly title = this.platform ? 'Auditoría de la plataforma' : 'Auditoría';
-  protected readonly subtitle = this.platform
-    ? 'Registro de lo que ocurre en toda la plataforma. Solo lectura.'
-    : 'Registro de lo que ocurre en tu organización: quién hizo qué y cuándo. Solo lectura.';
+  protected readonly t = injectMessages(AUDIT_PAGE_MESSAGES);
 
-  protected readonly entityOptions: readonly SelectFieldOption[] = [
-    { value: ALL, label: 'Todos los tipos' },
-    ...ENTITY_TYPES.map((value) => ({ value, label: ENTITY_LABELS[value] ?? value })),
-  ];
+  protected get title(): string {
+    return this.platform ? this.t().platformTitle : this.t().title;
+  }
+
+  protected get subtitle(): string {
+    return this.platform ? this.t().subtitlePlatform : this.t().subtitleOrg;
+  }
+
+  private readonly entityOptionList = computed<readonly SelectFieldOption[]>(() => [
+    { value: ALL, label: this.t().allTypes },
+    ...ENTITY_TYPES.map((value) => ({ value, label: this.entityLabel(value) })),
+  ]);
+
+  protected get entityOptions(): readonly SelectFieldOption[] {
+    return this.entityOptionList();
+  }
 
   protected readonly actor = signal<string | undefined>(undefined);
   protected readonly entityType = signal<string>(ALL);
@@ -122,7 +115,6 @@ export class AuditPage {
   protected readonly selected = signal<AuditEntry | null>(null);
   protected readonly exporting = signal(false);
   protected readonly exportError = signal<string | null>(null);
-  protected readonly loadFailed = 'No se pudo cargar el registro de auditoría. Inténtalo de nuevo.';
 
   protected readonly rangeInvalid = computed(() => {
     const from = this.from();
@@ -206,8 +198,12 @@ export class AuditPage {
     void this.store.applyFilters({});
   }
 
+  protected get loadFailed(): string {
+    return this.t().loadFailed;
+  }
+
   protected entityLabel(type: string): string {
-    return ENTITY_LABELS[type] ?? type;
+    return this.t().entityLabels[type] ?? type;
   }
 
   protected async exportCsv(): Promise<void> {
@@ -218,7 +214,7 @@ export class AuditPage {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `auditoria-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.download = `${this.t().exportFileName}-${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.append(link);
       link.click();
       link.remove();
@@ -231,7 +227,7 @@ export class AuditPage {
   }
 
   protected formatDate(iso: string): string {
-    return new Date(iso).toLocaleString('es-ES', {
+    return new Date(iso).toLocaleString(this.t().locale, {
       day: '2-digit',
       month: 'short',
       year: 'numeric',

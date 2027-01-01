@@ -21,13 +21,15 @@ import {
   CatalogStore,
   IssueTransition,
   OrganizationStore,
-  fieldLabel,
+  injectMessages,
   useOrgMembersById,
 } from '@corelog/core';
 import { DateField } from '@corelog/ui/date-field';
 import { Dialog } from '@corelog/ui/dialog';
 import { FieldControl, FieldRow } from '@corelog/ui/field-row';
 import { SelectField, SelectFieldOption } from '@corelog/ui/select-field';
+
+import { TRANSITION_DIALOG_MESSAGES } from './transition-dialog.messages';
 import { PickableUser, UserPicker } from '@corelog/ui/user-picker';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
@@ -88,6 +90,7 @@ function controlKey(name: string): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TransitionDialog {
+  protected readonly t = injectMessages(TRANSITION_DIALOG_MESSAGES);
   private readonly catalog = inject(CatalogStore);
   private readonly orgs = inject(OrganizationStore);
   private readonly members = useOrgMembersById(this.orgs.currentOrgId);
@@ -120,7 +123,7 @@ export class TransitionDialog {
   protected readonly fieldSpecs = computed<FieldSpec[]>(() =>
     (this.transition()?.requiredFields ?? []).map((name) => ({
       name,
-      label: fieldLabel(name),
+      label: this.t().fieldName(name),
       kind: FIELD_KINDS[name] ?? 'text',
     })),
   );
@@ -141,11 +144,11 @@ export class TransitionDialog {
     () => this.transition()?.requiresAssignee === true,
   );
   /** A comment is always welcome in the dialog, required or not. */
-  protected readonly heading = computed(() => this.transition()?.name ?? 'Cambiar estado');
+  protected readonly heading = computed(() => this.transition()?.name ?? this.t().heading);
   protected readonly subtitle = computed(() => {
     const target = this.transition()?.to.name;
     const context = this.context();
-    const move = target ? `Pasa a «${target}»` : '';
+    const move = target ? this.t().movesTo(target) : '';
     return [context, move].filter((part) => part).join(' · ') || undefined;
   });
 
@@ -177,28 +180,28 @@ export class TransitionDialog {
 
   protected fieldError(name: string): string | undefined {
     if (this.submitted() && !this.textOf(name)) {
-      return name === 'flagged' ? undefined : 'Este campo es obligatorio.';
+      return name === 'flagged' ? undefined : this.t().requiredField;
     }
     return this.remote().get(`fields.${name}`);
   }
 
   protected commentError(): string | undefined {
     if (this.submitted() && this.commentRequired() && !this.form.controls.comment.value.trim()) {
-      return 'Escribe un comentario.';
+      return this.t().commentRequired;
     }
     return this.remote().get('comment');
   }
 
   protected resolutionError(): string | undefined {
     if (this.submitted() && this.resolutionRequired() && !this.resolutionId()) {
-      return 'Elige una resolución.';
+      return this.t().resolutionRequired;
     }
     return this.remote().get('resolution_id');
   }
 
   protected assigneeError(): string | undefined {
     if (this.submitted() && this.assigneeRequired() && !this.assigneeId()) {
-      return 'Elige una persona.';
+      return this.t().assigneeRequired;
     }
     return this.remote().get('assignee_id');
   }

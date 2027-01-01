@@ -1,4 +1,4 @@
-import { type KanbanList } from '@corelog/core';
+import { type KanbanList, type Language } from '@corelog/core';
 
 /** The columns of the table. Each one can be sorted. */
 export type TableColumn = 'title' | 'list' | 'people' | 'labels' | 'due' | 'progress';
@@ -65,7 +65,11 @@ export function buildTableRows(
  * The rows in the order asked for. `null` keeps the board order. Rows with no value in the sorted
  * column go last whichever way it is sorted. Ties keep the board order.
  */
-export function sortRows(rows: readonly TableRow[], sort: TableSort | null): TableRow[] {
+export function sortRows(
+  rows: readonly TableRow[],
+  sort: TableSort | null,
+  language: Language = 'es',
+): TableRow[] {
   const inBoardOrder = [...rows].sort((a, b) => a.order - b.order);
   if (sort === null) return inBoardOrder;
   const column = sort.column;
@@ -74,7 +78,7 @@ export function sortRows(rows: readonly TableRow[], sort: TableSort | null): Tab
     const x = sortValue(a, column);
     const y = sortValue(b, column);
     if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1;
-    return sign * compareValues(x, y);
+    return sign * compareValues(x, y, language);
   });
 }
 
@@ -101,7 +105,7 @@ function sortValue(row: TableRow, column: TableColumn): SortValue {
   }
 }
 
-function compareValues(a: string | number, b: string | number): number {
+function compareValues(a: string | number, b: string | number, language: Language): number {
   if (typeof a === 'number' && typeof b === 'number') return a - b;
-  return String(a).localeCompare(String(b), 'es', { numeric: true, sensitivity: 'base' });
+  return String(a).localeCompare(String(b), language, { numeric: true, sensitivity: 'base' });
 }

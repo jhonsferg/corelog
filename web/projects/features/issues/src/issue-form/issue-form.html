@@ -1,20 +1,20 @@
 <form
   class="issue-form"
-  aria-label="Nueva incidencia"
+  [attr.aria-label]="t().formLabel"
   novalidate
   [formGroup]="form()"
   (ngSubmit)="submit()"
 >
   <div class="issue-form__layout">
     <div class="issue-form__main">
-      <app-section title="Datos principales" [fill]="true">
+      <app-section [title]="t().mainSection" [fill]="true">
         <div class="issue-form__stack">
           <app-field-row
-            label="Resumen"
+            [label]="t().summary"
             [required]="true"
-            [helper]="summaryHelper"
+            [helper]="helperText()"
             [control]="form().controls.summary"
-            [messages]="summaryMessages"
+            [messages]="summaryRules()"
             [submitted]="attempted()"
           >
             <input
@@ -29,16 +29,16 @@
           </app-field-row>
 
           <app-field-row
-            label="Descripción"
+            [label]="t().description"
             [required]="true"
             [control]="form().controls.description"
-            [messages]="descriptionMessages"
+            [messages]="descriptionRules()"
             [submitted]="attempted()"
           >
             <app-rich-text-editor
-              ariaLabel="Descripción"
+              [ariaLabel]="t().description"
               formControlName="description"
-              placeholder="Describe el problema, los pasos para reproducirlo y el resultado esperado. Usa @ para mencionar."
+              [placeholder]="t().descriptionPlaceholder"
               [minRows]="8"
               [searchUsers]="searchUsers()"
               [submittable]="true"
@@ -49,20 +49,20 @@
       </app-section>
     </div>
 
-    <aside class="issue-form__side" aria-label="Clasificación">
-      <app-section title="Clasificación">
+    <aside class="issue-form__side" [attr.aria-label]="t().classification">
+      <app-section [title]="t().classification">
         <div class="issue-form__stack">
           <app-field-row
             #projectRow
-            label="Proyecto"
+            [label]="t().project"
             [required]="true"
             [control]="form().controls.projectId"
-            [messages]="projectMessages"
+            [messages]="projectRules()"
             [submitted]="attempted()"
           >
             <app-select-field
               formControlName="projectId"
-              placeholder="Elige un proyecto"
+              [placeholder]="t().chooseProject"
               [inputId]="projectRow.controlId"
               [ariaLabelledBy]="projectRow.labelId"
               [options]="projectOptions()"
@@ -70,7 +70,7 @@
               [invalid]="projectRow.invalid()"
             />
           </app-field-row>
-          <app-field-row #typeRow label="Tipo" [required]="true">
+          <app-field-row #typeRow [label]="t().type" [required]="true">
             <app-select-field
               formControlName="issueTypeId"
               [inputId]="typeRow.controlId"
@@ -78,7 +78,7 @@
               [options]="typeOptions()"
             />
           </app-field-row>
-          <app-field-row #priorityRow label="Prioridad" [required]="true">
+          <app-field-row #priorityRow [label]="t().priority" [required]="true">
             <app-select-field
               formControlName="priorityId"
               [inputId]="priorityRow.controlId"
@@ -86,10 +86,10 @@
               [options]="priorityOptions()"
             />
           </app-field-row>
-          <app-field-row label="Asignar a" [optional]="true">
+          <app-field-row [label]="t().assignTo" [optional]="true">
             <app-user-picker
-              ariaLabel="Asignar a"
-              placeholder="Sin asignar"
+              [ariaLabel]="t().assignTo"
+              [placeholder]="t().unassigned"
               [users]="assigneeUsers()"
               [value]="form().controls.assigneeId.value"
               (valueChange)="setAssignee($event)"
@@ -102,17 +102,12 @@
 
   <div class="issue-form__actions" data-overlay>
     <p-button
-      label="Cancelar"
+      [label]="t().cancel"
       severity="secondary"
       [outlined]="true"
       class="touch-target"
       (onClick)="cancelled.emit()"
     />
-    <p-button
-      label="Crear incidencia"
-      type="submit"
-      class="touch-target"
-      [loading]="isSubmitting()"
-    />
+    <p-button [label]="t().create" type="submit" class="touch-target" [loading]="isSubmitting()" />
   </div>
 </form>

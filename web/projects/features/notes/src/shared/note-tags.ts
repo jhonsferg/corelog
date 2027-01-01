@@ -1,28 +1,28 @@
 import { NOTE_TAGS_MAX, NOTE_TAG_MAX, normalizeNoteTags } from '@corelog/core';
 
+/** Why an entry was rejected: over the length limit or over the count limit. */
+export type NoteTagError = 'too_long' | 'too_many';
+
 export interface TagAddResult {
   /** Tags after adding what was valid. */
   readonly tags: string[];
-  /** Spanish message for the first rejected entry, or null when every entry was accepted. */
-  readonly error: string | null;
+  /** Reason of the first rejected entry, or null when every entry was accepted. */
+  readonly error: NoteTagError | null;
 }
-
-export const TAG_TOO_LONG = `Cada etiqueta puede tener hasta ${NOTE_TAG_MAX} caracteres.`;
-export const TOO_MANY_TAGS = `Una nota admite hasta ${NOTE_TAGS_MAX} etiquetas.`;
 
 /**
  * Adds the tags typed in a field (separated by commas) to the current ones. Tags are trimmed,
- * lowercased and never repeated; entries over the length or count limit are rejected with a message.
+ * lowercased and never repeated; entries over the length or count limit are rejected with a reason.
  */
 export function addNoteTags(current: readonly string[], typed: string): TagAddResult {
   const tags = [...current];
-  let error: string | null = null;
+  let error: NoteTagError | null = null;
   for (const tag of normalizeNoteTags(typed.split(','))) {
     if (tags.includes(tag)) continue;
     if (tag.length > NOTE_TAG_MAX) {
-      error ??= TAG_TOO_LONG;
+      error ??= 'too_long';
     } else if (tags.length >= NOTE_TAGS_MAX) {
-      error ??= TOO_MANY_TAGS;
+      error ??= 'too_many';
     } else {
       tags.push(tag);
     }

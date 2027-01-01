@@ -10,7 +10,9 @@ import { FormsModule } from '@angular/forms';
 import {
   EMAIL_OUTBOX_PAGE_SIZE,
   EmailOutboxStore,
+  LanguageService,
   NotificationService,
+  injectMessages,
   type EmailOutboxEntry,
   type EmailOutboxStatus,
 } from '@corelog/core';
@@ -28,33 +30,12 @@ import { Button } from 'primeng/button';
 import { SelectButton } from 'primeng/selectbutton';
 import { ToggleSwitch } from 'primeng/toggleswitch';
 
-import {
-  OUTBOX_STATUS_LABELS,
-  OUTBOX_STATUS_TONES,
-  exactTimeLabel,
-  relativeTimeLabel,
-} from './platform-format';
+import { EMAIL_OUTBOX_PAGE_MESSAGES } from './email-outbox-page.messages';
+import { OUTBOX_STATUS_TONES, exactTimeLabel, relativeTimeLabel } from './platform-format';
+import { PLATFORM_FORMAT_MESSAGES } from './platform-format.messages';
 
 /** Seconds between automatic refreshes. */
 export const OUTBOX_REFRESH_SECONDS = 10;
-
-const COLUMNS: DataTableColumn[] = [
-  { key: 'status', title: 'Estado', mobilePrimary: true },
-  { key: 'subject', title: 'Asunto', field: 'subject', ellipsis: true, mobilePrimary: true },
-  { key: 'to', title: 'Destinatario', field: 'to' },
-  { key: 'kind', title: 'Tipo', field: 'kind' },
-  { key: 'attempts', title: 'Intentos', field: 'attempts', align: 'right' },
-  { key: 'created', title: 'Creado' },
-  { key: 'next', title: 'Próximo intento' },
-  { key: 'error', title: 'Último error', field: 'lastError', ellipsis: true },
-];
-
-const FILTERS: { label: string; value: EmailOutboxStatus | null }[] = [
-  { label: 'Todos', value: null },
-  { label: 'En cola', value: 'pending' },
-  { label: 'Enviados', value: 'sent' },
-  { label: 'Fallidos', value: 'dead' },
-];
 
 /** Outgoing email queue for platform administrators, with a status filter, retry and auto refresh. */
 @Component({
@@ -78,9 +59,35 @@ const FILTERS: { label: string; value: EmailOutboxStatus | null }[] = [
 export class EmailOutboxPage {
   protected readonly store = inject(EmailOutboxStore);
   private readonly notices = inject(NotificationService);
+  private readonly language = inject(LanguageService).language;
 
-  protected readonly columns = COLUMNS;
-  protected readonly filters = FILTERS;
+  protected readonly t = injectMessages(EMAIL_OUTBOX_PAGE_MESSAGES);
+  private readonly format = injectMessages(PLATFORM_FORMAT_MESSAGES);
+
+  protected readonly columns = computed<DataTableColumn[]>(() => [
+    { key: 'status', title: this.t().colStatus, mobilePrimary: true },
+    {
+      key: 'subject',
+      title: this.t().colSubject,
+      field: 'subject',
+      ellipsis: true,
+      mobilePrimary: true,
+    },
+    { key: 'to', title: this.t().colTo, field: 'to' },
+    { key: 'kind', title: this.t().colKind, field: 'kind' },
+    { key: 'attempts', title: this.t().colAttempts, field: 'attempts', align: 'right' },
+    { key: 'created', title: this.t().colCreated },
+    { key: 'next', title: this.t().colNext },
+    { key: 'error', title: this.t().colError, field: 'lastError', ellipsis: true },
+  ]);
+  protected readonly filters = computed<{ label: string; value: EmailOutboxStatus | null }[]>(
+    () => [
+      { label: this.t().filterAll, value: null },
+      { label: this.t().filterPending, value: 'pending' },
+      { label: this.t().filterSent, value: 'sent' },
+      { label: this.t().filterDead, value: 'dead' },
+    ],
+  );
   protected readonly refreshSeconds = OUTBOX_REFRESH_SECONDS;
   protected readonly autoRefresh = signal(true);
   /** Clock behind the relative times; moves with every refresh. */
@@ -127,7 +134,7 @@ export class EmailOutboxPage {
   }
 
   protected statusLabel(row: EmailOutboxEntry): string {
-    return OUTBOX_STATUS_LABELS[row.status];
+    return this.format().outbox[row.status];
   }
 
   protected statusTone(row: EmailOutboxEntry): 'neutral' | 'green' | 'red' {
@@ -135,11 +142,11 @@ export class EmailOutboxPage {
   }
 
   protected ago(iso: string | null): string {
-    return relativeTimeLabel(iso, this.now());
+    return relativeTimeLabel(iso, this.language(), this.now());
   }
 
   protected exact(iso: string | null): string {
-    return exactTimeLabel(iso);
+    return exactTimeLabel(iso, this.language());
   }
 
   protected rowActions = (row: EmailOutboxEntry): RowMenuItem[] =>
@@ -147,7 +154,7 @@ export class EmailOutboxPage {
       ? [
           {
             key: 'retry',
-            label: 'Reintentar',
+            label: this.t().retry,
             icon: 'pi pi-replay',
             primary: true,
             onClick: () => void this.retry(row),
@@ -158,11 +165,11 @@ export class EmailOutboxPage {
   private async retry(row: EmailOutboxEntry): Promise<void> {
     const failure = await this.store.retry(row.id);
     if (failure?.status === 409) {
-      this.notices.info('El correo ya no está en estado fallido.');
+      this.notices.info(this.t().alreadyFailed);
     } else if (failure) {
       this.notices.error(failure);
     } else {
-      this.notices.success('El correo volvió a la cola');
+      this.notices.success(this.t().backInQueue);
     }
   }
 }

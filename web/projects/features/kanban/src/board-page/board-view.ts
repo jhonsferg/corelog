@@ -1,13 +1,21 @@
+import { type Language } from '@corelog/core';
+
+import { BOARD_VIEW_MESSAGES } from './board-view.messages';
+
 /** The views of a board: the lists with drag and drop, a table of the cards, or a month calendar. */
 export type BoardView = 'board' | 'table' | 'calendar';
 
-/** The views in the order the switcher shows them, with their labels. */
-export const BOARD_VIEW_OPTIONS: readonly { readonly value: BoardView; readonly label: string }[] =
-  [
-    { value: 'board', label: 'Tablero' },
-    { value: 'table', label: 'Tabla' },
-    { value: 'calendar', label: 'Calendario' },
+/** The views in the order the switcher shows them, with their labels in the given language. */
+export function boardViewOptions(
+  language: Language = 'es',
+): readonly { readonly value: BoardView; readonly label: string }[] {
+  const names = BOARD_VIEW_MESSAGES[language];
+  return [
+    { value: 'board', label: names.board },
+    { value: 'table', label: names.table },
+    { value: 'calendar', label: names.calendar },
   ];
+}
 
 /** The view named by the `view` query parameter; anything else is the board. */
 export function parseBoardView(value: string | null): BoardView {

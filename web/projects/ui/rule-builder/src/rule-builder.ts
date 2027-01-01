@@ -8,26 +8,17 @@ import type {
   AutomationTrigger,
   AutomationTriggerType,
 } from '@corelog/core';
+import { injectMessages } from '@corelog/core';
 import { CoreqlField } from '@corelog/ui/coreql-field';
 import { AppTooltip } from '@corelog/ui/tooltip';
 
+import { RULE_BUILDER_MESSAGES } from './rule-builder.messages';
 import {
-  ACTION_CHOICES,
-  ASSIGN_CHOICES,
-  COMPARABLE_FIELDS,
-  CONDITION_CHOICES,
   MAX_ACTIONS,
   MAX_CONDITIONS,
-  NOTIFY_CHOICES,
-  ROLE_CHOICES,
-  SETTABLE_FIELDS,
-  SMART_VALUES,
-  TRIGGER_CHOICES,
-  UPDATED_FIELDS,
-  actionLabel,
   actionOfType,
   addItem,
-  conditionLabel,
+  choicesOf,
   conditionOfType,
   moveItem,
   parseList,
@@ -58,6 +49,7 @@ export interface RuleTarget {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RuleBuilder {
+  protected readonly t = injectMessages(RULE_BUILDER_MESSAGES);
   readonly rule = model.required<AutomationRuleDraft>();
   /** Status names offered when a field asks for a status. */
   readonly statuses = input<readonly string[]>([]);
@@ -66,22 +58,23 @@ export class RuleBuilder {
   readonly problems = input<readonly RuleProblem[]>([]);
   readonly readonly = input(false);
 
-  protected readonly triggerChoices = TRIGGER_CHOICES;
-  protected readonly conditionChoices = CONDITION_CHOICES;
-  protected readonly actionChoices = ACTION_CHOICES;
-  protected readonly comparable = COMPARABLE_FIELDS;
-  protected readonly settable = SETTABLE_FIELDS;
-  protected readonly updatedFields = UPDATED_FIELDS;
-  protected readonly roles = ROLE_CHOICES;
-  protected readonly assignChoices = ASSIGN_CHOICES;
-  protected readonly notifyChoices = NOTIFY_CHOICES;
-  protected readonly smartValues = SMART_VALUES;
   protected readonly maxActions = MAX_ACTIONS;
   protected readonly maxConditions = MAX_CONDITIONS;
-  protected readonly conditionLabel = conditionLabel;
-  protected readonly actionLabel = actionLabel;
 
-  protected readonly summary = computed(() => summarizeRule(this.rule(), (id) => this.nameOf(id)));
+  protected readonly triggerOptions = computed(() => choicesOf(this.t().triggerLabels));
+  protected readonly conditionOptions = computed(() => choicesOf(this.t().conditionLabels));
+  protected readonly actionOptions = computed(() => choicesOf(this.t().actionLabels));
+  protected readonly comparableOptions = computed(() => choicesOf(this.t().comparableLabels));
+  protected readonly settableOptions = computed(() => choicesOf(this.t().settableLabels));
+  protected readonly updatedOptions = computed(() => choicesOf(this.t().updatedLabels));
+  protected readonly roleOptions = computed(() => choicesOf(this.t().roleLabels));
+  protected readonly assignOptions = computed(() => choicesOf(this.t().assignLabels));
+  protected readonly notifyOptions = computed(() => choicesOf(this.t().notifyLabels));
+  protected readonly smartOptions = computed(() => choicesOf(this.t().smartLabels));
+
+  protected readonly summary = computed(() =>
+    summarizeRule(this.rule(), (id) => this.nameOf(id), this.t()),
+  );
   protected readonly trigger = computed(() => this.rule().trigger);
 
   /** Text control that last had the focus, where a smart value chip lands. */

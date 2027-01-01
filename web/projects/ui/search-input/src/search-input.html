@@ -5,8 +5,8 @@
     type="text"
     class="search-input__field"
     autocomplete="off"
-    [placeholder]="placeholder()"
-    [attr.aria-label]="ariaLabel()"
+    [placeholder]="placeholder() ?? t().search"
+    [attr.aria-label]="ariaLabel() ?? t().search"
     [value]="draft()"
     [disabled]="disabled()"
     (input)="onInput($event)"
@@ -17,8 +17,8 @@
     <button
       type="button"
       class="search-input__clear"
-      aria-label="Limpiar búsqueda"
-      title="Limpiar búsqueda"
+      [attr.aria-label]="t().clear"
+      [attr.title]="t().clear"
       [disabled]="disabled()"
       (click)="clear()"
     >

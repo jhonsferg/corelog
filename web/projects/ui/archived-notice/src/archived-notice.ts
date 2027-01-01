@@ -9,8 +9,16 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CurrentProjectStore, NotificationService, Project, ProjectStore } from '@corelog/core';
+import {
+  CurrentProjectStore,
+  NotificationService,
+  Project,
+  ProjectStore,
+  injectMessages,
+} from '@corelog/core';
 import { Button } from 'primeng/button';
+
+import { ARCHIVED_NOTICE_MESSAGES } from './archived-notice.messages';
 
 /**
  * Notice shown while a project is archived: it is read-only. Managers (those who may edit the project)
@@ -29,6 +37,7 @@ export class ArchivedNotice {
   private readonly projects = inject(ProjectStore);
   private readonly notify = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly t = injectMessages(ARCHIVED_NOTICE_MESSAGES);
 
   readonly archived = input<boolean | null>(null);
   readonly projectId = input<string | null>(null);
@@ -53,7 +62,7 @@ export class ArchivedNotice {
         next: (project) => {
           this.busy.set(false);
           this.current.setProject(project);
-          this.notify.success('Proyecto restaurado');
+          this.notify.success(this.t().restored);
           this.restored.emit(project);
         },
         // The store already reports the failure with a toast.

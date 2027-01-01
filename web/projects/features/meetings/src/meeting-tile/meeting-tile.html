@@ -30,7 +30,7 @@
     @if (tile().kind === 'camera' && !tile().micOn) {
       <span class="meeting-tile__muted">
         <i class="pi pi-volume-off" aria-hidden="true"></i>
-        <span class="meeting-tile__muted-text">Sin micrófono</span>
+        <span class="meeting-tile__muted-text">{{ t().noMicrophone }}</span>
       </span>
     }
   </footer>

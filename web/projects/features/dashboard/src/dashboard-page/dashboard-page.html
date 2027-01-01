@@ -8,16 +8,16 @@
     @if (store.notFound()) {
       <app-error-state
         image="error-404"
-        title="Este panel no está disponible"
-        message="No existe o no tienes permiso para verlo."
+        [title]="t().notFoundTitle"
+        [message]="t().notFoundMessage"
       />
-      <a class="dashboard-page__back" routerLink="/dashboards">Ir a todos los paneles</a>
+      <a class="dashboard-page__back" routerLink="/dashboards">{{ t().allDashboards }}</a>
     } @else {
       <app-error-state image="error-500" [message]="message" [canRetry]="true" (retry)="retry()" />
     }
   } @else if (dashboard(); as current) {
     <app-page-header
-      [title]="isHome() ? 'Mi resumen' : current.name"
+      [title]="isHome() ? t().home : current.name"
       [subtitle]="isHome() ? undefined : current.description || undefined"
     >
       <div appPageHeaderActions class="dashboard-page__actions">
@@ -29,7 +29,7 @@
             (click)="openCatalog()"
           >
             <i class="pi pi-plus" aria-hidden="true"></i>
-            <span>Añadir gadget</span>
+            <span>{{ t().addGadget }}</span>
           </button>
           <button
             type="button"
@@ -37,7 +37,7 @@
             data-testid="dashboard-cancel"
             (click)="cancelEdit()"
           >
-            Cancelar
+            {{ t().cancel }}
           </button>
           <button
             type="button"
@@ -46,7 +46,7 @@
             [disabled]="store.saving() || !session.dirty()"
             (click)="save()"
           >
-            {{ store.saving() ? 'Guardando...' : 'Guardar' }}
+            {{ store.saving() ? t().saving : t().save }}
           </button>
         } @else {
           <button
@@ -54,8 +54,8 @@
             class="dashboard-page__icon-button"
             [class.dashboard-page__icon-button--on]="current.isFavorite"
             [attr.aria-pressed]="current.isFavorite"
-            [attr.aria-label]="current.isFavorite ? 'Quitar de favoritos' : 'Marcar como favorito'"
-            [appTooltip]="current.isFavorite ? 'Quitar de favoritos' : 'Marcar como favorito'"
+            [attr.aria-label]="current.isFavorite ? t().removeFavorite : t().addFavorite"
+            [appTooltip]="current.isFavorite ? t().removeFavorite : t().addFavorite"
             data-testid="dashboard-favorite"
             (click)="toggleFavorite()"
           >
@@ -73,7 +73,7 @@
               (click)="startEdit()"
             >
               <i class="pi pi-pencil" aria-hidden="true"></i>
-              <span>Editar</span>
+              <span>{{ t().edit }}</span>
             </button>
           }
           @if (current.canManage) {
@@ -84,15 +84,15 @@
               (click)="shareOpen.set(true)"
             >
               <i class="pi pi-share-alt" aria-hidden="true"></i>
-              <span>Compartir</span>
+              <span>{{ t().share }}</span>
             </button>
           }
           <button
             type="button"
             class="dashboard-page__icon-button"
             aria-haspopup="menu"
-            aria-label="Más acciones del panel"
-            appTooltip="Más acciones"
+            [attr.aria-label]="t().moreActions"
+            [appTooltip]="t().moreActionsTooltip"
             data-testid="dashboard-more"
             (click)="more.toggle($event)"
           >
@@ -104,7 +104,7 @@
     </app-page-header>
 
     @if (isHome()) {
-      <section class="dashboard-welcome" aria-label="Bienvenida">
+      <section class="dashboard-welcome" [attr.aria-label]="t().welcome">
         <img
           class="dashboard-welcome__image"
           alt=""
@@ -117,9 +117,9 @@
         <span class="dashboard-welcome__scrim" aria-hidden="true"></span>
         <div class="dashboard-welcome__text">
           <p class="dashboard-welcome__greeting">
-            {{ firstName() ? 'Hola, ' + firstName() : 'Hola' }}
+            {{ firstName() ? t().greeting(firstName()) : t().hello }}
           </p>
-          <p class="dashboard-welcome__date">Hoy es {{ today }}.</p>
+          <p class="dashboard-welcome__date">{{ t().todayIs(today()) }}</p>
         </div>
       </section>
     }
@@ -127,15 +127,15 @@
     @if (!current.canEdit && !current.canManage) {
       <p class="dashboard-page__notice" data-testid="dashboard-readonly">
         <i class="pi pi-eye" aria-hidden="true"></i>
-        Panel de {{ current.ownerName }}. Puedes verlo y duplicarlo, pero no editarlo.
+        {{ t().readOnly(current.ownerName) }}
       </p>
     }
 
     @if (editing()) {
-      <div class="dashboard-page__toolbar" role="group" aria-label="Diseño del panel">
-        <span class="dashboard-page__toolbar-label">Columnas</span>
+      <div class="dashboard-page__toolbar" role="group" [attr.aria-label]="t().layoutAria">
+        <span class="dashboard-page__toolbar-label">{{ t().columns }}</span>
         <div class="dashboard-page__layouts">
-          @for (option of layoutOptions; track option.value) {
+          @for (option of layoutOptions(); track option.value) {
             <button
               type="button"
               class="dashboard-page__layout"
@@ -160,12 +160,8 @@
       <div class="dashboard-page__empty">
         <app-empty-state
           image="empty-issues"
-          title="Este panel aún no tiene gadgets"
-          [description]="
-            current.canEdit
-              ? 'Pulsa Editar para añadir listas, gráficos y notas.'
-              : 'Quien lo gestiona todavía no ha añadido gadgets.'
-          "
+          [title]="t().emptyTitle"
+          [description]="current.canEdit ? t().emptyEdit : t().emptyReadOnly"
         />
       </div>
     } @else {
@@ -183,7 +179,7 @@
             [cdkDropListData]="c"
             [cdkDropListConnectedTo]="dropListIds()"
             [cdkDropListDisabled]="!editing()"
-            [attr.aria-label]="'Columna ' + (c + 1)"
+            [attr.aria-label]="t().columnAria(c + 1)"
             role="group"
             (cdkDropListDropped)="drop($event)"
           >
@@ -211,7 +207,7 @@
               </div>
             }
             @if (editing() && column.length === 0) {
-              <p class="dashboard-page__drop-hint">Suelta aquí un gadget o añade uno nuevo.</p>
+              <p class="dashboard-page__drop-hint">{{ t().dropHint }}</p>
             }
           </div>
         }

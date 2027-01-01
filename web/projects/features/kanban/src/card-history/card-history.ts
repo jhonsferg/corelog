@@ -9,10 +9,17 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { KanbanApiService, NotificationService, type KanbanActivity } from '@corelog/core';
+import {
+  KanbanApiService,
+  LanguageService,
+  NotificationService,
+  injectMessages,
+  type KanbanActivity,
+} from '@corelog/core';
 import { Subscription } from 'rxjs';
 
-import { UNKNOWN_ACTOR, describeActivity } from '../activity-dialog/activity-sentences';
+import { describeActivity, unknownActor } from '../activity-dialog/activity-sentences';
+import { CARD_HISTORY_MESSAGES } from './card-history.messages';
 
 /** History of one card, collapsed until the user asks for it. Reloads when the card changes. */
 @Component({
@@ -30,13 +37,14 @@ export class CardHistory {
 
   private readonly api = inject(KanbanApiService);
   private readonly notify = inject(NotificationService);
+  private readonly language = inject(LanguageService).language;
   private request?: Subscription;
 
+  protected readonly t = injectMessages(CARD_HISTORY_MESSAGES);
   protected readonly expanded = signal(false);
   /** Null while loading; the card's entries, newest first, once the server answers. */
   protected readonly entries = signal<readonly KanbanActivity[] | null>(null);
   protected readonly failed = signal(false);
-  protected readonly describe = describeActivity;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.request?.unsubscribe());
@@ -59,7 +67,11 @@ export class CardHistory {
 
   /** The name of who did it, or the placeholder once the account is gone. */
   protected actor(entry: KanbanActivity): string {
-    return entry.actorName || UNKNOWN_ACTOR;
+    return entry.actorName || unknownActor(this.language());
+  }
+
+  protected describe(entry: KanbanActivity): string {
+    return describeActivity(entry, this.language());
   }
 
   private load(boardId: string, cardId: string): void {

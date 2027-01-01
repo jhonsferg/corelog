@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { BreakpointService, ThemeService } from '@corelog/core';
+import { BreakpointService, ThemeService, injectMessages } from '@corelog/core';
 import { AppTooltip } from '@corelog/ui/tooltip';
 
 import { DEFAULT_SHELL_BRAND, type ShellBrand } from './brand';
@@ -19,6 +19,7 @@ import { HelpMenu } from './help-menu';
 import { TopMenu } from './nav-menu';
 import { NotificationsBell } from './notifications-bell';
 import type { NavMenu } from './navigation';
+import { NAV_MESSAGES } from './navigation.messages';
 import { ShellIcon } from './shell-icon';
 import { COLLAPSED_NAV_QUERY, ICON_SEARCH_QUERY, MOBILE_QUERY } from './shell-queries';
 import { UserMenu } from './user-menu';
@@ -70,6 +71,7 @@ export class TopBar {
   /** Shows the scratchpad button (apps that mount the work pages). */
   readonly showNotes = input(false);
 
+  protected readonly t = injectMessages(NAV_MESSAGES);
   protected readonly isMobile = this.breakpoints.matches(MOBILE_QUERY);
   protected readonly collapsedNav = this.breakpoints.matches(COLLAPSED_NAV_QUERY);
   protected readonly iconSearch = this.breakpoints.matches(ICON_SEARCH_QUERY);

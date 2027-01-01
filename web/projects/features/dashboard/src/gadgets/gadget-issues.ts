@@ -4,6 +4,7 @@ import {
   GadgetData,
   GadgetIssueRow,
   IssueListGadgetData,
+  injectMessages,
   issuePath,
   priorityRefFromKey,
 } from '@corelog/core';
@@ -12,13 +13,15 @@ import { IssueKey } from '@corelog/ui/issue-key';
 import { PriorityTag } from '@corelog/ui/priority-tag';
 import { ToneTag } from '@corelog/ui/tone-tag';
 
+import { GADGET_ISSUES_MESSAGES } from './gadget-issues.messages';
 import {
-  COLUMN_LABELS,
   categoryTone,
+  columnLabel,
   formatDateTime,
   formatShortDay,
   isPastDay,
 } from './gadget-format';
+import { GADGET_FORMAT_MESSAGES } from './gadget-format.messages';
 
 /** Table of issues for the assigned, created and filter gadgets, with the columns the gadget asks for. */
 @Component({
@@ -30,7 +33,10 @@ import {
 })
 export class GadgetIssues {
   readonly content = input.required<GadgetData>();
-  readonly title = input('Incidencias');
+  readonly title = input<string>();
+
+  protected readonly t = injectMessages(GADGET_ISSUES_MESSAGES);
+  private readonly format = injectMessages(GADGET_FORMAT_MESSAGES);
 
   protected readonly data = computed<IssueListGadgetData | null>(() => {
     const content = this.content();
@@ -44,16 +50,14 @@ export class GadgetIssues {
   protected readonly columns = computed(() => {
     const data = this.data();
     const wanted = data && data.columns.length > 0 ? data.columns : ['key', 'summary', 'status'];
-    return wanted.map((key) => ({ key, label: COLUMN_LABELS[key] ?? key }));
+    return wanted.map((key) => ({ key, label: columnLabel(key, this.format()) }));
   });
 
-  protected readonly emptyText = computed(() =>
-    this.content().type === 'created_by_me'
-      ? 'Todavía no has creado incidencias.'
-      : this.content().type === 'filter_results'
-        ? 'El filtro no devuelve incidencias.'
-        : 'No tienes incidencias abiertas.',
-  );
+  protected readonly emptyText = computed(() => {
+    const type = this.content().type;
+    if (type === 'created_by_me') return this.t().emptyCreated;
+    return type === 'filter_results' ? this.t().emptyFilter : this.t().emptyOpen;
+  });
 
   protected link(row: GadgetIssueRow): string {
     return issuePath(row.key);
@@ -68,7 +72,7 @@ export class GadgetIssues {
   }
 
   protected due(row: GadgetIssueRow): string {
-    return formatShortDay(row.due);
+    return formatShortDay(row.due, this.format());
   }
 
   protected overdue(row: GadgetIssueRow): boolean {
@@ -76,6 +80,6 @@ export class GadgetIssues {
   }
 
   protected updated(row: GadgetIssueRow): string {
-    return formatDateTime(row.updated);
+    return formatDateTime(row.updated, false, this.format());
   }
 }

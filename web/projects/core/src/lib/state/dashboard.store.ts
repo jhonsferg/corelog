@@ -4,15 +4,27 @@ import type { MyDashboard } from '../models/dashboard.model';
 import { DashboardApiService } from '../services/api/dashboard-api.service';
 import { AsyncState } from './async-state';
 import { resetOnLogout } from './session-scoped';
+import { LanguageService, defineMessages } from '../i18n/language.service';
 
-const STATUS_LABELS: Readonly<Record<string, string>> = {
-  open: 'Abiertas',
-  in_progress: 'En curso',
-  resolved: 'Resueltas',
-  closed: 'Cerradas',
-};
+const STATUS_LABELS = defineMessages<Readonly<Record<string, string>>>(
+  {
+    open: 'Abiertas',
+    in_progress: 'En curso',
+    resolved: 'Resueltas',
+    closed: 'Cerradas',
+  },
+  {
+    open: 'Open',
+    in_progress: 'In progress',
+    resolved: 'Resolved',
+    closed: 'Closed',
+  },
+);
 
-const MESSAGE_LOAD_FAILED = 'No se pudo cargar tu resumen. Intenta de nuevo.';
+const MESSAGE_LOAD_FAILED = defineMessages(
+  'No se pudo cargar tu resumen. Intenta de nuevo.',
+  'Your summary could not be loaded. Try again.',
+);
 
 /** One bar of the "by status" chart. `percent` is the share of all assigned issues (0 when none). */
 export interface DashboardStatusRow {
@@ -26,10 +38,12 @@ export interface DashboardStatusRow {
 @Injectable({ providedIn: 'root' })
 export class DashboardStore {
   private readonly api = inject(DashboardApiService);
+  private readonly language = inject(LanguageService);
 
   readonly summary = new AsyncState<MyDashboard>();
 
   readonly statusRows = computed<readonly DashboardStatusRow[]>(() => {
+    const labels = STATUS_LABELS[this.language.language()];
     const summary = this.summary.value();
     if (!summary) {
       return [];
@@ -38,7 +52,7 @@ export class DashboardStore {
     const total = rows.reduce((sum, [, count]) => sum + count, 0);
     return rows.map(([status, count]) => ({
       status,
-      label: STATUS_LABELS[status] ?? status,
+      label: labels[status] ?? status,
       count,
       percent: total > 0 ? (count / total) * 100 : 0,
     }));
@@ -50,7 +64,9 @@ export class DashboardStore {
     return summary !== undefined && (summary.assignedOpen > 0 || summary.recentIssues.length > 0);
   });
 
-  readonly errorMessage = computed(() => (this.summary.error() ? MESSAGE_LOAD_FAILED : null));
+  readonly errorMessage = computed(() =>
+    this.summary.error() ? MESSAGE_LOAD_FAILED[this.language.language()] : null,
+  );
 
   constructor() {
     resetOnLogout(() => this.reset());

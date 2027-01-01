@@ -10,10 +10,18 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { LegalStore, asApiError, type ConsentRef, type LegalDocument } from '@corelog/core';
+import {
+  LegalStore,
+  asApiError,
+  injectMessages,
+  type ConsentRef,
+  type LegalDocument,
+} from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { RichTextView } from '@corelog/ui/rich-text-view';
 import { Button } from 'primeng/button';
+
+import { LEGAL_DOCUMENT_MESSAGES } from './legal-document-dialog.messages';
 
 type LoadState =
   | { readonly kind: 'idle' }
@@ -36,6 +44,7 @@ type LoadState =
 })
 export class LegalDocumentDialog {
   private readonly store = inject(LegalStore);
+  protected readonly t = injectMessages(LEGAL_DOCUMENT_MESSAGES);
 
   /** Slug of the document to show; null keeps the dialog closed. */
   readonly slug = input<string | null>(null);
@@ -50,7 +59,7 @@ export class LegalDocumentDialog {
   protected readonly open = computed(() => this.slug() !== null);
   protected readonly heading = computed(() => {
     const current = this.state();
-    return current.kind === 'ready' ? current.document.title : 'Documento legal';
+    return current.kind === 'ready' ? current.document.title : this.t().fallbackHeading;
   });
   protected readonly document = computed(() => {
     const current = this.state();
@@ -87,7 +96,7 @@ export class LegalDocumentDialog {
       if (id === this.requestId) {
         this.state.set({
           kind: 'error',
-          message: asApiError(error).message || 'No se pudo cargar el documento.',
+          message: asApiError(error).message || this.t().loadErrorFallback,
         });
       }
     }

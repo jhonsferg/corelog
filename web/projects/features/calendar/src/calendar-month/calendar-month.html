@@ -1,11 +1,11 @@
 <div
   class="calendar-month"
   role="grid"
-  aria-label="Calendario del mes"
+  [attr.aria-label]="t().gridLabel"
   data-testid="calendar-month"
 >
   <div class="calendar-month__head" role="row">
-    @for (header of headers; track header) {
+    @for (header of t().weekdays; track header) {
       <div class="calendar-month__weekday" role="columnheader">{{ header }}</div>
     }
   </div>
@@ -32,13 +32,13 @@
                 type="button"
                 class="calendar-month__number"
                 tabindex="-1"
-                [attr.aria-label]="'Ver el día ' + dayLabel(day.date, 0)"
+                [attr.aria-label]="t().openDay(dayLabel(day.date, 0))"
                 (click)="dayOpened.emit(day.date)"
               >
                 {{ day.date.getDate() }}
               </button>
               @if (day.iso === today) {
-                <span class="calendar-month__today">hoy</span>
+                <span class="calendar-month__today">{{ t().today }}</span>
               }
             </div>
             <ul class="calendar-month__items">
@@ -54,7 +54,7 @@
                     [style.--chip-color]="color(item)"
                     (click)="itemSelected.emit(item)"
                   >
-                    <i [class]="kindMeta[item.kind].icon" aria-hidden="true"></i>
+                    <i [class]="labels().kinds[item.kind].icon" aria-hidden="true"></i>
                     @if (time(item); as start) {
                       <span class="calendar-month__time">{{ start }}</span>
                     }
@@ -69,10 +69,10 @@
                   <button
                     type="button"
                     class="calendar-month__more"
-                    [attr.aria-label]="'Ver los ' + items.length + ' elementos del día'"
+                    [attr.aria-label]="t().allItems(items.length)"
                     (click)="dayOpened.emit(day.date)"
                   >
-                    +{{ items.length - maxChips }} más
+                    {{ t().more(items.length - maxChips) }}
                   </button>
                 </li>
               }

@@ -8,8 +8,10 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { AvatarUrlService, AvatarUrlWatch } from '@corelog/core';
+import { AvatarUrlService, AvatarUrlWatch, injectMessages } from '@corelog/core';
 import { Avatar } from '@corelog/ui/avatar';
+
+import { PROJECT_PERSON_MESSAGES } from './project-person.messages';
 
 interface WatchState {
   readonly key: string;
@@ -26,6 +28,7 @@ interface WatchState {
 })
 export class ProjectPerson {
   private readonly avatars = inject(AvatarUrlService);
+  protected readonly t = injectMessages(PROJECT_PERSON_MESSAGES);
 
   readonly userId = input.required<string>();
   readonly name = input.required<string>();

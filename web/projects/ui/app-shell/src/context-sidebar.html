@@ -21,9 +21,9 @@
           <span class="context-sidebar__project-meta">
             <span data-testid="sidebar-project-key">{{ project.key }}</span>
             @if (project.archived) {
-              <span class="context-sidebar__badge" data-testid="sidebar-project-archived"
-                >Archivado</span
-              >
+              <span class="context-sidebar__badge" data-testid="sidebar-project-archived">{{
+                t().project.archived
+              }}</span>
             }
           </span>
         </div>
@@ -33,11 +33,9 @@
           [class.context-sidebar__star--on]="starred()"
           [attr.aria-pressed]="starred()"
           [attr.aria-label]="
-            starred()
-              ? 'Quitar de favoritos ' + project.name
-              : 'Marcar como favorito ' + project.name
+            starred() ? t().project.unstarNamed(project.name) : t().project.starNamed(project.name)
           "
-          [appTooltip]="starred() ? 'Quitar de favoritos' : 'Marcar como favorito'"
+          [appTooltip]="starred() ? t().project.unstar : t().project.star"
           data-testid="sidebar-project-star"
           (click)="toggleStar(project)"
         >
@@ -49,7 +47,7 @@
     <div
       class="context-sidebar__project"
       role="status"
-      aria-label="Cargando proyecto"
+      [attr.aria-label]="t().shell.loadingProject"
       data-testid="sidebar-loading"
     >
       <span class="context-sidebar__bone context-sidebar__bone--avatar"></span>
@@ -68,7 +66,7 @@
     </div>
   }
 
-  <nav class="context-sidebar__nav" [attr.aria-label]="'Navegación: ' + title()">
+  <nav class="context-sidebar__nav" [attr.aria-label]="t().shell.sidebarNavigation(title())">
     <ul class="context-sidebar__list">
       @if (loading() && !project()) {
         @for (row of skeletonRows; track row) {
@@ -87,14 +85,14 @@
               class="context-sidebar__link"
               [class.context-sidebar__link--active]="isActive(item)"
               [href]="item.path"
-              [attr.aria-label]="item.label"
+              [attr.aria-label]="itemLabel(item)"
               [attr.aria-current]="isActive(item) ? 'page' : null"
-              [appTooltip]="collapsed() ? item.label : ''"
+              [appTooltip]="collapsed() ? itemLabel(item) : ''"
               appTooltipPosition="right"
             >
               <app-shell-icon [name]="item.icon" />
               @if (!collapsed()) {
-                <span class="context-sidebar__label">{{ item.label }}</span>
+                <span class="context-sidebar__label">{{ itemLabel(item) }}</span>
               }
             </a>
           } @else {
@@ -102,14 +100,14 @@
               class="context-sidebar__link"
               [class.context-sidebar__link--active]="isActive(item)"
               [routerLink]="item.path"
-              [attr.aria-label]="item.label"
+              [attr.aria-label]="itemLabel(item)"
               [attr.aria-current]="isActive(item) ? 'page' : null"
-              [appTooltip]="collapsed() ? item.label : ''"
+              [appTooltip]="collapsed() ? itemLabel(item) : ''"
               appTooltipPosition="right"
             >
               <app-shell-icon [name]="item.icon" />
               @if (!collapsed()) {
-                <span class="context-sidebar__label">{{ item.label }}</span>
+                <span class="context-sidebar__label">{{ itemLabel(item) }}</span>
               }
             </a>
           }
@@ -123,14 +121,14 @@
       type="button"
       class="context-sidebar__toggle"
       [attr.aria-expanded]="!collapsed()"
-      [attr.aria-label]="collapsed() ? 'Expandir menú lateral' : 'Contraer menú lateral'"
-      [appTooltip]="collapsed() ? 'Expandir menú lateral' : ''"
+      [attr.aria-label]="collapsed() ? t().shell.expandSidebar : t().shell.collapseSidebar"
+      [appTooltip]="collapsed() ? t().shell.expandSidebar : ''"
       appTooltipPosition="right"
       (click)="toggle()"
     >
       <app-shell-icon [name]="collapsed() ? 'unfold' : 'fold'" />
       @if (!collapsed()) {
-        <span>Contraer menú</span>
+        <span>{{ t().shell.collapseMenu }}</span>
       }
     </button>
   </div>

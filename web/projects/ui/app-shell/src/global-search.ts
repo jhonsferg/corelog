@@ -11,6 +11,7 @@ import {
   ElementRef,
   HostListener,
   computed,
+  effect,
   inject,
   input,
   signal,
@@ -22,6 +23,7 @@ import {
   SearchApiService,
   SearchStore,
   ThemeService,
+  injectMessages,
   quoteValue,
   type SearchHit,
 } from '@corelog/core';
@@ -30,6 +32,7 @@ import { MarkText } from '@corelog/ui/mark-text';
 import { AppTooltip } from '@corelog/ui/tooltip';
 import { firstValueFrom } from 'rxjs';
 
+import { GLOBAL_SEARCH_MESSAGES } from './global-search.messages';
 import { ShellIcon } from './shell-icon';
 
 /** Pause after the last keystroke before the header search queries the server. */
@@ -49,19 +52,22 @@ interface HitSection {
   readonly items: readonly SearchHit[];
 }
 
-const SECTIONS: ReadonlyArray<{ kind: SearchHit['kind']; name: string }> = [
-  { kind: 'issue', name: 'Incidencias' },
-  { kind: 'project', name: 'Proyectos' },
-  { kind: 'person', name: 'Personas' },
-  { kind: 'team', name: 'Equipos' },
-  { kind: 'filter', name: 'Filtros' },
-  { kind: 'note', name: 'Notas' },
+const SECTION_ORDER: readonly SearchHit['kind'][] = [
+  'issue',
+  'project',
+  'person',
+  'team',
+  'filter',
+  'note',
 ];
 
 /** Splits hits into one section per kind, keeping the server order inside each. */
-function sectionsOf(hits: readonly SearchHit[]): HitSection[] {
-  return SECTIONS.map(({ kind, name }) => ({
-    name,
+function sectionsOf(
+  hits: readonly SearchHit[],
+  names: Readonly<Record<string, string>>,
+): HitSection[] {
+  return SECTION_ORDER.map((kind) => ({
+    name: names[kind],
     items: hits.filter((hit) => hit.kind === kind),
   })).filter((section) => section.items.length > 0);
 }
@@ -87,6 +93,7 @@ export class GlobalSearch {
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly t = injectMessages(GLOBAL_SEARCH_MESSAGES);
 
   /** Narrow layouts: the field becomes an icon button that opens the command palette. */
   readonly compact = input(false);
@@ -107,12 +114,12 @@ export class GlobalSearch {
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   protected readonly hits = this.store.hits;
-  protected readonly sections = computed(() => sectionsOf(this.hits()));
+  protected readonly sections = computed(() => sectionsOf(this.hits(), this.t().sections));
   protected readonly message = computed<string | null>(() => {
     if (this.store.results.loading()) return null;
-    if (this.store.results.error() !== null) return 'No se pudo buscar. Intenta de nuevo.';
+    if (this.store.results.error() !== null) return this.t().searchFailed;
     if (this.store.searchable() && this.store.results.hasValue() && this.hits().length === 0) {
-      return 'Sin resultados';
+      return this.t().noResults;
     }
     return null;
   });
@@ -125,78 +132,85 @@ export class GlobalSearch {
     firstValueFrom(this.searchApi.search(term));
 
   constructor() {
-    const unbindSlash = this.hotkeys.register([
-      {
-        keys: '/',
-        group: 'General',
-        description: 'Abrir la paleta de comandos',
-        run: () => this.openPalette(),
-      },
-    ]);
-    const unregister = [
-      this.commands.register({
-        id: 'nav-dashboard',
-        title: 'Ir a Mi resumen',
-        keywords: ['dashboard', 'inicio'],
-        group: 'Navegación',
-        run: () => this.go('/dashboard'),
-      }),
-      this.commands.register({
-        id: 'nav-issues',
-        title: 'Ir a Incidencias',
-        keywords: ['issues', 'incidencias'],
-        group: 'Navegación',
-        run: () => this.go('/issues'),
-      }),
-      this.commands.register({
-        id: 'nav-projects',
-        title: 'Ir a Proyectos',
-        keywords: ['projects'],
-        group: 'Navegación',
-        run: () => this.go('/projects'),
-      }),
-      this.commands.register({
-        id: 'nav-teams',
-        title: 'Ir a Equipos',
-        keywords: ['teams'],
-        group: 'Navegación',
-        run: () => this.go('/teams'),
-      }),
-      this.commands.register({
-        id: 'nav-profile',
-        title: 'Ir a Perfil',
-        keywords: ['profile', 'cuenta'],
-        group: 'Navegación',
-        run: () => this.go('/profile'),
-      }),
-      this.commands.register({
-        id: 'act-create-issue',
-        title: 'Crear incidencia',
-        keywords: ['nueva', 'create', 'issue'],
-        group: 'Acciones',
-        run: () => this.go('/issues/new'),
-      }),
-      this.commands.register({
-        id: 'act-theme',
-        title: 'Cambiar tema',
-        keywords: ['claro', 'oscuro', 'theme'],
-        group: 'Acciones',
-        run: () => this.theme.toggle(),
-      }),
-      this.commands.register({
-        id: 'act-shortcuts',
-        title: 'Atajos de teclado',
-        keywords: ['teclas', 'shortcuts', 'ayuda'],
-        group: 'Acciones',
-        // The shell listens for '?' on the window, so the command sends that key.
-        run: () => window.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true })),
-      }),
-    ];
-    this.destroyRef.onDestroy(() => {
-      unbindSlash();
-      unregister.forEach((remove) => remove());
-      clearTimeout(this.timer);
+    // Titles follow the language: the commands are registered again when it changes.
+    effect((onCleanup) => {
+      const texts = this.t();
+      const groups = texts.groups;
+      const commands = texts.commands;
+      const unbindSlash = this.hotkeys.register([
+        {
+          keys: '/',
+          group: groups.general,
+          description: commands.openPalette,
+          run: () => this.openPalette(),
+        },
+      ]);
+      const unregister = [
+        this.commands.register({
+          id: 'nav-dashboard',
+          title: commands.goSummary,
+          keywords: ['dashboard', 'inicio'],
+          group: 'Navegación',
+          run: () => this.go('/dashboard'),
+        }),
+        this.commands.register({
+          id: 'nav-issues',
+          title: commands.goIssues,
+          keywords: ['issues', 'incidencias'],
+          group: 'Navegación',
+          run: () => this.go('/issues'),
+        }),
+        this.commands.register({
+          id: 'nav-projects',
+          title: commands.goProjects,
+          keywords: ['projects'],
+          group: 'Navegación',
+          run: () => this.go('/projects'),
+        }),
+        this.commands.register({
+          id: 'nav-teams',
+          title: commands.goTeams,
+          keywords: ['teams'],
+          group: 'Navegación',
+          run: () => this.go('/teams'),
+        }),
+        this.commands.register({
+          id: 'nav-profile',
+          title: commands.goProfile,
+          keywords: ['profile', 'cuenta'],
+          group: 'Navegación',
+          run: () => this.go('/profile'),
+        }),
+        this.commands.register({
+          id: 'act-create-issue',
+          title: commands.createIssue,
+          keywords: ['nueva', 'create', 'issue'],
+          group: 'Acciones',
+          run: () => this.go('/issues/new'),
+        }),
+        this.commands.register({
+          id: 'act-theme',
+          title: commands.toggleTheme,
+          keywords: ['claro', 'oscuro', 'theme'],
+          group: 'Acciones',
+          run: () => this.theme.toggle(),
+        }),
+        this.commands.register({
+          id: 'act-shortcuts',
+          title: commands.shortcuts,
+          keywords: ['teclas', 'shortcuts', 'ayuda'],
+          group: 'Acciones',
+          // The shell listens for '?' on the window, so the command sends that key.
+          run: () =>
+            window.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true })),
+        }),
+      ];
+      onCleanup(() => {
+        unbindSlash();
+        unregister.forEach((remove) => remove());
+      });
     });
+    this.destroyRef.onDestroy(() => clearTimeout(this.timer));
   }
 
   /** Ctrl+K (or Cmd+K) toggles the command palette. */

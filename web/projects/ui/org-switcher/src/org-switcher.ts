@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { injectMessages } from '@corelog/core';
+
+import { ORG_SWITCHER_MESSAGES } from './org-switcher.messages';
 import { LOCATION_ASSIGN, OrganizationStore, canManageOrg } from '@corelog/core';
 import { DropdownMenu, ShellIcon } from '@corelog/ui/app-shell';
 import { OrgLogo } from '@corelog/ui/org-logo';
@@ -17,6 +20,8 @@ import { AppTooltip } from '@corelog/ui/tooltip';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrgSwitcher {
+  protected readonly t = injectMessages(ORG_SWITCHER_MESSAGES);
+
   private readonly store = inject(OrganizationStore);
   /** The organization pages live in other applications: each move is a full-page navigation. */
   private readonly assign = inject(LOCATION_ASSIGN);

@@ -5,6 +5,12 @@ import { ApiError } from '../models/api-error.model';
 import { IssuePermission, IssueView, PatchIssueInput } from '../models/issue-view.model';
 import { IssueViewApiService } from '../services/api/issue-view-api.service';
 import { asApiError } from '../utils/api-error';
+import { currentLanguage, defineMessages } from '../i18n/language.service';
+
+const ISSUE_VIEW_NO_OPEN = defineMessages(
+  'No hay una incidencia abierta',
+  'There is no open issue',
+);
 
 /** Server code of an update refused because someone else changed the issue first. */
 export const ISSUE_STALE_CODE = 'issue.stale';
@@ -91,7 +97,7 @@ export class IssueViewStore {
    */
   async patch(input: PatchIssueInput, preview: Partial<IssueView> = {}): Promise<IssueView> {
     const before = this.viewState();
-    if (!before) throw new Error('No hay una incidencia abierta');
+    if (!before) throw new Error(ISSUE_VIEW_NO_OPEN[currentLanguage()]);
     this.viewState.set({ ...before, ...preview });
     this.savingState.update((count) => count + 1);
     try {

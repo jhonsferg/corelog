@@ -1,12 +1,22 @@
+import { defineMessages } from '../i18n/language.service';
+
 const MAX_RAW_LENGTH = 60;
 
+export const USER_AGENT_MESSAGES = defineMessages(
+  { unidentified: 'Navegador sin identificar' },
+  { unidentified: 'Unidentified browser' },
+);
+
 /**
- * Reduces a user agent string to "Navegador · Sistema" for display. Unknown clients are shown as they are,
- * trimmed, so that useful information is not hidden (for example curl).
+ * Reduces a user agent string to "Navegador · Sistema" for display. Unknown clients are shown as
+ * they are, trimmed, so that useful information is not hidden (for example curl). Spanish by default.
  */
-export function describeUserAgent(userAgent: string): string {
+export function describeUserAgent(
+  userAgent: string,
+  texts: { readonly unidentified: string } = USER_AGENT_MESSAGES.es,
+): string {
   const ua = userAgent.trim();
-  if (!ua) return 'Navegador sin identificar';
+  if (!ua) return texts.unidentified;
 
   const browser = /Edg\//.test(ua)
     ? 'Edge'

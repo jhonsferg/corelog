@@ -1,8 +1,17 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import { type KanbanList } from '@corelog/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { LanguageService, injectMessages, type KanbanList } from '@corelog/core';
 import { toIsoDate } from '@corelog/ui/date-field';
 
 import { formatDueDate } from '../board-page/board-export';
+import { BOARD_TABLE_MESSAGES } from './board-table.messages';
 import {
   buildTableRows,
   nextSort,
@@ -33,18 +42,23 @@ export class BoardTable {
   readonly labels = input<readonly { readonly id: string; readonly name: string }[]>([]);
   readonly opened = output<string>();
 
-  protected readonly columns: readonly ColumnHead[] = [
-    { key: 'title', label: 'Tarjeta' },
-    { key: 'list', label: 'Lista' },
-    { key: 'people', label: 'Responsables' },
-    { key: 'labels', label: 'Etiquetas' },
-    { key: 'due', label: 'Vence' },
-    { key: 'progress', label: 'Tareas' },
-  ];
+  private readonly language = inject(LanguageService).language;
+  protected readonly t = injectMessages(BOARD_TABLE_MESSAGES);
+  protected readonly columns = computed<readonly ColumnHead[]>(() => {
+    const names = this.t().columns;
+    return [
+      { key: 'title', label: names.title },
+      { key: 'list', label: names.list },
+      { key: 'people', label: names.people },
+      { key: 'labels', label: names.labels },
+      { key: 'due', label: names.due },
+      { key: 'progress', label: names.progress },
+    ];
+  });
   /** Null keeps the board order. */
   protected readonly sort = signal<TableSort | null>(null);
   protected readonly rows = computed(() =>
-    sortRows(buildTableRows(this.lists(), this.labels()), this.sort()),
+    sortRows(buildTableRows(this.lists(), this.labels()), this.sort(), this.language()),
   );
   private readonly today = toIsoDate(new Date());
 

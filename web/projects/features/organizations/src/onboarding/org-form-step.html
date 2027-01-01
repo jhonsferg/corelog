@@ -1,31 +1,27 @@
 <form
   class="org-form-step"
-  aria-label="Datos de la organización"
+  [attr.aria-label]="t().formAria"
   novalidate
   (submit)="$event.preventDefault(); submit()"
 >
-  <app-field-row
-    label="Nombre de la organización"
-    [required]="true"
-    [error]="errorOf(form.controls.name)"
-  >
+  <app-field-row [label]="t().nameLabel" [required]="true" [error]="errorOf(form.controls.name)">
     <input
       pInputText
       appFieldControl
       pSize="large"
       type="text"
       autocomplete="organization"
-      aria-label="Nombre de la organización"
+      [attr.aria-label]="t().nameAria"
       [fluid]="true"
       [formControl]="form.controls.name"
     />
   </app-field-row>
 
   <app-field-row
-    label="Identificador (slug)"
+    [label]="t().slugLabel"
     [required]="true"
     [error]="errorOf(form.controls.slug)"
-    [helper]="slugRule"
+    [helper]="t().slugRule"
   >
     <input
       pInputText
@@ -34,13 +30,13 @@
       type="text"
       autocapitalize="none"
       spellcheck="false"
-      aria-label="Identificador de la organización"
+      [attr.aria-label]="t().slugAria"
       [fluid]="true"
       [formControl]="form.controls.slug"
     />
     @if (slug()) {
       <p class="org-form-step__preview">
-        Tu organización se identificará como <code class="org-form-step__slug">{{ slug() }}</code>
+        {{ t().preview }} <code class="org-form-step__slug">{{ slug() }}</code>
       </p>
     }
   </app-field-row>
@@ -53,7 +49,7 @@
 
   <div class="org-form-step__actions">
     <p-button
-      label="Atrás"
+      [label]="t().back"
       severity="secondary"
       [outlined]="true"
       size="large"
@@ -62,7 +58,7 @@
       [fluid]="true"
     />
     <p-button
-      label="Crear organización"
+      [label]="t().create"
       size="large"
       type="submit"
       [loading]="submitting()"

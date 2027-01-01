@@ -1,8 +1,11 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { injectMessages } from '@corelog/core';
 
 import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
 import { RichTextView } from '@corelog/ui/rich-text-view';
 import { UserAvatar } from '@corelog/ui/user-avatar';
+
+import { ACTIVITY_FEED_MESSAGES } from './activity-feed.messages';
 
 /** One line of a history entry ("Prioridad: Media -> Alta"). */
 export interface ActivityLineView {
@@ -39,11 +42,14 @@ export interface ActivityItemView {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ActivityFeed {
+  protected readonly t = injectMessages(ACTIVITY_FEED_MESSAGES);
+
   readonly items = input.required<readonly ActivityItemView[]>();
   readonly loading = input(false);
   readonly loadingMore = input(false);
   readonly hasMore = input(false);
-  readonly emptyText = input('Aún no hay actividad');
+  /** Text shown when there is no activity; the language's default when not set. */
+  readonly emptyText = input<string>();
 
   readonly loadMore = output<void>();
 }

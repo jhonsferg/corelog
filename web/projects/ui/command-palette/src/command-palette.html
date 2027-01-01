@@ -5,7 +5,7 @@
       class="command-palette__dialog"
       role="dialog"
       aria-modal="true"
-      aria-label="Paleta de comandos"
+      [attr.aria-label]="t().dialogLabel"
       (keydown)="onKeydown($event)"
     >
       <div class="command-palette__input-row">
@@ -23,12 +23,12 @@
           type="text"
           role="combobox"
           class="command-palette__input"
-          aria-label="Buscar o escribir un comando"
+          [attr.aria-label]="t().inputLabel"
           [attr.aria-expanded]="hasOptions() ? 'true' : 'false'"
           [attr.aria-controls]="listId"
           aria-autocomplete="list"
           [attr.aria-activedescendant]="activeId()"
-          placeholder="Buscar proyectos, incidencias o comandos…"
+          [placeholder]="t().placeholder"
           autocomplete="off"
           [value]="query()"
           (input)="onInput(searchInput.value)"
@@ -40,35 +40,38 @@
         @if (loading()) {
           <span class="command-palette__loading">
             <span class="command-palette__spinner" aria-hidden="true"></span>
-            Buscando…
+            {{ t().loading }}
           </span>
         }
         @if (hasError()) {
           <span class="command-palette__error">
-            No se pudo buscar. Intenta de nuevo.
+            {{ t().searchFailed }}
             <button type="button" class="command-palette__retry" (click)="retry()">
-              Reintentar
+              {{ t().retry }}
             </button>
           </span>
         }
         @if (!searchable()) {
-          <span
-            >Escribe al menos {{ minChars }} caracteres para buscar proyectos e incidencias.</span
-          >
+          <span>{{ t().minChars(minChars) }}</span>
         }
         @if (showEmpty()) {
           <span class="command-palette__empty">
-            <strong class="command-palette__empty-title">Sin resultados</strong>
-            <span>No encontramos nada para «{{ typedTerm() }}». Prueba con otra palabra.</span>
+            <strong class="command-palette__empty-title">{{ t().noResults }}</strong>
+            <span>{{ t().noResultsFor(typedTerm()) }}</span>
           </span>
         }
       </div>
 
       @if (hasOptions()) {
-        <div [id]="listId" role="listbox" aria-label="Resultados" class="command-palette__list">
+        <div
+          [id]="listId"
+          role="listbox"
+          [attr.aria-label]="t().listLabel"
+          class="command-palette__list"
+        >
           @for (section of sections(); track section.name) {
-            <div role="group" class="command-palette__group" [attr.aria-label]="section.name">
-              <div class="command-palette__group-title" aria-hidden="true">{{ section.name }}</div>
+            <div role="group" class="command-palette__group" [attr.aria-label]="section.label">
+              <div class="command-palette__group-title" aria-hidden="true">{{ section.label }}</div>
               @for (item of section.items; track item.option.key) {
                 <div
                   role="option"
@@ -111,11 +114,13 @@
       <footer class="command-palette__footer" aria-hidden="true">
         <span class="command-palette__hint">
           <kbd class="command-palette__kbd">↑</kbd><kbd class="command-palette__kbd">↓</kbd>
-          Navegar
+          {{ t().navigate }}
         </span>
-        <span class="command-palette__hint"> <kbd class="command-palette__kbd">⏎</kbd> Abrir </span>
         <span class="command-palette__hint">
-          <kbd class="command-palette__kbd">esc</kbd> Cerrar
+          <kbd class="command-palette__kbd">⏎</kbd> {{ t().open }}
+        </span>
+        <span class="command-palette__hint">
+          <kbd class="command-palette__kbd">esc</kbd> {{ t().close }}
         </span>
       </footer>
     </div>

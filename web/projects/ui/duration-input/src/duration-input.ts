@@ -13,8 +13,11 @@ import {
   MAX_DURATION_SECONDS,
   WorkingTime,
   formatDuration,
+  injectMessages,
   parseDuration,
 } from '@corelog/core';
+
+import { DURATION_INPUT_MESSAGES } from './duration-input.messages';
 
 let nextId = 0;
 
@@ -32,9 +35,12 @@ let nextId = 0;
   ],
 })
 export class DurationInput implements ControlValueAccessor {
+  protected readonly t = injectMessages(DURATION_INPUT_MESSAGES);
+
   readonly inputId = input<string>(`duration-input-${nextId++}`);
   readonly ariaLabel = input<string>();
-  readonly placeholder = input('Ej.: 2h 30m');
+  /** Empty-field hint; the language's default when not set. */
+  readonly placeholder = input<string>();
   readonly working = input<WorkingTime>(DEFAULT_WORKING_TIME);
   /** Longest accepted duration in seconds; 0 means no limit. */
   readonly maxSeconds = input(MAX_DURATION_SECONDS);
@@ -53,10 +59,10 @@ export class DurationInput implements ControlValueAccessor {
     const text = this.text().trim();
     if (text === '') return null;
     const seconds = this.seconds();
-    if (seconds === null) return 'Usa semanas, días, horas y minutos, por ejemplo 1d 2h 30m.';
-    if (seconds === 0 && !this.allowZero()) return 'La duración debe ser mayor que cero.';
+    if (seconds === null) return this.t().invalid;
+    if (seconds === 0 && !this.allowZero()) return this.t().mustBePositive;
     const max = this.maxSeconds();
-    if (max > 0 && seconds > max) return 'La duración es demasiado larga.';
+    if (max > 0 && seconds > max) return this.t().tooLong;
     return null;
   });
   protected readonly hint = computed(() => {

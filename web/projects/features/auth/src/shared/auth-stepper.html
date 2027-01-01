@@ -1,6 +1,6 @@
-<nav class="auth-stepper" [attr.aria-label]="label()">
+<nav class="auth-stepper" [attr.aria-label]="label() ?? t().label">
   <p class="auth-stepper__summary">
-    <span class="auth-stepper__count">Paso {{ current() + 1 }} de {{ total() }}</span>
+    <span class="auth-stepper__count">{{ t().step(current() + 1, total()) }}</span>
     <span class="auth-stepper__name">{{ steps()[current()].label }}</span>
   </p>
   <div class="auth-stepper__bar" aria-hidden="true">
@@ -25,8 +25,7 @@
               <i class="pi pi-check auth-stepper__check"></i>
             </span>
             <span class="auth-stepper__label">
-              <span class="auth-stepper__sr">Paso {{ i + 1 }} completado: volver a </span
-              >{{ step.label }}
+              <span class="auth-stepper__sr">{{ t().completed(i + 1) }}</span>{{ step.label }}
             </span>
           </button>
         } @else {
@@ -34,7 +33,7 @@
             <span class="auth-stepper__dot" aria-hidden="true">{{ i + 1 }}</span>
             <span class="auth-stepper__label">
               @if (i === current()) {
-                <span class="auth-stepper__sr">Paso {{ i + 1 }} de {{ total() }}: </span>
+                <span class="auth-stepper__sr">{{ t().current(i + 1, total()) }}</span>
               }
               {{ step.label }}
             </span>

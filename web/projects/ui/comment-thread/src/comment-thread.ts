@@ -16,8 +16,11 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 
+import { injectMessages } from '@corelog/core';
 import { RichTextView } from '@corelog/ui/rich-text-view';
 import { UserAvatar } from '@corelog/ui/user-avatar';
+
+import { COMMENT_THREAD_MESSAGES } from './comment-thread.messages';
 
 export interface CommentReactionView {
   readonly key: string;
@@ -82,6 +85,7 @@ const PICKER_POSITIONS: ConnectedPosition[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CommentThread {
+  protected readonly t = injectMessages(COMMENT_THREAD_MESSAGES);
   readonly thread = input.required<CommentThreadView>();
   readonly reactionChoices = input<readonly ReactionChoice[]>([]);
   /** Id of the comment whose editor is open, if any. */

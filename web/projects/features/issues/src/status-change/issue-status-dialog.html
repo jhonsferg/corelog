@@ -12,22 +12,26 @@
     @if (loadError(); as message) {
       <p-message severity="error" [closable]="false" role="alert">{{ message }}</p-message>
     } @else if (loading()) {
-      <p class="issue-status-dialog__hint">Cargando las transiciones disponibles…</p>
+      <p class="issue-status-dialog__hint">{{ t().loadingTransitions }}</p>
     } @else {
       @if (bulk()) {
         <p class="issue-status-dialog__hint">
           @if (byTransition()) {
-            Todas están en el mismo estado: se ejecuta la misma transición en cada una.
+            {{ t().sameStatusHint }}
           } @else {
-            Están en estados distintos: cada una pasa al estado elegido si su flujo lo permite.
+            {{ t().differentStatusHint }}
           }
         </p>
       }
 
       @if (choices().length === 0) {
-        <p class="issue-status-dialog__hint">No hay transiciones disponibles desde este estado.</p>
+        <p class="issue-status-dialog__hint">{{ t().noTransitions }}</p>
       } @else {
-        <ul class="issue-status-dialog__list" role="radiogroup" aria-label="Nuevo estado">
+        <ul
+          class="issue-status-dialog__list"
+          role="radiogroup"
+          [attr.aria-label]="t().newStatusGroup"
+        >
           @for (item of choices(); track item.value) {
             <li>
               <label
@@ -51,7 +55,7 @@
                   >{{ item.target }}</span
                 >
                 @if (bulk() && item.needsScreen) {
-                  <span class="issue-status-dialog__note">Pide datos: puede fallar</span>
+                  <span class="issue-status-dialog__note">{{ t().needsData }}</span>
                 }
               </label>
             </li>
@@ -67,7 +71,7 @@
         data-testid="status-bulk-result"
       >
         <p class="issue-status-dialog__summary">
-          {{ outcome.succeeded.length }} cambiadas, {{ outcome.failed.length }} con error.
+          {{ t().resultSummary(outcome.succeeded.length, outcome.failed.length) }}
         </p>
         <ul class="issue-status-dialog__failures">
           @for (item of outcome.failed; track item.issue) {
@@ -81,7 +85,7 @@
   <p-button
     dialogFooter
     type="button"
-    [label]="result() ? 'Cerrar' : 'Cancelar'"
+    [label]="result() ? t().close : t().cancel"
     severity="secondary"
     [disabled]="busy()"
     (onClick)="closeRequested.emit()"
@@ -90,7 +94,7 @@
     <p-button
       dialogFooter
       type="button"
-      label="Cambiar estado"
+      [label]="t().changeStatus"
       data-testid="status-change-confirm"
       [loading]="busy()"
       [disabled]="choice() === null"

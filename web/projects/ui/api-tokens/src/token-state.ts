@@ -1,4 +1,4 @@
-import type { ApiToken, ApiTokenScope } from '@corelog/core';
+import type { ApiToken } from '@corelog/core';
 
 export type TokenState = 'active' | 'expired' | 'revoked';
 
@@ -8,18 +8,6 @@ export function tokenState(token: ApiToken, now: Date = new Date()): TokenState 
   if (token.expiresAt && new Date(token.expiresAt).getTime() <= now.getTime()) return 'expired';
   return 'active';
 }
-
-export const TOKEN_STATE_LABELS: Readonly<Record<TokenState, string>> = {
-  active: 'Activo',
-  expired: 'Caducado',
-  revoked: 'Revocado',
-};
-
-export const SCOPE_LABELS: Readonly<Record<ApiTokenScope, string>> = {
-  read: 'Solo lectura',
-  write: 'Lectura y escritura',
-  admin: 'Administración',
-};
 
 /** End of the chosen day in local time as an ISO instant, or null when no date was chosen. */
 export function expiryFromDate(date: string | null | undefined): string | null {

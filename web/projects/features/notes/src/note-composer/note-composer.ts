@@ -17,6 +17,7 @@ import {
   NOTE_TITLE_MAX,
   NotesStore,
   NotificationService,
+  injectMessages,
   type Note,
   type NoteColor,
 } from '@corelog/core';
@@ -26,6 +27,7 @@ import { InputText } from 'primeng/inputtext';
 
 import { NoteColorPalette } from '../note-color-palette/note-color-palette';
 import { NoteTagsInput } from '../note-tags-input/note-tags-input';
+import { NOTE_COMPOSER_MESSAGES } from './note-composer.messages';
 
 /**
  * Quick-add composer at the top of the notes page. Collapsed it is a single line; expanded it has an
@@ -57,6 +59,7 @@ export class NoteComposer {
   readonly defaultTag = input<string | null>(null);
   readonly created = output<Note>();
 
+  protected readonly t = injectMessages(NOTE_COMPOSER_MESSAGES);
   protected readonly titleMax = NOTE_TITLE_MAX;
   protected readonly bodyMax = NOTE_BODY_MAX;
   protected readonly expanded = signal(false);

@@ -8,10 +8,10 @@
   [dropdown]="true"
   [showClear]="true"
   [forceSelection]="true"
-  placeholder="Buscar por resumen o clave"
-  ariaLabel="Incidencia a vincular"
+  [placeholder]="t().placeholder"
+  [ariaLabel]="t().ariaLabel"
   appendTo="body"
-  [emptyMessage]="loading() ? 'Buscando…' : 'Sin resultados'"
+  [emptyMessage]="loading() ? t().searching : t().noResults"
 >
   <ng-template #item let-option>
     <span class="issue-picker__option">

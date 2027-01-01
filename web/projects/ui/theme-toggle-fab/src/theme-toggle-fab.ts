@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { ThemeService } from '@corelog/core';
+import { ThemeService, injectMessages } from '@corelog/core';
+
+import { THEME_TOGGLE_FAB_MESSAGES } from './theme-toggle-fab.messages';
 
 /**
  * Floating round button that switches the app between the light and dark theme. It works on the shared theme
@@ -15,8 +17,9 @@ export class ThemeToggleFab {
   private readonly theme = inject(ThemeService);
 
   protected readonly isDark = this.theme.isDark;
+  protected readonly t = injectMessages(THEME_TOGGLE_FAB_MESSAGES);
   protected readonly label = computed(() =>
-    this.theme.isDark() ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro',
+    this.theme.isDark() ? this.t().toLight : this.t().toDark,
   );
 
   protected toggle(): void {

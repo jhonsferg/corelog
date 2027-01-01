@@ -1,0 +1,43 @@
+@use '../../styles/mixins' as m;
+
+:host {
+  display: block;
+}
+
+.language-switch {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--cl-space-1);
+  padding: var(--cl-space-1);
+  border-radius: var(--cl-radius-md);
+  background: var(--cl-bg-sunken);
+
+  &__option {
+    @include m.flex-column(1, center);
+    min-height: var(--cl-control-h-sm);
+    padding: var(--cl-space-1) var(--cl-space-2);
+    border: 0;
+    border-radius: var(--cl-radius-sm);
+    background: transparent;
+    color: var(--cl-text-subtle);
+    font: inherit;
+    font-size: var(--cl-font-small);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--cl-text);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--cl-shadow-focus);
+    }
+
+    &--active {
+      background: var(--cl-bg-elevated);
+      box-shadow: var(--cl-elev-raised);
+      color: var(--cl-brand);
+      font-weight: var(--cl-weight-semibold);
+    }
+  }
+}

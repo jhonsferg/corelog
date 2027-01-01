@@ -11,8 +11,6 @@ export interface TemplateStatus {
 /** What a template gives a new project. Mirrors the templates the server applies at creation. */
 export interface ProjectTemplateInfo {
   readonly value: ProjectTemplate;
-  readonly label: string;
-  readonly description: string;
   /** Legacy project type sent with the template. */
   readonly type: ProjectType;
   readonly sprints: boolean;
@@ -35,8 +33,6 @@ const STANDARD_ISSUE_TYPES = ['Épica', 'Historia', 'Tarea', 'Error', 'Subtarea'
 export const PROJECT_TEMPLATES: readonly ProjectTemplateInfo[] = [
   {
     value: 'scrum',
-    label: 'Scrum',
-    description: 'Backlog, sprints y tablero para equipos que planifican por iteraciones.',
     type: 'scrum',
     sprints: true,
     icon: 'pi pi-sync',
@@ -46,8 +42,6 @@ export const PROJECT_TEMPLATES: readonly ProjectTemplateInfo[] = [
   },
   {
     value: 'kanban',
-    label: 'Kanban',
-    description: 'Tablero de flujo continuo, sin sprints.',
     type: 'kanban',
     sprints: false,
     icon: 'pi pi-table',
@@ -57,8 +51,6 @@ export const PROJECT_TEMPLATES: readonly ProjectTemplateInfo[] = [
   },
   {
     value: 'task_tracking',
-    label: 'Seguimiento de tareas',
-    description: 'Flujo simple de tres estados para listas de tareas, sin sprints.',
     type: 'kanban',
     sprints: false,
     icon: 'pi pi-check-square',
@@ -72,8 +64,6 @@ export const PROJECT_TEMPLATES: readonly ProjectTemplateInfo[] = [
   },
   {
     value: 'bug_tracking',
-    label: 'Seguimiento de errores',
-    description: 'Tipos centrados en errores y un flujo de cinco estados.',
     type: 'kanban',
     sprints: false,
     icon: 'pi pi-exclamation-triangle',
@@ -88,13 +78,6 @@ export const PROJECT_TEMPLATES: readonly ProjectTemplateInfo[] = [
     issueTypes: ['Error', 'Regresión', 'Incidencia', 'Mejora'],
   },
 ];
-
-export const TEMPLATE_LABELS: Readonly<Record<ProjectTemplate, string>> = {
-  scrum: 'Scrum',
-  kanban: 'Kanban',
-  task_tracking: 'Seguimiento de tareas',
-  bug_tracking: 'Seguimiento de errores',
-};
 
 export function templateInfo(template: ProjectTemplate): ProjectTemplateInfo {
   return PROJECT_TEMPLATES.find((item) => item.value === template) ?? PROJECT_TEMPLATES[0];

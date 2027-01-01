@@ -17,10 +17,12 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { injectMessages } from '@corelog/core';
 
 import { MENU_ICONS, type MenuEntry } from './menu-model';
 import { hrefOf } from './nav-menu';
 import { isSidebarItemActive, type NavItem, type NavMenu } from './navigation';
+import { NAV_MESSAGES, navLabel } from './navigation.messages';
 import { ShellIcon, type ShellIconName } from './shell-icon';
 import { ShellMenuData } from './shell-menu-data';
 
@@ -41,6 +43,7 @@ export class NavDrawer {
   private readonly data = inject(ShellMenuData);
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
+  protected readonly t = injectMessages(NAV_MESSAGES);
 
   readonly open = model(false);
   readonly menus = input.required<readonly NavMenu[]>();
@@ -67,6 +70,14 @@ export class NavDrawer {
       const open = this.open();
       untracked(() => this.onVisibleChange(open));
     });
+  }
+
+  protected menuLabel(menu: NavMenu): string {
+    return navLabel(this.t().labels, menu.key, menu.label);
+  }
+
+  protected itemLabel(item: NavItem): string {
+    return navLabel(this.t().labels, item.key, item.label);
   }
 
   protected iconOf(menu: NavMenu): ShellIconName {

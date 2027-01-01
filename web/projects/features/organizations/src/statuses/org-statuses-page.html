@@ -1,10 +1,10 @@
 <app-page-container variant="wide" pageName="org-statuses" [ready]="!loading()" [fill]="true">
-  <app-page-header banner="settings" title="Estados de incidencias" [subtitle]="subtitle()">
+  <app-page-header banner="settings" [title]="t().title" [subtitle]="subtitle()">
     @if (canManage() && !loadError()) {
       <div appPageHeaderActions>
         <p-button
           icon="pi pi-plus"
-          label="Nuevo estado"
+          [label]="t().newStatus"
           data-testid="status-create"
           (onClick)="openCreate()"
         />
@@ -15,21 +15,14 @@
   @if (!canManage()) {
     <p-message severity="info" [closable]="false" class="org-statuses-page__banner">
       <span class="org-statuses-page__alert-body">
-        <strong>Solo lectura</strong>
-        <span
-          >Puedes ver los estados de la organización. Solo los administradores pueden
-          cambiarlos.</span
-        >
+        <strong>{{ t().readOnlyTitle }}</strong>
+        <span>{{ t().readOnlyBody }}</span>
       </span>
     </p-message>
   }
 
-  <app-section [fill]="true" ariaLabel="Estados de la organización">
-    <p class="org-statuses-page__intro">
-      Cada estado pertenece a una categoría (Por hacer, En curso o Hecho) que decide su color y
-      cuándo se considera terminada una incidencia. Los proyectos eligen entre estos estados al
-      diseñar su flujo de trabajo.
-    </p>
+  <app-section [fill]="true" [ariaLabel]="t().sectionAria">
+    <p class="org-statuses-page__intro">{{ t().intro }}</p>
 
     @if (listError(); as message) {
       <div role="alert" class="org-statuses-page__banner">
@@ -44,9 +37,9 @@
     } @else if (loadError(); as failure) {
       <app-error-state [status]="failure.status" [canRetry]="true" (retry)="retry()" />
     } @else if (statuses().length === 0) {
-      <app-empty-state title="Aún no hay estados" description="Crea el primero para empezar.">
+      <app-empty-state [title]="t().emptyTitle" [description]="t().emptyHint">
         @if (canManage()) {
-          <p-button action icon="pi pi-plus" label="Nuevo estado" (onClick)="openCreate()" />
+          <p-button action icon="pi pi-plus" [label]="t().newStatus" (onClick)="openCreate()" />
         }
       </app-empty-state>
     } @else {
@@ -54,7 +47,7 @@
         class="org-statuses-page__list"
         cdkDropList
         cdkDropListLockAxis="y"
-        aria-label="Estados"
+        [attr.aria-label]="t().listAria"
         data-testid="status-list"
         [cdkDropListDisabled]="!canManage() || busy()"
         (cdkDropListDropped)="drop($event)"
@@ -84,7 +77,7 @@
               [class.org-statuses-page__chip--todo]="visual(status.category) === 'todo'"
               [class.org-statuses-page__chip--progress]="visual(status.category) === 'progress'"
               [class.org-statuses-page__chip--done]="visual(status.category) === 'done'"
-              >{{ labels[status.category] }}</span
+              >{{ labels()[status.category] }}</span
             >
             @if (canManage()) {
               <div class="org-statuses-page__actions">
@@ -93,8 +86,8 @@
                   severity="secondary"
                   [text]="true"
                   class="touch-target"
-                  [ariaLabel]="'Subir ' + status.name"
-                  appTooltip="Subir"
+                  [ariaLabel]="t().moveUpOf(status.name)"
+                  [appTooltip]="t().tipUp"
                   [disabled]="first || busy()"
                   (onClick)="move(index, -1)"
                 />
@@ -103,8 +96,8 @@
                   severity="secondary"
                   [text]="true"
                   class="touch-target"
-                  [ariaLabel]="'Bajar ' + status.name"
-                  appTooltip="Bajar"
+                  [ariaLabel]="t().moveDownOf(status.name)"
+                  [appTooltip]="t().tipDown"
                   [disabled]="last || busy()"
                   (onClick)="move(index, 1)"
                 />
@@ -113,8 +106,8 @@
                   severity="secondary"
                   [text]="true"
                   class="touch-target"
-                  [ariaLabel]="'Editar ' + status.name"
-                  appTooltip="Editar"
+                  [ariaLabel]="t().editOf(status.name)"
+                  [appTooltip]="t().tipEdit"
                   [disabled]="busy()"
                   (onClick)="openEdit(status)"
                 />
@@ -123,8 +116,8 @@
                   severity="danger"
                   [text]="true"
                   class="touch-target"
-                  [ariaLabel]="'Eliminar ' + status.name"
-                  appTooltip="Eliminar"
+                  [ariaLabel]="t().removeOf(status.name)"
+                  [appTooltip]="t().tipRemove"
                   [disabled]="busy()"
                   (onClick)="openDelete(status)"
                 />
@@ -140,7 +133,7 @@
 
   <app-dialog
     size="md"
-    [heading]="editing() ? 'Editar estado' : 'Nuevo estado'"
+    [heading]="editing() ? t().editTitle : t().newStatus"
     [open]="formOpen()"
     (closeRequested)="closeForm()"
   >
@@ -149,10 +142,10 @@
         <p-message severity="error" [closable]="false" role="alert">{{ message }}</p-message>
       }
       <app-field-row
-        label="Nombre"
+        [label]="t().nameLabel"
         [required]="true"
         [control]="form.controls.name"
-        [messages]="nameMessages"
+        [messages]="nameMessages()"
         [submitted]="submitted()"
       >
         <input
@@ -166,12 +159,12 @@
           maxlength="60"
         />
       </app-field-row>
-      <app-field-row #categoryRow label="Categoría" [required]="true">
+      <app-field-row #categoryRow [label]="t().categoryLabel" [required]="true">
         <app-select-field
           formControlName="category"
           [inputId]="categoryRow.controlId"
           [ariaLabelledBy]="categoryRow.labelId"
-          [options]="categoryOptions"
+          [options]="categoryOptions()"
         />
       </app-field-row>
     </form>
@@ -179,17 +172,17 @@
     <p-button
       dialogFooter
       type="button"
-      label="Cancelar"
+      [label]="t().cancel"
       severity="secondary"
       [disabled]="busy()"
       (onClick)="closeForm()"
     />
-    <p-button dialogFooter type="button" label="Guardar" [loading]="busy()" (onClick)="save()" />
+    <p-button dialogFooter type="button" [label]="t().save" [loading]="busy()" (onClick)="save()" />
   </app-dialog>
 
   <app-dialog
     size="sm"
-    heading="Eliminar estado"
+    [heading]="t().deleteTitle"
     [open]="deleteOpen()"
     (closeRequested)="closeDelete()"
   >
@@ -199,17 +192,16 @@
       }
       @if (deleting(); as current) {
         <p class="org-statuses-page__text">
-          Vas a eliminar <strong>{{ current.name }}</strong>. Si hay incidencias o flujos que lo
-          usan, elige a qué estado pasan.
+          {{ t().deleteBefore }} <strong>{{ current.name }}</strong>{{ t().deleteAfter }}
         </p>
         <app-field-row
           #targetRow
-          label="Mover las incidencias a"
+          [label]="t().moveTo"
           [required]="deleteNeedsTarget()"
           [optional]="!deleteNeedsTarget()"
         >
           <app-select-field
-            placeholder="Elige un estado"
+            [placeholder]="t().pickStatus"
             [inputId]="targetRow.controlId"
             [ariaLabelledBy]="targetRow.labelId"
             [options]="deleteTargets()"
@@ -223,7 +215,7 @@
     <p-button
       dialogFooter
       type="button"
-      label="Cancelar"
+      [label]="t().cancel"
       severity="secondary"
       [disabled]="busy()"
       (onClick)="closeDelete()"
@@ -231,7 +223,7 @@
     <p-button
       dialogFooter
       type="button"
-      label="Eliminar"
+      [label]="t().remove"
       severity="danger"
       data-testid="status-delete-confirm"
       [loading]="busy()"

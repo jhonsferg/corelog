@@ -6,6 +6,7 @@ import {
   ISSUES_PATH,
   NotificationService,
   asApiError,
+  injectMessages,
   type FilterScope,
   type SavedQuery,
 } from '@corelog/core';
@@ -25,19 +26,7 @@ import { Button } from 'primeng/button';
 import { SelectButton } from 'primeng/selectbutton';
 
 import { FilterShareDialog } from '../filter-share-dialog/filter-share-dialog';
-
-const SCOPES: Array<{ value: FilterScope; label: string }> = [
-  { value: 'all', label: 'Todos' },
-  { value: 'mine', label: 'Míos' },
-  { value: 'shared', label: 'Compartidos conmigo' },
-  { value: 'favorite', label: 'Favoritos' },
-];
-
-const ACCESS_LABELS: Readonly<Record<SavedQuery['access'], string>> = {
-  owner: 'Propietario',
-  edit: 'Puede editar',
-  view: 'Solo lectura',
-};
+import { FILTERS_PAGE_MESSAGES } from './filters-page.messages';
 
 /** Manager of saved filters: open, share, subscribe and delete. */
 @Component({
@@ -65,15 +54,27 @@ export class FiltersPage {
   private readonly router = inject(Router);
   private readonly notify = inject(NotificationService);
 
-  protected readonly scopes = SCOPES;
+  protected readonly t = injectMessages(FILTERS_PAGE_MESSAGES);
+  protected readonly scopes = computed<Array<{ value: FilterScope; label: string }>>(() => {
+    const labels = this.t().scopes;
+    return [
+      { value: 'all', label: labels.all },
+      { value: 'mine', label: labels.mine },
+      { value: 'shared', label: labels.shared },
+      { value: 'favorite', label: labels.favorite },
+    ];
+  });
   protected readonly scope = signal<FilterScope>('all');
-  protected readonly columns: DataTableColumn[] = [
-    { key: 'name', title: 'Nombre' },
-    { key: 'query', title: 'Consulta', ellipsis: true, field: 'query' },
-    { key: 'owner', title: 'Propietario' },
-    { key: 'access', title: 'Acceso' },
-    { key: 'subscription', title: 'Suscripción' },
-  ];
+  protected readonly columns = computed<DataTableColumn[]>(() => {
+    const labels = this.t().columns;
+    return [
+      { key: 'name', title: labels.name },
+      { key: 'query', title: labels.query, ellipsis: true, field: 'query' },
+      { key: 'owner', title: labels.owner },
+      { key: 'access', title: labels.access },
+      { key: 'subscription', title: labels.subscription },
+    ];
+  });
   protected readonly rows = computed(() => this.store.filters() as SavedQuery[]);
   protected readonly loading = this.store.list.loading;
   protected readonly error = computed(() => this.store.list.error()?.message ?? null);
@@ -84,17 +85,18 @@ export class FiltersPage {
   protected readonly deleting = signal(false);
 
   protected readonly rowActions = (filter: SavedQuery): RowMenuItem[] => {
+    const texts = this.t();
     const actions: RowMenuItem[] = [
       {
         key: 'open',
-        label: 'Abrir',
+        label: texts.open,
         icon: 'pi pi-external-link',
         primary: true,
         onClick: () => this.open(filter),
       },
       {
         key: 'subscription',
-        label: filter.isSubscribed ? 'Editar suscripción' : 'Suscribirme',
+        label: filter.isSubscribed ? texts.editSubscription : texts.subscribe,
         icon: 'pi pi-bell',
         onClick: () => this.subscriptionTarget.set(filter),
       },
@@ -103,13 +105,13 @@ export class FiltersPage {
       actions.push(
         {
           key: 'share',
-          label: 'Compartir',
+          label: texts.share,
           icon: 'pi pi-share-alt',
           onClick: () => this.shareTarget.set(filter),
         },
         {
           key: 'delete',
-          label: 'Eliminar',
+          label: texts.delete,
           icon: 'pi pi-trash',
           danger: true,
           onClick: () => this.deleteTarget.set(filter),
@@ -124,7 +126,7 @@ export class FiltersPage {
   }
 
   protected accessLabel(filter: SavedQuery): string {
-    return ACCESS_LABELS[filter.access];
+    return this.t().access[filter.access];
   }
 
   protected setScope(scope: FilterScope): void {
@@ -150,7 +152,7 @@ export class FiltersPage {
     this.deleting.set(true);
     try {
       await this.store.remove(filter.id);
-      this.notify.success('Filtro eliminado');
+      this.notify.success(this.t().deleted);
       this.deleteTarget.set(null);
     } catch (error) {
       this.notify.error(asApiError(error).message);

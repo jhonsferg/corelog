@@ -8,6 +8,13 @@ import type {
   NotificationRuleInput,
 } from '@corelog/core';
 
+import { SCHEME_DRAFT_MESSAGES } from './scheme-draft.messages';
+
+/** Texts of this module; the defaults are Spanish, the editor passes the texts of the current language. */
+export type SchemeDraftTexts = typeof SCHEME_DRAFT_MESSAGES.es;
+
+const SPANISH: SchemeDraftTexts = SCHEME_DRAFT_MESSAGES.es;
+
 export interface EventGroup {
   readonly id: string;
   readonly title: string;
@@ -20,122 +27,40 @@ export interface EventInfo {
   readonly hint: string;
 }
 
-/** The 13 events grouped for the matrix, in the order they are shown. */
-export const EVENT_GROUPS: readonly EventGroup[] = [
+/** The 13 events grouped for the matrix, in the order they are shown; their texts come from `eventGroups`. */
+export const EVENT_GROUPS: readonly {
+  readonly id: string;
+  readonly events: readonly { readonly event: NotificationEvent }[];
+}[] = [
   {
     id: 'issues',
-    title: 'Incidencias',
     events: [
-      {
-        event: 'issue_created',
-        label: 'Se crea una incidencia',
-        hint: 'Alguien registra una incidencia nueva.',
-      },
-      {
-        event: 'issue_assigned',
-        label: 'Se asigna una incidencia',
-        hint: 'Una incidencia cambia de responsable.',
-      },
-      {
-        event: 'issue_updated',
-        label: 'Se edita una incidencia',
-        hint: 'Cambian campos como el título, la prioridad o la fecha.',
-      },
-      {
-        event: 'issue_transitioned',
-        label: 'Cambia de estado',
-        hint: 'La incidencia pasa a otro estado del flujo.',
-      },
-      {
-        event: 'issue_resolved',
-        label: 'Se resuelve una incidencia',
-        hint: 'La incidencia se marca como resuelta.',
-      },
+      { event: 'issue_created' },
+      { event: 'issue_assigned' },
+      { event: 'issue_updated' },
+      { event: 'issue_transitioned' },
+      { event: 'issue_resolved' },
     ],
   },
   {
     id: 'comments',
-    title: 'Comentarios y menciones',
     events: [
-      {
-        event: 'issue_commented',
-        label: 'Nuevo comentario',
-        hint: 'Alguien comenta en una incidencia.',
-      },
-      {
-        event: 'issue_mentioned',
-        label: 'Te mencionan',
-        hint: 'Alguien escribe una mención con @.',
-      },
-      {
-        event: 'comment_edited',
-        label: 'Se edita un comentario',
-        hint: 'Un comentario ya publicado cambia.',
-      },
+      { event: 'issue_commented' },
+      { event: 'issue_mentioned' },
+      { event: 'comment_edited' },
     ],
   },
-  {
-    id: 'time',
-    title: 'Tiempo',
-    events: [
-      {
-        event: 'worklog_logged',
-        label: 'Se registra tiempo',
-        hint: 'Alguien anota tiempo trabajado en una incidencia.',
-      },
-    ],
-  },
+  { id: 'time', events: [{ event: 'worklog_logged' }] },
   {
     id: 'releases',
-    title: 'Versiones y sprints',
     events: [
-      {
-        event: 'version_released',
-        label: 'Se publica una versión',
-        hint: 'Una versión del proyecto se marca como publicada.',
-      },
-      { event: 'sprint_started', label: 'Empieza un sprint', hint: 'Se inicia un sprint.' },
-      {
-        event: 'sprint_completed',
-        label: 'Termina un sprint',
-        hint: 'Se cierra un sprint.',
-      },
+      { event: 'version_released' },
+      { event: 'sprint_started' },
+      { event: 'sprint_completed' },
     ],
   },
-  {
-    id: 'filters',
-    title: 'Filtros',
-    events: [
-      {
-        event: 'filter_subscription',
-        label: 'Suscripción de un filtro',
-        hint: 'Llega el resumen programado de un filtro guardado.',
-      },
-    ],
-  },
+  { id: 'filters', events: [{ event: 'filter_subscription' }] },
 ];
-
-export const CHANNEL_LABELS: Readonly<Record<NotificationChannel, string>> = {
-  in_app: 'En la aplicación',
-  email: 'Correo',
-};
-
-/** Recipients that need no extra data, in the order the add menu lists them. */
-export const SIMPLE_RECIPIENTS: readonly { type: NotificationRecipientType; label: string }[] = [
-  { type: 'reporter', label: 'Quien reportó' },
-  { type: 'assignee', label: 'Responsable' },
-  { type: 'watchers', label: 'Seguidores' },
-  { type: 'project_lead', label: 'Líder del proyecto' },
-  { type: 'component_lead', label: 'Líder del componente' },
-  { type: 'mentioned', label: 'Personas mencionadas' },
-  { type: 'reply_target', label: 'Autor del comentario respondido' },
-];
-
-export const ROLE_LABELS: Readonly<Record<string, string>> = {
-  lead: 'Líderes del proyecto',
-  contributor: 'Colaboradores',
-  viewer: 'Observadores',
-};
 
 /** One row of the matrix while it is being edited. */
 export interface DraftRule {
@@ -258,19 +183,67 @@ export function rowErrors(
   return { byEvent, general: byEvent.size > 0 ? null : failure.message };
 }
 
+/** The event groups of the matrix with their texts. */
+export function eventGroups(texts: SchemeDraftTexts = SPANISH): readonly EventGroup[] {
+  const titles: Readonly<Record<string, string>> = texts.groups;
+  const events: Readonly<Record<string, { label: string; hint: string }>> = texts.events;
+  return EVENT_GROUPS.map((group) => ({
+    id: group.id,
+    title: titles[group.id] ?? group.id,
+    events: group.events.map((info) => ({
+      event: info.event,
+      label: events[info.event]?.label ?? info.event,
+      hint: events[info.event]?.hint ?? '',
+    })),
+  }));
+}
+
+/** Names of the channels in the given texts. */
+export function channelLabels(
+  texts: SchemeDraftTexts = SPANISH,
+): Readonly<Record<NotificationChannel, string>> {
+  return texts.channels;
+}
+
+/** Recipients that need no extra data, in the order the add menu lists them. */
+export function simpleRecipients(
+  texts: SchemeDraftTexts = SPANISH,
+): readonly { type: NotificationRecipientType; label: string }[] {
+  const labels: Readonly<Record<string, string>> = texts.recipients;
+  return SIMPLE_RECIPIENT_TYPES.map((type) => ({ type, label: labels[type] ?? type }));
+}
+
+/** Names of the roles in the given texts. */
+export function roleLabels(texts: SchemeDraftTexts = SPANISH): Readonly<Record<string, string>> {
+  return texts.roles;
+}
+
 /** Label of a recipient chip; people and teams are looked up by id. */
 export function recipientLabel(
   recipient: NotificationRecipient,
   names: { person(id: string): string; team(id: string): string },
+  texts: SchemeDraftTexts = SPANISH,
 ): string {
   switch (recipient.type) {
     case 'user':
       return names.person(recipient.id ?? '');
     case 'team':
-      return `Equipo ${names.team(recipient.id ?? '')}`;
+      return texts.team(names.team(recipient.id ?? ''));
     case 'role':
-      return ROLE_LABELS[recipient.role ?? ''] ?? `Rol ${recipient.role ?? ''}`;
+      return roleLabels(texts)[recipient.role ?? ''] ?? texts.role(recipient.role ?? '');
     default:
-      return SIMPLE_RECIPIENTS.find((s) => s.type === recipient.type)?.label ?? recipient.type;
+      return (
+        simpleRecipients(texts).find((s) => s.type === recipient.type)?.label ?? recipient.type
+      );
   }
 }
+
+const SIMPLE_RECIPIENT_TYPES: readonly NotificationRecipientType[] = [
+  'reporter',
+  'assignee',
+  'watchers',
+  'project_lead',
+  'component_lead',
+  'mentioned',
+  'reply_target',
+];

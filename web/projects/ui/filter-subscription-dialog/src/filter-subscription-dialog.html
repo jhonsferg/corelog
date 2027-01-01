@@ -1,20 +1,20 @@
 <app-dialog
   size="sm"
-  heading="Suscripción al filtro"
+  [heading]="t().heading"
   [subtitle]="filter()?.name ?? ''"
   [open]="open()"
   (closeRequested)="closeRequested.emit()"
 >
   <div class="filter-subscription-dialog">
     <label class="filter-subscription-dialog__field">
-      <span class="filter-subscription-dialog__label">Frecuencia</span>
+      <span class="filter-subscription-dialog__label">{{ t().frequency }}</span>
       <p-select
         inputId="subscription-frequency"
-        ariaLabel="Frecuencia"
+        [ariaLabel]="t().frequency"
         optionLabel="label"
         optionValue="value"
         appendTo="body"
-        [options]="frequencies"
+        [options]="frequencyOptions()"
         [ngModel]="frequency()"
         (ngModelChange)="frequency.set($event)"
       />
@@ -22,13 +22,13 @@
 
     @if (frequency() === 'weekly') {
       <label class="filter-subscription-dialog__field">
-        <span class="filter-subscription-dialog__label">Día de la semana</span>
+        <span class="filter-subscription-dialog__label">{{ t().weekday }}</span>
         <p-select
-          ariaLabel="Día de la semana"
+          [ariaLabel]="t().weekday"
           optionLabel="label"
           optionValue="value"
           appendTo="body"
-          [options]="weekdays"
+          [options]="weekdayOptions()"
           [ngModel]="weekday()"
           (ngModelChange)="weekday.set($event)"
         />
@@ -36,9 +36,9 @@
     }
 
     <label class="filter-subscription-dialog__field">
-      <span class="filter-subscription-dialog__label">Hora</span>
+      <span class="filter-subscription-dialog__label">{{ t().hour }}</span>
       <p-select
-        ariaLabel="Hora"
+        [ariaLabel]="t().hour"
         optionLabel="label"
         optionValue="value"
         appendTo="body"
@@ -49,9 +49,9 @@
     </label>
 
     <label class="filter-subscription-dialog__field">
-      <span class="filter-subscription-dialog__label">Zona horaria</span>
+      <span class="filter-subscription-dialog__label">{{ t().timezone }}</span>
       <p-select
-        ariaLabel="Zona horaria"
+        [ariaLabel]="t().timezone"
         optionLabel="label"
         optionValue="value"
         appendTo="body"
@@ -70,17 +70,22 @@
   @if (subscribed()) {
     <p-button
       dialogFooter
-      label="Cancelar suscripción"
+      [label]="t().cancelSubscription"
       severity="danger"
       [outlined]="true"
       [disabled]="busy()"
       (onClick)="cancel()"
     />
   }
-  <p-button dialogFooter label="Cerrar" severity="secondary" (onClick)="closeRequested.emit()" />
   <p-button
     dialogFooter
-    label="Guardar"
+    [label]="t().close"
+    severity="secondary"
+    (onClick)="closeRequested.emit()"
+  />
+  <p-button
+    dialogFooter
+    [label]="t().save"
     data-testid="subscription-save"
     [loading]="busy()"
     (onClick)="save()"

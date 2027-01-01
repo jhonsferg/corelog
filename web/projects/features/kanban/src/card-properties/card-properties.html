@@ -1,6 +1,6 @@
-<section class="card-properties" aria-label="Propiedades de la tarjeta">
+<section class="card-properties" [attr.aria-label]="t().region">
   <div class="card-properties__group">
-    <h3 class="card-properties__title">Etiquetas</h3>
+    <h3 class="card-properties__title">{{ t().labels }}</h3>
     <ul class="card-properties__list">
       @for (label of board().labels; track label.id) {
         <li class="card-properties__chip">
@@ -23,7 +23,7 @@
               severity="secondary"
               size="small"
               [text]="true"
-              [ariaLabel]="'Borrar la etiqueta ' + labelText(label) + ' del tablero'"
+              [ariaLabel]="t().deleteLabel(labelText(label))"
               (onClick)="askDeleteLabel(label)"
             />
           }
@@ -35,8 +35,8 @@
         <input
           pInputText
           class="card-properties__grow"
-          aria-label="Nombre de la etiqueta nueva"
-          placeholder="Etiqueta nueva"
+          [attr.aria-label]="t().newLabelName"
+          [placeholder]="t().newLabelPlaceholder"
           maxlength="40"
           [ngModel]="labelName()"
           (ngModelChange)="labelName.set($event)"
@@ -44,18 +44,18 @@
         />
         <app-select-field
           class="card-properties__color"
-          ariaLabel="Color de la etiqueta"
-          [options]="colors"
+          [ariaLabel]="t().labelColour"
+          [options]="colors()"
           [ngModel]="labelColor()"
           (ngModelChange)="labelColor.set($event)"
         />
-        <p-button label="Crear etiqueta" severity="secondary" (onClick)="createLabel()" />
+        <p-button [label]="t().createLabel" severity="secondary" (onClick)="createLabel()" />
       </div>
     }
   </div>
 
   <div class="card-properties__group">
-    <h3 class="card-properties__title">Responsables</h3>
+    <h3 class="card-properties__title">{{ t().assignees }}</h3>
     <ul class="card-properties__list">
       @for (person of assignees(); track person.id) {
         <li class="card-properties__chip">
@@ -66,20 +66,20 @@
               severity="secondary"
               size="small"
               [text]="true"
-              [ariaLabel]="'Quitar a ' + person.name"
+              [ariaLabel]="t().removeAssignee(person.name)"
               (onClick)="unassign(person.id)"
             />
           }
         </li>
       } @empty {
-        <li class="card-properties__empty">Nadie todavía.</li>
+        <li class="card-properties__empty">{{ t().nobody }}</li>
       }
     </ul>
     @if (editable()) {
       <app-select-field
-        ariaLabel="Añadir responsable"
-        placeholder="Añadir responsable"
-        emptyMessage="No queda nadie por añadir"
+        [ariaLabel]="t().addAssignee"
+        [placeholder]="t().addAssignee"
+        [emptyMessage]="t().noOneLeft"
         [options]="candidates()"
         [ngModel]="picked()"
         (ngModelChange)="assign($event)"
@@ -88,11 +88,11 @@
   </div>
 
   <div class="card-properties__group">
-    <h3 class="card-properties__title">Fecha límite</h3>
+    <h3 class="card-properties__title">{{ t().due }}</h3>
     <div class="card-properties__row">
       <app-date-field
         class="card-properties__grow"
-        ariaLabel="Fecha límite"
+        [ariaLabel]="t().due"
         [disabled]="!editable()"
         [ngModel]="due()"
         (ngModelChange)="due.set($event)"
@@ -106,20 +106,16 @@
           [disabled]="!editable()"
           (change)="setDone($any($event.target).checked)"
         />
-        Completada
+        {{ t().done }}
       </label>
     </div>
   </div>
 
   <app-confirm-modal
     [open]="pendingLabel() !== null"
-    title="Eliminar etiqueta"
-    [description]="
-      'Se quitará «' +
-      pendingLabelName() +
-      '» de todas las tarjetas del tablero y no se podrá recuperar.'
-    "
-    confirmText="Eliminar"
+    [title]="t().deleteLabelTitle"
+    [description]="t().deleteLabelText(pendingLabelName())"
+    [confirmText]="t().confirmDelete"
     [danger]="true"
     (confirmed)="confirmDeleteLabel()"
     (cancelled)="pendingLabel.set(null)"

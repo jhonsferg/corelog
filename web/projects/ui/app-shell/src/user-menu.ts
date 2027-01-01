@@ -16,36 +16,32 @@ import {
   type AvatarUrlWatch,
   ThemeService,
   UiPreferencesService,
-  type AppRole,
+  injectMessages,
   type ThemeMode,
 } from '@corelog/core';
 import { Avatar } from '@corelog/ui/avatar';
+import { LanguageSwitch } from '@corelog/ui/language-switch';
 import { AppTooltip } from '@corelog/ui/tooltip';
 
 import { DropdownMenu } from './dropdown-menu';
 import { ShellIcon, type ShellIconName } from './shell-icon';
-
-const ROLE_LABELS: Readonly<Record<AppRole, string>> = {
-  admin: 'Administrador',
-  user: 'Usuario',
-};
+import { USER_MENU_MESSAGES } from './user-menu.messages';
 
 interface ThemeChoice {
   readonly mode: ThemeMode;
-  readonly label: string;
   readonly icon: ShellIconName;
 }
 
 const THEME_CHOICES: readonly ThemeChoice[] = [
-  { mode: 'light', label: 'Claro', icon: 'sun' },
-  { mode: 'dark', label: 'Oscuro', icon: 'moon' },
-  { mode: 'system', label: 'Sistema', icon: 'monitor' },
+  { mode: 'light', icon: 'sun' },
+  { mode: 'dark', icon: 'moon' },
+  { mode: 'system', icon: 'monitor' },
 ];
 
-/** Avatar menu: identity, profile, theme (light, dark, system), compact density, shortcuts and sign out. */
+/** Avatar menu: identity, profile, theme (light, dark, system), language, density, shortcuts and sign out. */
 @Component({
   selector: 'app-user-menu',
-  imports: [AppTooltip, Avatar, DropdownMenu, ShellIcon],
+  imports: [AppTooltip, Avatar, DropdownMenu, LanguageSwitch, ShellIcon],
   templateUrl: './user-menu.html',
   styleUrl: './user-menu.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -64,13 +60,15 @@ export class UserMenu {
   readonly profileUrl = input('/workspace/profile');
   readonly openShortcuts = output<void>();
 
+  protected readonly t = injectMessages(USER_MENU_MESSAGES);
   protected readonly user = this.auth.user;
   protected readonly photo = computed(() => this.avatarWatch()?.url() ?? null);
   protected readonly roleLabel = computed(() => {
     const current = this.user();
-    return current ? ROLE_LABELS[current.role] : '';
+    return current ? this.t().roles[current.role] : '';
   });
   protected readonly themeChoices = THEME_CHOICES;
+  protected readonly themeLabels = computed(() => this.t().themes);
   protected readonly themeMode = this.theme.mode;
   protected readonly compact = computed(() => this.preferences.density() === 'compact');
 

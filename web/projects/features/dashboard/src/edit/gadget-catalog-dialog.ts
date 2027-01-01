@@ -1,13 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import {
-  GADGET_CATALOG,
-  GADGET_CATEGORY_LABELS,
+  GADGET_CATALOG_MESSAGES,
+  gadgetCatalogIn,
   GadgetCategory,
   GadgetDefinition,
   GadgetType,
+  injectMessages,
 } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { Button } from 'primeng/button';
+
+import { GADGET_CATALOG_DIALOG_MESSAGES } from './gadget-catalog-dialog.messages';
 
 interface CatalogGroup {
   readonly category: GadgetCategory;
@@ -31,11 +34,16 @@ export class GadgetCatalogDialog {
   readonly picked = output<GadgetType>();
   readonly closeRequested = output<void>();
 
-  protected readonly groups = computed<CatalogGroup[]>(() =>
-    ORDER.map((category) => ({
+  protected readonly t = injectMessages(GADGET_CATALOG_DIALOG_MESSAGES);
+
+  private readonly catalogTexts = injectMessages(GADGET_CATALOG_MESSAGES);
+  protected readonly groups = computed<CatalogGroup[]>(() => {
+    const texts = this.catalogTexts();
+    const catalog = gadgetCatalogIn(texts);
+    return ORDER.map((category) => ({
       category,
-      label: GADGET_CATEGORY_LABELS[category],
-      gadgets: GADGET_CATALOG.filter((gadget) => gadget.category === category),
-    })).filter((group) => group.gadgets.length > 0),
-  );
+      label: texts.categories[category],
+      gadgets: catalog.filter((gadget) => gadget.category === category),
+    })).filter((group) => group.gadgets.length > 0);
+  });
 }

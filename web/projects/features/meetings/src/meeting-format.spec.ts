@@ -1,5 +1,5 @@
 import {
-  MEDIA_UNAVAILABLE_MESSAGE,
+  mediaUnavailableMessage,
   isHost,
   isMediaUnavailable,
   isModerator,
@@ -16,7 +16,7 @@ describe('meeting-format', () => {
       message: 'El servicio de videollamadas no está configurado en este servidor',
       details: [],
     };
-    expect(meetingErrorMessage(error)).toBe(MEDIA_UNAVAILABLE_MESSAGE);
+    expect(meetingErrorMessage(error)).toBe(mediaUnavailableMessage());
     expect(isMediaUnavailable(error)).toBe(true);
   });
 

@@ -1,16 +1,14 @@
 <app-auth-layout
   variant="login"
-  [title]="challenge() ? 'Verificación en dos pasos' : 'Iniciar sesión'"
-  [subtitle]="
-    challenge()
-      ? 'Confirma que eres tú con el código de tu aplicación de autenticación.'
-      : 'Accede con tu cuenta para continuar con tu trabajo.'
-  "
-  switchText="¿No tienes cuenta?"
-  switchLabel="Crear una"
+  [title]="challenge() ? t().twoStepTitle : t().title"
+  [subtitle]="challenge() ? t().twoStepSubtitle : t().subtitle"
+  [switchText]="t().noAccount"
+  [switchLabel]="t().createAccount"
   switchPath="/register"
   [switchQuery]="registerQuery"
 >
+  <app-language-switch class="login-page__language" />
+
   @if (challenge()) {
     <form
       class="login-page__form"
@@ -25,17 +23,13 @@
       }
 
       <app-auth-field
-        [label]="useRecovery() ? 'Código de recuperación' : 'Código de verificación'"
+        [label]="useRecovery() ? t().recoveryCode : t().code"
         icon="pi-shield"
         [required]="true"
         [control]="codeForm.controls.code"
-        [messages]="codeMessages"
+        [messages]="codeMessages()"
         [submitted]="submitted()"
-        [helper]="
-          useRecovery()
-            ? 'Usa uno de los códigos de recuperación que guardaste. Cada uno sirve una sola vez.'
-            : 'Son 6 dígitos y cambian cada 30 segundos.'
-        "
+        [helper]="useRecovery() ? t().recoveryHelp : t().codeHelp"
       >
         <input
           appAuthControl
@@ -54,7 +48,7 @@
       <p-button
         class="login-page__submit"
         type="submit"
-        label="Verificar"
+        [label]="t().verify"
         [fluid]="true"
         [loading]="submitting()"
       />
@@ -64,10 +58,10 @@
         data-testid="two-factor-toggle"
         (click)="toggleRecovery()"
       >
-        {{ useRecovery() ? 'Usar el código de mi aplicación' : 'Usar un código de recuperación' }}
+        {{ useRecovery() ? t().useAppCode : t().useRecoveryCode }}
       </button>
       <button type="button" class="login-page__link" (click)="backToCredentials()">
-        Volver al inicio de sesión
+        {{ t().backToSignIn }}
       </button>
     </form>
   } @else {
@@ -78,7 +72,7 @@
       [attr.aria-busy]="submitting()"
       (ngSubmit)="onSubmit()"
     >
-      @if (sessionClosedNotice; as notice) {
+      @if (sessionClosedNotice(); as notice) {
         <app-auth-alert tone="info" data-testid="login-session-closed">{{ notice }}</app-auth-alert>
       }
       @if (formError(); as message) {
@@ -87,11 +81,11 @@
 
       <app-auth-field
         #emailRow
-        label="Correo electrónico"
+        [label]="t().email"
         icon="pi-envelope"
         [required]="true"
         [control]="form.controls.email"
-        [messages]="emailMessages"
+        [messages]="emailMessages()"
         [submitted]="submitted()"
         [error]="serverError(form.controls.email)"
       >
@@ -109,10 +103,10 @@
 
       <app-auth-field
         #passwordRow
-        label="Contraseña"
+        [label]="t().password"
         [required]="true"
         [control]="form.controls.password"
-        [messages]="passwordMessages"
+        [messages]="passwordMessages()"
         [submitted]="submitted()"
         [error]="serverError(form.controls.password)"
       >
@@ -128,13 +122,13 @@
       </app-auth-field>
 
       <a class="login-page__forgot" routerLink="/forgot-password" data-testid="login-forgot">
-        ¿Olvidaste tu contraseña?
+        {{ t().forgotPassword }}
       </a>
 
       <p-button
         class="login-page__submit"
         type="submit"
-        label="Iniciar sesión"
+        [label]="t().signIn"
         [fluid]="true"
         [loading]="submitting()"
       />

@@ -10,7 +10,7 @@
     <button
       type="button"
       class="issue-panel__close"
-      aria-label="Cerrar el detalle"
+      [attr.aria-label]="t().closeDetail"
       (click)="closed.emit()"
     >
       <i class="pi pi-times" aria-hidden="true"></i>
@@ -20,12 +20,12 @@
   <h3 class="issue-panel__summary">{{ issue().summary }}</h3>
 
   <dl class="issue-panel__fields">
-    <dt>Estado</dt>
+    <dt>{{ t().status }}</dt>
     <dd>
       <app-lozenge [category]="category()">{{ issue().statusName }}</app-lozenge>
     </dd>
 
-    <dt>Prioridad</dt>
+    <dt>{{ t().priority }}</dt>
     <dd class="issue-panel__value">
       <app-catalog-icon
         class="issue-panel__icon"
@@ -35,31 +35,31 @@
       {{ issue().priorityName }}
     </dd>
 
-    <dt>Responsable</dt>
+    <dt>{{ t().assignee }}</dt>
     <dd class="issue-panel__value">
       @if (issue().assigneeId; as id) {
         <app-user-avatar [id]="id" [name]="issue().assigneeName" [size]="24" />
         {{ issue().assigneeName }}
       } @else {
-        Sin responsable
+        {{ t().noAssignee }}
       }
     </dd>
 
-    <dt>Puntos</dt>
-    <dd>{{ issue().storyPoints ?? 'Sin estimar' }}</dd>
+    <dt>{{ t().points }}</dt>
+    <dd>{{ issue().storyPoints ?? t().notEstimated }}</dd>
 
     @if (estimate()) {
-      <dt>Estimación</dt>
+      <dt>{{ t().estimate }}</dt>
       <dd>{{ estimate() }}</dd>
     }
 
     @if (issue().epicId) {
-      <dt>Épica</dt>
+      <dt>{{ t().epic }}</dt>
       <dd>{{ issue().epicKey }} {{ issue().epicSummary }}</dd>
     }
 
     @if (issue().labels.length > 0) {
-      <dt>Etiquetas</dt>
+      <dt>{{ t().labels }}</dt>
       <dd class="issue-panel__labels">
         @for (label of issue().labels; track label.id) {
           <span class="issue-panel__label">{{ label.name }}</span>
@@ -69,7 +69,7 @@
   </dl>
 
   <a class="issue-panel__open" [routerLink]="href()" data-testid="backlog-open-issue">
-    Abrir la incidencia completa
+    {{ t().openFullIssue }}
     <i class="pi pi-arrow-right" aria-hidden="true"></i>
   </a>
 </article>

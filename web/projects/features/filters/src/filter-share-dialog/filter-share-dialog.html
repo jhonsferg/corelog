@@ -1,6 +1,6 @@
 <app-dialog
   size="md"
-  heading="Compartir filtro"
+  [heading]="t().heading"
   [subtitle]="filter()?.name ?? ''"
   [open]="open()"
   (closeRequested)="closeRequested.emit()"
@@ -11,15 +11,15 @@
         pInputText
         type="search"
         class="filter-share-dialog__search"
-        aria-label="Buscar personas, equipos o proyectos"
-        placeholder="Buscar personas, equipos o proyectos"
+        [attr.aria-label]="t().searchLabel"
+        [placeholder]="t().searchLabel"
         data-testid="share-search"
         autocomplete="off"
         [ngModel]="query()"
         (ngModelChange)="onQuery($event)"
       />
       <p-button
-        label="Toda la organización"
+        [label]="t().organizationButton"
         severity="secondary"
         [outlined]="true"
         [disabled]="organizationShared() || !organization()"
@@ -28,7 +28,7 @@
     </div>
 
     @if (candidates().length > 0) {
-      <ul class="filter-share-dialog__candidates" aria-label="Resultados">
+      <ul class="filter-share-dialog__candidates" [attr.aria-label]="t().resultsLabel">
         @for (candidate of candidates(); track candidate.type + candidate.targetId) {
           <li>
             <button
@@ -49,10 +49,10 @@
 
     @if (shares().length === 0) {
       <p class="filter-share-dialog__empty">
-        Este filtro no está compartido. Solo tú puedes verlo.
+        {{ t().emptyNote }}
       </p>
     } @else {
-      <ul class="filter-share-dialog__shares" aria-label="Compartido con">
+      <ul class="filter-share-dialog__shares" [attr.aria-label]="t().sharedWithLabel">
         @for (share of shares(); track share.type + share.targetId; let index = $index) {
           <li class="filter-share-dialog__share" data-testid="share-row">
             <span class="filter-share-dialog__kind">{{ typeLabel(share.type) }}</span>
@@ -62,8 +62,8 @@
               optionLabel="label"
               optionValue="value"
               appendTo="body"
-              [ariaLabel]="'Permiso de ' + share.targetName"
-              [options]="permissions"
+              [ariaLabel]="t().permissionOf(share.targetName)"
+              [options]="permissions()"
               [ngModel]="share.permission"
               (ngModelChange)="setPermission(index, $event)"
             />
@@ -71,7 +71,7 @@
               icon="pi pi-times"
               severity="secondary"
               [text]="true"
-              [attr.aria-label]="'Dejar de compartir con ' + share.targetName"
+              [attr.aria-label]="t().stopSharing(share.targetName)"
               (onClick)="remove(index)"
             />
           </li>
@@ -84,10 +84,15 @@
     }
   </div>
 
-  <p-button dialogFooter label="Cancelar" severity="secondary" (onClick)="closeRequested.emit()" />
   <p-button
     dialogFooter
-    label="Guardar"
+    [label]="t().cancel"
+    severity="secondary"
+    (onClick)="closeRequested.emit()"
+  />
+  <p-button
+    dialogFooter
+    [label]="t().save"
     data-testid="share-save"
     [loading]="busy()"
     (onClick)="save()"

@@ -7,7 +7,9 @@ import {
   AccountSession,
   AuthStore,
   ChangePasswordPayload,
+  USER_AGENT_MESSAGES,
   describeUserAgent,
+  injectMessages,
   LOCATION_ASSIGN,
   LOGIN_URL,
   NotificationService,
@@ -25,6 +27,7 @@ import { firstValueFrom } from 'rxjs';
 import { messageOr } from '../shared/feature-error';
 import { ProfilePasswordForm } from './password-form';
 import { ProfileTwoFactorSection } from './two-factor-section';
+import { SECURITY_SECTION_MESSAGES } from './security-section.messages';
 
 const SESSIONS_PAGE_SIZE = 5;
 const MOBILE_PATTERN = /Android|iPhone|iPad|Mobile/i;
@@ -58,7 +61,10 @@ export class ProfileSecuritySection {
   private readonly assignLocation = inject(LOCATION_ASSIGN);
   private readonly loginUrl = inject(LOGIN_URL);
 
-  protected readonly describeAgent = describeUserAgent;
+  protected readonly t = injectMessages(SECURITY_SECTION_MESSAGES);
+  private readonly agentTexts = injectMessages(USER_AGENT_MESSAGES);
+  protected readonly describeAgent = (userAgent: string) =>
+    describeUserAgent(userAgent, this.agentTexts());
 
   protected isMobile(userAgent: string): boolean {
     return MOBILE_PATTERN.test(userAgent);
@@ -77,10 +83,7 @@ export class ProfileSecuritySection {
   protected readonly hiddenCount = computed(
     () => (this.sessions()?.length ?? 0) - this.visibleSessions().length,
   );
-  protected readonly moreLabel = computed(() => {
-    const count = this.hiddenCount();
-    return `Mostrar ${count} ${count === 1 ? 'sesión más' : 'sesiones más'}`;
-  });
+  protected readonly moreLabel = computed(() => this.t().showMore(this.hiddenCount()));
   protected readonly hasOtherSessions = computed(() =>
     (this.sessions() ?? []).some((session) => !session.current),
   );
@@ -104,9 +107,9 @@ export class ProfileSecuritySection {
     this.savingPassword.set(true);
     try {
       await this.auth.changePassword(payload);
-      this.notifications.success('Contraseña cambiada');
+      this.notifications.success(this.t().passwordChanged);
     } catch (error) {
-      this.notifications.error(messageOr(error, 'No se pudo cambiar la contraseña'));
+      this.notifications.error(messageOr(error, this.t().passwordFailed));
       throw error;
     } finally {
       this.savingPassword.set(false);
@@ -117,10 +120,10 @@ export class ProfileSecuritySection {
     this.savingSessions.set(true);
     try {
       await firstValueFrom(this.accountSecurity.revokeSession(id));
-      this.notifications.success('Sesión cerrada');
+      this.notifications.success(this.t().sessionClosed);
       await this.loadSessions();
     } catch (error) {
-      this.notifications.error(messageOr(error, 'No se pudo cerrar la sesión'));
+      this.notifications.error(messageOr(error, this.t().sessionFailed));
     } finally {
       this.savingSessions.set(false);
     }
@@ -131,10 +134,10 @@ export class ProfileSecuritySection {
     this.savingSessions.set(true);
     try {
       await firstValueFrom(this.accountSecurity.revokeOtherSessions());
-      this.notifications.success('Las demás sesiones se cerraron');
+      this.notifications.success(this.t().othersClosed);
       await this.loadSessions();
     } catch (error) {
-      this.notifications.error(messageOr(error, 'No se pudieron cerrar las sesiones'));
+      this.notifications.error(messageOr(error, this.t().othersFailed));
     } finally {
       this.savingSessions.set(false);
     }
@@ -154,11 +157,11 @@ export class ProfileSecuritySection {
     try {
       await firstValueFrom(this.accountSecurity.deactivateAccount(this.deactivatePassword.value));
       this.auth.logout();
-      this.notifications.success('Tu cuenta fue desactivada');
+      this.notifications.success(this.t().deactivated);
       // The login page belongs to another application: a full-page move, not a router navigation.
       this.assignLocation(this.loginUrl);
     } catch (error) {
-      this.notifications.error(messageOr(error, 'No se pudo desactivar la cuenta'));
+      this.notifications.error(messageOr(error, this.t().deactivateFailed));
     } finally {
       this.deactivating.set(false);
     }
@@ -169,7 +172,7 @@ export class ProfileSecuritySection {
       this.sessions.set(await firstValueFrom(this.accountSecurity.listSessions()));
       this.sessionsError.set(null);
     } catch (error) {
-      this.sessionsError.set(messageOr(error, 'No se pudieron cargar las sesiones'));
+      this.sessionsError.set(messageOr(error, this.t().sessionsFailed));
     }
   }
 }

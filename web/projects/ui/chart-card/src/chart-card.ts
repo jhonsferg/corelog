@@ -14,8 +14,10 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Chart, ChartConfiguration, Plugin, registerables } from 'chart.js';
+import { injectMessages } from '@corelog/core';
 import { EmptyState } from '@corelog/ui/empty-state';
 
+import { CHART_CARD_MESSAGES } from './chart-card.messages';
 import { resolveTokenColor, seriesColor } from './palette';
 
 Chart.register(...registerables);
@@ -112,6 +114,7 @@ export class ChartCard {
   private readonly document = inject(DOCUMENT);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly idBase = `cl-chart-card-${nextCardId++}`;
+  protected readonly t = injectMessages(CHART_CARD_MESSAGES);
 
   protected readonly titleId = `${this.idBase}-title`;
   protected readonly tableId = `${this.idBase}-table`;
@@ -123,7 +126,8 @@ export class ChartCard {
   readonly labels = input<readonly string[]>([]);
   readonly series = input<readonly ChartCardSeries[]>([]);
   readonly isEmpty = input(false);
-  readonly emptyText = input('Sin datos para mostrar');
+  /** Text shown without data; the language's default when not set. */
+  readonly emptyText = input<string>();
   /** Helper line under the empty text. */
   readonly emptyDescription = input<string>();
   readonly marker = input<ChartMarker>();

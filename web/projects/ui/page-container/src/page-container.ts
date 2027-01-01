@@ -10,7 +10,10 @@ import {
   input,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { injectMessages } from '@corelog/core';
 import { map } from 'rxjs';
+
+import { PAGE_CONTAINER_MESSAGES } from './page-container.messages';
 
 export type PageVariant = 'reading' | 'wide' | 'fluid';
 
@@ -36,6 +39,7 @@ export class PageSidebar {}
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PageContainer {
+  protected readonly t = injectMessages(PAGE_CONTAINER_MESSAGES);
   /** reading: forms and detail (max 1200 px). wide: data pages (max 1680 px). fluid: edge to edge. */
   readonly variant = input.required<PageVariant>();
   /** Sets data-ready="true" when true, "false" otherwise. Lets audits and e2e wait for real content. */

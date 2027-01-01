@@ -1,13 +1,24 @@
+import { defineMessages } from '../i18n/language.service';
+
 /** 0 = empty, 1 = weak, 2 = fair, 3 = good, 4 = strong. */
 export type PasswordLevel = 0 | 1 | 2 | 3 | 4;
 
-const LEVEL_LABELS: Readonly<Record<PasswordLevel, string>> = {
-  0: '',
-  1: 'Débil',
-  2: 'Aceptable',
-  3: 'Buena',
-  4: 'Fuerte',
-};
+export const PASSWORD_LEVEL_MESSAGES = defineMessages<Readonly<Record<PasswordLevel, string>>>(
+  {
+    0: '',
+    1: 'Débil',
+    2: 'Aceptable',
+    3: 'Buena',
+    4: 'Fuerte',
+  },
+  {
+    0: '',
+    1: 'Weak',
+    2: 'Fair',
+    3: 'Good',
+    4: 'Strong',
+  },
+);
 
 /** Scores a password from length, letter case, digits and symbols. Passwords under 8 characters are never above weak. */
 export function scorePassword(password: string): PasswordLevel {
@@ -20,7 +31,10 @@ export function scorePassword(password: string): PasswordLevel {
   return Math.min(4, points) as PasswordLevel;
 }
 
-/** Spanish label of a strength level; empty for level 0. */
-export function passwordLevelLabel(level: PasswordLevel): string {
-  return LEVEL_LABELS[level];
+/** Label of a strength level, in Spanish by default; empty for level 0. */
+export function passwordLevelLabel(
+  level: PasswordLevel,
+  texts: Readonly<Record<PasswordLevel, string>> = PASSWORD_LEVEL_MESSAGES.es,
+): string {
+  return texts[level];
 }

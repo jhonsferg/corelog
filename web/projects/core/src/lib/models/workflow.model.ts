@@ -1,15 +1,29 @@
 import type { Issue } from './issue.model';
+import { defineMessages } from '../i18n/language.service';
 
 /** Category of a workflow status; it decides the color and the legacy status mirror. */
 export type WorkflowCategory = 'todo' | 'in_progress' | 'done';
 
 export const WORKFLOW_CATEGORIES: readonly WorkflowCategory[] = ['todo', 'in_progress', 'done'];
 
-export const WORKFLOW_CATEGORY_LABELS: Readonly<Record<WorkflowCategory, string>> = {
-  todo: 'Por hacer',
-  in_progress: 'En curso',
-  done: 'Hecho',
-};
+export const WORKFLOW_CATEGORY_LABEL_MESSAGES = defineMessages<
+  Readonly<Record<WorkflowCategory, string>>
+>(
+  {
+    todo: 'Por hacer',
+    in_progress: 'En curso',
+    done: 'Hecho',
+  },
+  {
+    todo: 'To do',
+    in_progress: 'In progress',
+    done: 'Done',
+  },
+);
+
+/** Spanish category labels, kept for callers that render outside a language context. */
+export const WORKFLOW_CATEGORY_LABELS: Readonly<Record<WorkflowCategory, string>> =
+  WORKFLOW_CATEGORY_LABEL_MESSAGES.es;
 
 /** Status as embedded in an issue or a transition. */
 export interface WorkflowStatusRef {

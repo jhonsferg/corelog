@@ -1,50 +1,31 @@
 import type { ImportJob, ImportJobStatus, ImportSource } from '@corelog/core';
 
+import { IMPORT_FLOW_MESSAGES } from './import-flow.messages';
+
 /** Largest file the server accepts. */
 export const MAX_IMPORT_BYTES = 10 * 1024 * 1024;
+
+export type ImportFlowTexts = typeof IMPORT_FLOW_MESSAGES.es;
 
 export interface ImportSourceInfo {
   /** Name shown on the choice. */
   readonly label: string;
-  /** How to export the file from that tool, in Spanish. */
+  /** How to export the file from that tool, in Spanish; the pages show the current language. */
   readonly howTo: string;
   /** Extension of the file the tool produces. */
   readonly extension: 'csv' | 'json';
 }
 
+const SPANISH = IMPORT_FLOW_MESSAGES.es;
+
 /** What the person needs to know for each tool. The generic CSV stays the default. */
 export const IMPORT_SOURCES: Readonly<Record<ImportSource, ImportSourceInfo>> = {
-  csv: {
-    label: 'CSV genérico',
-    howTo: 'Cualquier herramienta que exporte CSV con los títulos en la primera fila.',
-    extension: 'csv',
-  },
-  jira: {
-    label: 'Jira',
-    howTo: 'En Jira, en la búsqueda de incidencias, exporta a «CSV (todos los campos)».',
-    extension: 'csv',
-  },
-  trello: {
-    label: 'Trello',
-    howTo:
-      'En Trello, abre el menú del tablero, elige Imprimir y exportar, y luego «Exportar JSON».',
-    extension: 'json',
-  },
-  linear: {
-    label: 'Linear',
-    howTo: 'En Linear, exporta las incidencias a CSV desde la vista de incidencias.',
-    extension: 'csv',
-  },
-  asana: {
-    label: 'Asana',
-    howTo: 'En Asana, abre el proyecto, elige Exportar/Imprimir y descarga el CSV.',
-    extension: 'csv',
-  },
-  clickup: {
-    label: 'ClickUp',
-    howTo: 'En ClickUp, abre la lista, elige Exportar y después CSV.',
-    extension: 'csv',
-  },
+  csv: { label: SPANISH.genericCsv, howTo: SPANISH.howTo.csv, extension: 'csv' },
+  jira: { label: 'Jira', howTo: SPANISH.howTo.jira, extension: 'csv' },
+  trello: { label: 'Trello', howTo: SPANISH.howTo.trello, extension: 'json' },
+  linear: { label: 'Linear', howTo: SPANISH.howTo.linear, extension: 'csv' },
+  asana: { label: 'Asana', howTo: SPANISH.howTo.asana, extension: 'csv' },
+  clickup: { label: 'ClickUp', howTo: SPANISH.howTo.clickup, extension: 'csv' },
 };
 
 /** Value of the file input's accept attribute for a source. */
@@ -52,18 +33,22 @@ export function acceptFor(source: ImportSource): string {
   return IMPORT_SOURCES[source].extension === 'json' ? '.json,application/json' : '.csv,text/csv';
 }
 
-/** Message for a file that cannot be imported from `source`, or null when it can be uploaded. */
+/**
+ * Message for a file that cannot be imported from `source`, or null when it can be uploaded. The texts
+ * default to Spanish; the pages pass the ones of the current language.
+ */
 export function checkImportFile(
   file: Pick<File, 'name' | 'size'>,
   source: ImportSource = 'csv',
+  texts: ImportFlowTexts = SPANISH,
 ): string | null {
   if (IMPORT_SOURCES[source].extension === 'json') {
-    if (!/\.json$/i.test(file.name)) return 'El archivo debe ser un JSON (extensión .json).';
+    if (!/\.json$/i.test(file.name)) return texts.notJson;
   } else if (!/\.(csv|txt)$/i.test(file.name)) {
-    return 'El archivo debe ser un CSV (extensión .csv).';
+    return texts.notCsv;
   }
-  if (file.size === 0) return 'El archivo está vacío.';
-  if (file.size > MAX_IMPORT_BYTES) return 'El archivo supera el máximo de 10 MiB.';
+  if (file.size === 0) return texts.empty;
+  if (file.size > MAX_IMPORT_BYTES) return texts.tooLarge(formatBytes(MAX_IMPORT_BYTES));
   return null;
 }
 
@@ -92,14 +77,6 @@ export function progressPercent(
   if (job.totalRows <= 0) return 0;
   return Math.min(100, Math.round((job.processedRows / job.totalRows) * 100));
 }
-
-export const STATUS_TEXT: Readonly<Record<ImportJobStatus, string>> = {
-  queued: 'En cola',
-  validating: 'Preparando',
-  running: 'Importando',
-  done: 'Terminada',
-  failed: 'Con errores',
-};
 
 /**
  * Search that lists what an import created: the project's issues created since the job started. The window is

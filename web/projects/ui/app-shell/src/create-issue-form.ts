@@ -32,13 +32,10 @@ import {
   FieldLayoutItem,
   Issue,
   IssueStore,
-  UNSAVED_CANCEL_TEXT,
-  UNSAVED_CONFIRM_TEXT,
-  UNSAVED_DESCRIPTION,
-  UNSAVED_TITLE,
   UserDirectoryApiService,
   createIssueDraftForm,
   injectIssueCatalogOptions,
+  injectMessages,
   issueKeyOf,
   issuePath,
   toMentionUsers,
@@ -55,6 +52,8 @@ import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { Observable, catchError, firstValueFrom, map, of, switchMap } from 'rxjs';
+
+import { CREATE_ISSUE_FORM_MESSAGES } from './create-issue-form.messages';
 
 /** Storage key of the project an issue was last created in. */
 export const LAST_CREATE_PROJECT_KEY = 'corelog.create-issue.project';
@@ -114,22 +113,20 @@ export class CreateIssueForm {
   });
   protected readonly typeOptions = this.catalog.typeOptions;
   protected readonly priorityOptions = this.catalog.priorityOptions;
-  protected readonly summaryMessages = {
-    required: 'Escribe un resumen.',
-    minlength: `El resumen debe tener al menos ${ISSUE_SUMMARY_MIN_LENGTH} caracteres.`,
-    maxlength: `El resumen no puede superar ${ISSUE_SUMMARY_MAX_LENGTH} caracteres.`,
-  };
-  protected readonly descriptionMessages = {
-    required: 'Describe la incidencia.',
-    minlength: `La descripción debe tener al menos ${ISSUE_DESCRIPTION_MIN_LENGTH} caracteres.`,
-  };
-  protected readonly projectMessages = { required: 'Elige un proyecto.' };
+  protected readonly t = injectMessages(CREATE_ISSUE_FORM_MESSAGES);
+  protected readonly summaryMessages = computed(() => ({
+    required: this.t().summaryRequired,
+    minlength: this.t().summaryMin(ISSUE_SUMMARY_MIN_LENGTH),
+    maxlength: this.t().summaryMax(ISSUE_SUMMARY_MAX_LENGTH),
+  }));
+  protected readonly descriptionMessages = computed(() => ({
+    required: this.t().descriptionRequired,
+    minlength: this.t().descriptionMin(ISSUE_DESCRIPTION_MIN_LENGTH),
+  }));
+  protected readonly projectMessages = computed(() => ({
+    required: this.t().projectRequired,
+  }));
   protected readonly summaryMaxLength = ISSUE_SUMMARY_MAX_LENGTH;
-
-  protected readonly unsavedTitle = UNSAVED_TITLE;
-  protected readonly unsavedDescription = UNSAVED_DESCRIPTION;
-  protected readonly unsavedConfirm = UNSAVED_CONFIRM_TEXT;
-  protected readonly unsavedCancel = UNSAVED_CANCEL_TEXT;
 
   protected readonly submitted = signal(false);
   protected readonly submitting = signal(false);
@@ -189,7 +186,7 @@ export class CreateIssueForm {
   );
 
   protected readonly heading = computed(() =>
-    this.created() ? 'Incidencia creada' : 'Crear incidencia',
+    this.created() ? this.t().createdHeading : this.t().heading,
   );
   protected readonly createdKey = computed(() => {
     const issue = this.created();
@@ -277,7 +274,7 @@ export class CreateIssueForm {
       (field) => field.required && this.isEmpty(this.customValues()[field.fieldId ?? '']),
     );
     if (missing) {
-      this.serverError.set(`Completa el campo «${missing.name}».`);
+      this.serverError.set(this.t().missingField(missing.name));
       return;
     }
 
@@ -302,12 +299,12 @@ export class CreateIssueForm {
         next: (issue) => {
           this.submitting.set(false);
           this.storage.setItem(LAST_CREATE_PROJECT_KEY, values.projectId);
-          this.notify.success(`Incidencia ${issueKeyOf(issue)} creada`);
+          this.notify.success(this.t().created(issueKeyOf(issue)));
           this.created.set(issue);
         },
         error: (error: unknown) => {
           this.submitting.set(false);
-          this.serverError.set(toastCopyOf(error, 'No se pudo crear la incidencia.').detail);
+          this.serverError.set(toastCopyOf(error, this.t().createFailed).detail);
         },
       });
   }
@@ -347,7 +344,7 @@ export class CreateIssueForm {
   private assign(issue: Issue, assigneeId: string): Observable<Issue> {
     return this.issues.assign(issue.id, assigneeId).pipe(
       catchError(() => {
-        this.notify.info('La incidencia se creó, pero no se pudo asignar.');
+        this.notify.info(this.t().assignFailed);
         return of(issue);
       }),
     );

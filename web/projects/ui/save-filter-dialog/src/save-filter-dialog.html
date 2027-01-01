@@ -1,27 +1,27 @@
 <app-dialog
   size="sm"
-  heading="Guardar filtro"
-  subtitle="Ponle un nombre para volver a usarlo cuando quieras."
+  [heading]="t().heading"
+  [subtitle]="t().subtitle"
   [open]="open()"
   (closeRequested)="closeRequested.emit()"
 >
   <form class="save-filter-dialog" (ngSubmit)="submit()">
     @if (current()) {
       <fieldset class="save-filter-dialog__choice">
-        <legend class="save-filter-dialog__legend">Qué hacer</legend>
+        <legend class="save-filter-dialog__legend">{{ t().choice }}</legend>
         <label class="save-filter-dialog__radio">
           <input type="radio" name="mode" [checked]="replace()" (change)="setReplace(true)" />
-          Actualizar el filtro actual
+          {{ t().replace }}
         </label>
         <label class="save-filter-dialog__radio">
           <input type="radio" name="mode" [checked]="!replace()" (change)="setReplace(false)" />
-          Guardar como filtro nuevo
+          {{ t().createNew }}
         </label>
       </fieldset>
     }
 
     <label class="save-filter-dialog__field">
-      <span class="save-filter-dialog__label">Nombre</span>
+      <span class="save-filter-dialog__label">{{ t().name }}</span>
       <input
         pInputText
         data-autofocus
@@ -34,7 +34,7 @@
     </label>
 
     <label class="save-filter-dialog__field">
-      <span class="save-filter-dialog__label">Descripción (opcional)</span>
+      <span class="save-filter-dialog__label">{{ t().description }}</span>
       <textarea
         pTextarea
         rows="2"
@@ -49,10 +49,15 @@
     }
   </form>
 
-  <p-button dialogFooter label="Cancelar" severity="secondary" (onClick)="closeRequested.emit()" />
   <p-button
     dialogFooter
-    label="Guardar"
+    [label]="t().cancel"
+    severity="secondary"
+    (onClick)="closeRequested.emit()"
+  />
+  <p-button
+    dialogFooter
+    [label]="t().save"
     data-testid="filter-save"
     [disabled]="!valid()"
     [loading]="busy()"

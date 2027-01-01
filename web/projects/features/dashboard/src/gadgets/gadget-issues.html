@@ -7,7 +7,7 @@
         <table class="gadget-issues__table">
           <caption class="gadget-issues__caption">
             {{
-              title()
+              title() ?? t().issues
             }}
           </caption>
           <thead>
@@ -52,7 +52,7 @@
                         {{ row.type }}
                       }
                       @case ('assignee') {
-                        {{ row.assignee || 'Sin asignar' }}
+                        {{ row.assignee || t().unassigned }}
                       }
                       @case ('due') {
                         <span [class.gadget-issues__overdue]="overdue(row)">{{
@@ -71,9 +71,7 @@
         </table>
       </div>
       @if (list.total > list.items.length) {
-        <p class="gadget-issues__more">
-          Mostrando {{ list.items.length }} de {{ list.total }} incidencias.
-        </p>
+        <p class="gadget-issues__more">{{ t().showing(list.items.length, list.total) }}</p>
       }
     </div>
   }

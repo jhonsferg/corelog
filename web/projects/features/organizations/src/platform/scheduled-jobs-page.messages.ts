@@ -1,0 +1,38 @@
+import { defineMessages } from '@corelog/core';
+
+export const SCHEDULED_JOBS_PAGE_MESSAGES = defineMessages(
+  {
+    title: 'Trabajos programados',
+    subtitle: 'Tareas que la plataforma ejecuta sola y el resultado de su última ejecución.',
+    autoRefreshLabel: 'Actualizar automáticamente',
+    refreshEvery: (seconds: number) => `Actualizar cada ${seconds} s`,
+    autoActive: 'Actualización automática activa',
+    refresh: 'Actualizar',
+    stale: 'No se pudo actualizar; se muestran los últimos datos.',
+    noRuns: 'Sin ejecuciones',
+    colName: 'Trabajo',
+    colStatus: 'Última ejecución',
+    colSchedule: 'Frecuencia',
+    colStarted: 'Empezó',
+    colDuration: 'Duración',
+    colSuccess: 'Último éxito',
+    colError: 'Error',
+  },
+  {
+    title: 'Scheduled jobs',
+    subtitle: 'Tasks the platform runs on its own and the result of their last run.',
+    autoRefreshLabel: 'Refresh automatically',
+    refreshEvery: (seconds: number) => `Refresh every ${seconds} s`,
+    autoActive: 'Automatic refresh active',
+    refresh: 'Refresh',
+    stale: 'The refresh failed; the latest data is shown.',
+    noRuns: 'No runs',
+    colName: 'Job',
+    colStatus: 'Last run',
+    colSchedule: 'Frequency',
+    colStarted: 'Started',
+    colDuration: 'Duration',
+    colSuccess: 'Last success',
+    colError: 'Error',
+  },
+);

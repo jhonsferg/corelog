@@ -16,14 +16,22 @@ import { FavoritesApiService } from '../services/api/favorites-api.service';
 import { toGadgetInputs } from '../utils/gadget-layout';
 import { AsyncState } from './async-state';
 import { resetOnLogout } from './session-scoped';
+import { LanguageService, defineMessages } from '../i18n/language.service';
 
-const MESSAGE_LIST_FAILED = 'No se pudieron cargar los paneles. Intenta de nuevo.';
-const MESSAGE_LOAD_FAILED = 'No se pudo cargar el panel. Intenta de nuevo.';
+const MESSAGE_LIST_FAILED = defineMessages(
+  'No se pudieron cargar los paneles. Intenta de nuevo.',
+  'The dashboards could not be loaded. Try again.',
+);
+const MESSAGE_LOAD_FAILED = defineMessages(
+  'No se pudo cargar el panel. Intenta de nuevo.',
+  'The dashboard could not be loaded. Try again.',
+);
 
 /** Dashboards of the signed-in user: the list for the manager and the dashboard in view. */
 @Injectable({ providedIn: 'root' })
 export class DashboardV2Store {
   private readonly api = inject(DashboardV2ApiService);
+  private readonly language = inject(LanguageService);
   private readonly favoritesApi = inject(FavoritesApiService);
 
   readonly page = new AsyncState<DashboardPage>();
@@ -33,8 +41,12 @@ export class DashboardV2Store {
   readonly saving = this.savingState.asReadonly();
 
   readonly items = computed(() => this.page.value()?.items ?? []);
-  readonly listError = computed(() => (this.page.error() ? MESSAGE_LIST_FAILED : null));
-  readonly loadError = computed(() => (this.current.error() ? MESSAGE_LOAD_FAILED : null));
+  readonly listError = computed(() =>
+    this.page.error() ? MESSAGE_LIST_FAILED[this.language.language()] : null,
+  );
+  readonly loadError = computed(() =>
+    this.current.error() ? MESSAGE_LOAD_FAILED[this.language.language()] : null,
+  );
   /** The dashboard is not visible to the viewer (or does not exist). */
   readonly notFound = computed(() => this.current.error()?.status === 404);
 

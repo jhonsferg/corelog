@@ -1,12 +1,12 @@
 <app-section
-  title="Enlaces de invitación"
-  description="Este enlace solo se muestra una vez. Cópialo y compártelo ahora. Si lo pierdes, reenvía la invitación para generar uno nuevo; el anterior dejará de funcionar."
-  ariaLabel="Enlaces de invitación"
+  [title]="t().title"
+  [description]="t().description"
+  [ariaLabel]="t().title"
   class="invite-links-panel"
 >
   <p-button
     appSectionActions
-    label="Ocultar"
+    [label]="t().hide"
     [text]="true"
     type="button"
     (onClick)="dismissed.emit()"
@@ -18,17 +18,17 @@
           <strong class="invite-links-panel__email">{{ invitation.email }}</strong>
           <app-lozenge tone="neutral">{{ roleLabel(invitation.role) }}</app-lozenge>
         </div>
-        <code class="invite-links-panel__url" [attr.aria-label]="'Enlace de ' + invitation.email">{{
+        <code class="invite-links-panel__url" [attr.aria-label]="t().linkOf(invitation.email)">{{
           invitation.acceptUrl
         }}</code>
         <p-button
-          appTooltip="Copiar el enlace al portapapeles"
+          [appTooltip]="t().copyTooltip"
           icon="pi pi-copy"
-          label="Copiar"
+          [label]="t().copy"
           severity="secondary"
           [outlined]="true"
           type="button"
-          [ariaLabel]="'Copiar enlace de ' + invitation.email"
+          [ariaLabel]="t().copyLinkOf(invitation.email)"
           (onClick)="copy(invitation.acceptUrl)"
         />
       </li>

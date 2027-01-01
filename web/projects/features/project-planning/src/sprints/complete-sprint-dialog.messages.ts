@@ -1,0 +1,41 @@
+import { defineMessages } from '@corelog/core';
+
+export const COMPLETE_SPRINT_DIALOG_MESSAGES = defineMessages(
+  {
+    heading: 'Completar sprint',
+    summaryAria: 'Resumen del sprint',
+    doneOne: 'terminada',
+    donePlural: 'terminadas',
+    notDone: 'sin terminar',
+    question: '¿Qué hacemos con las incidencias sin terminar?',
+    toBacklog: 'Devolverlas al backlog',
+    toSprint: 'Pasarlas a otro sprint planificado',
+    noPlanned: 'No hay sprints planificados.',
+    targetSprint: 'Sprint de destino',
+    toNewSprint: 'Crear un sprint nuevo con ellas',
+    newSprintName: 'Nombre del sprint nuevo',
+    newSprintPlaceholder: 'Se propone el siguiente nombre',
+    allDone:
+      'Todas las incidencias del sprint están terminadas. Al completarlo quedará cerrado con su informe.',
+    cancel: 'Cancelar',
+    complete: 'Completar sprint',
+  },
+  {
+    heading: 'Complete sprint',
+    summaryAria: 'Sprint summary',
+    doneOne: 'done',
+    donePlural: 'done',
+    notDone: 'not done',
+    question: 'What do we do with the issues that are not done?',
+    toBacklog: 'Send them back to the backlog',
+    toSprint: 'Move them to another planned sprint',
+    noPlanned: 'There are no planned sprints.',
+    targetSprint: 'Target sprint',
+    toNewSprint: 'Create a new sprint with them',
+    newSprintName: 'New sprint name',
+    newSprintPlaceholder: 'The next name is suggested',
+    allDone: 'All the issues of the sprint are done. Completing it closes it with its report.',
+    cancel: 'Cancel',
+    complete: 'Complete sprint',
+  },
+);

@@ -20,13 +20,16 @@ import {
   OrganizationStore,
   OrgRole,
   canUseOwnerDangerZone,
+  injectMessages,
 } from '@corelog/core';
 import { ConfirmDangerModal } from '@corelog/ui/confirm-danger-modal';
 import { ConfirmModal } from '@corelog/ui/confirm-modal';
 import { Section } from '@corelog/ui/section';
 import { SelectField } from '@corelog/ui/select-field';
 
+import { ADMIN_ERROR_MESSAGES } from '../shared/admin-error.messages';
 import { adminErrorMessage, isLastOwnerError } from '../shared/admin-error-message';
+import { ORG_DANGER_ZONE_MESSAGES } from './org-danger-zone.messages';
 
 /** Danger zone: leave for everyone, transfer ownership and delete for owners only. */
 @Component({
@@ -49,6 +52,9 @@ export class OrgDangerZone {
   readonly role = input<OrgRole | null>(null);
   /** Members of the organization; only owners need them (transfer target list). */
   readonly members = input<readonly OrganizationMember[]>([]);
+
+  protected readonly t = injectMessages(ORG_DANGER_ZONE_MESSAGES);
+  private readonly adminTexts = injectMessages(ADMIN_ERROR_MESSAGES);
 
   protected readonly isOwner = computed(() => canUseOwnerDangerZone(this.role()));
   protected readonly leaveOpen = signal(false);
@@ -83,7 +89,7 @@ export class OrgDangerZone {
           this.busy.set(false);
           this.leaveOpen.set(false);
           this.orgs.fetchOrgs();
-          this.notify.success(`Has salido de ${org.name}`);
+          this.notify.success(this.t().leftOrganization(org.name));
           this.assign('/');
         },
         error: (error: unknown) => {
@@ -91,8 +97,8 @@ export class OrgDangerZone {
           this.leaveOpen.set(false);
           this.notify.error(
             isLastOwnerError(error)
-              ? 'No puedes salir: eres el último propietario. Transfiere la propiedad antes de salir.'
-              : adminErrorMessage(error, 'No se pudo salir de la organización.'),
+              ? this.t().leaveLastOwner
+              : adminErrorMessage(error, this.t().leaveFallback, this.adminTexts()),
           );
         },
       });
@@ -111,12 +117,12 @@ export class OrgDangerZone {
           this.transferOpen.set(false);
           this.transferTarget.set(null);
           this.orgs.fetchOrgs();
-          this.notify.success(`Propiedad transferida a ${target.name}. Ahora eres administrador.`);
+          this.notify.success(this.t().transferred(target.name));
         },
         error: (error: unknown) => {
           this.busy.set(false);
           this.transferOpen.set(false);
-          this.notify.error(adminErrorMessage(error, 'No se pudo transferir la propiedad.'));
+          this.notify.error(adminErrorMessage(error, this.t().transferFallback, this.adminTexts()));
         },
       });
   }
@@ -132,13 +138,13 @@ export class OrgDangerZone {
           this.busy.set(false);
           this.deleteOpen.set(false);
           this.orgs.fetchOrgs();
-          this.notify.success('Organización eliminada');
+          this.notify.success(this.t().deleted);
           this.assign('/');
         },
         error: (error: unknown) => {
           this.busy.set(false);
           this.deleteOpen.set(false);
-          this.notify.error(adminErrorMessage(error, 'No se pudo eliminar la organización.'));
+          this.notify.error(adminErrorMessage(error, this.t().deleteFallback, this.adminTexts()));
         },
       });
   }

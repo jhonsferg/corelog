@@ -7,7 +7,10 @@ import {
   input,
   viewChild,
 } from '@angular/core';
+import { injectMessages } from '@corelog/core';
+
 import type { MeetingTile } from '../meeting-call';
+import { MEETING_TILE_MESSAGES } from './meeting-tile.messages';
 
 /**
  * One square of the video grid: the camera or the shared screen of a participant. The LiveKit
@@ -36,10 +39,11 @@ export class MeetingTileView {
   private readonly videoTrack = computed(() => this.tile().video);
   private readonly audioTrack = computed(() => this.tile().audio);
 
+  protected readonly t = injectMessages(MEETING_TILE_MESSAGES);
   protected readonly label = computed(() => {
     const { name, kind, isLocal } = this.tile();
-    if (kind === 'screen') return `Pantalla de ${name}`;
-    return isLocal ? `${name} (tú)` : name;
+    if (kind === 'screen') return this.t().screen(name);
+    return isLocal ? this.t().you(name) : name;
   });
   protected readonly initial = computed(
     () => this.tile().name.trim().charAt(0).toUpperCase() || '?',

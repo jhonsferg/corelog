@@ -7,10 +7,12 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { WorkflowTemplate, WorkflowTemplateId } from '@corelog/core';
+import { WorkflowTemplate, WorkflowTemplateId, injectMessages } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
+
+import { TEMPLATES_DIALOG_MESSAGES } from './templates-dialog.messages';
 
 /** Lists the workflow templates and asks for confirmation before one replaces the project workflow. */
 @Component({
@@ -32,6 +34,7 @@ export class WorkflowTemplatesDialog {
   readonly closeRequested = output<void>();
   readonly retry = output<void>();
 
+  protected readonly t = injectMessages(TEMPLATES_DIALOG_MESSAGES);
   protected readonly choice = signal<WorkflowTemplateId | null>(null);
 
   constructor() {

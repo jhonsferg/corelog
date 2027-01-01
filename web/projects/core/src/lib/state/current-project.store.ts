@@ -1,7 +1,8 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { tap } from 'rxjs';
 
-import { ProjectNavItem, buildProjectNav } from '../config/project-nav';
+import { ProjectNavItem, PROJECT_NAV_MESSAGES, buildProjectNav } from '../config/project-nav';
+import { LanguageService } from '../i18n/language.service';
 import { EffectivePermissions, EffectiveRole, Project } from '../models';
 import { ProjectApiService } from '../services/api/project-api.service';
 import { ProjectPermissionsApiService } from '../services/api/project-permissions-api.service';
@@ -18,6 +19,7 @@ import { resetOnLogout } from './session-scoped';
 export class CurrentProjectStore {
   private readonly api = inject(ProjectApiService);
   private readonly permissionsApi = inject(ProjectPermissionsApiService);
+  private readonly language = inject(LanguageService);
 
   private readonly projectRead = new AsyncState<Project>();
   private readonly permissionsRead = new AsyncState<EffectivePermissions>();
@@ -53,8 +55,10 @@ export class CurrentProjectStore {
     const project = this.project();
     if (!project) return [];
     const permissions = this.permissions();
-    return buildProjectNav(project, (permission) =>
-      permissions ? permissions.permissions.includes(permission) : true,
+    return buildProjectNav(
+      project,
+      (permission) => (permissions ? permissions.permissions.includes(permission) : true),
+      PROJECT_NAV_MESSAGES[this.language.language()],
     );
   });
 

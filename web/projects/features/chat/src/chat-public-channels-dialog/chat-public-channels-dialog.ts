@@ -9,7 +9,12 @@ import {
   untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ChatApiService, type ChatPublicChannel, OrganizationStore } from '@corelog/core';
+import {
+  ChatApiService,
+  OrganizationStore,
+  injectMessages,
+  type ChatPublicChannel,
+} from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { EmptyState } from '@corelog/ui/empty-state';
 import { ErrorState } from '@corelog/ui/error-state';
@@ -19,6 +24,7 @@ import { InputText } from 'primeng/inputtext';
 import { Subscription } from 'rxjs';
 
 import { ChatStore } from '../chat-store';
+import { PUBLIC_CHANNELS_MESSAGES } from './chat-public-channels-dialog.messages';
 
 /** Pause after the last key before the search is sent. */
 export const SEARCH_DEBOUNCE_MS = 300;
@@ -40,6 +46,7 @@ export class ChatPublicChannelsDialog {
   private readonly api = inject(ChatApiService);
   private readonly store = inject(ChatStore);
   private readonly organizations = inject(OrganizationStore);
+  protected readonly t = injectMessages(PUBLIC_CHANNELS_MESSAGES);
   private request?: Subscription;
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
 

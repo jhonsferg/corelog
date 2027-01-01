@@ -1,3 +1,6 @@
+import { currentLanguage, defineMessages } from '../i18n/language.service';
+const NOTE_UNTITLED = defineMessages('Nota sin título', 'Untitled note');
+
 /** Colors a note can take. The first one is the default. */
 export const NOTE_COLORS = [
   'yellow',
@@ -112,7 +115,7 @@ function stripMarkdown(text: string): string {
 export function noteHeadline(note: Pick<Note, 'title' | 'body'>): string {
   if (note.title.trim()) return note.title.trim();
   const body = stripMarkdown(note.body);
-  if (!body) return 'Nota sin título';
+  if (!body) return NOTE_UNTITLED[currentLanguage()];
   return body.length > 60 ? `${body.slice(0, 60).trimEnd()}…` : body;
 }
 

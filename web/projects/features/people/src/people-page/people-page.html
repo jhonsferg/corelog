@@ -1,12 +1,12 @@
 <app-page-container variant="wide" pageName="people" [ready]="ready()" [fill]="true">
-  <app-page-header banner="teams" title="Personas" [subtitle]="subtitle()" />
+  <app-page-header banner="teams" [title]="t().title" [subtitle]="subtitle()" />
 
   <app-toolbar>
     <div appToolbarLeft class="people-page__search">
       <app-search-input
         [(value)]="query"
-        [placeholder]="'Buscar por nombre o correo'"
-        [ariaLabel]="'Buscar personas'"
+        [placeholder]="t().searchPlaceholder"
+        [ariaLabel]="t().searchAria"
       />
     </div>
   </app-toolbar>

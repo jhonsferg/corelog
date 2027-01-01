@@ -1,14 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
+import { INVITE_ROWS_MESSAGES } from './invite-rows.messages';
 import { validateInviteRows } from './invite-rows';
+
+const es = INVITE_ROWS_MESSAGES.es;
 
 describe('validateInviteRows', () => {
   it('ignores empty rows and keeps the order and roles of the valid ones', () => {
-    const result = validateInviteRows([
-      { id: 1, email: ' ana@example.com ', role: 'admin' },
-      { id: 2, email: '', role: 'guest' },
-      { id: 3, email: 'luis@example.com', role: 'member' },
-    ]);
+    const result = validateInviteRows(
+      [
+        { id: 1, email: ' ana@example.com ', role: 'admin' },
+        { id: 2, email: '', role: 'guest' },
+        { id: 3, email: 'luis@example.com', role: 'member' },
+      ],
+      es,
+    );
     expect(result.errors).toEqual({});
     expect(result.items).toEqual([
       { email: 'ana@example.com', role: 'admin' },
@@ -17,22 +23,25 @@ describe('validateInviteRows', () => {
   });
 
   it('reports invalid emails on their row', () => {
-    const result = validateInviteRows([{ id: 7, email: 'sin-arroba', role: 'member' }]);
+    const result = validateInviteRows([{ id: 7, email: 'sin-arroba', role: 'member' }], es);
     expect(result.items).toEqual([]);
     expect(result.errors).toEqual({ 7: 'Introduce un correo electrónico válido' });
   });
 
   it('reports a repeated email on the second row, ignoring case', () => {
-    const result = validateInviteRows([
-      { id: 1, email: 'ana@example.com', role: 'member' },
-      { id: 2, email: 'ANA@example.com', role: 'guest' },
-    ]);
+    const result = validateInviteRows(
+      [
+        { id: 1, email: 'ana@example.com', role: 'member' },
+        { id: 2, email: 'ANA@example.com', role: 'guest' },
+      ],
+      es,
+    );
     expect(result.items).toEqual([{ email: 'ana@example.com', role: 'member' }]);
     expect(result.errors).toEqual({ 2: 'Este correo ya está en la lista' });
   });
 
   it('returns no items for an all-empty list', () => {
-    expect(validateInviteRows([{ id: 1, email: '  ', role: 'member' }])).toEqual({
+    expect(validateInviteRows([{ id: 1, email: '  ', role: 'member' }], es)).toEqual({
       items: [],
       errors: {},
     });

@@ -2,21 +2,21 @@
   <div class="recurrence-editor__row">
     <app-select-field
       class="recurrence-editor__frequency"
-      ariaLabel="Repetición"
-      [options]="frequencies"
+      [ariaLabel]="t().repeat"
+      [options]="frequencyOptions()"
       [ngModel]="value().freq"
       (ngModelChange)="setFrequency($event)"
     />
     @if (repeats()) {
       <label class="recurrence-editor__interval">
-        <span>Cada</span>
+        <span>{{ t().every }}</span>
         <input
           class="recurrence-editor__number"
           type="number"
           inputmode="numeric"
           min="1"
           [attr.max]="maxInterval"
-          aria-label="Intervalo de repetición"
+          [attr.aria-label]="t().interval"
           [value]="value().interval"
           (change)="setInterval($any($event.target).value)"
         />
@@ -26,8 +26,8 @@
   </div>
 
   @if (value().freq === 'WEEKLY') {
-    <div class="recurrence-editor__days" role="group" aria-label="Días de la semana">
-      @for (day of weekdays; track day.code) {
+    <div class="recurrence-editor__days" role="group" [attr.aria-label]="t().weekdaysGroup">
+      @for (day of weekdayChoices(); track day.code) {
         <button
           type="button"
           class="recurrence-editor__day"
@@ -45,7 +45,7 @@
 
   @if (repeats()) {
     <fieldset class="recurrence-editor__end">
-      <legend class="recurrence-editor__legend">Termina</legend>
+      <legend class="recurrence-editor__legend">{{ t().ends }}</legend>
       <label class="recurrence-editor__choice">
         <input
           type="radio"
@@ -53,7 +53,7 @@
           [checked]="endKind() === 'never'"
           (change)="setEndKind('never')"
         />
-        Nunca
+        {{ t().never }}
       </label>
       <label class="recurrence-editor__choice">
         <input
@@ -62,20 +62,20 @@
           [checked]="endKind() === 'count'"
           (change)="setEndKind('count')"
         />
-        Después de
+        {{ t().after }}
         <input
           class="recurrence-editor__number"
           type="number"
           inputmode="numeric"
           min="1"
           [attr.max]="maxCount"
-          aria-label="Número de repeticiones"
+          [attr.aria-label]="t().countLabel"
           data-testid="recurrence-count"
           [disabled]="endKind() !== 'count'"
           [value]="count()"
           (change)="setCount($any($event.target).value)"
         />
-        veces
+        {{ t().times }}
       </label>
       <label class="recurrence-editor__choice">
         <input
@@ -84,10 +84,10 @@
           [checked]="endKind() === 'until'"
           (change)="setEndKind('until')"
         />
-        El
+        {{ t().onDate }}
         <app-date-field
           class="recurrence-editor__until"
-          ariaLabel="Fecha de fin de la repetición"
+          [ariaLabel]="t().untilLabel"
           [showClear]="false"
           [disabled]="endKind() !== 'until'"
           [ngModel]="untilDate()"

@@ -1,5 +1,5 @@
 import {
-  BOARD_EXPORT_COLUMNS,
+  boardExportColumns,
   MAX_CELL_RUNES,
   MAX_ROWS,
   buildBoardExport,
@@ -30,7 +30,7 @@ describe('board export', () => {
     });
 
     expect(result.table.title).toBe('Roadmap');
-    expect(result.table.columns).toEqual(BOARD_EXPORT_COLUMNS);
+    expect(result.table.columns).toEqual(boardExportColumns());
     expect(result.table.rows).toEqual([
       ['Por hacer', 'Login', '09/03/2026', 'Urgente, Backend'],
       ['Hecho', 'Registro', '', ''],
@@ -42,7 +42,7 @@ describe('board export', () => {
   it('keeps the columns but no rows for an empty board', () => {
     const result = buildBoardExport({ name: 'Vacío', labels: [], lists: [] });
     expect(result.table.rows).toEqual([]);
-    expect(result.table.columns.length).toBe(BOARD_EXPORT_COLUMNS.length);
+    expect(result.table.columns.length).toBe(boardExportColumns().length);
   });
 
   it('leaves out label ids the board does not hold', () => {

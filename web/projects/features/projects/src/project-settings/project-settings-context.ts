@@ -7,7 +7,10 @@ import {
   ProjectPermissionsStore,
   ProjectStore,
   TeamStore,
+  injectMessages,
 } from '@corelog/core';
+
+import { SETTINGS_COPY_MESSAGES } from './settings-copy.messages';
 
 /** A person of the organization, as the settings pages show them. */
 export interface SettingsPerson {
@@ -29,6 +32,7 @@ export class ProjectSettingsContext {
   private readonly current = inject(CurrentProjectStore);
   private readonly orgApi = inject(OrganizationApiService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly copy = injectMessages(SETTINGS_COPY_MESSAGES);
 
   readonly projects = inject(ProjectStore);
   readonly permissions = inject(ProjectPermissionsStore);
@@ -105,7 +109,7 @@ export class ProjectSettingsContext {
     return (
       this.people().get(userId) ?? {
         userId,
-        name: 'Persona de la organización',
+        name: this.copy().unknownPerson,
         email: '',
         hasAvatar: false,
       }

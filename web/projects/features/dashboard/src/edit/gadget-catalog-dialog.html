@@ -1,7 +1,7 @@
 <app-dialog
   size="lg"
-  heading="Añadir un gadget"
-  subtitle="Elige qué información quieres ver en el panel."
+  [heading]="t().heading"
+  [subtitle]="t().subtitle"
   [open]="open()"
   (closeRequested)="closeRequested.emit()"
 >
@@ -35,7 +35,7 @@
   <p-button
     dialogFooter
     type="button"
-    label="Cancelar"
+    [label]="t().cancel"
     severity="secondary"
     (onClick)="closeRequested.emit()"
   />

@@ -1,4 +1,6 @@
-import { type KanbanCard } from '@corelog/core';
+import { type KanbanCard, type Language } from '@corelog/core';
+
+import { BOARD_CALENDAR_MESSAGES } from './board-calendar.messages';
 
 /** A month of the calendar. `month` runs from 1 (January) to 12. */
 export interface YearMonth {
@@ -17,24 +19,6 @@ export interface CalendarDay {
   readonly inMonth: boolean;
 }
 
-const MONTHS = [
-  'Enero',
-  'Febrero',
-  'Marzo',
-  'Abril',
-  'Mayo',
-  'Junio',
-  'Julio',
-  'Agosto',
-  'Septiembre',
-  'Octubre',
-  'Noviembre',
-  'Diciembre',
-];
-
-/** Weekday names, Monday first, as the grid shows them. */
-export const WEEKDAYS: readonly string[] = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
-
 const GRID_DAYS = 42;
 
 /** The month of a yyyy-MM-dd day. */
@@ -49,9 +33,9 @@ export function shiftMonth(ym: YearMonth, steps: number): YearMonth {
   return { year: Math.floor(index / 12), month: (((index % 12) + 12) % 12) + 1 };
 }
 
-/** The title of a month in Spanish, for example "Junio 2026". */
-export function monthTitle(ym: YearMonth): string {
-  return `${MONTHS[ym.month - 1]} ${ym.year}`;
+/** The title of a month, for example "Junio 2026" or "June 2026". */
+export function monthTitle(ym: YearMonth, language: Language = 'es'): string {
+  return `${BOARD_CALENDAR_MESSAGES[language].months[ym.month - 1]} ${ym.year}`;
 }
 
 /**

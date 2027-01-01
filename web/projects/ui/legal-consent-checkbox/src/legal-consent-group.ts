@@ -20,6 +20,7 @@ import {
   COMMUNICATIONS_SLUG,
   LegalStore,
   REQUIRED_CONSENT_SLUGS,
+  injectMessages,
   type ConsentRef,
   type LegalDocumentSummary,
 } from '@corelog/core';
@@ -27,6 +28,7 @@ import { LegalDocumentDialog } from '@corelog/ui/legal-document-dialog';
 import { Button } from 'primeng/button';
 
 import { LegalConsentCheckbox } from './legal-consent-checkbox';
+import { LEGAL_CONSENT_GROUP_MESSAGES } from './legal-consent-group.messages';
 
 export interface ConsentCopy {
   readonly slug: string;
@@ -36,37 +38,18 @@ export interface ConsentCopy {
   readonly error: string;
 }
 
-/** Wording of each checkbox, in display order. A document that the API does not publish is skipped. */
-export const CONSENT_COPY: readonly ConsentCopy[] = [
-  {
-    slug: 'privacy_policy',
-    before: 'He leído y acepto la',
-    linkLabel: 'Política de privacidad',
-    after: '',
-    error: 'Debes aceptar la política de privacidad para crear la cuenta.',
-  },
-  {
-    slug: 'data_processing',
-    before: 'Autorizo el',
-    linkLabel: 'tratamiento de mis datos personales',
-    after: 'según la política.',
-    error: 'Debes autorizar el tratamiento de tus datos personales para crear la cuenta.',
-  },
-  {
-    slug: 'terms_of_use',
-    before: 'Acepto los',
-    linkLabel: 'Términos de uso',
-    after: '',
-    error: 'Debes aceptar los términos de uso para crear la cuenta.',
-  },
-  {
-    slug: COMMUNICATIONS_SLUG,
-    before: 'Quiero recibir',
-    linkLabel: 'comunicaciones y novedades del producto',
-    after: '',
-    error: '',
-  },
+/** Slugs of the checkboxes, in display order. */
+export const CONSENT_SLUGS: readonly string[] = [
+  'privacy_policy',
+  'data_processing',
+  'terms_of_use',
+  COMMUNICATIONS_SLUG,
 ];
+
+/** Spanish wording of each checkbox, in display order. A document that the API does not publish is skipped. */
+export const CONSENT_COPY: readonly ConsentCopy[] = LEGAL_CONSENT_GROUP_MESSAGES.es.copy.map(
+  (copy, index) => ({ slug: CONSENT_SLUGS[index] ?? '', ...copy }),
+);
 
 /**
  * The consent checkboxes of the sign-up: the three required documents and the optional communications
@@ -87,6 +70,7 @@ export const CONSENT_COPY: readonly ConsentCopy[] = [
 })
 export class LegalConsentGroup implements ControlValueAccessor, Validator {
   private readonly store = inject(LegalStore);
+  protected readonly t = injectMessages(LEGAL_CONSENT_GROUP_MESSAGES);
 
   /** Shows the per-box errors (after a submit attempt). */
   readonly showErrors = input(false);
@@ -98,9 +82,13 @@ export class LegalConsentGroup implements ControlValueAccessor, Validator {
   protected readonly reading = signal<string | null>(null);
   protected readonly disabled = signal(false);
 
+  /** Wording of the checkboxes in the current language, in display order. */
+  protected readonly consentCopy = computed<readonly ConsentCopy[]>(() =>
+    this.t().copy.map((copy, index) => ({ slug: CONSENT_SLUGS[index] ?? '', ...copy })),
+  );
   /** Boxes to draw: the copy whose document the API publishes. */
   protected readonly items = computed(() =>
-    CONSENT_COPY.flatMap((copy) => {
+    this.consentCopy().flatMap((copy) => {
       const document = this.store.find(copy.slug);
       return document ? [{ copy, document }] : [];
     }),

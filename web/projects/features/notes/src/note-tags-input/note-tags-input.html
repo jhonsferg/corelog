@@ -1,5 +1,5 @@
 <div class="note-tags-input">
-  <label class="note-tags-input__label" [for]="id">Etiquetas</label>
+  <label class="note-tags-input__label" [for]="id">{{ t().label }}</label>
   <div class="note-tags-input__box">
     @for (tag of tags(); track tag) {
       <span class="note-tags-input__chip">
@@ -7,8 +7,8 @@
         <button
           type="button"
           class="note-tags-input__remove"
-          [attr.aria-label]="'Quitar la etiqueta ' + tag"
-          [appTooltip]="'Quitar ' + tag"
+          [attr.aria-label]="t().removeLabel(tag)"
+          [appTooltip]="t().remove(tag)"
           (click)="remove(tag)"
         >
           <i class="pi pi-times" aria-hidden="true"></i>
@@ -24,9 +24,7 @@
       [value]="draft()"
       [disabled]="full()"
       [attr.maxlength]="maxTagLength + 1"
-      [attr.placeholder]="
-        full() ? 'Máximo de etiquetas alcanzado' : 'Añade una etiqueta y pulsa Enter'
-      "
+      [attr.placeholder]="full() ? t().full : t().placeholder"
       [attr.aria-invalid]="error() ? 'true' : null"
       [attr.aria-describedby]="error() ? errorId : null"
       (input)="onInput($event)"
@@ -34,15 +32,15 @@
       (blur)="commit()"
     />
   </div>
-  @if (error(); as message) {
+  @if (errorText(); as message) {
     <p class="note-tags-input__error" role="alert" [id]="errorId">{{ message }}</p>
   } @else {
     <p class="note-tags-input__hint">
-      Hasta {{ maxTags }} etiquetas, de {{ maxTagLength }} caracteres.
+      {{ t().hint(maxTags, maxTagLength) }}
     </p>
   }
   @if (quickPicks().length > 0 && !full()) {
-    <div class="note-tags-input__picks" role="group" aria-label="Etiquetas existentes">
+    <div class="note-tags-input__picks" role="group" [attr.aria-label]="t().existing">
       @for (tag of quickPicks(); track tag) {
         <button type="button" class="note-tags-input__pick" (click)="add(tag)">
           <i class="pi pi-plus" aria-hidden="true"></i>{{ tag }}

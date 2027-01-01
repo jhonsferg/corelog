@@ -1,16 +1,11 @@
 import { AgileSprint, BacklogTotals, SprintStatus } from '@corelog/core';
 import { LozengeTone } from '@corelog/ui/lozenge';
 
+import { PLANNING_FORMAT_MESSAGES, PlanningFormatTexts } from './planning-format.messages';
+
 const MS_PER_DAY = 86_400_000;
 const SECONDS_PER_HOUR = 3600;
 const DEFAULT_SPRINT_DAYS = 14;
-
-/** Spanish name of each sprint state. */
-export const SPRINT_STATUS_LABELS: Readonly<Record<SprintStatus, string>> = {
-  planned: 'Planificado',
-  active: 'Activo',
-  closed: 'Cerrado',
-};
 
 export const SPRINT_STATUS_TONES: Readonly<Record<SprintStatus, LozengeTone>> = {
   planned: 'info',
@@ -51,10 +46,13 @@ export function formatDay(value: string): string {
 }
 
 /** Dates of a sprint as dd/MM/yyyy - dd/MM/yyyy, or a note when it has none. */
-export function sprintDatesOf(sprint: Pick<AgileSprint, 'startDate' | 'endDate'>): string {
+export function sprintDatesOf(
+  sprint: Pick<AgileSprint, 'startDate' | 'endDate'>,
+  texts: PlanningFormatTexts = PLANNING_FORMAT_MESSAGES.es,
+): string {
   return sprint.startDate && sprint.endDate
     ? `${formatDay(sprint.startDate)} - ${formatDay(sprint.endDate)}`
-    : 'Sin fechas';
+    : texts.noDates;
 }
 
 /** Whole days from today to the end of the sprint; negative once it passed. Null without an end date. */
@@ -69,31 +67,46 @@ export function daysLeftOf(
 }
 
 /** Text for the sprint chip: days left, last day, or overdue. */
-export function daysLeftText(days: number | null): string {
-  if (days === null) return 'Sin fecha de fin';
-  if (days < 0) return days === -1 ? 'Venció ayer' : `Venció hace ${-days} días`;
-  if (days === 0) return 'Termina hoy';
-  return days === 1 ? 'Queda 1 día' : `Quedan ${days} días`;
+export function daysLeftText(
+  days: number | null,
+  texts: PlanningFormatTexts = PLANNING_FORMAT_MESSAGES.es,
+): string {
+  if (days === null) return texts.noEndDate;
+  if (days < 0) return days === -1 ? texts.endedYesterday : texts.endedDaysAgo(-days);
+  if (days === 0) return texts.endsToday;
+  return days === 1 ? texts.oneDayLeft : texts.daysLeft(days);
 }
 
 /** Points as the planning screens write them: "8", "2,5"; empty when zero-less is wanted, use `pointsLabel`. */
-export function formatPoints(points: number): string {
-  return new Intl.NumberFormat('es', { maximumFractionDigits: 1 }).format(points);
+export function formatPoints(
+  points: number,
+  texts: PlanningFormatTexts = PLANNING_FORMAT_MESSAGES.es,
+): string {
+  return new Intl.NumberFormat(texts.locale, { maximumFractionDigits: 1 }).format(points);
 }
 
 /** "8 pts" / "1 pt". */
-export function pointsLabel(points: number): string {
-  return `${formatPoints(points)} ${points === 1 ? 'pt' : 'pts'}`;
+export function pointsLabel(
+  points: number,
+  texts: PlanningFormatTexts = PLANNING_FORMAT_MESSAGES.es,
+): string {
+  return `${formatPoints(points, texts)} ${points === 1 ? texts.point.one : texts.point.many}`;
 }
 
 /** "3 incidencias" / "1 incidencia". */
-export function issuesLabel(count: number): string {
-  return `${count} ${count === 1 ? 'incidencia' : 'incidencias'}`;
+export function issuesLabel(
+  count: number,
+  texts: PlanningFormatTexts = PLANNING_FORMAT_MESSAGES.es,
+): string {
+  return `${count} ${count === 1 ? texts.issue.one : texts.issue.many}`;
 }
 
 /** Hours of an estimate in seconds, as "2 h" or "1,5 h". Empty for no estimate. */
-export function hoursLabel(seconds: number): string {
-  return seconds > 0 ? `${formatPoints(seconds / SECONDS_PER_HOUR)} h` : '';
+export function hoursLabel(
+  seconds: number,
+  texts: PlanningFormatTexts = PLANNING_FORMAT_MESSAGES.es,
+): string {
+  return seconds > 0 ? `${formatPoints(seconds / SECONDS_PER_HOUR, texts)} ${texts.hour}` : '';
 }
 
 /** Shares of a section by status category as percentages of its points (or of its issues without points). */

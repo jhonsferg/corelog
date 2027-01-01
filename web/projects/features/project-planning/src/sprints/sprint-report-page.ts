@@ -14,6 +14,7 @@ import {
   SprintPlanStore,
   SprintReport,
   SprintReportIssue,
+  injectMessages,
   projectAccessVariantOf,
   projectPath,
 } from '@corelog/core';
@@ -29,16 +30,15 @@ import { Skeleton } from 'primeng/skeleton';
 import { map } from 'rxjs';
 
 import {
-  SPRINT_STATUS_LABELS,
   SPRINT_STATUS_TONES,
   formatDay,
   formatPoints,
   parseDay,
   sprintDatesOf,
 } from '../shared/planning-format';
+import { PLANNING_FORMAT_MESSAGES } from '../shared/planning-format.messages';
 
-const SHORT_DAY = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short' });
-const LOAD_ERROR_MESSAGE = 'No se pudo cargar el informe del sprint. Intenta de nuevo.';
+import { SPRINT_REPORT_PAGE_MESSAGES } from './sprint-report-page.messages';
 
 /** One list of the report: its title, the issues and a line explaining it. */
 interface ReportList {
@@ -49,9 +49,10 @@ interface ReportList {
   readonly points: number;
 }
 
-function shortDay(value: string): string {
+function shortDay(value: string, locale: string): string {
   const date = parseDay(value);
-  return date ? SHORT_DAY.format(date).replace('.', '') : value;
+  const format = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' });
+  return date ? format.format(date).replace('.', '') : value;
 }
 
 function pointsOf(issues: readonly SprintReportIssue[]): number {
@@ -87,7 +88,11 @@ export class SprintReportPage {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly report = this.store.report.value;
-  protected readonly loadErrorMessage = LOAD_ERROR_MESSAGE;
+  protected readonly t = injectMessages(SPRINT_REPORT_PAGE_MESSAGES);
+  private readonly planning = injectMessages(PLANNING_FORMAT_MESSAGES);
+  protected get loadErrorMessage(): string {
+    return this.t().loadError;
+  }
   private readonly sprintId = toSignal(
     this.route.paramMap.pipe(map((params) => params.get('id'))),
     {
@@ -103,7 +108,7 @@ export class SprintReportPage {
   protected readonly sprint = computed(() => this.report()?.sprint ?? null);
   protected readonly statusLabel = computed(() => {
     const sprint = this.sprint();
-    return sprint ? SPRINT_STATUS_LABELS[sprint.status] : '';
+    return sprint ? this.planning().sprintStatus[sprint.status] : '';
   });
   protected readonly statusTone = computed(() => {
     const sprint = this.sprint();
@@ -111,7 +116,7 @@ export class SprintReportPage {
   });
   protected readonly dates = computed(() => {
     const sprint = this.sprint();
-    return sprint ? sprintDatesOf(sprint) : '';
+    return sprint ? sprintDatesOf(sprint, this.planning()) : '';
   });
   protected readonly isPlanned = computed(() => this.sprint()?.status === 'planned');
   protected readonly backlogPath = computed(() => this.pathOf('backlog'));
@@ -121,27 +126,33 @@ export class SprintReportPage {
   protected readonly tiles = computed(() => {
     const report = this.report();
     if (!report) return [];
+    const texts = this.t();
+    const planning = this.planning();
     return [
       {
-        label: 'Comprometidos',
-        value: formatPoints(report.committedPoints),
-        hint: 'puntos al iniciar',
+        label: texts.committed,
+        value: formatPoints(report.committedPoints, planning),
+        hint: texts.committedHint,
       },
       {
-        label: 'Completados',
-        value: formatPoints(report.completedPoints),
-        hint: 'puntos terminados',
+        label: texts.completed,
+        value: formatPoints(report.completedPoints, planning),
+        hint: texts.completedHint,
       },
       {
-        label: 'Sin terminar',
-        value: formatPoints(report.incompletePoints),
-        hint: 'puntos pendientes',
+        label: texts.incomplete,
+        value: formatPoints(report.incompletePoints, planning),
+        hint: texts.incompleteHint,
       },
-      { label: 'Añadidos', value: formatPoints(report.addedPoints), hint: 'después de empezar' },
       {
-        label: 'Retirados',
-        value: formatPoints(report.removedPoints),
-        hint: 'puntos fuera del sprint',
+        label: texts.added,
+        value: formatPoints(report.addedPoints, planning),
+        hint: texts.addedHint,
+      },
+      {
+        label: texts.removed,
+        value: formatPoints(report.removedPoints, planning),
+        hint: texts.removedHint,
       },
     ];
   });
@@ -149,32 +160,33 @@ export class SprintReportPage {
   protected readonly lists = computed<ReportList[]>(() => {
     const report = this.report();
     if (!report) return [];
+    const texts = this.t();
     return [
       {
         id: 'completed',
-        title: 'Completadas',
-        description: 'Incidencias terminadas dentro del sprint.',
+        title: texts.completedList,
+        description: texts.completedListHelp,
         issues: report.completed,
         points: pointsOf(report.completed),
       },
       {
         id: 'incomplete',
-        title: 'Sin terminar',
-        description: 'Siguen abiertas al final del sprint.',
+        title: texts.incompleteList,
+        description: texts.incompleteListHelp,
         issues: report.incomplete,
         points: pointsOf(report.incomplete),
       },
       {
         id: 'added',
-        title: 'Añadidas después de empezar',
-        description: 'No estaban en el compromiso inicial.',
+        title: texts.addedList,
+        description: texts.addedListHelp,
         issues: report.addedAfterStart,
         points: pointsOf(report.addedAfterStart),
       },
       {
         id: 'removed',
-        title: 'Retiradas',
-        description: 'Salieron del sprint antes de cerrarlo.',
+        title: texts.removedList,
+        description: texts.removedListHelp,
         issues: report.removed,
         points: pointsOf(report.removed),
       },
@@ -182,21 +194,26 @@ export class SprintReportPage {
   });
 
   protected readonly burndownLabels = computed(() =>
-    (this.report()?.burndown ?? []).map((point) => shortDay(point.date)),
+    (this.report()?.burndown ?? []).map((point) => shortDay(point.date, this.planning().locale)),
   );
   protected readonly burndownSeries = computed<ChartCardSeries[]>(() => {
     const points = this.report()?.burndown ?? [];
+    const texts = this.t();
     const hasIdeal = points.some((point) => point.ideal !== null);
     const series: ChartCardSeries[] = [];
     if (hasIdeal) {
-      series.push({ label: 'Ideal', data: points.map((point) => point.ideal ?? 0), dashed: true });
+      series.push({
+        label: texts.ideal,
+        data: points.map((point) => point.ideal ?? 0),
+        dashed: true,
+      });
     }
-    series.push({ label: 'Restante', data: points.map((point) => point.remaining) });
-    series.push({ label: 'Alcance', data: points.map((point) => point.scope), dashed: true });
+    series.push({ label: texts.remaining, data: points.map((point) => point.remaining) });
+    series.push({ label: texts.scope, data: points.map((point) => point.scope), dashed: true });
     return series;
   });
   protected readonly burndownTable = computed<ChartTable>(() => ({
-    headers: ['Fecha', 'Restante', 'Alcance', 'Completado'],
+    headers: this.t().burndownHeaders,
     rows: (this.report()?.burndown ?? []).map((point) => [
       formatDay(point.date),
       point.remaining,
@@ -210,12 +227,12 @@ export class SprintReportPage {
   );
   protected readonly velocitySeries = computed<ChartCardSeries[]>(() => [
     {
-      label: 'Puntos completados',
+      label: this.t().velocitySeries,
       data: (this.report()?.velocity ?? []).map((entry) => entry.points),
     },
   ]);
   protected readonly velocityTable = computed<ChartTable>(() => ({
-    headers: ['Sprint', 'Puntos completados'],
+    headers: this.t().velocityHeaders,
     rows: (this.report()?.velocity ?? []).map((entry) => [entry.name, entry.points]),
   }));
 

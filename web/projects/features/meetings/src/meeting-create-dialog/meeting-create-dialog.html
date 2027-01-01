@@ -1,24 +1,24 @@
 <app-dialog
   [open]="open()"
-  heading="Nueva reunión"
-  subtitle="Crea una sala de video para tu organización."
+  [heading]="t().heading"
+  [subtitle]="t().subtitle"
   (closeRequested)="closed.emit()"
 >
   <form class="meeting-create" (ngSubmit)="submit()">
     <div class="meeting-create__field">
-      <span class="meeting-create__label" id="meeting-create-kind">Tipo</span>
+      <span class="meeting-create__label" id="meeting-create-kind">{{ t().type }}</span>
       <app-select-field
         ariaLabelledBy="meeting-create-kind"
-        [options]="kinds"
+        [options]="kinds()"
         [ngModel]="kind()"
         (ngModelChange)="kind.set($event)"
         [ngModelOptions]="{ standalone: true }"
       />
-      <p class="meeting-create__hint">{{ kindHints[kind()] }}</p>
+      <p class="meeting-create__hint">{{ kindHint(kind()) }}</p>
     </div>
 
     <label class="meeting-create__field">
-      <span class="meeting-create__label">Título</span>
+      <span class="meeting-create__label">{{ t().title }}</span>
       <input
         pInputText
         type="text"
@@ -34,7 +34,7 @@
 
     @if (kind() === 'scheduled') {
       <label class="meeting-create__field">
-        <span class="meeting-create__label">Inicio</span>
+        <span class="meeting-create__label">{{ t().start }}</span>
         <input
           pInputText
           type="datetime-local"
@@ -47,7 +47,7 @@
     }
 
     <label class="meeting-create__field">
-      <span class="meeting-create__label">Código de acceso (opcional)</span>
+      <span class="meeting-create__label">{{ t().passcode }}</span>
       <input
         pInputText
         type="password"
@@ -56,21 +56,21 @@
         (ngModelChange)="passcode.set($event)"
         [ngModelOptions]="{ standalone: true }"
       />
-      <span class="meeting-create__hint">Quien entre como invitado tendrá que escribirlo.</span>
+      <span class="meeting-create__hint">{{ t().passcodeHint }}</span>
     </label>
 
     @if (error(); as message) {
       <p class="meeting-create__error" role="alert">{{ message }}</p>
     }
     @if (!hasOrganization()) {
-      <p class="meeting-create__error" role="alert">Elige una organización para crear reuniones.</p>
+      <p class="meeting-create__error" role="alert">{{ t().needOrganization }}</p>
     }
   </form>
 
   <div class="meeting-create__footer" dialogFooter>
-    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="closed.emit()" />
+    <p-button [label]="t().cancel" severity="secondary" [text]="true" (onClick)="closed.emit()" />
     <p-button
-      label="Crear reunión"
+      [label]="t().create"
       icon="pi pi-video"
       [loading]="saving()"
       [disabled]="!canSubmit()"

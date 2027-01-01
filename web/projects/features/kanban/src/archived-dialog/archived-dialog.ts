@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { type KanbanList } from '@corelog/core';
+import { injectMessages, type KanbanList } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { Button } from 'primeng/button';
+
+import { ARCHIVED_MESSAGES } from './archived-dialog.messages';
 
 /** Archived lists and cards of a board, with the way to bring them back. */
 @Component({
@@ -20,6 +22,7 @@ export class ArchivedDialog {
   readonly cardRestored = output<{ id: string; version: number }>();
   readonly closed = output<void>();
 
+  protected readonly t = injectMessages(ARCHIVED_MESSAGES);
   protected readonly archivedLists = computed(() => this.lists().filter((list) => list.archived));
   protected readonly archivedCards = computed(() =>
     this.lists().flatMap((list) =>

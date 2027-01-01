@@ -12,10 +12,12 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { injectMessages } from '@corelog/core';
 import { Button } from 'primeng/button';
 import { Textarea } from 'primeng/textarea';
 
 import { ChatStore } from '../chat-store';
+import { CHAT_COMPOSER_MESSAGES } from './chat-composer.messages';
 
 /** Longest body of a message (the API limit, in characters). */
 export const MESSAGE_MAX_LENGTH = 4000;
@@ -34,6 +36,7 @@ export const MESSAGE_MAX_LENGTH = 4000;
 })
 export class ChatComposer {
   protected readonly store = inject(ChatStore);
+  protected readonly t = injectMessages(CHAT_COMPOSER_MESSAGES);
   protected readonly maxLength = MESSAGE_MAX_LENGTH;
   protected readonly draft = signal('');
   protected readonly canSend = computed(() => this.draft().trim() !== '' && !this.store.sending());

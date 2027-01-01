@@ -2,10 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
   COMMUNICATIONS_SLUG,
+  LanguageService,
   LegalApiService,
   LegalStore,
   NotificationService,
   asApiError,
+  injectMessages,
   type ConsentRecord,
   type LegalDocument,
   type PublishLegalPayload,
@@ -26,40 +28,16 @@ import { ToggleSwitch } from 'primeng/toggleswitch';
 import { firstValueFrom } from 'rxjs';
 
 import { formatOrgDate } from '../shared/org-format';
+import { ORG_LEGAL_PAGE_MESSAGES } from './org-legal-page.messages';
 
-const SLUGS: readonly SelectFieldOption[] = [
-  { value: 'privacy_policy', label: 'Política de privacidad' },
-  { value: 'data_processing', label: 'Tratamiento de datos personales' },
-  { value: 'terms_of_use', label: 'Términos de uso' },
-  { value: 'cookies', label: 'Política de cookies' },
-  { value: 'communications', label: 'Comunicaciones del producto' },
-];
-const SLUG_LABELS = new Map(SLUGS.map((o) => [o.value as string, o.label]));
+const SLUG_ORDER = [
+  'privacy_policy',
+  'data_processing',
+  'terms_of_use',
+  'cookies',
+  'communications',
+] as const;
 const REQUIRED_BY_DEFAULT = new Set(['privacy_policy', 'data_processing', 'terms_of_use']);
-
-const SOURCE_LABELS: Readonly<Record<string, string>> = {
-  register: 'Registro',
-  invite: 'Invitación',
-  login_reprompt: 'Nueva versión',
-  profile: 'Perfil',
-};
-
-const DOCUMENT_COLUMNS: DataTableColumn[] = [
-  { key: 'title', title: 'Documento', field: 'title', mobilePrimary: true },
-  { key: 'version', title: 'Versión vigente', field: 'version', mobilePrimary: true },
-  { key: 'effective', title: 'Vigente desde', field: 'effective' },
-  { key: 'required', title: 'Obligatorio', field: 'required' },
-  { key: 'versions', title: 'Versiones publicadas', field: 'versions' },
-];
-
-const CONSENT_COLUMNS: DataTableColumn[] = [
-  { key: 'user', title: 'Usuario', field: 'user', ellipsis: true, mobilePrimary: true },
-  { key: 'document', title: 'Documento', field: 'document', mobilePrimary: true },
-  { key: 'version', title: 'Versión', field: 'version' },
-  { key: 'date', title: 'Fecha', field: 'date' },
-  { key: 'source', title: 'Origen', field: 'source' },
-  { key: 'state', title: 'Estado', field: 'state' },
-];
 
 interface DocumentRow {
   readonly slug: string;
@@ -79,11 +57,6 @@ interface ConsentRow {
   readonly source: string;
   readonly state: string;
 }
-
-const VIEW_OPTIONS = [
-  { label: 'Editar', value: 'edit' },
-  { label: 'Vista previa', value: 'preview' },
-] as const;
 
 /**
  * Platform administration of the legal documents: the current version of each one, a publisher for a
@@ -118,11 +91,36 @@ export class OrgLegalPage {
   private readonly api = inject(LegalApiService);
   private readonly legal = inject(LegalStore);
   private readonly notifications = inject(NotificationService);
+  private readonly language = inject(LanguageService).language;
 
-  protected readonly documentColumns = DOCUMENT_COLUMNS;
-  protected readonly consentColumns = CONSENT_COLUMNS;
-  protected readonly slugOptions = SLUGS;
-  protected readonly viewOptions = VIEW_OPTIONS;
+  protected readonly t = injectMessages(ORG_LEGAL_PAGE_MESSAGES);
+
+  protected readonly slugLabels = computed(() => {
+    const slugs: Readonly<Record<string, string>> = this.t().slugs;
+    return new Map(SLUG_ORDER.map((slug) => [slug as string, slugs[slug]]));
+  });
+  protected readonly slugOptions = computed<SelectFieldOption[]>(() =>
+    SLUG_ORDER.map((slug) => ({ value: slug, label: this.slugLabels().get(slug) ?? slug })),
+  );
+  protected readonly documentColumns = computed<DataTableColumn[]>(() => [
+    { key: 'title', title: this.t().colDoc, field: 'title', mobilePrimary: true },
+    { key: 'version', title: this.t().colCurrent, field: 'version', mobilePrimary: true },
+    { key: 'effective', title: this.t().colEffective, field: 'effective' },
+    { key: 'required', title: this.t().colRequired, field: 'required' },
+    { key: 'versions', title: this.t().colVersions, field: 'versions' },
+  ]);
+  protected readonly consentColumns = computed<DataTableColumn[]>(() => [
+    { key: 'user', title: this.t().colUser, field: 'user', ellipsis: true, mobilePrimary: true },
+    { key: 'document', title: this.t().colDoc, field: 'document', mobilePrimary: true },
+    { key: 'version', title: this.t().colVersion, field: 'version' },
+    { key: 'date', title: this.t().colDate, field: 'date' },
+    { key: 'source', title: this.t().colSource, field: 'source' },
+    { key: 'state', title: this.t().colState, field: 'state' },
+  ]);
+  protected readonly viewOptions = computed(() => [
+    { label: this.t().viewEdit, value: 'edit' },
+    { label: this.t().viewPreview, value: 'preview' },
+  ]);
 
   protected readonly loading = signal(true);
   protected readonly loadError = signal<string | null>(null);
@@ -148,6 +146,7 @@ export class OrgLegalPage {
   protected readonly preparing = signal(false);
 
   protected readonly rows = computed<readonly DocumentRow[]>(() => {
+    const texts = this.t();
     const bySlug = new Map<string, LegalDocument[]>();
     for (const doc of this.versions()) bySlug.set(doc.slug, [...(bySlug.get(doc.slug) ?? []), doc]);
     return [...bySlug.entries()].map(([slug, docs]) => {
@@ -156,24 +155,26 @@ export class OrgLegalPage {
         slug,
         title: current.title,
         version: current.version,
-        effective: formatOrgDate(current.effectiveFrom),
-        required: current.required ? 'Sí' : 'No',
+        effective: formatOrgDate(current.effectiveFrom, this.language()),
+        required: current.required ? texts.yes : texts.no,
         versions: docs.length,
       };
     });
   });
 
-  protected readonly consentRows = computed<readonly ConsentRow[]>(() =>
-    this.records().map((r) => ({
+  protected readonly consentRows = computed<readonly ConsentRow[]>(() => {
+    const texts = this.t();
+    const sources: Readonly<Record<string, string>> = texts.sources;
+    return this.records().map((r) => ({
       id: r.id,
       user: r.userId,
-      document: SLUG_LABELS.get(r.slug) ?? r.slug,
+      document: this.slugLabels().get(r.slug) ?? r.slug,
       version: r.version,
-      date: formatOrgDate(r.acceptedAt),
-      source: SOURCE_LABELS[r.source] ?? r.source,
-      state: r.revokedAt ? 'Revocado' : 'Vigente',
-    })),
-  );
+      date: formatOrgDate(r.acceptedAt, this.language()),
+      source: sources[r.source] ?? r.source,
+      state: r.revokedAt ? texts.revoked : texts.current,
+    }));
+  });
 
   protected readonly nextVersion = computed(() => {
     const current = this.rows().find((r) => r.slug === this.slug());
@@ -183,18 +184,18 @@ export class OrgLegalPage {
   protected readonly canPublish = computed(
     () => this.title().trim().length > 0 && this.body().trim().length > 0,
   );
+  protected readonly nextVersionText = computed(() => this.t().nextVersionOf(this.nextVersion()));
   protected readonly confirmText = computed(() => {
-    const label = SLUG_LABELS.get(this.slug()) ?? this.slug();
-    const effect = this.required()
-      ? 'Todas las personas tendrán que aceptarla de nuevo la próxima vez que entren.'
-      : 'Es un documento opcional: nadie tendrá que aceptarlo de nuevo.';
-    return `Vas a publicar la versión ${this.nextVersion()} de «${label}». Entra en vigor de inmediato. ${effect}`;
+    const texts = this.t();
+    const label = this.slugLabels().get(this.slug()) ?? this.slug();
+    const effect = this.required() ? texts.requiredEffect : texts.optionalEffect;
+    return texts.confirmSentence(this.nextVersion(), label, effect);
   });
 
   protected readonly rowActionsFor = (row: DocumentRow): RowMenuItem[] => [
     {
       key: 'publish',
-      label: 'Publicar nueva versión',
+      label: this.t().publishNew,
       icon: 'pi pi-upload',
       primary: true,
       onClick: () => void this.openPublisher(row.slug),
@@ -257,9 +258,7 @@ export class OrgLegalPage {
       this.body.set(current.bodyMarkdown);
       this.required.set(current.required);
     } catch {
-      this.formError.set(
-        'No se pudo cargar el texto vigente. Puedes escribir el nuevo desde cero.',
-      );
+      this.formError.set(this.t().loadTextError);
     } finally {
       this.preparing.set(false);
     }
@@ -289,12 +288,12 @@ export class OrgLegalPage {
       const published = await firstValueFrom(this.api.adminPublish(payload));
       this.confirming.set(false);
       this.publishing.set(false);
-      this.notifications.success(`Versión ${published.version} publicada`);
+      this.notifications.success(this.t().publishedVersion(published.version));
       await this.legal.load(true);
       await this.load();
     } catch (error) {
       this.confirming.set(false);
-      this.formError.set(asApiError(error).message || 'No se pudo publicar el documento.');
+      this.formError.set(asApiError(error).message || this.t().publishFallback);
     } finally {
       this.busy.set(false);
     }

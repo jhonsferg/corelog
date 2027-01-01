@@ -11,7 +11,7 @@
   </header>
 
   @if (rules().length === 0) {
-    <p class="rule-list__empty">Ninguna.</p>
+    <p class="rule-list__empty">{{ t().none }}</p>
   }
 
   @for (rule of rules(); track $index; let index = $index) {
@@ -21,7 +21,7 @@
           <app-select-field
             class="rule-list__type"
             size="compact"
-            [ariaLabel]="'Tipo de ' + title().toLowerCase() + ' ' + (index + 1)"
+            [ariaLabel]="t().typeOf(title(), index + 1)"
             [options]="typeOptions()"
             [ngModel]="rule.type"
             [ngModelOptions]="{ standalone: true }"
@@ -32,8 +32,8 @@
             severity="danger"
             [text]="true"
             class="touch-target"
-            [ariaLabel]="'Quitar ' + specOf(rule).label"
-            appTooltip="Quitar"
+            [ariaLabel]="t().removeNamed(specOf(rule).label)"
+            [appTooltip]="t().remove"
             (onClick)="remove(index)"
           />
         } @else {
@@ -47,7 +47,7 @@
             @case ('roles') {
               <fieldset class="rule-list__roles">
                 <legend class="rule-list__param-label">{{ param.label }}</legend>
-                @for (role of roleOptions; track role.value) {
+                @for (role of roleOptions(); track role.value) {
                   <label class="rule-list__check">
                     <input
                       type="checkbox"
@@ -66,7 +66,7 @@
                 size="compact"
                 [ariaLabel]="param.label"
                 [disabled]="!canEdit()"
-                [options]="permissionOptions"
+                [options]="permissionOptions()"
                 [ngModel]="valueOf(rule, param.key)"
                 [ngModelOptions]="{ standalone: true }"
                 (ngModelChange)="setParam(index, param.key, $event)"
@@ -78,7 +78,7 @@
                 size="compact"
                 [ariaLabel]="param.label"
                 [disabled]="!canEdit()"
-                [options]="assignOptions"
+                [options]="assignOptions()"
                 [ngModel]="valueOf(rule, param.key)"
                 [ngModelOptions]="{ standalone: true }"
                 (ngModelChange)="setParam(index, param.key, $event)"
@@ -146,7 +146,7 @@
   }
 
   <datalist [id]="listId + '-fields'">
-    @for (option of fieldOptions; track option.value) {
+    @for (option of fieldOptions(); track option.value) {
       <option [value]="option.value">{{ option.label }}</option>
     }
   </datalist>
@@ -155,8 +155,8 @@
     <app-select-field
       class="rule-list__add"
       size="compact"
-      placeholder="Añadir…"
-      [ariaLabel]="'Añadir ' + title().toLowerCase()"
+      [placeholder]="t().addPlaceholder"
+      [ariaLabel]="t().addOf(title())"
       [options]="typeOptions()"
       [ngModel]="adding()"
       [ngModelOptions]="{ standalone: true }"

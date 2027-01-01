@@ -1,20 +1,18 @@
 <app-dialog
   size="md"
-  heading="Mover las incidencias de los estados que se quitan"
+  [heading]="t().heading"
   [open]="open()"
   (closeRequested)="closeRequested.emit()"
 >
   <div class="mapping-dialog" data-testid="workflow-mapping-dialog">
-    <p class="mapping-dialog__text">
-      Hay incidencias en estados que ya no estarán en el flujo. Elige a qué estado pasa cada grupo.
-    </p>
+    <p class="mapping-dialog__text">{{ t().text }}</p>
     @for (item of requirements(); track item.statusId) {
       <div class="mapping-dialog__row">
         <span class="mapping-dialog__name" [id]="'mapping-' + item.statusId">
           <strong>{{ item.name }}</strong> · {{ countText(item.issueCount) }}
         </span>
         <app-select-field
-          placeholder="Elige un estado"
+          [placeholder]="t().choose"
           [ariaLabelledBy]="'mapping-' + item.statusId"
           [options]="targets()"
           [ngModel]="choiceOf(item.statusId)"
@@ -27,7 +25,7 @@
   <p-button
     dialogFooter
     type="button"
-    label="Cancelar"
+    [label]="t().cancel"
     severity="secondary"
     [disabled]="busy()"
     (onClick)="closeRequested.emit()"
@@ -36,7 +34,7 @@
     dialogFooter
     type="button"
     data-testid="workflow-mapping-confirm"
-    [label]="confirmLabel()"
+    [label]="confirmLabel() ?? t().continue"
     [loading]="busy()"
     [disabled]="!complete()"
     (onClick)="confirm()"

@@ -1,17 +1,14 @@
 @if (org() && !canView()) {
   <app-page-container variant="wide" pageName="org-members" [ready]="true">
-    <app-page-header banner="settings" title="Miembros" [subtitle]="subtitle()" />
-    <app-empty-state
-      title="No tienes permiso para ver esto"
-      description="Pide acceso a un administrador de la organización."
-    />
+    <app-page-header banner="settings" [title]="t().title" [subtitle]="subtitle()" />
+    <app-empty-state [title]="t().noPermissionTitle" [description]="t().noPermissionHint" />
   </app-page-container>
 } @else {
   <app-page-container variant="wide" pageName="org-members" [ready]="!loading()" [fill]="true">
-    <app-page-header banner="settings" title="Miembros" [subtitle]="subtitle()">
+    <app-page-header banner="settings" [title]="t().title" [subtitle]="subtitle()">
       @if (canManage()) {
         <div appPageHeaderActions>
-          <p-button label="Invitar personas" type="button" (onClick)="goToInvitations()" />
+          <p-button [label]="t().invitePeople" type="button" (onClick)="goToInvitations()" />
         </div>
       }
     </app-page-header>
@@ -19,11 +16,8 @@
     @if (role() === 'member') {
       <p-message severity="info" [closable]="false" class="org-members-page__banner">
         <span class="org-members-page__alert-body">
-          <strong>Solo lectura</strong>
-          <span
-            >Puedes ver a los miembros de la organización. Solo los administradores pueden cambiar
-            roles o invitar personas.</span
-          >
+          <strong>{{ t().readOnlyTitle }}</strong>
+          <span>{{ t().readOnlyBody }}</span>
         </span>
       </p-message>
     }
@@ -41,14 +35,14 @@
         <app-search-input
           class="org-members-page__search"
           [(value)]="query"
-          [placeholder]="'Buscar por nombre o correo'"
-          [ariaLabel]="'Buscar miembros'"
+          [placeholder]="t().searchPlaceholder"
+          [ariaLabel]="t().searchAria"
         />
         <app-select-field
           class="org-members-page__filter"
-          ariaLabel="Filtrar por rol"
+          [ariaLabel]="t().roleFilterAria"
           filter="off"
-          [options]="roleFilterOptions"
+          [options]="roleFilterOptions()"
           [ngModel]="roleFilter()"
           (ngModelChange)="setRoleFilter($event)"
         />
@@ -70,7 +64,7 @@
       [emptyState]="emptyTpl"
       [selectable]="selectable()"
       [(selectedKeys)]="selected"
-      [bulkActions]="bulkActions"
+      [bulkActions]="bulkActions()"
       [rowActions]="rowActionsFor"
       [mobileRender]="mobileTpl"
     >
@@ -102,7 +96,7 @@
           class="org-members-page__role-select"
           filter="off"
           [size]="compact ? 'compact' : 'default'"
-          [ariaLabel]="'Rol de ' + member.name"
+          [ariaLabel]="t().roleOf(member.name)"
           [formControl]="roleControl(member)"
           [options]="roleOptions(member)"
         />
@@ -132,17 +126,11 @@
 
     <ng-template #emptyTpl>
       @if (query().trim() || roleFilter() !== 'all') {
-        <app-empty-state
-          title="Sin resultados"
-          description="No hay miembros que coincidan con los filtros."
-        />
+        <app-empty-state [title]="t().emptyFilteredTitle" [description]="t().emptyFilteredHint" />
       } @else {
-        <app-empty-state
-          title="Aún no hay miembros"
-          description="Invita a tus compañeros para empezar a colaborar."
-        />
+        <app-empty-state [title]="t().emptyTitle" [description]="t().emptyHint" />
         @if (canManage()) {
-          <p-button label="Invitar personas" type="button" (onClick)="goToInvitations()" />
+          <p-button [label]="t().invitePeople" type="button" (onClick)="goToInvitations()" />
         }
       }
     </ng-template>
@@ -150,9 +138,9 @@
 
   <app-confirm-modal
     [open]="pendingRole() !== null"
-    title="Cambiar rol"
+    [title]="t().changeRoleTitle"
     [description]="roleChangeText()"
-    confirmText="Cambiar rol"
+    [confirmText]="t().changeRoleConfirm"
     [loading]="busy()"
     (confirmed)="changeRole()"
     (cancelled)="cancelRoleChange()"
@@ -160,14 +148,10 @@
 
   <app-confirm-danger-modal
     [open]="removing() !== null"
-    title="Quitar de la organización"
-    [description]="
-      removing()
-        ? removing()!.name + ' perderá el acceso a los proyectos y equipos de la organización.'
-        : undefined
-    "
+    [title]="t().removeOneTitle"
+    [description]="removing() ? t().removeOneDescription(removing()!.name) : undefined"
     [confirmation]="removing()?.email ?? ''"
-    confirmText="Quitar"
+    [confirmText]="t().removeConfirm"
     [loading]="busy()"
     (confirmed)="removeOne()"
     (cancelled)="removing.set(null)"
@@ -175,9 +159,9 @@
 
   <app-confirm-modal
     [open]="bulkOpen()"
-    [title]="'¿Quitar ' + selectedRemovable().length + ' miembros?'"
-    description="Perderán el acceso a los proyectos y equipos de la organización."
-    confirmText="Quitar miembros"
+    [title]="t().bulkTitle(selectedRemovable().length)"
+    [description]="t().bulkDescription"
+    [confirmText]="t().bulkConfirm"
     [danger]="true"
     [loading]="busy()"
     (confirmed)="removeSelected()"

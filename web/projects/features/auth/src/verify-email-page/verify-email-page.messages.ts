@@ -1,0 +1,36 @@
+import { defineMessages } from '@corelog/core';
+
+export const VERIFY_EMAIL_MESSAGES = defineMessages(
+  {
+    titleVerified: 'Correo verificado',
+    titleFailed: 'No pudimos verificar tu correo',
+    titleLoading: 'Verificando tu correo',
+    verified: 'Tu correo quedó verificado. Ya puedes usar todas las funciones de tu cuenta.',
+    continue: 'Continuar',
+    failed: 'El enlace ya se usó, caducó o no es correcto.',
+    canAskNew: 'Puedes pedir un correo nuevo.',
+    signInToAskNew: 'Inicia sesión para pedir un correo nuevo.',
+    resend: 'Reenviar correo de verificación',
+    signIn: 'Iniciar sesión',
+    spinner: 'Verificando tu correo',
+    resent: 'Te enviamos un correo nuevo. Revisa tu bandeja de entrada.',
+    alreadyVerified: 'Tu correo ya está verificado.',
+    sendFailed: 'No se pudo enviar el correo. Inténtalo de nuevo en unos minutos.',
+  },
+  {
+    titleVerified: 'Email verified',
+    titleFailed: 'We could not verify your email',
+    titleLoading: 'Verifying your email',
+    verified: 'Your email is verified. You can now use all the features of your account.',
+    continue: 'Continue',
+    failed: 'The link was already used, has expired or is not correct.',
+    canAskNew: 'You can ask for a new email.',
+    signInToAskNew: 'Sign in to ask for a new email.',
+    resend: 'Resend verification email',
+    signIn: 'Sign in',
+    spinner: 'Verifying your email',
+    resent: 'We sent you a new email. Check your inbox.',
+    alreadyVerified: 'Your email is already verified.',
+    sendFailed: 'The email could not be sent. Try again in a few minutes.',
+  },
+);

@@ -14,6 +14,9 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { injectMessages } from '@corelog/core';
+
+import { DIALOG_MESSAGES } from './dialog.messages';
 
 export type DialogSize = 'sm' | 'md' | 'lg';
 
@@ -41,6 +44,8 @@ let openDialogs = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Dialog implements OnDestroy {
+  protected readonly t = injectMessages(DIALOG_MESSAGES);
+
   private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');

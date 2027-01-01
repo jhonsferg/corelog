@@ -1,11 +1,7 @@
 <app-dialog
   size="lg"
-  [heading]="secret() ? 'Webhook creado' : editing() ? 'Editar webhook' : 'Nuevo webhook'"
-  [subtitle]="
-    secret()
-      ? undefined
-      : 'CoreLog enviará un aviso firmado a esta dirección cuando ocurran los eventos elegidos.'
-  "
+  [heading]="secret() ? t().createdHeading : editing() ? t().editHeading : t().newHeading"
+  [subtitle]="secret() ? undefined : t().subtitle"
   [open]="open()"
   [dismissable]="!secret()"
   [showClose]="!secret()"
@@ -13,27 +9,27 @@
 >
   @if (secret()) {
     <app-secret-reveal
-      label="El secreto de firma"
-      warning="No volverás a ver este secreto. Úsalo para verificar la firma X-CoreLog-Signature de cada aviso."
+      [label]="t().secretLabel"
+      [warning]="t().secretWarning"
       [secret]="secret()"
       (dismissed)="onRevealDismissed()"
     />
   } @else {
     <form class="webhook-dialog__form" [formGroup]="form" (ngSubmit)="save()">
       <label class="webhook-dialog__field">
-        <span class="webhook-dialog__label">Nombre</span>
+        <span class="webhook-dialog__label">{{ t().name }}</span>
         <input
           pInputText
           formControlName="name"
           maxlength="120"
-          placeholder="Por ejemplo: Avisos al chat del equipo"
+          [placeholder]="t().namePlaceholder"
           data-autofocus
           data-testid="webhook-name"
         />
       </label>
 
       <label class="webhook-dialog__field">
-        <span class="webhook-dialog__label">Dirección de destino</span>
+        <span class="webhook-dialog__label">{{ t().targetAddress }}</span>
         <input
           pInputText
           type="url"
@@ -53,17 +49,16 @@
             }}</span>
           } @else if (urlCheck().valid) {
             <span class="webhook-dialog__ok"
-              ><i class="pi pi-check" aria-hidden="true"></i> Dirección válida.</span
+              ><i class="pi pi-check" aria-hidden="true"></i> {{ t().urlValid }}</span
             >
           } @else {
-            Debe ser http o https. Las direcciones privadas o locales (localhost, 192.168.x.x,
-            10.x.x.x) están bloqueadas.
+            {{ t().urlHint }}
           }
         </span>
       </label>
 
       <fieldset class="webhook-dialog__events" data-testid="webhook-events">
-        <legend class="webhook-dialog__label">Eventos que se envían</legend>
+        <legend class="webhook-dialog__label">{{ t().eventsLegend }}</legend>
         <label class="webhook-dialog__check webhook-dialog__check--all">
           <input
             type="checkbox"
@@ -71,7 +66,9 @@
             data-testid="webhook-event-all"
             (change)="toggleEverything()"
           />
-          <span><strong>Todos los eventos</strong> (incluidos los que se añadan más adelante)</span>
+          <span
+            ><strong>{{ t().allEvents }}</strong> {{ t().allEventsHint }}</span
+          >
         </label>
         <div class="webhook-dialog__groups">
           @for (group of groups; track group.key; let g = $index) {
@@ -97,44 +94,44 @@
           }
         </div>
         @if (events().length === 0) {
-          <p class="webhook-dialog__problem" role="alert">Elige al menos un evento.</p>
+          <p class="webhook-dialog__problem" role="alert">{{ t().chooseEvent }}</p>
         }
       </fieldset>
 
       @if (!editing() && projects().length > 0) {
         <label class="webhook-dialog__field">
-          <span class="webhook-dialog__label">Proyecto <em>(opcional)</em></span>
+          <span class="webhook-dialog__label"
+            >{{ t().project }} <em>({{ t().optional }})</em></span
+          >
           <select
             class="webhook-dialog__select"
             formControlName="projectId"
             data-testid="webhook-project"
           >
-            <option value="">Todos los proyectos de la organización</option>
+            <option value="">{{ t().allProjects }}</option>
             @for (project of projects(); track project.id) {
               <option [value]="project.id">{{ project.name }}</option>
             }
           </select>
-          <span class="webhook-dialog__hint"
-            >Con un proyecto, solo se envían los eventos de ese proyecto.</span
-          >
+          <span class="webhook-dialog__hint">{{ t().projectHint }}</span>
         </label>
       }
 
       <div class="webhook-dialog__field">
-        <span class="webhook-dialog__label">Filtro CoreQL <em>(opcional)</em></span>
+        <span class="webhook-dialog__label"
+          >{{ t().coreqlFilter }} <em>({{ t().optional }})</em></span
+        >
         <app-coreql-field
-          ariaLabel="Filtro CoreQL del webhook"
-          placeholder="Por ejemplo: priority = High"
+          [ariaLabel]="t().coreqlAria"
+          [placeholder]="t().coreqlPlaceholder"
           [(value)]="filter"
         />
-        <span class="webhook-dialog__hint"
-          >Solo se envían los eventos de incidencias que cumplan la consulta.</span
-        >
+        <span class="webhook-dialog__hint">{{ t().coreqlHint }}</span>
       </div>
 
       <label class="webhook-dialog__switch">
         <p-toggleswitch formControlName="enabled" inputId="webhook-enabled" />
-        <span>Activo (si lo apagas, CoreLog no envía avisos)</span>
+        <span>{{ t().active }}</span>
       </label>
 
       @if (error(); as message) {
@@ -146,12 +143,12 @@
   }
 
   @if (!secret()) {
-    <p-button dialogFooter label="Cancelar" severity="secondary" (onClick)="requestClose()" />
+    <p-button dialogFooter [label]="t().cancel" severity="secondary" (onClick)="requestClose()" />
   }
   @if (!secret()) {
     <p-button
       dialogFooter
-      [label]="editing() ? 'Guardar cambios' : 'Crear webhook'"
+      [label]="editing() ? t().saveChanges : t().createWebhook"
       data-testid="webhook-save"
       [disabled]="!canSave()"
       [loading]="saving()"

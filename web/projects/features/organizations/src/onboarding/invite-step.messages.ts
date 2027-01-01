@@ -1,0 +1,58 @@
+import { defineMessages } from '@corelog/core';
+
+export const INVITE_STEP_MESSAGES = defineMessages(
+  {
+    createdOne: 'Hemos creado una invitación.',
+    createdMany: (count: number) => `Hemos creado ${count} invitaciones.`,
+    noEmails:
+      'No enviamos correos: comparte cada enlace con la persona invitada. Caduca en 7 días.',
+    linksAria: 'Enlaces de invitación',
+    copyLink: 'Copiar enlace',
+    copyLinkOf: (email: string) => `Copiar enlace de ${email}`,
+    copied: 'Enlace copiado',
+    copyFailed: 'No se pudo copiar el enlace. Selecciónalo y cópialo manualmente.',
+    continue: 'Continuar',
+    formAria: 'Invitar a tu equipo',
+    intro:
+      'Añade los correos de tu equipo. Es opcional: puedes omitir este paso e invitar a más personas después desde la configuración.',
+    emailLabel: (index: number) => `Correo ${index}`,
+    emailAria: (index: number) => `Correo del invitado ${index}`,
+    roleLabel: 'Rol',
+    roleAria: (index: number) => `Rol del invitado ${index}`,
+    placeholder: 'persona@empresa.com',
+    removeTooltip: 'Quitar invitado',
+    removeAria: (index: number) => `Quitar invitado ${index}`,
+    addAnother: 'Añadir otro correo',
+    back: 'Atrás',
+    skip: 'Omitir este paso',
+    submit: 'Crear invitaciones',
+    genericError: 'No se pudieron crear las invitaciones. Inténtalo de nuevo.',
+  },
+  {
+    createdOne: 'We have created one invitation.',
+    createdMany: (count: number) => `We have created ${count} invitations.`,
+    noEmails:
+      'We do not send emails: share each link with the person you invite. It expires in 7 days.',
+    linksAria: 'Invitation links',
+    copyLink: 'Copy link',
+    copyLinkOf: (email: string) => `Copy link for ${email}`,
+    copied: 'Link copied',
+    copyFailed: 'The link could not be copied. Select it and copy it manually.',
+    continue: 'Continue',
+    formAria: 'Invite your team',
+    intro:
+      'Add the emails of your team. This is optional: you can skip this step and invite more people later from the settings.',
+    emailLabel: (index: number) => `Email ${index}`,
+    emailAria: (index: number) => `Invitee email ${index}`,
+    roleLabel: 'Role',
+    roleAria: (index: number) => `Role of invitee ${index}`,
+    placeholder: 'person@company.com',
+    removeTooltip: 'Remove invitee',
+    removeAria: (index: number) => `Remove invitee ${index}`,
+    addAnother: 'Add another email',
+    back: 'Back',
+    skip: 'Skip this step',
+    submit: 'Create invitations',
+    genericError: 'The invitations could not be created. Try again.',
+  },
+);

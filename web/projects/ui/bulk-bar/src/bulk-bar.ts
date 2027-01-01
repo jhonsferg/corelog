@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { injectMessages } from '@corelog/core';
 import { Button } from 'primeng/button';
+
+import { BULK_BAR_MESSAGES } from './bulk-bar.messages';
 
 /** Bulk action shown in the bar. `danger` renders the action with the danger severity. */
 export interface BulkAction {
@@ -19,13 +22,13 @@ export interface BulkAction {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BulkBar {
+  protected readonly t = injectMessages(BULK_BAR_MESSAGES);
+
   /** Number of selected rows. The bar is only shown when this is greater than zero. */
   readonly count = input(0);
   readonly actions = input<BulkAction[]>([]);
   /** Clears the selection ("Limpiar selección" button). */
   readonly clear = output<void>();
 
-  protected readonly countText = computed(() =>
-    this.count() === 1 ? '1 seleccionado' : `${this.count()} seleccionados`,
-  );
+  protected readonly countText = computed(() => this.t().selected(this.count()));
 }

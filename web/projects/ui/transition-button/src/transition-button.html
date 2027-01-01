@@ -42,14 +42,14 @@
         <div class="transition-button__state" role="alert">
           <span>{{ message }}</span>
           <button type="button" class="transition-button__retry" #item (click)="retryLoad()">
-            Reintentar
+            {{ t().retry }}
           </button>
         </div>
       } @else {
         <ul
           class="transition-button__list"
           role="menu"
-          aria-label="Cambiar estado"
+          [attr.aria-label]="t().changeStatus"
           [id]="menuId"
           (keydown)="onMenuKeydown($event)"
         >

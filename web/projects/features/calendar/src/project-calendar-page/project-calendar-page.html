@@ -1,9 +1,6 @@
 <app-page-container variant="fluid" pageName="calendar" [ready]="true" [fill]="grid()">
   <div class="project-calendar" [class.project-calendar--grid]="grid()">
-    <app-page-header
-      title="Calendario"
-      subtitle="Eventos del equipo y fechas de incidencias, sprints y versiones de este proyecto."
-    />
+    <app-page-header [title]="t().title" [subtitle]="t().subtitle" />
     @if (projectId(); as id) {
       <app-calendar-view [projectId]="id" />
     }

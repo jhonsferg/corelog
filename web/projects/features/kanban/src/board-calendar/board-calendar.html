@@ -5,17 +5,17 @@
         icon="pi pi-chevron-left"
         severity="secondary"
         [text]="true"
-        [ariaLabel]="'Mes anterior'"
+        [ariaLabel]="t().previous"
         (onClick)="shift(-1)"
       />
       <p-button
         icon="pi pi-chevron-right"
         severity="secondary"
         [text]="true"
-        [ariaLabel]="'Mes siguiente'"
+        [ariaLabel]="t().next"
         (onClick)="shift(1)"
       />
-      <p-button label="Hoy" severity="secondary" (onClick)="goToday()" />
+      <p-button [label]="t().today" severity="secondary" (onClick)="goToday()" />
     </div>
     <h2 id="board-calendar-title" class="board-calendar__title" aria-live="polite">
       {{ title() }}
@@ -23,7 +23,7 @@
   </header>
 
   <div class="board-calendar__weekdays" aria-hidden="true">
-    @for (name of weekdays; track name) {
+    @for (name of weekdays(); track name) {
       <span class="board-calendar__weekday">{{ name }}</span>
     }
   </div>
@@ -53,13 +53,13 @@
   </div>
 
   @if (cards().length === 0) {
-    <p class="board-calendar__undated">No hay tarjetas que mostrar.</p>
+    <p class="board-calendar__undated">{{ t().noCards }}</p>
   } @else if (undated() === 0) {
-    <p class="board-calendar__undated">Todas las tarjetas tienen fecha límite.</p>
+    <p class="board-calendar__undated">{{ t().allDated }}</p>
   } @else if (undated() === 1) {
-    <p class="board-calendar__undated">1 tarjeta sin fecha límite.</p>
+    <p class="board-calendar__undated">{{ t().oneUndated }}</p>
   } @else {
-    <p class="board-calendar__undated">{{ undated() }} tarjetas sin fecha límite.</p>
+    <p class="board-calendar__undated">{{ t().undated(undated()) }}</p>
   }
-  <p class="board-calendar__hint">Para cambiar la fecha, abre la tarjeta.</p>
+  <p class="board-calendar__hint">{{ t().hint }}</p>
 </section>

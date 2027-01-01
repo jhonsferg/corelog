@@ -7,48 +7,12 @@ import {
   model,
   viewChildren,
 } from '@angular/core';
-import { CATALOG_COLORS, CATALOG_ICONS } from '@corelog/core';
+import { CATALOG_COLORS, CATALOG_ICONS, injectMessages } from '@corelog/core';
 import { CatalogIcon } from '@corelog/ui/catalog-icon';
 
+import { PALETTE_PICKER_MESSAGES } from './palette-picker.messages';
+
 export type PaletteKind = 'icon' | 'color';
-
-const COLOR_NAMES: Readonly<Record<string, string>> = {
-  gray: 'Gris',
-  red: 'Rojo',
-  orange: 'Naranja',
-  amber: 'Ámbar',
-  green: 'Verde',
-  teal: 'Turquesa',
-  blue: 'Azul',
-  indigo: 'Índigo',
-  purple: 'Morado',
-  pink: 'Rosa',
-};
-
-const ICON_NAMES: Readonly<Record<string, string>> = {
-  task: 'Tarea',
-  bug: 'Error',
-  story: 'Historia',
-  epic: 'Épica',
-  subtask: 'Subtarea',
-  star: 'Estrella',
-  flag: 'Bandera',
-  bolt: 'Rayo',
-  alert: 'Alerta',
-  check: 'Visto bueno',
-  layers: 'Capas',
-  tag: 'Etiqueta',
-  book: 'Libro',
-  rocket: 'Cohete',
-  shield: 'Escudo',
-  clock: 'Reloj',
-  circle: 'Círculo',
-  'arrow-up': 'Flecha hacia arriba',
-  'arrow-down': 'Flecha hacia abajo',
-  minus: 'Guion',
-  'chevrons-up': 'Doble flecha hacia arriba',
-  'chevrons-down': 'Doble flecha hacia abajo',
-};
 
 interface PaletteOption {
   readonly key: string;
@@ -75,12 +39,17 @@ export class PalettePicker {
   readonly value = model<string | null>(null);
 
   private readonly buttons = viewChildren<ElementRef<HTMLButtonElement>>('option');
+  private readonly texts = injectMessages(PALETTE_PICKER_MESSAGES);
 
-  protected readonly options = computed<readonly PaletteOption[]>(() =>
-    this.kind() === 'icon'
-      ? CATALOG_ICONS.map((key) => ({ key, name: ICON_NAMES[key] ?? key }))
-      : CATALOG_COLORS.map((key) => ({ key, name: COLOR_NAMES[key] ?? key })),
-  );
+  protected readonly options = computed<readonly PaletteOption[]>(() => {
+    const texts = this.texts();
+    if (this.kind() === 'icon') {
+      const names: Readonly<Record<string, string>> = texts.icons;
+      return CATALOG_ICONS.map((key) => ({ key, name: names[key] ?? key }));
+    }
+    const names: Readonly<Record<string, string>> = texts.colors;
+    return CATALOG_COLORS.map((key) => ({ key, name: names[key] ?? key }));
+  });
   /** The option that takes the Tab stop: the selected one, else the first. */
   protected readonly stop = computed(() => {
     const index = this.options().findIndex((option) => option.key === this.value());

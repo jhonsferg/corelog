@@ -14,10 +14,12 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   DocumentsApiService,
   KanbanApiService,
+  LanguageService,
   NotificationService,
   OrganizationStore,
   canComment,
   canEdit,
+  injectMessages,
   type DocumentTemplateId,
   type KanbanBoardContent,
   type KanbanBoardInput,
@@ -52,7 +54,8 @@ import { CardProperties } from '../card-properties/card-properties';
 import { MembersDialog } from '../members-dialog/members-dialog';
 import { buildBoardExport, MAX_ROWS } from './board-export';
 import { afterIdAt, moveCard, moveList } from './board-moves';
-import { BOARD_VIEW_OPTIONS, type BoardView, parseBoardView, viewQueryParam } from './board-view';
+import { BOARD_PAGE_MESSAGES } from './board-page.messages';
+import { type BoardView, boardViewOptions, parseBoardView, viewQueryParam } from './board-view';
 
 interface PendingDelete {
   readonly kind: 'board' | 'card';
@@ -105,6 +108,8 @@ export class BoardPage {
   private readonly notify = inject(NotificationService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly language = inject(LanguageService).language;
+  protected readonly t = injectMessages(BOARD_PAGE_MESSAGES);
   private readonly boardId = toSignal(
     this.route.paramMap.pipe(map((params) => params.get('boardId') ?? '')),
     { initialValue: '' },
@@ -163,7 +168,7 @@ export class BoardPage {
   });
   /** The cards as shown, in every view: the table and the calendar read them from here. */
   protected readonly shownCards = computed(() => this.shownLists().flatMap((list) => list.cards));
-  protected readonly viewOptions = BOARD_VIEW_OPTIONS;
+  protected readonly viewOptions = computed(() => boardViewOptions(this.language()));
   /** The view shown. The board is the default; the `view` query parameter keeps the others. */
   protected readonly view = computed(() => parseBoardView(this.viewParam()));
   protected readonly listIds = computed(() => this.lists().map((list) => `cards-${list.id}`));
@@ -303,18 +308,17 @@ export class BoardPage {
   private exportTable(templateId: DocumentTemplateId, extension: 'pdf' | 'xlsx'): void {
     const board = this.board();
     if (!board) return;
-    const { table, omitted } = buildBoardExport({
-      name: board.name,
-      labels: board.labels,
-      lists: this.lists(),
-    });
+    const { table, omitted } = buildBoardExport(
+      {
+        name: board.name,
+        labels: board.labels,
+        lists: this.lists(),
+      },
+      this.language(),
+    );
     this.documents.generate(templateId, table, `${table.title}.${extension}`).subscribe({
       next: () => {
-        if (omitted > 0) {
-          this.notify.info(
-            `El archivo incluye las primeras ${MAX_ROWS} tarjetas; ${omitted} no se exportaron.`,
-          );
-        }
+        if (omitted > 0) this.notify.info(this.t().exportLimit(MAX_ROWS, omitted));
       },
       error: (error: unknown) => this.notify.error(error),
     });

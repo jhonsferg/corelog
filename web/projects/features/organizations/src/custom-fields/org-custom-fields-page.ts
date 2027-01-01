@@ -21,6 +21,7 @@ import {
   ProjectStore,
   asApiError,
   canManageOrg,
+  injectMessages,
 } from '@corelog/core';
 import { ConfirmModal } from '@corelog/ui/confirm-modal';
 import { Dialog } from '@corelog/ui/dialog';
@@ -36,19 +37,7 @@ import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
 import { firstValueFrom } from 'rxjs';
 
-export const FIELD_TYPE_LABELS: Readonly<Record<CustomFieldType, string>> = {
-  text: 'Texto corto',
-  paragraph: 'Texto largo',
-  number: 'Número',
-  date: 'Fecha',
-  datetime: 'Fecha y hora',
-  select: 'Lista de opciones',
-  multiselect: 'Lista de opciones múltiple',
-  checkbox: 'Casilla',
-  user: 'Persona',
-  url: 'Enlace',
-  labels: 'Etiquetas',
-};
+import { ORG_CUSTOM_FIELDS_PAGE_MESSAGES } from './org-custom-fields-page.messages';
 
 /** Sentinel of the "all projects" and "all types" entries of the context selects. */
 const ALL = '';
@@ -99,15 +88,19 @@ export class OrgCustomFieldsPage {
   private readonly projects = inject(ProjectStore);
   private readonly notify = inject(NotificationService);
 
+  protected readonly t = injectMessages(ORG_CUSTOM_FIELDS_PAGE_MESSAGES);
+
   protected readonly fields = signal<readonly CustomField[]>([]);
   protected readonly loading = signal(true);
   protected readonly loadError = signal(false);
   protected readonly canManage = computed(() => canManageOrg(this.orgs.currentRole()));
-  protected readonly typeLabels = FIELD_TYPE_LABELS;
-  protected readonly typeOptions = CUSTOM_FIELD_TYPES.map((type) => ({
-    value: type,
-    label: FIELD_TYPE_LABELS[type],
-  }));
+  protected readonly typeLabels = computed(() => this.t().fieldTypes);
+  protected readonly typeOptions = computed(() =>
+    CUSTOM_FIELD_TYPES.map((type) => ({
+      value: type,
+      label: this.t().fieldTypes[type],
+    })),
+  );
 
   // Create and edit dialog.
   protected readonly formOpen = signal(false);
@@ -133,14 +126,14 @@ export class OrgCustomFieldsPage {
     () => this.type() === 'select' || this.type() === 'multiselect',
   );
   protected readonly projectOptions = computed(() => [
-    { value: ALL, label: 'Todos los proyectos' },
+    { value: ALL, label: this.t().allProjects },
     ...this.projects.projects().map((project) => ({
       value: project.id,
       label: `${project.name} (${project.key})`,
     })),
   ]);
   protected readonly issueTypeOptions = computed(() => [
-    { value: ALL, label: 'Todos los tipos' },
+    { value: ALL, label: this.t().allTypes },
     ...this.catalog.issueTypes().map((item) => ({ value: item.id, label: item.name })),
   ]);
 
@@ -159,18 +152,19 @@ export class OrgCustomFieldsPage {
   }
 
   protected summaryOf(field: CustomField): string {
-    if (field.contexts.length === 0) return 'Sin contexto: no se usa en ningún proyecto';
+    const texts = this.t();
+    if (field.contexts.length === 0) return texts.noContext;
     return field.contexts
       .map((context) => {
         const project = context.projectId
           ? (this.projects.projects().find((item) => item.id === context.projectId)?.key ??
-            'Proyecto')
-          : 'Todos los proyectos';
+            texts.projectFallback)
+          : texts.allProjects;
         const type = context.issueTypeId
           ? (this.catalog.issueTypes().find((item) => item.id === context.issueTypeId)?.name ??
-            'Tipo')
-          : 'todos los tipos';
-        return `${project} / ${type}${context.required ? ' (obligatorio)' : ''}`;
+            texts.typeFallback)
+          : texts.allTypesLower;
+        return `${project} / ${type}${context.required ? texts.requiredSuffix : ''}`;
       })
       .join(', ');
   }
@@ -234,20 +228,20 @@ export class OrgCustomFieldsPage {
     const name = this.name().trim();
     if (!organizationId) return;
     if (!name) {
-      this.formError.set('Escribe un nombre para el campo.');
+      this.formError.set(this.t().errName);
       return;
     }
     const options: CustomFieldOptionDraft[] = this.options()
       .filter((row) => row.label.trim() !== '')
       .map((row) => ({ id: row.id, label: row.label.trim(), archived: row.archived }));
     if (this.hasOptions() && options.length === 0) {
-      this.formError.set('Añade al menos una opción.');
+      this.formError.set(this.t().errOption);
       return;
     }
     const min = this.min().trim() === '' ? undefined : Number(this.min());
     const max = this.max().trim() === '' ? undefined : Number(this.max());
     if ((min !== undefined && Number.isNaN(min)) || (max !== undefined && Number.isNaN(max))) {
-      this.formError.set('Los límites deben ser números.');
+      this.formError.set(this.t().errLimits);
       return;
     }
     this.saving.set(true);
@@ -279,7 +273,7 @@ export class OrgCustomFieldsPage {
         );
       }
       this.formOpen.set(false);
-      this.notify.success(editing ? 'Campo actualizado' : 'Campo creado');
+      this.notify.success(editing ? this.t().fieldUpdated : this.t().fieldCreated);
       await this.load(organizationId, false);
     } catch (error) {
       this.formError.set(asApiError(error).message);
@@ -331,7 +325,7 @@ export class OrgCustomFieldsPage {
     for (const row of this.contexts()) {
       const key = `${row.projectId}|${row.issueTypeId}`;
       if (seen.has(key)) {
-        this.contextError.set('Cada combinación de proyecto y tipo solo puede aparecer una vez.');
+        this.contextError.set(this.t().errDuplicateContext);
         return;
       }
       seen.add(key);
@@ -347,7 +341,7 @@ export class OrgCustomFieldsPage {
       }));
       await firstValueFrom(this.api.replaceContexts(organizationId, field.id, payload));
       this.contextField.set(null);
-      this.notify.success('Contextos guardados');
+      this.notify.success(this.t().contextsSaved);
       await this.load(organizationId, false);
     } catch (error) {
       this.contextError.set(asApiError(error).message);
@@ -366,7 +360,7 @@ export class OrgCustomFieldsPage {
     try {
       await firstValueFrom(this.api.remove(organizationId, field.id));
       this.deleting.set(null);
-      this.notify.success('Campo eliminado');
+      this.notify.success(this.t().fieldDeleted);
       await this.load(organizationId, false);
     } catch (error) {
       this.deleting.set(null);

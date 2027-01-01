@@ -17,13 +17,16 @@ import {
   PeopleApiService,
   User,
   avatarErrorMessage,
+  injectMessages,
   validateAvatarFile,
+  AVATAR_ERROR_MESSAGES,
 } from '@corelog/core';
 import { Avatar } from '@corelog/ui/avatar';
 import { UserAvatar } from '@corelog/ui/user-avatar';
 import { Button } from 'primeng/button';
 
 import { messageOr } from '../shared/feature-error';
+import { AVATAR_UPLOADER_MESSAGES } from './avatar-uploader.messages';
 
 interface Preview {
   readonly file: File;
@@ -50,6 +53,8 @@ export class ProfileAvatarUploader implements OnDestroy {
   /** Emits the account after the photo was saved or removed. */
   readonly userChange = output<User>();
 
+  protected readonly t = injectMessages(AVATAR_UPLOADER_MESSAGES);
+  private readonly avatarTexts = injectMessages(AVATAR_ERROR_MESSAGES);
   protected readonly sizeLimitMb = AVATAR_MAX_BYTES / MEGABYTE;
   protected readonly preview = signal<Preview | null>(null);
   protected readonly error = signal<string | null>(null);
@@ -69,7 +74,7 @@ export class ProfileAvatarUploader implements OnDestroy {
     input.value = '';
     if (!file) return;
 
-    const problem = validateAvatarFile(file);
+    const problem = validateAvatarFile(file, this.avatarTexts());
     if (problem) {
       this.error.set(problem);
       this.replacePreview(null);
@@ -91,9 +96,12 @@ export class ProfileAvatarUploader implements OnDestroy {
       await firstValueFrom(this.avatars.uploadMyAvatar(current.file));
       await this.refreshUser();
       this.replacePreview(null);
-      this.notifications.success('Foto de perfil actualizada');
+      this.notifications.success(this.t().uploaded);
     } catch (failure) {
-      this.error.set(avatarErrorMessage(failure) ?? messageOr(failure, 'No se pudo subir la foto'));
+      this.error.set(
+        avatarErrorMessage(failure, this.avatarTexts()) ??
+          messageOr(failure, this.t().uploadFailed),
+      );
     } finally {
       this.busy.set(null);
     }
@@ -105,9 +113,9 @@ export class ProfileAvatarUploader implements OnDestroy {
       await firstValueFrom(this.avatars.deleteMyAvatar());
       await this.refreshUser();
       this.error.set(null);
-      this.notifications.success('Foto de perfil eliminada');
+      this.notifications.success(this.t().removed);
     } catch (failure) {
-      this.error.set(messageOr(failure, 'No se pudo quitar la foto'));
+      this.error.set(messageOr(failure, this.t().removeFailed));
     } finally {
       this.busy.set(null);
     }

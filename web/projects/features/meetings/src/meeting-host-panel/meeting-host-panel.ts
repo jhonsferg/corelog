@@ -1,8 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { MeetingLobbyRequest, MeetingParticipant, MeetingTrackSource } from '@corelog/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import {
+  LanguageService,
+  injectMessages,
+  type MeetingLobbyRequest,
+  type MeetingParticipant,
+  type MeetingRole,
+  type MeetingTrackSource,
+} from '@corelog/core';
 import { Button } from 'primeng/button';
 
-import { formatMeetingDate, MEETING_ROLE_LABELS, MEETING_TRACK_LABELS } from '../meeting-format';
+import { formatMeetingDate, meetingRoleLabel, meetingTrackLabel } from '../meeting-format';
+import { MEETING_HOST_MESSAGES } from './meeting-host-panel.messages';
 
 /** Tracks a moderator can mute from the panel, in the order of the buttons. */
 const MUTABLE_SOURCES: readonly MeetingTrackSource[] = ['microphone', 'camera'];
@@ -37,10 +45,21 @@ export class MeetingHostPanel {
   readonly admit = output<MeetingLobbyRequest>();
   readonly deny = output<MeetingLobbyRequest>();
 
-  protected readonly roleLabels = MEETING_ROLE_LABELS;
-  protected readonly formatDate = formatMeetingDate;
-  protected readonly trackLabels = MEETING_TRACK_LABELS;
+  private readonly language = inject(LanguageService).language;
+  protected readonly t = injectMessages(MEETING_HOST_MESSAGES);
   protected readonly mutable = MUTABLE_SOURCES;
+
+  protected roleLabel(role: MeetingRole): string {
+    return meetingRoleLabel(role, this.language());
+  }
+
+  protected trackLabel(source: MeetingTrackSource): string {
+    return meetingTrackLabel(source, this.language());
+  }
+
+  protected formatDate(iso: string | null): string {
+    return formatMeetingDate(iso, this.language());
+  }
   protected readonly others = computed(() =>
     this.participants().filter((participant) => participant.id !== this.selfId()),
   );

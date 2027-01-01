@@ -16,6 +16,34 @@ import { ORGANIZATION_ID_PROVIDER } from '../utils/org-id-provider';
 import { storeError } from '../utils/store-error';
 import { AsyncState } from './async-state';
 import { resetOnLogout } from './session-scoped';
+import { currentLanguage, defineMessages } from '../i18n/language.service';
+
+const TEAM_MESSAGES = defineMessages(
+  {
+    orgMember: 'Miembro de la organización',
+    listFailed: 'No se pudieron cargar los equipos',
+    loadFailed: 'No se pudo cargar el equipo',
+    organizationRequired: 'Selecciona una organización antes de crear un equipo.',
+    createFailed: 'No se pudo crear el equipo',
+    updateFailed: 'No se pudo actualizar el equipo',
+    deleteFailed: 'No se pudo eliminar el equipo',
+    addMemberFailed: 'No se pudo agregar el miembro',
+    changeRoleFailed: 'No se pudo cambiar el rol del miembro',
+    removeMemberFailed: 'No se pudo eliminar el miembro',
+  },
+  {
+    orgMember: 'Organization member',
+    listFailed: 'The teams could not be loaded',
+    loadFailed: 'The team could not be loaded',
+    organizationRequired: 'Choose an organization before creating a team.',
+    createFailed: 'The team could not be created',
+    updateFailed: 'The team could not be updated',
+    deleteFailed: 'The team could not be deleted',
+    addMemberFailed: 'The member could not be added',
+    changeRoleFailed: 'The member role could not be changed',
+    removeMemberFailed: 'The member could not be removed',
+  },
+);
 
 export type TeamStoreStatus = 'idle' | 'loading' | 'error';
 
@@ -32,7 +60,7 @@ function joinPeople(
   const byId = new Map((people ?? []).map((person) => [person.userId, person] as const));
   return memberships.map((membership) => ({
     ...membership,
-    name: byId.get(membership.userId)?.name ?? 'Miembro de la organización',
+    name: byId.get(membership.userId)?.name ?? TEAM_MESSAGES[currentLanguage()].orgMember,
     email: byId.get(membership.userId)?.email ?? '',
   }));
 }
@@ -82,7 +110,9 @@ export class TeamStore {
       this.api
         .list()
         .pipe(
-          catchError((error: unknown) => this.fail(error, 'No se pudieron cargar los equipos')),
+          catchError((error: unknown) =>
+            this.fail(error, TEAM_MESSAGES[currentLanguage()].listFailed),
+          ),
         ),
     );
   }
@@ -91,7 +121,11 @@ export class TeamStore {
     this.currentRead.load(
       this.api
         .get(id)
-        .pipe(catchError((error: unknown) => this.fail(error, 'No se pudo cargar el equipo'))),
+        .pipe(
+          catchError((error: unknown) =>
+            this.fail(error, TEAM_MESSAGES[currentLanguage()].loadFailed),
+          ),
+        ),
     );
   }
 
@@ -101,7 +135,7 @@ export class TeamStore {
       const error: ApiError = {
         status: 422,
         code: 'team.organization_required',
-        message: 'Selecciona una organización antes de crear un equipo.',
+        message: TEAM_MESSAGES[currentLanguage()].organizationRequired,
         details: [],
       };
       this.error.set(error);
@@ -112,7 +146,9 @@ export class TeamStore {
         this.teamsRead.update((items) => sortByName([...(items ?? []), team]));
         this.error.set(null);
       }),
-      catchError((error: unknown) => this.fail(error, 'No se pudo crear el equipo')),
+      catchError((error: unknown) =>
+        this.fail(error, TEAM_MESSAGES[currentLanguage()].createFailed),
+      ),
     );
   }
 
@@ -128,7 +164,9 @@ export class TeamStore {
         }
         this.error.set(null);
       }),
-      catchError((error: unknown) => this.fail(error, 'No se pudo actualizar el equipo')),
+      catchError((error: unknown) =>
+        this.fail(error, TEAM_MESSAGES[currentLanguage()].updateFailed),
+      ),
     );
   }
 
@@ -141,7 +179,9 @@ export class TeamStore {
         }
         this.error.set(null);
       }),
-      catchError((error: unknown) => this.fail(error, 'No se pudo eliminar el equipo')),
+      catchError((error: unknown) =>
+        this.fail(error, TEAM_MESSAGES[currentLanguage()].deleteFailed),
+      ),
     );
   }
 
@@ -151,7 +191,9 @@ export class TeamStore {
 
   addMember(teamId: string, userId: string, role?: TeamRole): Observable<void> {
     return this.api.addMember(teamId, userId, role, { silent: true }).pipe(
-      catchError((error: unknown) => this.fail(error, 'No se pudo agregar el miembro')),
+      catchError((error: unknown) =>
+        this.fail(error, TEAM_MESSAGES[currentLanguage()].addMemberFailed),
+      ),
       // The list is refreshed after a successful add; a failed refresh only sets membersError.
       switchMap(() =>
         this.membersRead.track(this.membersSource(teamId)).pipe(catchError(() => of(undefined))),
@@ -171,7 +213,9 @@ export class TeamStore {
         this.error.set(null);
       }),
       map(() => undefined),
-      catchError((error: unknown) => this.fail(error, 'No se pudo cambiar el rol del miembro')),
+      catchError((error: unknown) =>
+        this.fail(error, TEAM_MESSAGES[currentLanguage()].changeRoleFailed),
+      ),
     );
   }
 
@@ -182,7 +226,9 @@ export class TeamStore {
         this.error.set(null);
       }),
       map(() => undefined),
-      catchError((error: unknown) => this.fail(error, 'No se pudo eliminar el miembro')),
+      catchError((error: unknown) =>
+        this.fail(error, TEAM_MESSAGES[currentLanguage()].removeMemberFailed),
+      ),
     );
   }
 

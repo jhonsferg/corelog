@@ -9,9 +9,12 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { injectMessages } from '@corelog/core';
 
 import { SearchInput } from '@corelog/ui/search-input';
 import { SelectField } from '@corelog/ui/select-field';
+
+import { FILTER_BAR_MESSAGES } from './filter-bar.messages';
 
 export interface FilterOption {
   readonly value: string;
@@ -46,9 +49,12 @@ interface FilterChip {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FilterBar {
+  protected readonly t = injectMessages(FILTER_BAR_MESSAGES);
+
   /** Search text (two-way bound). */
   readonly searchValue = model<string>('');
-  readonly searchPlaceholder = input('Buscar');
+  /** Placeholder of the search field; the language's default when not set. */
+  readonly searchPlaceholder = input<string>();
   readonly filters = input<FilterDefinition[]>([]);
   /** Extra actions on the right, for example "Guardar filtro". */
   readonly actions = input<TemplateRef<void> | null>(null);
@@ -65,7 +71,7 @@ export class FilterBar {
     const chips: FilterChip[] = [];
     const search = this.searchValue().trim();
     if (search !== '') {
-      chips.push({ key: 'search', text: `Búsqueda: ${search}` });
+      chips.push({ key: 'search', text: this.t().search(search) });
     }
     for (const filter of this.filters()) {
       if (filter.value === undefined || filter.value === '') {

@@ -15,6 +15,8 @@ import {
   HIERARCHY_STANDARD,
   NotificationService,
   catalogErrorMessage,
+  injectMessages,
+  CATALOG_ERROR_MESSAGES,
 } from '@corelog/core';
 import { CatalogIcon } from '@corelog/ui/catalog-icon';
 import { ErrorState } from '@corelog/ui/error-state';
@@ -24,6 +26,7 @@ import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
 
 import { ProjectSettingsContext } from '../project-settings-context';
+import { PROJECT_ISSUE_TYPES_MESSAGES } from './project-issue-types-page.messages';
 
 type LoadStatus = 'loading' | 'ready' | 'error';
 
@@ -44,6 +47,9 @@ export class ProjectIssueTypesPage {
   private readonly catalog = inject(CatalogStore);
   private readonly notify = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly t = injectMessages(PROJECT_ISSUE_TYPES_MESSAGES);
+  private readonly catalogErrorTexts = injectMessages(CATALOG_ERROR_MESSAGES);
 
   protected readonly status = signal<LoadStatus>('loading');
   protected readonly saving = signal(false);
@@ -86,9 +92,9 @@ export class ProjectIssueTypesPage {
   }
 
   protected lockReason(item: CatalogItem): string | null {
-    if (item.hierarchyLevel === 1) return 'La épica está siempre activa.';
-    if (item.hierarchyLevel === -1) return 'La subtarea está siempre activa.';
-    if (this.isLocked(item)) return 'El proyecto necesita al menos un tipo estándar.';
+    if (item.hierarchyLevel === 1) return this.t().epicLocked;
+    if (item.hierarchyLevel === -1) return this.t().subtaskLocked;
+    if (this.isLocked(item)) return this.t().standardLocked;
     return null;
   }
 
@@ -128,11 +134,11 @@ export class ProjectIssueTypesPage {
         next: (result) => {
           this.saving.set(false);
           this.apply(result.items, result.configured);
-          this.notify.success('Tipos de incidencia del proyecto guardados');
+          this.notify.success(this.t().saved);
         },
         error: (error: unknown) => {
           this.saving.set(false);
-          this.error.set(catalogErrorMessage(error, 'No se pudieron guardar los tipos.'));
+          this.error.set(catalogErrorMessage(error, this.t().saveFailed, this.catalogErrorTexts()));
         },
       });
   }

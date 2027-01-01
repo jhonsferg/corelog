@@ -1,24 +1,17 @@
 <app-page-container variant="wide" pageName="org-legal" [ready]="!loading()" [fill]="true">
-  <app-page-header
-    banner="settings"
-    title="Documentos legales"
-    subtitle="Publica nuevas versiones de la política de privacidad, el tratamiento de datos y los términos, y revisa quién los aceptó."
-  />
+  <app-page-header banner="settings" [title]="t().title" [subtitle]="t().subtitle" />
 
-  <app-section
-    title="Documentos publicados"
-    description="Versión vigente de cada documento. Publicar una versión nueva de un documento obligatorio pide a todas las personas que la acepten de nuevo."
-  >
+  <app-section [title]="t().sectionDocs" [description]="t().sectionDocsDesc">
     <p-button
       appSectionActions
-      label="Publicar nueva versión"
+      [label]="t().publishNew"
       icon="pi pi-upload"
       (onClick)="openPublisher()"
     />
     <app-data-table
       tableKey="legal-documents"
       rowKey="slug"
-      [columns]="documentColumns"
+      [columns]="documentColumns()"
       [data]="rows().slice()"
       [loading]="loading()"
       [error]="loadError()"
@@ -27,18 +20,15 @@
     />
   </app-section>
 
-  <app-section
-    title="Auditoría de consentimientos"
-    description="Aceptaciones registradas, de la más reciente a la más antigua. Filtra por el identificador de una persona."
-  >
+  <app-section [title]="t().sectionConsents" [description]="t().sectionConsentsDesc">
     <form
       class="org-legal-page__filter"
-      aria-label="Filtrar consentimientos"
+      [attr.aria-label]="t().filterAria"
       (ngSubmit)="loadConsents()"
     >
       <app-field-row
         class="org-legal-page__filter-field"
-        label="Identificador de usuario"
+        [label]="t().userIdLabel"
         [optional]="true"
       >
         <input
@@ -54,13 +44,13 @@
       <div class="org-legal-page__filter-actions">
         <p-button
           type="submit"
-          label="Filtrar"
+          [label]="t().filter"
           severity="secondary"
           [loading]="consentsLoading()"
         />
         <p-button
           type="button"
-          label="Quitar filtro"
+          [label]="t().clearFilter"
           severity="secondary"
           [text]="true"
           [disabled]="!userFilter.value"
@@ -71,7 +61,7 @@
     <app-data-table
       tableKey="legal-consents"
       rowKey="id"
-      [columns]="consentColumns"
+      [columns]="consentColumns()"
       [data]="consentRows().slice()"
       [loading]="consentsLoading()"
       [error]="consentsError()"
@@ -82,8 +72,8 @@
 
 <app-dialog
   size="lg"
-  heading="Publicar nueva versión"
-  [subtitle]="'Será la versión ' + nextVersion() + ' del documento.'"
+  [heading]="t().publishNew"
+  [subtitle]="nextVersionText()"
   [open]="publishing()"
   (closeRequested)="closePublisher()"
 >
@@ -92,19 +82,19 @@
       <p class="org-legal-page__error" role="alert">{{ message }}</p>
     }
 
-    <app-field-row #slugRow label="Documento" [required]="true">
+    <app-field-row #slugRow [label]="t().docLabel" [required]="true">
       <app-select-field
         [inputId]="slugRow.controlId"
         [ariaLabelledBy]="slugRow.labelId"
         filter="off"
-        [options]="slugOptions"
+        [options]="slugOptions()"
         [disabled]="slugLocked()"
         [ngModel]="slug()"
         (ngModelChange)="onSlug($event)"
       />
     </app-field-row>
 
-    <app-field-row label="Título" [required]="true">
+    <app-field-row [label]="t().titleLabel" [required]="true">
       <input
         pInputText
         appFieldControl
@@ -115,11 +105,7 @@
       />
     </app-field-row>
 
-    <app-field-row
-      label="Resumen"
-      [optional]="true"
-      helper="Una o dos frases que describen el documento."
-    >
+    <app-field-row [label]="t().summaryLabel" [optional]="true" [helper]="t().summaryHelper">
       <input
         pInputText
         appFieldControl
@@ -132,19 +118,19 @@
 
     <div class="org-legal-page__body">
       <div class="org-legal-page__body-head">
-        <span class="org-legal-page__label" id="legal-body-label">Texto (Markdown)</span>
+        <span class="org-legal-page__label" id="legal-body-label">{{ t().bodyLabel }}</span>
         <p-selectbutton
           ariaLabelledBy="legal-body-label"
           optionLabel="label"
           optionValue="value"
           [allowEmpty]="false"
-          [options]="viewOptions.slice()"
+          [options]="viewOptions()"
           [ngModel]="view()"
           (ngModelChange)="view.set($event)"
         />
       </div>
       @if (preparing()) {
-        <p class="org-legal-page__hint" role="status">Cargando el texto vigente...</p>
+        <p class="org-legal-page__hint" role="status">{{ t().loadingText }}</p>
       } @else if (view() === 'edit') {
         <textarea
           class="org-legal-page__textarea"
@@ -159,7 +145,7 @@
           @if (body().trim()) {
             <app-rich-text-view [value]="body()" />
           } @else {
-            <p class="org-legal-page__hint">Aún no hay texto para mostrar.</p>
+            <p class="org-legal-page__hint">{{ t().emptyPreview }}</p>
           }
         </div>
       }
@@ -172,24 +158,22 @@
         [ngModel]="required() && !requiredLocked()"
         (ngModelChange)="required.set($event)"
       />
-      <label for="legal-required"
-        >Obligatorio: las personas deben aceptarlo para usar la cuenta</label
-      >
+      <label for="legal-required">{{ t().requiredToggle }}</label>
     </div>
   </div>
 
-  <p-button dialogFooter label="Cancelar" severity="secondary" (onClick)="closePublisher()" />
+  <p-button dialogFooter [label]="t().cancel" severity="secondary" (onClick)="closePublisher()" />
   <p-button
     dialogFooter
-    label="Publicar"
+    [label]="t().publish"
     [disabled]="!canPublish() || preparing()"
     (onClick)="confirming.set(true)"
   />
 </app-dialog>
 
 <app-confirm-modal
-  title="¿Publicar esta versión?"
-  confirmText="Publicar"
+  [title]="t().confirmTitle"
+  [confirmText]="t().publish"
   [description]="confirmText()"
   [open]="confirming()"
   [loading]="busy()"

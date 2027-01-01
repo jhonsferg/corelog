@@ -8,7 +8,7 @@
   <form class="event-dialog" novalidate [formGroup]="form" (ngSubmit)="submit()">
     @if (isRecurring()) {
       <fieldset class="event-dialog__scope" data-testid="event-scope">
-        <legend class="event-dialog__legend">Qué quieres editar</legend>
+        <legend class="event-dialog__legend">{{ t().scopeLegend }}</legend>
         <label class="event-dialog__choice">
           <input
             type="radio"
@@ -17,7 +17,7 @@
             [disabled]="!occurrence()"
             (change)="setScope('occurrence')"
           />
-          Solo esta ocurrencia
+          {{ t().onlyOccurrence }}
         </label>
         <label class="event-dialog__choice">
           <input
@@ -26,17 +26,17 @@
             [checked]="scope() === 'series'"
             (change)="setScope('series')"
           />
-          Toda la serie
+          {{ t().wholeSeries }}
         </label>
       </fieldset>
     }
 
     <app-field-row
       #titleRow
-      label="Título"
+      [label]="t().title"
       [required]="true"
       [control]="form.controls.title"
-      [messages]="messages.title"
+      [messages]="messages().title"
       [submitted]="submitted()"
     >
       <input
@@ -52,11 +52,11 @@
 
     <label class="event-dialog__check">
       <input type="checkbox" formControlName="allDay" data-testid="event-all-day" />
-      Todo el día
+      {{ t().allDay }}
     </label>
 
     <div class="event-dialog__when">
-      <app-field-row #startRow label="Inicio" [required]="true">
+      <app-field-row #startRow [label]="t().start" [required]="true">
         <div class="event-dialog__pair">
           <app-date-field
             class="event-dialog__date"
@@ -69,13 +69,13 @@
               class="event-dialog__time"
               type="time"
               formControlName="startTime"
-              aria-label="Hora de inicio"
+              [attr.aria-label]="t().startTime"
               data-testid="event-start-time"
             />
           }
         </div>
       </app-field-row>
-      <app-field-row #endRow label="Fin" [required]="true">
+      <app-field-row #endRow [label]="t().end" [required]="true">
         <div class="event-dialog__pair">
           <app-date-field
             class="event-dialog__date"
@@ -88,7 +88,7 @@
               class="event-dialog__time"
               type="time"
               formControlName="endTime"
-              aria-label="Hora de fin"
+              [attr.aria-label]="t().endTime"
               data-testid="event-end-time"
             />
           }
@@ -96,11 +96,11 @@
       </app-field-row>
     </div>
     @if (form.errors?.['endBeforeStart']) {
-      <p class="event-dialog__error" role="alert">El fin debe ser posterior al inicio.</p>
+      <p class="event-dialog__error" role="alert">{{ t().endBeforeStart }}</p>
     }
 
     @if (!occurrenceOnly()) {
-      <app-field-row #zoneRow label="Zona horaria">
+      <app-field-row #zoneRow [label]="t().timezone">
         <app-select-field
           formControlName="timezone"
           [inputId]="zoneRow.controlId"
@@ -109,12 +109,12 @@
         />
       </app-field-row>
 
-      <app-field-row label="Repetición">
+      <app-field-row [label]="t().repeat">
         <app-recurrence-editor [(value)]="recurrence" [startDate]="startDay()" />
       </app-field-row>
     }
 
-    <app-field-row label="Lugar" [optional]="true">
+    <app-field-row [label]="t().location" [optional]="true">
       <input
         pInputText
         appFieldControl
@@ -124,7 +124,7 @@
       />
     </app-field-row>
 
-    <app-field-row label="Descripción" [optional]="true">
+    <app-field-row [label]="t().description" [optional]="true">
       <textarea
         pTextarea
         appFieldControl
@@ -134,9 +134,9 @@
       ></textarea>
     </app-field-row>
 
-    <app-field-row label="Color">
-      <div class="event-dialog__colors" role="radiogroup" aria-label="Color del evento">
-        @for (color of colors; track color.value) {
+    <app-field-row [label]="t().color">
+      <div class="event-dialog__colors" role="radiogroup" [attr.aria-label]="t().colorGroup">
+        @for (color of colors(); track color.value) {
           <button
             type="button"
             role="radio"
@@ -156,42 +156,42 @@
     </app-field-row>
 
     @if (!occurrenceOnly()) {
-      <app-field-row #visibilityRow label="Quién puede verlo">
+      <app-field-row #visibilityRow [label]="t().visibility">
         <app-select-field
           formControlName="visibility"
           [inputId]="visibilityRow.controlId"
-          [options]="visibilityOptions"
+          [options]="visibilityOptions()"
         />
       </app-field-row>
 
       @if (needsProject()) {
-        <app-field-row #projectRow label="Proyecto" [required]="true">
+        <app-field-row #projectRow [label]="t().project" [required]="true">
           <app-select-field
             formControlName="projectId"
-            placeholder="Elige un proyecto"
+            [placeholder]="t().chooseProject"
             [inputId]="projectRow.controlId"
             [options]="projects()"
           />
         </app-field-row>
       }
 
-      <app-field-row label="Invitados" [optional]="true">
+      <app-field-row [label]="t().guests" [optional]="true">
         <app-user-picker
-          ariaLabel="Invitar a una persona"
-          placeholder="Buscar y añadir personas"
+          [ariaLabel]="t().inviteOne"
+          [placeholder]="t().searchPeople"
           [allowClear]="false"
           [users]="people().slice()"
           [(value)]="pickerValue"
         />
         @if (attendees().length > 0) {
-          <ul class="event-dialog__guests" aria-label="Personas invitadas">
+          <ul class="event-dialog__guests" [attr.aria-label]="t().guestsList">
             @for (person of attendees(); track person.id) {
               <li class="event-dialog__guest">
                 {{ person.name }}
                 <button
                   type="button"
                   class="event-dialog__remove"
-                  [attr.aria-label]="'Quitar a ' + person.name"
+                  [attr.aria-label]="t().removeGuest(person.name)"
                   (click)="removeAttendee(person.id)"
                 >
                   <i class="pi pi-times" aria-hidden="true"></i>
@@ -208,10 +208,15 @@
     }
   </form>
 
-  <p-button dialogFooter label="Cancelar" severity="secondary" (onClick)="closeRequested.emit()" />
   <p-button
     dialogFooter
-    label="Guardar"
+    [label]="t().cancel"
+    severity="secondary"
+    (onClick)="closeRequested.emit()"
+  />
+  <p-button
+    dialogFooter
+    [label]="t().save"
     data-testid="event-save"
     [loading]="busy()"
     [disabled]="invalid() && submitted()"

@@ -26,7 +26,7 @@
     [attr.aria-controls]="open() ? listboxId : null"
     [attr.aria-activedescendant]="activeOptionId()"
     [attr.aria-busy]="loading() ? 'true' : null"
-    [placeholder]="placeholder()"
+    [placeholder]="placeholder() ?? t().placeholder"
     [value]="text()"
     [disabled]="disabled()"
     (input)="onInput($event)"
@@ -38,8 +38,8 @@
     <button
       type="button"
       class="user-picker__button"
-      aria-label="Quitar selección"
-      title="Quitar selección"
+      [attr.aria-label]="t().clear"
+      [attr.title]="t().clear"
       tabindex="-1"
       (click)="clear()"
     >
@@ -49,8 +49,8 @@
   <button
     type="button"
     class="user-picker__button"
-    aria-label="Mostrar personas"
-    title="Mostrar personas"
+    [attr.aria-label]="t().showPeople"
+    [attr.title]="t().showPeople"
     tabindex="-1"
     aria-haspopup="listbox"
     [attr.aria-expanded]="open() ? 'true' : 'false'"
@@ -76,7 +76,7 @@
       @if (loading()) {
         <p class="user-picker__status" role="status">
           <span class="user-picker__spinner" aria-hidden="true"></span>
-          Buscando personas…
+          {{ t().searching }}
         </p>
       }
       @if (suggestions().length > 0) {
@@ -116,7 +116,7 @@
       } @else if (showEmpty()) {
         <p class="user-picker__status" role="status">
           <i class="pi pi-search" aria-hidden="true"></i>
-          Sin resultados
+          {{ t().noResults }}
         </p>
       }
     </div>

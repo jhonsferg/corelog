@@ -1,4 +1,5 @@
 /** Builders and parsers for CoreQL text, the query language of the issue navigator. */
+import { defineMessages } from '../i18n/language.service';
 
 /** What the basic filters of the navigator hold. Every list is "any of"; dates are yyyy-mm-dd. */
 export interface BasicFilters {
@@ -103,17 +104,52 @@ export interface QueryChip {
   readonly text: string;
 }
 
-const CHIP_LABELS: Readonly<Record<string, string>> = {
-  projects: 'Proyecto',
-  types: 'Tipo',
-  statusCategories: 'Estado',
-  assignees: 'Responsable',
-  reporters: 'Informante',
-  labels: 'Etiqueta',
-  components: 'Componente',
-  fixVersions: 'Versión',
-  text: 'Texto',
-};
+/** Labels of the filter chips; the date ranges read "Creada desde …" / "Created from …". */
+export const CHIP_MESSAGES = defineMessages<SearchChipTexts>(
+  {
+    labels: {
+      projects: 'Proyecto',
+      types: 'Tipo',
+      statusCategories: 'Estado',
+      assignees: 'Responsable',
+      reporters: 'Informante',
+      labels: 'Etiqueta',
+      components: 'Componente',
+      fixVersions: 'Versión',
+      text: 'Texto',
+    },
+    from: 'desde',
+    to: 'hasta',
+    createdRange: 'Creada',
+    updatedRange: 'Actualizada',
+  },
+  {
+    labels: {
+      projects: 'Project',
+      types: 'Type',
+      statusCategories: 'Status',
+      assignees: 'Assignee',
+      reporters: 'Reporter',
+      labels: 'Label',
+      components: 'Component',
+      fixVersions: 'Fix version',
+      text: 'Text',
+    },
+    from: 'from',
+    to: 'to',
+    createdRange: 'Created',
+    updatedRange: 'Updated',
+  },
+);
+
+/** Texts of the filter chips. */
+export interface SearchChipTexts {
+  readonly labels: Readonly<Record<string, string>>;
+  readonly from: string;
+  readonly to: string;
+  readonly createdRange: string;
+  readonly updatedRange: string;
+}
 
 const LIST_FIELDS = [
   'projects',
@@ -127,14 +163,18 @@ const LIST_FIELDS = [
 ] as const;
 
 const DATE_RANGES = [
-  { label: 'Creada', from: 'createdFrom', to: 'createdTo' },
-  { label: 'Actualizada', from: 'updatedFrom', to: 'updatedTo' },
+  { label: 'createdRange', from: 'createdFrom', to: 'createdTo' },
+  { label: 'updatedRange', from: 'updatedFrom', to: 'updatedTo' },
 ] as const;
 
-/** One chip per selected value, plus the text and each date bound. `labelOf` turns a value into a name. */
+/**
+ * One chip per selected value, plus the text and each date bound. `labelOf` turns a value into a
+ * name. `texts` picks the language of the labels (Spanish by default).
+ */
 export function basicFilterChips(
   filters: BasicFilters,
   labelOf: (field: string, value: string) => string = (_, value) => value,
+  texts: SearchChipTexts = CHIP_MESSAGES.es,
 ): QueryChip[] {
   const chips: QueryChip[] = [];
   for (const field of LIST_FIELDS) {
@@ -143,18 +183,22 @@ export function basicFilterChips(
         key: `${field}:${value}`,
         field,
         value,
-        text: `${CHIP_LABELS[field]}: ${labelOf(field, value)}`,
+        text: `${texts.labels[field]}: ${labelOf(field, value)}`,
       });
     }
   }
   const text = filters.text.trim();
-  if (text) chips.push({ key: 'text', field: 'text', text: `${CHIP_LABELS['text']}: ${text}` });
+  if (text) {
+    chips.push({ key: 'text', field: 'text', text: `${texts.labels['text']}: ${text}` });
+  }
   for (const range of DATE_RANGES) {
     const from = filters[range.from];
     const to = filters[range.to];
-    if (from)
-      chips.push({ key: range.from, field: range.from, text: `${range.label} desde ${from}` });
-    if (to) chips.push({ key: range.to, field: range.to, text: `${range.label} hasta ${to}` });
+    const label = texts[range.label];
+    if (from) {
+      chips.push({ key: range.from, field: range.from, text: `${label} ${texts.from} ${from}` });
+    }
+    if (to) chips.push({ key: range.to, field: range.to, text: `${label} ${texts.to} ${to}` });
   }
   return chips;
 }

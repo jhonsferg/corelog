@@ -15,6 +15,7 @@ import {
   FilterStore,
   NotificationService,
   asApiError,
+  injectMessages,
   type FilterSubscription,
   type SavedQuery,
   type SubscriptionFrequency,
@@ -23,25 +24,15 @@ import { Dialog } from '@corelog/ui/dialog';
 import { Button } from 'primeng/button';
 import { Select } from 'primeng/select';
 
-const WEEKDAYS = [
-  { value: 1, label: 'Lunes' },
-  { value: 2, label: 'Martes' },
-  { value: 3, label: 'Miércoles' },
-  { value: 4, label: 'Jueves' },
-  { value: 5, label: 'Viernes' },
-  { value: 6, label: 'Sábado' },
-  { value: 0, label: 'Domingo' },
-];
+import { FILTER_SUBSCRIPTION_MESSAGES } from './filter-subscription-dialog.messages';
+
+/** Days in the order the selector lists them, Monday first; the value is the day of the week. */
+const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => ({
   value: hour,
   label: `${String(hour).padStart(2, '0')}:00`,
 }));
-
-const FREQUENCIES: Array<{ value: SubscriptionFrequency; label: string }> = [
-  { value: 'daily', label: 'Cada día' },
-  { value: 'weekly', label: 'Cada semana' },
-];
 
 /** Zones offered when the browser cannot list its own. */
 function timezones(): string[] {
@@ -64,6 +55,7 @@ export class FilterSubscriptionDialog {
   private readonly store = inject(FilterStore);
   private readonly notify = inject(NotificationService);
   private readonly auth = inject(AuthStore);
+  protected readonly t = injectMessages(FILTER_SUBSCRIPTION_MESSAGES);
 
   readonly open = input(false);
   readonly filter = input<SavedQuery | null>(null);
@@ -77,9 +69,17 @@ export class FilterSubscriptionDialog {
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly subscribed = computed(() => this.filter()?.isSubscribed ?? false);
-  protected readonly weekdays = WEEKDAYS;
   protected readonly hours = HOURS;
-  protected readonly frequencies = FREQUENCIES;
+  protected readonly frequencyOptions = computed<
+    Array<{ value: SubscriptionFrequency; label: string }>
+  >(() => [
+    { value: 'daily', label: this.t().daily },
+    { value: 'weekly', label: this.t().weekly },
+  ]);
+  protected readonly weekdayOptions = computed(() => {
+    const names: readonly string[] = this.t().weekdays;
+    return WEEKDAY_ORDER.map((value) => ({ value, label: names[value] ?? '' }));
+  });
   protected readonly zones = computed(() =>
     timezones().map((zone) => ({ value: zone, label: zone })),
   );
@@ -107,13 +107,13 @@ export class FilterSubscriptionDialog {
       weekday: this.frequency() === 'weekly' ? this.weekday() : 0,
       timezone: this.timezone(),
     };
-    await this.run(() => this.store.subscribe(filter.id, schedule), 'Suscripción guardada');
+    await this.run(() => this.store.subscribe(filter.id, schedule), this.t().saved);
   }
 
   protected async cancel(): Promise<void> {
     const filter = this.filter();
     if (!filter || this.busy()) return;
-    await this.run(() => this.store.unsubscribe(filter.id), 'Suscripción cancelada');
+    await this.run(() => this.store.unsubscribe(filter.id), this.t().cancelled);
   }
 
   private async run(action: () => Promise<void>, message: string): Promise<void> {

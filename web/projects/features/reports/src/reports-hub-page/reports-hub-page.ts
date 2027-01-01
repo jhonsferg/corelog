@@ -10,6 +10,7 @@ import { RouterLink } from '@angular/router';
 import {
   CurrentProjectStore,
   ReportStore,
+  injectMessages,
   projectAccessVariantOf,
   projectPath,
 } from '@corelog/core';
@@ -19,8 +20,9 @@ import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
 import { PageContainer } from '@corelog/ui/page-container';
 import { PageHeader } from '@corelog/ui/page-header';
 
-import { REPORT_GROUPS, REPORT_META, isReportKind, type ReportGroupId } from '../report-catalog';
-import { REPORT_LOAD_FAILED } from '../report-errors';
+import { injectReportCatalog, isReportKind, type ReportGroupId } from '../report-catalog';
+import { REPORT_ERROR_MESSAGES } from '../report-errors.messages';
+import { REPORTS_HUB_MESSAGES } from './reports-hub-page.messages';
 
 interface HubCard {
   readonly kind: string;
@@ -48,7 +50,9 @@ export class ReportsHubPage {
   private readonly current = inject(CurrentProjectStore);
   private readonly store = inject(ReportStore);
 
-  protected readonly loadFailedMessage = REPORT_LOAD_FAILED;
+  protected readonly t = injectMessages(REPORTS_HUB_MESSAGES);
+  protected readonly errors = injectMessages(REPORT_ERROR_MESSAGES);
+  private readonly reportCatalog = injectReportCatalog();
   protected readonly catalog = this.store.catalog;
 
   /** 403 or 404 as a full page: from the permissions of the project or from the catalog request. */
@@ -68,14 +72,15 @@ export class ReportsHubPage {
     const listed = this.catalog.value();
     if (!project || !listed) return [];
     const byKind = new Map(listed.map((descriptor) => [descriptor.kind, descriptor]));
-    const known: HubGroup[] = REPORT_GROUPS.map((group) => ({
+    const catalog = this.reportCatalog();
+    const known: HubGroup[] = catalog.groups.map((group) => ({
       id: group.id,
       title: group.title,
       cards: group.kinds
         .filter((kind) => byKind.has(kind))
         .map((kind): HubCard => {
           const descriptor = byKind.get(kind);
-          const meta = REPORT_META[kind];
+          const meta = catalog.meta[kind];
           return {
             kind,
             title: descriptor?.title || meta.title,
@@ -119,7 +124,7 @@ export class ReportsHubPage {
     return [
       {
         id: 'other',
-        title: 'Otros',
+        title: this.t().other,
         cards: extra.map((descriptor) => ({
           kind: descriptor.kind,
           title: descriptor.title,

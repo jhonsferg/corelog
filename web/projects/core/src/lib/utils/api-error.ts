@@ -2,26 +2,58 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TimeoutError } from 'rxjs';
 
 import { ApiError, ApiErrorDetail, ApiMappingRequirement, ErrorResponse } from '../models';
+import { currentLanguage, defineMessages } from '../i18n/language.service';
 
-const MESSAGES_BY_STATUS: Readonly<Record<number, string>> = {
-  400: 'La solicitud contiene datos inválidos.',
-  401: 'Tu sesión ha expirado o no es válida.',
-  403: 'No tienes permisos para realizar esta operación.',
-  404: 'El recurso solicitado no existe.',
-  409: 'La operación entra en conflicto con el estado actual de los datos.',
-  500: 'Ocurrió un error interno en el servidor.',
-  502: 'El servidor no está disponible en este momento.',
-  503: 'El servidor no está disponible en este momento.',
-  504: 'El servidor tardó demasiado en responder.',
-};
+export interface ApiErrorTexts {
+  readonly byStatus: Readonly<Record<number, string>>;
+  readonly network: string;
+  readonly timeout: string;
+  readonly generic: string;
+}
 
-const MESSAGE_NETWORK =
-  'No se pudo conectar con el servidor. Verifica tu conexión e inténtalo nuevamente.';
-const MESSAGE_TIMEOUT = 'El servidor tardó demasiado en responder. Inténtalo nuevamente.';
-const MESSAGE_GENERIC = 'Ocurrió un error inesperado.';
+/** Client-side messages for API failures. Server messages are never translated. */
+export const API_ERROR_MESSAGES = defineMessages<ApiErrorTexts>(
+  {
+    byStatus: {
+      400: 'La solicitud contiene datos inválidos.',
+      401: 'Tu sesión ha expirado o no es válida.',
+      403: 'No tienes permisos para realizar esta operación.',
+      404: 'El recurso solicitado no existe.',
+      409: 'La operación entra en conflicto con el estado actual de los datos.',
+      500: 'Ocurrió un error interno en el servidor.',
+      502: 'El servidor no está disponible en este momento.',
+      503: 'El servidor no está disponible en este momento.',
+      504: 'El servidor tardó demasiado en responder.',
+    },
+    network: 'No se pudo conectar con el servidor. Verifica tu conexión e inténtalo nuevamente.',
+    timeout: 'El servidor tardó demasiado en responder. Inténtalo nuevamente.',
+    generic: 'Ocurrió un error inesperado.',
+  },
+  {
+    byStatus: {
+      400: 'The request contains invalid data.',
+      401: 'Your session has expired or is not valid.',
+      403: 'You do not have permission to perform this operation.',
+      404: 'The requested resource does not exist.',
+      409: 'The operation conflicts with the current state of the data.',
+      500: 'An internal server error occurred.',
+      502: 'The server is not available at this time.',
+      503: 'The server is not available at this time.',
+      504: 'The server took too long to respond.',
+    },
+    network: 'Could not connect to the server. Check your connection and try again.',
+    timeout: 'The server took too long to respond. Try again.',
+    generic: 'An unexpected error occurred.',
+  },
+);
+
+function apiErrorTexts(): ApiErrorTexts {
+  return API_ERROR_MESSAGES[currentLanguage()];
+}
 
 export function defaultMessageForStatus(status: number): string {
-  return MESSAGES_BY_STATUS[status] ?? MESSAGE_GENERIC;
+  const texts = apiErrorTexts();
+  return texts.byStatus[status] ?? texts.generic;
 }
 
 export function isApiError(value: unknown): value is ApiError {
@@ -89,7 +121,12 @@ function retryAfterOf(error: HttpErrorResponse): { retryAfterSeconds?: number } 
 
 function fromHttpError(error: HttpErrorResponse): ApiError {
   if (error.status === 0) {
-    return { status: 0, code: 'network.unreachable', message: MESSAGE_NETWORK, details: [] };
+    return {
+      status: 0,
+      code: 'network.unreachable',
+      message: apiErrorTexts().network,
+      details: [],
+    };
   }
   const body: unknown = error.error;
   if (isErrorResponse(body)) {
@@ -122,12 +159,12 @@ export function asApiError(error: unknown): ApiError {
     return fromHttpError(error);
   }
   if (error instanceof TimeoutError) {
-    return { status: 0, code: 'network.timeout', message: MESSAGE_TIMEOUT, details: [] };
+    return { status: 0, code: 'network.timeout', message: apiErrorTexts().timeout, details: [] };
   }
   return {
     status: 0,
     code: 'unknown',
-    message: error instanceof Error && error.message ? error.message : MESSAGE_GENERIC,
+    message: error instanceof Error && error.message ? error.message : apiErrorTexts().generic,
     details: [],
   };
 }

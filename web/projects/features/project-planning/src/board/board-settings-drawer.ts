@@ -20,6 +20,7 @@ import {
   BoardViewStore,
   NotificationService,
   boardSettingsErrorMessage,
+  injectMessages,
 } from '@corelog/core';
 import { SelectField, SelectFieldOption } from '@corelog/ui/select-field';
 import { SidePanel } from '@corelog/ui/side-panel';
@@ -29,7 +30,15 @@ import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
 import { MultiSelect } from 'primeng/multiselect';
 
+import { BOARD_SETTINGS_DRAWER_MESSAGES } from './board-settings-drawer.messages';
+
 type TabId = 'columns' | 'swimlanes' | 'filters' | 'cards';
+
+/** A choice of a list, labelled in the current language. */
+interface LabeledItem<T> {
+  readonly id: T;
+  readonly label: string;
+}
 
 interface ColumnDraft {
   readonly key: number;
@@ -46,52 +55,6 @@ interface QueryDraft {
   readonly name: string;
   readonly query: string;
 }
-
-const TABS: readonly { id: TabId; label: string }[] = [
-  { id: 'columns', label: 'Columnas' },
-  { id: 'swimlanes', label: 'Carriles' },
-  { id: 'filters', label: 'Filtros rápidos' },
-  { id: 'cards', label: 'Tarjetas' },
-];
-
-const FIELD_LABELS: readonly { id: BoardCardField; label: string }[] = [
-  { id: 'key', label: 'Clave' },
-  { id: 'type', label: 'Tipo' },
-  { id: 'priority', label: 'Prioridad' },
-  { id: 'assignee', label: 'Responsable' },
-  { id: 'labels', label: 'Etiquetas' },
-  { id: 'points', label: 'Puntos' },
-  { id: 'epic', label: 'Épica' },
-  { id: 'subtasks', label: 'Subtareas' },
-  { id: 'flag', label: 'Impedimento' },
-];
-
-const SWIMLANE_OPTIONS: readonly SelectFieldOption[] = [
-  { value: 'none', label: 'Sin carriles' },
-  { value: 'assignee', label: 'Por responsable' },
-  { value: 'epic', label: 'Por épica' },
-  { value: 'story', label: 'Por historia' },
-  { value: 'query', label: 'Por consulta' },
-];
-
-const ESTIMATION_OPTIONS: readonly SelectFieldOption[] = [
-  { value: 'story_points', label: 'Puntos de historia' },
-  { value: 'issue_count', label: 'Número de incidencias' },
-  { value: 'time', label: 'Tiempo restante' },
-];
-
-const COLOR_NAMES: Readonly<Record<string, string>> = {
-  gray: 'Gris',
-  red: 'Rojo',
-  orange: 'Naranja',
-  amber: 'Ámbar',
-  green: 'Verde',
-  teal: 'Turquesa',
-  blue: 'Azul',
-  indigo: 'Índigo',
-  purple: 'Morado',
-  pink: 'Rosa',
-};
 
 const MAX_COLUMNS = 20;
 const MAX_QUERIES = 20;
@@ -129,12 +92,52 @@ export class BoardSettingsDrawer {
   readonly board = input.required<BoardDetail>();
   readonly closeRequested = output<void>();
 
-  protected readonly tabs = TABS;
-  protected readonly fieldLabels = FIELD_LABELS;
-  protected readonly swimlaneOptions = SWIMLANE_OPTIONS;
-  protected readonly estimationOptions = ESTIMATION_OPTIONS;
+  protected readonly t = injectMessages(BOARD_SETTINGS_DRAWER_MESSAGES);
+  protected readonly tabItems = computed<readonly LabeledItem<TabId>[]>(() => {
+    const labels = this.t().tabs;
+    return [
+      { id: 'columns', label: labels.columns },
+      { id: 'swimlanes', label: labels.swimlanes },
+      { id: 'filters', label: labels.filters },
+      { id: 'cards', label: labels.cards },
+    ];
+  });
+  protected readonly fieldItems = computed<readonly LabeledItem<BoardCardField>[]>(() => {
+    const labels = this.t().fields;
+    return [
+      { id: 'key', label: labels.key },
+      { id: 'type', label: labels.type },
+      { id: 'priority', label: labels.priority },
+      { id: 'assignee', label: labels.assignee },
+      { id: 'labels', label: labels.labels },
+      { id: 'points', label: labels.points },
+      { id: 'epic', label: labels.epic },
+      { id: 'subtasks', label: labels.subtasks },
+      { id: 'flag', label: labels.flag },
+    ];
+  });
+  protected readonly swimlaneChoices = computed<readonly SelectFieldOption[]>(() => {
+    const labels = this.t().swimlanes;
+    return [
+      { value: 'none', label: labels.none },
+      { value: 'assignee', label: labels.assignee },
+      { value: 'epic', label: labels.epic },
+      { value: 'story', label: labels.story },
+      { value: 'query', label: labels.query },
+    ];
+  });
+  protected readonly estimationChoices = computed<readonly SelectFieldOption[]>(() => {
+    const labels = this.t().estimations;
+    return [
+      { value: 'story_points', label: labels.story_points },
+      { value: 'issue_count', label: labels.issue_count },
+      { value: 'time', label: labels.time },
+    ];
+  });
   protected readonly colors = BOARD_COLUMN_COLORS;
-  protected readonly colorNames = COLOR_NAMES;
+  protected readonly colorLabels = computed<Readonly<Record<string, string>>>(
+    () => this.t().colors,
+  );
   protected readonly busy = this.store.busy;
 
   protected readonly tab = signal<TabId>('columns');
@@ -198,11 +201,12 @@ export class BoardSettingsDrawer {
 
   /** Arrow keys move between tabs, as a tab list does. */
   protected onTabKeydown(event: KeyboardEvent): void {
-    const index = TABS.findIndex((item) => item.id === this.tab());
+    const tabs = this.tabItems();
+    const index = tabs.findIndex((item) => item.id === this.tab());
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
     if (step === 0) return;
     event.preventDefault();
-    const next = TABS[(index + step + TABS.length) % TABS.length];
+    const next = tabs[(index + step + tabs.length) % tabs.length];
     this.selectTab(next.id);
     const target = (event.currentTarget as HTMLElement).querySelector<HTMLElement>(
       `#settings-tab-${next.id}`,
@@ -274,7 +278,7 @@ export class BoardSettingsDrawer {
           statusIds: column.statusIds,
         })),
       ),
-      'Columnas guardadas',
+      this.t().columnsSaved,
     );
   }
 
@@ -306,12 +310,13 @@ export class BoardSettingsDrawer {
       query: lane.query.trim(),
     }));
     const save = this.store.saveSettings({ swimlaneMode: mode });
-    this.run(save, 'Carriles guardados', () => {
+    const texts = this.t();
+    this.run(save, texts.swimlanesSaved, () => {
       if (mode !== 'query') {
-        this.notify.success('Carriles guardados');
+        this.notify.success(texts.swimlanesSaved);
         return;
       }
-      this.run(this.store.saveSwimlanes(lanes), 'Carriles guardados');
+      this.run(this.store.saveSwimlanes(lanes), texts.swimlanesSaved);
     });
   }
 
@@ -320,7 +325,7 @@ export class BoardSettingsDrawer {
       this.store.saveQuickFilters(
         this.filters().map((filter) => ({ name: filter.name.trim(), query: filter.query.trim() })),
       ),
-      'Filtros rápidos guardados',
+      this.t().filtersSaved,
     );
   }
 
@@ -341,7 +346,7 @@ export class BoardSettingsDrawer {
         showUnmappedLane: this.showUnmapped(),
         doneRetentionDays: this.retention(),
       }),
-      'Tarjetas guardadas',
+      this.t().cardsSaved,
     );
   }
 

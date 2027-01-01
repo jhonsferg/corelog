@@ -9,6 +9,8 @@ import {
   estimateOf,
 } from '@corelog/core';
 
+import { BOARD_GRID_MESSAGES, BoardGridTexts } from './board-grid.messages';
+
 /** Cards of one column inside one swimlane: a place where cards can be dropped. */
 export interface BoardCell {
   readonly columnId: string;
@@ -45,6 +47,7 @@ export interface BoardHeader {
 export function boardHeaders(
   view: BoardView,
   estimation: BoardEstimation = view.board.estimation,
+  texts: BoardGridTexts = BOARD_GRID_MESSAGES.es,
 ): BoardHeader[] {
   const headers: BoardHeader[] = view.columns.map((column: BoardViewColumn) => ({
     id: column.id,
@@ -62,7 +65,7 @@ export function boardHeaders(
   if (unmapped) {
     headers.push({
       id: UNMAPPED_COLUMN_ID,
-      name: unmapped.name || 'Sin asignar',
+      name: unmapped.name || texts.unassigned,
       color: 'gray',
       count: unmapped.count,
       total: unmapped.total,
@@ -83,8 +86,11 @@ export function visibleUnmapped(view: BoardView): BoardViewUnmapped | null {
 }
 
 /** Rows (swimlanes) of the board with the cards of every cell. */
-export function boardRows(view: BoardView): BoardRow[] {
-  const headers = boardHeaders(view);
+export function boardRows(
+  view: BoardView,
+  texts: BoardGridTexts = BOARD_GRID_MESSAGES.es,
+): BoardRow[] {
+  const headers = boardHeaders(view, view.board.estimation, texts);
   const cardsOf = new Map<string, readonly BoardViewCard[]>();
   for (const column of view.columns) cardsOf.set(column.id, column.cards);
   const unmapped = visibleUnmapped(view);
@@ -114,7 +120,7 @@ export function boardRows(view: BoardView): BoardRow[] {
   const stray = [...cardsOf.values()].some((cards) =>
     cards.some((card) => !known.has(card.swimlaneId)),
   );
-  if (stray) lanes.push({ id: '__other', name: 'Otras' });
+  if (stray) lanes.push({ id: '__other', name: texts.otherLane });
 
   return lanes.map((lane) => {
     const cells = headers.map((header) => ({
@@ -135,15 +141,23 @@ export function boardRows(view: BoardView): BoardRow[] {
   });
 }
 
-/** Spanish text for the live region after a move by keyboard or menu. */
-export function moveAnnouncement(cardKey: string, columnName: string): string {
-  return `${cardKey} movida a ${columnName}`;
+/** Text for the live region after a move by keyboard or menu. */
+export function moveAnnouncement(
+  cardKey: string,
+  columnName: string,
+  texts: BoardGridTexts = BOARD_GRID_MESSAGES.es,
+): string {
+  return texts.moved(cardKey, columnName);
 }
 
 /** Text of the card estimate a column header shows under the chosen estimation. */
-export function estimateText(estimate: number, estimation: BoardEstimation): string {
+export function estimateText(
+  estimate: number,
+  estimation: BoardEstimation,
+  texts: BoardGridTexts = BOARD_GRID_MESSAGES.es,
+): string {
   if (estimation === 'issue_count') return '';
   const rounded = Math.round(estimate * 10) / 10;
-  const text = new Intl.NumberFormat('es', { maximumFractionDigits: 1 }).format(rounded);
-  return estimation === 'time' ? `${text} h` : `${text} pts`;
+  const text = new Intl.NumberFormat(texts.locale, { maximumFractionDigits: 1 }).format(rounded);
+  return estimation === 'time' ? `${text} ${texts.hours}` : `${text} ${texts.points}`;
 }

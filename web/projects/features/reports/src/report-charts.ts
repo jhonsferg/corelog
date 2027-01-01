@@ -1,7 +1,11 @@
 import type { Report, ReportSeries } from '@corelog/core';
 import type { ChartCardSeries } from '@corelog/ui/chart-card';
 
-import { formatDate, formatNumber } from './report-format';
+import { formatDate, formatNumber, type ReportFormat } from './report-format';
+import type { REPORT_CHART_MESSAGES } from './report-charts.messages';
+
+/** The texts of the chart of a report in one language. */
+export type ReportChartTexts = (typeof REPORT_CHART_MESSAGES)['es'];
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -52,27 +56,39 @@ function mapSeries(
   }));
 }
 
-function labelsOf(report: Report): string[] {
+function labelsOf(report: Report, format: ReportFormat): string[] {
   const longest = report.series.reduce<ReportSeries | undefined>(
     (best, series) => (!best || series.points.length > best.points.length ? series : best),
     undefined,
   );
   return (
-    longest?.points.map((point) => (ISO_DAY.test(point.x) ? formatDate(point.x) : point.x)) ?? []
+    longest?.points.map((point) =>
+      ISO_DAY.test(point.x) ? formatDate(point.x, format) : point.x,
+    ) ?? []
   );
 }
 
 /** One-sentence summary of every series (points, minimum, maximum and last value) for screen readers. */
-export function describeSeries(report: Report): string {
+export function describeSeries(
+  report: Report,
+  texts: ReportChartTexts,
+  format: ReportFormat,
+): string {
   const parts = report.series
     .filter((series) => series.points.length > 0)
     .map((series) => {
       const ys = values(series);
       const last = ys[ys.length - 1];
-      return `${series.name}: ${ys.length} ${ys.length === 1 ? 'valor' : 'valores'}, de ${formatNumber(Math.min(...ys))} a ${formatNumber(Math.max(...ys))}, último ${formatNumber(last)}`;
+      return texts.seriesSummary(
+        series.name,
+        texts.valueCount(ys.length),
+        formatNumber(Math.min(...ys), format),
+        formatNumber(Math.max(...ys), format),
+        formatNumber(last, format),
+      );
     });
-  if (parts.length === 0) return `${report.title}. Sin datos.`;
-  return `${report.title}. ${parts.join('. ')}. Los datos completos están en la tabla siguiente.`;
+  if (parts.length === 0) return texts.emptyReport(report.title);
+  return texts.reportSummary(report.title, parts.join('. '));
 }
 
 const SPRINT_POINT_COLORS: Readonly<Record<string, string>> = {
@@ -86,14 +102,16 @@ const SPRINT_POINT_COLORS: Readonly<Record<string, string>> = {
 /** Chart of a report, or null when the report has no series to draw. */
 export function buildReportChart(
   report: Report,
+  texts: ReportChartTexts,
+  format: ReportFormat,
   options: ReportChartOptions = {},
 ): ReportChartSpec | null {
   if (report.series.every((series) => series.points.length === 0)) return null;
   const base = {
-    labels: labelsOf(report),
+    labels: labelsOf(report, format),
     stacked: false,
     horizontal: false,
-    ariaLabel: describeSeries(report),
+    ariaLabel: describeSeries(report, texts, format),
   };
 
   switch (report.kind) {
@@ -106,7 +124,7 @@ export function buildReportChart(
             ? { color: NEUTRAL, dashed: true, pointRadius: 0 }
             : { color: C1, fill: true, pointRadius: 2 },
         ),
-        yTitle: 'Trabajo restante',
+        yTitle: texts.yRemaining,
       };
     case 'burnup':
       return {
@@ -117,7 +135,7 @@ export function buildReportChart(
             ? { color: C2, dashed: true, pointRadius: 0 }
             : { color: C3, fill: true, pointRadius: 2 },
         ),
-        yTitle: 'Trabajo acumulado',
+        yTitle: texts.yAccumulated,
       };
     case 'velocity':
       return {
@@ -126,7 +144,7 @@ export function buildReportChart(
         series: mapSeries(report, (series) => ({
           color: series.name === 'Comprometido' ? C1 : C3,
         })),
-        yTitle: 'Puntos',
+        yTitle: texts.points,
       };
     case 'cumulative-flow': {
       const color: Record<string, string> = { 'Por hacer': C6, 'En curso': C1, Hecho: C3 };
@@ -140,7 +158,7 @@ export function buildReportChart(
           fill: true,
           pointRadius: 0,
         })).reverse(),
-        yTitle: 'Incidencias',
+        yTitle: texts.issues,
       };
     }
     case 'control': {
@@ -154,7 +172,7 @@ export function buildReportChart(
           if (series.name === 'Media móvil') return { color: C2, pointRadius: 0 };
           return { color: C6, dashed: true, pointRadius: 0 };
         }),
-        yTitle: 'Días',
+        yTitle: texts.days,
       };
     }
     case 'created-vs-resolved': {
@@ -163,14 +181,14 @@ export function buildReportChart(
         if (entry.name === 'Resueltas') return { type: 'bar' as const, color: C3 };
         return { type: 'line' as const, color: C1, pointRadius: 2 };
       }).filter((entry) => options.cumulative !== false || entry.type === 'bar');
-      return { ...base, chartType: 'bar', series, yTitle: 'Incidencias' };
+      return { ...base, chartType: 'bar', series, yTitle: texts.issues };
     }
     case 'resolution-time':
       return {
         ...base,
         chartType: 'bar',
         series: mapSeries(report, (_, index) => ({ color: index === 0 ? C1 : C3 })),
-        yTitle: 'Días',
+        yTitle: texts.days,
       };
     case 'time-tracking':
       return {
@@ -179,7 +197,7 @@ export function buildReportChart(
         series: mapSeries(report, (series) => ({
           color: series.name.startsWith('Estimado') ? C1 : C2,
         })),
-        yTitle: 'Horas',
+        yTitle: texts.hours,
       };
     case 'workload':
       return {
@@ -187,14 +205,14 @@ export function buildReportChart(
         chartType: 'bar',
         horizontal: true,
         series: mapSeries(report, (_, index) => ({ color: index === 0 ? C1 : C2 })),
-        xTitle: 'Incidencias y horas',
+        xTitle: texts.issuesAndHours,
       };
     case 'version':
       return {
         ...base,
         chartType: 'bar',
         series: mapSeries(report, (_, index) => ({ color: index === 0 ? C1 : C2 })),
-        yTitle: 'Cantidad',
+        yTitle: texts.quantity,
       };
     case 'sprint-report':
       return {
@@ -203,7 +221,7 @@ export function buildReportChart(
         series: mapSeries(report, (series) => ({
           colors: series.points.map((point) => SPRINT_POINT_COLORS[point.x] ?? C1),
         })),
-        yTitle: 'Puntos',
+        yTitle: texts.points,
       };
     default:
       return {

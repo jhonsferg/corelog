@@ -6,6 +6,22 @@ import { ProjectPermissionsApiService } from '../services/api/project-permission
 import { storeError } from '../utils/store-error';
 import { AsyncState } from './async-state';
 import { resetOnLogout } from './session-scoped';
+import { currentLanguage, defineMessages } from '../i18n/language.service';
+
+const PERMISSIONS_MESSAGES = defineMessages(
+  {
+    saveFailed: 'No se pudieron guardar los permisos',
+    restoreFailed: 'No se pudieron restaurar los permisos',
+    teamRoleSaveFailed: 'No se pudo guardar el rol del equipo',
+    teamRoleRemoveFailed: 'No se pudo quitar el rol del equipo',
+  },
+  {
+    saveFailed: 'The permissions could not be saved',
+    restoreFailed: 'The permissions could not be restored',
+    teamRoleSaveFailed: 'The team role could not be saved',
+    teamRoleRemoveFailed: 'The team role could not be removed',
+  },
+);
 
 /**
  * Permission scheme and team roles of the project in view. Reads are loaded with `fetch*`; mutations
@@ -40,14 +56,18 @@ export class ProjectPermissionsStore {
   saveScheme(projectId: string, grants: readonly PermissionGrant[]): Observable<PermissionScheme> {
     return this.api.putScheme(projectId, grants).pipe(
       tap((scheme) => this.schemeRead.set(scheme)),
-      catchError((error: unknown) => this.fail(error, 'No se pudieron guardar los permisos')),
+      catchError((error: unknown) =>
+        this.fail(error, PERMISSIONS_MESSAGES[currentLanguage()].saveFailed),
+      ),
     );
   }
 
   resetScheme(projectId: string): Observable<PermissionScheme> {
     return this.api.resetScheme(projectId).pipe(
       tap((scheme) => this.schemeRead.set(scheme)),
-      catchError((error: unknown) => this.fail(error, 'No se pudieron restaurar los permisos')),
+      catchError((error: unknown) =>
+        this.fail(error, PERMISSIONS_MESSAGES[currentLanguage()].restoreFailed),
+      ),
     );
   }
 
@@ -67,7 +87,9 @@ export class ProjectPermissionsStore {
           teamRole,
         ]),
       ),
-      catchError((error: unknown) => this.fail(error, 'No se pudo guardar el rol del equipo')),
+      catchError((error: unknown) =>
+        this.fail(error, PERMISSIONS_MESSAGES[currentLanguage()].teamRoleSaveFailed),
+      ),
     );
   }
 
@@ -76,7 +98,9 @@ export class ProjectPermissionsStore {
       tap(() =>
         this.teamRolesRead.update((items) => items?.filter((item) => item.teamId !== teamId)),
       ),
-      catchError((error: unknown) => this.fail(error, 'No se pudo quitar el rol del equipo')),
+      catchError((error: unknown) =>
+        this.fail(error, PERMISSIONS_MESSAGES[currentLanguage()].teamRoleRemoveFailed),
+      ),
     );
   }
 

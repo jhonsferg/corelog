@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { BoardCardField, BoardViewCard, issuePath } from '@corelog/core';
+import { BoardCardField, BoardViewCard, injectMessages, issuePath } from '@corelog/core';
 import { DropdownMenu } from '@corelog/ui/app-shell';
 import { CatalogIcon } from '@corelog/ui/catalog-icon';
 import { UserAvatar } from '@corelog/ui/user-avatar';
 import { AppTooltip } from '@corelog/ui/tooltip';
+
+import { KANBAN_CARD_MESSAGES } from './kanban-card.messages';
 
 /** All the fields a card can show, in the order it shows them. */
 export const KANBAN_CARD_ALL_FIELDS: readonly BoardCardField[] = [
@@ -40,6 +42,8 @@ const MAX_LABELS = 2;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class KanbanCard {
+  protected readonly t = injectMessages(KANBAN_CARD_MESSAGES);
+
   readonly card = input.required<BoardViewCard>();
   /** Fields to show; an empty list hides everything but the summary. */
   readonly fields = input<readonly BoardCardField[]>(KANBAN_CARD_ALL_FIELDS);

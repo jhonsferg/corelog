@@ -1,5 +1,5 @@
 @if (count() > 0) {
-  <div role="region" aria-label="Acciones masivas" class="bulk-bar">
+  <div role="region" [attr.aria-label]="t().region" class="bulk-bar">
     <span class="bulk-bar__count" aria-live="polite">{{ countText() }}</span>
     <div class="bulk-bar__actions">
       @for (action of actions(); track action.key) {
@@ -11,7 +11,7 @@
           (onClick)="action.onClick()"
         />
       }
-      <p-button size="small" [text]="true" label="Limpiar selección" (onClick)="clear.emit()" />
+      <p-button size="small" [text]="true" [label]="t().clear" (onClick)="clear.emit()" />
     </div>
   </div>
 }

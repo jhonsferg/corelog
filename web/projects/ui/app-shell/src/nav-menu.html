@@ -1,4 +1,4 @@
-<app-dropdown-menu [label]="menu().label" [(open)]="open" (opened)="onOpened()">
+<app-dropdown-menu [label]="label()" [(open)]="open" (opened)="onOpened()">
   <button
     appMenuTrigger
     type="button"
@@ -6,7 +6,7 @@
     [class.nav-menu__trigger--active]="active()"
     [attr.data-testid]="'nav-menu-' + menu().key"
   >
-    <span>{{ menu().label }}</span>
+    <span>{{ label() }}</span>
     <app-shell-icon class="nav-menu__caret" name="caret" />
   </button>
 
@@ -16,7 +16,7 @@
         <div
           class="nav-menu__section"
           role="status"
-          aria-label="Cargando"
+          [attr.aria-label]="t().shell.loading"
           data-testid="nav-menu-loading"
         >
           <p class="nav-menu__heading nav-menu__skeleton-heading" aria-hidden="true"></p>
@@ -48,7 +48,7 @@
     }
 
     <div class="nav-menu__separator" role="separator"></div>
-    <div class="nav-menu__section" role="group" aria-label="Más opciones">
+    <div class="nav-menu__section" role="group" [attr.aria-label]="t().shell.moreOptions">
       @for (entry of model().footer; track entry.key) {
         <ng-container *ngTemplateOutlet="row; context: { $implicit: entry }" />
       }

@@ -22,23 +22,23 @@
       <i
         class="pi pi-flag-fill kanban-card__flag"
         role="img"
-        aria-label="Con impedimento"
-        appTooltip="Con impedimento"
+        [attr.aria-label]="t().flagged"
+        [appTooltip]="t().flagged"
       ></i>
     }
     <span class="kanban-card__spacer"></span>
     @if (targets().length > 0) {
-      <app-dropdown-menu class="kanban-card__menu" label="Mover a" align="end">
+      <app-dropdown-menu class="kanban-card__menu" [label]="t().moveTo" align="end">
         <button
           appMenuTrigger
           type="button"
           class="kanban-card__menu-trigger"
-          appTooltip="Mover a otra columna"
-          [attr.aria-label]="'Mover ' + card().key + ' a otra columna'"
+          [appTooltip]="t().moveToColumn"
+          [attr.aria-label]="t().moveCard(card().key)"
         >
           <i class="pi pi-ellipsis-h" aria-hidden="true"></i>
         </button>
-        <p class="kanban-card__menu-heading">Mover a</p>
+        <p class="kanban-card__menu-heading">{{ t().moveTo }}</p>
         @for (target of targets(); track target.id) {
           <button
             type="button"
@@ -76,10 +76,8 @@
       @if (shown().has('subtasks') && card().subtasks.total > 0) {
         <span
           class="kanban-card__subtasks"
-          [attr.aria-label]="
-            card().subtasks.done + ' de ' + card().subtasks.total + ' subtareas terminadas'
-          "
-          [appTooltip]="card().subtasks.done + ' de ' + card().subtasks.total + ' subtareas'"
+          [attr.aria-label]="t().subtasksDone(card().subtasks.done, card().subtasks.total)"
+          [appTooltip]="t().subtasks(card().subtasks.done, card().subtasks.total)"
         >
           <i class="pi pi-check-square" aria-hidden="true"></i>
           {{ card().subtasks.done }}/{{ card().subtasks.total }}
@@ -94,14 +92,14 @@
         class="kanban-card__priority"
         [icon]="card().priority.icon"
         [color]="card().priority.color"
-        [appTooltip]="'Prioridad: ' + card().priority.name"
+        [appTooltip]="t().priority(card().priority.name)"
         role="img"
-        [attr.aria-label]="'Prioridad ' + card().priority.name"
+        [attr.aria-label]="t().priorityName(card().priority.name)"
       />
     }
     <span class="kanban-card__spacer"></span>
     @if (shown().has('points') && card().storyPoints !== null) {
-      <span class="kanban-card__points" [attr.aria-label]="card().storyPoints + ' puntos'">{{
+      <span class="kanban-card__points" [attr.aria-label]="t().points(card().storyPoints ?? 0)">{{
         card().storyPoints
       }}</span>
     }
@@ -118,8 +116,8 @@
         <span
           class="kanban-card__unassigned"
           role="img"
-          aria-label="Sin responsable"
-          appTooltip="Sin responsable"
+          [attr.aria-label]="t().unassigned"
+          [appTooltip]="t().unassigned"
         >
           <i class="pi pi-user" aria-hidden="true"></i>
         </span>

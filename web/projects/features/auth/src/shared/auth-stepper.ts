@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { injectMessages } from '@corelog/core';
+
+import { AUTH_STEPPER_MESSAGES } from './auth-stepper.messages';
 
 /** One step of the registration: the text under its circle. */
 export interface AuthStep {
@@ -20,14 +23,16 @@ export class AuthStepper {
   readonly steps = input.required<readonly AuthStep[]>();
   /** Zero-based index of the step being filled. */
   readonly current = input(0);
-  /** Name of the navigation landmark. */
-  readonly label = input('Progreso del registro');
+  /** Name of the navigation landmark; the default is the progress of the registration. */
+  readonly label = input<string | null>(null);
   /** Emits the index of a completed step the person chose to go back to. */
   readonly select = output<number>();
 
+  protected readonly t = injectMessages(AUTH_STEPPER_MESSAGES);
   protected readonly total = computed(() => this.steps().length);
   protected readonly progress = computed(() => `${((this.current() + 1) / this.total()) * 100}%`);
   protected readonly summary = computed(
-    () => `Paso ${this.current() + 1} de ${this.total()}: ${this.steps()[this.current()]?.label}`,
+    () =>
+      `${this.t().step(this.current() + 1, this.total())}: ${this.steps()[this.current()]?.label}`,
   );
 }

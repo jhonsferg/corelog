@@ -12,7 +12,9 @@ import {
   NotificationService,
   TwoFactorStore,
   asApiError,
+  injectMessages,
   isRateLimited,
+  RATE_LIMIT_MESSAGES,
   rateLimitMessage,
   type TwoFactorEnrollment,
 } from '@corelog/core';
@@ -25,23 +27,11 @@ import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 
 import { qrModules, qrPath } from './qr-code';
+import { TWO_FACTOR_SECTION_MESSAGES } from './two-factor-section.messages';
 
 const QUIET_ZONE = 2;
-const CODE_INVALID = 'El código no es válido o ya se usó. Revísalo e inténtalo de nuevo.';
-const PASSWORD_INVALID = 'La contraseña no es correcta.';
 
 type Dialogs = 'enroll' | 'codes' | 'disable' | 'regenerate' | null;
-
-/** Message of a failed security call, with the wording of the codes this section knows. */
-function failureText(error: unknown): string {
-  const api = asApiError(error);
-  if (isRateLimited(api)) return rateLimitMessage(api);
-  if (api.code === 'auth.two_factor_invalid') return CODE_INVALID;
-  if (api.code === 'auth.invalid_credentials' || api.code === 'auth.incorrect_password') {
-    return PASSWORD_INVALID;
-  }
-  return api.message;
-}
 
 /**
  * Two-step verification of the account: turn it on with an authenticator app (QR and secret), save the
@@ -69,6 +59,8 @@ export class ProfileTwoFactorSection {
   private readonly store = inject(TwoFactorStore);
   private readonly notifications = inject(NotificationService);
 
+  protected readonly t = injectMessages(TWO_FACTOR_SECTION_MESSAGES);
+  private readonly rateTexts = injectMessages(RATE_LIMIT_MESSAGES);
   protected readonly status = this.store.status.value;
   protected readonly statusLoading = this.store.status.loading;
   protected readonly statusError = computed(() => this.store.status.error()?.message ?? null);
@@ -116,7 +108,7 @@ export class ProfileTwoFactorSection {
     try {
       this.enrollment.set(await this.store.beginEnrollment());
     } catch (error) {
-      this.error.set(failureText(error));
+      this.error.set(this.failureText(error));
     }
   }
 
@@ -126,9 +118,9 @@ export class ProfileTwoFactorSection {
     try {
       await this.store.confirmEnrollment(this.code.value.trim());
       this.enrollment.set(null);
-      this.notifications.success('Verificación en dos pasos activada');
+      this.notifications.success(this.t().enabledToast);
     } catch (error) {
-      this.error.set(failureText(error));
+      this.error.set(this.failureText(error));
       this.code.reset('');
     }
   }
@@ -152,7 +144,7 @@ export class ProfileTwoFactorSection {
       await this.store.regenerateRecoveryCodes(this.password.value, proof);
       this.resetForm();
     } catch (error) {
-      this.error.set(failureText(error));
+      this.error.set(this.failureText(error));
       this.code.reset('');
       if (asApiError(error).code === 'auth.incorrect_password') this.password.reset('');
     }
@@ -178,10 +170,10 @@ export class ProfileTwoFactorSection {
         password: this.password.value,
         ...(this.useRecovery() ? { recoveryCode: proof } : { code: proof }),
       });
-      this.notifications.success('Verificación en dos pasos desactivada');
+      this.notifications.success(this.t().disabledToast);
       this.close();
     } catch (error) {
-      this.error.set(failureText(error));
+      this.error.set(this.failureText(error));
       this.code.reset('');
     }
   }
@@ -194,7 +186,7 @@ export class ProfileTwoFactorSection {
       this.copied.set(true);
       this.saved.set(true);
     } catch {
-      this.notifications.error('No se pudo copiar. Descarga el archivo o anótalos a mano.');
+      this.notifications.error(this.t().copyFailed);
     }
   }
 
@@ -203,20 +195,20 @@ export class ProfileTwoFactorSection {
     if (!secret) return;
     try {
       await navigator.clipboard.writeText(secret);
-      this.notifications.success('Clave copiada');
+      this.notifications.success(this.t().keyCopied);
     } catch {
-      this.notifications.error('No se pudo copiar la clave');
+      this.notifications.error(this.t().keyCopyFailed);
     }
   }
 
   protected downloadCodes(): void {
     const codes = this.recoveryCodes();
     if (!codes) return;
-    const text = `Códigos de recuperación de CoreLog\nCada código sirve una sola vez.\n\n${codes.join('\n')}\n`;
+    const text = `${this.t().fileHeader}${codes.join('\n')}\n`;
     const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'codigos-de-recuperacion.txt';
+    link.download = this.t().fileName;
     link.click();
     URL.revokeObjectURL(url);
     this.saved.set(true);
@@ -231,6 +223,17 @@ export class ProfileTwoFactorSection {
   protected close(): void {
     this.dialog.set(null);
     this.resetForm();
+  }
+
+  /** Message of a failed security call, with the wording of the codes this section knows. */
+  private failureText(error: unknown): string {
+    const api = asApiError(error);
+    if (isRateLimited(api)) return rateLimitMessage(api, this.rateTexts());
+    if (api.code === 'auth.two_factor_invalid') return this.t().codeInvalid;
+    if (api.code === 'auth.invalid_credentials' || api.code === 'auth.incorrect_password') {
+      return this.t().passwordInvalid;
+    }
+    return api.message;
   }
 
   private resetForm(): void {

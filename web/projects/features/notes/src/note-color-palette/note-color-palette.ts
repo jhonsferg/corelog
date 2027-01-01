@@ -2,12 +2,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  computed,
   input,
   model,
   viewChildren,
 } from '@angular/core';
-import { NOTE_COLORS, NOTE_COLOR_LABELS, type NoteColor } from '@corelog/core';
+import { injectMessages, NOTE_COLORS, type NoteColor } from '@corelog/core';
 import { AppTooltip } from '@corelog/ui/tooltip';
+
+import { NOTE_COLOR_PALETTE_MESSAGES } from './note-color-palette.messages';
 
 /** Palette of the eight note colors, a keyboard-navigable radio group. */
 @Component({
@@ -19,11 +22,12 @@ import { AppTooltip } from '@corelog/ui/tooltip';
 })
 export class NoteColorPalette {
   readonly value = model<NoteColor>('yellow');
-  /** Accessible name of the group. */
-  readonly label = input('Color de la nota');
+  /** Accessible name of the group; the default is the palette name in the current language. */
+  readonly label = input<string | null>(null);
 
+  protected readonly t = injectMessages(NOTE_COLOR_PALETTE_MESSAGES);
   protected readonly colors = NOTE_COLORS;
-  protected readonly labels = NOTE_COLOR_LABELS;
+  protected readonly groupLabel = computed(() => this.label() ?? this.t().label);
   private readonly swatches = viewChildren<ElementRef<HTMLButtonElement>>('swatch');
 
   protected select(color: NoteColor): void {

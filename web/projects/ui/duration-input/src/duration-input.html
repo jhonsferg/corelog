@@ -8,7 +8,7 @@
     [attr.aria-label]="ariaLabel()"
     [attr.aria-invalid]="invalid() || error() ? 'true' : null"
     [attr.aria-describedby]="describedBy()"
-    [placeholder]="placeholder()"
+    [placeholder]="placeholder() ?? t().placeholder"
     [disabled]="isDisabled()"
     [value]="text()"
     (input)="onInput($event)"

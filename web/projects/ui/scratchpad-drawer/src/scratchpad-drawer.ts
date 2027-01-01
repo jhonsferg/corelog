@@ -16,6 +16,7 @@ import {
   NOTE_BODY_MAX,
   NotesStore,
   NotificationService,
+  injectMessages,
   noteHeadline,
   notePreview,
   type Note,
@@ -24,6 +25,8 @@ import { AppTooltip } from '@corelog/ui/tooltip';
 import { SidePanel } from '@corelog/ui/side-panel';
 import { Button } from 'primeng/button';
 import { Textarea } from 'primeng/textarea';
+
+import { SCRATCHPAD_DRAWER_MESSAGES } from './scratchpad-drawer.messages';
 
 /**
  * Quick scratchpad of the signed-in user: a one-field composer and the five most recent notes.
@@ -37,6 +40,7 @@ import { Textarea } from 'primeng/textarea';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScratchpadDrawer {
+  protected readonly t = injectMessages(SCRATCHPAD_DRAWER_MESSAGES);
   private readonly store = inject(NotesStore);
   private readonly router = inject(Router);
   private readonly notify = inject(NotificationService);
@@ -68,7 +72,7 @@ export class ScratchpadDrawer {
       next: () => {
         this.draft.set('');
         this.saving.set(false);
-        this.notify.success('Nota guardada');
+        this.notify.success(this.t().saved);
         // The save button is disabled again: keep the focus in the field for the next note.
         this.field()?.nativeElement.focus();
       },

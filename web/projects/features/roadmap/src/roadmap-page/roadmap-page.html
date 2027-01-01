@@ -1,12 +1,9 @@
 <app-page-container variant="wide" pageName="roadmap" [ready]="ready() || failed()" [fill]="true">
-  <app-page-header
-    title="Hoja de ruta"
-    subtitle="Planifica en el tiempo las épicas, versiones y sprints del proyecto."
-  >
+  <app-page-header [title]="t().title" [subtitle]="t().subtitle">
     <div appPageHeaderActions class="roadmap__header-actions">
       <button type="button" class="roadmap__print" (click)="print()">
         <i class="pi pi-print" aria-hidden="true"></i>
-        <span>Imprimir</span>
+        <span>{{ t().print }}</span>
       </button>
     </div>
   </app-page-header>
@@ -24,8 +21,8 @@
   } @else {
     <div class="roadmap">
       <div class="roadmap__toolbar">
-        <div class="roadmap__group" role="group" aria-label="Agrupar por">
-          @for (choice of groupChoices; track choice.value) {
+        <div class="roadmap__group" role="group" [attr.aria-label]="t().groupBy">
+          @for (choice of groupChoices(); track choice.value) {
             <button
               type="button"
               class="roadmap__choice"
@@ -39,8 +36,8 @@
           }
         </div>
 
-        <div class="roadmap__group" role="group" aria-label="Filtrar por estado">
-          @for (choice of filterChoices; track choice.value) {
+        <div class="roadmap__group" role="group" [attr.aria-label]="t().filterByStatus">
+          @for (choice of filterChoices(); track choice.value) {
             <button
               type="button"
               class="roadmap__chip"
@@ -56,16 +53,16 @@
 
         <div class="roadmap__search">
           <app-search-input
-            placeholder="Buscar en la hoja de ruta"
-            ariaLabel="Buscar en la hoja de ruta"
+            [placeholder]="t().searchPlaceholder"
+            [ariaLabel]="t().searchPlaceholder"
             [value]="store.query()"
             (valueChange)="store.setQuery($event)"
           />
         </div>
 
         @if (!isPhone()) {
-          <div class="roadmap__group roadmap__group--end" role="group" aria-label="Vista">
-            @for (choice of viewChoices; track choice.value) {
+          <div class="roadmap__group roadmap__group--end" role="group" [attr.aria-label]="t().view">
+            @for (choice of viewChoices(); track choice.value) {
               <button
                 type="button"
                 class="roadmap__choice"
@@ -80,8 +77,8 @@
           </div>
         }
         @if (showTimeline()) {
-          <div class="roadmap__group" role="group" aria-label="Escala de tiempo">
-            @for (choice of zoomChoices; track choice.value) {
+          <div class="roadmap__group" role="group" [attr.aria-label]="t().timeScale">
+            @for (choice of zoomChoices(); track choice.value) {
               <button
                 type="button"
                 class="roadmap__choice"
@@ -100,10 +97,7 @@
       @if (!hasAny()) {
         <div class="roadmap__empty">
           @if (filtering()) {
-            <app-empty-state
-              title="Nada coincide con los filtros"
-              description="Prueba con otra búsqueda o muestra todos los elementos."
-            />
+            <app-empty-state [title]="t().noMatchTitle" [description]="t().noMatchDescription" />
           } @else {
             <img
               class="roadmap__empty-image"
@@ -113,10 +107,7 @@
               height="320"
               decoding="async"
             />
-            <app-empty-state
-              [title]="emptyTitle()"
-              description="Crea épicas con fechas, o versiones y sprints, y aparecerán aquí en el tiempo."
-            />
+            <app-empty-state [title]="emptyTitle()" [description]="t().emptyDescription" />
           }
         </div>
       } @else {
@@ -130,17 +121,15 @@
               [dependencies]="dependencies()"
               [reorderable]="reorderable()"
               [columnTitle]="columnTitle()"
-              label="Hoja de ruta del proyecto"
+              [label]="t().timelineLabel"
               (rowActivated)="activate($event)"
               (reordered)="reorder($event)"
             />
           } @else {
-            <p class="roadmap__note" data-testid="roadmap-no-dated">
-              Ningún elemento tiene fechas todavía.
-            </p>
+            <p class="roadmap__note" data-testid="roadmap-no-dated">{{ t().noDated }}</p>
           }
         } @else if (isPhone()) {
-          <ul class="roadmap__cards" aria-label="Elementos de la hoja de ruta">
+          <ul class="roadmap__cards" [attr.aria-label]="t().cardsAria">
             @for (bar of store.bars(); track bar.id) {
               <li class="roadmap__card" [attr.data-testid]="'roadmap-card-' + bar.id">
                 @if (linkOf(bar); as link) {
@@ -152,7 +141,7 @@
                 <app-progress-bar
                   [value]="bar.progress.percent"
                   [tone]="tone(bar)"
-                  label="Progreso"
+                  [label]="t().progress"
                 />
               </li>
             }
@@ -161,15 +150,17 @@
           <div class="roadmap__table-wrap">
             <table class="roadmap__table" data-testid="roadmap-table">
               <caption class="roadmap__sr-only">
-                Hoja de ruta del proyecto
+                {{
+                  t().timelineLabel
+                }}
               </caption>
               <thead>
                 <tr>
                   <th scope="col">{{ columnTitle() }}</th>
-                  <th scope="col">Estado</th>
-                  <th scope="col">Inicio</th>
-                  <th scope="col">Fin</th>
-                  <th scope="col">Progreso</th>
+                  <th scope="col">{{ t().status }}</th>
+                  <th scope="col">{{ t().start }}</th>
+                  <th scope="col">{{ t().end }}</th>
+                  <th scope="col">{{ t().progress }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -194,7 +185,7 @@
                       <app-progress-bar
                         [value]="bar.progress.percent"
                         [tone]="tone(bar)"
-                        [label]="'Progreso de ' + bar.title"
+                        [label]="t().progressOf(bar.title)"
                       />
                     </td>
                   </tr>
@@ -211,11 +202,9 @@
             data-testid="roadmap-undated"
           >
             <h2 class="roadmap__undated-title" id="roadmap-undated-title">
-              Sin fechas ({{ undated().length }})
+              {{ t().undatedTitle(undated().length) }}
             </h2>
-            <p class="roadmap__undated-hint">
-              Añade fechas de inicio y fin a estos elementos para verlos en la línea de tiempo.
-            </p>
+            <p class="roadmap__undated-hint">{{ t().undatedHint }}</p>
             <ul class="roadmap__undated-list">
               @for (bar of undated(); track bar.id) {
                 <li class="roadmap__undated-item">

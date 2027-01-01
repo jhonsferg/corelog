@@ -4,6 +4,7 @@ import {
   ElementRef,
   Injector,
   afterNextRender,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -19,10 +20,13 @@ import {
   AuthStore,
   HOME_URL,
   LOCATION_ASSIGN,
+  LanguageService,
   applyServerErrors,
   asApiError,
+  injectMessages,
   safeRedirect,
 } from '@corelog/core';
+import { LanguageSwitch } from '@corelog/ui/language-switch';
 import { PasswordInput } from '@corelog/ui/password-input';
 import { Button } from 'primeng/button';
 
@@ -31,9 +35,7 @@ import { focusFirstInvalid, goAfterAuth } from '../auth-navigation';
 import { AuthAlert } from '../shared/auth-alert';
 import { AuthControl, AuthField } from '../shared/auth-field';
 import { AuthLayout } from '../shared/auth-layout';
-
-const EMAIL_MESSAGE = 'Introduce un correo electrónico válido';
-const PASSWORD_MESSAGE = 'La contraseña es obligatoria';
+import { LOGIN_MESSAGES } from './login-page.messages';
 
 /**
  * Sign-in screen. Server field details are shown under their fields; other failures in a banner.
@@ -46,6 +48,7 @@ const PASSWORD_MESSAGE = 'La contraseña es obligatoria';
     AuthAlert,
     AuthField,
     AuthControl,
+    LanguageSwitch,
     PasswordInput,
     Button,
     RouterLink,
@@ -62,19 +65,28 @@ export class LoginPage {
   private readonly home = inject(HOME_URL);
   private readonly assign = inject(LOCATION_ASSIGN);
 
+  protected readonly t = injectMessages(LOGIN_MESSAGES);
+  private readonly languages = inject(LanguageService);
+
   private readonly route = inject(ActivatedRoute);
   protected readonly returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
   /** Shown when the session was closed from another device. */
-  protected readonly sessionClosedNotice =
-    this.route.snapshot.queryParamMap.get('reason') === 'session_revoked'
-      ? 'Tu sesión fue cerrada desde otro dispositivo'
-      : null;
+  private readonly sessionRevoked =
+    this.route.snapshot.queryParamMap.get('reason') === 'session_revoked';
+  protected readonly sessionClosedNotice = computed(() =>
+    this.sessionRevoked ? this.t().sessionClosed : null,
+  );
   protected readonly registerQuery: Readonly<Record<string, string>> = this.returnUrl
     ? { returnUrl: this.returnUrl }
     : {};
 
-  protected readonly emailMessages = { required: EMAIL_MESSAGE, email: EMAIL_MESSAGE };
-  protected readonly passwordMessages = { required: PASSWORD_MESSAGE };
+  protected readonly emailMessages = computed(() => ({
+    required: this.t().emailInvalid,
+    email: this.t().emailInvalid,
+  }));
+  protected readonly passwordMessages = computed(() => ({
+    required: this.t().passwordRequired,
+  }));
 
   protected readonly form = new FormGroup({
     email: new FormControl('', {
@@ -87,7 +99,7 @@ export class LoginPage {
   protected readonly challenge = this.auth.twoFactorChallenge;
   /** The second step asks for a recovery code instead of the six digits of the app. */
   protected readonly useRecovery = signal(false);
-  protected readonly codeMessages = { required: 'Introduce el código' };
+  protected readonly codeMessages = computed(() => ({ required: this.t().codeRequired }));
   protected readonly codeForm = new FormGroup({
     code: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
@@ -127,7 +139,7 @@ export class LoginPage {
       this.afterSignIn();
     } catch (error) {
       if (!applyServerErrors(this.form, asApiError(error))) {
-        this.formError.set(authErrorMessage(error, 'login'));
+        this.formError.set(authErrorMessage(error, 'login', this.languages.language()));
       }
     } finally {
       this.submitting.set(false);
@@ -151,7 +163,7 @@ export class LoginPage {
       );
       this.afterSignIn();
     } catch (error) {
-      this.formError.set(authErrorMessage(error, 'login'));
+      this.formError.set(authErrorMessage(error, 'login', this.languages.language()));
       if (!this.challenge()) {
         // The challenge expired: back to the credentials with the reason shown.
         this.submitted.set(false);

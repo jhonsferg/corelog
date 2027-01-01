@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { CalendarV2Store, CurrentProjectStore } from '@corelog/core';
+import { CalendarV2Store, CurrentProjectStore, injectMessages } from '@corelog/core';
 import { PageContainer } from '@corelog/ui/page-container';
 import { PageHeader } from '@corelog/ui/page-header';
 
 import { CalendarView } from '../calendar-view/calendar-view';
+import { PROJECT_CALENDAR_PAGE_MESSAGES } from './project-calendar-page.messages';
 
 /** Calendar of one project: its events and the dates of its issues, sprints and versions. */
 @Component({
@@ -19,5 +20,6 @@ export class ProjectCalendarPage {
   protected readonly projectId = computed(() => this.currentProject.projectId() ?? '');
   /** The month, week and day views fill the page height; the agenda is as tall as its list. */
   private readonly calendar = inject(CalendarV2Store);
+  protected readonly t = injectMessages(PROJECT_CALENDAR_PAGE_MESSAGES);
   protected readonly grid = computed(() => this.calendar.view() !== 'agenda');
 }

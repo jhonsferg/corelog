@@ -1,6 +1,7 @@
 import { Route, Routes } from '@angular/router';
 import { PROJECT_ROUTE_PARAM, projectRouteResolver, unsavedChangesGuard } from '@corelog/core';
 
+import { routeTitle } from './project-routes.messages';
 import { createProjectSettingsRoute } from './project-settings/project-settings.routes';
 
 /** Routes that other features contribute to the project workspace, supplied by the application. */
@@ -35,12 +36,12 @@ export function createProjectsRoutes(extensions: ProjectWorkspaceExtensions): Ro
   return [
     {
       path: '',
-      title: 'Proyectos',
+      title: routeTitle((copy) => copy.projects),
       loadComponent: () => import('./projects-page/projects-page').then((m) => m.ProjectsPage),
     },
     {
       path: 'new',
-      title: 'Nuevo proyecto',
+      title: routeTitle((copy) => copy.newProject),
       canDeactivate: [unsavedChangesGuard],
       loadComponent: () => import('./project-wizard/project-wizard').then((m) => m.ProjectWizard),
     },

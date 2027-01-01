@@ -14,7 +14,9 @@ import {
   ImportExportApiService,
   asApiError,
   downloadFile,
+  injectMessages,
   type ImportJob,
+  type ImportJobStatus,
   type ImportPreview,
   type ImportSource,
 } from '@corelog/core';
@@ -32,10 +34,10 @@ import { Stepper, type StepperStep } from '@corelog/ui/stepper';
 import { Button } from 'primeng/button';
 import { firstValueFrom } from 'rxjs';
 
+import { IMPORT_FLOW_MESSAGES } from '../import-flow.messages';
 import {
   IMPORT_SOURCES,
   MAX_IMPORT_BYTES,
-  STATUS_TEXT,
   acceptFor,
   checkImportFile,
   formatBytes,
@@ -44,6 +46,8 @@ import {
   pollDelay,
   progressPercent,
 } from '../import-flow';
+
+import { IMPORT_PAGE_MESSAGES } from './import-page.messages';
 
 type Step = 0 | 1 | 2 | 3;
 
@@ -59,13 +63,6 @@ const SOURCE_ORDER: readonly ImportSource[] = [
 
 /** Warnings shown expanded up to this count; a longer list starts collapsed. */
 const WARNINGS_OPEN_MAX = 3;
-
-const STEPS: readonly StepperStep[] = [
-  { label: 'Archivo' },
-  { label: 'Columnas' },
-  { label: 'Revisión' },
-  { label: 'Importación' },
-];
 
 /** Consecutive failed progress reads tolerated before the person is told. */
 const MAX_POLL_FAILURES = 3;
@@ -103,11 +100,32 @@ export class ImportPage {
   private readonly picker = viewChild<ElementRef<HTMLInputElement>>('picker');
   private destroyed = false;
 
-  protected readonly steps = STEPS;
+  protected readonly t = injectMessages(IMPORT_PAGE_MESSAGES);
+  private readonly flow = injectMessages(IMPORT_FLOW_MESSAGES);
+  private readonly stepList = computed<readonly StepperStep[]>(() => [
+    { label: this.t().steps.file },
+    { label: this.t().steps.columns },
+    { label: this.t().steps.review },
+    { label: this.t().steps.import },
+  ]);
+  private readonly statusTexts = computed<Readonly<Record<ImportJobStatus, string>>>(() => ({
+    queued: this.flow().statuses.queued,
+    validating: this.flow().statuses.validating,
+    running: this.flow().statuses.running,
+    done: this.flow().statuses.done,
+    failed: this.flow().statuses.failed,
+  }));
+
+  protected get steps(): readonly StepperStep[] {
+    return this.stepList();
+  }
+  protected get statusText(): Readonly<Record<ImportJobStatus, string>> {
+    return this.statusTexts();
+  }
+  protected readonly flowTexts = this.flow;
   protected readonly sources = SOURCE_ORDER;
   protected readonly sourceInfo = IMPORT_SOURCES;
   protected readonly maxText = formatBytes(MAX_IMPORT_BYTES);
-  protected readonly statusText = STATUS_TEXT;
   protected readonly formatBytes = formatBytes;
   protected readonly percent = progressPercent;
 
@@ -183,7 +201,7 @@ export class ImportPage {
     const project = this.current.projectId();
     if (!project || this.busy()) return;
     const source = this.source();
-    const problem = checkImportFile(file, source);
+    const problem = checkImportFile(file, source, this.flow());
     if (problem) {
       this.error.set(problem);
       return;

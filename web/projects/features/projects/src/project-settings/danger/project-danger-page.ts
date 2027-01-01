@@ -1,7 +1,12 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { CurrentProjectStore, NotificationService, PROJECTS_PATH } from '@corelog/core';
+import {
+  CurrentProjectStore,
+  NotificationService,
+  PROJECTS_PATH,
+  injectMessages,
+} from '@corelog/core';
 import { ConfirmDangerModal } from '@corelog/ui/confirm-danger-modal';
 import { ConfirmModal } from '@corelog/ui/confirm-modal';
 import { Section } from '@corelog/ui/section';
@@ -10,6 +15,8 @@ import { Message } from 'primeng/message';
 
 import { ProjectSettingsContext } from '../project-settings-context';
 import { settingsErrorMessage } from '../settings-copy';
+import { SETTINGS_COPY_MESSAGES } from '../settings-copy.messages';
+import { PROJECT_DANGER_PAGE_MESSAGES } from './project-danger-page.messages';
 
 /** Archive, restore and delete the project, each with a confirmation that explains what happens. */
 @Component({
@@ -25,6 +32,9 @@ export class ProjectDangerPage {
   private readonly notify = inject(NotificationService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly t = injectMessages(PROJECT_DANGER_PAGE_MESSAGES);
+  private readonly copy = injectMessages(SETTINGS_COPY_MESSAGES);
 
   protected readonly project = this.context.project;
   protected readonly archived = this.context.archived;
@@ -59,16 +69,15 @@ export class ProjectDangerPage {
         this.busy.set(false);
         this.archiveOpen.set(false);
         this.current.setProject(updated);
-        this.notify.success(archiving ? 'Proyecto archivado' : 'Proyecto restaurado');
+        const t = this.t();
+        this.notify.success(archiving ? t.archivedToast : t.restoredToast);
       },
       error: (error: unknown) => {
         this.busy.set(false);
         this.archiveOpen.set(false);
+        const t = this.t();
         this.failure.set(
-          settingsErrorMessage(
-            error,
-            archiving ? 'No se pudo archivar el proyecto.' : 'No se pudo restaurar el proyecto.',
-          ),
+          settingsErrorMessage(error, archiving ? t.archiveFailed : t.restoreFailed, this.copy()),
         );
       },
     });
@@ -85,13 +94,13 @@ export class ProjectDangerPage {
         next: () => {
           this.busy.set(false);
           this.deleteOpen.set(false);
-          this.notify.success(`El proyecto ${project.name} se eliminó`);
+          this.notify.success(this.t().deletedToast(project.name));
           void this.router.navigateByUrl(PROJECTS_PATH);
         },
         error: (error: unknown) => {
           this.busy.set(false);
           this.deleteOpen.set(false);
-          this.failure.set(settingsErrorMessage(error, 'No se pudo eliminar el proyecto.'));
+          this.failure.set(settingsErrorMessage(error, this.t().deleteFailed, this.copy()));
         },
       });
   }

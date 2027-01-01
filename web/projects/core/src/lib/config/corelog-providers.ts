@@ -35,6 +35,7 @@ import { loadingInterceptor } from '../interceptors/loading.interceptor';
 import { API_URL, CORELOG_APP } from './api.config';
 import { ChunkRecovery } from './chunk-recovery';
 import { AppTitleStrategy } from './app-title.strategy';
+import { followLanguageInPrimeNg } from './primeng-language';
 import { normalizePrimeAutofocus } from './primeng-autofocus';
 import { PRIMENG_TRANSLATION_ES, CL_Z_INDEX, CorelogPreset } from './theme';
 
@@ -78,6 +79,7 @@ export function provideCorelog(options: CorelogOptions): EnvironmentProviders {
     provideBrowserGlobalErrorListeners(),
     // Validates a stored token before the first navigation, so guards and shells see the account.
     provideAppInitializer(() => inject(AuthStore).restoreSession()),
+    provideAppInitializer(followLanguageInPrimeNg),
     provideRouter(
       options.routes as Route[],
       withComponentInputBinding(),

@@ -7,7 +7,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { OrganizationStore } from '@corelog/core';
+import { OrganizationStore, injectMessages } from '@corelog/core';
 import { EmptyState } from '@corelog/ui/empty-state';
 import { PageContainer } from '@corelog/ui/page-container';
 import { PageHeader, PageHeaderActions } from '@corelog/ui/page-header';
@@ -18,6 +18,7 @@ import { ChatConversationView } from '../chat-conversation-view/chat-conversatio
 import { ChatNewConversationDialog } from '../chat-new-conversation-dialog/chat-new-conversation-dialog';
 import { ChatPublicChannelsDialog } from '../chat-public-channels-dialog/chat-public-channels-dialog';
 import { ChatStore } from '../chat-store';
+import { CHAT_PAGE_MESSAGES } from './chat-page.messages';
 
 /**
  * The chat screen: the conversations of the active organization beside the open one. The state
@@ -44,6 +45,7 @@ import { ChatStore } from '../chat-store';
 export class ChatPage {
   private readonly organizations = inject(OrganizationStore);
   protected readonly store = inject(ChatStore);
+  protected readonly t = injectMessages(CHAT_PAGE_MESSAGES);
 
   protected readonly creating = signal(false);
   protected readonly browsing = signal(false);

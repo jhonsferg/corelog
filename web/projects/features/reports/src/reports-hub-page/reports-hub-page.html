@@ -4,14 +4,10 @@
   </app-page-container>
 } @else {
   <app-page-container variant="wide" pageName="reports" [ready]="!loading()" [fill]="true">
-    <app-page-header
-      banner="reports"
-      title="Reportes"
-      subtitle="Mide el avance, el ritmo y la carga de trabajo del proyecto."
-    />
+    <app-page-header banner="reports" [title]="t().title" [subtitle]="t().subtitle" />
 
     @if (failed()) {
-      <app-error-state [message]="loadFailedMessage" [canRetry]="true" (retry)="retry()" />
+      <app-error-state [message]="errors().loadFailed" [canRetry]="true" (retry)="retry()" />
     } @else if (loading()) {
       <app-loading-skeleton variant="card" [rows]="6" />
     } @else {
@@ -37,7 +33,7 @@
                       <span class="reports-hub__description">{{ card.description }}</span>
                     </span>
                     <span class="reports-hub__open">
-                      Abrir
+                      {{ t().open }}
                       <i class="pi pi-arrow-right" aria-hidden="true"></i>
                     </span>
                   </a>
@@ -47,7 +43,7 @@
           </section>
         } @empty {
           <p class="reports-hub__empty" role="status">
-            Este proyecto aún no tiene reportes disponibles.
+            {{ t().empty }}
           </p>
         }
       </div>

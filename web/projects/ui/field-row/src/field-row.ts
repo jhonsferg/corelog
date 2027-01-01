@@ -9,11 +9,14 @@ import {
   signal,
 } from '@angular/core';
 import type { AbstractControl } from '@angular/forms';
+import { injectMessages } from '@corelog/core';
+
+import { FIELD_ROW_MESSAGES } from './field-row.messages';
 
 let nextFieldRowId = 0;
 
-/** Fallback text when a control is invalid and `messages` has no text for its first error. */
-export const FIELD_DEFAULT_ERROR = 'Revisa este campo.';
+/** Spanish fallback text when a control is invalid and `messages` has no text for its first error. */
+export const FIELD_DEFAULT_ERROR = FIELD_ROW_MESSAGES.es.defaultError;
 
 /**
  * Label, control, helper and error for forms and detail panels. The label is associated with the
@@ -31,6 +34,8 @@ export const FIELD_DEFAULT_ERROR = 'Revisa este campo.';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FieldRow {
+  protected readonly t = injectMessages(FIELD_ROW_MESSAGES);
+
   readonly label = input.required<string>();
   /** Label above the control (forms, default) or beside it (detail panels). */
   readonly variant = input<'stacked' | 'inline'>('stacked');
@@ -72,7 +77,7 @@ export class FieldRow {
     }
     const key = Object.keys(control.errors ?? {})[0] ?? '';
     const messages = this.messages();
-    return messages[key] ?? messages['default'] ?? FIELD_DEFAULT_ERROR;
+    return messages[key] ?? messages['default'] ?? this.t().defaultError;
   });
 
   /** The visible error: the explicit `error` input, else the control error once it may be shown. */

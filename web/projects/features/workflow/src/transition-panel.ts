@@ -2,16 +2,18 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
 import { FormsModule } from '@angular/forms';
 import {
   DraftStatus,
-  STANDARD_FIELD_OPTIONS,
+  RULE_MESSAGES,
   WorkflowRule,
   WorkflowTransition,
   fieldLabel,
+  injectMessages,
 } from '@corelog/core';
 import { SelectField, SelectFieldOption } from '@corelog/ui/select-field';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 
 import { WorkflowRuleList } from './rule-list';
+import { TRANSITION_PANEL_MESSAGES } from './transition-panel.messages';
 
 /** Change a panel edit asks the owner to store in the transition. */
 export type TransitionPatch = Partial<Omit<WorkflowTransition, 'id'>>;
@@ -38,9 +40,11 @@ export class WorkflowTransitionPanel {
   readonly changed = output<TransitionPatch>();
   readonly closed = output<void>();
 
+  protected readonly t = injectMessages(TRANSITION_PANEL_MESSAGES);
   protected readonly fieldInput = signal('');
-  protected readonly fieldChoices = STANDARD_FIELD_OPTIONS;
-  protected readonly fieldLabelOf = fieldLabel;
+  private readonly ruleTexts = injectMessages(RULE_MESSAGES);
+  protected readonly fieldChoices = computed(() => this.ruleTexts().standardFields);
+  protected readonly fieldLabelOf = (field: string): string => fieldLabel(field, this.ruleTexts());
 
   protected readonly targetOptions = computed<SelectFieldOption[]>(() =>
     this.statuses().map((status) => ({ value: status.ref, label: status.name })),

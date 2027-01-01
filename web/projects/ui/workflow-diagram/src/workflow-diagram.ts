@@ -16,11 +16,14 @@ import {
   LayoutNode,
   WorkflowStatusRef,
   WorkflowTransition,
+  injectMessages,
   layoutWorkflow,
   workflowCategoryVisual,
 } from '@corelog/core';
 import { AppTooltip } from '@corelog/ui/tooltip';
 import { Button } from 'primeng/button';
+
+import { WORKFLOW_DIAGRAM_MESSAGES } from './workflow-diagram.messages';
 
 const MIN_SCALE = 0.4;
 const MAX_SCALE = 3;
@@ -53,6 +56,7 @@ interface DiagramNode extends LayoutNode {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkflowDiagram {
+  protected readonly t = injectMessages(WORKFLOW_DIAGRAM_MESSAGES);
   private readonly breakpoints = inject(BreakpointService);
   /** Nodes are focusable controls only where they are big enough to hit; on phones the table is the way in. */
   protected readonly interactive = this.breakpoints.matches('(min-width: 768px)');
@@ -178,8 +182,8 @@ export class WorkflowDiagram {
   }
 
   protected nodeLabel(node: DiagramNode): string {
-    if (node.virtual) return 'Cualquier estado';
-    return node.initial ? `${node.label}, estado inicial` : node.label;
+    if (node.virtual) return this.t().anyState;
+    return node.initial ? this.t().initialState(node.label) : node.label;
   }
 
   private zoomBy(factor: number, around?: { x: number; y: number }): void {

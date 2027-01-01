@@ -19,6 +19,7 @@ import {
   TeamRole,
   TeamStore,
   UserDirectoryApiService,
+  injectMessages,
 } from '@corelog/core';
 import { Button } from 'primeng/button';
 import { firstValueFrom } from 'rxjs';
@@ -31,15 +32,11 @@ import { Section } from '@corelog/ui/section';
 import { SelectField } from '@corelog/ui/select-field';
 import { UserChip } from '@corelog/ui/user-chip';
 
+import { TEAM_COMMON_MESSAGES } from '../shared/team-common.messages';
 import { memberErrorMessage } from '../shared/team-messages';
+import { TEAM_MEMBERS_MESSAGES } from './team-members-section.messages';
 
 const SEARCH_DEBOUNCE_MS = 300;
-const READ_ONLY_TEXT = 'Solo lectura: los responsables del equipo gestionan a sus miembros.';
-
-export const TEAM_ROLE_OPTIONS: { value: TeamRole; label: string }[] = [
-  { value: 'maintainer', label: 'Responsable' },
-  { value: 'member', label: 'Miembro' },
-];
 
 export type TeamMembersStatus = 'idle' | 'loading' | 'error';
 
@@ -82,13 +79,18 @@ export class TeamMembersSection {
   readonly canManage = input(false);
   readonly retry = output<void>();
 
-  protected readonly roleOptions: { value: TeamRole; label: string }[] = TEAM_ROLE_OPTIONS;
-  protected readonly readOnlyText = READ_ONLY_TEXT;
-  protected readonly columns: DataTableColumn[] = [
-    { key: 'person', title: 'Persona', mobilePrimary: true },
-    { key: 'role', title: 'Rol', mobilePrimary: true },
-    { key: 'actions', title: 'Acciones', align: 'right' },
-  ];
+  protected readonly t = injectMessages(TEAM_MEMBERS_MESSAGES);
+  private readonly common = injectMessages(TEAM_COMMON_MESSAGES);
+
+  protected readonly roleOptions = computed<{ value: TeamRole; label: string }[]>(() => [
+    { value: 'maintainer', label: this.t().roleMaintainer },
+    { value: 'member', label: this.t().roleMember },
+  ]);
+  protected readonly columns = computed<DataTableColumn[]>(() => [
+    { key: 'person', title: this.t().colPerson, mobilePrimary: true },
+    { key: 'role', title: this.t().colRole, mobilePrimary: true },
+    { key: 'actions', title: this.t().colActions, align: 'right' },
+  ]);
 
   protected readonly pickedId = signal<string | undefined>(undefined);
   protected readonly newRole = signal<TeamRole>('member');
@@ -107,9 +109,8 @@ export class TeamMembersSection {
   protected readonly errorMessage = computed(() => {
     if (this.status() !== 'error') return null;
     const error = this.error();
-    if (error?.code === 'team.forbidden')
-      return 'No tienes permiso para ver los miembros de este equipo.';
-    return error?.message ?? 'No se pudieron cargar los miembros.';
+    if (error?.code === 'team.forbidden') return this.t().forbiddenView;
+    return error?.message ?? this.t().loadFallback;
   });
 
   private searchTimer: ReturnType<typeof setTimeout> | undefined;
@@ -119,7 +120,7 @@ export class TeamMembersSection {
   }
 
   protected roleLabel(role: TeamRole): string | undefined {
-    return TEAM_ROLE_OPTIONS.find((option) => option.value === role)?.label;
+    return this.roleOptions().find((option) => option.value === role)?.label;
   }
 
   protected handleSearch(term: string): void {
@@ -134,10 +135,10 @@ export class TeamMembersSection {
     this.adding.set(true);
     try {
       await firstValueFrom(this.store.addMember(this.teamId(), userId, this.newRole()));
-      this.notify.success('Miembro agregado');
+      this.notify.success(this.t().added);
       this.pickedId.set(undefined);
     } catch (error) {
-      this.notify.error(memberErrorMessage(error, 'No se pudo agregar el miembro'));
+      this.notify.error(memberErrorMessage(error, this.t().addFallback, this.common()));
     } finally {
       this.adding.set(false);
     }
@@ -152,9 +153,9 @@ export class TeamMembersSection {
     if (role === member.role) return;
     try {
       await firstValueFrom(this.store.updateMemberRole(this.teamId(), member.userId, role));
-      this.notify.success('Rol actualizado');
+      this.notify.success(this.t().roleUpdated);
     } catch (error) {
-      this.notify.error(memberErrorMessage(error, 'No se pudo cambiar el rol'));
+      this.notify.error(memberErrorMessage(error, this.t().roleFallback, this.common()));
     }
   }
 
@@ -168,9 +169,9 @@ export class TeamMembersSection {
     this.removingBusy.set(true);
     try {
       await firstValueFrom(this.store.removeMember(this.teamId(), member.userId));
-      this.notify.success(`${member.name} ya no pertenece al equipo`);
+      this.notify.success(this.t().removed(member.name));
     } catch (error) {
-      this.notify.error(memberErrorMessage(error, 'No se pudo quitar el miembro'));
+      this.notify.error(memberErrorMessage(error, this.t().removeFallback, this.common()));
     } finally {
       this.removingBusy.set(false);
       this.removing.set(null);

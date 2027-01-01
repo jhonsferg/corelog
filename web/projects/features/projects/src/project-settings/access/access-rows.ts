@@ -27,6 +27,7 @@ export interface TeamAccessRow {
 export function accessRowsOf(
   members: readonly ProjectMember[],
   personOf: (userId: string) => SettingsPerson,
+  locale = 'es',
 ): AccessRow[] {
   return members
     .map((member): AccessRow => {
@@ -45,12 +46,12 @@ export function accessRowsOf(
     .sort(
       (a, b) =>
         ROLE_ORDER.indexOf(a.effectiveRole) - ROLE_ORDER.indexOf(b.effectiveRole) ||
-        a.name.localeCompare(b.name, 'es'),
+        a.name.localeCompare(b.name, locale),
     );
 }
 
-export function teamRowsOf(teamRoles: readonly ProjectTeamRole[]): TeamAccessRow[] {
+export function teamRowsOf(teamRoles: readonly ProjectTeamRole[], locale = 'es'): TeamAccessRow[] {
   return teamRoles
     .map((item) => ({ teamId: item.teamId, name: item.teamName, role: item.role }))
-    .sort((a, b) => a.name.localeCompare(b.name, 'es'));
+    .sort((a, b) => a.name.localeCompare(b.name, locale));
 }

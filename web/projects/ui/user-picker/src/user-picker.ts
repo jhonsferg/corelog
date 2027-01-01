@@ -16,7 +16,10 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { injectMessages } from '@corelog/core';
 import { Avatar } from '@corelog/ui/avatar';
+
+import { USER_PICKER_MESSAGES } from './user-picker.messages';
 
 export interface PickableUser {
   id: string;
@@ -52,13 +55,14 @@ const PANEL_POSITIONS: ConnectedPosition[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserPicker {
+  protected readonly t = injectMessages(USER_PICKER_MESSAGES);
   readonly users = input.required<PickableUser[]>();
   /** Selected user id. */
   readonly value = model<string | undefined>(undefined);
   /** Emits the text typed in the search field. */
   readonly search = output<string>();
   readonly loading = input(false);
-  readonly placeholder = input('Buscar persona');
+  readonly placeholder = input<string>();
   /** Accessible name of the field when no visible label points at it; defaults to the placeholder. */
   readonly ariaLabel = input<string>();
   readonly allowClear = input(true);
@@ -85,7 +89,9 @@ export class UserPicker {
     () => this.users().find((user) => user.id === this.value()) ?? null,
   );
   protected readonly text = computed(() => this.typed() ?? this.selected()?.name ?? '');
-  protected readonly accessibleName = computed(() => this.ariaLabel() ?? this.placeholder());
+  protected readonly accessibleName = computed(
+    () => this.ariaLabel() ?? this.placeholder() ?? this.t().placeholder,
+  );
   protected readonly canClear = computed(
     () => this.allowClear() && !this.disabled() && (this.selected() !== null || this.text() !== ''),
   );

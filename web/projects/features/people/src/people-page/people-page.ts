@@ -12,12 +12,14 @@ import { ActivatedRoute, Router } from '@angular/router';
 import {
   describeDirectoryError,
   filterMembers,
+  injectMessages,
   OrganizationStore,
-  ORG_ROLE_LABELS,
+  ORG_ROLE_LABEL_MESSAGES,
   ORG_ROLE_TONES,
   OrgRole,
   PeopleApiService,
   PeopleMember,
+  DIRECTORY_ERROR_MESSAGES,
 } from '@corelog/core';
 import {
   DataTable,
@@ -33,6 +35,8 @@ import { PageHeader } from '@corelog/ui/page-header';
 import { SearchInput } from '@corelog/ui/search-input';
 import { Toolbar, ToolbarLeft } from '@corelog/ui/toolbar';
 import { UserAvatar } from '@corelog/ui/user-avatar';
+
+import { PEOPLE_PAGE_MESSAGES } from './people-page.messages';
 
 const DEFAULT_PAGE_SIZE = 25;
 
@@ -61,11 +65,14 @@ export class PeoplePage {
   private readonly peopleApi = inject(PeopleApiService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  protected readonly t = injectMessages(PEOPLE_PAGE_MESSAGES);
+  private readonly roleLabels = injectMessages(ORG_ROLE_LABEL_MESSAGES);
+  private readonly directoryTexts = injectMessages(DIRECTORY_ERROR_MESSAGES);
 
   protected readonly orgId = computed(() => this.organizations.currentOrg()?.id ?? null);
   protected readonly subtitle = computed(() => {
     const org = this.organizations.currentOrg();
-    return org ? `Miembros de ${org.name}` : undefined;
+    return org ? this.t().subtitle(org.name) : undefined;
   });
 
   protected readonly query = signal('');
@@ -85,7 +92,7 @@ export class PeoplePage {
   protected readonly loading = computed(() => this.directory.isLoading());
   protected readonly errorMessage = computed(() => {
     const error = this.directory.error();
-    return error ? describeDirectoryError(error) : null;
+    return error ? describeDirectoryError(error, this.directoryTexts()) : null;
   });
   protected readonly ready = computed(() => !this.loading() && this.errorMessage() === null);
   protected readonly visible = computed<PeopleMember[]>(() => {
@@ -111,11 +118,14 @@ export class PeoplePage {
   );
 
   protected readonly columns = computed<DataTableColumn[]>(() => {
-    const columns: DataTableColumn[] = [{ key: 'name', title: 'Persona', mobilePrimary: true }];
+    const texts = this.t();
+    const columns: DataTableColumn[] = [
+      { key: 'name', title: texts.colPerson, mobilePrimary: true },
+    ];
     if (this.hasJobTitles()) {
-      columns.push({ key: 'jobTitle', title: 'Cargo' });
+      columns.push({ key: 'jobTitle', title: texts.colJobTitle });
     }
-    columns.push({ key: 'role', title: 'Rol en la organización' });
+    columns.push({ key: 'role', title: texts.colRole });
     return columns;
   });
 
@@ -124,20 +134,18 @@ export class PeoplePage {
   }
 
   protected labelOf(role: OrgRole): string {
-    return ORG_ROLE_LABELS[role];
+    return this.roleLabels()[role];
   }
 
   protected emptyTitle(): string {
-    if (!this.orgId()) return 'Elige una organización';
-    return this.query().trim() ? 'Sin resultados' : 'Aún no hay personas';
+    if (!this.orgId()) return this.t().noOrgTitle;
+    return this.query().trim() ? this.t().noResultsTitle : this.t().noPeopleTitle;
   }
 
   protected emptyDescription(): string {
-    if (!this.orgId()) return 'El directorio muestra las personas de la organización activa.';
+    if (!this.orgId()) return this.t().noOrgDescription;
     const query = this.query().trim();
-    return query
-      ? `No hay personas que coincidan con "${query}".`
-      : 'Invita a tus compañeros para verlos aquí.';
+    return query ? this.t().noResultsDescription(query) : this.t().inviteDescription;
   }
 
   protected changePage(change: DataTablePageChange): void {

@@ -23,9 +23,11 @@ import {
   CoreqlProblem,
   applyCompletion,
   coreqlCursorContext,
+  injectMessages,
 } from '@corelog/core';
 import { Observable, Subject, catchError, debounceTime, of, switchMap } from 'rxjs';
 
+import { COREQL_INPUT_MESSAGES } from './coreql-input.messages';
 import { errorSegments, replaceRange } from './coreql-text';
 
 /** One entry of the autocomplete list. `insert` is what goes into the text. */
@@ -48,14 +50,6 @@ export type CoreqlSuggestProvider = (
 
 /** Delay between the last keystroke and the autocomplete question, in milliseconds. */
 export const SUGGEST_DEBOUNCE_MS = 150;
-
-const KIND_LABELS: Readonly<Record<string, string>> = {
-  field: 'Campo',
-  operator: 'Operador',
-  keyword: 'Palabra clave',
-  function: 'Función',
-  value: 'Valor',
-};
 
 let nextId = 0;
 
@@ -84,14 +78,15 @@ export class CoreqlInput {
   private readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('field');
   private readonly requests = new Subject<{ text: string; cursor: number }>();
   protected readonly id = `coreql-input-${(nextId += 1)}`;
+  protected readonly t = injectMessages(COREQL_INPUT_MESSAGES);
 
   readonly value = model('');
   readonly problems = input<readonly CoreqlProblem[]>([]);
   readonly provider = input<CoreqlSuggestProvider | null>(null);
-  readonly placeholder = input(
-    'Escribe una consulta, por ejemplo: project = KAN AND statusCategory = todo',
-  );
-  readonly ariaLabel = input('Consulta avanzada');
+  /** Empty-text hint; the language's default when not set. */
+  readonly placeholder = input<string>();
+  /** Accessible name of the text; the language's default when not set. */
+  readonly ariaLabel = input<string>();
   /** Ctrl+Enter, or Enter on a single line query. */
   readonly run = output<void>();
 
@@ -121,7 +116,8 @@ export class CoreqlInput {
   }
 
   protected kindLabel(kind: string): string {
-    return KIND_LABELS[kind] ?? kind;
+    const kinds: Readonly<Record<string, string>> = this.t().kinds;
+    return kinds[kind] ?? kind;
   }
 
   protected onInput(event: Event): void {

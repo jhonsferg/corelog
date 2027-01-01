@@ -15,6 +15,7 @@ import {
   NoteApiService,
   NotesStore,
   NotificationService,
+  injectMessages,
   type CreateNoteInput,
   type Note,
   type NoteColor,
@@ -31,10 +32,13 @@ import { Button } from 'primeng/button';
 import { NoteCard } from '../note-card/note-card';
 import { NoteComposer } from '../note-composer/note-composer';
 import { NoteEditor } from '../note-editor/note-editor';
+import { NOTES_PAGE_MESSAGES } from './notes-page.messages';
 
 /** How long the "Nota eliminada" bar offers to undo. */
 export const UNDO_BAR_MS = 5000;
 const SKELETON_CARDS = 6;
+/** Colors of the example notes, in the order of the messages. */
+const EXAMPLE_COLORS: readonly NoteColor[] = ['yellow', 'green', 'blue'];
 
 interface ExampleNote {
   readonly title: string;
@@ -42,28 +46,6 @@ interface ExampleNote {
   readonly color: NoteColor;
   readonly tags: readonly string[];
 }
-
-/** Notes offered to a user who has none yet. */
-export const EXAMPLE_NOTES: readonly ExampleNote[] = [
-  {
-    title: 'Ideas para la próxima reunión',
-    body: '- Revisar las incidencias abiertas\n- Preparar la demo\n- Pedir feedback',
-    color: 'yellow',
-    tags: ['reuniones'],
-  },
-  {
-    title: 'Pendientes de la semana',
-    body: '- Responder a soporte\n- Actualizar el tablero\n- Cerrar el sprint',
-    color: 'green',
-    tags: ['pendientes'],
-  },
-  {
-    title: 'Enlaces útiles',
-    body: 'Guarda aquí **enlaces**, comandos o fragmentos que no quieres perder.',
-    color: 'blue',
-    tags: ['recursos'],
-  },
-];
 
 /**
  * Personal notes (S-12): tag sidebar, composer, search, pinned section and a masonry-like grid of
@@ -104,7 +86,16 @@ export class NotesPage {
   protected readonly hasMore = this.store.hasMore;
   protected readonly filtered = this.store.isFiltered;
   protected readonly tagNames = computed(() => this.tags().map((entry) => entry.tag));
-  protected readonly examples = EXAMPLE_NOTES;
+  protected readonly t = injectMessages(NOTES_PAGE_MESSAGES);
+  /** Notes offered to a user who has none yet, in the interface language. */
+  protected readonly examples = computed<readonly ExampleNote[]>(() =>
+    this.t().examples.map((example, index) => ({
+      title: example.title,
+      body: example.body,
+      color: EXAMPLE_COLORS[index] ?? 'yellow',
+      tags: [example.tag],
+    })),
+  );
   protected readonly skeletonCards = Array.from({ length: SKELETON_CARDS }, (_, i) => i);
 
   protected readonly query = signal('');
@@ -120,7 +111,7 @@ export class NotesPage {
     () => this.store.error() !== null && !this.store.loaded() && !this.store.loading(),
   );
   protected readonly errorMessage = computed(
-    () => this.store.error()?.message ?? 'No se pudieron cargar tus notas.',
+    () => this.store.error()?.message ?? this.t().loadFailed,
   );
   protected readonly ready = computed(() => this.store.loaded() || this.failed());
   protected readonly isEmpty = computed(

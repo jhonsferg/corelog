@@ -9,11 +9,11 @@
           width="128"
           height="32"
         />
-        <h1 class="onboarding__sr">Configura tu organización</h1>
+        <h1 class="onboarding__sr">{{ t().heading }}</h1>
         <div class="onboarding__header-actions">
           @if (canCancel) {
             <p-button
-              label="Cancelar"
+              [label]="t().cancel"
               severity="secondary"
               [text]="true"
               type="button"
@@ -21,7 +21,7 @@
             />
           }
           <p-button
-            label="Cerrar sesión"
+            [label]="t().signOut"
             icon="pi pi-sign-out"
             severity="secondary"
             [text]="true"
@@ -31,9 +31,9 @@
         </div>
       </header>
 
-      <nav class="onboarding__steps-nav" aria-label="Pasos del asistente">
+      <nav class="onboarding__steps-nav" [attr.aria-label]="t().stepsNav">
         <ol class="onboarding__steps">
-          @for (item of steps; track item.title; let index = $index) {
+          @for (item of steps(); track item.title; let index = $index) {
             <li
               class="onboarding__step"
               [attr.data-state]="stateOf(index)"
@@ -49,10 +49,10 @@
               <span class="onboarding__step-title">
                 {{ item.title }}
                 @if (item.optional) {
-                  <span class="onboarding__step-optional">(Opcional)</span>
+                  <span class="onboarding__step-optional">{{ t().optional }}</span>
                 }
                 @if (stateOf(index) === 'done') {
-                  <span class="onboarding__sr"> (completado)</span>
+                  <span class="onboarding__sr">{{ t().completed }}</span>
                 }
               </span>
             </li>
@@ -70,27 +70,22 @@
             @case (1) {
               <section class="onboarding__panel" aria-labelledby="onboarding-org-title">
                 <h2 id="onboarding-org-title" class="onboarding__panel-title">
-                  Datos de la organización
+                  {{ t().orgPanelTitle }}
                 </h2>
-                <p class="onboarding__panel-lead">
-                  Una organización agrupa tus proyectos, equipos e incidencias. Serás su
-                  propietario.
-                </p>
+                <p class="onboarding__panel-lead">{{ t().orgPanelLead }}</p>
                 <app-org-form-step (back)="step.set(0)" (created)="step.set(2)" />
               </section>
             }
             @case (2) {
               <section class="onboarding__panel" aria-labelledby="onboarding-invite-title">
                 <h2 id="onboarding-invite-title" class="onboarding__panel-title">
-                  Invita a tu equipo
-                  <span class="onboarding__badge">Opcional</span>
+                  {{ t().inviteTitle }}
+                  <span class="onboarding__badge">{{ t().inviteBadge }}</span>
                 </h2>
                 @if (org(); as current) {
                   <app-invite-step [orgId]="current.id" (continued)="step.set(3)" />
                 } @else {
-                  <p class="onboarding__panel-lead">
-                    No hay una organización activa. Vuelve al paso anterior.
-                  </p>
+                  <p class="onboarding__panel-lead">{{ t().noActiveOrg }}</p>
                 }
               </section>
             }
@@ -102,12 +97,19 @@
                 <span class="onboarding__done-icon" aria-hidden="true">
                   <i class="pi pi-check"></i>
                 </span>
-                <h2 id="onboarding-finish-title" class="onboarding__panel-title">Todo listo</h2>
+                <h2 id="onboarding-finish-title" class="onboarding__panel-title">
+                  {{ t().doneTitle }}
+                </h2>
                 <p class="onboarding__panel-lead">
-                  {{ orgName() ? orgName() + ' está preparada.' : 'Tu cuenta está preparada.' }}
-                  Empieza creando tu primer proyecto.
+                  {{ orgName() ? t().doneWithOrg(orgName()!) : t().doneWithoutOrg }}
+                  {{ t().doneLead }}
                 </p>
-                <p-button label="Ir a proyectos" size="large" type="button" (onClick)="finish()" />
+                <p-button
+                  [label]="t().goToProjects"
+                  size="large"
+                  type="button"
+                  (onClick)="finish()"
+                />
               </section>
             }
           }

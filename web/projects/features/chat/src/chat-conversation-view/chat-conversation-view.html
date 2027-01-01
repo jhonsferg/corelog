@@ -1,8 +1,5 @@
 @if (store.selectedId() === null) {
-  <app-empty-state
-    title="Elige una conversación"
-    description="Las conversaciones de la organización aparecen a la izquierda."
-  >
+  <app-empty-state [title]="t().pickTitle" [description]="t().pickDescription">
     <i class="pi pi-comments" icon aria-hidden="true"></i>
   </app-empty-state>
 } @else if (store.selected(); as conversation) {
@@ -11,7 +8,7 @@
       <button
         type="button"
         class="chat-view__back"
-        aria-label="Volver a las conversaciones"
+        [attr.aria-label]="t().back"
         (click)="store.select(null)"
       >
         <i class="pi pi-arrow-left" aria-hidden="true"></i>
@@ -19,7 +16,7 @@
       <div class="chat-view__heading">
         <h2 class="chat-view__title" id="chat-view-title">{{ store.titleOf(conversation) }}</h2>
         <p class="chat-view__meta">
-          {{ kindLabels[conversation.kind] }}
+          {{ kindLabel(conversation.kind) }}
           @if (conversation.topic) {
             · {{ conversation.topic }}
           }
@@ -31,7 +28,7 @@
       @if (store.hasOlder()) {
         <p-button
           class="chat-view__older"
-          label="Cargar mensajes anteriores"
+          [label]="t().loadOlder"
           severity="secondary"
           [text]="true"
           [loading]="store.loadingOlder()"
@@ -45,17 +42,14 @@
         }
         @case ('failed') {
           <app-error-state
-            message="No se pudieron cargar los mensajes."
+            [message]="t().failed"
             [canRetry]="true"
             (retry)="store.retryMessages()"
           />
         }
         @case ('ready') {
           @if (timeline().length === 0) {
-            <app-empty-state
-              title="Sin mensajes todavía"
-              description="Escribe el primero para empezar la conversación."
-            >
+            <app-empty-state [title]="t().emptyTitle" [description]="t().emptyDescription">
               <i class="pi pi-comments" icon aria-hidden="true"></i>
             </app-empty-state>
           } @else {
@@ -85,19 +79,19 @@
                           pTextarea
                           rows="2"
                           [attr.maxlength]="maxLength"
-                          aria-label="Editar mensaje"
+                          [attr.aria-label]="t().editMessage"
                           [ngModel]="editDraft()"
                           (ngModelChange)="editDraft.set($event)"
                         ></textarea>
                         <div class="chat-view__actions">
                           <p-button
-                            label="Cancelar"
+                            [label]="t().cancel"
                             severity="secondary"
                             [text]="true"
                             (onClick)="cancelEdit()"
                           />
                           <p-button
-                            label="Guardar"
+                            [label]="t().save"
                             [loading]="editSaving()"
                             [disabled]="editDraft().trim() === ''"
                             (onClick)="saveEdit(entry.message)"
@@ -106,12 +100,14 @@
                       </div>
                     } @else {
                       @if (entry.message.deleted) {
-                        <p class="chat-view__text chat-view__text--deleted">Mensaje eliminado</p>
+                        <p class="chat-view__text chat-view__text--deleted">
+                          {{ t().deleted }}
+                        </p>
                       } @else {
                         <p class="chat-view__text">
                           {{ entry.message.body }}
                           @if (entry.message.editedAt) {
-                            <span class="chat-view__edited">(editado)</span>
+                            <span class="chat-view__edited">{{ t().edited }}</span>
                           }
                         </p>
                       }
@@ -123,7 +119,7 @@
                               icon="pi pi-pencil"
                               severity="secondary"
                               [text]="true"
-                              ariaLabel="Editar mensaje"
+                              [ariaLabel]="t().editMessage"
                               (onClick)="startEdit(entry.message)"
                             />
                           }
@@ -132,7 +128,7 @@
                               icon="pi pi-trash"
                               severity="secondary"
                               [text]="true"
-                              ariaLabel="Eliminar mensaje"
+                              [ariaLabel]="t().deleteMessage"
                               (onClick)="askDelete(entry.message)"
                             />
                           }
@@ -151,7 +147,7 @@
         <div class="chat-view__jump-slot">
           <p-button
             class="chat-view__jump"
-            label="Mensajes nuevos"
+            [label]="t().newMessages"
             icon="pi pi-arrow-down"
             (onClick)="jumpToNewest()"
           />
@@ -160,9 +156,7 @@
     </div>
 
     @if (conversation.archivedAt) {
-      <p class="chat-view__archived" role="status">
-        Esta conversación está archivada: ya no admite mensajes.
-      </p>
+      <p class="chat-view__archived" role="status">{{ t().archived }}</p>
     } @else {
       <app-chat-composer />
     }
@@ -171,9 +165,9 @@
 
 <app-confirm-modal
   [open]="deleting() !== null"
-  title="¿Eliminar el mensaje?"
-  description="El mensaje se sustituye por una nota de mensaje eliminado. No se puede deshacer."
-  confirmText="Eliminar"
+  [title]="t().deleteTitle"
+  [description]="t().deleteDescription"
+  [confirmText]="t().confirmDelete"
   [danger]="true"
   [loading]="deleteBusy()"
   (confirmed)="confirmDelete()"

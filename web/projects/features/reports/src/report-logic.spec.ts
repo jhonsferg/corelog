@@ -1,10 +1,24 @@
 import { convertToParamMap } from '@angular/router';
-import type { Report, ReportColumn } from '@corelog/core';
+import type { Report, ReportCell, ReportColumn, ReportColumnType } from '@corelog/core';
 import { describe, expect, it } from 'vitest';
 
-import { buildReportChart, describeSeries, isReportEmpty } from './report-charts';
-import { isReportParamError, reportErrorMessage, REPORT_LOAD_FAILED } from './report-errors';
-import { formatCell, formatDate, sortRows } from './report-format';
+import {
+  buildReportChart as buildReportChartIn,
+  describeSeries as describeSeriesIn,
+  isReportEmpty,
+  type ReportChartOptions,
+} from './report-charts';
+import { REPORT_CHART_MESSAGES } from './report-charts.messages';
+import { isReportParamError, reportErrorMessage as reportErrorMessageIn } from './report-errors';
+import { REPORT_ERROR_MESSAGES } from './report-errors.messages';
+import {
+  formatCell as formatCellIn,
+  formatDate as formatDateIn,
+  sortRows as sortRowsIn,
+  type ReportFormat,
+  type SortDirection,
+} from './report-format';
+import { REPORT_FORMAT_MESSAGES } from './report-format.messages';
 import {
   activePreset,
   addDays,
@@ -14,7 +28,28 @@ import {
   queryToParams,
   rangeForDays,
 } from './report-query';
-import { summarySubject, summaryTiles } from './report-summary';
+import { summarySubject, summaryTiles as summaryTilesIn } from './report-summary';
+import { REPORT_SUMMARY_MESSAGES } from './report-summary.messages';
+
+// The helpers take their texts from the caller; these specs check the Spanish ones.
+const FORMAT: ReportFormat = { ...REPORT_FORMAT_MESSAGES.es, locale: 'es-ES' };
+const REPORT_LOAD_FAILED = REPORT_ERROR_MESSAGES.es.loadFailed;
+
+const formatDate = (value: string) => formatDateIn(value, FORMAT);
+const formatCell = (value: ReportCell, type: ReportColumnType) => formatCellIn(value, type, FORMAT);
+const sortRows = (
+  rows: readonly (readonly ReportCell[])[],
+  index: number,
+  column: ReportColumn,
+  direction: SortDirection,
+) => sortRowsIn(rows, index, column, direction, FORMAT);
+const reportErrorMessage = (error: { code?: string } | null, fallback?: string) =>
+  reportErrorMessageIn(REPORT_ERROR_MESSAGES.es, error, fallback);
+const summaryTiles = (kind: string, summary: Record<string, unknown>) =>
+  summaryTilesIn(kind, summary, REPORT_SUMMARY_MESSAGES.es, FORMAT);
+const buildReportChart = (input: Report, options?: ReportChartOptions) =>
+  buildReportChartIn(input, REPORT_CHART_MESSAGES.es, FORMAT, options);
+const describeSeries = (input: Report) => describeSeriesIn(input, REPORT_CHART_MESSAGES.es, FORMAT);
 
 function report(kind: string, series: Report['series'], summary: Report['summary'] = {}): Report {
   return {

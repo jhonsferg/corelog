@@ -22,6 +22,8 @@ import {
   ISSUE_STALE_CODE,
   issuePath,
   CatalogStore,
+  LanguageService,
+  injectMessages,
 } from '@corelog/core';
 import { FieldEditor, FieldEditorOption } from '@corelog/ui/field-editor';
 import { FieldRow } from '@corelog/ui/field-row';
@@ -37,11 +39,7 @@ import { injectMemberNames } from '../hooks/member-names';
 import { injectTeammateSearch } from '../hooks/teammate-search';
 import { IssuePicker } from '../issue-picker/issue-picker';
 import { exactDate, timeAgo } from '../shared/time';
-
-export const ISSUE_STALE_MESSAGE =
-  'Alguien cambió esta incidencia mientras la editabas. Se cargaron los datos actuales; vuelve a intentarlo.';
-const READ_ONLY_REASON = 'No tienes permiso para editar esta incidencia.';
-const ARCHIVED_REASON = 'El proyecto está archivado y es de solo lectura.';
+import { ISSUE_FIELDS_MESSAGES } from './issue-fields-panel.messages';
 
 /**
  * Side panel with every editable field of the issue besides status, priority and assignee: type,
@@ -72,7 +70,9 @@ export class IssueFieldsPanel {
   private readonly projectApi = inject(ProjectApiService);
   private readonly catalog = inject(CatalogStore);
   private readonly notify = inject(NotificationService);
+  private readonly language = inject(LanguageService).language;
 
+  protected readonly t = injectMessages(ISSUE_FIELDS_MESSAGES);
   protected readonly names = injectMemberNames();
   protected readonly teammates = injectTeammateSearch();
 
@@ -89,7 +89,7 @@ export class IssueFieldsPanel {
 
   protected readonly canEdit = computed(() => !this.archived() && this.viewStore.can('edit_issue'));
   protected readonly lockedReason = computed(() =>
-    this.archived() ? ARCHIVED_REASON : READ_ONLY_REASON,
+    this.archived() ? this.t().archivedReason : this.t().readOnlyReason,
   );
 
   protected readonly typeOptions = computed(() =>
@@ -122,13 +122,13 @@ export class IssueFieldsPanel {
   });
   protected readonly labelHint = computed(() => {
     const known = this.projectLabels();
-    return known.length > 0 ? `Existentes: ${known.slice(0, 8).join(', ')}` : undefined;
+    return known.length > 0 ? this.t().existingLabels(known.slice(0, 8).join(', ')) : undefined;
   });
 
   protected readonly userName = (id: string): string => this.names.nameOf(id);
   protected readonly issuePathOf = issuePath;
-  protected readonly ago = timeAgo;
-  protected readonly exact = exactDate;
+  protected readonly ago = (iso: string): string => timeAgo(iso, this.language());
+  protected readonly exact = (iso: string): string => exactDate(iso, this.language());
 
   constructor() {
     this.catalog.ensureLoaded();
@@ -149,48 +149,48 @@ export class IssueFieldsPanel {
     } catch (error) {
       const apiError = asApiError(error);
       this.notify.error(
-        apiError.code === ISSUE_STALE_CODE ? ISSUE_STALE_MESSAGE : apiError.message,
+        apiError.code === ISSUE_STALE_CODE ? this.t().staleMessage : apiError.message,
       );
     }
   }
 
   protected readonly saveType = async (next: string | null): Promise<void> => {
-    if (!next) throw new Error('El tipo es obligatorio');
+    if (!next) throw new Error(this.t().typeRequired);
     try {
       await this.viewStore.patch({ issueTypeId: next });
-      this.notify.success('Tipo actualizado');
+      this.notify.success(this.t().typeUpdated);
     } catch (error) {
       throw new Error(this.messageOf(error), { cause: error });
     }
   };
 
   protected readonly saveStart = (next: string | null): Promise<void> =>
-    this.saveInline({ startDate: next }, 'Fecha de inicio actualizada');
+    this.saveInline({ startDate: next }, this.t().startUpdated);
 
   protected readonly saveDue = (next: string | null): Promise<void> =>
-    this.saveInline({ dueDate: next }, 'Fecha límite actualizada');
+    this.saveInline({ dueDate: next }, this.t().dueUpdated);
 
   protected readonly savePoints = async (next: string | null): Promise<void> => {
     const text = next?.trim().replace(',', '.') ?? '';
-    if (text === '') return this.saveInline({ storyPoints: null }, 'Puntos actualizados');
+    if (text === '') return this.saveInline({ storyPoints: null }, this.t().pointsUpdated);
     const points = Number(text);
     if (Number.isNaN(points) || points < 0 || points > 999.5 || (points * 2) % 1 !== 0) {
-      throw new Error('Usa un número entre 0 y 999,5, en pasos de 0,5');
+      throw new Error(this.t().pointsFormat);
     }
-    return this.saveInline({ storyPoints: points }, 'Puntos actualizados');
+    return this.saveInline({ storyPoints: points }, this.t().pointsUpdated);
   };
 
   protected setFlag(flagged: unknown): void {
     void this.save(
       { flagged: flagged === true },
       { flagged: flagged === true },
-      'Marca actualizada',
+      this.t().flagUpdated,
     );
   }
 
   protected setLabels(value: unknown): void {
     const labels = Array.isArray(value) ? value.map(String) : [];
-    void this.save({ labels }, {}, 'Etiquetas actualizadas');
+    void this.save({ labels }, {}, this.t().labelsUpdated);
   }
 
   protected setComponents(value: unknown): void {
@@ -200,7 +200,7 @@ export class IssueFieldsPanel {
         .filter((item) => ids.includes(item.id))
         .map((item) => ({ id: item.id, name: item.name })),
     };
-    void this.save({ components: ids }, preview, 'Componentes actualizados');
+    void this.save({ components: ids }, preview, this.t().componentsUpdated);
   }
 
   protected setVersions(kind: 'fix' | 'affects', value: unknown): void {
@@ -209,9 +209,9 @@ export class IssueFieldsPanel {
       .filter((item) => ids.includes(item.id))
       .map((item) => ({ id: item.id, name: item.name }));
     if (kind === 'fix') {
-      void this.save({ fixVersions: ids }, { fixVersions: refs }, 'Versiones actualizadas');
+      void this.save({ fixVersions: ids }, { fixVersions: refs }, this.t().versionsUpdated);
     } else {
-      void this.save({ affectsVersions: ids }, { affectsVersions: refs }, 'Versiones actualizadas');
+      void this.save({ affectsVersions: ids }, { affectsVersions: refs }, this.t().versionsUpdated);
     }
   }
 
@@ -221,7 +221,7 @@ export class IssueFieldsPanel {
     void this.save(
       { custom: { [fieldId]: value } },
       { custom: { ...view.custom, [fieldId]: value } },
-      'Campo actualizado',
+      this.t().fieldUpdated,
     );
   }
 
@@ -234,12 +234,12 @@ export class IssueFieldsPanel {
     this.parentPick.set(id);
     if (!id) return;
     this.changingParent.set(false);
-    void this.save({ parentId: id }, {}, 'Incidencia padre actualizada');
+    void this.save({ parentId: id }, {}, this.t().parentUpdated);
   }
 
   protected clearParent(): void {
     this.changingParent.set(false);
-    void this.save({ parentId: null }, {}, 'Incidencia padre quitada');
+    void this.save({ parentId: null }, {}, this.t().parentRemoved);
   }
 
   protected customValue(fieldId: string): unknown {
@@ -257,7 +257,7 @@ export class IssueFieldsPanel {
 
   private messageOf(error: unknown): string {
     const apiError = asApiError(error);
-    return apiError.code === ISSUE_STALE_CODE ? ISSUE_STALE_MESSAGE : apiError.message;
+    return apiError.code === ISSUE_STALE_CODE ? this.t().staleMessage : apiError.message;
   }
 
   private async loadProjectLists(projectId: string): Promise<void> {
