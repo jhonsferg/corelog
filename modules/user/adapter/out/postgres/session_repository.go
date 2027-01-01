@@ -54,7 +54,7 @@ func (r *SessionRepository) Create(ctx context.Context, s *domain.Session) error
 	const query = `
 		INSERT INTO user_sessions (id, user_id, user_agent, created_at, last_seen_at, expires_at)
 		VALUES ($1, $2, $3, $4, $5, $6)`
-	if _, err := r.db.ExecContext(ctx, query, s.ID, s.UserID, s.UserAgent, s.CreatedAt, s.LastSeenAt, s.ExpiresAt); err != nil {
+	if _, err := database.Executor(ctx, r.db).ExecContext(ctx, query, s.ID, s.UserID, s.UserAgent, s.CreatedAt, s.LastSeenAt, s.ExpiresAt); err != nil {
 		return apperror.Wrap(apperror.KindInternal, "failed to create session", err)
 	}
 	return nil
