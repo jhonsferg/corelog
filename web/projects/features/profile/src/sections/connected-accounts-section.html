@@ -1,0 +1,52 @@
+<app-section [title]="t().title" [description]="t().description">
+  @if (unavailable()) {
+    <div class="connected-accounts__alert" role="alert">{{ t().unavailable }}</div>
+  } @else if (identities() === null) {
+    <app-loading-skeleton [rows]="2" />
+  } @else {
+    <ul class="connected-accounts__list">
+      @for (row of rows(); track row.id) {
+        <li class="connected-accounts__row" [attr.data-provider]="row.id">
+          <div class="connected-accounts__text">
+            <span class="connected-accounts__name">{{ row.name }}</span>
+            @if (row.linked; as link) {
+              <span class="connected-accounts__hint">{{ t().linkedAs(link.email) }}</span>
+            } @else {
+              <span class="connected-accounts__hint">{{ t().notLinked }}</span>
+            }
+          </div>
+          @if (row.linked) {
+            <p-button
+              [label]="t().unlink"
+              severity="secondary"
+              [outlined]="true"
+              [ariaLabel]="t().unlinkAria(row.name)"
+              [loading]="busy() === row.id"
+              (onClick)="askUnlink(row.id)"
+            />
+          } @else {
+            <p-button
+              [label]="t().link"
+              severity="secondary"
+              [outlined]="true"
+              [ariaLabel]="t().linkAria(row.name)"
+              [loading]="busy() === row.id"
+              (onClick)="link(row.id)"
+            />
+          }
+        </li>
+      }
+    </ul>
+  }
+</app-section>
+
+<app-confirm-modal
+  [title]="t().unlinkTitle"
+  [description]="t().unlinkDescription(pendingName())"
+  [confirmText]="t().unlinkConfirm"
+  [cancelText]="t().cancel"
+  [open]="pendingUnlink() !== null"
+  [loading]="busy() !== null"
+  (confirmed)="confirmUnlink()"
+  (cancelled)="cancelUnlink()"
+/>

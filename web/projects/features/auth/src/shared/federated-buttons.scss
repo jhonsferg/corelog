@@ -1,0 +1,10 @@
+.federated-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  &__item {
+    flex: 1 1 0;
+    min-width: 3.5rem;
+  }
+}

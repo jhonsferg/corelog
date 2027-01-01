@@ -55,3 +55,4 @@ export * from './webhook-api.service';
 export * from './automation-api.service';
 export * from './import-export-api.service';
 export * from './git-connection-api.service';
+export * from './federation-api.service';

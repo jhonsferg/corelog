@@ -9,6 +9,8 @@ export const AUTH_ROUTE_MESSAGES = defineMessages(
     resetPassword: 'Nueva contraseña',
     verifyEmail: 'Verificar correo',
     invite: 'Invitación',
+    signingIn: 'Iniciando sesión',
+    completeProfile: 'Completar perfil',
   },
   {
     login: 'Sign in',
@@ -17,5 +19,7 @@ export const AUTH_ROUTE_MESSAGES = defineMessages(
     resetPassword: 'New password',
     verifyEmail: 'Verify email',
     invite: 'Invitation',
+    signingIn: 'Signing in',
+    completeProfile: 'Complete profile',
   },
 );

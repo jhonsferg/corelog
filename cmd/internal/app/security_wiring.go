@@ -11,6 +11,7 @@ import (
 
 	"github.com/jhonsferg/corelog/modules/audit"
 	auditpostgres "github.com/jhonsferg/corelog/modules/audit/adapter/out/postgres"
+	fedpostgres "github.com/jhonsferg/corelog/modules/federation/adapter/out/postgres"
 	orgport "github.com/jhonsferg/corelog/modules/organization/application/port"
 	orgdomain "github.com/jhonsferg/corelog/modules/organization/domain"
 	"github.com/jhonsferg/corelog/modules/user"
@@ -148,6 +149,10 @@ func registerSecurityJobs(s *jobs.Scheduler, d jobDeps) {
 			}},
 			jobs.Rule{Name: "password_reset_tokens", Run: func(ctx context.Context) error {
 				_, err := resets.PurgeExpired(ctx, cutoff)
+				return err
+			}},
+			jobs.Rule{Name: "federation_pending", Run: func(ctx context.Context) error {
+				_, err := fedpostgres.NewStore(d.DB).PurgeExpired(ctx, clk.Now())
 				return err
 			}},
 			jobs.Rule{Name: "email_verification_tokens", Run: func(ctx context.Context) error {

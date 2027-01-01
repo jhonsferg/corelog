@@ -156,6 +156,11 @@ POST /api/v1/auth/password/forgot pub
 POST /api/v1/auth/password/reset pub
 POST /api/v1/auth/refresh pub
 POST /api/v1/auth/register pub
+GET /api/v1/auth/oauth/signup pub
+POST /api/v1/auth/oauth/signup pub
+POST /api/v1/auth/oauth/2fa pub
+GET /api/v1/auth/oauth/{}/start pub
+GET /api/v1/auth/oauth/{}/callback pub
 POST /api/v1/automation-rules/validate pM
 DELETE /api/v1/automation-rules/{} pM
 GET /api/v1/automation-rules/{} pM
@@ -268,6 +273,7 @@ DELETE /api/v1/me/consents/{} self
 GET /api/v1/me/dashboard self
 GET /api/v1/me/timesheet self
 GET /api/v1/meta/countries pub
+GET /api/v1/meta/auth-providers pub
 GET /api/v1/notes self
 POST /api/v1/notes self
 GET /api/v1/notes/tags self
@@ -450,6 +456,9 @@ POST /api/v1/users/me/phone/verify self
 GET /api/v1/users/me/sessions self
 POST /api/v1/users/me/sessions/revoke-others self
 DELETE /api/v1/users/me/sessions/{} self
+GET /api/v1/users/me/identities self
+POST /api/v1/users/me/identities/{}/link self
+DELETE /api/v1/users/me/identities/{} self nopos
 GET /api/v1/users/search scoped
 GET /api/v1/users/{}/avatar scoped soft404
 PATCH /api/v1/users/{}/team plat

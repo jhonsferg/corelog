@@ -16,19 +16,29 @@ describe('AUTH_ROUTES', () => {
       'reset-password',
       'verify-email',
       'invite/:token',
+      'auth/login',
+      'auth/callback',
+      'auth/complete-profile',
     ]);
-    expect(AUTH_ROUTES.map((route) => titleOf(route.title))).toEqual([
+    const titled = AUTH_ROUTES.filter((route) => route.title !== undefined);
+    expect(titled.map((route) => titleOf(route.title))).toEqual([
       'Iniciar sesión',
       'Crear cuenta',
       'Recuperar contraseña',
       'Nueva contraseña',
       'Verificar correo',
       'Invitación',
+      'Iniciando sesión',
+      'Completar perfil',
     ]);
   });
 
+  it('sends the provider sign-in address /auth/login to the sign-in page', () => {
+    expect(AUTH_ROUTES.find((route) => route.path === 'auth/login')?.redirectTo).toBe('login');
+  });
+
   it('lazy-loads each page component', async () => {
-    for (const route of AUTH_ROUTES) {
+    for (const route of AUTH_ROUTES.filter((item) => item.redirectTo === undefined)) {
       expect(route.loadComponent).toBeDefined();
       const component = await route.loadComponent?.();
       expect(component).toBeDefined();

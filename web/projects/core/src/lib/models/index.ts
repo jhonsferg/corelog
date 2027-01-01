@@ -46,3 +46,4 @@ export * from './notification-scheme.model';
 export * from './email-outbox.model';
 export * from './scheduled-job.model';
 export * from './git-connection.model';
+export * from './federation.model';

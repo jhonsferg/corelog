@@ -3,7 +3,14 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
-import { ApiError, AuthStore, HOME_URL, LOCATION_ASSIGN } from '@corelog/core';
+import {
+  ApiError,
+  AuthStore,
+  FederationApiService,
+  HOME_URL,
+  LOCATION_ASSIGN,
+} from '@corelog/core';
+import { of } from 'rxjs';
 import { vi } from 'vitest';
 
 import { LoginPage } from './login-page';
@@ -33,6 +40,10 @@ function setup(
       },
       { provide: LOCATION_ASSIGN, useValue: assign },
       { provide: HOME_URL, useValue: '/workspace/' },
+      {
+        provide: FederationApiService,
+        useValue: { providers: () => of({ password: true, providers: [] }) },
+      },
     ],
   });
   vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);

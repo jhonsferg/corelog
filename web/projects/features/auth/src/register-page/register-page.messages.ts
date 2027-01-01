@@ -34,6 +34,7 @@ export const REGISTER_MESSAGES = defineMessages(
     back: 'Atrás',
     next: 'Siguiente',
     create: 'Crear cuenta',
+    or: 'o',
   },
   {
     title: 'Create account',
@@ -68,5 +69,6 @@ export const REGISTER_MESSAGES = defineMessages(
     back: 'Back',
     next: 'Next',
     create: 'Create account',
+    or: 'or',
   },
 );

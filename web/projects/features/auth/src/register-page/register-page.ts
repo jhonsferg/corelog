@@ -5,6 +5,7 @@ import {
   ElementRef,
   Injector,
   afterNextRender,
+  effect,
   inject,
   computed,
   signal,
@@ -21,6 +22,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import {
   AuthStore,
   FIRST_NAME_MAX,
+  FederationApiService,
   HOME_URL,
   LAST_NAME_MAX,
   LOCATION_ASSIGN,
@@ -44,9 +46,11 @@ import { PasswordInput } from '@corelog/ui/password-input';
 import { PasswordStrength } from '@corelog/ui/password-strength';
 import { PhoneInput } from '@corelog/ui/phone-input';
 import { Button } from 'primeng/button';
+import { catchError, of } from 'rxjs';
 
 import { authErrorMessage } from '../auth-messages';
 import { focusFirstInvalid, goAfterAuth } from '../auth-navigation';
+import { FederatedButtons } from '../shared/federated-buttons';
 import { AuthAlert } from '../shared/auth-alert';
 import { AuthControl, AuthField } from '../shared/auth-field';
 import { AuthLayout } from '../shared/auth-layout';
@@ -77,6 +81,7 @@ const STEP_OF_FIELD: Readonly<Record<IdentityField, number>> = {
     AuthField,
     AuthControl,
     AuthStepper,
+    FederatedButtons,
     LegalConsentGroup,
     PasswordInput,
     PasswordStrength,
@@ -95,11 +100,23 @@ export class RegisterPage {
   private readonly home = inject(HOME_URL);
   private readonly assign = inject(LOCATION_ASSIGN);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly federation = inject(FederationApiService);
 
   protected readonly returnUrl = inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl');
   protected readonly loginQuery: Readonly<Record<string, string>> = this.returnUrl
     ? { returnUrl: this.returnUrl }
     : {};
+  /** Return path for the provider sign-in; null when the return path is missing or unsafe. */
+  protected readonly federatedReturn = safeRedirect(this.returnUrl, '') || null;
+
+  /** Sign-in methods of the server. Null when they could not be read: the form then stays. */
+  protected readonly methods = toSignal(
+    this.federation.providers().pipe(catchError(() => of(null))),
+    { initialValue: null },
+  );
+  /** Without password sign-in the account is created through a provider only: the form is not shown. */
+  protected readonly passwordEnabled = computed(() => this.methods()?.password !== false);
+  protected readonly providers = computed(() => this.methods()?.providers ?? []);
 
   protected readonly t = injectMessages(REGISTER_MESSAGES);
   private readonly identityTexts = injectMessages(IDENTITY_ERROR_MESSAGES);
@@ -183,6 +200,10 @@ export class RegisterPage {
 
   constructor() {
     revalidateOnPasswordChange(this.form, 'password', 'passwordConfirmation', this.destroyRef);
+    // The registration page only exists for password sign-up: without it the login page is the place.
+    effect(() => {
+      if (this.methods()?.password === false) void this.router.navigateByUrl('/login');
+    });
   }
 
   private readonly stepControls: readonly (readonly AbstractControl[])[] = [

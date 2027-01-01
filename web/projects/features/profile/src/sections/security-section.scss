@@ -77,4 +77,21 @@
   &__dialog-text {
     margin: 0 0 var(--cl-space-3);
   }
+
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--cl-control-h-md);
+    color: var(--cl-brand);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      box-shadow: var(--cl-shadow-focus);
+      outline: none;
+    }
+  }
 }

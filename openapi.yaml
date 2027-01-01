@@ -97,6 +97,42 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /meta/auth-providers:
+    get:
+      tags: [auth]
+      summary: Sign-in methods offered by the server
+      description: Tells the web application whether password sign-in is on and which federated providers are enabled.
+      operationId: listAuthProviders
+      security: []
+      responses:
+        '200':
+          description: Password flag and enabled providers
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      password:
+                        type: boolean
+                      providers:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              enum: [github, google, microsoft, gitlab]
+                            name:
+                              type: string
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /meta/countries:
     get:
       tags: [users]
@@ -160,6 +196,228 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
+  /auth/oauth/{provider}/start:
+    get:
+      tags: [auth]
+      summary: Start sign-in with a federated provider
+      description: >-
+        Redirects the browser to the provider with a random state, a nonce and a PKCE S256 challenge. Sets the HttpOnly
+        SameSite=Lax cookie corelog_oauth_state (path /api/v1/auth/oauth, 10 minutes) that binds the callback to this
+        browser. redirect_to must be an internal path starting with a single slash.
+      operationId: startOAuthSignIn
+      security: []
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [github, google, microsoft, gitlab]
+        - name: redirect_to
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 512
+      responses:
+        '200':
+          description: Never returned. The endpoint always answers 302 (see the description above); this entry exists only for the contract check.
+        '302':
+          description: Redirect to the provider
+        '404':
+          description: The provider is not enabled (auth.provider_disabled)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /auth/oauth/{provider}/callback:
+    get:
+      tags: [auth]
+      summary: Receive the answer of a federated provider
+      description: >-
+        Always answers with a redirect into the web application; the outcome is in the path and the query and no
+        token is ever in a URL. The state is single use and must match the binding cookie. Linked identity: sets the
+        refresh cookie and redirects to /auth/callback. New person: sets the signup cookie and redirects to
+        /auth/complete-profile. Email already registered: /auth/login?error=account_exists. Second factor: sets the
+        challenge cookie and redirects to /auth/login?step=two_factor. Failure: /auth/login?error=provider_denied,
+        email_unverified, account_disabled or sign_in_failed. A link flow answers /profile?linked=provider or
+        /profile?error=link_failed.
+      operationId: oauthCallback
+      security: []
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [github, google, microsoft, gitlab]
+        - name: state
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: code
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: error
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Never returned. The endpoint always answers 302 (see the description above); this entry exists only for the contract check.
+        '302':
+          description: Redirect into the web application
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /auth/oauth/2fa:
+    post:
+      tags: [auth]
+      summary: Complete a federated sign-in with the second factor
+      description: Uses the challenge cookie set by the callback. A wrong code keeps the challenge for a retry until it expires.
+      operationId: completeOAuthTwoFactor
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                code:
+                  type: string
+                  maxLength: 16
+                recovery_code:
+                  type: string
+                  maxLength: 64
+      responses:
+        '200':
+          description: Session opened, same body as a password sign-in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSession'
+        '401':
+          description: The challenge expired or the code is wrong
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /auth/oauth/signup:
+    get:
+      tags: [auth]
+      summary: Read the profile of a first federated sign-in
+      description: Uses the signup cookie. Does not spend it.
+      operationId: getOAuthSignupProfile
+      security: []
+      responses:
+        '200':
+          description: Provider, verified email and suggested names
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      provider:
+                        type: string
+                      email:
+                        type: string
+                      first_name:
+                        type: string
+                      last_name:
+                        type: string
+        '401':
+          description: The sign-up expired or there is none (auth.signup_expired)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags: [auth]
+      summary: Complete the profile of a first federated sign-in
+      description: >-
+        Creates the account, its identity, its legal consents and its session in one transaction and sets the refresh
+        cookie. The consents must cover every required document. A duplicate email answers 409 auth.account_exists.
+      operationId: completeOAuthSignup
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [first_name]
+              properties:
+                first_name:
+                  type: string
+                  maxLength: 120
+                last_name:
+                  type: string
+                  maxLength: 120
+                phone:
+                  type: object
+                  properties:
+                    country:
+                      type: string
+                    number:
+                      type: string
+                locale:
+                  type: string
+                consents:
+                  type: array
+                  maxItems: 50
+                  items:
+                    type: object
+                    properties:
+                      slug:
+                        type: string
+                      version:
+                        type: integer
+      responses:
+        '200':
+          description: Session opened, same body as a password sign-in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSession'
+        '401':
+          description: The sign-up expired (auth.signup_expired)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /auth/refresh:
     post:
       tags: [auth]
@@ -390,6 +648,103 @@ paths:
         '204':
           description: Sign-out done; the refresh cookie is cleared
         '500': {$ref: '#/components/responses/ServerError'}
+  /users/me/identities:
+    get:
+      tags: [users]
+      summary: Sign-in methods linked to the account
+      description: Lists the federated identities of the caller and whether a local password is set.
+      operationId: listMyIdentities
+      responses:
+        '200':
+          description: Linked identities
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      password_set:
+                        type: boolean
+                      identities:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            provider:
+                              type: string
+                            email:
+                              type: string
+                            linked_at:
+                              type: string
+                              format: date-time
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /users/me/identities/{provider}/link:
+    post:
+      tags: [users]
+      summary: Start linking a provider to the account
+      description: Returns the provider URL to navigate to. The state is bound to the caller. On success the callback redirects to /profile?linked=provider.
+      operationId: linkMyIdentity
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [github, google, microsoft, gitlab]
+      responses:
+        '200':
+          description: URL of the provider
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      url:
+                        type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: The session was not opened in the last 10 minutes (auth.reauth_required)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /users/me/identities/{provider}:
+    delete:
+      tags: [users]
+      summary: Unlink a provider
+      description: Refused with 409 auth.last_sign_in_method when it is the only way to sign in.
+      operationId: unlinkMyIdentity
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [github, google, microsoft, gitlab]
+      responses:
+        '204':
+          description: Unlinked
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /users/me:
     get:
       tags: [users]

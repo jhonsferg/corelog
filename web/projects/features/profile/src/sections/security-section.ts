@@ -5,9 +5,13 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import {
   AccountSecurityApiService,
   AccountSession,
+  AuthProviderInfo,
   AuthStore,
   ChangePasswordPayload,
+  FederationApiService,
+  LinkedIdentities,
   USER_AGENT_MESSAGES,
+  asApiError,
   describeUserAgent,
   injectMessages,
   LOCATION_ASSIGN,
@@ -25,6 +29,7 @@ import { Button } from 'primeng/button';
 import { firstValueFrom } from 'rxjs';
 
 import { messageOr } from '../shared/feature-error';
+import { ProfileConnectedAccountsSection } from './connected-accounts-section';
 import { ProfilePasswordForm } from './password-form';
 import { ProfileTwoFactorSection } from './two-factor-section';
 import { SECURITY_SECTION_MESSAGES } from './security-section.messages';
@@ -43,6 +48,7 @@ const MOBILE_PATTERN = /Android|iPhone|iPad|Mobile/i;
     FieldRow,
     LoadingSkeleton,
     PasswordInput,
+    ProfileConnectedAccountsSection,
     ProfilePasswordForm,
     ProfileTwoFactorSection,
     ReactiveFormsModule,
@@ -60,8 +66,18 @@ export class ProfileSecuritySection {
   private readonly notifications = inject(NotificationService);
   private readonly assignLocation = inject(LOCATION_ASSIGN);
   private readonly loginUrl = inject(LOGIN_URL);
+  private readonly federation = inject(FederationApiService);
 
   protected readonly t = injectMessages(SECURITY_SECTION_MESSAGES);
+
+  /** Linked accounts and whether the account has a password; null while they load. */
+  protected readonly identities = signal<LinkedIdentities | null>(null);
+  protected readonly linksFailed = signal(false);
+  protected readonly providers = signal<readonly AuthProviderInfo[]>([]);
+  /** Password sign-in is on for the server: only then a password can be created from the reset page. */
+  protected readonly passwordMode = signal(true);
+  /** Accounts created through a provider may have no password: the password form is replaced. */
+  protected readonly passwordSet = computed(() => this.identities()?.passwordSet ?? true);
   private readonly agentTexts = injectMessages(USER_AGENT_MESSAGES);
   protected readonly describeAgent = (userAgent: string) =>
     describeUserAgent(userAgent, this.agentTexts());
@@ -94,12 +110,35 @@ export class ProfileSecuritySection {
   private readonly typedPassword = toSignal(this.deactivatePassword.valueChanges, {
     initialValue: '',
   });
+  /** Without a password the confirmation is the recent session the server checks, so no password is typed. */
   protected readonly canDeactivate = computed(
-    () => this.typedPassword().length > 0 && !this.deactivating(),
+    () => (!this.passwordSet() || this.typedPassword().length > 0) && !this.deactivating(),
   );
 
   constructor() {
     void this.loadSessions();
+    void this.loadLinks();
+    void this.loadProviders();
+  }
+
+  /** Reloads the linked accounts and the password flag. Also runs after a provider was unlinked. */
+  protected async loadLinks(): Promise<void> {
+    try {
+      this.identities.set(await firstValueFrom(this.federation.identities()));
+      this.linksFailed.set(false);
+    } catch {
+      this.linksFailed.set(true);
+    }
+  }
+
+  private async loadProviders(): Promise<void> {
+    try {
+      const methods = await firstValueFrom(this.federation.providers());
+      this.passwordMode.set(methods.password);
+      this.providers.set(methods.providers);
+    } catch {
+      // Without the list the connected accounts stay empty; the password form is kept.
+    }
   }
 
   /** Saves the password; failures are reported here and rethrown so the form keeps its values. */
@@ -155,13 +194,17 @@ export class ProfileSecuritySection {
   protected async deactivate(): Promise<void> {
     this.deactivating.set(true);
     try {
-      await firstValueFrom(this.accountSecurity.deactivateAccount(this.deactivatePassword.value));
+      const password = this.passwordSet() ? this.deactivatePassword.value : '';
+      await firstValueFrom(this.accountSecurity.deactivateAccount(password));
       this.auth.logout();
       this.notifications.success(this.t().deactivated);
       // The login page belongs to another application: a full-page move, not a router navigation.
       this.assignLocation(this.loginUrl);
     } catch (error) {
-      this.notifications.error(messageOr(error, this.t().deactivateFailed));
+      const reauth = asApiError(error).code === 'auth.reauth_required';
+      this.notifications.error(
+        reauth ? this.t().reauthRequired : messageOr(error, this.t().deactivateFailed),
+      );
     } finally {
       this.deactivating.set(false);
     }

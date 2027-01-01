@@ -2,9 +2,11 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import type { AuthSession, LoginPayload, RegisterPayload } from '../models/auth.model';
+import type { FederatedSignupPayload } from '../models/federation.model';
 import type { ChangePasswordPayload, UpdateProfilePayload, User } from '../models/user.model';
 import { AccountSecurityApiService } from '../services/api/account-security-api.service';
 import { AuthApiService } from '../services/api/auth-api.service';
+import { FederationApiService } from '../services/api/federation-api.service';
 import { TwoFactorApiService } from '../services/api/two-factor-api.service';
 import { isTwoFactorChallenge, type TwoFactorLoginPayload } from '../models/two-factor.model';
 import { SessionService } from '../services/session.service';
@@ -37,6 +39,7 @@ export class AuthStore {
   private readonly accountSecurity = inject(AccountSecurityApiService);
   private readonly session = inject(SessionService);
   private readonly twoFactor = inject(TwoFactorApiService);
+  private readonly federation = inject(FederationApiService);
   private readonly refresher = inject(TokenRefreshService);
 
   private readonly account = new AsyncState<User>();
@@ -92,6 +95,45 @@ export class AuthStore {
       const apiError = this.fail(error);
       if (apiError.code === 'auth.challenge_expired') this.twoFactorChallenge.set(null);
       throw apiError;
+    }
+  }
+
+  /** Second step of a provider sign-in whose account has two-step verification (the challenge is a cookie). */
+  async completeFederatedTwoFactor(code: string): Promise<void> {
+    this.status.set('loading');
+    this.error.set(null);
+    try {
+      this.open(await firstValueFrom(this.federation.completeTwoFactor(code)));
+    } catch (error) {
+      throw this.fail(error);
+    }
+  }
+
+  /** Completes the profile of an account created through a provider, and signs it in. */
+  async completeFederatedSignup(payload: FederatedSignupPayload): Promise<void> {
+    this.status.set('loading');
+    this.error.set(null);
+    try {
+      this.open(await firstValueFrom(this.federation.completeSignup(payload)));
+    } catch (error) {
+      throw this.fail(error);
+    }
+  }
+
+  /**
+   * Starts the session after a provider sign-in. The API has set the refresh cookie, so the token is renewed
+   * the same way a page reload renews it. Rejects when the cookie is refused.
+   */
+  async resumeFromRefreshCookie(): Promise<void> {
+    this.status.set('loading');
+    this.error.set(null);
+    try {
+      const token = await this.refresher.refresh();
+      await this.loadAccount(token);
+      this.status.set('authenticated');
+      this.sessionChecked.set(true);
+    } catch (error) {
+      throw this.fail(error);
     }
   }
 

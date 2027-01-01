@@ -19,7 +19,7 @@ type userRow struct {
 	PhoneE164       *string    `db:"phone_e164"`
 	PhoneVerifiedAt *time.Time `db:"phone_verified_at"`
 	Email           string     `db:"email"`
-	PasswordHash    string     `db:"password_hash"`
+	PasswordHash    *string    `db:"password_hash"`
 	Role            string     `db:"role"`
 	DisplayName     string     `db:"display_name"`
 	JobTitle        string     `db:"job_title"`
@@ -43,7 +43,7 @@ func (r userRow) toDomain() *domain.User {
 		Locale:          r.Locale,
 		PhoneVerifiedAt: r.PhoneVerifiedAt,
 		Email:           r.Email,
-		PasswordHash:    r.PasswordHash,
+		PasswordHash:    hashValue(r.PasswordHash),
 		Role:            domain.Role(r.Role),
 		DisplayName:     r.DisplayName,
 		JobTitle:        r.JobTitle,
@@ -90,7 +90,7 @@ func fromDomain(u *domain.User) userRow {
 		Locale:          locale,
 		PhoneVerifiedAt: u.PhoneVerifiedAt,
 		Email:           u.Email,
-		PasswordHash:    u.PasswordHash,
+		PasswordHash:    nullableHash(u.PasswordHash),
 		Role:            string(u.Role),
 		DisplayName:     displayName,
 		JobTitle:        u.JobTitle,
@@ -111,4 +111,20 @@ func fromDomain(u *domain.User) userRow {
 		row.PhoneVerifiedAt = nil
 	}
 	return row
+}
+
+// hashValue reads a nullable password_hash: federated accounts have none, which the domain keeps as "".
+func hashValue(h *string) string {
+	if h == nil {
+		return ""
+	}
+	return *h
+}
+
+// nullableHash stores an empty password hash as NULL.
+func nullableHash(h string) *string {
+	if h == "" {
+		return nil
+	}
+	return &h
 }

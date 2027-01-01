@@ -1,13 +1,13 @@
 <app-auth-layout
   variant="login"
-  [title]="challenge() ? t().twoStepTitle : t().title"
-  [subtitle]="challenge() ? t().twoStepSubtitle : t().subtitle"
+  [title]="twoStep() ? t().twoStepTitle : t().title"
+  [subtitle]="twoStep() ? t().twoStepSubtitle : t().subtitle"
   [switchText]="t().noAccount"
   [switchLabel]="t().createAccount"
-  switchPath="/register"
+  [switchPath]="passwordEnabled() ? '/register' : null"
   [switchQuery]="registerQuery"
 >
-  @if (challenge()) {
+  @if (twoStep()) {
     <form
       class="login-page__form"
       novalidate
@@ -50,86 +50,105 @@
         [fluid]="true"
         [loading]="submitting()"
       />
-      <button
-        type="button"
-        class="login-page__link"
-        data-testid="two-factor-toggle"
-        (click)="toggleRecovery()"
-      >
-        {{ useRecovery() ? t().useAppCode : t().useRecoveryCode }}
-      </button>
+      @if (!oauthChallenge()) {
+        <button
+          type="button"
+          class="login-page__link"
+          data-testid="two-factor-toggle"
+          (click)="toggleRecovery()"
+        >
+          {{ useRecovery() ? t().useAppCode : t().useRecoveryCode }}
+        </button>
+      }
       <button type="button" class="login-page__link" (click)="backToCredentials()">
         {{ t().backToSignIn }}
       </button>
     </form>
   } @else {
-    <form
-      class="login-page__form"
-      novalidate
-      [formGroup]="form"
-      [attr.aria-busy]="submitting()"
-      (ngSubmit)="onSubmit()"
-    >
+    <div class="login-page__methods">
       @if (sessionClosedNotice(); as notice) {
         <app-auth-alert tone="info" data-testid="login-session-closed">{{ notice }}</app-auth-alert>
+      }
+      @if (federatedNotice(); as message) {
+        <app-auth-alert tone="error" data-testid="login-federated-error">
+          {{ message }}
+        </app-auth-alert>
       }
       @if (formError(); as message) {
         <app-auth-alert tone="error">{{ message }}</app-auth-alert>
       }
 
-      <app-auth-field
-        #emailRow
-        [label]="t().email"
-        icon="pi-envelope"
-        [required]="true"
-        [control]="form.controls.email"
-        [messages]="emailMessages()"
-        [submitted]="submitted()"
-        [error]="serverError(form.controls.email)"
-      >
-        <input
-          appAuthControl
-          class="login-page__input"
-          formControlName="email"
-          type="email"
-          autocomplete="email"
-          inputmode="email"
-          autocapitalize="none"
-          spellcheck="false"
-        />
-      </app-auth-field>
+      @if (providers().length > 0) {
+        <app-federated-buttons [providers]="providers()" [returnUrl]="federatedReturn" />
+      }
 
-      <app-auth-field
-        #passwordRow
-        [label]="t().password"
-        [required]="true"
-        [control]="form.controls.password"
-        [messages]="passwordMessages()"
-        [submitted]="submitted()"
-        [error]="serverError(form.controls.password)"
-      >
-        <app-password-input
-          size="lg"
-          formControlName="password"
-          autocomplete="current-password"
-          [inputId]="passwordRow.controlId"
-          [required]="true"
-          [invalid]="passwordRow.invalid()"
-          [describedBy]="passwordRow.describedBy()"
-        />
-      </app-auth-field>
+      @if (passwordEnabled()) {
+        @if (providers().length > 0) {
+          <p class="login-page__divider">{{ t().or }}</p>
+        }
 
-      <a class="login-page__forgot" routerLink="/forgot-password" data-testid="login-forgot">
-        {{ t().forgotPassword }}
-      </a>
+        <form
+          class="login-page__form"
+          novalidate
+          [formGroup]="form"
+          [attr.aria-busy]="submitting()"
+          (ngSubmit)="onSubmit()"
+        >
+          <app-auth-field
+            #emailRow
+            [label]="t().email"
+            icon="pi-envelope"
+            [required]="true"
+            [control]="form.controls.email"
+            [messages]="emailMessages()"
+            [submitted]="submitted()"
+            [error]="serverError(form.controls.email)"
+          >
+            <input
+              appAuthControl
+              class="login-page__input"
+              formControlName="email"
+              type="email"
+              autocomplete="email"
+              inputmode="email"
+              autocapitalize="none"
+              spellcheck="false"
+            />
+          </app-auth-field>
 
-      <p-button
-        class="login-page__submit"
-        type="submit"
-        [label]="t().signIn"
-        [fluid]="true"
-        [loading]="submitting()"
-      />
-    </form>
+          <app-auth-field
+            #passwordRow
+            [label]="t().password"
+            [required]="true"
+            [control]="form.controls.password"
+            [messages]="passwordMessages()"
+            [submitted]="submitted()"
+            [error]="serverError(form.controls.password)"
+          >
+            <app-password-input
+              size="lg"
+              formControlName="password"
+              autocomplete="current-password"
+              [inputId]="passwordRow.controlId"
+              [required]="true"
+              [invalid]="passwordRow.invalid()"
+              [describedBy]="passwordRow.describedBy()"
+            />
+          </app-auth-field>
+
+          <a class="login-page__forgot" routerLink="/forgot-password" data-testid="login-forgot">
+            {{ t().forgotPassword }}
+          </a>
+
+          <p-button
+            class="login-page__submit"
+            type="submit"
+            [label]="t().signIn"
+            [fluid]="true"
+            [loading]="submitting()"
+          />
+        </form>
+      }
+    </div>
   }
 </app-auth-layout>

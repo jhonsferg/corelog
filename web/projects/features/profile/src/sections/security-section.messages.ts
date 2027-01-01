@@ -40,6 +40,13 @@ export const SECURITY_SECTION_MESSAGES = defineMessages(
     sessionsFailed: 'No se pudieron cargar las sesiones',
     deactivated: 'Tu cuenta fue desactivada',
     deactivateFailed: 'No se pudo desactivar la cuenta',
+    passwordlessHint:
+      'Tu cuenta entra con un proveedor y todavía no tiene contraseña. Puedes crear una desde "¿Olvidaste tu contraseña?".',
+    passwordlessNoReset: 'Tu cuenta entra con un proveedor y todavía no tiene contraseña.',
+    setPassword: 'Crear contraseña',
+    deleteDialogPasswordless:
+      'Se cerrarán todas tus sesiones. Como entras con un proveedor, confirma con una sesión iniciada hace poco.',
+    reauthRequired: 'Inicia sesión de nuevo y vuelve a intentarlo para confirmar que eres tú.',
   },
   {
     passwordTitle: 'Password',
@@ -79,5 +86,12 @@ export const SECURITY_SECTION_MESSAGES = defineMessages(
     sessionsFailed: 'The sessions could not be loaded',
     deactivated: 'Your account was deactivated',
     deactivateFailed: 'The account could not be deactivated',
+    passwordlessHint:
+      'Your account signs in with a provider and has no password yet. You can create one from "Forgot your password?".',
+    passwordlessNoReset: 'Your account signs in with a provider and has no password yet.',
+    setPassword: 'Create password',
+    deleteDialogPasswordless:
+      'All your sessions will be closed. As you sign in with a provider, confirm with a session opened recently.',
+    reauthRequired: 'Sign in again and retry to confirm that it is you.',
   },
 );

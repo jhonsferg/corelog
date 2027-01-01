@@ -33,6 +33,24 @@ type Handler struct {
 	// refresh is nil when sessions are not renewable.
 	refresh         port.RefreshService
 	refreshSettings RefreshSettings
+	// passwordDisabled switches off register, password sign-in, forgot and reset (AUTH_PASSWORD_ENABLED=false).
+	passwordDisabled bool
+}
+
+// WithPasswordEnabled turns the password flows on or off. Off answers 403 auth.password_disabled on register,
+// login, forgot and reset; accounts keep their local password, which is simply not usable for those flows.
+func (h *Handler) WithPasswordEnabled(enabled bool) *Handler {
+	h.passwordDisabled = !enabled
+	return h
+}
+
+// refusePasswordFlow answers 403 when password sign-in is switched off. It reports whether the request was refused.
+func (h *Handler) refusePasswordFlow(w http.ResponseWriter) bool {
+	if !h.passwordDisabled {
+		return false
+	}
+	httpresponse.Error(w, domain.ErrPasswordDisabled)
+	return true
 }
 
 // WithSessionEvents enables the new login alert and the live closing of revoked sessions.
@@ -46,7 +64,7 @@ func NewHandler(service port.Service, jwtSecret string, jwtExpiration time.Durat
 }
 
 func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
-	if !h.allowIP(w, r, h.limits().Register, "register") {
+	if h.refusePasswordFlow(w) || !h.allowIP(w, r, h.limits().Register, "register") {
 		return
 	}
 	var req registerRequest
@@ -85,7 +103,7 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
-	if !h.allowIP(w, r, h.limits().Login, "login") {
+	if h.refusePasswordFlow(w) || !h.allowIP(w, r, h.limits().Login, "login") {
 		return
 	}
 	var req loginRequest
@@ -498,11 +516,22 @@ func (h *Handler) DeactivateAccount(w http.ResponseWriter, r *http.Request) {
 		httpresponse.Error(w, apperror.New(apperror.KindValidation, "invalid request body"))
 		return
 	}
-	if err := validation.Struct(req); err != nil {
-		httpresponse.Error(w, validation.Failed(req, err))
+	// An account without a local password has nothing to confirm but the session itself: it must be recent.
+	user, err := h.service.GetByID(r.Context(), userID)
+	if err != nil {
+		httpresponse.Error(w, err)
 		return
 	}
-	if err := h.service.DeactivateAccount(r.Context(), userID, req.Password); err != nil {
+	if user.HasPassword() {
+		if req.Password == "" {
+			httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, validation.CodeFailed, "password is required"))
+			return
+		}
+		err = h.service.DeactivateAccount(r.Context(), userID, req.Password)
+	} else {
+		err = h.service.DeactivateRecentSession(r.Context(), userID, currentSession(r))
+	}
+	if err != nil {
 		httpresponse.Error(w, err)
 		return
 	}

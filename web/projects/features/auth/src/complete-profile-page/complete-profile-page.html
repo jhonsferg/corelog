@@ -1,0 +1,93 @@
+<app-auth-layout variant="register" [title]="t().title" [subtitle]="t().subtitle" [fill]="true">
+  @if (loadFailed()) {
+    <app-auth-alert tone="error">{{ t().loadFailed }}</app-auth-alert>
+    <a class="complete-profile-page__link" routerLink="/login">{{ t().backToSignIn }}</a>
+  } @else if (signup(); as account) {
+    <form
+      class="complete-profile-page__form"
+      novalidate
+      [formGroup]="form"
+      [attr.aria-busy]="submitting()"
+      (ngSubmit)="onSubmit()"
+    >
+      <p class="complete-profile-page__note">{{ t().signedInAs(account.email) }}</p>
+
+      @if (formError(); as message) {
+        <app-auth-alert tone="error">{{ message }}</app-auth-alert>
+      }
+
+      <div class="complete-profile-page__names">
+        <app-auth-field
+          [label]="t().firstName"
+          icon="pi-user"
+          [required]="true"
+          [control]="form.controls.firstName"
+          [messages]="firstNameMessages()"
+          [submitted]="submitted()"
+          [error]="serverError(form.controls.firstName)"
+        >
+          <input
+            appAuthControl
+            class="complete-profile-page__input"
+            formControlName="firstName"
+            type="text"
+            autocomplete="given-name"
+          />
+        </app-auth-field>
+
+        <app-auth-field
+          [label]="t().lastName"
+          [required]="true"
+          [control]="form.controls.lastName"
+          [messages]="lastNameMessages()"
+          [submitted]="submitted()"
+          [error]="serverError(form.controls.lastName)"
+        >
+          <input
+            appAuthControl
+            class="complete-profile-page__input"
+            formControlName="lastName"
+            type="text"
+            autocomplete="family-name"
+          />
+        </app-auth-field>
+      </div>
+
+      <app-auth-field
+        #phoneRow
+        [label]="t().phone"
+        [helper]="t().phoneOptional"
+        [inset]="true"
+        [control]="form.controls.phone"
+        [messages]="phoneMessages()"
+        [submitted]="submitted()"
+        [error]="serverError(form.controls.phone)"
+      >
+        <app-phone-input
+          class="complete-profile-page__phone"
+          size="lg"
+          formControlName="phone"
+          [inputId]="phoneRow.controlId"
+          [invalid]="phoneRow.invalid()"
+          [describedBy]="phoneRow.describedBy()"
+        />
+      </app-auth-field>
+
+      <app-legal-consent-group
+        formControlName="consents"
+        [showErrors]="submitted()"
+        [serverMissing]="missingConsents()"
+      />
+
+      <p-button
+        class="complete-profile-page__submit"
+        type="submit"
+        [fluid]="true"
+        [label]="t().submit"
+        [loading]="submitting()"
+      />
+    </form>
+  } @else {
+    <p class="complete-profile-page__note" aria-live="polite">{{ t().loading }}</p>
+  }
+</app-auth-layout>

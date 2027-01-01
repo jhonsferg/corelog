@@ -1,0 +1,9 @@
+<app-auth-layout
+  variant="login"
+  [title]="failed() ? t().failedTitle : t().title"
+  [subtitle]="failed() ? t().failedSubtitle : t().subtitle"
+>
+  @if (failed()) {
+    <a class="auth-callback-page__link" routerLink="/login">{{ t().backToSignIn }}</a>
+  }
+</app-auth-layout>

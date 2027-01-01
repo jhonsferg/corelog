@@ -119,7 +119,7 @@ func (h *Handler) requireRecovery(w http.ResponseWriter) bool {
 
 // ForgotPassword answers 202 with the same body whether or not the email belongs to an account.
 func (h *Handler) ForgotPassword(w http.ResponseWriter, r *http.Request) {
-	if !h.requireRecovery(w) || !h.allowIP(w, r, h.limits().Forgot, "forgot") {
+	if h.refusePasswordFlow(w) || !h.requireRecovery(w) || !h.allowIP(w, r, h.limits().Forgot, "forgot") {
 		return
 	}
 	var req forgotRequest
@@ -138,7 +138,7 @@ func (h *Handler) ForgotPassword(w http.ResponseWriter, r *http.Request) {
 
 // ResetPassword sets a new password from the emailed token.
 func (h *Handler) ResetPassword(w http.ResponseWriter, r *http.Request) {
-	if !h.requireRecovery(w) || !h.allowIP(w, r, h.limits().Reset, "reset") {
+	if h.refusePasswordFlow(w) || !h.requireRecovery(w) || !h.allowIP(w, r, h.limits().Reset, "reset") {
 		return
 	}
 	var req resetRequest

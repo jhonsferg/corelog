@@ -5,6 +5,30 @@
     @include a.form;
   }
 
+  &__methods {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  &__divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+    color: var(--cl-text-subtle);
+    font-size: var(--cl-font-body);
+
+    &::before,
+    &::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.3;
+    }
+  }
+
   &__input {
     @include a.input;
   }

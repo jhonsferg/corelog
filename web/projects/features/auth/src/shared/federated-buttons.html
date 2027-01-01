@@ -1,0 +1,14 @@
+<div class="federated-buttons" role="group" [attr.aria-label]="t().group">
+  @for (item of items(); track item.id) {
+    <p-button
+      class="federated-buttons__item"
+      severity="secondary"
+      [outlined]="true"
+      [label]="item.mark"
+      [ariaLabel]="item.label"
+      [attr.title]="item.label"
+      [attr.data-testid]="'federated-' + item.id"
+      (onClick)="go(item.href)"
+    />
+  }
+</div>

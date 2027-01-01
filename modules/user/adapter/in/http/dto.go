@@ -77,7 +77,7 @@ type changePasswordRequest struct {
 }
 
 type deactivateRequest struct {
-	Password string `json:"password" validate:"required"`
+	Password string `json:"password"` // required only for accounts with a local password
 }
 
 type sessionResponse struct {
