@@ -1,14 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { WipState } from '@corelog/core';
+import { WipState, injectMessages } from '@corelog/core';
 import { AppTooltip } from '@corelog/ui/tooltip';
 
-/** Spanish text of each WIP state, for the tooltip and the screen reader. */
-export const WIP_LABELS: Readonly<Record<WipState, string>> = {
-  ok: 'Dentro del límite',
-  below_min: 'Por debajo del mínimo',
-  at_max: 'Límite alcanzado',
-  over_max: 'Límite superado',
-};
+import { BOARD_COLUMN_HEADER_MESSAGES } from './board-column-header.messages';
 
 /**
  * Header of a board column: name, number of cards, the estimate and the work-in-progress indicator.
@@ -23,6 +17,8 @@ export const WIP_LABELS: Readonly<Record<WipState, string>> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BoardColumnHeader {
+  protected readonly t = injectMessages(BOARD_COLUMN_HEADER_MESSAGES);
+
   readonly name = input.required<string>();
   /** Cards shown in the column. */
   readonly count = input.required<number>();
@@ -37,11 +33,13 @@ export class BoardColumnHeader {
   readonly color = input('');
 
   protected readonly hasLimit = computed(() => this.max() !== null || this.min() !== null);
-  protected readonly stateLabel = computed(() => WIP_LABELS[this.wipState()]);
+  protected readonly stateLabel = computed(() => this.t().wip[this.wipState()]);
   protected readonly limitText = computed(() => {
     const parts: string[] = [];
-    if (this.min() !== null) parts.push(`mínimo ${this.min()}`);
-    if (this.max() !== null) parts.push(`máximo ${this.max()}`);
+    const min = this.min();
+    const max = this.max();
+    if (min !== null) parts.push(this.t().minLimit(min));
+    if (max !== null) parts.push(this.t().maxLimit(max));
     return parts.join(', ');
   });
   protected readonly countText = computed(() => {
@@ -51,7 +49,7 @@ export class BoardColumnHeader {
   protected readonly tooltip = computed(() =>
     this.hasLimit()
       ? `${this.stateLabel()} (${this.limitText()})`
-      : 'Sin límite de trabajo en curso',
+      : this.t().noLimit,
   );
   protected readonly colorClass = computed(() =>
     this.color() ? `board-column-header--${this.color()}` : '',
