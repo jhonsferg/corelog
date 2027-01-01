@@ -1,4 +1,9 @@
+import { currentLanguage, defineMessages } from '../../i18n/language.service';
+
 /** Pure text edits for the Markdown editor toolbar. Each edit returns the new value and the selection to restore. */
+/** Words inserted where the user has selected nothing. */
+const TEXT_PLACEHOLDER = defineMessages('texto', 'text');
+const CODE_PLACEHOLDER = defineMessages('código', 'code');
 
 export interface TextEdit {
   readonly value: string;
@@ -110,17 +115,19 @@ export function applyToolbarAction(
   selStart: number,
   selEnd: number,
 ): TextEdit {
+  const textPlaceholder = TEXT_PLACEHOLDER[currentLanguage()];
+  const codePlaceholder = CODE_PLACEHOLDER[currentLanguage()];
   switch (action) {
     case 'bold':
-      return wrapOrPlaceholder(value, selStart, selEnd, '**', '**', 'texto');
+      return wrapOrPlaceholder(value, selStart, selEnd, '**', '**', textPlaceholder);
     case 'italic':
-      return wrapOrPlaceholder(value, selStart, selEnd, '*', '*', 'texto');
+      return wrapOrPlaceholder(value, selStart, selEnd, '*', '*', textPlaceholder);
     case 'strikethrough':
-      return wrapOrPlaceholder(value, selStart, selEnd, '~~', '~~', 'texto');
+      return wrapOrPlaceholder(value, selStart, selEnd, '~~', '~~', textPlaceholder);
     case 'code':
-      return wrapOrPlaceholder(value, selStart, selEnd, '`', '`', 'código');
+      return wrapOrPlaceholder(value, selStart, selEnd, '`', '`', codePlaceholder);
     case 'link':
-      return wrapOrPlaceholder(value, selStart, selEnd, '[', '](https://)', 'texto');
+      return wrapOrPlaceholder(value, selStart, selEnd, '[', '](https://)', textPlaceholder);
     case 'bulletList':
       return prefixLines(value, selStart, selEnd, () => '- ');
     case 'numberedList':
@@ -133,7 +140,7 @@ export function applyToolbarAction(
       return prefixLines(value, selStart, selEnd, () => '## ');
     case 'codeBlock': {
       const { start, end } = normalizeRange(value, selStart, selEnd);
-      const selected = value.slice(start, end) || 'código';
+      const selected = value.slice(start, end) || codePlaceholder;
       const needsBreak = start > 0 && value[start - 1] !== '\n';
       const block = `${needsBreak ? '\n' : ''}\`\`\`\n${selected}\n\`\`\`\n`;
       return replaceSelection(value, start, end, block);
