@@ -93,7 +93,13 @@
         (cdkDropListDropped)="dropList($event)"
       >
         @for (list of shownLists(); track list.id) {
-          <section class="board-page__list" cdkDrag [attr.aria-label]="list.name">
+          <section
+            class="board-page__list"
+            cdkDrag
+            [attr.aria-label]="list.name"
+            (cdkDragStarted)="dragStarted()"
+            (cdkDragEnded)="dragEnded()"
+          >
             <header class="board-page__list-header" cdkDragHandle>
               @if (renaming() === list.id) {
                 <input
@@ -145,6 +151,8 @@
                   class="board-page__card"
                   cdkDrag
                   [cdkDragData]="card"
+                  (cdkDragStarted)="dragStarted()"
+                  (cdkDragEnded)="dragEnded()"
                   (click)="openCardId.set(card.id)"
                 >
                   @if (card.labelIds.length > 0) {
