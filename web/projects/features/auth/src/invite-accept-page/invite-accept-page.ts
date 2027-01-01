@@ -13,7 +13,6 @@ import {
   injectMessages,
   invitationErrorMessage,
   INVITATION_ERROR_MESSAGES,
-  INVITATION_ERROR_MESSAGES,
 } from '@corelog/core';
 import { OrgLogo } from '@corelog/ui/org-logo';
 import { Button } from 'primeng/button';
