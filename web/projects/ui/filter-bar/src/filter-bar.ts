@@ -53,7 +53,8 @@ export class FilterBar {
 
   /** Search text (two-way bound). */
   readonly searchValue = model<string>('');
-  readonly searchPlaceholder = input('Buscar');
+  /** Placeholder of the search field; the language's default when not set. */
+  readonly searchPlaceholder = input<string>();
   readonly filters = input<FilterDefinition[]>([]);
   /** Extra actions on the right, for example "Guardar filtro". */
   readonly actions = input<TemplateRef<void> | null>(null);
