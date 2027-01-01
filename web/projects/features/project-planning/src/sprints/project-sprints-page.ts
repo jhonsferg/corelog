@@ -10,10 +10,12 @@ import { RouterLink } from '@angular/router';
 import {
   AgileSprint,
   CurrentProjectStore,
+  OrganizationStore,
   SprintApiService,
   SprintPlanStore,
   SprintStatus,
   VelocityPoint,
+  connectLiveReload,
   injectMessages,
   projectAccessVariantOf,
   projectPath,
@@ -27,6 +29,7 @@ import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
 import { Lozenge } from '@corelog/ui/lozenge';
 import { PageContainer } from '@corelog/ui/page-container';
 import { PageHeader } from '@corelog/ui/page-header';
+import { Subscription } from 'rxjs';
 
 import { SPRINT_STATUS_TONES, formatPoints, sprintDatesOf } from '../shared/planning-format';
 import { PLANNING_FORMAT_MESSAGES } from '../shared/planning-format.messages';
@@ -67,6 +70,8 @@ export class ProjectSprintsPage {
   private readonly velocityApi = inject(SprintApiService);
   private readonly current = inject(CurrentProjectStore);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly organizations = inject(OrganizationStore);
+  private velocityRead: Subscription | null = null;
 
   protected readonly t = injectMessages(PROJECT_SPRINTS_PAGE_MESSAGES);
   private readonly planning = injectMessages(PLANNING_FORMAT_MESSAGES);
@@ -76,12 +81,26 @@ export class ProjectSprintsPage {
   protected readonly velocity = signal<readonly VelocityPoint[]>([]);
 
   protected readonly scope = trackProjectScope(this.current, this.destroyRef, (projectId) => {
-    this.store.loadSprints(projectId);
-    this.velocityApi.velocity(projectId).subscribe({
-      next: (points) => this.velocity.set([...points].reverse()),
-      error: () => this.velocity.set([]),
-    });
+    this.load(projectId);
   });
+
+  constructor() {
+    // Changes of the project's issues read the sprints and the velocity again, in the background.
+    const organizationId = this.organizations.currentOrgId();
+    if (organizationId) {
+      connectLiveReload({
+        organizationId,
+        relevant: (change) =>
+          change.type.startsWith('issue.') && change.projectId === this.current.projectId(),
+        reload: () => {
+          const projectId = this.current.projectId();
+          if (projectId) this.load(projectId);
+        },
+        busy: () => this.store.sprints.loading(),
+      });
+    }
+    this.destroyRef.onDestroy(() => this.velocityRead?.unsubscribe());
+  }
 
   private readonly failure = computed(() => this.scope.accessError() ?? this.store.sprints.error());
   protected readonly accessVariant = computed(() => projectAccessVariantOf(this.failure()));
@@ -150,6 +169,16 @@ export class ProjectSprintsPage {
 
   protected retry(): void {
     this.scope.reload();
+  }
+
+  /** Reads the sprints and the velocity of the project. A read that is still running is replaced. */
+  private load(projectId: string): void {
+    this.store.loadSprints(projectId);
+    this.velocityRead?.unsubscribe();
+    this.velocityRead = this.velocityApi.velocity(projectId).subscribe({
+      next: (points) => this.velocity.set([...points].reverse()),
+      error: () => this.velocity.set([]),
+    });
   }
 
   private pathOf(section: string): string {
