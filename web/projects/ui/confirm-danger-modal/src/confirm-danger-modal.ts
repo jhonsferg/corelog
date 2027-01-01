@@ -8,11 +8,13 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { injectMessages } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 
 import { isConfirmationMatch } from './confirmation';
+import { CONFIRM_DANGER_MESSAGES } from './confirm-danger-modal.messages';
 
 let nextInputId = 0;
 
@@ -28,6 +30,8 @@ let nextInputId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConfirmDangerModal {
+  protected readonly t = injectMessages(CONFIRM_DANGER_MESSAGES);
+
   readonly open = input(false);
   readonly title = input.required<string>();
   /** Consequence of the action, visible before confirming. */
