@@ -57,7 +57,7 @@ export const PALETTE_NAMES: readonly string[] = [
   'Gris azulado',
 ];
 
-/** Name of palette color 1..12. */
-export function paletteName(index: number): string {
-  return PALETTE_NAMES[index - 1] ?? `Color ${index}`;
+/** Name of palette color 1..12, from the given names (Spanish by default). */
+export function paletteName(index: number, names: readonly string[] = PALETTE_NAMES): string {
+  return names[index - 1] ?? `Color ${index}`;
 }
