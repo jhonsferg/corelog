@@ -1,7 +1,10 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { injectMessages } from '@corelog/core';
 import { map } from 'rxjs';
+
+import { SPLIT_LAYOUT_MESSAGES } from './split-layout.messages';
 
 export type SplitSideWidth = 320 | 360 | 400;
 
@@ -24,6 +27,7 @@ export class SplitLayout {
   /** Accessible name of the side panel landmark (default "Panel lateral"). */
   readonly sideLabel = input('Panel lateral');
 
+  protected readonly t = injectMessages(SPLIT_LAYOUT_MESSAGES);
   private readonly breakpoints = inject(BreakpointObserver);
 
   protected readonly stacked = toSignal(
