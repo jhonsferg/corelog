@@ -1,9 +1,4 @@
-<app-auth-layout
-  variant="register"
-  [title]="t().title"
-  [subtitle]="t().subtitle"
-  [fill]="true"
->
+<app-auth-layout variant="register" [title]="t().title" [subtitle]="t().subtitle" [fill]="true">
   @if (loadFailed()) {
     <app-auth-alert tone="error">{{ t().loadFailed }}</app-auth-alert>
     <a class="complete-profile-page__link" routerLink="/login">{{ t().backToSignIn }}</a>
