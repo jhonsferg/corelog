@@ -2,13 +2,13 @@ package http_test
 
 import (
 	"context"
-	"errors"
 	"time"
 
 	"github.com/google/uuid"
 
 	"github.com/jhonsferg/corelog/modules/user/application/port"
 	"github.com/jhonsferg/corelog/modules/user/domain"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 // memorySessionRepo is an in-memory session repository for the HTTP tests.
@@ -61,7 +61,7 @@ func (r *memorySessionRepo) Touch(_ context.Context, _ uuid.UUID, _ time.Time) e
 func (r *memorySessionRepo) Validate(_ context.Context, sessionID, userID uuid.UUID) error {
 	s, ok := r.sessions[sessionID]
 	if !ok || s.UserID != userID || !s.IsActive(time.Now()) {
-		return errors.New("session is no longer valid")
+		return apperror.New(apperror.KindUnauthorized, "session is no longer valid")
 	}
 	return nil
 }
