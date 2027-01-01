@@ -34,6 +34,7 @@ import {
   injectMessages,
   projectPath,
   warnBeforeUnload,
+  CREATE_PROJECT_RIGHTS_MESSAGES,
 } from '@corelog/core';
 import { ColorPicker } from '@corelog/ui/color-picker';
 import { ErrorPage } from '@corelog/ui/error-page';
@@ -126,6 +127,7 @@ export class ProjectWizard {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly t = injectMessages(PROJECT_WIZARD_MESSAGES);
+  private readonly rightsTexts = injectMessages(CREATE_PROJECT_RIGHTS_MESSAGES);
   protected readonly templateText = injectMessages(PROJECT_TEMPLATE_MESSAGES);
 
   protected readonly steps = computed(() =>
@@ -149,6 +151,7 @@ export class ProjectWizard {
       this.auth.user()?.role,
       this.orgs.currentRole(),
       this.orgs.currentOrg()?.settings.whoCanCreateProjects,
+      this.rightsTexts(),
     ),
   );
   /** The organization role is read once the organization is known; until then nothing is decided. */
