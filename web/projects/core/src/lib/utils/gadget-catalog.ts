@@ -380,10 +380,7 @@ export function gadgetCatalogIn(
       category: 'activity',
       icon: 'pi-calendar',
       defaultConfig: { days: 14, limit: 10 },
-      fields: [
-        field('daysAhead', { key: 'days', kind: 'number', min: 1, max: 60 }),
-        rows,
-      ],
+      fields: [field('daysAhead', { key: 'days', kind: 'number', min: 1, max: 60 }), rows],
     }),
     gadget('recent_projects', {
       category: 'other',
@@ -395,10 +392,7 @@ export function gadgetCatalogIn(
       category: 'other',
       icon: 'pi-star',
       defaultConfig: { types: [], limit: 10 },
-      fields: [
-        field('types', { key: 'types', kind: 'multi', options: texts.favoriteTypes }),
-        rows,
-      ],
+      fields: [field('types', { key: 'types', kind: 'multi', options: texts.favoriteTypes }), rows],
     }),
     gadget('text', {
       category: 'other',
