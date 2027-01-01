@@ -8,10 +8,15 @@
   @if (description()) {
     <p class="confirm-modal__text">{{ description() }}</p>
   }
-  <p-button dialogFooter [label]="cancelText()" severity="secondary" (onClick)="onCancel()" />
   <p-button
     dialogFooter
-    [label]="confirmText()"
+    [label]="cancelText() ?? t().cancel"
+    severity="secondary"
+    (onClick)="onCancel()"
+  />
+  <p-button
+    dialogFooter
+    [label]="confirmText() ?? t().confirm"
     [severity]="danger() ? 'danger' : 'primary'"
     [loading]="loading()"
     (onClick)="onConfirm()"
