@@ -17,8 +17,10 @@ type Config struct {
 	Database DatabaseConfig
 	Auth     AuthConfig
 	Legal    LegalConfig
-	Security SecurityConfig
-	Mail     MailConfig
+	// Federation switches the password and the federated (OAuth and OpenID Connect) sign-in methods.
+	Federation FederationConfig
+	Security   SecurityConfig
+	Mail       MailConfig
 	// Retention drives the data lifecycle jobs.
 	Retention RetentionConfig
 	// Telemetry drives OpenTelemetry traces and metrics (off by default).
@@ -107,6 +109,10 @@ func Load() (*Config, error) {
 	}
 
 	if err := cfg.Auth.validateJWTSecret(cfg.Server.IsProduction()); err != nil {
+		return nil, err
+	}
+
+	if err := cfg.Federation.finish(cfg.Security.AppPublicURL); err != nil {
 		return nil, err
 	}
 
