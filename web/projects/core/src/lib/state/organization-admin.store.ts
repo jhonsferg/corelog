@@ -17,6 +17,40 @@ import { storeError } from '../utils/store-error';
 import { AsyncState } from './async-state';
 import { OrganizationStore } from './organization.store';
 import { resetOnLogout } from './session-scoped';
+import { currentLanguage, defineMessages } from '../i18n/language.service';
+
+const ORG_ADMIN_MESSAGES = defineMessages(
+  {
+    directoryLoadFailed: 'No se pudo cargar el directorio.',
+    roleChangeFailed: 'No se pudo cambiar el rol.',
+    removeMemberFailed: 'No se pudo quitar al miembro.',
+    transferFailed: 'No se pudo transferir la propiedad.',
+    invitationsLoadFailed: 'No se pudieron cargar las invitaciones.',
+    invitationsSendFailed: 'No se pudieron enviar las invitaciones.',
+    resendFailed: 'No se pudo reenviar la invitación.',
+    revokeFailed: 'No se pudo revocar la invitación.',
+    settingsFailed: 'No se pudo guardar la configuración.',
+    logoUploadFailed: 'No se pudo subir el logo.',
+    logoRemoveFailed: 'No se pudo quitar el logo.',
+    deleteFailed: 'No se pudo eliminar la organización.',
+    leaveFailed: 'No se pudo salir de la organización.',
+  },
+  {
+    directoryLoadFailed: 'The directory could not be loaded.',
+    roleChangeFailed: 'The role could not be changed.',
+    removeMemberFailed: 'The member could not be removed.',
+    transferFailed: 'Ownership could not be transferred.',
+    invitationsLoadFailed: 'The invitations could not be loaded.',
+    invitationsSendFailed: 'The invitations could not be sent.',
+    resendFailed: 'The invitation could not be resent.',
+    revokeFailed: 'The invitation could not be revoked.',
+    settingsFailed: 'The settings could not be saved.',
+    logoUploadFailed: 'The logo could not be uploaded.',
+    logoRemoveFailed: 'The logo could not be removed.',
+    deleteFailed: 'The organization could not be deleted.',
+    leaveFailed: 'You could not leave the organization.',
+  },
+);
 
 export type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -66,7 +100,7 @@ export class OrganizationAdminStore {
         .listMembers(organizationId)
         .pipe(
           catchError((error: unknown) =>
-            this.readFailure(error, 'No se pudo cargar el directorio.'),
+            this.readFailure(error, ORG_ADMIN_MESSAGES.directoryLoadFailed[currentLanguage()]),
           ),
         ),
     );
@@ -74,7 +108,7 @@ export class OrganizationAdminStore {
 
   changeMemberRole(organizationId: string, userId: string, role: OrgRole): Observable<void> {
     return this.api.changeMemberRole(organizationId, userId, role).pipe(
-      catchError((error: unknown) => this.writeFailure(error, 'No se pudo cambiar el rol.')),
+      catchError((error: unknown) => this.writeFailure(error, ORG_ADMIN_MESSAGES.roleChangeFailed[currentLanguage()])),
       tap(() => {
         this.membersState.update((list) =>
           list?.map((member) => (member.userId === userId ? { ...member, role } : member)),
@@ -85,7 +119,7 @@ export class OrganizationAdminStore {
 
   removeMember(organizationId: string, userId: string): Observable<void> {
     return this.api.removeMember(organizationId, userId).pipe(
-      catchError((error: unknown) => this.writeFailure(error, 'No se pudo quitar al miembro.')),
+      catchError((error: unknown) => this.writeFailure(error, ORG_ADMIN_MESSAGES.removeMemberFailed[currentLanguage()])),
       tap(() => {
         this.membersState.update((list) => list?.filter((member) => member.userId !== userId));
       }),
@@ -97,7 +131,7 @@ export class OrganizationAdminStore {
       .transferOwnership(organizationId, userId)
       .pipe(
         catchError((error: unknown) =>
-          this.writeFailure(error, 'No se pudo transferir la propiedad.'),
+          this.writeFailure(error, ORG_ADMIN_MESSAGES.transferFailed[currentLanguage()]),
         ),
       );
   }
@@ -111,7 +145,7 @@ export class OrganizationAdminStore {
         .listInvitations(organizationId, next)
         .pipe(
           catchError((error: unknown) =>
-            this.readFailure(error, 'No se pudieron cargar las invitaciones.'),
+            this.readFailure(error, ORG_ADMIN_MESSAGES.invitationsLoadFailed[currentLanguage()]),
           ),
         ),
     );
@@ -123,7 +157,7 @@ export class OrganizationAdminStore {
   ): Observable<InvitationCreated[]> {
     return this.api.createInvitations(organizationId, items).pipe(
       catchError((error: unknown) =>
-        this.writeFailure(error, 'No se pudieron enviar las invitaciones.'),
+        this.writeFailure(error, ORG_ADMIN_MESSAGES.invitationsSendFailed[currentLanguage()]),
       ),
       tap((created) => {
         this.createdState.set(created);
@@ -136,7 +170,7 @@ export class OrganizationAdminStore {
   resendInvitation(organizationId: string, invitationId: string): Observable<InvitationCreated> {
     return this.api.resendInvitation(organizationId, invitationId).pipe(
       catchError((error: unknown) =>
-        this.writeFailure(error, 'No se pudo reenviar la invitación.'),
+        this.writeFailure(error, ORG_ADMIN_MESSAGES.resendFailed[currentLanguage()]),
       ),
       tap((created) => {
         this.createdState.set([created]);
@@ -147,7 +181,7 @@ export class OrganizationAdminStore {
 
   revokeInvitation(organizationId: string, invitationId: string): Observable<void> {
     return this.api.revokeInvitation(organizationId, invitationId).pipe(
-      catchError((error: unknown) => this.writeFailure(error, 'No se pudo revocar la invitación.')),
+      catchError((error: unknown) => this.writeFailure(error, ORG_ADMIN_MESSAGES.revokeFailed[currentLanguage()])),
       tap(() => this.refreshInvitations(organizationId)),
     );
   }
@@ -161,7 +195,7 @@ export class OrganizationAdminStore {
       .updateOrganization(organizationId, patch)
       .pipe(
         catchError((error: unknown) =>
-          this.writeFailure(error, 'No se pudo guardar la configuración.'),
+          this.writeFailure(error, ORG_ADMIN_MESSAGES.settingsFailed[currentLanguage()]),
         ),
       );
   }
@@ -184,7 +218,7 @@ export class OrganizationAdminStore {
 
   uploadLogo(organizationId: string, file: File): Observable<void> {
     return this.api.uploadLogo(organizationId, file).pipe(
-      catchError((error: unknown) => this.writeFailure(error, 'No se pudo subir el logo.')),
+      catchError((error: unknown) => this.writeFailure(error, ORG_ADMIN_MESSAGES.logoUploadFailed[currentLanguage()])),
       tap(() => {
         this.orgStore.setOrgLogo(organizationId, true);
         this.loadLogo(organizationId);
@@ -195,7 +229,7 @@ export class OrganizationAdminStore {
 
   removeLogo(organizationId: string): Observable<void> {
     return this.api.deleteLogo(organizationId).pipe(
-      catchError((error: unknown) => this.writeFailure(error, 'No se pudo quitar el logo.')),
+      catchError((error: unknown) => this.writeFailure(error, ORG_ADMIN_MESSAGES.logoRemoveFailed[currentLanguage()])),
       tap(() => {
         this.replaceLogo(null);
         this.orgStore.setOrgLogo(organizationId, false);
@@ -209,7 +243,7 @@ export class OrganizationAdminStore {
       .deleteOrganization(organizationId, confirmSlug)
       .pipe(
         catchError((error: unknown) =>
-          this.writeFailure(error, 'No se pudo eliminar la organización.'),
+          this.writeFailure(error, ORG_ADMIN_MESSAGES.deleteFailed[currentLanguage()]),
         ),
       );
   }
@@ -219,7 +253,7 @@ export class OrganizationAdminStore {
       .leave(organizationId)
       .pipe(
         catchError((error: unknown) =>
-          this.writeFailure(error, 'No se pudo salir de la organización.'),
+          this.writeFailure(error, ORG_ADMIN_MESSAGES.leaveFailed[currentLanguage()]),
         ),
       );
   }
