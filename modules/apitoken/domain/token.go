@@ -195,6 +195,19 @@ func AllowsMethod(scopes []Scope, method string) bool {
 	return false
 }
 
+// sessionOnlyPrefixes are the paths below /api/v1 that only a signed-in session may reach. The account routes of
+// the user module live under /users/me; API tokens and legal consents live under /me.
+var sessionOnlyPrefixes = []string{
+	"/auth",
+	"/me/api-tokens",
+	"/me/consents",
+	"/users/me/password",
+	"/users/me/sessions",
+	"/users/me/deactivate",
+	"/users/me/phone",
+	"/users/me/identities",
+}
+
 // SessionOnlyPath reports whether a request path must never be served to a token: authentication,
 // credentials, sessions, two-factor, legal consents and token management itself.
 func SessionOnlyPath(path string) bool {
@@ -202,7 +215,7 @@ func SessionOnlyPath(path string) bool {
 		path = path[i+len("/api/v1"):]
 	}
 	path = strings.TrimSuffix(path, "/")
-	for _, p := range []string{"/auth", "/me/api-tokens", "/me/password", "/me/sessions", "/me/deactivate", "/me/phone", "/me/consents"} {
+	for _, p := range sessionOnlyPrefixes {
 		if path == p || strings.HasPrefix(path, p+"/") {
 			return true
 		}
