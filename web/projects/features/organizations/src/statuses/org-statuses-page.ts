@@ -21,7 +21,7 @@ import {
   OrganizationStore,
   StatusCatalogStore,
   WORKFLOW_CATEGORIES,
-  WORKFLOW_CATEGORY_LABELS,
+  WORKFLOW_CATEGORY_LABEL_MESSAGES,
   WorkflowCategory,
   canManageOrg,
   injectMessages,
@@ -37,7 +37,7 @@ import { FieldControl, FieldRow } from '@corelog/ui/field-row';
 import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
 import { PageContainer } from '@corelog/ui/page-container';
 import { PageHeader, PageHeaderActions } from '@corelog/ui/page-header';
-import { SelectField, SelectFieldOption } from '@corelog/ui/select-field';
+import { SelectField } from '@corelog/ui/select-field';
 import { Section } from '@corelog/ui/section';
 import { AppTooltip } from '@corelog/ui/tooltip';
 import { Button } from 'primeng/button';
@@ -46,10 +46,6 @@ import { Message } from 'primeng/message';
 
 import { ORG_STATUSES_PAGE_MESSAGES } from './org-statuses-page.messages';
 
-const CATEGORY_OPTIONS: readonly SelectFieldOption[] = WORKFLOW_CATEGORIES.map((value) => ({
-  value,
-  label: WORKFLOW_CATEGORY_LABELS[value],
-}));
 
 /**
  * Status catalog of the organization: name and category of every status the project workflows can use.
@@ -92,8 +88,10 @@ export class OrgStatusesPage {
   protected readonly t = injectMessages(ORG_STATUSES_PAGE_MESSAGES);
   private readonly workflowTexts = injectMessages(WORKFLOW_ERROR_MESSAGES);
 
-  protected readonly categoryOptions = CATEGORY_OPTIONS;
-  protected readonly labels = WORKFLOW_CATEGORY_LABELS;
+  protected readonly categoryOptions = computed(() =>
+    WORKFLOW_CATEGORIES.map((value) => ({ value, label: this.labels()[value] })),
+  );
+  protected readonly labels = injectMessages(WORKFLOW_CATEGORY_LABEL_MESSAGES);
   protected readonly visual = workflowCategoryVisual;
 
   protected readonly statuses = this.store.statuses;

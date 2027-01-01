@@ -77,7 +77,7 @@
               [class.org-statuses-page__chip--todo]="visual(status.category) === 'todo'"
               [class.org-statuses-page__chip--progress]="visual(status.category) === 'progress'"
               [class.org-statuses-page__chip--done]="visual(status.category) === 'done'"
-              >{{ labels[status.category] }}</span
+              >{{ labels()[status.category] }}</span
             >
             @if (canManage()) {
               <div class="org-statuses-page__actions">
@@ -164,7 +164,7 @@
           formControlName="category"
           [inputId]="categoryRow.controlId"
           [ariaLabelledBy]="categoryRow.labelId"
-          [options]="categoryOptions"
+          [options]="categoryOptions()"
         />
       </app-field-row>
     </form>
