@@ -66,7 +66,7 @@ func Load(getenv func(string) string) (Config, error) {
 func NormalizeBaseURL(raw string) (string, error) {
 	raw = strings.TrimSpace(raw)
 	if raw == "" {
-		return "", fmt.Errorf("%s is required, for example https://corelog.example.com", EnvURL)
+		return "", fmt.Errorf("%s is required, for example https://api.corelog.example.com", EnvURL)
 	}
 	u, err := url.Parse(raw)
 	if err != nil || u.Host == "" {
