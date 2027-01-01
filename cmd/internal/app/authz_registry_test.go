@@ -76,6 +76,7 @@ GET /api/v1/chat/stream self
 GET /api/v1/documents/templates self
 POST /api/v1/documents self
 POST /api/v1/meetings/livekit/webhook pub
+POST /api/v1/git/connections/{}/webhook pub
 GET /api/v1/meetings/{} pub
 POST /api/v1/meetings/{}/knock pub
 GET /api/v1/meetings/{}/lobby pub
@@ -236,6 +237,7 @@ POST /api/v1/issues/{}/convert pW
 PATCH /api/v1/issues/{}/details pW
 PUT /api/v1/issues/{}/estimates pW
 GET /api/v1/issues/{}/links pR
+GET /api/v1/issues/{}/git-links pR
 POST /api/v1/issues/{}/links pW
 DELETE /api/v1/issues/{}/links/{} pW
 PATCH /api/v1/issues/{}/metadata pW
@@ -360,6 +362,9 @@ GET /api/v1/projects/{}/export/issues.csv pR
 GET /api/v1/projects/{}/export/project.json pM
 GET /api/v1/projects/{}/fields pR
 PUT /api/v1/projects/{}/fields pM
+DELETE /api/v1/projects/{}/git/connections/{} pM nopos
+GET /api/v1/projects/{}/git/connections pM
+POST /api/v1/projects/{}/git/connections pM
 POST /api/v1/projects/{}/import/csv pM
 POST /api/v1/projects/{}/import/csv/{}/start pM
 GET /api/v1/projects/{}/import/jobs pM
