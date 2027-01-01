@@ -1,0 +1,98 @@
+@use '../../../../ui/styles/mixins' as m;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.git-connections {
+  @include m.flex-column(4);
+
+  &__empty {
+    @include m.flex-column(3, center);
+    padding: var(--cl-space-8) var(--cl-space-4);
+    border: 1px solid var(--cl-border);
+    border-radius: var(--cl-radius-lg);
+    background: var(--cl-bg-surface);
+    text-align: center;
+  }
+
+  &__notice {
+    margin: 0;
+    color: var(--cl-text-subtle);
+    font-size: var(--cl-font-small);
+  }
+
+  &__list {
+    @include m.flex-column(3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    @include m.cluster(3, center, space-between);
+    padding: var(--cl-space-4);
+    border: 1px solid var(--cl-border);
+    border-radius: var(--cl-radius-lg);
+    background: var(--cl-bg-surface);
+    min-width: 0;
+  }
+
+  &__text {
+    @include m.flex-column(1);
+    min-width: 0;
+  }
+
+  &__name {
+    font-size: var(--cl-font-body-strong);
+    font-weight: var(--cl-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  &__hint {
+    color: var(--cl-text-subtle);
+    font-size: var(--cl-font-small);
+  }
+
+  &__error {
+    margin: 0;
+    color: var(--cl-danger-text);
+    font-size: var(--cl-font-small);
+  }
+
+  &__form {
+    @include m.flex-column(3);
+  }
+
+  &__field {
+    @include m.flex-column(1);
+    font-size: var(--cl-font-small);
+  }
+
+  &__label {
+    font-weight: var(--cl-weight-semibold);
+  }
+
+  &__secret {
+    @include m.flex-column(3);
+  }
+
+  &__url {
+    @include m.cluster(2, center);
+  }
+
+  &__url-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-family: var(--cl-font-mono);
+    font-size: var(--cl-font-small);
+    overflow-wrap: anywhere;
+  }
+
+  &__steps {
+    margin: 0;
+    padding-inline-start: var(--cl-space-5);
+    font-size: var(--cl-font-small);
+  }
+}
