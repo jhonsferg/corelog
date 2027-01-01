@@ -94,9 +94,10 @@ export class ProfileConnectedAccountsSection {
     this.busy.set(id);
     try {
       this.assign(await firstValueFrom(this.federation.link(id)));
-    } catch {
+    } catch (error) {
       this.busy.set(null);
-      this.notifications.error(this.t().linkFailed);
+      const reauth = asApiError(error).code === 'auth.reauth_required';
+      this.notifications.error(reauth ? this.t().reauth : this.t().linkFailed);
     }
   }
 
