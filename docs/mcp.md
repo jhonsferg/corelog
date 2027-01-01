@@ -23,7 +23,7 @@ tool errors with CoreLog's code and message, so the agent can correct its input.
 - **Other operations**: editing or deleting issues or comments, transitions, assignments after creation, worklogs,
   boards, sprints, releases, notifications, imports and exports, and administration are not exposed.
 - **Token and account management**: the API refuses tokens on `/auth`, `/me/api-tokens`, `/me/password`,
-  `/me/sessions`, `/me/deactivate` and `/me/phone`. Create and revoke tokens in the web profile.
+  `/me/sessions`, `/me/deactivate`, `/me/phone` and `/me/consents`. Create and revoke tokens in the web profile.
 - **Admin scope**: the server never asks for it, and CoreLog only grants it to platform administrators.
 - **Mentions**: the text of a comment may contain `@[Name](user:UUID)`, but the server does not look up users for you.
 - **Key ambiguity**: when an issue key exists in several organizations, pass `organization_id` or use the UUID.
