@@ -151,5 +151,7 @@ type SessionTokens struct {
 
 // Sessions opens the session of a user who has been verified by a provider (and the second factor when it applies).
 type Sessions interface {
+	// OpenedSince reports whether the active session of the user was opened at or after since.
+	OpenedSince(ctx context.Context, userID, sessionID uuid.UUID, since time.Time) (bool, error)
 	Open(ctx context.Context, userID uuid.UUID, meta SessionMeta) (SessionTokens, error)
 }
