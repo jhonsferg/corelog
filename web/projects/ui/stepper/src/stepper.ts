@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { injectMessages } from '@corelog/core';
+
+import { STEPPER_MESSAGES } from './stepper.messages';
 
 /** One step: the text under its circle. */
 export interface StepperStep {
@@ -17,6 +20,7 @@ export interface StepperStep {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Stepper {
+  protected readonly t = injectMessages(STEPPER_MESSAGES);
   readonly steps = input.required<readonly StepperStep[]>();
   /** Zero-based index of the step being filled. */
   readonly current = input(0);
