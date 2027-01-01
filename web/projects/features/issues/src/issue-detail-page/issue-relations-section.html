@@ -114,7 +114,7 @@
     <app-field-row #kindRow [label]="t().linkKind" [required]="true">
       <app-select-field
         [inputId]="kindRow.controlId"
-        [options]="kindOptions"
+        [options]="kindOptions()"
         [ariaLabel]="t().linkKind"
         [ngModel]="linkKind()"
         [ngModelOptions]="{ standalone: true }"
