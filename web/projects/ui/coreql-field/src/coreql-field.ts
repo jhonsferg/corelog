@@ -10,9 +10,11 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { SearchQueryApiService, type CoreqlProblem } from '@corelog/core';
+import { injectMessages, SearchQueryApiService, type CoreqlProblem } from '@corelog/core';
 import { CoreqlInput, type CoreqlSuggestProvider } from '@corelog/ui/coreql-input';
 import { Subject, catchError, debounceTime, map, of, switchMap } from 'rxjs';
+
+import { COREQL_FIELD_MESSAGES } from './coreql-field.messages';
 
 /** Delay between the last keystroke and the validation request, in milliseconds. */
 const VALIDATE_DEBOUNCE_MS = 400;
@@ -33,6 +35,7 @@ export class CoreqlField {
   private readonly api = inject(SearchQueryApiService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly requests = new Subject<string>();
+  protected readonly t = injectMessages(COREQL_FIELD_MESSAGES);
 
   readonly value = model('');
   readonly ariaLabel = input('Consulta CoreQL');
