@@ -23,9 +23,11 @@ import {
   CoreqlProblem,
   applyCompletion,
   coreqlCursorContext,
+  injectMessages,
 } from '@corelog/core';
 import { Observable, Subject, catchError, debounceTime, of, switchMap } from 'rxjs';
 
+import { COREQL_INPUT_MESSAGES } from './coreql-input.messages';
 import { errorSegments, replaceRange } from './coreql-text';
 
 /** One entry of the autocomplete list. `insert` is what goes into the text. */
@@ -84,6 +86,7 @@ export class CoreqlInput {
   private readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('field');
   private readonly requests = new Subject<{ text: string; cursor: number }>();
   protected readonly id = `coreql-input-${(nextId += 1)}`;
+  protected readonly t = injectMessages(COREQL_INPUT_MESSAGES);
 
   readonly value = model('');
   readonly problems = input<readonly CoreqlProblem[]>([]);
