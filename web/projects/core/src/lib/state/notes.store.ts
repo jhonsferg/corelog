@@ -5,6 +5,28 @@ import { ApiError, CreateNoteInput, Note, NoteTagCount, UpdateNoteInput } from '
 import { NoteApiService } from '../services/api/note-api.service';
 import { storeError } from '../utils/store-error';
 import { resetOnLogout } from './session-scoped';
+import { currentLanguage, defineMessages } from '../i18n/language.service';
+
+const NOTES_MESSAGES = defineMessages(
+  {
+    loadFailed: 'No se pudieron cargar tus notas.',
+    loadMoreFailed: 'No se pudieron cargar más notas.',
+    saveFailed: 'No se pudo guardar la nota.',
+    updateFailed: 'No se pudo actualizar la nota.',
+    pinFailed: 'No se pudo fijar la nota.',
+    unpinFailed: 'No se pudo quitar la fijación.',
+    deleteFailed: 'No se pudo eliminar la nota.',
+  },
+  {
+    loadFailed: 'Your notes could not be loaded.',
+    loadMoreFailed: 'More notes could not be loaded.',
+    saveFailed: 'The note could not be saved.',
+    updateFailed: 'The note could not be updated.',
+    pinFailed: 'The note could not be pinned.',
+    unpinFailed: 'The pin could not be removed.',
+    deleteFailed: 'The note could not be deleted.',
+  },
+);
 
 /** Notes per page of the notes page and size of the scratchpad list. */
 export const NOTES_PAGE_SIZE = 24;
@@ -130,7 +152,7 @@ export class NotesStore {
           this.loadingState.set(false);
         },
         error: (error: unknown) => {
-          this.errorState.set(storeError(error, 'No se pudieron cargar tus notas.'));
+          this.errorState.set(storeError(error, NOTES_MESSAGES.loadFailed[currentLanguage()]));
           this.loadingState.set(false);
         },
       });
@@ -164,7 +186,7 @@ export class NotesStore {
           this.loadingMoreState.set(false);
         },
         error: (error: unknown) => {
-          this.errorState.set(storeError(error, 'No se pudieron cargar más notas.'));
+          this.errorState.set(storeError(error, NOTES_MESSAGES.loadMoreFailed[currentLanguage()]));
           this.loadingMoreState.set(false);
         },
       });
@@ -176,7 +198,7 @@ export class NotesStore {
       next: (page) =>
         this.recentState.set(page.items.filter((note) => !this.pendingDeletes.has(note.id))),
       error: (error: unknown) =>
-        this.errorState.set(storeError(error, 'No se pudieron cargar tus notas.')),
+        this.errorState.set(storeError(error, NOTES_MESSAGES.loadFailed[currentLanguage()])),
     });
   }
 
@@ -188,7 +210,7 @@ export class NotesStore {
       next: (page) =>
         this.issueItemsState.set(page.items.filter((note) => !this.pendingDeletes.has(note.id))),
       error: (error: unknown) =>
-        this.errorState.set(storeError(error, 'No se pudieron cargar tus notas.')),
+        this.errorState.set(storeError(error, NOTES_MESSAGES.loadFailed[currentLanguage()])),
     });
   }
 
@@ -206,7 +228,7 @@ export class NotesStore {
         this.place(note);
         if (note.tags.length > 0) this.refreshTags();
       }),
-      catchError((error: unknown) => this.fail(error, 'No se pudo guardar la nota.')),
+      catchError((error: unknown) => this.fail(error, NOTES_MESSAGES.saveFailed[currentLanguage()])),
     );
   }
 
@@ -218,7 +240,7 @@ export class NotesStore {
         this.replace(note);
         if (input.tags !== undefined) this.refreshTags();
       }),
-      catchError((error: unknown) => this.fail(error, 'No se pudo actualizar la nota.')),
+      catchError((error: unknown) => this.fail(error, NOTES_MESSAGES.updateFailed[currentLanguage()])),
     );
   }
 
@@ -237,7 +259,7 @@ export class NotesStore {
         this.errorState.set(
           storeError(
             error,
-            target ? 'No se pudo fijar la nota.' : 'No se pudo quitar la fijación.',
+            target ? NOTES_MESSAGES.pinFailed[currentLanguage()] : NOTES_MESSAGES.unpinFailed[currentLanguage()],
           ),
         );
       },
@@ -420,7 +442,7 @@ export class NotesStore {
         // Keep the unsent edit so the next change or a retry sends it again.
         this.pendingEdits.set(id, { ...change, ...this.pendingEdits.get(id) });
         this.saveStateState.set('error');
-        this.errorState.set(storeError(error, 'No se pudo guardar la nota.'));
+        this.errorState.set(storeError(error, NOTES_MESSAGES.saveFailed[currentLanguage()]));
       },
     });
   }
@@ -436,7 +458,7 @@ export class NotesStore {
       error: (error: unknown) => {
         this.pendingDeletes.delete(id);
         this.place(pending.note);
-        this.errorState.set(storeError(error, 'No se pudo eliminar la nota.'));
+        this.errorState.set(storeError(error, NOTES_MESSAGES.deleteFailed[currentLanguage()]));
       },
     });
   }
