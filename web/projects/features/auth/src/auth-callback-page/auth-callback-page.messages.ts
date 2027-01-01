@@ -13,8 +13,7 @@ export const AUTH_CALLBACK_MESSAGES = defineMessages(
     title: 'Signing you in',
     subtitle: 'We are finishing opening your session.',
     failedTitle: 'We could not open your session',
-    failedSubtitle:
-      'The provider answered, but your session could not be opened. Sign in again.',
+    failedSubtitle: 'The provider answered, but your session could not be opened. Sign in again.',
     backToSignIn: 'Back to sign in',
   },
 );
