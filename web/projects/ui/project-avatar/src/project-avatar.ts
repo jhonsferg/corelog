@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { injectMessages } from '@corelog/core';
+
+import { PROJECT_AVATAR_MESSAGES } from './project-avatar.messages';
 import { paletteIndex } from '@corelog/ui/avatar';
 
 export type ProjectAvatarSize = 24 | 32 | 40;
@@ -11,6 +14,8 @@ export type ProjectAvatarSize = 24 | 32 | 40;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectAvatar {
+  protected readonly t = injectMessages(PROJECT_AVATAR_MESSAGES);
+
   /** Project name: used for the accessible name. */
   readonly name = input.required<string>();
   /** Project key (for example CL): decides the color and, without an icon, the initials. */
