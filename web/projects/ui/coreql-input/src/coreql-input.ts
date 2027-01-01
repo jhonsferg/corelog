@@ -51,14 +51,6 @@ export type CoreqlSuggestProvider = (
 /** Delay between the last keystroke and the autocomplete question, in milliseconds. */
 export const SUGGEST_DEBOUNCE_MS = 150;
 
-const KIND_LABELS: Readonly<Record<string, string>> = {
-  field: 'Campo',
-  operator: 'Operador',
-  keyword: 'Palabra clave',
-  function: 'Función',
-  value: 'Valor',
-};
-
 let nextId = 0;
 
 /** Gap in px between the editor and its suggestions. */
@@ -91,10 +83,10 @@ export class CoreqlInput {
   readonly value = model('');
   readonly problems = input<readonly CoreqlProblem[]>([]);
   readonly provider = input<CoreqlSuggestProvider | null>(null);
-  readonly placeholder = input(
-    'Escribe una consulta, por ejemplo: project = KAN AND statusCategory = todo',
-  );
-  readonly ariaLabel = input('Consulta avanzada');
+  /** Empty-text hint; the language's default when not set. */
+  readonly placeholder = input<string>();
+  /** Accessible name of the text; the language's default when not set. */
+  readonly ariaLabel = input<string>();
   /** Ctrl+Enter, or Enter on a single line query. */
   readonly run = output<void>();
 
@@ -124,7 +116,8 @@ export class CoreqlInput {
   }
 
   protected kindLabel(kind: string): string {
-    return KIND_LABELS[kind] ?? kind;
+    const kinds: Readonly<Record<string, string>> = this.t().kinds;
+    return kinds[kind] ?? kind;
   }
 
   protected onInput(event: Event): void {
