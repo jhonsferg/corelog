@@ -4,6 +4,14 @@ All notable changes to CoreLog are documented here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Added
+
+- **Claim an issue:** `POST /api/v1/issues/{id}/claim` assigns an unassigned issue to the caller in one conditional write. It returns 200 with the issue, also when the caller is already the assignee, and 409 `issue.already_assigned` when someone else holds it. It needs the same permission as assigning.
+
+### Security
+
+- Personal API tokens can no longer reach `/me/consents`; like the other account paths, it is limited to real sessions.
+
 ## [2.0.0] - 2026-12-31
 
 Version 2.0 turns CoreLog, a single-space issue tracker, into a complete work management platform: organizations, projects, workflows, boards, search, reports, automation and integrations, with a new Angular interface, and adds Kanban boards, chat and video meetings. **Breaking change:** the root `docker-compose.yaml` now needs a `.env` with generated secrets (`scripts/install.sh`) and publishes only the web. To upgrade an earlier installation, follow the guide in `docs/deployment.md` and take a backup first.
