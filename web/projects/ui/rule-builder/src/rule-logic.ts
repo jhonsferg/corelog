@@ -8,106 +8,51 @@ import type {
   AutomationTriggerType,
 } from '@corelog/core';
 
+import { RULE_TEXTS_ES, type RuleTexts } from './rule-builder.messages';
+
 export interface Choice<T extends string = string> {
   readonly value: T;
   readonly label: string;
 }
 
-export const TRIGGER_CHOICES: readonly Choice<AutomationTriggerType>[] = [
-  { value: 'issue_created', label: 'Se crea una incidencia' },
-  { value: 'issue_updated', label: 'Se actualiza una incidencia' },
-  { value: 'issue_transitioned', label: 'Una incidencia cambia de estado' },
-  { value: 'comment_added', label: 'Se añade un comentario' },
-  { value: 'sprint_started', label: 'Empieza un sprint' },
-  { value: 'sprint_completed', label: 'Termina un sprint' },
-  { value: 'scheduled', label: 'Cada cierto tiempo' },
-];
+type Labels = Readonly<Record<string, string>>;
 
-export const CONDITION_CHOICES: readonly Choice<AutomationConditionType>[] = [
-  { value: 'field_equals', label: 'Un campo tiene un valor' },
-  { value: 'field_in', label: 'Un campo es uno de varios valores' },
-  { value: 'issue_type', label: 'La incidencia es de ciertos tipos' },
-  { value: 'actor_role', label: 'Quien actúa tiene un rol' },
-  { value: 'query', label: 'Cumple una consulta CoreQL' },
-];
+/** The choices of a label table, in its order. */
+export function choicesOf<T extends string = string>(labels: Labels): readonly Choice<T>[] {
+  return Object.entries(labels).map(([value, label]) => ({ value: value as T, label }));
+}
 
-export const ACTION_CHOICES: readonly Choice<AutomationActionType>[] = [
-  { value: 'add_comment', label: 'Añadir un comentario' },
-  { value: 'transition_issue', label: 'Cambiar de estado' },
-  { value: 'assign_issue', label: 'Asignar la incidencia' },
-  { value: 'set_field', label: 'Cambiar un campo' },
-  { value: 'add_label', label: 'Añadir una etiqueta' },
-  { value: 'remove_label', label: 'Quitar una etiqueta' },
-  { value: 'create_subtask', label: 'Crear una subtarea' },
-  { value: 'send_webhook', label: 'Enviar un webhook' },
-  { value: 'send_notification', label: 'Enviar un aviso' },
-];
+/** The label of a value in a table; the value itself when the table does not know it. */
+function labelFrom(labels: Labels, value: string | undefined): string {
+  if (value !== undefined && Object.prototype.hasOwnProperty.call(labels, value)) {
+    return labels[value];
+  }
+  return value ?? '';
+}
+
+export const TRIGGER_CHOICES = choicesOf<AutomationTriggerType>(RULE_TEXTS_ES.triggerLabels);
+export const CONDITION_CHOICES = choicesOf<AutomationConditionType>(
+  RULE_TEXTS_ES.conditionLabels,
+);
+export const ACTION_CHOICES = choicesOf<AutomationActionType>(RULE_TEXTS_ES.actionLabels);
 
 /** Fields of an issue a condition can compare. */
-export const COMPARABLE_FIELDS: readonly Choice[] = [
-  { value: 'status', label: 'Estado' },
-  { value: 'status_category', label: 'Categoría del estado' },
-  { value: 'priority', label: 'Prioridad' },
-  { value: 'type', label: 'Tipo' },
-  { value: 'summary', label: 'Resumen' },
-  { value: 'assignee', label: 'Responsable' },
-  { value: 'reporter', label: 'Informador' },
-];
+export const COMPARABLE_FIELDS = choicesOf(RULE_TEXTS_ES.comparableLabels);
 
 /** Fields an action can write. */
-export const SETTABLE_FIELDS: readonly Choice[] = [
-  { value: 'summary', label: 'Resumen' },
-  { value: 'description', label: 'Descripción' },
-  { value: 'priority', label: 'Prioridad' },
-  { value: 'story_points', label: 'Puntos de historia' },
-  { value: 'due_date', label: 'Fecha de vencimiento' },
-];
+export const SETTABLE_FIELDS = choicesOf(RULE_TEXTS_ES.settableLabels);
 
 /** Fields whose change can fire an update trigger. */
-export const UPDATED_FIELDS: readonly Choice[] = [
-  { value: '', label: 'Cualquier campo' },
-  { value: 'summary', label: 'Resumen' },
-  { value: 'description', label: 'Descripción' },
-  { value: 'priority', label: 'Prioridad' },
-  { value: 'assignee', label: 'Responsable' },
-  { value: 'labels', label: 'Etiquetas' },
-];
+export const UPDATED_FIELDS = choicesOf(RULE_TEXTS_ES.updatedLabels);
 
-export const ROLE_CHOICES: readonly Choice[] = [
-  { value: 'lead', label: 'Líder del proyecto' },
-  { value: 'contributor', label: 'Colaborador' },
-  { value: 'viewer', label: 'Observador' },
-  { value: 'org_admin', label: 'Administrador de la organización' },
-];
+export const ROLE_CHOICES = choicesOf(RULE_TEXTS_ES.roleLabels);
 
-export const ASSIGN_CHOICES: readonly Choice[] = [
-  { value: 'reporter', label: 'Quien informó la incidencia' },
-  { value: 'lead', label: 'Líder del proyecto' },
-  { value: 'user', label: 'Una persona concreta' },
-  { value: 'round_robin', label: 'Reparto por turnos en un equipo' },
-];
+export const ASSIGN_CHOICES = choicesOf(RULE_TEXTS_ES.assignLabels);
 
-export const NOTIFY_CHOICES: readonly Choice[] = [
-  { value: 'assignee', label: 'Responsable' },
-  { value: 'reporter', label: 'Informador' },
-  { value: 'lead', label: 'Líder del proyecto' },
-  { value: 'user', label: 'Una persona concreta' },
-];
+export const NOTIFY_CHOICES = choicesOf(RULE_TEXTS_ES.notifyLabels);
 
 /** Closed list of placeholders the server accepts inside texts. */
-export const SMART_VALUES: readonly Choice[] = [
-  { value: 'issue.key', label: 'Clave' },
-  { value: 'issue.summary', label: 'Resumen' },
-  { value: 'issue.status', label: 'Estado' },
-  { value: 'issue.priority', label: 'Prioridad' },
-  { value: 'issue.type', label: 'Tipo' },
-  { value: 'actor.name', label: 'Quien actúa' },
-  { value: 'project.key', label: 'Clave del proyecto' },
-  { value: 'project.name', label: 'Proyecto' },
-  { value: 'trigger.from', label: 'Estado anterior' },
-  { value: 'trigger.to', label: 'Estado nuevo' },
-  { value: 'rule.name', label: 'Nombre de la regla' },
-];
+export const SMART_VALUES = choicesOf(RULE_TEXTS_ES.smartLabels);
 
 export const MAX_ACTIONS = 10;
 export const MAX_CONDITIONS = 10;
@@ -116,13 +61,18 @@ export const MAX_EVERY_MINUTES = 7 * 24 * 60;
 export const MAX_NAME_LENGTH = 120;
 export const MAX_TEXT_LENGTH = 2000;
 
-const labelOf = (list: readonly Choice[], value: string | undefined): string =>
-  list.find((c) => c.value === value)?.label ?? value ?? '';
-
-export const triggerLabel = (type: AutomationTriggerType): string => labelOf(TRIGGER_CHOICES, type);
-export const actionLabel = (type: AutomationActionType): string => labelOf(ACTION_CHOICES, type);
-export const conditionLabel = (type: AutomationConditionType): string =>
-  labelOf(CONDITION_CHOICES, type);
+export const triggerLabel = (
+  type: AutomationTriggerType,
+  texts: RuleTexts = RULE_TEXTS_ES,
+): string => labelFrom(texts.triggerLabels, type);
+export const actionLabel = (
+  type: AutomationActionType,
+  texts: RuleTexts = RULE_TEXTS_ES,
+): string => labelFrom(texts.actionLabels, type);
+export const conditionLabel = (
+  type: AutomationConditionType,
+  texts: RuleTexts = RULE_TEXTS_ES,
+): string => labelFrom(texts.conditionLabels, type);
 
 export function emptyRule(): AutomationRuleDraft {
   return {
@@ -223,58 +173,72 @@ export function parseList(text: string): readonly string[] {
 // Summary sentence.
 
 const q = (text: string | undefined): string => (text?.trim() ? `«${text.trim()}»` : '…');
-const listOf = (values: readonly string[] | undefined): string =>
-  values && values.length > 0 ? values.map((v) => `«${v}»`).join(' o ') : '…';
+const listOf = (values: readonly string[] | undefined, texts: RuleTexts): string =>
+  values && values.length > 0
+    ? values.map((v) => `«${v}»`).join(texts.sentences.listOr)
+    : '…';
 
-export function summarizeTrigger(t: AutomationTrigger): string {
+export function summarizeTrigger(t: AutomationTrigger, texts: RuleTexts = RULE_TEXTS_ES): string {
+  const s = texts.sentences;
   switch (t.type) {
     case 'issue_created':
-      return 'cuando se cree una incidencia';
+      return s.issueCreated;
     case 'issue_updated':
       return t.field
-        ? `cuando cambie ${labelOf(UPDATED_FIELDS, t.field).toLowerCase()} de una incidencia`
-        : 'cuando se actualice una incidencia';
+        ? s.updatedField(labelFrom(texts.updatedLabels, t.field).toLowerCase())
+        : s.issueUpdated;
     case 'issue_transitioned':
-      if (t.from && t.to) return `cuando una incidencia pase de ${q(t.from)} a ${q(t.to)}`;
-      if (t.to) return `cuando una incidencia pase a ${q(t.to)}`;
-      if (t.from) return `cuando una incidencia salga de ${q(t.from)}`;
-      return 'cuando una incidencia cambie de estado';
+      if (t.from && t.to) return s.transitionFromTo(q(t.from), q(t.to));
+      if (t.to) return s.transitionTo(q(t.to));
+      if (t.from) return s.transitionFrom(q(t.from));
+      return s.transitionAny;
     case 'comment_added':
-      return 'cuando se añada un comentario';
+      return s.commentAdded;
     case 'sprint_started':
-      return 'cuando empiece un sprint';
+      return s.sprintStarted;
     case 'sprint_completed':
-      return 'cuando termine un sprint';
+      return s.sprintCompleted;
     case 'scheduled':
-      return `cada ${t.everyMinutes ?? '…'} minutos, para las incidencias que cumplan ${q(t.query)}`;
+      return s.scheduled(String(t.everyMinutes ?? '…'), q(t.query));
   }
 }
 
-export function summarizeCondition(c: AutomationCondition): string {
+export function summarizeCondition(
+  c: AutomationCondition,
+  texts: RuleTexts = RULE_TEXTS_ES,
+): string {
+  const s = texts.sentences;
   switch (c.type) {
     case 'query':
-      return `cumple ${q(c.query)}`;
+      return s.queryCondition(q(c.query));
     case 'field_equals':
-      return `${labelOf(COMPARABLE_FIELDS, c.field).toLowerCase()} es ${q(c.value)}`;
+      return s.fieldEquals(labelFrom(texts.comparableLabels, c.field).toLowerCase(), q(c.value));
     case 'field_in':
-      return `${labelOf(COMPARABLE_FIELDS, c.field).toLowerCase()} es ${listOf(c.values)}`;
+      return s.fieldIn(
+        labelFrom(texts.comparableLabels, c.field).toLowerCase(),
+        listOf(c.values, texts),
+      );
     case 'actor_role':
-      return `quien actúa es ${labelOf(ROLE_CHOICES, c.role).toLowerCase()}`;
+      return s.actorRole(labelFrom(texts.roleLabels, c.role).toLowerCase());
     case 'issue_type':
-      return `el tipo es ${listOf(c.values)}`;
+      return s.issueType(listOf(c.values, texts));
   }
 }
 
-function whoText(a: AutomationAction, names: (id: string) => string): string {
+function whoText(
+  a: AutomationAction,
+  names: (id: string) => string,
+  texts: RuleTexts,
+): string {
   switch (a.who) {
     case 'reporter':
-      return 'quien la informó';
+      return texts.sentences.whoReporter;
     case 'assignee':
-      return 'su responsable';
+      return texts.sentences.whoAssignee;
     case 'lead':
-      return 'la persona líder del proyecto';
+      return texts.sentences.whoLead;
     case 'round_robin':
-      return 'un equipo por turnos';
+      return texts.sentences.whoRoundRobin;
     case 'user':
       return a.userId ? names(a.userId) : '…';
     default:
@@ -285,50 +249,59 @@ function whoText(a: AutomationAction, names: (id: string) => string): string {
 export function summarizeAction(
   a: AutomationAction,
   names: (id: string) => string = (id) => id,
+  texts: RuleTexts = RULE_TEXTS_ES,
 ): string {
+  const s = texts.sentences;
   switch (a.type) {
     case 'transition_issue':
-      return `pasar la incidencia a ${q(a.status)}`;
+      return s.transitionIssue(q(a.status));
     case 'assign_issue':
-      return `asignarla a ${whoText(a, names)}`;
+      return s.assignIssue(whoText(a, names, texts));
     case 'set_field':
-      return `cambiar ${labelOf(SETTABLE_FIELDS, a.field).toLowerCase()} a ${q(a.value)}`;
+      return s.setField(labelFrom(texts.settableLabels, a.field).toLowerCase(), q(a.value));
     case 'add_comment':
-      return `añadir el comentario ${q(a.text)}`;
+      return s.addComment(q(a.text));
     case 'add_label':
-      return `añadir la etiqueta ${q(a.label)}`;
+      return s.addLabel(q(a.label));
     case 'remove_label':
-      return `quitar la etiqueta ${q(a.label)}`;
+      return s.removeLabel(q(a.label));
     case 'create_subtask':
-      return `crear la subtarea ${q(a.text)}`;
+      return s.createSubtask(q(a.text));
     case 'send_webhook':
-      return `enviar un webhook a ${q(a.url)}`;
+      return s.sendWebhook(q(a.url));
     case 'send_notification':
-      return `avisar a ${whoText(a, names)}: ${q(a.text)}`;
+      return s.sendNotification(whoText(a, names, texts), q(a.text));
   }
 }
 
-function joinAnd(parts: readonly string[]): string {
+function joinAnd(parts: readonly string[], texts: RuleTexts): string {
   if (parts.length <= 1) return parts[0] ?? '';
-  return `${parts.slice(0, -1).join(', ')} y ${parts[parts.length - 1]}`;
+  return `${parts.slice(0, -1).join(', ')}${texts.sentences.listAnd}${parts[parts.length - 1]}`;
 }
 
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** The rule as one Spanish sentence: "Cuando ..., si ..., entonces ...". */
+/** The rule as one sentence: "Cuando ..., si ..., entonces ..." (or its English form). */
 export function summarizeRule(
   rule: Pick<AutomationRuleDraft, 'trigger' | 'conditions' | 'actions'>,
   names?: (id: string) => string,
+  texts: RuleTexts = RULE_TEXTS_ES,
 ): string {
-  const parts = [capitalize(summarizeTrigger(rule.trigger))];
+  const parts = [capitalize(summarizeTrigger(rule.trigger, texts))];
   if (rule.conditions.length > 0) {
-    parts.push(`si ${joinAnd(rule.conditions.map(summarizeCondition))}`);
+    const conditions = rule.conditions.map((c) => summarizeCondition(c, texts));
+    parts.push(texts.sentences.ifClause(joinAnd(conditions, texts)));
   }
   const actions =
-    rule.actions.length > 0 ? joinAnd(rule.actions.map((a) => summarizeAction(a, names))) : '…';
-  parts.push(`entonces ${actions}`);
+    rule.actions.length > 0
+      ? joinAnd(
+          rule.actions.map((a) => summarizeAction(a, names, texts)),
+          texts,
+        )
+      : '…';
+  parts.push(texts.sentences.thenClause(actions));
   return `${parts.join(', ')}.`;
 }
 
@@ -343,28 +316,39 @@ export interface RuleProblem {
 const SMART_KEYS = new Set(SMART_VALUES.map((s) => s.value));
 
 /** Message when a text uses braces that are not a known smart value; null when it is fine. */
-export function smartValueProblem(text: string | undefined): string | null {
+export function smartValueProblem(
+  text: string | undefined,
+  texts: RuleTexts = RULE_TEXTS_ES,
+): string | null {
   if (!text) return null;
   const stripped = text.replace(/\{\{\s*([^{}]*?)\s*\}\}/g, (_, key: string) =>
     SMART_KEYS.has(key) ? '' : '\u0000',
   );
-  if (stripped.includes('\u0000')) return 'Hay un valor inteligente que no existe.';
-  if (stripped.includes('{{') || stripped.includes('}}')) return 'Hay llaves dobles sin cerrar.';
+  if (stripped.includes('\u0000')) return texts.problems.unknownSmart;
+  if (stripped.includes('{{') || stripped.includes('}}')) return texts.problems.unclosedBraces;
   return null;
 }
 
-function textProblem(text: string | undefined, required: boolean): string | null {
-  if (required && !text?.trim()) return 'El texto es obligatorio.';
-  if ((text?.length ?? 0) > MAX_TEXT_LENGTH) return `Admite hasta ${MAX_TEXT_LENGTH} caracteres.`;
-  return smartValueProblem(text);
+function textProblem(
+  text: string | undefined,
+  required: boolean,
+  texts: RuleTexts,
+): string | null {
+  if (required && !text?.trim()) return texts.problems.textRequired;
+  if ((text?.length ?? 0) > MAX_TEXT_LENGTH) return texts.problems.textTooLong(MAX_TEXT_LENGTH);
+  return smartValueProblem(text, texts);
 }
 
-export function validateRule(rule: AutomationRuleDraft): readonly RuleProblem[] {
+export function validateRule(
+  rule: AutomationRuleDraft,
+  texts: RuleTexts = RULE_TEXTS_ES,
+): readonly RuleProblem[] {
+  const p = texts.problems;
   const out: RuleProblem[] = [];
   const name = rule.name.trim();
-  if (!name) out.push({ path: 'name', message: 'Escribe un nombre para la regla.' });
+  if (!name) out.push({ path: 'name', message: p.nameRequired });
   else if (name.length > MAX_NAME_LENGTH)
-    out.push({ path: 'name', message: `El nombre admite hasta ${MAX_NAME_LENGTH} caracteres.` });
+    out.push({ path: 'name', message: p.nameTooLong(MAX_NAME_LENGTH) });
 
   const t = rule.trigger;
   if (t.type === 'scheduled') {
@@ -372,30 +356,27 @@ export function validateRule(rule: AutomationRuleDraft): readonly RuleProblem[] 
     if (!Number.isInteger(every) || every < MIN_EVERY_MINUTES || every > MAX_EVERY_MINUTES)
       out.push({
         path: 'trigger',
-        message: `El intervalo va de ${MIN_EVERY_MINUTES} minutos a ${MAX_EVERY_MINUTES} (una semana).`,
+        message: p.intervalRange(MIN_EVERY_MINUTES, MAX_EVERY_MINUTES),
       });
-    if (!t.query?.trim())
-      out.push({ path: 'trigger', message: 'Indica la consulta de las incidencias a revisar.' });
+    if (!t.query?.trim()) out.push({ path: 'trigger', message: p.scheduledQueryRequired });
   }
 
   if (rule.conditions.length > MAX_CONDITIONS)
-    out.push({ path: 'conditions', message: `Máximo ${MAX_CONDITIONS} condiciones.` });
+    out.push({ path: 'conditions', message: p.conditionsMax(MAX_CONDITIONS) });
   rule.conditions.forEach((c, i) => {
     const path = `conditions[${i}]`;
-    if (c.type === 'query' && !c.query?.trim())
-      out.push({ path, message: 'Escribe la consulta CoreQL.' });
+    if (c.type === 'query' && !c.query?.trim()) out.push({ path, message: p.coreqlRequired });
     if (c.type === 'field_equals' && !c.value?.trim())
-      out.push({ path, message: 'Indica el valor a comparar.' });
+      out.push({ path, message: p.valueRequired });
     if (c.type === 'field_in' && (c.values?.length ?? 0) === 0)
-      out.push({ path, message: 'Indica al menos un valor.' });
+      out.push({ path, message: p.valuesRequired });
     if (c.type === 'issue_type' && (c.values?.length ?? 0) === 0)
-      out.push({ path, message: 'Indica al menos un tipo de incidencia.' });
+      out.push({ path, message: p.typesRequired });
   });
 
-  if (rule.actions.length === 0)
-    out.push({ path: 'actions', message: 'Añade al menos una acción.' });
+  if (rule.actions.length === 0) out.push({ path: 'actions', message: p.actionRequired });
   if (rule.actions.length > MAX_ACTIONS)
-    out.push({ path: 'actions', message: `Máximo ${MAX_ACTIONS} acciones.` });
+    out.push({ path: 'actions', message: p.actionsMax(MAX_ACTIONS) });
   rule.actions.forEach((a, i) => {
     const path = `actions[${i}]`;
     const fail = (message: string | null): void => {
@@ -403,31 +384,30 @@ export function validateRule(rule: AutomationRuleDraft): readonly RuleProblem[] 
     };
     switch (a.type) {
       case 'transition_issue':
-        if (!a.status?.trim()) fail('Indica el estado de destino.');
+        if (!a.status?.trim()) fail(p.targetStatusRequired);
         break;
       case 'assign_issue':
-        if (a.who === 'user' && !a.userId) fail('Elige la persona.');
-        if (a.who === 'round_robin' && !a.teamId) fail('Elige el equipo.');
+        if (a.who === 'user' && !a.userId) fail(p.personRequired);
+        if (a.who === 'round_robin' && !a.teamId) fail(p.teamRequired);
         break;
       case 'set_field':
-        fail(textProblem(a.value, false));
+        fail(textProblem(a.value, false, texts));
         break;
       case 'add_comment':
       case 'create_subtask':
-        fail(textProblem(a.text, true));
+        fail(textProblem(a.text, true, texts));
         break;
       case 'add_label':
       case 'remove_label':
-        if (!a.label?.trim()) fail('Escribe la etiqueta.');
-        else if (a.label.length > 50) fail('La etiqueta admite hasta 50 caracteres.');
+        if (!a.label?.trim()) fail(p.labelRequired);
+        else if (a.label.length > 50) fail(p.labelTooLong(50));
         break;
       case 'send_webhook':
-        if (!/^https?:\/\/\S+$/i.test(a.url ?? ''))
-          fail('La dirección debe empezar por http o https.');
+        if (!/^https?:\/\/\S+$/i.test(a.url ?? '')) fail(p.webhookUrl);
         break;
       case 'send_notification':
-        if (a.who === 'user' && !a.userId) fail('Elige la persona.');
-        else fail(textProblem(a.text, true));
+        if (a.who === 'user' && !a.userId) fail(p.personRequired);
+        else fail(textProblem(a.text, true, texts));
         break;
     }
   });
