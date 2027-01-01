@@ -12,6 +12,8 @@ import {
   authPathWithRedirect,
   injectMessages,
   invitationErrorMessage,
+  INVITATION_ERROR_MESSAGES,
+  INVITATION_ERROR_MESSAGES,
 } from '@corelog/core';
 import { OrgLogo } from '@corelog/ui/org-logo';
 import { Button } from 'primeng/button';
@@ -58,6 +60,7 @@ export class InviteAcceptPage {
   protected readonly sessionChecked = this.auth.sessionChecked;
   protected readonly user = this.auth.user;
   protected readonly t = injectMessages(INVITE_ACCEPT_MESSAGES);
+  private readonly inviteTexts = injectMessages(INVITATION_ERROR_MESSAGES);
   protected readonly roleLabel = (role: InvitationPreview['role']): string => this.t().roles[role];
 
   protected readonly token = signal('');
@@ -143,7 +146,7 @@ export class InviteAcceptPage {
           this.accepting.set(false);
           return;
         }
-        this.acceptError.set(invitationErrorMessage(error, preview.email));
+        this.acceptError.set(invitationErrorMessage(error, preview.email, this.inviteTexts()));
         this.accepting.set(false);
       },
     });
