@@ -1,12 +1,8 @@
 import { DOCUMENT, InjectionToken, Signal, effect, inject } from '@angular/core';
 import { CanDeactivateFn, RouterStateSnapshot } from '@angular/router';
 
-import {
-  UNSAVED_CANCEL_TEXT,
-  UNSAVED_CONFIRM_TEXT,
-  UNSAVED_DESCRIPTION,
-  UNSAVED_TITLE,
-} from './unsaved-changes.copy';
+import { currentLanguage } from '../i18n/language.service';
+import { UNSAVED_CHANGES_MESSAGES } from './unsaved-changes.copy';
 
 /**
  * Contract for a form that guards its unsaved edits. The component exposes `dirty` as a signal
@@ -56,11 +52,12 @@ export const unsavedChangesGuard: CanDeactivateFn<UnsavedChangesAware | null> = 
   // A route without a routed component has no unsaved edits to protect.
   if (!component?.dirty()) return true;
   if (nextState && pathOf(nextState) === pathOf(currentState)) return true;
+  const copy = UNSAVED_CHANGES_MESSAGES[currentLanguage()];
   return inject(UNSAVED_CHANGES_PROMPT)({
-    title: UNSAVED_TITLE,
-    description: UNSAVED_DESCRIPTION,
-    confirmText: UNSAVED_CONFIRM_TEXT,
-    cancelText: UNSAVED_CANCEL_TEXT,
+    title: copy.title,
+    description: copy.description,
+    confirmText: copy.confirm,
+    cancelText: copy.cancel,
   });
 };
 
