@@ -3,8 +3,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import {
   ApiError,
+  AuthProviders,
   AuthStore,
   CountryStore,
+  FederationApiService,
   HOME_URL,
   LOCATION_ASSIGN,
   LegalStore,
@@ -13,6 +15,7 @@ import {
   type LegalDocument,
   type LegalDocumentSummary,
 } from '@corelog/core';
+import { Observable, of } from 'rxjs';
 import { vi } from 'vitest';
 
 import { RegisterPage } from './register-page';
@@ -43,7 +46,9 @@ interface Setup {
   assign: ReturnType<typeof vi.fn<(url: string) => void>>;
 }
 
-async function setup(): Promise<Setup> {
+async function setup(
+  methods: Observable<AuthProviders> = of({ password: true, providers: [] }),
+): Promise<Setup> {
   const register = vi
     .fn<(payload: RegisterPayload) => Promise<void>>()
     .mockResolvedValue(undefined);
@@ -76,6 +81,7 @@ async function setup(): Promise<Setup> {
       provideRouter([]),
       { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } },
       { provide: AuthStore, useValue: { register } },
+      { provide: FederationApiService, useValue: { providers: () => methods } },
       { provide: LegalStore, useValue: legal },
       { provide: CountryStore, useValue: countryStore },
       { provide: LOCATION_ASSIGN, useValue: assign },
@@ -174,6 +180,17 @@ async function toLastStep(s: Setup): Promise<void> {
 }
 
 describe('RegisterPage', () => {
+  it('hides the form and sends the visitor to sign-in when password sign-in is off', async () => {
+    const { fixture, el } = await setup(
+      of({ password: false, providers: [{ id: 'github', name: 'GitHub' }] }),
+    );
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el.querySelector('.register-page__form')).toBeNull();
+    expect(el.querySelector('[data-testid="federated-github"]')).not.toBeNull();
+    expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith('/login');
+  });
+
   it('explains the rules of the names, the phone and the password in Spanish', async () => {
     const s = await setup();
     type(s.el, 'Nombres', 'Ana1');
