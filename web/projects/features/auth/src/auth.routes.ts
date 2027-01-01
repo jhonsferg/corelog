@@ -42,4 +42,18 @@ export const AUTH_ROUTES: Routes = [
     loadComponent: () =>
       import('./invite-accept-page/invite-accept-page').then((m) => m.InviteAcceptPage),
   },
+  // The API answers provider sign-ins with this address: it is the sign-in page.
+  { path: 'auth/login', redirectTo: 'login' },
+  {
+    path: 'auth/callback',
+    title: () => injectMessages(AUTH_ROUTE_MESSAGES)().signingIn,
+    loadComponent: () =>
+      import('./auth-callback-page/auth-callback-page').then((m) => m.AuthCallbackPage),
+  },
+  {
+    path: 'auth/complete-profile',
+    title: () => injectMessages(AUTH_ROUTE_MESSAGES)().completeProfile,
+    loadComponent: () =>
+      import('./complete-profile-page/complete-profile-page').then((m) => m.CompleteProfilePage),
+  },
 ];
