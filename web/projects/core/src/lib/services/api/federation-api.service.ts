@@ -122,18 +122,16 @@ export class FederationApiService {
 
   /** Linked accounts of the signed-in user, and whether the account has a password. */
   identities(): Observable<LinkedIdentities> {
-    return this.http
-      .get<Envelope<IdentitiesDto>>(`${this.baseUrl}/users/me/identities`)
-      .pipe(
-        map(({ data }) => ({
-          passwordSet: data.password_set,
-          identities: data.identities.map((identity) => ({
-            provider: identity.provider,
-            email: identity.email,
-            linkedAt: identity.linked_at,
-          })),
+    return this.http.get<Envelope<IdentitiesDto>>(`${this.baseUrl}/users/me/identities`).pipe(
+      map(({ data }) => ({
+        passwordSet: data.password_set,
+        identities: data.identities.map((identity) => ({
+          provider: identity.provider,
+          email: identity.email,
+          linkedAt: identity.linked_at,
         })),
-      );
+      })),
+    );
   }
 
   /** Starts linking a provider to the signed-in account. The answer is the provider address to visit. */
