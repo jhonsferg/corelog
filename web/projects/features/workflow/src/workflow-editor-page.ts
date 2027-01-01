@@ -406,7 +406,9 @@ export class WorkflowEditorPage implements UnsavedChangesAware {
           this.conflict.set(true);
           return;
         }
-        this.templateError.set(workflowErrorMessage(error, this.t().templateFailed, this.workflowTexts()));
+        this.templateError.set(
+          workflowErrorMessage(error, this.t().templateFailed, this.workflowTexts()),
+        );
       },
     });
   }
@@ -473,7 +475,9 @@ export class WorkflowEditorPage implements UnsavedChangesAware {
         }
       },
       error: (error: unknown) =>
-        this.message.set(workflowErrorMessage(error, this.t().validateFailed, this.workflowTexts())),
+        this.message.set(
+          workflowErrorMessage(error, this.t().validateFailed, this.workflowTexts()),
+        ),
     });
   }
 
