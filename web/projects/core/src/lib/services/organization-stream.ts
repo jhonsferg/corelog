@@ -33,8 +33,7 @@ export interface OrgChange {
  * channel was down (the stream keeps no replay), so the screen must read its data again.
  */
 export type OrgStreamSignal =
-  | { readonly kind: 'change'; readonly change: OrgChange }
-  | { readonly kind: 'resync' };
+  { readonly kind: 'change'; readonly change: OrgChange } | { readonly kind: 'resync' };
 
 /** `org` events after which the channel must never reconnect. */
 const FINAL_ORG_EVENTS = new Set(['stream_replaced', 'access_revoked', 'session_revoked']);
