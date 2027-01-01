@@ -21,6 +21,7 @@ import {
   injectMessages,
   transitionErrorMessage,
   workflowCategoryVisual,
+  WORKFLOW_ERROR_MESSAGES,
 } from '@corelog/core';
 import { Dialog } from '@corelog/ui/dialog';
 import { TransitionRunner } from '@corelog/ui/transition-dialog';
@@ -59,6 +60,7 @@ export class IssueStatusDialog {
   private readonly runner = viewChild(TransitionRunner);
 
   protected readonly t = injectMessages(ISSUE_STATUS_DIALOG_MESSAGES);
+  private readonly workflowTexts = injectMessages(WORKFLOW_ERROR_MESSAGES);
 
   readonly open = input(false);
   readonly issues = input.required<readonly Issue[]>();
@@ -165,7 +167,7 @@ export class IssueStatusDialog {
         },
         error: (raw: unknown) => {
           this.busy.set(false);
-          this.error.set(transitionErrorMessage(asApiError(raw)));
+          this.error.set(transitionErrorMessage(asApiError(raw), this.workflowTexts()));
         },
       });
   }
@@ -191,7 +193,7 @@ export class IssueStatusDialog {
         },
         error: (raw: unknown) => {
           this.loading.set(false);
-          this.loadError.set(transitionErrorMessage(asApiError(raw)));
+          this.loadError.set(transitionErrorMessage(asApiError(raw), this.workflowTexts()));
         },
       });
     } else {
