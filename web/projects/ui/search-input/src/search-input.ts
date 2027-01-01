@@ -38,12 +38,12 @@ export class SearchInput implements ControlValueAccessor {
   protected readonly t = injectMessages(SEARCH_INPUT_MESSAGES);
   /** Committed value. Changes after the debounce delay or when cleared. */
   readonly value = model<string>('');
-  readonly placeholder = input('Buscar');
+  readonly placeholder = input<string>();
   /** 28 px high variant for dense toolbars. */
   readonly compact = input(false);
   /** Time to wait after the last key before notifying the change. */
   readonly debounceMs = input(300);
-  readonly ariaLabel = input('Buscar');
+  readonly ariaLabel = input<string>();
 
   protected readonly draft = signal(this.value());
   protected readonly disabled = signal(false);
