@@ -3,7 +3,13 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
-import { ApiError, AuthStore, FederationApiService, HOME_URL, LOCATION_ASSIGN } from '@corelog/core';
+import {
+  ApiError,
+  AuthStore,
+  FederationApiService,
+  HOME_URL,
+  LOCATION_ASSIGN,
+} from '@corelog/core';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
 
