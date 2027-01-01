@@ -25,11 +25,9 @@
         >
       }
       @if (scale().todayX !== null) {
-        <span
-          class="timeline__today-flag"
-          [style.--timeline-x.px]="scale().todayX"
-          >{{ t().today }}</span
-        >
+        <span class="timeline__today-flag" [style.--timeline-x.px]="scale().todayX">{{
+          t().today
+        }}</span>
       }
     </div>
 
