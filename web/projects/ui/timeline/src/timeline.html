@@ -1,4 +1,10 @@
-<div class="timeline" data-scroll-x role="region" [attr.aria-label]="label() ?? t().label" tabindex="0">
+<div
+  class="timeline"
+  data-scroll-x
+  role="region"
+  [attr.aria-label]="label() ?? t().label"
+  tabindex="0"
+>
   <div
     class="timeline__grid"
     [style.--timeline-canvas-w.px]="scale().width"
@@ -19,7 +25,11 @@
         >
       }
       @if (scale().todayX !== null) {
-        <span class="timeline__today-flag" [style.--timeline-x.px]="scale().todayX">{{ t().today }}</span>
+        <span
+          class="timeline__today-flag"
+          [style.--timeline-x.px]="scale().todayX"
+          >{{ t().today }}</span
+        >
       }
     </div>
 
