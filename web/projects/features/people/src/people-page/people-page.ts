@@ -14,7 +14,7 @@ import {
   filterMembers,
   injectMessages,
   OrganizationStore,
-  ORG_ROLE_LABELS,
+  ORG_ROLE_LABEL_MESSAGES,
   ORG_ROLE_TONES,
   OrgRole,
   PeopleApiService,
@@ -66,6 +66,7 @@ export class PeoplePage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   protected readonly t = injectMessages(PEOPLE_PAGE_MESSAGES);
+  private readonly roleLabels = injectMessages(ORG_ROLE_LABEL_MESSAGES);
   private readonly directoryTexts = injectMessages(DIRECTORY_ERROR_MESSAGES);
 
   protected readonly orgId = computed(() => this.organizations.currentOrg()?.id ?? null);
@@ -133,7 +134,7 @@ export class PeoplePage {
   }
 
   protected labelOf(role: OrgRole): string {
-    return ORG_ROLE_LABELS[role];
+    return this.roleLabels()[role];
   }
 
   protected emptyTitle(): string {
