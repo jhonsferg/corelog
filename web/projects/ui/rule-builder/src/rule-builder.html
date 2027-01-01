@@ -122,9 +122,7 @@
         <li class="rule-builder__card" [attr.data-testid]="'rule-condition-' + i">
           <div class="rule-builder__item-head">
             <label class="rule-builder__field rule-builder__field--grow">
-              <span class="rule-builder__label"
-                >{{ t().condition }} {{ i + 1 }}</span
-              >
+              <span class="rule-builder__label">{{ t().condition }} {{ i + 1 }}</span>
               <select
                 class="rule-builder__control"
                 [disabled]="readonly()"
@@ -565,11 +563,7 @@
           }
 
           @if (acceptsSmart(action) && !readonly()) {
-            <div
-              class="rule-builder__smart"
-              role="group"
-              [attr.aria-label]="t().smartGroup"
-            >
+            <div class="rule-builder__smart" role="group" [attr.aria-label]="t().smartGroup">
               <span class="rule-builder__smart-label">{{ t().insert }}</span>
               @for (smart of smartOptions(); track smart.value) {
                 <button
