@@ -308,6 +308,7 @@ PUT /api/v1/organizations/{}/logo orgW
 GET /api/v1/organizations/{}/members orgR
 DELETE /api/v1/organizations/{}/members/{} orgW
 PATCH /api/v1/organizations/{}/members/{} orgW
+GET /api/v1/organizations/{}/stream orgR
 DELETE /api/v1/organizations/{}/notification-scheme orgW
 GET /api/v1/organizations/{}/notification-scheme orgR
 PUT /api/v1/organizations/{}/notification-scheme orgW
