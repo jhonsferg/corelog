@@ -62,8 +62,7 @@ export const GIT_CONNECTIONS_PAGE_MESSAGES = defineMessages(
     ariaLabel: 'Git connections of the project',
     newConnection: 'New connection',
     loadFailed: 'The connections could not be loaded.',
-    notManager:
-      'Only the people who manage the project can see and change its Git connections.',
+    notManager: 'Only the people who manage the project can see and change its Git connections.',
     archived: 'The project is archived: its connections are read only.',
     empty: 'No repositories connected yet.',
     createFirst: 'Connect the first repository',
