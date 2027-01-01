@@ -33,6 +33,7 @@ type IssueService struct {
 	projectRoles  port.ProjectRoleResolver
 	watchers      port.IssueWatcherRepository
 	assigneeWatch port.AssigneeWatcherRepository
+	claims        port.AssigneeClaimRepository
 	savedFilters  port.SavedFilterRepository
 	authorizer    port.ProjectAuthorizer
 	catalog       port.IssueCatalog
@@ -114,6 +115,9 @@ func NewIssueService(repo port.Repository, directory port.UserDirectory, reposit
 		}
 		if typed, ok := candidate.(port.ChildReader); ok {
 			service.children = typed
+		}
+		if typed, ok := candidate.(port.AssigneeClaimRepository); ok {
+			service.claims = typed
 		}
 	}
 	return service
@@ -428,6 +432,68 @@ func (s *IssueService) Unassign(ctx context.Context, id, actorID uuid.UUID, glob
 		return nil, err
 	}
 	return issue, nil
+}
+
+// Claim assigns the issue to the actor if nobody is assigned yet. It needs the same permission as assigning
+// (edit_issue). Claiming an issue the actor already holds returns it unchanged; an issue held by someone else
+// is a conflict. The assignment is one conditional write: the history entry and the watch share its transaction.
+// Assign notifies the assignee only when someone else assigns, so a claim never notifies anyone.
+func (s *IssueService) Claim(ctx context.Context, id, actorID uuid.UUID, globalRole string) (*domain.Issue, error) {
+	issue, err := s.repo.FindByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.requireIssueEdit(ctx, issue.ProjectID, actorID, globalRole); err != nil {
+		return nil, err
+	}
+	if s.claims == nil {
+		return nil, apperror.New(apperror.KindInternal, "claiming issues is not configured")
+	}
+	if issue.AssigneeID != nil {
+		return s.claimOutcome(ctx, id, actorID, issue)
+	}
+
+	claimed := false
+	err = s.tx.InTx(ctx, func(ctx context.Context) error {
+		ok, err := s.claims.ClaimIssue(ctx, id, actorID)
+		if err != nil || !ok {
+			return err
+		}
+		claimed = true
+		if s.watchers != nil {
+			if err := s.watchers.Add(ctx, id, actorID); err != nil {
+				return err
+			}
+		}
+		return s.recordAssigneeChange(ctx, id, actorID, nil, &actorID)
+	})
+	if err != nil {
+		return nil, err
+	}
+	if !claimed {
+		// Someone else won the race between the read and the write: report the state they left.
+		return s.claimOutcome(ctx, id, actorID, nil)
+	}
+	if err := issue.AssignTo(actorID); err != nil {
+		return nil, err
+	}
+	return issue, nil
+}
+
+// claimOutcome answers a claim that did not write: the actor already holds the issue (idempotent success),
+// or it is held by someone else (conflict). A nil issue means it must be read again.
+func (s *IssueService) claimOutcome(ctx context.Context, id, actorID uuid.UUID, issue *domain.Issue) (*domain.Issue, error) {
+	if issue == nil {
+		current, err := s.repo.FindByID(ctx, id)
+		if err != nil {
+			return nil, err
+		}
+		issue = current
+	}
+	if issue.AssigneeID != nil && *issue.AssigneeID == actorID {
+		return issue, nil
+	}
+	return nil, domain.ErrAlreadyAssigned
 }
 
 // recordAssigneeChange stores the history entry of an assignee change. It writes nothing if
