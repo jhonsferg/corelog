@@ -43,19 +43,19 @@ const SPRINT_V2_MESSAGES = defineMessages(
 export function sprintErrorMessage(error: ApiError): string {
   switch (error.code) {
     case 'sprint.already_active':
-      return SPRINT_V2_MESSAGES.alreadyActive[currentLanguage()];
+      return SPRINT_V2_MESSAGES[currentLanguage()].alreadyActive;
     case 'sprint.empty':
-      return SPRINT_V2_MESSAGES.empty[currentLanguage()];
+      return SPRINT_V2_MESSAGES[currentLanguage()].empty;
     case 'sprint.closed':
-      return SPRINT_V2_MESSAGES.closed[currentLanguage()];
+      return SPRINT_V2_MESSAGES[currentLanguage()].closed;
     case 'sprint.not_planned':
-      return SPRINT_V2_MESSAGES.notPlanned[currentLanguage()];
+      return SPRINT_V2_MESSAGES[currentLanguage()].notPlanned;
     case 'project.archived':
-      return SPRINT_V2_MESSAGES.archived[currentLanguage()];
+      return SPRINT_V2_MESSAGES[currentLanguage()].archived;
     default:
-      if (error.status === 403) return SPRINT_V2_MESSAGES.forbidden[currentLanguage()];
+      if (error.status === 403) return SPRINT_V2_MESSAGES[currentLanguage()].forbidden;
       if (error.status === 422 && error.details[0]?.message) return error.details[0].message;
-      return SPRINT_V2_MESSAGES.failed[currentLanguage()];
+      return SPRINT_V2_MESSAGES[currentLanguage()].failed;
   }
 }
 
