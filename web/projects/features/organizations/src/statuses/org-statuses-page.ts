@@ -37,7 +37,7 @@ import { FieldControl, FieldRow } from '@corelog/ui/field-row';
 import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
 import { PageContainer } from '@corelog/ui/page-container';
 import { PageHeader, PageHeaderActions } from '@corelog/ui/page-header';
-import { SelectField } from '@corelog/ui/select-field';
+import { SelectField, type SelectFieldOption } from '@corelog/ui/select-field';
 import { Section } from '@corelog/ui/section';
 import { AppTooltip } from '@corelog/ui/tooltip';
 import { Button } from 'primeng/button';
