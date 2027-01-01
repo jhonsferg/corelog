@@ -13,6 +13,9 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { injectMessages } from '@corelog/core';
+
+import { SIDE_PANEL_MESSAGES } from './side-panel.messages';
 
 export type SidePanelSize = 'md' | 'lg';
 
@@ -40,6 +43,7 @@ let openPanels = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SidePanel implements OnDestroy {
+  protected readonly t = injectMessages(SIDE_PANEL_MESSAGES);
   private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
