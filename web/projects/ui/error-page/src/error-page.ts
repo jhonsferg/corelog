@@ -1,34 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { injectMessages } from '@corelog/core';
 import { EmptyIllustration, type StateImage } from '@corelog/ui/empty-illustration';
 import { Button } from 'primeng/button';
 
+import { ERROR_PAGE_MESSAGES } from './error-page.messages';
+
 export type ErrorPageVariant = 403 | 404 | 500;
 
-type VariantCopy = {
-  readonly title: string;
-  readonly description: string;
-  /** Photograph shown above the text. */
-  readonly image: StateImage;
-};
-
-const COPY: Record<ErrorPageVariant, VariantCopy> = {
-  403: {
-    title: 'No tienes acceso a esta página',
-    description:
-      'Tu cuenta no tiene permiso para ver este contenido. Pide acceso a un administrador de la organización.',
-    image: 'error-403',
-  },
-  404: {
-    title: 'No encontramos esta página',
-    description: 'La dirección no existe o el contenido se ha movido o eliminado.',
-    image: 'error-404',
-  },
-  500: {
-    title: 'Algo salió mal',
-    description: 'No se pudo cargar esta página. Inténtalo de nuevo o vuelve al inicio.',
-    image: 'error-500',
-  },
+/** Photograph of each variant. */
+const IMAGES: Record<ErrorPageVariant, StateImage> = {
+  403: 'error-403',
+  404: 'error-404',
+  500: 'error-500',
 };
 
 /**
@@ -43,6 +27,8 @@ const COPY: Record<ErrorPageVariant, VariantCopy> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ErrorPage {
+  protected readonly t = injectMessages(ERROR_PAGE_MESSAGES);
+
   readonly variant = input.required<ErrorPageVariant>();
   /** Replaces the default Spanish title for the variant. */
   readonly title = input<string>();
@@ -56,6 +42,6 @@ export class ErrorPage {
   readonly image = input<StateImage>();
   readonly retry = output<void>();
 
-  protected readonly copy = computed(() => COPY[this.variant()]);
-  protected readonly art = computed(() => this.image() ?? this.copy().image);
+  protected readonly copy = computed(() => this.t().copy[this.variant()]);
+  protected readonly art = computed(() => this.image() ?? IMAGES[this.variant()]);
 }
