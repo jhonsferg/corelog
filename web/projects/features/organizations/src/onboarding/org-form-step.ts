@@ -19,6 +19,7 @@ import {
   isValidOrgSlug,
   orgCreateErrorMessage,
   slugFromName,
+  ORG_CREATE_ERROR_MESSAGES,
 } from '@corelog/core';
 import { FieldControl, FieldRow } from '@corelog/ui/field-row';
 
@@ -43,6 +44,7 @@ export class OrgFormStep {
   readonly back = output<void>();
 
   protected readonly t = injectMessages(ORG_FORM_STEP_MESSAGES);
+  private readonly createErrorTexts = injectMessages(ORG_CREATE_ERROR_MESSAGES);
   protected readonly submitting = signal(false);
   protected readonly formError = signal<string | null>(null);
   protected readonly submitted = signal(false);
@@ -127,7 +129,7 @@ export class OrgFormStep {
             this.form.controls.slug.setErrors({ server: this.t().slugReserved });
             return;
           }
-          this.formError.set(orgCreateErrorMessage(error));
+          this.formError.set(orgCreateErrorMessage(error, this.createErrorTexts()));
         },
       });
   }
