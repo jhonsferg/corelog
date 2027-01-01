@@ -24,8 +24,7 @@ export const COMMAND_PALETTE_MESSAGES = defineMessages(
     minChars: (count: number) =>
       `Escribe al menos ${count} caracteres para buscar proyectos e incidencias.`,
     noResults: 'Sin resultados',
-    noResultsFor: (term: string) =>
-      `No encontramos nada para «${term}». Prueba con otra palabra.`,
+    noResultsFor: (term: string) => `No encontramos nada para «${term}». Prueba con otra palabra.`,
     searchAll: (term: string) => `Ver todos los resultados de «${term}»`,
     navigate: 'Navegar',
     open: 'Abrir',
@@ -51,8 +50,7 @@ export const COMMAND_PALETTE_MESSAGES = defineMessages(
     loading: 'Searching…',
     searchFailed: 'Search failed. Try again.',
     retry: 'Retry',
-    minChars: (count: number) =>
-      `Type at least ${count} characters to search projects and issues.`,
+    minChars: (count: number) => `Type at least ${count} characters to search projects and issues.`,
     noResults: 'No results',
     noResultsFor: (term: string) => `No matches for «${term}». Try another word.`,
     searchAll: (term: string) => `View all results for «${term}»`,
