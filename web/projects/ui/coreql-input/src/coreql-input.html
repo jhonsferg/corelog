@@ -12,12 +12,12 @@
       spellcheck="false"
       autocomplete="off"
       autocapitalize="none"
-      [attr.aria-label]="ariaLabel()"
+      [attr.aria-label]="ariaLabel() ?? t().ariaLabel"
       [attr.aria-controls]="open() ? id + '-list' : null"
       [attr.aria-activedescendant]="activeId()"
       [attr.aria-invalid]="problems().length > 0"
       [attr.aria-describedby]="problems().length > 0 ? id + '-problems' : null"
-      [placeholder]="placeholder()"
+      [placeholder]="placeholder() ?? t().placeholder"
       [value]="value()"
       (input)="onInput($event)"
       (keydown)="onKeyDown($event)"
@@ -36,7 +36,12 @@
     [cdkConnectedOverlayViewportMargin]="8"
     (detach)="onDetach()"
   >
-    <ul class="coreql-input__list" role="listbox" [id]="id + '-list'" aria-label="Sugerencias">
+    <ul
+      class="coreql-input__list"
+      role="listbox"
+      [id]="id + '-list'"
+      [attr.aria-label]="t().suggestions"
+    >
       @for (item of suggestions(); track item.label + item.kind; let index = $index) {
         <li
           role="option"
@@ -66,12 +71,12 @@
           <span class="coreql-input__problem-text">
             {{ problem.message }}
             <span class="coreql-input__problem-position"
-              >(posición {{ problem.position + 1 }})</span
+              >({{ t().position }} {{ problem.position + 1 }})</span
             >
           </span>
           @for (fix of problem.suggestions; track fix) {
             <button type="button" class="coreql-input__fix" (click)="applyFix(problem, fix)">
-              Usar «{{ fix }}»
+              {{ t().useFix(fix) }}
             </button>
           }
         </li>
