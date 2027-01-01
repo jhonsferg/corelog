@@ -44,7 +44,8 @@ func TestNewTokenIsRandomAndHashIsStable(t *testing.T) {
 	if len(a) != 43 || a == b {
 		t.Fatalf("tokens must be 256 bit random values: %q %q", a, b)
 	}
-	if domain.HashToken(a) != domain.HashToken(a) || domain.HashToken(a) == a {
+	first, second := domain.HashToken(a), domain.HashToken(a)
+	if first != second || first == a {
 		t.Fatal("the digest is stable and is not the token")
 	}
 }
@@ -66,7 +67,7 @@ func TestProfileRules(t *testing.T) {
 	}
 	for _, c := range cases {
 		err := c.profile.Check(c.provider)
-		if !errors.Is(err, c.want) && !(err == nil && c.want == nil) {
+		if !errors.Is(err, c.want) && (err != nil || c.want != nil) {
 			t.Fatalf("%s: got %v, want %v", c.name, err, c.want)
 		}
 	}
