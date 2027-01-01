@@ -8,12 +8,19 @@ import { asApiError } from '../utils/api-error';
 import { sessionIdOfToken } from '../utils/session-token';
 import { AsyncState } from './async-state';
 import { resetOnLogout } from './session-scoped';
+import { currentLanguage, defineMessages } from '../i18n/language.service';
 
 /** Interval of the unread counter refresh. */
 export const NOTIFICATION_POLL_INTERVAL_MS = 30_000;
 
-const MESSAGE_PREFERENCE_SAVED_ON = 'Avisos en la aplicación activados';
-const MESSAGE_PREFERENCE_SAVED_OFF = 'Avisos en la aplicación desactivados';
+const MESSAGE_PREFERENCE_SAVED_ON = defineMessages(
+  'Avisos en la aplicación activados',
+  'In-app notices turned on',
+);
+const MESSAGE_PREFERENCE_SAVED_OFF = defineMessages(
+  'Avisos en la aplicación desactivados',
+  'In-app notices turned off',
+);
 
 /** Ids remembered to drop a notification that arrives twice (live event and replay or list). */
 const SEEN_LIMIT = 200;
@@ -171,7 +178,9 @@ export class NotificationStore {
       next: (saved) => {
         this.inAppState.set(saved.inApp);
         this.preferenceStatusState.set(
-          saved.inApp ? MESSAGE_PREFERENCE_SAVED_ON : MESSAGE_PREFERENCE_SAVED_OFF,
+          saved.inApp
+            ? MESSAGE_PREFERENCE_SAVED_ON[currentLanguage()]
+            : MESSAGE_PREFERENCE_SAVED_OFF[currentLanguage()],
         );
       },
       error: (error: unknown) => {
