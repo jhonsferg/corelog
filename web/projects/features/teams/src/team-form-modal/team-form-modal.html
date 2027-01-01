@@ -64,10 +64,10 @@
 
 <app-confirm-modal
   [open]="discardOpen()"
-  [title]="unsavedTitle"
-  [description]="unsavedDescription"
-  [confirmText]="unsavedConfirm"
-  [cancelText]="unsavedCancel"
+  [title]="unsavedTitle()"
+  [description]="unsavedDescription()"
+  [confirmText]="unsavedConfirm()"
+  [cancelText]="unsavedCancel()"
   (confirmed)="discard()"
   (cancelled)="discardOpen.set(false)"
 />
