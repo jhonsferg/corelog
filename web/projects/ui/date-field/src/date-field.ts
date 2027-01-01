@@ -8,8 +8,10 @@ import {
   signal,
 } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { injectMessages } from '@corelog/core';
 import { DatePicker } from 'primeng/datepicker';
 
+import { DATE_FIELD_MESSAGES } from './date-field.messages';
 import { parseIsoDate, toIsoDate } from './date-value';
 
 /**
@@ -30,13 +32,15 @@ import { parseIsoDate, toIsoDate } from './date-value';
   ],
 })
 export class DateField implements ControlValueAccessor {
+  protected readonly t = injectMessages(DATE_FIELD_MESSAGES);
   /** Id of the native input, so a label can point at it (use the `controlId` of `app-field-row`). */
   readonly inputId = input<string>();
   /** Accessible name when there is no visible label. */
   readonly ariaLabel = input<string>();
   /** Id of the visible label element. */
   readonly ariaLabelledBy = input<string>();
-  readonly placeholder = input('dd/mm/aaaa');
+  /** Hint shown while the field is empty; the language's format hint when not given. */
+  readonly placeholder = input<string>();
   /** Earliest selectable day, ISO `yyyy-MM-dd`. */
   readonly min = input<string | null>(null);
   /** Latest selectable day, ISO `yyyy-MM-dd`. */
@@ -54,6 +58,7 @@ export class DateField implements ControlValueAccessor {
 
   protected readonly date = signal<Date | null>(null);
   protected readonly formDisabled = signal(false);
+  protected readonly shownPlaceholder = computed(() => this.placeholder() ?? this.t().placeholder);
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   protected readonly minDate = computed(() => parseIsoDate(this.min()));
   protected readonly maxDate = computed(() => parseIsoDate(this.max()));

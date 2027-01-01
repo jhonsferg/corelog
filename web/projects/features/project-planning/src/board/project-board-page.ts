@@ -32,11 +32,13 @@ import {
   CurrentProjectStore,
   IssueStore,
   NotificationService,
+  OrganizationStore,
   PROJECT_MOBILE_QUERY,
   SprintPlanStore,
   UNMAPPED_COLUMN_ID,
   adjacentColumnId,
   asApiError,
+  connectLiveReload,
   dropNeighbors,
   boardSettingsErrorMessage,
   injectMessages,
@@ -130,6 +132,9 @@ export class ProjectBoardPage {
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
+  private readonly organizations = inject(OrganizationStore);
+  /** A card drag in progress: a live reload of the board waits for it. */
+  private dragging = false;
 
   protected readonly isMobile = this.breakpoints.matches(PROJECT_MOBILE_QUERY);
   protected readonly view = this.store.view.value;
@@ -262,6 +267,28 @@ export class ProjectBoardPage {
       const request = this.store.inputRequest();
       if (request) untracked(() => this.openTransitionDialog(request.cardId, request.transitionId));
     });
+    // Changes of the project's issues, or of this board, read the board again in the background.
+    const organizationId = this.organizations.currentOrgId();
+    if (organizationId) {
+      connectLiveReload({
+        organizationId,
+        relevant: (change) =>
+          (change.type.startsWith('issue.') && change.projectId === this.current.projectId()) ||
+          (change.type === 'kanban.board_changed' && change.boardId === this.store.boardId()),
+        reload: () => this.store.refresh(),
+        busy: () =>
+          this.dragging || this.store.busy() || this.store.moving() || this.store.refreshing(),
+      });
+    }
+  }
+
+  /** A card drag started or ended. A live reload waits while the user drags. */
+  protected dragStarted(): void {
+    this.dragging = true;
+  }
+
+  protected dragEnded(): void {
+    this.dragging = false;
   }
 
   protected targetsOf(columnId: string): readonly KanbanMoveTarget[] {

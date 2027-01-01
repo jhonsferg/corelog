@@ -36,6 +36,7 @@ const SETTINGS_SECTION_KEYS: readonly {
   { path: 'workflow', icon: 'pi pi-sitemap' },
   { path: 'notifications', icon: 'pi pi-bell' },
   { path: 'automation', icon: 'pi pi-bolt' },
+  { path: 'integrations', icon: 'pi pi-link' },
   { path: 'import', icon: 'pi pi-upload' },
   { path: 'export', icon: 'pi pi-download' },
   { path: 'danger', icon: 'pi pi-exclamation-triangle', danger: true },

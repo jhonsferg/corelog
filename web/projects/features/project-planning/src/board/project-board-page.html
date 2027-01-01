@@ -162,6 +162,8 @@
                               [cdkDragData]="card"
                               [cdkDragDisabled]="dragDisabled()"
                               [class.board-cell__item--draggable]="!dragDisabled()"
+                              (cdkDragStarted)="dragStarted()"
+                              (cdkDragEnded)="dragEnded()"
                             >
                               <app-kanban-card
                                 [card]="card"

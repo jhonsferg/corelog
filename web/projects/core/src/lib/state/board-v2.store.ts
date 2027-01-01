@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Observable, Subscription, catchError, switchMap, tap, throwError } from 'rxjs';
+import { Observable, Subscription, catchError, finalize, switchMap, tap, throwError } from 'rxjs';
 
 import type { ApiError } from '../models/api-error.model';
 import type {
@@ -154,6 +154,7 @@ export class BoardViewStore {
   private readonly inputRequestState = signal<BoardMoveInputRequest | null>(null);
   private readonly busyState = signal(false);
   private readonly refreshingState = signal(false);
+  private readonly movesPendingState = signal(0);
 
   readonly boards = new AsyncState<BoardSummary[]>();
   readonly view = new AsyncState<BoardView>();
@@ -173,6 +174,8 @@ export class BoardViewStore {
   readonly busy = this.busyState.asReadonly();
   /** The view is being read again behind the board shown. */
   readonly refreshing = this.refreshingState.asReadonly();
+  /** A card move is on its way to the server. */
+  readonly moving = computed(() => this.movesPendingState() > 0);
 
   /** What column headers add up: the person's choice, else the board's setting. */
   readonly estimation = computed<BoardEstimation>(
@@ -323,20 +326,24 @@ export class BoardViewStore {
       swimlane: options.swimlaneId || undefined,
       transitionId: options.transitionId,
     };
-    this.api.moveCard(boardId, cardId, input).subscribe({
-      next: (result) => {
-        const card = this.findCard(cardId);
-        this.announcementState.set(
-          `${card?.key ?? 'Incidencia'} movida a ${this.columnName(columnId)}`,
-        );
-        if (result.wip?.exceeded) this.wipWarningState.set(MESSAGES[currentLanguage()].wipOver);
-        this.refresh();
-      },
-      error: (raw: unknown) => {
-        this.view.set(snapshot);
-        this.handleMoveError(asApiError(raw), cardId, columnId, options);
-      },
-    });
+    this.movesPendingState.update((count) => count + 1);
+    this.api
+      .moveCard(boardId, cardId, input)
+      .pipe(finalize(() => this.movesPendingState.update((count) => count - 1)))
+      .subscribe({
+        next: (result) => {
+          const card = this.findCard(cardId);
+          this.announcementState.set(
+            `${card?.key ?? 'Incidencia'} movida a ${this.columnName(columnId)}`,
+          );
+          if (result.wip?.exceeded) this.wipWarningState.set(MESSAGES[currentLanguage()].wipOver);
+          this.refresh();
+        },
+        error: (raw: unknown) => {
+          this.view.set(snapshot);
+          this.handleMoveError(asApiError(raw), cardId, columnId, options);
+        },
+      });
   }
 
   /** Repeats a move with the transition the person picked among the candidates. */

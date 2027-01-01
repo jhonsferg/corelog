@@ -24,7 +24,7 @@ import { Popover } from 'primeng/popover';
 import { Select } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 
-import { injectMessages } from '@corelog/core';
+import { currentLanguage, injectMessages } from '@corelog/core';
 import { BulkAction, BulkBar } from '@corelog/ui/bulk-bar';
 import { EmptyState } from '@corelog/ui/empty-state';
 import { ErrorState } from '@corelog/ui/error-state';
@@ -163,7 +163,10 @@ function compareCells(a: unknown, b: unknown): number {
   if (typeof a === 'number' && typeof b === 'number') {
     return a - b;
   }
-  return String(a).localeCompare(String(b), 'es', { numeric: true, sensitivity: 'base' });
+  return String(a).localeCompare(String(b), currentLanguage(), {
+    numeric: true,
+    sensitivity: 'base',
+  });
 }
 
 /**

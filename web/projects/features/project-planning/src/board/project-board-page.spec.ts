@@ -5,6 +5,8 @@ import {
   BacklogV2ApiService,
   BoardV2ApiService,
   BoardView,
+  OrganizationStore,
+  OrganizationStream,
   ProjectApiService,
   SessionService,
   SprintV2ApiService,
@@ -70,6 +72,9 @@ async function renderPage(options: Options = {}) {
       { provide: ProjectApiService, useValue: projectApi },
       { provide: SprintV2ApiService, useValue: { list: vi.fn(() => of([sprintOf('1')])) } },
       { provide: BacklogV2ApiService, useValue: { get: vi.fn(() => NEVER) } },
+      // The live changes are not under test here: the organization stream never emits.
+      { provide: OrganizationStore, useValue: { currentOrgId: () => 'org-1' } },
+      { provide: OrganizationStream, useValue: { watch: () => NEVER } },
     ],
   });
   const harness = await RouterTestingHarness.create(boardPath);

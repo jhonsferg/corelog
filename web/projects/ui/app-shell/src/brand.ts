@@ -1,3 +1,6 @@
+import { currentLanguage } from '@corelog/core';
+import { NAV_MESSAGES } from './navigation.messages';
+
 /** Logo of the product and the place it links to. Apps can replace it through the `brand` input. */
 export interface ShellBrand {
   /** Route of the logo link. */
@@ -13,7 +16,10 @@ export interface ShellBrand {
 
 export const DEFAULT_SHELL_BRAND: ShellBrand = {
   homePath: '/issues',
-  ariaLabel: 'CoreLog, ir a incidencias',
+  // Read on each access, so the default name of the logo follows the language.
+  get ariaLabel(): string {
+    return NAV_MESSAGES[currentLanguage()].shell.brandHome;
+  },
   iconSrc: '/brand/corelog-icon-64.png',
   iconSrcset: '/brand/corelog-icon-64.png 64w, /brand/corelog-icon-128.png 128w',
   bannerSrc: '/brand/corelog-banner-480.png',

@@ -21,6 +21,7 @@ import {
   CatalogStore,
   IssueTransition,
   OrganizationStore,
+  currentLanguage,
   injectMessages,
   useOrgMembersById,
 } from '@corelog/core';
@@ -132,7 +133,7 @@ export class TransitionDialog {
   );
   protected readonly users = computed<PickableUser[]>(() =>
     Array.from(this.members.members(), ([id, member]) => ({ id, name: member.name })).sort((a, b) =>
-      a.name.localeCompare(b.name, 'es'),
+      a.name.localeCompare(b.name, currentLanguage()),
     ),
   );
 
