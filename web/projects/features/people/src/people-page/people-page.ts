@@ -19,6 +19,7 @@ import {
   OrgRole,
   PeopleApiService,
   PeopleMember,
+  DIRECTORY_ERROR_MESSAGES,
 } from '@corelog/core';
 import {
   DataTable,
@@ -65,6 +66,7 @@ export class PeoplePage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   protected readonly t = injectMessages(PEOPLE_PAGE_MESSAGES);
+  private readonly directoryTexts = injectMessages(DIRECTORY_ERROR_MESSAGES);
 
   protected readonly orgId = computed(() => this.organizations.currentOrg()?.id ?? null);
   protected readonly subtitle = computed(() => {
@@ -89,7 +91,7 @@ export class PeoplePage {
   protected readonly loading = computed(() => this.directory.isLoading());
   protected readonly errorMessage = computed(() => {
     const error = this.directory.error();
-    return error ? describeDirectoryError(error) : null;
+    return error ? describeDirectoryError(error, this.directoryTexts()) : null;
   });
   protected readonly ready = computed(() => !this.loading() && this.errorMessage() === null);
   protected readonly visible = computed<PeopleMember[]>(() => {
