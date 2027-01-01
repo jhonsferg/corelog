@@ -92,7 +92,7 @@ func (f *authzFixture) call(method, target, token string, body any) (int, []byte
 		req.Header.Set("Authorization", "Bearer "+token)
 	}
 	// The live streams never end by themselves: the audit only needs its status line.
-	if strings.Contains(target, "/notifications/stream") || strings.Contains(target, "/chat/stream") || (strings.Contains(target, "/organizations/") && strings.HasSuffix(target, "/stream")) {
+	if strings.Contains(target, "/notifications/stream") || strings.Contains(target, "/chat/stream") || isOrgStream(target) {
 		ctx, cancel := context.WithTimeout(req.Context(), 300*time.Millisecond)
 		defer cancel()
 		req = req.WithContext(ctx)
@@ -319,4 +319,10 @@ func (f *authzFixture) seedOrg(m map[string]string, org, actor, word string) {
 	f.set(m, "status", f.create("status", actor, http.MethodPost, base+"/statuses", map[string]any{"name": word + " estado", "category": "todo"}))
 	f.set(m, "issuetype", f.create("issuetype", actor, http.MethodPost, base+"/issue-types", map[string]any{"name": word + " tipo", "icon": "task", "color": "blue"}))
 	f.set(m, "customfield", f.create("customfield", actor, http.MethodPost, base+"/custom-fields", map[string]any{"name": word + " campo", "type": "text"}))
+}
+
+// isOrgStream reports whether the target is the change stream of an organization, with or without a query.
+func isOrgStream(target string) bool {
+	path, _, _ := strings.Cut(target, "?")
+	return strings.Contains(path, "/organizations/") && strings.HasSuffix(path, "/stream")
 }
