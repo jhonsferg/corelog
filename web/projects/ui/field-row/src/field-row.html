@@ -8,9 +8,9 @@
       <span>{{ label() }}</span>
       @if (required()) {
         <span class="field-row__required" aria-hidden="true">*</span>
-        <span class="field-row__sr"> (obligatorio)</span>
+        <span class="field-row__sr">{{ t().requiredLabel }}</span>
       } @else if (optional()) {
-        <span class="field-row__optional">(opcional)</span>
+        <span class="field-row__optional">{{ t().optionalLabel }}</span>
       }
     </label>
   </div>
