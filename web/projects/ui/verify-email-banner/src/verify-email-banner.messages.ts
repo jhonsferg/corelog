@@ -21,8 +21,7 @@ export const VERIFY_EMAIL_BANNER_MESSAGES = defineMessages(
     closeLabel: 'Close the verification notice',
     title: 'Verify your email',
     unconfirmed: "You haven't confirmed",
-    restriction:
-      'Until you confirm it, you cannot recover your password or receive email notices.',
+    restriction: 'Until you confirm it, you cannot recover your password or receive email notices.',
     sending: 'Sending...',
     resend: 'Resend email',
     sentOk: 'We sent you an email with the link. Check your inbox.',
