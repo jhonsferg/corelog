@@ -7,8 +7,11 @@ import {
   IssueTransition,
   NotificationService,
   asApiError,
+  injectMessages,
   transitionErrorMessage,
 } from '@corelog/core';
+
+import { TRANSITION_RUNNER_MESSAGES } from './transition-runner.messages';
 
 import { TransitionDialog, TransitionDialogValue } from './transition-dialog';
 
@@ -25,6 +28,7 @@ import { TransitionDialog, TransitionDialogValue } from './transition-dialog';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TransitionRunner {
+  protected readonly t = injectMessages(TRANSITION_RUNNER_MESSAGES);
   private readonly store = inject(IssueStore);
   private readonly notify = inject(NotificationService);
 
@@ -99,7 +103,7 @@ export class TransitionRunner {
           this.open.set(false);
           this.pending.set(null);
           this.notify.success(
-            `Estado cambiado a «${issue.workflowStatus?.name ?? transition.to.name}»`,
+            this.t().statusChanged(issue.workflowStatus?.name ?? transition.to.name),
           );
           this.finished.emit(issue);
         },
