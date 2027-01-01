@@ -308,6 +308,30 @@ func (h *Handler) Assign(w http.ResponseWriter, r *http.Request) {
 	h.writeIssue(w, r, http.StatusOK, issue)
 }
 
+// Claim assigns the issue to the caller when it has no assignee. It takes no body.
+func (h *Handler) Claim(w http.ResponseWriter, r *http.Request) {
+	actorID, ok := appmw.UserIDFromContext(r.Context())
+	if !ok {
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authenticated"))
+		return
+	}
+
+	id, err := h.issueRef(r, "id")
+	if err != nil {
+		httpresponse.Error(w, err)
+		return
+	}
+
+	globalRole, _ := appmw.RoleFromContext(r.Context())
+	issue, err := h.service.Claim(r.Context(), id, actorID, globalRole)
+	if err != nil {
+		httpresponse.Error(w, err)
+		return
+	}
+
+	h.writeIssue(w, r, http.StatusOK, issue)
+}
+
 func (h *Handler) UpdateMetadata(w http.ResponseWriter, r *http.Request) {
 	actorID, ok := appmw.UserIDFromContext(r.Context())
 	if !ok {
