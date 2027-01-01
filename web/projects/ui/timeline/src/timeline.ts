@@ -12,9 +12,12 @@ import {
   TimelineScale,
   barGeometry,
   computeDependencyPaths,
+  injectMessages,
   packLanes,
 } from '@corelog/core';
 import { AppTooltip } from '@corelog/ui/tooltip';
+
+import { TIMELINE_MESSAGES } from './timeline.messages';
 
 export type TimelineCategory = 'todo' | 'in_progress' | 'done';
 
@@ -83,6 +86,7 @@ interface PlacedBand {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Timeline {
+  protected readonly t = injectMessages(TIMELINE_MESSAGES);
   readonly rows = input.required<readonly TimelineRow[]>();
   readonly scale = input.required<TimelineScale>();
   readonly bands = input<readonly TimelineBand[]>([]);
