@@ -3,7 +3,7 @@ import { Button } from 'primeng/button';
 import {
   InvitationCreated,
   NotificationService,
-  ROLE_LABELS,
+  ROLE_LABEL_MESSAGES,
   OrgRole,
   injectMessages,
 } from '@corelog/core';
@@ -32,9 +32,10 @@ export class InviteLinksPanel {
   readonly dismissed = output<void>();
 
   protected readonly t = injectMessages(INVITE_LINKS_PANEL_MESSAGES);
+  private readonly roleLabels = injectMessages(ROLE_LABEL_MESSAGES);
 
   protected roleLabel(role: OrgRole): string {
-    return ROLE_LABELS[role];
+    return this.roleLabels()[role];
   }
 
   protected async copy(url: string): Promise<void> {
