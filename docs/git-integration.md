@@ -143,3 +143,12 @@ sequenceDiagram
     API->>DB: issue project, then links of the issue
     API-->>Admin: links (kind, ref, title, url)
 ```
+
+## From the app
+
+A project manager opens **Settings > Integrations** in the project (`/projects/{key}/settings/integrations`).
+The page lists the connections of the project. **New connection** asks for the provider and a name, then
+shows the webhook URL and the secret with copy buttons and the setup steps for that provider. The secret stays
+on screen until the person confirms they copied it, and it is never shown again. Deleting a connection asks for
+confirmation; its deliveries and links go with it. Other project members see a notice instead of the list, and
+an archived project shows the connections read only.
