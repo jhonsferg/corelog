@@ -16,6 +16,7 @@ import {
   canManageOrg,
   catalogErrorMessage,
   injectMessages,
+  CATALOG_ERROR_MESSAGES,
 } from '@corelog/core';
 import { ErrorState } from '@corelog/ui/error-state';
 import { LoadingSkeleton } from '@corelog/ui/loading-skeleton';
@@ -63,6 +64,7 @@ export class OrgCatalogsPage {
 
   protected readonly t = injectMessages(ORG_CATALOGS_PAGE_MESSAGES);
   private readonly catalogTexts = injectMessages(CATALOG_COPY_MESSAGES);
+  private readonly catalogErrorTexts = injectMessages(CATALOG_ERROR_MESSAGES);
 
   protected readonly tabs = computed(() =>
     CATALOG_ORDER.map((kind) => catalogCopy(kind, this.catalogTexts())),
@@ -166,7 +168,7 @@ export class OrgCatalogsPage {
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.formError.set(catalogErrorMessage(error, this.t().saveFallback));
+        this.formError.set(catalogErrorMessage(error, this.t().saveFallback, this.catalogErrorTexts()));
       },
     });
   }
@@ -181,7 +183,7 @@ export class OrgCatalogsPage {
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.listError.set(catalogErrorMessage(error, this.t().reorderFallback));
+        this.listError.set(catalogErrorMessage(error, this.t().reorderFallback, this.catalogErrorTexts()));
       },
     });
   }
@@ -197,7 +199,7 @@ export class OrgCatalogsPage {
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.listError.set(catalogErrorMessage(error, this.t().defaultFallback));
+        this.listError.set(catalogErrorMessage(error, this.t().defaultFallback, this.catalogErrorTexts()));
       },
     });
   }
@@ -227,7 +229,7 @@ export class OrgCatalogsPage {
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.deleteError.set(catalogErrorMessage(error, this.t().deleteFallback));
+        this.deleteError.set(catalogErrorMessage(error, this.t().deleteFallback, this.catalogErrorTexts()));
       },
     });
   }
