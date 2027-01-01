@@ -8,6 +8,7 @@ import {
   AuthStore,
   AvatarApiService,
   CountryStore,
+  FederationApiService,
   NotificationApiService,
   PeopleApiService,
   ThemeService,
@@ -155,6 +156,15 @@ function setup(): Mocks {
         },
       },
       { provide: AccountSecurityApiService, useValue: mocks.security },
+      {
+        provide: FederationApiService,
+        useValue: {
+          identities: () => of({ passwordSet: true, identities: [] }),
+          providers: () => of({ password: true, providers: [] }),
+          link: () => of('https://provider.example/consent'),
+          unlink: () => of(undefined),
+        },
+      },
       { provide: NotificationApiService, useValue: mocks.notifications },
       { provide: ThemeService, useValue: mocks.theme },
       {
