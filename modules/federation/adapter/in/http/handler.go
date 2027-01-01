@@ -339,7 +339,8 @@ func (h *Handler) LinkStart(w http.ResponseWriter, r *http.Request) {
 		httpresponse.Error(w, domain.ErrProviderDisabled)
 		return
 	}
-	res, err := h.svc.Start(r.Context(), usecase.StartInput{Provider: provider, LinkUserID: &userID})
+	sessionID, _ := appmw.SessionIDFromContext(r.Context())
+	res, err := h.svc.Start(r.Context(), usecase.StartInput{Provider: provider, LinkUserID: &userID, LinkSessionID: sessionID})
 	if err != nil {
 		httpresponse.Error(w, err)
 		return
