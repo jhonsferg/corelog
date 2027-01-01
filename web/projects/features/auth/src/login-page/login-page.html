@@ -70,10 +70,7 @@
         <app-auth-alert tone="info" data-testid="login-session-closed">{{ notice }}</app-auth-alert>
       }
       @if (federatedNotice(); as message) {
-        <app-auth-alert
-          tone="error"
-          data-testid="login-federated-error"
-        >
+        <app-auth-alert tone="error" data-testid="login-federated-error">
           {{ message }}
         </app-auth-alert>
       }
