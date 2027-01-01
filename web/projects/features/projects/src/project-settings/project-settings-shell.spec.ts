@@ -36,6 +36,7 @@ describe('ProjectSettingsShell', () => {
       'Flujo de trabajo',
       'Notificaciones',
       'Automatización',
+      'Integraciones',
       'Importar',
       'Exportar',
       'Zona de peligro',
@@ -49,7 +50,7 @@ describe('ProjectSettingsShell', () => {
     expect(element.querySelector('[data-testid="settings-readonly"]')?.textContent).toContain(
       'Solo lectura',
     );
-    expect(element.querySelectorAll('a')).toHaveLength(14);
+    expect(element.querySelectorAll('a')).toHaveLength(15);
   });
 
   it('shows the forbidden state to viewers', async () => {
