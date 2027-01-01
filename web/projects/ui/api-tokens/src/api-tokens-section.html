@@ -35,11 +35,7 @@
     </label>
 
     @if (status() === 'error') {
-      <app-error-state
-        [message]="t().loadError"
-        [canRetry]="true"
-        (retry)="load()"
-      />
+      <app-error-state [message]="t().loadError" [canRetry]="true" (retry)="load()" />
     } @else if (status() === 'loading') {
       <app-loading-skeleton variant="detail" [rows]="3" />
     } @else if (tokens().length === 0) {
@@ -52,10 +48,7 @@
           height="320"
           decoding="async"
         />
-        <app-empty-state
-          [title]="t().emptyTitle"
-          [description]="t().emptyDescription"
-        />
+        <app-empty-state [title]="t().emptyTitle" [description]="t().emptyDescription" />
       </div>
     } @else {
       <ul class="api-tokens__list" data-testid="token-list">
@@ -73,8 +66,9 @@
               <app-tone-tag [label]="scopeText(token)" tone="blue" />
             </div>
             <p class="api-tokens__prefix">
-              <span class="api-tokens__sr">{{ t().startsWith }}</span
-              ><code>{{ token.prefix }}…</code>
+              <span class="api-tokens__sr">{{ t().startsWith }}</span><code
+                >{{ token.prefix }}…</code
+              >
             </p>
             <dl class="api-tokens__dates">
               <div>
