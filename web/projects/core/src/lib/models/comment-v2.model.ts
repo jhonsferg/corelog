@@ -1,3 +1,24 @@
+import { currentLanguage, defineMessages } from '../i18n/language.service';
+/** Labels of the comment reactions, in Spanish and English. */
+export const COMMENT_REACTION_MESSAGES = defineMessages<Readonly<Record<string, string>>>(
+  {
+    thumbs_up: 'Me gusta',
+    heart: 'Me encanta',
+    tada: 'Celebrar',
+    eyes: 'Lo estoy mirando',
+    rocket: 'Genial',
+    check: 'Hecho',
+  },
+  {
+    thumbs_up: 'Like',
+    heart: 'Love it',
+    tada: 'Celebrate',
+    eyes: 'Looking at it',
+    rocket: 'Great',
+    check: 'Done',
+  },
+);
+
 /** The six reactions the API accepts, with the glyph and the Spanish name shown in the UI. */
 export const COMMENT_REACTIONS = [
   { key: 'thumbs_up', glyph: '\u{1F44D}', label: 'Me gusta' },
