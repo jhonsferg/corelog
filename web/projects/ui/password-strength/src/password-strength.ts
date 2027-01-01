@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { passwordLevelLabel, scorePassword } from '@corelog/core';
+import { injectMessages, scorePassword } from '@corelog/core';
+
+import { PASSWORD_STRENGTH_MESSAGES } from './password-strength.messages';
 
 /** Four-segment strength meter. The text is announced politely; colors come from tokens via data-level. */
 @Component({
@@ -13,10 +15,11 @@ export class PasswordStrength {
   /** One line: the meter and its text side by side, for forms with little vertical room. */
   readonly compact = input(false);
 
+  protected readonly t = injectMessages(PASSWORD_STRENGTH_MESSAGES);
   protected readonly segments = [1, 2, 3, 4];
   protected readonly level = computed(() => scorePassword(this.password()));
   protected readonly message = computed(() => {
-    const label = passwordLevelLabel(this.level());
-    return label ? `Seguridad de la contraseña: ${label}` : '';
+    const label = this.t().levels[this.level()];
+    return label ? this.t().strength(label) : '';
   });
 }
