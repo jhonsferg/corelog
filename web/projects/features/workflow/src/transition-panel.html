@@ -113,7 +113,7 @@
           (ngModelChange)="fieldInput.set($event)"
         />
         <datalist id="workflow-field-choices">
-          @for (option of fieldChoices; track option.value) {
+          @for (option of fieldChoices(); track option.value) {
             <option [value]="option.value">{{ option.label }}</option>
           }
         </datalist>
