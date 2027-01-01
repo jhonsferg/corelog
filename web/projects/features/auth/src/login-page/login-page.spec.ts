@@ -227,6 +227,12 @@ describe('LoginPage form behaviour', () => {
     expect(password?.type).toBe('password');
   });
 
+  it('keeps the language selector out of the sign-in form', () => {
+    const { el } = setup();
+    expect(el.querySelector('form app-language-switch')).toBeNull();
+    expect(el.querySelector('app-floating-controls [data-testid="language-toggle"]')).not.toBeNull();
+  });
+
   it('never shows the raw English API message', async () => {
     const { fixture, el, login } = setup();
     login.mockRejectedValue(apiError());
