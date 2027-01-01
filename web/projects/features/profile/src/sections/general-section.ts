@@ -20,6 +20,8 @@ import {
   profileFieldErrors,
   timezoneOptions,
   User,
+  PROFILE_ERROR_MESSAGES,
+  IDENTITY_ERROR_MESSAGES,
 } from '@corelog/core';
 import { Section } from '@corelog/ui/section';
 import { ToneTag } from '@corelog/ui/tone-tag';
@@ -51,6 +53,8 @@ export class ProfileGeneralSection {
   readonly dirty = model(false);
 
   protected readonly t = injectMessages(GENERAL_SECTION_MESSAGES);
+  private readonly profileErrorTexts = injectMessages(PROFILE_ERROR_MESSAGES);
+  private readonly identityTexts = injectMessages(IDENTITY_ERROR_MESSAGES);
   protected readonly isSaving = signal(false);
   protected readonly shownName = computed(() => this.user().displayName || this.user().name);
   protected readonly roleLabel = computed(() => this.t().roles[this.user().role]);
@@ -73,8 +77,8 @@ export class ProfileGeneralSection {
       this.notifications.success(this.t().saved);
     } catch (error) {
       if (
-        Object.keys(profileFieldErrors(error)).length === 0 &&
-        Object.keys(identityFieldErrors(error)).length === 0
+        Object.keys(profileFieldErrors(error, this.profileErrorTexts())).length === 0 &&
+        Object.keys(identityFieldErrors(error, this.identityTexts())).length === 0
       ) {
         this.notifications.error(messageOr(error, this.t().saveFailed));
       }
