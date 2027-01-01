@@ -164,8 +164,7 @@ export function asApiError(error: unknown): ApiError {
   return {
     status: 0,
     code: 'unknown',
-    message:
-      error instanceof Error && error.message ? error.message : apiErrorTexts().generic,
+    message: error instanceof Error && error.message ? error.message : apiErrorTexts().generic,
     details: [],
   };
 }
