@@ -10,9 +10,9 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ThemeService, injectMessages } from '@corelog/core';
+import { FloatingControls } from '@corelog/ui/floating-controls';
 import { HeroCarousel } from '@corelog/ui/hero-carousel';
 import { LegalDocumentDialog } from '@corelog/ui/legal-document-dialog';
-import { ThemeToggleFab } from '@corelog/ui/theme-toggle-fab';
 
 import { AUTH_LOGO } from './auth-brand';
 import { AUTH_HERO, type AuthHeroVariant } from './auth-hero';
@@ -42,14 +42,14 @@ export const AUTH_MOBILE_BACKGROUND = '/images/auth/auth-mobile-bg.webp';
 
 /**
  * Shared template for the access screens: dark by default and light when the visitor chose it (a floating button
- * switches the app theme), two panels that fill the viewport: a photo hero
+ * switches the app theme; another one, above it, switches the language), two panels that fill the viewport: a photo hero
  * (carousel, headline and subtitle) beside the form. On tablets the hero becomes a strip above the form; on
  * phones the hero is dropped and a background image goes behind the form instead. The optional switch link
  * ("already have an account?") is rendered under the form.
  */
 @Component({
   selector: 'app-auth-layout',
-  imports: [NgTemplateOutlet, RouterLink, HeroCarousel, LegalDocumentDialog, ThemeToggleFab],
+  imports: [NgTemplateOutlet, RouterLink, HeroCarousel, LegalDocumentDialog, FloatingControls],
   host: { '[attr.data-auth-theme]': 'authTheme()' },
   templateUrl: './auth-layout.html',
   styleUrl: './auth-layout.scss',
