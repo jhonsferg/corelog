@@ -13,6 +13,7 @@ import {
   ActivityEntry,
   ActivityFilter,
   AuthStore,
+  COMMENT_REACTION_MESSAGES,
   COMMENT_REACTIONS,
   CommentInternalRole,
   CommentReactionKey,
@@ -108,11 +109,14 @@ export class IssueConversationSection {
       { value: 'lead', label: texts.roleLead },
     ];
   });
-  protected readonly reactionChoices = COMMENT_REACTIONS.map((r) => ({
-    key: r.key,
-    glyph: r.glyph,
-    label: r.label,
-  }));
+  private readonly reactionLabels = injectMessages(COMMENT_REACTION_MESSAGES);
+  protected readonly reactionChoices = computed(() =>
+    COMMENT_REACTIONS.map((r) => ({
+      key: r.key,
+      glyph: r.glyph,
+      label: this.reactionLabels()[r.key],
+    })),
+  );
   protected readonly tab = signal<Tab>('all');
 
   // Activity (all, history).
@@ -458,7 +462,7 @@ export class IssueConversationSection {
         return {
           key: reaction.emoji,
           glyph: choice?.glyph ?? reaction.emoji,
-          label: choice?.label ?? reaction.emoji,
+          label: choice ? this.reactionLabels()[choice.key] : reaction.emoji,
           count: reaction.count,
           viewerReacted: reaction.viewerReacted,
         };
