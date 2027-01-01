@@ -72,6 +72,16 @@ func wireOrgStream(db *sqlx.DB, log *slog.Logger, orgs organizationport.Service,
 	}))
 }
 
+// seedOrgChangeCursor starts the cursor of the change consumer at the newest outbox event when the consumer has
+// never run. Without it the first run would replay the whole history as live changes. An existing cursor is kept.
+func seedOrgChangeCursor(ctx context.Context, sessionDB *sqlx.DB) error {
+	_, err := sessionDB.ExecContext(ctx,
+		`INSERT INTO event_cursors (consumer, last_event_id)
+		 SELECT $1::text, COALESCE(MAX(id), 0) FROM domain_events
+		 ON CONFLICT (consumer) DO NOTHING`, orgstream.ConsumerName)
+	return err
+}
+
 // startOrgChangeDispatcher reads the outbox events of the organizations and publishes the allowed ones to the
 // live streams of every instance, until ctx is done. The dispatcher keeps its cursor, so a restart resumes where it
 // stopped; only one process dispatches at a time.
@@ -79,6 +89,9 @@ func startOrgChangeDispatcher(ctx context.Context, sessionDB *sqlx.DB, log *slog
 	rt := currentStream.Load()
 	if rt == nil {
 		return errors.New("the live stream is not wired")
+	}
+	if err := seedOrgChangeCursor(ctx, sessionDB); err != nil {
+		return err
 	}
 	dispatcher, err := events.NewDispatcher(sessionDB, []events.Consumer{orgstream.NewConsumer(rt.bus)}, events.Options{Logger: log})
 	if err != nil {
