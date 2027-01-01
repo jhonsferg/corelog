@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import {
-  GADGET_CATALOG,
-  GADGET_CATEGORY_LABELS,
+  GADGET_CATALOG_MESSAGES,
+  gadgetCatalogIn,
   GadgetCategory,
   GadgetDefinition,
   GadgetType,
@@ -36,11 +36,14 @@ export class GadgetCatalogDialog {
 
   protected readonly t = injectMessages(GADGET_CATALOG_DIALOG_MESSAGES);
 
-  protected readonly groups = computed<CatalogGroup[]>(() =>
-    ORDER.map((category) => ({
+  private readonly catalogTexts = injectMessages(GADGET_CATALOG_MESSAGES);
+  protected readonly groups = computed<CatalogGroup[]>(() => {
+    const texts = this.catalogTexts();
+    const catalog = gadgetCatalogIn(texts);
+    return ORDER.map((category) => ({
       category,
-      label: GADGET_CATEGORY_LABELS[category],
-      gadgets: GADGET_CATALOG.filter((gadget) => gadget.category === category),
-    })).filter((group) => group.gadgets.length > 0),
-  );
+      label: texts.categories[category],
+      gadgets: catalog.filter((gadget) => gadget.category === category),
+    })).filter((group) => group.gadgets.length > 0);
+  });
 }
