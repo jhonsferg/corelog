@@ -6,7 +6,8 @@ export const WORKFLOW_DIAGRAM_MESSAGES = defineMessages(
     zoomOut: 'Alejar',
     zoomIn: 'Acercar',
     fit: 'Ajustar a la vista',
-    diagram: 'Diagrama del flujo de trabajo. La tabla de transiciones contiene la misma información.',
+    diagram:
+      'Diagrama del flujo de trabajo. La tabla de transiciones contiene la misma información.',
     anyState: 'Cualquier estado',
     initialState: (label: string) => label + ', estado inicial',
   },
@@ -15,8 +16,7 @@ export const WORKFLOW_DIAGRAM_MESSAGES = defineMessages(
     zoomOut: 'Zoom out',
     zoomIn: 'Zoom in',
     fit: 'Fit to view',
-    diagram:
-      'Workflow diagram. The transitions table contains the same information.',
+    diagram: 'Workflow diagram. The transitions table contains the same information.',
     anyState: 'Any status',
     initialState: (label: string) => label + ', initial status',
   },
