@@ -31,7 +31,11 @@
     } @else {
       <ul class="git-connections__list" data-testid="git-list">
         @for (connection of connections(); track connection.id) {
-          <li class="git-connections__item" data-testid="git-item" [attr.data-name]="connection.name">
+          <li
+            class="git-connections__item"
+            data-testid="git-item"
+            [attr.data-name]="connection.name"
+          >
             <div class="git-connections__text">
               <span class="git-connections__name">{{ connection.name }}</span>
               <span class="git-connections__hint">
@@ -91,7 +95,12 @@
       <p class="git-connections__error" role="alert">{{ message }}</p>
     }
   </form>
-  <p-button dialogFooter [label]="t().cancel" severity="secondary" (onClick)="formOpen.set(false)" />
+  <p-button
+    dialogFooter
+    [label]="t().cancel"
+    severity="secondary"
+    (onClick)="formOpen.set(false)"
+  />
   <p-button
     dialogFooter
     [label]="t().save"
