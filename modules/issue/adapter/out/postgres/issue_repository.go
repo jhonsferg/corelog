@@ -398,6 +398,28 @@ func (r *IssueRepository) updateAndWatchAssignee(ctx context.Context, t *domain.
 	return nil
 }
 
+// ClaimIssue sets the assignee only while the issue has none. The WHERE clause is the whole check: under
+// concurrency the row lock makes the second writer re-evaluate it and match zero rows.
+func (r *IssueRepository) ClaimIssue(ctx context.Context, issueID, userID uuid.UUID) (bool, error) {
+	result, err := database.Executor(ctx, r.db).ExecContext(ctx, `
+		UPDATE issues
+		SET assignee_id = $2, updated_at = NOW()
+		WHERE id = $1 AND assignee_id IS NULL AND deleted_at IS NULL
+		  AND EXISTS (SELECT 1 FROM projects p WHERE p.id = issues.project_id AND p.deleted_at IS NULL)`,
+		issueID, userID)
+	if err != nil {
+		if isForeignKeyViolation(err) {
+			return false, domain.ErrAssigneeNotFound
+		}
+		return false, apperror.Wrap(apperror.KindInternal, "failed to claim issue", err)
+	}
+	affected, err := result.RowsAffected()
+	if err != nil {
+		return false, apperror.Wrap(apperror.KindInternal, "failed to claim issue", err)
+	}
+	return affected == 1, nil
+}
+
 func isForeignKeyViolation(err error) bool {
 	var pgErr *pgconn.PgError
 	return errors.As(err, &pgErr) && (pgErr.Code == pgForeignKeyViolation || pgErr.Code == pgRestrictViolation)

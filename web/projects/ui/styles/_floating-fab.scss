@@ -1,0 +1,41 @@
+@use '../field-row/src/control' as c;
+
+// Round button of the floating controls (language and theme). One size and look for every button of the group, so
+// the buttons stacked in it match. The group places them; a button has no position of its own.
+@mixin round-fab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--cl-space-10) + var(--cl-space-1));
+  height: calc(var(--cl-space-10) + var(--cl-space-1));
+  padding: 0;
+  border: 1px solid var(--cl-border-strong);
+  border-radius: var(--cl-radius-full);
+  background: var(--cl-bg-elevated);
+  color: var(--cl-text);
+  box-shadow: var(--cl-elev-overlay);
+  cursor: pointer;
+  transition:
+    background-color var(--cl-motion-fast) var(--cl-ease),
+    transform var(--cl-motion-fast) var(--cl-ease);
+
+  &:hover {
+    background: var(--cl-bg-hover);
+  }
+
+  &:active {
+    transform: scale(0.94);
+  }
+
+  &:focus-visible {
+    @include c.focus-ring;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:active {
+      transform: none;
+    }
+  }
+}

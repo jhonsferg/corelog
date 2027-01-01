@@ -138,6 +138,17 @@ func (r *memoryIssueRepo) FindAll(_ context.Context, filter issueport.ListFilter
 	return list, nil
 }
 
+// ClaimIssue mirrors the conditional write of the repository: it assigns only an unassigned issue.
+func (r *memoryIssueRepo) ClaimIssue(_ context.Context, issueID, userID uuid.UUID) (bool, error) {
+	t, ok := r.issues[issueID]
+	if !ok || t.AssigneeID != nil {
+		return false, nil
+	}
+	assignee := userID
+	t.AssigneeID = &assignee
+	return true, nil
+}
+
 func (r *memoryIssueRepo) Update(_ context.Context, t *domain.Issue) error {
 	if _, ok := r.issues[t.ID]; !ok {
 		return domain.ErrIssueNotFound

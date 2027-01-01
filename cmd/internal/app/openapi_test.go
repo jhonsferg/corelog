@@ -26,6 +26,7 @@ var publicOperations = map[string]bool{
 	"POST /api/v1/auth/login":                 true,
 	"POST /api/v1/auth/login/2fa":             true,
 	"POST /api/v1/auth/refresh":               true,
+	"POST /api/v1/auth/logout":                true,
 	"POST /api/v1/auth/password/forgot":       true,
 	"POST /api/v1/auth/password/reset":        true,
 	"POST /api/v1/auth/email/verify":          true,
@@ -202,6 +203,9 @@ func checkSecurity(ops []specOperation) []string {
 	return violations
 }
 
+// neverClientError are the operations that answer no client error: sign-out succeeds whatever it is sent.
+var neverClientError = map[string]bool{"POST /api/v1/auth/logout": true}
+
 // checkResponses returns operations that lack a 2xx or a 4xx response.
 func checkResponses(ops []specOperation) []string {
 	var violations []string
@@ -223,7 +227,7 @@ func checkResponses(ops []specOperation) []string {
 		if !has2xx {
 			violations = append(violations, o.key()+" (no 2xx response)")
 		}
-		if !has4xx {
+		if !has4xx && !neverClientError[o.key()] {
 			violations = append(violations, o.key()+" (no 4xx response)")
 		}
 	}

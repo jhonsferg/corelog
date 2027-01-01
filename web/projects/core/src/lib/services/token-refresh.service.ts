@@ -14,8 +14,14 @@ export const TOKEN_EXPIRED_CODE = 'auth.token_expired';
 /** Error code of a 401 on the refresh endpoint: the refresh cookie is missing, expired or reused. Only this ends the session. */
 export const REFRESH_REFUSED_CODE = 'auth.refresh_invalid';
 
+/** Error code of a 409 on the refresh endpoint: another tab has just rotated the refresh cookie. */
+export const REFRESH_IN_PROGRESS_CODE = 'auth.refresh_in_progress';
+
 /** The access token is renewed this many seconds before it expires. */
 export const TOKEN_RENEW_MARGIN_SECONDS = 60;
+
+/** Time the other tab gets to store the token it obtained before this tab retries. */
+const REFRESH_IN_PROGRESS_WAIT_MS = 300;
 
 /** Lower bound of the proactive delay, so a very short token cannot cause a renewal loop. */
 const MIN_RENEW_DELAY_MS = 5_000;
@@ -34,6 +40,20 @@ export function isTokenExpiredError(error: unknown): boolean {
 export function isRenewalRefused(error: unknown): boolean {
   const apiError = asApiError(error);
   return apiError.status === 401 && apiError.code === REFRESH_REFUSED_CODE;
+}
+
+/** Whether another tab is rotating the refresh cookie at the same time. Waiting for it settles the renewal. */
+export function isRefreshInProgress(error: unknown): boolean {
+  const apiError = asApiError(error);
+  return apiError.status === 409 && apiError.code === REFRESH_IN_PROGRESS_CODE;
+}
+
+/** Rejection of a renewal whose session ended while it was in flight. Its token is not stored. */
+export class RenewalSupersededError extends Error {
+  constructor() {
+    super('The session ended while the token was being renewed');
+    this.name = 'RenewalSupersededError';
+  }
 }
 
 /**
@@ -103,10 +123,14 @@ export class TokenRefreshService {
       throw this.lastFailure;
     }
     try {
-      const token = await this.exchange();
+      const token = await this.exchangeAllowingRotation();
       this.failures = 0;
       return token;
     } catch (error) {
+      if (error instanceof RenewalSupersededError) {
+        // The session is already over: there is nothing to back off from.
+        throw error;
+      }
       if (isRenewalRefused(error)) {
         this.failures = 0;
         throw error;
@@ -166,13 +190,41 @@ export class TokenRefreshService {
     }
   }
 
+  /**
+   * A 409 (auth.refresh_in_progress) means another tab has just rotated the refresh cookie and stores the
+   * token it got. This tab waits briefly, then adopts that token, or retries once when none has arrived.
+   * A second 409 is a failure like any other, so the wait never repeats.
+   */
+  private async exchangeAllowingRotation(): Promise<string> {
+    const before = this.session.token();
+    try {
+      return await this.exchange();
+    } catch (error) {
+      if (!isRefreshInProgress(error)) {
+        throw error;
+      }
+    }
+    await new Promise((resolve) => setTimeout(resolve, REFRESH_IN_PROGRESS_WAIT_MS));
+    const stored = this.session.token();
+    if (stored !== null && stored !== before) {
+      this.resume(this.session.expiresAt());
+      return stored;
+    }
+    return this.exchange();
+  }
+
   private async exchange(): Promise<string> {
+    const epoch = this.session.sessionEpoch();
     const response = await firstValueFrom(
       this.http.post<{ data: AuthResponseDto }>(`${this.baseUrl}/auth/refresh`, null, {
         context: publicRequest(),
         withCredentials: true,
       }),
     );
+    if (this.session.sessionEpoch() !== epoch) {
+      // Logout or expiry happened while the request was in flight: the rotated token must not come back.
+      throw new RenewalSupersededError();
+    }
     const { token, expires_in: expiresIn } = response.data;
     this.session.startSession(token, expiresIn);
     this.schedule(expiresIn);

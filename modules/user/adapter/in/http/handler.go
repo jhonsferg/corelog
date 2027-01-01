@@ -1,6 +1,7 @@
 package http
 
 import (
+	"errors"
 	"net/http"
 	"time"
 
@@ -371,23 +372,64 @@ func currentSession(r *http.Request) uuid.UUID {
 	return id
 }
 
+// Logout closes the session of the bearer token and the session of the refresh cookie, so that neither can renew
+// access. It needs no valid access token: a client whose token has expired can still sign out. Nothing to close
+// answers the same 204, and the refresh cookie is cleared whatever the outcome.
 func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
-	userID, ok := appmw.UserIDFromContext(r.Context())
-	if !ok {
-		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authenticated"))
-		return
+	h.setRefreshCookie(w, "", -1)
+
+	err := h.closeBearerSession(r)
+	if cookieErr := h.closeCookieSession(r); err == nil {
+		err = cookieErr
 	}
-	if h.refresh != nil {
-		h.setRefreshCookie(w, "", -1)
-	}
-	if err := h.service.RevokeSession(r.Context(), userID, currentSession(r)); err != nil {
+	if err != nil {
 		httpresponse.Error(w, err)
 		return
 	}
-	if h.events != nil {
-		h.events.SessionRevoked(r.Context(), userID, currentSession(r))
-	}
 	httpresponse.JSON(w, http.StatusNoContent, nil)
+}
+
+// closeBearerSession revokes the session of a bearer token that the optional authentication identified.
+func (h *Handler) closeBearerSession(r *http.Request) error {
+	userID, ok := appmw.UserIDFromContext(r.Context())
+	sessionID := currentSession(r)
+	if !ok || sessionID == uuid.Nil {
+		return nil
+	}
+	err := h.service.RevokeSession(r.Context(), userID, sessionID)
+	if errors.Is(err, domain.ErrSessionNotFound) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	h.publishRevoked(r, userID, sessionID)
+	return nil
+}
+
+// closeCookieSession revokes the session of the refresh cookie, whether its token is current, spent or expired.
+func (h *Handler) closeCookieSession(r *http.Request) error {
+	if h.refresh == nil {
+		return nil
+	}
+	cookie, err := r.Cookie(refreshCookieName)
+	if err != nil || cookie.Value == "" {
+		return nil
+	}
+	userID, sessionID, found, err := h.refresh.Close(r.Context(), cookie.Value)
+	if err != nil {
+		return err
+	}
+	if found {
+		h.publishRevoked(r, userID, sessionID)
+	}
+	return nil
+}
+
+func (h *Handler) publishRevoked(r *http.Request, userID, sessionID uuid.UUID) {
+	if h.events != nil {
+		h.events.SessionRevoked(r.Context(), userID, sessionID)
+	}
 }
 
 func (h *Handler) ListSessions(w http.ResponseWriter, r *http.Request) {

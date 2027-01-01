@@ -24,6 +24,7 @@ func (h *Handler) RegisterRoutes(r chi.Router) {
 		r.Get("/{id}/transitions", h.ListTransitions)
 		r.Post("/{id}/transitions", h.RunTransition)
 		r.Patch("/{id}/assign", h.Assign)
+		r.Post("/{id}/claim", h.Claim)
 		r.Patch("/{id}/metadata", h.UpdateMetadata)
 		r.Patch("/{id}/rank", h.UpdateRank)
 		r.Patch("/{id}/details", h.UpdateDetails)

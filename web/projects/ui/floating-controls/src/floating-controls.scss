@@ -1,0 +1,16 @@
+:host {
+  display: contents;
+}
+
+// The floating group at the bottom right, clear of the phone safe areas: the language button above the theme
+// button. It is fixed over the page and takes no room in it, so it never pushes the fields of a form down.
+.floating-controls {
+  position: fixed;
+  right: max(var(--cl-space-6), env(safe-area-inset-right));
+  bottom: max(var(--cl-space-6), env(safe-area-inset-bottom));
+  z-index: var(--cl-z-modal);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--cl-space-2);
+}

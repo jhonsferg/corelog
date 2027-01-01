@@ -52,7 +52,9 @@ func invoke(tool mcp.Tool, args string) (string, error) {
 }
 
 func TestAllRegistersExpectedTools(t *testing.T) {
-	want := []string{"list_projects", "search_issues", "get_issue", "create_issue", "add_comment"}
+	want := []string{"list_projects", "search_issues", "get_issue", "create_issue", "add_comment",
+		"claim_issue", "list_boards", "list_sprints", "list_transitions", "run_transition", "link_issues",
+		"log_work", "handoff_note"}
 	got := All(&fakeAPI{})
 	if len(got) != len(want) {
 		t.Fatalf("got %d tools, want %d", len(got), len(want))
@@ -177,11 +179,31 @@ func TestCreateIssue(t *testing.T) {
 		t.Fatalf("body = %s", sent)
 	}
 
+	// parent_id must be a version 4 UUID, as the issue API requires. orgID is version 4 and used as the valid case.
+	withParent := `{"summary":"Login fails","description":"Steps to reproduce","parent_id":"` + orgID + `"}`
+	if _, err := invoke(tool, withParent); err != nil {
+		t.Fatalf("create_issue with a version 4 parent_id: %v", err)
+	}
+	for _, parent := range []string{
+		"6f1b2c3d-0000-1000-8000-000000000001", // version 1
+		"6f1b2c3d-0000-4000-c000-000000000001", // wrong RFC 4122 variant
+		"6F1B2C3D-0000-4000-8000-00000000000G", // not hex
+		"not-a-uuid",
+	} {
+		args := `{"summary":"Login fails","description":"Steps to reproduce","parent_id":"` + parent + `"}`
+		if _, err := invoke(tool, args); err == nil {
+			t.Fatalf("parent_id %s was accepted", parent)
+		}
+	}
+	if len(api.posts) != 2 {
+		t.Fatalf("invalid parent_id reached the API: %d calls", len(api.posts))
+	}
+
 	withProject := `{"project_id":"` + orgID + `","summary":"Login fails","description":"Steps to reproduce"}`
 	if _, err := invoke(tool, withProject); err != nil {
 		t.Fatalf("create_issue with project: %v", err)
 	}
-	sent, _ = json.Marshal(api.posts[1].body)
+	sent, _ = json.Marshal(api.posts[2].body)
 	if !strings.Contains(string(sent), `"project_id":"`+orgID+`"`) {
 		t.Fatalf("project_id not sent: %s", sent)
 	}

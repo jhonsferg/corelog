@@ -1,13 +1,14 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { type Language, LanguageService } from '@corelog/core';
 
-interface LanguageChoice {
+export interface LanguageChoice {
   readonly language: Language;
   /** The name of the language in that language, so it can be found whatever the current one is. */
   readonly label: string;
 }
 
-const LANGUAGE_CHOICES: readonly LanguageChoice[] = [
+/** The interface languages, in the order they are offered. */
+export const LANGUAGE_CHOICES: readonly LanguageChoice[] = [
   { language: 'es', label: 'Español' },
   { language: 'en', label: 'English' },
 ];

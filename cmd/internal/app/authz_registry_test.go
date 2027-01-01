@@ -151,7 +151,7 @@ POST /api/v1/auth/email/verify pub
 POST /api/v1/auth/email/verify/request self
 POST /api/v1/auth/login pub
 POST /api/v1/auth/login/2fa pub
-POST /api/v1/auth/logout self nopos
+POST /api/v1/auth/logout pub nopos
 POST /api/v1/auth/password/forgot pub
 POST /api/v1/auth/password/reset pub
 POST /api/v1/auth/refresh pub
@@ -228,6 +228,7 @@ GET /api/v1/issues/{}/attachments pR
 POST /api/v1/issues/{}/attachments pW
 GET /api/v1/issues/{}/attachments/{} pR soft404
 GET /api/v1/issues/{}/children pR
+POST /api/v1/issues/{}/claim pW
 POST /api/v1/issues/{}/clone pW
 GET /api/v1/issues/{}/comments pR
 POST /api/v1/issues/{}/comments pW

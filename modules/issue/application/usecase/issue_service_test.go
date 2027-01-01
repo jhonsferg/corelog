@@ -141,6 +141,17 @@ func (r *fakeIssueRepo) Update(_ context.Context, t *domain.Issue) error {
 	return nil
 }
 
+// ClaimIssue mirrors the conditional write of the repository: it assigns only an unassigned issue.
+func (r *fakeIssueRepo) ClaimIssue(_ context.Context, issueID, userID uuid.UUID) (bool, error) {
+	t, ok := r.issues[issueID]
+	if !ok || t.AssigneeID != nil {
+		return false, nil
+	}
+	assignee := userID
+	t.AssigneeID = &assignee
+	return true, nil
+}
+
 type fakeUserDirectory struct {
 	userTeams map[uuid.UUID]*uuid.UUID
 	names     map[uuid.UUID]string

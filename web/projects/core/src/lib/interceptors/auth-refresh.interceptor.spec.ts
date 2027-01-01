@@ -10,6 +10,7 @@ import { loadingInterceptor } from './loading.interceptor';
 
 const EXPIRED = { error: { message: 'Tu sesión ha expirado.', code: 'auth.token_expired' } };
 const REFRESH_OK = { data: { token: 'token-2', expires_in: 300, user: {} } };
+const IN_PROGRESS = { error: { message: 'x', code: 'auth.refresh_in_progress' } };
 
 function setup(recorder: LocationRecorder = recordLocation()) {
   TestBed.configureTestingModule({
@@ -202,6 +203,37 @@ describe('auth refresh in the HTTP interceptor', () => {
       await settle();
       backend.expectOne('/api/v1/c').flush({ ok: true });
       expect(session.token()).toBe('token-2');
+      backend.verify();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('replays the request with the token another tab stored after a 409 renewal', async () => {
+    vi.useFakeTimers();
+    try {
+      const { http, backend, session } = setup();
+      session.startSession('token-1', 300);
+      let body: unknown;
+      http.get('/api/v1/notes').subscribe((value) => (body = value));
+      const expired = backend.expectOne('/api/v1/notes');
+      expired.flush(EXPIRED, { status: 401, statusText: 'Unauthorized' });
+      backend
+        .expectOne('/api/v1/auth/refresh')
+        .flush(IN_PROGRESS, { status: 409, statusText: 'Conflict' });
+      await vi.advanceTimersByTimeAsync(0);
+
+      localStorage.setItem(AUTH_TOKEN_KEY, 'token-2');
+      window.dispatchEvent(
+        new StorageEvent('storage', { key: AUTH_TOKEN_KEY, newValue: 'token-2' }),
+      );
+      await vi.advanceTimersByTimeAsync(300);
+
+      const retry = backend.expectOne('/api/v1/notes');
+      expect(retry.request.headers.get('Authorization')).toBe('Bearer token-2');
+      retry.flush({ ok: true });
+      expect(body).toEqual({ ok: true });
+      expect(session.isAuthenticated()).toBe(true);
       backend.verify();
     } finally {
       vi.useRealTimers();

@@ -1,0 +1,41 @@
+<button
+  #trigger
+  type="button"
+  class="language-fab"
+  data-testid="language-toggle"
+  aria-haspopup="true"
+  [attr.aria-expanded]="open()"
+  [attr.aria-label]="t().label"
+  [appTooltip]="t().label"
+  (click)="panel.toggle($event)"
+>
+  <i class="pi pi-globe language-fab__icon" aria-hidden="true"></i>
+</button>
+
+<p-popover #panel appendTo="body" (onShow)="onShow()" (onHide)="onHide()">
+  <div
+    class="language-fab__panel"
+    role="group"
+    data-testid="language-menu"
+    [attr.aria-label]="t().menu"
+    (keydown.escape)="dismiss(panel, trigger)"
+  >
+    <p class="language-fab__heading" aria-hidden="true">{{ t().menu }}</p>
+    @for (choice of choices; track choice.language) {
+      <button
+        type="button"
+        class="language-fab__option"
+        data-testid="language-option"
+        [class.language-fab__option--current]="current() === choice.language"
+        [attr.aria-current]="current() === choice.language ? 'true' : null"
+        [attr.lang]="choice.language"
+        (click)="choose(choice.language, panel, trigger)"
+      >
+        <span>{{ choice.label }}</span>
+        @if (current() === choice.language) {
+          <i class="pi pi-check" aria-hidden="true"></i>
+        }
+      </button>
+    }
+  </div>
+</p-popover>

@@ -10,6 +10,7 @@ import (
 
 	"github.com/jhonsferg/corelog/modules/user/application/port"
 	"github.com/jhonsferg/corelog/modules/user/domain"
+	"github.com/jhonsferg/corelog/platform/apperror"
 )
 
 type fakeSessionRepo struct {
@@ -61,7 +62,7 @@ func (r *fakeSessionRepo) Touch(_ context.Context, _ uuid.UUID, _ time.Time) err
 func (r *fakeSessionRepo) Validate(_ context.Context, sessionID, userID uuid.UUID) error {
 	s, ok := r.sessions[sessionID]
 	if !ok || s.UserID != userID || !s.IsActive(time.Now()) {
-		return errors.New("session is no longer valid")
+		return apperror.New(apperror.KindUnauthorized, "session is no longer valid")
 	}
 	return nil
 }

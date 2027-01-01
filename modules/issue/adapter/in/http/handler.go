@@ -2,6 +2,7 @@ package http
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"strconv"
@@ -300,6 +301,35 @@ func (h *Handler) Assign(w http.ResponseWriter, r *http.Request) {
 		assigneeID := uuid.MustParse(*req.AssigneeID.Value)
 		issue, err = h.service.Assign(r.Context(), id, assignerID, assigneeID, globalRole)
 	}
+	if err != nil {
+		httpresponse.Error(w, err)
+		return
+	}
+
+	h.writeIssue(w, r, http.StatusOK, issue)
+}
+
+// Claim assigns the issue to the caller when it has no assignee. It takes no body or an empty object.
+func (h *Handler) Claim(w http.ResponseWriter, r *http.Request) {
+	actorID, ok := appmw.UserIDFromContext(r.Context())
+	if !ok {
+		httpresponse.Error(w, apperror.New(apperror.KindUnauthorized, "not authenticated"))
+		return
+	}
+
+	if err := validation.DecodeStrict(r.Body, &struct{}{}); err != nil && !errors.Is(err, io.EOF) {
+		httpresponse.Error(w, apperror.New(apperror.KindValidation, "the request takes no fields"))
+		return
+	}
+
+	id, err := h.issueRef(r, "id")
+	if err != nil {
+		httpresponse.Error(w, err)
+		return
+	}
+
+	globalRole, _ := appmw.RoleFromContext(r.Context())
+	issue, err := h.service.Claim(r.Context(), id, actorID, globalRole)
 	if err != nil {
 		httpresponse.Error(w, err)
 		return

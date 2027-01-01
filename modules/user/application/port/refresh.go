@@ -31,4 +31,7 @@ type RefreshService interface {
 	Issue(ctx context.Context, sessionID uuid.UUID, sessionExpiresAt time.Time) (string, error)
 	// Rotate spends a token and returns its successor.
 	Rotate(ctx context.Context, raw string) (Rotation, error)
+	// Close revokes the session of a token in any state (current, spent or expired), for a sign-out. found is
+	// false, with no error, when the token is unknown or its session was already closed.
+	Close(ctx context.Context, raw string) (userID, sessionID uuid.UUID, found bool, err error)
 }

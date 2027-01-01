@@ -11,7 +11,6 @@ import { SessionService } from '../services/session.service';
 import {
   TOKEN_RENEW_MARGIN_SECONDS,
   TokenRefreshService,
-  isRenewalRefused,
   isTokenExpiredError,
 } from '../services/token-refresh.service';
 import { ApiError } from '../models/api-error.model';
@@ -20,6 +19,12 @@ import { AsyncState } from './async-state';
 import { resetOnLogout } from './session-scoped';
 
 export type AuthStatus = 'idle' | 'loading' | 'authenticated' | 'error';
+
+/** Whether the server refused the stored account (401 or 403). Only then the stored session is discarded. */
+function isAuthRefusal(error: unknown): boolean {
+  const { status } = asApiError(error);
+  return status === 401 || status === 403;
+}
 
 /**
  * Signed-in account and the session lifecycle. The token itself lives in SessionService; this store
@@ -110,7 +115,8 @@ export class AuthStore {
 
   /**
    * Checks the stored token against GET /users/me. A token that is about to expire, or that expired while
-   * the page was closed, is renewed first. An invalid token is discarded silently.
+   * the page was closed, is renewed first. Only a refusal (401 or 403) discards the stored session. Any other
+   * failure (network down, server error) keeps it, and the session is renewed again after the backoff.
    */
   async restoreSession(): Promise<void> {
     const token = this.session.token();
@@ -124,28 +130,18 @@ export class AuthStore {
       const expiresAt = this.session.expiresAt();
       const nearExpiry =
         expiresAt !== null && expiresAt - Date.now() <= TOKEN_RENEW_MARGIN_SECONDS * 1000;
-      let current = token;
-      if (nearExpiry) {
-        try {
-          current = await this.refresher.refresh();
-        } catch (error) {
-          if (!isRenewalRefused(error)) {
-            // Renewal unavailable: the stored session is kept and renewed again after the backoff.
-            this.refresher.resume(expiresAt);
-            this.status.set('idle');
-            this.sessionChecked.set(true);
-            return;
-          }
-          throw error;
-        }
-      }
+      const current = nearExpiry ? await this.refresher.refresh() : token;
       await this.loadAccount(current);
       // A full page load lost the in-memory renewal timer: re-arm it from the stored expiry.
       this.refresher.resume(this.session.expiresAt());
       this.status.set('authenticated');
-    } catch {
-      this.session.clear();
-      this.account.reset();
+    } catch (error) {
+      if (isAuthRefusal(error)) {
+        this.session.clear();
+        this.account.reset();
+      } else {
+        this.refresher.resume(this.session.expiresAt());
+      }
       this.status.set('idle');
     }
     this.sessionChecked.set(true);

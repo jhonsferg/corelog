@@ -20,8 +20,11 @@ import (
 const version = "0.1.0"
 
 const instructions = "CoreLog issue tracker. Use list_projects to find project keys, search_issues with a CoreQL " +
-	"query to find issues, get_issue to read one (UUID or key such as CORE-12), create_issue and add_comment to " +
-	"write. Actions run with the permissions of the token owner."
+	"query to find issues (assignee = currentUser() is your work), get_issue to read one (UUID or key such as " +
+	"CORE-12), list_boards, list_sprints and list_transitions to read the plan. Before you start an issue, " +
+	"claim_issue it; if it is already claimed, pick another one. While you work use add_comment, log_work and " +
+	"link_issues; create_issue adds new issues. When you stop, leave a handoff_note and run_transition if the " +
+	"status changes. Actions run with the permissions of the token owner."
 
 func main() {
 	os.Exit(run())

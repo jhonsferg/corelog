@@ -106,6 +106,27 @@ func (s *RefreshService) Rotate(ctx context.Context, raw string) (port.Rotation,
 	return port.Rotation{Token: next, UserID: token.UserID, SessionID: token.SessionID}, nil
 }
 
+// Close implements port.RefreshService. The token may be current, spent or expired: its session is closed anyway,
+// so that a sign-out reaches a session whose access token has lapsed. An unknown token closes nothing, and neither
+// does a session that is already closed; found reports whether this call closed a session.
+func (s *RefreshService) Close(ctx context.Context, raw string) (userID, sessionID uuid.UUID, found bool, err error) {
+	token, err := s.tokens.FindByHash(ctx, refreshDigest(raw))
+	if errors.Is(err, domain.ErrRefreshInvalid) {
+		return uuid.Nil, uuid.Nil, false, nil
+	}
+	if err != nil {
+		return uuid.Nil, uuid.Nil, false, err
+	}
+	err = s.sessions.Revoke(ctx, token.UserID, token.SessionID, s.clock.Now().UTC())
+	if errors.Is(err, domain.ErrSessionNotFound) {
+		return uuid.Nil, uuid.Nil, false, nil
+	}
+	if err != nil {
+		return uuid.Nil, uuid.Nil, false, err
+	}
+	return token.UserID, token.SessionID, true, nil
+}
+
 func refreshDigest(raw string) string {
 	sum := sha256.Sum256([]byte(raw))
 	return hex.EncodeToString(sum[:])
