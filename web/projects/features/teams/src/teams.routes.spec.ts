@@ -30,9 +30,12 @@ describe('TEAMS_ROUTES', () => {
     vi.unstubAllGlobals();
   });
 
-  it('declares the list and the detail with Spanish titles and lazy components', () => {
+  it('declares the list and the detail with titles in the language and lazy components', () => {
     expect(TEAMS_ROUTES.map((route) => route.path)).toEqual(['', ':id']);
-    expect(TEAMS_ROUTES.map((route) => route.title)).toEqual(['Equipos', 'Equipo']);
+    const titles = TestBed.runInInjectionContext(() =>
+      TEAMS_ROUTES.map((route) => (route.title as () => string)()),
+    );
+    expect(titles).toEqual(['Equipos', 'Equipo']);
     TEAMS_ROUTES.forEach((route) => expect(route.loadComponent).toBeTypeOf('function'));
   });
 
