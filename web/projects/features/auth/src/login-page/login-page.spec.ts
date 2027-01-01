@@ -345,7 +345,10 @@ describe('LoginPage form behaviour', () => {
   });
 
   it('keeps the password form when the sign-in methods cannot be read', async () => {
-    const { fixture, el } = setup({}, throwError(() => new Error('offline')));
+    const { fixture, el } = setup(
+      {},
+      throwError(() => new Error('offline')),
+    );
     await settle(fixture);
     expect(controlOf(el, 'Correo electrónico')).not.toBeNull();
     expect(el.querySelector('[data-testid="federated-github"]')).toBeNull();
