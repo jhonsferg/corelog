@@ -7,8 +7,11 @@ import {
   signal,
 } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { injectMessages } from '@corelog/core';
 import { CatalogIcon } from '@corelog/ui/catalog-icon';
 import { Select } from 'primeng/select';
+
+import { SELECT_FIELD_MESSAGES } from './select-field.messages';
 
 export interface SelectFieldOption {
   readonly value: string;
@@ -41,6 +44,7 @@ export const SELECT_FILTER_THRESHOLD = 8;
   ],
 })
 export class SelectField implements ControlValueAccessor {
+  protected readonly t = injectMessages(SELECT_FIELD_MESSAGES);
   readonly options = input<readonly SelectFieldOption[]>([]);
   readonly placeholder = input('Seleccionar');
   readonly inputId = input<string>();
