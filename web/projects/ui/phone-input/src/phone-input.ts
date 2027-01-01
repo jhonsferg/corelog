@@ -39,7 +39,10 @@ import {
   toE164,
   type Country,
   type PhoneValue,
+  injectMessages,
 } from '@corelog/core';
+
+import { PHONE_INPUT_MESSAGES } from './phone-input.messages';
 
 /** Gap in px between the field and its country panel. */
 const PANEL_GAP = 4;
@@ -99,6 +102,7 @@ function plain(text: string): string {
   ],
 })
 export class PhoneInput implements ControlValueAccessor, Validator {
+  protected readonly t = injectMessages(PHONE_INPUT_MESSAGES);
   private readonly store = inject(CountryStore);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
@@ -144,7 +148,7 @@ export class PhoneInput implements ControlValueAccessor, Validator {
   protected readonly maxLength = computed(() => maxNationalDigits(this.country()) * 2 + 2);
   protected readonly triggerLabel = computed(() => {
     const country = this.country();
-    return country ? `País: ${country.name} ${country.dialCode}` : 'Elegir país';
+    return country ? this.t().country(country.name, country.dialCode) : this.t().chooseCountry;
   });
 
   protected readonly filtered = computed<readonly Country[]>(() => {
