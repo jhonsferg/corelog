@@ -113,7 +113,7 @@
           @for (thread of threadViews(); track thread.id) {
             <app-comment-thread
               [thread]="thread"
-              [reactionChoices]="reactionChoices"
+              [reactionChoices]="reactionChoices()"
               [editingId]="editingId()"
               [replyingId]="replyingId()"
               [editor]="editorTpl"
