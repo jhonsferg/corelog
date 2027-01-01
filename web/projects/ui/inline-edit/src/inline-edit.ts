@@ -41,7 +41,6 @@ export interface InlineEditOption {
 
 /** Spanish fallback of a failed save, used when the error carries no message. */
 export const INLINE_EDIT_SAVE_ERROR = INLINE_EDIT_MESSAGES.es.saveError;
-const EMPTY_TEXT = 'Sin valor';
 
 /** Hint under the editor, or above it when there is no room below. */
 const HINT_POSITIONS: ConnectedPosition[] = [
@@ -95,7 +94,8 @@ export class InlineEdit implements ControlValueAccessor {
   readonly value = model<string | null>(null);
   /** Options for select and user (user: value = id, label = name). */
   readonly options = input<InlineEditOption[]>([]);
-  readonly placeholder = input(EMPTY_TEXT);
+  /** Text shown when there is no value; the language's default when not set. */
+  readonly placeholder = input<string>();
   /** Look of the closed field. Use `lozenge` or `field` for values that are chosen from a list (status, priority). */
   readonly appearance = input<InlineEditAppearance>('text');
   /** Color of the `lozenge` appearance. */
@@ -133,7 +133,7 @@ export class InlineEdit implements ControlValueAccessor {
   protected readonly shownText = computed(() => {
     const shown = this.shown();
     if (shown === null || shown === undefined) {
-      return this.placeholder();
+      return this.placeholder() ?? this.t().placeholder;
     }
     if (this.type() === 'date') {
       return formatDisplayDate(shown);
