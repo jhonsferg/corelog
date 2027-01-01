@@ -121,7 +121,8 @@ describe('AuthLayout', () => {
   it('shows the floating language button outside the form flow', () => {
     const el = render();
     expect(el.querySelector('.auth-layout__content [data-testid="language-toggle"]')).toBeNull();
-    expect(el.querySelector('app-floating-controls [data-testid="language-toggle"]')).not.toBeNull();
+    const toggle = el.querySelector('app-floating-controls [data-testid="language-toggle"]');
+    expect(toggle).not.toBeNull();
   });
 
   it('drops the hero on phones and shows the full-bleed background instead', () => {
