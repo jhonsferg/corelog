@@ -1,13 +1,13 @@
 <div class="api-tokens">
   <app-section
-    title="Tokens de acceso personales"
-    description="Permiten que un programa o script use CoreLog en tu nombre, sin tu contraseña."
-    ariaLabel="Tokens de acceso personales"
+    [title]="t().title"
+    [description]="t().description"
+    [ariaLabel]="t().title"
     [fill]="true"
   >
     <p-button
       appSectionActions
-      label="Crear token"
+      [label]="t().create"
       icon="pi pi-plus"
       data-testid="token-new"
       (onClick)="openForm()"
@@ -15,12 +15,7 @@
 
     <div class="api-tokens__notice" data-testid="token-notice">
       <i class="pi pi-shield" aria-hidden="true"></i>
-      <p>
-        Un token actúa como tú y tiene tus mismos permisos, limitados por el alcance que elijas. No
-        pasa por la verificación en dos pasos, así que trátalo como una contraseña: no lo compartas
-        ni lo guardes en el código. Solo puedes crear o revocar tokens con una sesión iniciada; un
-        token no puede gestionar otros tokens. Tienes {{ activeCount() }} de 20 tokens activos.
-      </p>
+      <p>{{ t().notice(activeCount()) }}</p>
     </div>
 
     <label class="api-tokens__toggle">
@@ -36,12 +31,12 @@
           <i class="pi pi-check"></i>
         }
       </span>
-      <span>Mostrar tokens revocados</span>
+      <span>{{ t().showRevoked }}</span>
     </label>
 
     @if (status() === 'error') {
       <app-error-state
-        message="No se pudieron cargar tus tokens."
+        [message]="t().loadError"
         [canRetry]="true"
         (retry)="load()"
       />
@@ -58,8 +53,8 @@
           decoding="async"
         />
         <app-empty-state
-          title="Aún no tienes tokens"
-          description="Crea uno cuando necesites conectar una herramienta externa a tu cuenta."
+          [title]="t().emptyTitle"
+          [description]="t().emptyDescription"
         />
       </div>
     } @else {
@@ -74,40 +69,40 @@
           >
             <div class="api-tokens__head">
               <h3 class="api-tokens__name">{{ token.name }}</h3>
-              <app-tone-tag [label]="stateLabels[stateOf(token)]" [tone]="toneOf(token)" />
+              <app-tone-tag [label]="t().states[stateOf(token)]" [tone]="toneOf(token)" />
               <app-tone-tag [label]="scopeText(token)" tone="blue" />
             </div>
             <p class="api-tokens__prefix">
-              <span class="api-tokens__sr">Empieza por </span><code>{{ token.prefix }}…</code>
+              <span class="api-tokens__sr">{{ t().startsWith }}</span><code>{{ token.prefix }}…</code>
             </p>
             <dl class="api-tokens__dates">
               <div>
-                <dt>Creado</dt>
+                <dt>{{ t().created }}</dt>
                 <dd>{{ token.createdAt | date: 'dd/MM/yyyy' }}</dd>
               </div>
               <div>
-                <dt>Último uso</dt>
+                <dt>{{ t().lastUsed }}</dt>
                 <dd>
                   @if (token.lastUsedAt) {
                     {{ token.lastUsedAt | date: 'dd/MM/yyyy HH:mm' }}
                   } @else {
-                    Nunca
+                    {{ t().never }}
                   }
                 </dd>
               </div>
               @if (token.revokedAt) {
                 <div data-testid="token-revoked-at">
-                  <dt>Revocado</dt>
+                  <dt>{{ t().revokedAt }}</dt>
                   <dd>{{ token.revokedAt | date: 'dd/MM/yyyy' }}</dd>
                 </div>
               }
               <div>
-                <dt>Caduca</dt>
+                <dt>{{ t().expires }}</dt>
                 <dd>
                   @if (token.expiresAt) {
                     {{ token.expiresAt | date: 'dd/MM/yyyy' }}
                   } @else {
-                    No caduca
+                    {{ t().noExpiry }}
                   }
                 </dd>
               </div>
@@ -115,12 +110,12 @@
             @if (stateOf(token) !== 'revoked') {
               <div class="api-tokens__actions">
                 <p-button
-                  label="Revocar"
+                  [label]="t().revoke"
                   icon="pi pi-ban"
                   severity="danger"
                   [text]="true"
                   data-testid="token-revoke"
-                  [attr.aria-label]="'Revocar el token ' + token.name"
+                  [attr.aria-label]="t().revokeLabel(token.name)"
                   (onClick)="revoking.set(token)"
                 />
               </div>
@@ -134,8 +129,8 @@
 
 <app-dialog
   size="md"
-  [heading]="revealed() ? 'Token creado' : 'Crear token de acceso'"
-  [subtitle]="revealed() ? undefined : 'Elige qué podrá hacer y cuándo dejará de funcionar.'"
+  [heading]="revealed() ? t().createdHeading : t().createHeading"
+  [subtitle]="revealed() ? undefined : t().createSubtitle"
   [open]="formOpen()"
   [dismissable]="!revealed()"
   [showClose]="!revealed()"
@@ -143,35 +138,33 @@
 >
   @if (revealed()) {
     <app-secret-reveal
-      label="Tu token"
-      warning="No volverás a ver este token. Cópialo ahora: si lo pierdes tendrás que crear otro."
-      confirmText="Ya lo copié"
+      [label]="t().secretLabel"
+      [warning]="t().secretWarning"
+      [confirmText]="t().secretConfirm"
       [secret]="revealed()"
       (dismissed)="onRevealDismissed()"
     />
   } @else {
     <form class="api-tokens__form" [formGroup]="form" (ngSubmit)="create()" id="token-form">
       <label class="api-tokens__field">
-        <span class="api-tokens__label">Nombre</span>
+        <span class="api-tokens__label">{{ t().name }}</span>
         <input
           pInputText
           formControlName="name"
           maxlength="80"
-          placeholder="Por ejemplo: Integración con CI"
+          [placeholder]="t().namePlaceholder"
           data-autofocus
           data-testid="token-name"
         />
       </label>
 
       <fieldset class="api-tokens__scopes">
-        <legend class="api-tokens__label">Qué podrá hacer</legend>
+        <legend class="api-tokens__label">{{ t().scopeLegend }}</legend>
         <label class="api-tokens__radio">
           <input type="radio" formControlName="scope" value="read" data-testid="token-scope-read" />
           <span>
-            <strong>Solo lectura</strong>
-            <span class="api-tokens__hint"
-              >Puede consultar proyectos, incidencias y reportes, pero no cambiar nada.</span
-            >
+            <strong>{{ t().scopes.read }}</strong>
+            <span class="api-tokens__hint">{{ t().readOnlyHint }}</span>
           </span>
         </label>
         <label class="api-tokens__radio">
@@ -182,17 +175,16 @@
             data-testid="token-scope-write"
           />
           <span>
-            <strong>Lectura y escritura</strong>
-            <span class="api-tokens__hint"
-              >Además puede crear y modificar incidencias, comentarios y otros datos que tú puedas
-              cambiar.</span
-            >
+            <strong>{{ t().scopes.write }}</strong>
+            <span class="api-tokens__hint">{{ t().readWriteHint }}</span>
           </span>
         </label>
       </fieldset>
 
       <label class="api-tokens__field">
-        <span class="api-tokens__label">Caduca el <em>(opcional)</em></span>
+        <span class="api-tokens__label"
+          >{{ t().expiresLabel }} <em>{{ t().optional }}</em></span
+        >
         <input
           pInputText
           type="date"
@@ -200,7 +192,7 @@
           [min]="minDate"
           data-testid="token-expires"
         />
-        <span class="api-tokens__hint">Sin fecha, el token funciona hasta que lo revoques.</span>
+        <span class="api-tokens__hint">{{ t().expiresHint }}</span>
       </label>
 
       @if (formError(); as message) {
@@ -209,12 +201,12 @@
     </form>
   }
   @if (!revealed()) {
-    <p-button dialogFooter label="Cancelar" severity="secondary" (onClick)="closeForm()" />
+    <p-button dialogFooter [label]="t().cancel" severity="secondary" (onClick)="closeForm()" />
   }
   @if (!revealed()) {
     <p-button
       dialogFooter
-      label="Crear token"
+      [label]="t().create"
       data-testid="token-create"
       [disabled]="form.invalid"
       [loading]="saving()"
@@ -225,9 +217,9 @@
 
 <app-confirm-modal
   [open]="revoking() !== null"
-  [title]="'¿Revocar «' + (revoking()?.name ?? '') + '»?'"
-  description="Cualquier programa que use este token dejará de funcionar de inmediato. No se puede deshacer."
-  confirmText="Revocar token"
+  [title]="t().revokeTitle(revoking()?.name ?? '')"
+  [description]="t().revokeDescription"
+  [confirmText]="t().revokeConfirm"
   [danger]="true"
   [loading]="revokeBusy()"
   (confirmed)="revoke()"
