@@ -18,7 +18,7 @@ import {
   InvitationCreated,
   NotificationService,
   OrganizationStore,
-  ROLE_LABELS,
+  ROLE_LABEL_MESSAGES,
   OrgRole,
   injectMessages,
   isApiError,
@@ -55,9 +55,10 @@ export class InviteStep {
 
   protected readonly t = injectMessages(INVITE_STEP_MESSAGES);
   private readonly rowTexts = injectMessages(INVITE_ROWS_MESSAGES);
+  private readonly roleLabels = injectMessages(ROLE_LABEL_MESSAGES);
 
   protected readonly roleOptions = computed(() =>
-    INVITABLE_ROLES.map((role) => ({ value: role, label: ROLE_LABELS[role] })),
+    INVITABLE_ROLES.map((role) => ({ value: role, label: this.roleLabels()[role] })),
   );
   protected readonly rows = signal<InviteRow[]>([{ id: 1, email: '', role: 'member' }]);
   protected readonly rowErrors = signal<InviteRowErrors>({});
@@ -66,7 +67,7 @@ export class InviteStep {
   protected readonly created = signal<InvitationCreated[] | null>(null);
 
   protected roleLabel(role: OrgRole): string {
-    return ROLE_LABELS[role];
+    return this.roleLabels()[role];
   }
 
   protected updateRow(id: number, patch: Partial<Pick<InviteRow, 'email' | 'role'>>): void {
