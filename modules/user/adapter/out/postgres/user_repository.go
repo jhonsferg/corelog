@@ -161,7 +161,7 @@ func (r *UserRepository) ReplaceTeam(ctx context.Context, userID uuid.UUID, team
 
 // RecordLogin stores last_login_at for the user.
 func (r *UserRepository) RecordLogin(ctx context.Context, userID uuid.UUID, at time.Time) error {
-	result, err := r.db.ExecContext(ctx, `UPDATE users SET last_login_at = $2 WHERE id = $1`, userID, at)
+	result, err := database.Executor(ctx, r.db).ExecContext(ctx, `UPDATE users SET last_login_at = $2 WHERE id = $1`, userID, at)
 	if err != nil {
 		return apperror.Wrap(apperror.KindInternal, "failed to record login", err)
 	}
