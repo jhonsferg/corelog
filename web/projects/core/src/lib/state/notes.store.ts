@@ -228,7 +228,9 @@ export class NotesStore {
         this.place(note);
         if (note.tags.length > 0) this.refreshTags();
       }),
-      catchError((error: unknown) => this.fail(error, NOTES_MESSAGES.saveFailed[currentLanguage()])),
+      catchError((error: unknown) =>
+        this.fail(error, NOTES_MESSAGES.saveFailed[currentLanguage()]),
+      ),
     );
   }
 
@@ -240,7 +242,9 @@ export class NotesStore {
         this.replace(note);
         if (input.tags !== undefined) this.refreshTags();
       }),
-      catchError((error: unknown) => this.fail(error, NOTES_MESSAGES.updateFailed[currentLanguage()])),
+      catchError((error: unknown) =>
+        this.fail(error, NOTES_MESSAGES.updateFailed[currentLanguage()]),
+      ),
     );
   }
 
@@ -259,7 +263,9 @@ export class NotesStore {
         this.errorState.set(
           storeError(
             error,
-            target ? NOTES_MESSAGES.pinFailed[currentLanguage()] : NOTES_MESSAGES.unpinFailed[currentLanguage()],
+            target
+              ? NOTES_MESSAGES.pinFailed[currentLanguage()]
+              : NOTES_MESSAGES.unpinFailed[currentLanguage()],
           ),
         );
       },
