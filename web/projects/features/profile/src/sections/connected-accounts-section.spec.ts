@@ -88,6 +88,24 @@ describe('ProfileConnectedAccountsSection', () => {
     expect(assign).toHaveBeenCalledWith('https://google.example/consent');
   });
 
+  it('asks to sign in again when the session is too old to link', async () => {
+    const { fixture, el, notifications, assign } = setup({
+      link: throwError(() => ({
+        status: 403,
+        code: 'auth.reauth_required',
+        message: 'reauth',
+        details: [],
+      })),
+    });
+    buttonOf(el, 'google')?.click();
+    await fixture.whenStable();
+
+    expect(notifications.error).toHaveBeenCalledWith(
+      expect.stringContaining('vuelve a entrar'),
+    );
+    expect(assign).not.toHaveBeenCalled();
+  });
+
   it('unlinks a provider only after the confirmation and reloads the list', async () => {
     const { fixture, el, federation, notifications, changed } = setup();
     buttonOf(el, 'github')?.click();
