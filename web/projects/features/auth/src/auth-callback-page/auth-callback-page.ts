@@ -1,12 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import {
-  AuthStore,
-  HOME_URL,
-  LOCATION_ASSIGN,
-  injectMessages,
-  safeRedirect,
-} from '@corelog/core';
+import { AuthStore, HOME_URL, LOCATION_ASSIGN, injectMessages, safeRedirect } from '@corelog/core';
 
 import { goAfterAuth } from '../auth-navigation';
 import { AuthLayout } from '../shared/auth-layout';
