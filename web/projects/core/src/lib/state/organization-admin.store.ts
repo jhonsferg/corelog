@@ -108,7 +108,9 @@ export class OrganizationAdminStore {
 
   changeMemberRole(organizationId: string, userId: string, role: OrgRole): Observable<void> {
     return this.api.changeMemberRole(organizationId, userId, role).pipe(
-      catchError((error: unknown) => this.writeFailure(error, ORG_ADMIN_MESSAGES.roleChangeFailed[currentLanguage()])),
+      catchError((error: unknown) =>
+        this.writeFailure(error, ORG_ADMIN_MESSAGES.roleChangeFailed[currentLanguage()]),
+      ),
       tap(() => {
         this.membersState.update((list) =>
           list?.map((member) => (member.userId === userId ? { ...member, role } : member)),
@@ -119,7 +121,9 @@ export class OrganizationAdminStore {
 
   removeMember(organizationId: string, userId: string): Observable<void> {
     return this.api.removeMember(organizationId, userId).pipe(
-      catchError((error: unknown) => this.writeFailure(error, ORG_ADMIN_MESSAGES.removeMemberFailed[currentLanguage()])),
+      catchError((error: unknown) =>
+        this.writeFailure(error, ORG_ADMIN_MESSAGES.removeMemberFailed[currentLanguage()]),
+      ),
       tap(() => {
         this.membersState.update((list) => list?.filter((member) => member.userId !== userId));
       }),
@@ -181,7 +185,9 @@ export class OrganizationAdminStore {
 
   revokeInvitation(organizationId: string, invitationId: string): Observable<void> {
     return this.api.revokeInvitation(organizationId, invitationId).pipe(
-      catchError((error: unknown) => this.writeFailure(error, ORG_ADMIN_MESSAGES.revokeFailed[currentLanguage()])),
+      catchError((error: unknown) =>
+        this.writeFailure(error, ORG_ADMIN_MESSAGES.revokeFailed[currentLanguage()]),
+      ),
       tap(() => this.refreshInvitations(organizationId)),
     );
   }
@@ -218,7 +224,9 @@ export class OrganizationAdminStore {
 
   uploadLogo(organizationId: string, file: File): Observable<void> {
     return this.api.uploadLogo(organizationId, file).pipe(
-      catchError((error: unknown) => this.writeFailure(error, ORG_ADMIN_MESSAGES.logoUploadFailed[currentLanguage()])),
+      catchError((error: unknown) =>
+        this.writeFailure(error, ORG_ADMIN_MESSAGES.logoUploadFailed[currentLanguage()]),
+      ),
       tap(() => {
         this.orgStore.setOrgLogo(organizationId, true);
         this.loadLogo(organizationId);
@@ -229,7 +237,9 @@ export class OrganizationAdminStore {
 
   removeLogo(organizationId: string): Observable<void> {
     return this.api.deleteLogo(organizationId).pipe(
-      catchError((error: unknown) => this.writeFailure(error, ORG_ADMIN_MESSAGES.logoRemoveFailed[currentLanguage()])),
+      catchError((error: unknown) =>
+        this.writeFailure(error, ORG_ADMIN_MESSAGES.logoRemoveFailed[currentLanguage()]),
+      ),
       tap(() => {
         this.replaceLogo(null);
         this.orgStore.setOrgLogo(organizationId, false);
