@@ -1,3 +1,4 @@
+import { currentLanguage } from '../i18n/language.service';
 import type { CalendarItem, CalendarViewMode } from '../models/calendar-v2.model';
 import type { CalendarRange } from '../models/calendar.model';
 import { isoDate } from './calendar-dates';
@@ -77,11 +78,16 @@ function capitalized(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** Locale of the dates, in the language of the interface. */
+function dateLocale(): string {
+  return currentLanguage() === 'en' ? 'en-US' : 'es-ES';
+}
+
 /** Heading of a view: "noviembre de 2026", "23 - 29 nov 2026" or "viernes, 27 de noviembre de 2026". */
 export function viewTitle(view: CalendarViewMode, anchor: Date): string {
   if (view === 'day') {
     return capitalized(
-      anchor.toLocaleDateString('es-ES', {
+      anchor.toLocaleDateString(dateLocale(), {
         weekday: 'long',
         day: 'numeric',
         month: 'long',
@@ -94,18 +100,18 @@ export function viewTitle(view: CalendarViewMode, anchor: Date): string {
     const first = days[0];
     const last = days[6];
     const sameMonth = first.getMonth() === last.getMonth();
-    const start = first.toLocaleDateString('es-ES', {
+    const start = first.toLocaleDateString(dateLocale(), {
       day: 'numeric',
       ...(sameMonth ? {} : { month: 'short' }),
     });
-    const end = last.toLocaleDateString('es-ES', {
+    const end = last.toLocaleDateString(dateLocale(), {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
     });
     return `${start} - ${end}`;
   }
-  return capitalized(anchor.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }));
+  return capitalized(anchor.toLocaleDateString(dateLocale(), { month: 'long', year: 'numeric' }));
 }
 
 /** Local AAAA-MM-DD of an instant. */
@@ -300,9 +306,12 @@ export function browserTimeZone(): string {
   }
 }
 
-/** Full Spanish date for an accessible name: "viernes, 27 de noviembre de 2026". */
+/**
+ * Full date for an accessible name, in the interface language. Spanish example:
+ * "viernes, 27 de noviembre de 2026".
+ */
 export function fullDateLabel(date: Date): string {
-  return date.toLocaleDateString('es-ES', {
+  return date.toLocaleDateString(dateLocale(), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
