@@ -50,12 +50,14 @@ const (
 	SourceInvite        Source = "invite"
 	SourceLoginReprompt Source = "login_reprompt"
 	SourceProfile       Source = "profile"
+	// SourceFederatedSignup is the sign-up that creates an account through a federated provider.
+	SourceFederatedSignup Source = "federated_signup"
 )
 
 // Valid reports whether s is a known source.
 func (s Source) Valid() bool {
 	switch s {
-	case SourceRegister, SourceInvite, SourceLoginReprompt, SourceProfile:
+	case SourceRegister, SourceInvite, SourceLoginReprompt, SourceProfile, SourceFederatedSignup:
 		return true
 	}
 	return false
