@@ -9,6 +9,8 @@ export const TIMELINE_MESSAGES = defineMessages(
     moveDown: (title: string) => 'Bajar ' + title,
     up: 'Subir',
     down: 'Bajar',
+    today: 'Hoy',
+    bands: 'Versiones y sprints',
   },
   {
     label: 'Timeline',
@@ -18,5 +20,7 @@ export const TIMELINE_MESSAGES = defineMessages(
     moveDown: (title: string) => 'Move down ' + title,
     up: 'Move up',
     down: 'Move down',
+    today: 'Today',
+    bands: 'Versions and sprints',
   },
 );
