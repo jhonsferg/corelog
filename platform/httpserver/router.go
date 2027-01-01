@@ -135,7 +135,7 @@ func timeoutExceptStreams(d time.Duration) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		withTimeout := limited(next)
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if r.Method == http.MethodGet && (strings.HasSuffix(r.URL.Path, "/notifications/stream") || strings.HasSuffix(r.URL.Path, "/chat/stream")) {
+			if r.Method == http.MethodGet && (strings.HasSuffix(r.URL.Path, "/notifications/stream") || strings.HasSuffix(r.URL.Path, "/chat/stream") || appmw.IsOrgStreamPath(r.URL.Path)) {
 				next.ServeHTTP(w, r)
 				return
 			}
