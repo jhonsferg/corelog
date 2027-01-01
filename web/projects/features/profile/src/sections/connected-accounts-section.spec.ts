@@ -100,9 +100,7 @@ describe('ProfileConnectedAccountsSection', () => {
     buttonOf(el, 'google')?.click();
     await fixture.whenStable();
 
-    expect(notifications.error).toHaveBeenCalledWith(
-      expect.stringContaining('vuelve a entrar'),
-    );
+    expect(notifications.error).toHaveBeenCalledWith(expect.stringContaining('vuelve a entrar'));
     expect(assign).not.toHaveBeenCalled();
   });
 
