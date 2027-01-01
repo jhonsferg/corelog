@@ -45,3 +45,4 @@ export * from './import-export.model';
 export * from './notification-scheme.model';
 export * from './email-outbox.model';
 export * from './scheduled-job.model';
+export * from './git-connection.model';
