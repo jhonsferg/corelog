@@ -14,23 +14,11 @@ import { AppTooltip } from '@corelog/ui/tooltip';
 
 import { RULE_BUILDER_MESSAGES } from './rule-builder.messages';
 import {
-  ACTION_CHOICES,
-  ASSIGN_CHOICES,
-  COMPARABLE_FIELDS,
-  CONDITION_CHOICES,
   MAX_ACTIONS,
   MAX_CONDITIONS,
-  NOTIFY_CHOICES,
-  ROLE_CHOICES,
-  SETTABLE_FIELDS,
-  SMART_VALUES,
-  TRIGGER_CHOICES,
-  UPDATED_FIELDS,
-  actionLabel,
   actionOfType,
   addItem,
   choicesOf,
-  conditionLabel,
   conditionOfType,
   moveItem,
   parseList,
@@ -70,20 +58,8 @@ export class RuleBuilder {
   readonly problems = input<readonly RuleProblem[]>([]);
   readonly readonly = input(false);
 
-  protected readonly triggerChoices = TRIGGER_CHOICES;
-  protected readonly conditionChoices = CONDITION_CHOICES;
-  protected readonly actionChoices = ACTION_CHOICES;
-  protected readonly comparable = COMPARABLE_FIELDS;
-  protected readonly settable = SETTABLE_FIELDS;
-  protected readonly updatedFields = UPDATED_FIELDS;
-  protected readonly roles = ROLE_CHOICES;
-  protected readonly assignChoices = ASSIGN_CHOICES;
-  protected readonly notifyChoices = NOTIFY_CHOICES;
-  protected readonly smartValues = SMART_VALUES;
   protected readonly maxActions = MAX_ACTIONS;
   protected readonly maxConditions = MAX_CONDITIONS;
-  protected readonly conditionLabel = conditionLabel;
-  protected readonly actionLabel = actionLabel;
 
   protected readonly triggerOptions = computed(() => choicesOf(this.t().triggerLabels));
   protected readonly conditionOptions = computed(() => choicesOf(this.t().conditionLabels));
