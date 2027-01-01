@@ -1,0 +1,161 @@
+<app-section [title]="t().title" [description]="t().description" [ariaLabel]="t().ariaLabel">
+  @if (writable()) {
+    <p-button
+      appSectionActions
+      [label]="t().newConnection"
+      icon="pi pi-plus"
+      data-testid="git-new"
+      (onClick)="openForm()"
+    />
+  }
+
+  <div class="git-connections">
+    @if (!canManage()) {
+      <p class="git-connections__notice" data-testid="git-not-manager">{{ t().notManager }}</p>
+    } @else if (status() === 'error') {
+      <app-error-state [message]="t().loadFailed" [canRetry]="true" (retry)="retry()" />
+    } @else if (status() === 'loading') {
+      <app-loading-skeleton variant="detail" [rows]="3" />
+    } @else if (connections().length === 0) {
+      <div class="git-connections__empty" data-testid="git-empty">
+        <p class="git-connections__notice">{{ t().empty }}</p>
+        @if (writable()) {
+          <p-button
+            [label]="t().createFirst"
+            icon="pi pi-plus"
+            data-testid="git-create-first"
+            (onClick)="openForm()"
+          />
+        }
+      </div>
+    } @else {
+      <ul class="git-connections__list" data-testid="git-list">
+        @for (connection of connections(); track connection.id) {
+          <li class="git-connections__item" data-testid="git-item" [attr.data-name]="connection.name">
+            <div class="git-connections__text">
+              <span class="git-connections__name">{{ connection.name }}</span>
+              <span class="git-connections__hint">
+                {{ providerLabel(connection.provider) }} · {{ t().createdOn }}
+                <time [attr.datetime]="connection.createdAt">{{
+                  connection.createdAt | date: 'dd/MM/yyyy HH:mm'
+                }}</time>
+              </span>
+            </div>
+            @if (writable()) {
+              <p-button
+                [label]="t().remove"
+                icon="pi pi-trash"
+                severity="danger"
+                [text]="true"
+                data-testid="git-delete"
+                (onClick)="deleting.set(connection)"
+              />
+            }
+          </li>
+        }
+      </ul>
+    }
+
+    @if (canManage() && archived()) {
+      <p class="git-connections__notice" data-testid="git-archived">{{ t().archived }}</p>
+    }
+  </div>
+</app-section>
+
+<app-dialog
+  size="sm"
+  [heading]="t().createTitle"
+  [open]="formOpen()"
+  (closeRequested)="formOpen.set(false)"
+>
+  <form class="git-connections__form" [formGroup]="form" (ngSubmit)="create()">
+    <label class="git-connections__field">
+      <span class="git-connections__label">{{ t().providerLabel }}</span>
+      <p-select
+        formControlName="provider"
+        [ariaLabel]="t().providerLabel"
+        [placeholder]="t().providerPlaceholder"
+        optionLabel="label"
+        optionValue="value"
+        appendTo="body"
+        [options]="providerOptions()"
+        data-testid="git-provider"
+      />
+    </label>
+    <label class="git-connections__field">
+      <span class="git-connections__label">{{ t().nameLabel }}</span>
+      <input pInputText formControlName="name" maxlength="120" data-autofocus />
+      <span class="git-connections__hint">{{ t().nameHint }}</span>
+    </label>
+    @if (error(); as message) {
+      <p class="git-connections__error" role="alert">{{ message }}</p>
+    }
+  </form>
+  <p-button dialogFooter [label]="t().cancel" severity="secondary" (onClick)="formOpen.set(false)" />
+  <p-button
+    dialogFooter
+    [label]="t().save"
+    [disabled]="form.invalid"
+    [loading]="saving()"
+    data-testid="git-save"
+    (onClick)="create()"
+  />
+</app-dialog>
+
+<app-dialog
+  size="md"
+  [heading]="t().secretTitle"
+  [open]="created() !== null"
+  [dismissable]="false"
+  [showClose]="false"
+>
+  @if (created(); as view) {
+    <div class="git-connections__secret" data-testid="git-secret-dialog">
+      <p class="git-connections__notice">{{ t().secretIntro }}</p>
+      <div class="git-connections__field">
+        <span class="git-connections__label">{{ t().webhookUrlLabel }}</span>
+        <div class="git-connections__url">
+          <input
+            pInputText
+            class="git-connections__url-value"
+            readonly
+            [value]="view.webhookUrl"
+            [attr.aria-label]="t().webhookUrlLabel"
+            data-testid="git-webhook-url"
+          />
+          <p-button
+            [label]="t().copyUrl"
+            icon="pi pi-copy"
+            severity="secondary"
+            [outlined]="true"
+            [ariaLabel]="t().copyUrlAria"
+            data-testid="git-copy-url"
+            (onClick)="copyUrl(view.webhookUrl)"
+          />
+        </div>
+      </div>
+      <ol class="git-connections__steps">
+        @for (step of t().setupSteps[view.connection.provider]; track step) {
+          <li>{{ step }}</li>
+        }
+      </ol>
+      <app-secret-reveal
+        [label]="t().secretLabel"
+        [warning]="t().secretWarning"
+        [secret]="view.secret"
+        (dismissed)="created.set(null)"
+      />
+    </div>
+  }
+</app-dialog>
+
+<app-confirm-modal
+  [open]="deleting() !== null"
+  [title]="t().deleteTitle(deleting()?.name ?? '')"
+  [description]="t().deleteDescription"
+  [confirmText]="t().deleteConfirm"
+  [danger]="true"
+  [loading]="removing()"
+  (confirmed)="remove()"
+  (cancelled)="deleting.set(null)"
+/>
