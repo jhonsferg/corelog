@@ -73,6 +73,8 @@ type Service interface {
 	RevokeSession(ctx context.Context, userID, sessionID uuid.UUID) error
 	RevokeOtherSessions(ctx context.Context, userID, currentSessionID uuid.UUID) error
 	DeactivateAccount(ctx context.Context, userID uuid.UUID, password string) error
+	// DeactivateRecentSession closes an account without a local password, from a session opened recently.
+	DeactivateRecentSession(ctx context.Context, userID, sessionID uuid.UUID) error
 	Register(ctx context.Context, in RegisterInput) (*domain.User, error)
 	// Authenticate validates the credentials and records last_login_at on a successful sign-in.
 	Authenticate(ctx context.Context, in AuthenticateInput) (*domain.User, error)
