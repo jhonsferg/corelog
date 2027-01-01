@@ -114,13 +114,16 @@ export function workflowCategoryVisual(
 }
 
 /** Status name and visual category of an issue: the workflow status when present, else the legacy value. */
-export function issueStatusView(issue: {
-  readonly status: IssueStatus;
-  readonly workflowStatus?: {
-    readonly name: string;
-    readonly category: 'todo' | 'in_progress' | 'done';
-  } | null;
-}, texts: IssueLabelTexts = ISSUE_LABEL_MESSAGES.es): IssueStatusMeta {
+export function issueStatusView(
+  issue: {
+    readonly status: IssueStatus;
+    readonly workflowStatus?: {
+      readonly name: string;
+      readonly category: 'todo' | 'in_progress' | 'done';
+    } | null;
+  },
+  texts: IssueLabelTexts = ISSUE_LABEL_MESSAGES.es,
+): IssueStatusMeta {
   if (issue.workflowStatus) {
     return {
       label: issue.workflowStatus.name,
