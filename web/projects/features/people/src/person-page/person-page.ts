@@ -6,7 +6,7 @@ import {
   asApiError,
   injectMessages,
   OrganizationStore,
-  ORG_ROLE_LABELS,
+  ORG_ROLE_LABEL_MESSAGES,
   ORG_ROLE_TONES,
   OrgRole,
   PeopleApiService,
@@ -69,13 +69,14 @@ export class PersonPage {
   private readonly teamApi = inject(TeamApiService);
   private readonly route = inject(ActivatedRoute);
   protected readonly t = injectMessages(PERSON_PAGE_MESSAGES);
+  private readonly roleLabels = injectMessages(ORG_ROLE_LABEL_MESSAGES);
 
   protected toneOf(role: OrgRole): LozengeTone {
     return ORG_ROLE_TONES[role];
   }
 
   protected labelOf(role: OrgRole): string {
-    return ORG_ROLE_LABELS[role];
+    return this.roleLabels()[role];
   }
 
   /** Job title and department on one line, whichever of them is filled in. */
