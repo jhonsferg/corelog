@@ -5409,6 +5409,41 @@ paths:
           $ref: '#/components/responses/NotFound'
         '422':
           $ref: '#/components/responses/ValidationError'
+  /issues/{id}/claim:
+    parameters:
+      - $ref: '#/components/parameters/IssueRef'
+      - $ref: '#/components/parameters/IssueOrganizationId'
+    post:
+      tags: [issues]
+      summary: Claim an unassigned issue for the caller
+      description: >-
+        Assigns the issue to the requester if it has no assignee. It takes no body. The check and the
+        assignment are one conditional write, so two concurrent claims cannot both succeed. It needs the same
+        permission as assigning (edit_issue), records the same history entry, and follows the issue in the same
+        transaction. Assigning does not change the status. Claiming notifies nobody, because the assigner is the
+        assignee. If the requester already is the assignee it answers 200 without changes (idempotent). If
+        someone else is the assignee it answers 409 (issue.already_assigned) and changes nothing.
+      operationId: claimIssue
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: The issue, with the requester as assignee
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Issue'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /issues/{id}/comments:
     parameters:
       - $ref: '#/components/parameters/IssueRef'
