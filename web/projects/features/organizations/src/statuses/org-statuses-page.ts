@@ -46,7 +46,6 @@ import { Message } from 'primeng/message';
 
 import { ORG_STATUSES_PAGE_MESSAGES } from './org-statuses-page.messages';
 
-
 /**
  * Status catalog of the organization: name and category of every status the project workflows can use.
  * Admins create, rename, recategorize, reorder and delete (moving the issues of a status in use to another
@@ -183,7 +182,9 @@ export class OrgStatusesPage {
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.formError.set(workflowErrorMessage(error, this.t().saveFallback, this.workflowTexts()));
+        this.formError.set(
+          workflowErrorMessage(error, this.t().saveFallback, this.workflowTexts()),
+        );
       },
     });
   }
@@ -228,7 +229,9 @@ export class OrgStatusesPage {
         if (isApiError(error) && error.code === 'workflow.status_in_use') {
           this.deleteNeedsTarget.set(true);
         }
-        this.deleteError.set(workflowErrorMessage(error, this.t().deleteFallback, this.workflowTexts()));
+        this.deleteError.set(
+          workflowErrorMessage(error, this.t().deleteFallback, this.workflowTexts()),
+        );
       },
     });
   }
@@ -254,7 +257,9 @@ export class OrgStatusesPage {
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.listError.set(workflowErrorMessage(error, this.t().reorderFallback, this.workflowTexts()));
+        this.listError.set(
+          workflowErrorMessage(error, this.t().reorderFallback, this.workflowTexts()),
+        );
       },
     });
   }
