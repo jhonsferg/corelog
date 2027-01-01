@@ -3,7 +3,6 @@
 package http
 
 import (
-	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
@@ -19,6 +18,7 @@ import (
 	"github.com/jhonsferg/corelog/platform/apperror"
 	"github.com/jhonsferg/corelog/platform/httpresponse"
 	appmw "github.com/jhonsferg/corelog/platform/middleware"
+	"github.com/jhonsferg/corelog/platform/validation"
 )
 
 // MaxBodyBytes caps the body of a provider delivery. Push events with many commits are the largest ones.
@@ -112,7 +112,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var in createRequest
-	if err := json.NewDecoder(io.LimitReader(r.Body, MaxBodyBytes)).Decode(&in); err != nil {
+	if err := validation.DecodeStrict(io.LimitReader(r.Body, MaxBodyBytes), &in); err != nil {
 		httpresponse.Error(w, apperror.WithCode(apperror.KindValidation, "git.invalid_body", "El cuerpo de la peticion no es valido"))
 		return
 	}
