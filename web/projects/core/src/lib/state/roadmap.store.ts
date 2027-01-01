@@ -5,13 +5,18 @@ import type { Roadmap, RoadmapBar, RoadmapFilter, RoadmapGroupBy } from '../mode
 import { RoadmapApiService } from '../services/api/roadmap-api.service';
 import { AsyncState } from './async-state';
 import { resetOnLogout } from './session-scoped';
+import { LanguageService, defineMessages } from '../i18n/language.service';
 
-const MESSAGE_FAILED = 'No se pudo cargar la hoja de ruta. Intenta de nuevo.';
+const MESSAGE_FAILED = defineMessages(
+  'No se pudo cargar la hoja de ruta. Intenta de nuevo.',
+  'The roadmap could not be loaded. Try again.',
+);
 
 /** Roadmap of the project in view, with the grouping, filter and search the person chose. */
 @Injectable({ providedIn: 'root' })
 export class RoadmapStore {
   private readonly api = inject(RoadmapApiService);
+  private readonly language = inject(LanguageService);
 
   readonly roadmap = new AsyncState<Roadmap>();
 
@@ -27,7 +32,9 @@ export class RoadmapStore {
   readonly undated = computed(() => this.bars().filter((bar) => !bar.dated));
   readonly versions = computed<readonly RoadmapBar[]>(() => this.roadmap.value()?.versions ?? []);
   readonly sprints = computed<readonly RoadmapBar[]>(() => this.roadmap.value()?.sprints ?? []);
-  readonly errorMessage = computed(() => (this.roadmap.error() ? MESSAGE_FAILED : null));
+  readonly errorMessage = computed(() =>
+    this.roadmap.error() ? MESSAGE_FAILED[this.language.language()] : null,
+  );
   readonly forbidden = computed(() => {
     const status = this.roadmap.error()?.status;
     return status === 403 || status === 404;
