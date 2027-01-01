@@ -22,9 +22,7 @@ const FIELD_BY_API_NAME = new Map<string, string>([
 const FIELD_BY_CODE = new Map<
   string,
   { readonly field: string; readonly text: keyof ProfileErrorTexts }
->([
-  ['user.timezone_invalid', { field: 'timezone', text: 'timezoneInvalid' }],
-]);
+>([['user.timezone_invalid', { field: 'timezone', text: 'timezoneInvalid' }]]);
 
 /**
  * Maps a failed profile save to form fields. Uses the details of the API error first and falls
