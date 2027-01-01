@@ -19,7 +19,8 @@ import {
   IssueStatus,
   IssueViewApiService,
   IssueViewStore,
-  LINK_KIND_OPTIONS,
+  LINK_KIND_MESSAGES,
+  linkKindOptionsIn,
   NotificationService,
   asApiError,
   injectMessages,
@@ -82,6 +83,7 @@ export class IssueRelationsSection {
   private readonly notify = inject(NotificationService);
 
   protected readonly t = injectMessages(ISSUE_RELATIONS_MESSAGES);
+  private readonly linkLabels = injectMessages(LINK_KIND_MESSAGES);
 
   readonly issueId = input.required<string>();
   readonly projectId = input.required<string>();
@@ -104,10 +106,7 @@ export class IssueRelationsSection {
   protected readonly linkTarget = signal('');
   protected readonly linkSaving = signal(false);
   protected readonly linkError = signal<string | null>(null);
-  protected readonly kindOptions = LINK_KIND_OPTIONS.map((o) => ({
-    value: o.value,
-    label: o.label,
-  }));
+  protected readonly kindOptions = computed(() => linkKindOptionsIn(this.linkLabels()));
 
   protected readonly canEdit = computed(() => !this.archived() && this.viewStore.can('edit_issue'));
   protected readonly canLink = computed(() => !this.archived() && this.viewStore.can('link_issue'));
