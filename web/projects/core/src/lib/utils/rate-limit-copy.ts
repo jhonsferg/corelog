@@ -50,10 +50,7 @@ export const RATE_LIMIT_MESSAGES = defineMessages<RateLimitTexts>(
 );
 
 /** "1 minuto", "45 segundos", "2 horas": a wait written for a person. Spanish by default. */
-export function waitText(
-  seconds: number,
-  texts: WaitTexts = RATE_LIMIT_MESSAGES.es.wait,
-): string {
+export function waitText(seconds: number, texts: WaitTexts = RATE_LIMIT_MESSAGES.es.wait): string {
   const total = Math.max(1, Math.ceil(seconds));
   if (total < 60) return total === 1 ? texts.second : texts.seconds(total);
   const minutes = Math.ceil(total / 60);
@@ -80,9 +77,7 @@ export function rateLimitMessage(
 ): string {
   const wait = error.retryAfterSeconds;
   const suffix =
-    wait !== undefined && wait > 0
-      ? texts.retryIn(waitText(wait, texts.wait))
-      : texts.waitAMoment;
+    wait !== undefined && wait > 0 ? texts.retryIn(waitText(wait, texts.wait)) : texts.waitAMoment;
   if (error.code === 'auth.account_locked') {
     return `${texts.lockedOut}${suffix}`;
   }
