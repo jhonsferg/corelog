@@ -22,8 +22,8 @@ const DefaultChannel = "corelog_events"
 
 var channelPattern = regexp.MustCompile(`^[a-z_][a-z0-9_]{0,62}$`)
 
-// Bus publishes signals to every API instance through LISTEN/NOTIFY. The payload is "kind|user|id": just
-// identifiers. NOTIFY runs on the transaction found in the context, so it is delivered only after the commit.
+// Bus publishes signals to every API instance through LISTEN/NOTIFY. The payload is "kind|scope|id", where the
+// scope is the user, or the organization for KindOrgChange: just identifiers. NOTIFY runs on the transaction found in the context, so it is delivered only after the commit.
 // While the LISTEN connection is not established the bus delivers to the local hub directly, so a single
 // instance keeps working without it (the subscriber then retries loading a row that is not committed yet).
 type Bus struct {
