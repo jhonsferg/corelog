@@ -18,6 +18,7 @@ import {
   projectAccessVariantOf,
   pushRecent,
   useOrgMembersById,
+  PROJECT_LEAD_MESSAGES,
 } from '@corelog/core';
 import { ErrorPage } from '@corelog/ui/error-page';
 import { PageContainer } from '@corelog/ui/page-container';
@@ -58,6 +59,7 @@ export class ProjectWorkspace {
 
   protected readonly t = injectMessages(PROJECT_WORKSPACE_MESSAGES);
   protected readonly labels = injectMessages(PROJECTS_PAGE_MESSAGES);
+  private readonly leadTexts = injectMessages(PROJECT_LEAD_MESSAGES);
 
   /** Loading, failure or the project, derived from the store read of the route project. */
   protected readonly state = computed<LoadState>(() => {
@@ -110,7 +112,7 @@ export class ProjectWorkspace {
   }
 
   protected leadName(project: Project): string {
-    return leadNameOf(project.leadId, this.lead.members(), this.lead.status());
+    return leadNameOf(project.leadId, this.lead.members(), this.lead.status(), this.leadTexts());
   }
 
   protected visibilityLabel(project: Project): string {
