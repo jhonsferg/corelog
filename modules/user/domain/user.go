@@ -89,6 +89,38 @@ func NewUser(name, email, passwordHash string, role Role) (*User, error) {
 	}, nil
 }
 
+// NewFederatedUser creates an account that signs in through a federated provider and has no local password
+// until one is set through the password reset. Its PasswordHash stays empty, which storage keeps as NULL.
+func NewFederatedUser(name, email string, role Role) (*User, error) {
+	if name == "" {
+		return nil, ErrInvalidName
+	}
+	if email == "" {
+		return nil, ErrInvalidEmail
+	}
+	if !role.IsValid() {
+		return nil, ErrInvalidRole
+	}
+
+	first, last := SplitName(name)
+	now := time.Now().UTC()
+	return &User{
+		Name:        name,
+		FirstName:   first,
+		LastName:    last,
+		Locale:      DefaultLocale,
+		Email:       email,
+		Role:        role,
+		DisplayName: name,
+		Timezone:    DefaultTimezone,
+		CreatedAt:   now,
+		UpdatedAt:   now,
+	}, nil
+}
+
+// HasPassword reports whether the account has a local password. Federated accounts do not.
+func (u *User) HasPassword() bool { return u.PasswordHash != "" }
+
 // ValidateTimezone accepts IANA zone names known to the runtime. "Local" is rejected
 // because it depends on the server, and the empty string is rejected because the
 // caller must choose a value explicitly.
