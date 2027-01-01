@@ -467,3 +467,17 @@ func TestMetaListsPasswordFlagAndEnabledProviders(t *testing.T) {
 		t.Fatalf("meta = %v %+v", password, providers)
 	}
 }
+
+func TestLinkNeedsARecentSignIn(t *testing.T) {
+	f := usecasetest.NewFixture(true)
+	me := f.Accounts.Add(port.Account{Email: "me@example.com", Active: true, HasPassword: true})
+	f.Sessions.Stale = true
+
+	_, err := f.Service.Start(context.Background(), usecase.StartInput{Provider: domain.ProviderGoogle, LinkUserID: &me})
+	if !errors.Is(err, domain.ErrReauthRequired) {
+		t.Fatalf("want ErrReauthRequired, got %v", err)
+	}
+	if f.Pending.Len() != 0 {
+		t.Fatal("no authorization request may be recorded")
+	}
+}
