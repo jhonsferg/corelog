@@ -96,6 +96,8 @@ type Service interface {
 	UserNames(ctx context.Context, userIDs []uuid.UUID) (map[uuid.UUID]string, error)
 	Assign(ctx context.Context, id, assignerID, assigneeID uuid.UUID, globalRole string) (*domain.Issue, error)
 	Unassign(ctx context.Context, id, actorID uuid.UUID, globalRole string) (*domain.Issue, error)
+	// Claim assigns the issue to the actor only if it has no assignee. Someone else's assignment is a conflict.
+	Claim(ctx context.Context, id, actorID uuid.UUID, globalRole string) (*domain.Issue, error)
 	UpdateMetadata(ctx context.Context, id, actorID uuid.UUID, globalRole string, input UpdateMetadataInput) (*domain.Issue, error)
 	UpdateDetails(ctx context.Context, id, actorID uuid.UUID, globalRole string, input UpdateDetailsInput) (*domain.Issue, error)
 	ListActivities(ctx context.Context, issueID, actorID uuid.UUID, globalRole string) ([]*domain.Activity, error)
