@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jmoiron/sqlx"
 
 	"github.com/jhonsferg/corelog/modules/apitoken/domain"
@@ -103,6 +104,22 @@ func BenchmarkList(b *testing.B) {
 			}
 		}
 	})
+}
+
+// BenchmarkUnprepared runs the previous statement of List without preparing it, to separate the cost of
+// planning every call from the cost of the ORM.
+func BenchmarkUnprepared(b *testing.B) {
+	db, _, user, _ := seed(b)
+	ctx := context.Background()
+	b.ReportAllocs()
+	for i := 0; i < b.N; i++ {
+		var rows []sqlRow
+		if err := db.SelectContext(ctx, &rows, `SELECT `+sqlColumns+
+			` FROM api_tokens WHERE user_id = $1 AND ($2 OR deleted_at IS NULL) ORDER BY created_at DESC, id`,
+			pgx.QueryExecModeExec, user, false); err != nil {
+			b.Fatal(err)
+		}
+	}
 }
 
 func BenchmarkTouch(b *testing.B) {
