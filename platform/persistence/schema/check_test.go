@@ -5,16 +5,15 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/google/uuid"
-	"github.com/uptrace/bun"
+	entschema "entgo.io/ent/dialect/sql/schema"
 
 	"github.com/jhonsferg/corelog/platform/database/testdb"
-	"github.com/jhonsferg/corelog/platform/persistence/entity"
+	"github.com/jhonsferg/corelog/platform/persistence/ent/migrate"
 	"github.com/jhonsferg/corelog/platform/persistence/schema"
 )
 
 func TestEntitiesMatchTheMigratedSchema(t *testing.T) {
-	problems, err := schema.Check(context.Background(), testdb.New(t), entity.All()...)
+	problems, err := schema.Check(context.Background(), testdb.New(t), migrate.Tables...)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -30,17 +29,9 @@ func TestCheckReportsDrift(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	type drifted struct {
-		bun.BaseModel `bun:"table:api_tokens"`
-		ID            uuid.UUID `bun:"id"`
-		Missing       string    `bun:"missing_column"`
-	}
-	type gone struct {
-		bun.BaseModel `bun:"table:no_such_table"`
-		ID            int `bun:"id"`
-	}
-
-	problems, err := schema.Check(ctx, db, (*drifted)(nil), (*gone)(nil))
+	problems, err := schema.Check(ctx, db,
+		&entschema.Table{Name: "api_tokens", Columns: []*entschema.Column{{Name: "id"}, {Name: "missing_column"}}},
+		&entschema.Table{Name: "no_such_table"})
 	if err != nil {
 		t.Fatal(err)
 	}
