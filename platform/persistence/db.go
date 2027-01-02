@@ -20,7 +20,11 @@ type DB struct {
 
 // Wrap returns a query builder over pool. It opens no connections of its own.
 func Wrap(pool *sqlx.DB) *DB {
-	return &DB{pool: pool, orm: bun.NewDB(pool.DB, pgdialect.New())}
+	d := &DB{pool: pool}
+	if pool != nil { // wiring tests build repositories without a database
+		d.orm = bun.NewDB(pool.DB, pgdialect.New())
+	}
+	return d
 }
 
 // Select starts a SELECT.
