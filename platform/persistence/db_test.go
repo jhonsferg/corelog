@@ -51,7 +51,7 @@ func TestClientJoinsTheTransactionOfTheContext(t *testing.T) {
 
 	// Without a transaction in the context the client opens and commits its own.
 	row, err := client.APIToken.Create().SetUserID(user).SetName("own").SetTokenHash("h2").SetPrefix("p").
-		SetScopes(nil).SetCreatedAt(time.Now().UTC()).Save(ctx)
+		SetScopes(column.TextArray{"read"}).SetCreatedAt(time.Now().UTC()).Save(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
