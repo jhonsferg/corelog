@@ -54,6 +54,18 @@ jobs:
             exit 1
           fi
 
+      - name: Check the generated entity client
+        working-directory: platform/persistence
+        env:
+          GOWORK: "off"
+        run: |
+          go generate ./ent
+          if [ -n "$(git status --porcelain .)" ]; then
+            echo "The ent client differs from its entities: run go generate ./ent and commit the result."
+            git status --short .
+            exit 1
+          fi
+
       - name: Build
         run: go build work
 
