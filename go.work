@@ -4,6 +4,7 @@ use (
 	.
 	./cmd
 	./platform
+	./platform/persistence
 	./modules/project
 	./modules/issue
 	./modules/board
