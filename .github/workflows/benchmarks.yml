@@ -1,0 +1,49 @@
+name: Benchmarks
+
+on:
+  pull_request:
+    paths:
+      - "platform/persistence/**"
+      - "modules/*/adapter/out/postgres/**"
+      - ".github/workflows/benchmarks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: corelog
+          POSTGRES_PASSWORD: corelog
+          POSTGRES_DB: corelog
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U corelog -d corelog"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run the repository benchmarks
+        env:
+          CORELOG_TEST_DATABASE_URL: postgres://corelog:corelog@localhost:5432/corelog?sslmode=disable
+        run: |
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          go test -run '^$' -bench . -benchmem -count 5 ./modules/apitoken/adapter/out/postgres/ | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
