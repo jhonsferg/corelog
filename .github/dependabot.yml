@@ -5,6 +5,7 @@ updates:
       - "/"
       - "/cmd"
       - "/platform"
+      - "/platform/persistence"
       - "/modules/*"
     schedule:
       interval: weekly
