@@ -1,14 +1,13 @@
-// Package schema compares the Bun entities with the tables of the database.
+// Package schema compares the entities with the tables of the database.
 package schema
 
 import (
 	"context"
 	"database/sql"
 	"fmt"
-	"reflect"
 	"slices"
 
-	"github.com/uptrace/bun/dialect/pgdialect"
+	entschema "entgo.io/ent/dialect/sql/schema"
 )
 
 // Querier is what Check needs from a connection; *sql.DB and *sqlx.DB satisfy it.
@@ -24,12 +23,10 @@ const columnsQuery = `
 
 // Check returns one message per difference that would break the entities at run time: a missing table, a
 // mapped column that does not exist, and a mandatory column the entity does not write, which makes every
-// insert fail. Models are nil or non-nil pointers to entity structs.
-func Check(ctx context.Context, db Querier, models ...any) ([]string, error) {
-	tables := pgdialect.New().Tables()
+// insert fail. The tables of the entities are in migrate.Tables of the generated client.
+func Check(ctx context.Context, db Querier, tables ...*entschema.Table) ([]string, error) {
 	var problems []string
-	for _, model := range models {
-		table := tables.Get(reflect.TypeOf(model).Elem())
+	for _, table := range tables {
 		mandatory, err := columnsOf(ctx, db, table.Name)
 		if err != nil {
 			return nil, fmt.Errorf("read columns of %s: %w", table.Name, err)
@@ -38,11 +35,11 @@ func Check(ctx context.Context, db Querier, models ...any) ([]string, error) {
 			problems = append(problems, fmt.Sprintf("%s: the table does not exist", table.Name))
 			continue
 		}
-		mapped := make(map[string]bool, len(table.Fields))
-		for _, field := range table.Fields {
-			mapped[field.Name] = true
-			if _, ok := mandatory[field.Name]; !ok {
-				problems = append(problems, fmt.Sprintf("%s.%s: mapped column does not exist", table.Name, field.Name))
+		mapped := make(map[string]bool, len(table.Columns))
+		for _, column := range table.Columns {
+			mapped[column.Name] = true
+			if _, ok := mandatory[column.Name]; !ok {
+				problems = append(problems, fmt.Sprintf("%s.%s: mapped column does not exist", table.Name, column.Name))
 			}
 		}
 		for column, required := range mandatory {
