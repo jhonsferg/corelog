@@ -12,7 +12,7 @@ import (
 type Token struct {
 	bun.BaseModel `bun:"table:api_tokens,alias:t"`
 
-	ID         uuid.UUID  `bun:"id,pk,type:uuid,default:gen_random_uuid()"`
+	ID         uuid.UUID  `bun:"id,pk,type:uuid,nullzero"`
 	UserID     uuid.UUID  `bun:"user_id,type:uuid,notnull"`
 	Name       string     `bun:"name,notnull"`
 	TokenHash  string     `bun:"token_hash,notnull"`
