@@ -116,13 +116,16 @@ func (r *Repository) Revoke(ctx context.Context, userID, id uuid.UUID, at time.T
 	return token(row), nil
 }
 
+// ownedToken is a token joined with the columns of its owner.
+type ownedToken struct {
+	entity.Token  `bun:",extend"`
+	OwnerRole     string     `bun:"owner_role,scanonly"`
+	DeactivatedAt *time.Time `bun:"deactivated_at,scanonly"`
+}
+
 // FindByHash returns the token, its owner and the stored hash.
 func (r *Repository) FindByHash(ctx context.Context, hash string) (domain.Token, port.Owner, string, error) {
-	var row struct {
-		entity.Token
-		OwnerRole     string     `bun:"owner_role,scanonly"`
-		DeactivatedAt *time.Time `bun:"deactivated_at,scanonly"`
-	}
+	var row ownedToken
 	err := r.db.Select(ctx).Model(&row).
 		ColumnExpr("t.*").
 		ColumnExpr("u.role AS owner_role").
